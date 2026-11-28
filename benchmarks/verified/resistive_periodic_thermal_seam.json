@@ -1,0 +1,25 @@
+{
+  "source_commit": "ace81b41b76f9aeebaf0a0c2f198506e8a1cbf97",
+  "command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q -rs tests/test_robin_conduction.py tests/test_harmonic_conduction.py tests/test_transient_conduction.py tests/test_cht_conjugate_anchors.py -o junit_family=legacy --junitxml=/tmp/fvm-periodic-resistance.xml",
+  "passed": 190,
+  "skipped": [
+    "test_cylinder_conduction_limit_is_exact",
+    "test_cylinder_drag_and_nusselt_re40"
+  ],
+  "reference": "Two unit-capacity finite volumes per unit area, interior conductance 2 and periodic seam conductance 1 W/(m\u00b2 K). Antisymmetric temperature mode has pole -6 per second. Check frequency response at 4 rad/s and both low-frequency coefficients; integrate transient flux through 0.25 s with 64 Crank-Nicolson steps. Separate manufactured field checks different seam resistances in adjacent columns.",
+  "measurements": {
+    "test_resistive_periodic_seam_transfer_coefficients": {
+      "harmonic_temperature_error": 1.962615573354719e-17,
+      "harmonic_power_error": 0.0,
+      "steady_temperature_error": 2.7755575615628914e-17,
+      "steady_power_error": 2.7755575615628914e-17,
+      "first_temperature_error": 1.0408340855860843e-17,
+      "first_power_error": 1.3877787807814457e-17
+    },
+    "test_resistive_periodic_seam_decay_and_heat": {
+      "temperature_error_k": 1.6840672309781368e-05,
+      "power_error_w": 2.5261008466226365e-05,
+      "heat_error_j": 3.830467168591811e-06
+    }
+  }
+}
