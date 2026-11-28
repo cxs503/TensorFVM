@@ -523,3 +523,47 @@ def test_low_frequency_contact_traces_against_layer_derivatives(record_property)
                 assert abs(values[0]-values[1]-.375*result[2]["x"][0,cut]/.75) < 2e-15
     assert errors[-1] < 2e-4
     assert max(b/a for a,b in zip(errors, errors[1:])) < .26
+
+
+def test_resistive_periodic_seam_transfer_coefficients(record_property):
+    from tensorfvm.cht.energy import solve_low_frequency_conduction
+
+    # Two unit-capacity cells per unit area, linked twice: ordinary face G=2
+    # and seam G=1. Antisymmetric forcing gives T_south = 1/(s+6).
+    widths = np.array([.3, .7])
+    opts = dict(dx=widths, dy=[.5,.5], conductivity=1., conductivity_y=[[2.],[1.]],
+                volumetric_heat_capacity=2., bc={}, source=[[2.],[-2.]],
+                periodic_y=True, contact_resistance_y=.125, periodic_contact_resistance_y=[.625,.625])
+    omega = 4.
+    harmonic = solve_harmonic_conduction(**opts, angular_frequency=omega)
+    dc, first = solve_low_frequency_conduction(**opts)
+    for label, (temperature, wall), ref in (
+        ("harmonic", harmonic, 1/(6+1j*omega)), ("steady", dc, 1/6), ("first", first, -1/36),
+    ):
+        error = np.max(abs(temperature - np.array([[ref], [-ref]])))
+        power_error = np.max(abs(wall["south"] + 2*widths*ref))
+        record_property(label+"_temperature_error", float(error))
+        record_property(label+"_power_error", float(power_error))
+        assert max(error, power_error) < 2e-15
+        np.testing.assert_array_equal(wall["north"], -wall["south"])
+
+
+def test_nonuniform_periodic_seam_resistance():
+    widths = np.array([.3, .7])
+    resistance = np.array([0., .625])
+    seam_g = 1/(.375 + resistance)
+    # Prescribe equal temperatures across each row, hence no lateral flux.
+    # For the row at +1 K, storage is i*omega and conductive loss is 2*(2+G).
+    load = (3j + 2*(2+seam_g))/.5
+    opts = dict(dx=widths, dy=[.5,.5], conductivity=1., conductivity_y=[[2.],[1.]],
+                volumetric_heat_capacity=2., bc={}, source=np.stack((load,-load)),
+                periodic_y=True, contact_resistance_y=.125, angular_frequency=3.)
+    temperature, wall = solve_harmonic_conduction(**opts, periodic_contact_resistance_y=resistance)
+    np.testing.assert_allclose(temperature, [[1.,1.],[-1.,-1.]], atol=2e-15, rtol=0.)
+    np.testing.assert_allclose(wall["south"], -2*widths*seam_g, atol=2e-15, rtol=0.)
+    for invalid in (-1., np.nan, [0.1]):
+        with pytest.raises(ValueError, match="contact resistance"):
+            solve_harmonic_conduction(**opts, periodic_contact_resistance_y=invalid)
+    opts["periodic_y"] = False
+    with pytest.raises(ValueError, match="requires periodic_y"):
+        solve_harmonic_conduction(**opts, periodic_contact_resistance_y=resistance)

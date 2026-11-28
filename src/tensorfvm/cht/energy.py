@@ -477,12 +477,17 @@ def _validate_conduction_bc(bc, sides, dtype):
             raise ValueError(f"nonfinite boundary value on {side}")
 
 
-def _join_periodic_y(operator, conductance_y, bc):
+def _join_periodic_y(operator, conductance_y, bc, dx, periodic_y, contact_resistance):
+    if not periodic_y:
+        if np.any(contact_resistance):
+            raise ValueError("periodic_contact_resistance_y requires periodic_y")
+        return operator, None
+    resistance = _contact_resistance(contact_resistance, dx.shape, "periodic y")
     if "north" in bc or "south" in bc:
         raise ValueError("periodic_y requires omitting north and south boundary conditions")
     # Each incidence row takes the last-minus-first temperature. The two
     # boundary half-cell resistances are in series across the periodic seam.
-    seam = 1/(1/conductance_y[-1] + 1/conductance_y[0])
+    seam = 1/(1/conductance_y[-1] + resistance/dx + 1/conductance_y[0])
     nx = len(seam)
     columns = np.arange(nx)
     last = operator.shape[0]-nx+columns
@@ -587,7 +592,7 @@ def _wall_half_resistance(side,dx,dy,kx,ky,shape,cells):
 
 
 def _frequency_system(dx,dy,conductivity,volumetric_heat_capacity,bc,angular_frequency,source,
-                      conductivity_y,contact_resistance_x,contact_resistance_y,periodic_y,heat_loss_coefficient,dirichlet_flux_order):
+                      conductivity_y,contact_resistance_x,contact_resistance_y,periodic_y,heat_loss_coefficient,dirichlet_flux_order,periodic_contact_resistance_y):
     dx, dy = np.asarray(dx, dtype=float), np.asarray(dy, dtype=float)
     k, capacity = _conduction_materials(dx, dy, conductivity, volumetric_heat_capacity)
     ny, nx = k.shape
@@ -595,9 +600,7 @@ def _frequency_system(dx,dy,conductivity,volumetric_heat_capacity,bc,angular_fre
     A, b, faces = _assemble_energy(dx, dy, k, np.zeros((ny, nx+1)), np.zeros((ny+1, nx)),
                                   bc, source, contact_resistance_x, contact_resistance_y,
                                   conductivity_y, load_dtype=complex, angular_frequency=angular_frequency)
-    seam = None
-    if periodic_y:
-        A, seam = _join_periodic_y(A, faces[1], bc)
+    A, seam = _join_periodic_y(A, faces[1], bc, dx, periodic_y, periodic_contact_resistance_y)
     volume = np.outer(dy, dx)
     A = _bulk_loss_operator(A,heat_loss_coefficient,volume)
     mass = (capacity*volume).ravel()
@@ -699,7 +702,7 @@ def solve_harmonic_conduction(dx, dy, conductivity, volumetric_heat_capacity, bc
                               contact_resistance_x=0., contact_resistance_y=0.,
                               return_interior_power=False, periodic_y=False, heat_loss_coefficient=0.,
                               dirichlet_flux_order=1, return_storing_wall_response=False, return_uniform_rate=False,
-                              bulk_ambient_temperature=None, return_cell_power=False, return_interior_traces=False):
+                              bulk_ambient_temperature=None, return_cell_power=False, return_interior_traces=False, periodic_contact_resistance_y=0.):
     """Return cell temperature and inward power per wall face for unit depth.
 
     Use Re(phasor * exp(iωt)), with positive angular frequency in rad/s.
@@ -728,7 +731,8 @@ def solve_harmonic_conduction(dx, dy, conductivity, volumetric_heat_capacity, bc
     With return_interior_power=True also return a third item, a dictionary
     of interior face powers (W). Its x and y arrays have shapes (ny,nx-1)
     and (ny-1,nx), positive toward increasing coordinates. periodic_y joins
-    north to south with perfect thermal contact. Omit those two wall BCs.
+    north to south. Omit those two wall BCs. periodic_contact_resistance_y
+    is an additional areal resistance (m² K/W), scalar or one value per x column.
     Their reported face powers are then opposite inward seam transfers.
     contact_resistance_y continues to describe the ny-1 interior faces.
     return_interior_traces appends a final dictionary of complex face temperatures,
@@ -739,7 +743,7 @@ def solve_harmonic_conduction(dx, dy, conductivity, volumetric_heat_capacity, bc
     if not np.isfinite(angular_frequency) or angular_frequency <= 0:
         raise ValueError("angular_frequency must be finite and positive")
     A,b,faces,mass,seam,fixed_wall_links,heater_power,_ = _frequency_system(dx,dy,conductivity,volumetric_heat_capacity,bc,
-        angular_frequency,source,conductivity_y,contact_resistance_x,contact_resistance_y,periodic_y,heat_loss_coefficient,dirichlet_flux_order)
+        angular_frequency,source,conductivity_y,contact_resistance_x,contact_resistance_y,periodic_y,heat_loss_coefficient,dirichlet_flux_order,periodic_contact_resistance_y)
     if return_cell_power or bulk_ambient_temperature is not None:
         bulk_conductance,ambient = _frequency_bulk_exchange(dx,dy,heat_loss_coefficient,bulk_ambient_temperature)
         if bulk_ambient_temperature is not None:
@@ -811,9 +815,11 @@ def solve_low_frequency_conduction(dx, dy, conductivity, volumetric_heat_capacit
                                    contact_resistance_y=0., periodic_y=False, heat_loss_coefficient=0.,
                                    return_interior_power=False, dirichlet_flux_order=1, return_storing_wall_response=False,
                                    return_uniform_rate=False, bulk_ambient_temperature=None, return_cell_power=False,
-                                   return_interior_traces=False):
+                                   return_interior_traces=False, periodic_contact_resistance_y=0.):
     """Return steady and first-order coefficients for the exp(+i*omega*t) response.
 
+    periodic_contact_resistance_y uses the same scalar or per-column areal
+    resistance as the harmonic solver when periodic_y=True.
     Both outputs follow solve_harmonic_conduction's temperature and face-power
     convention. First-order units are K s and W s. Loads and prescribed data
     are independent of frequency. An unanchored lossless body requires zero
@@ -837,7 +843,7 @@ def solve_low_frequency_conduction(dx, dy, conductivity, volumetric_heat_capacit
     dirichlet_flux_order selects the same fixed-wall reconstruction as in the harmonic solve.
     """
     A,b,faces,mass,seam,fixed_wall_links,heater_power,heater_surface_energy = _frequency_system(dx,dy,conductivity,volumetric_heat_capacity,bc,0.,
-        source,conductivity_y,contact_resistance_x,contact_resistance_y,periodic_y,heat_loss_coefficient,dirichlet_flux_order)
+        source,conductivity_y,contact_resistance_x,contact_resistance_y,periodic_y,heat_loss_coefficient,dirichlet_flux_order,periodic_contact_resistance_y)
     if return_cell_power or bulk_ambient_temperature is not None:
         bulk_conductance,ambient = _frequency_bulk_exchange(dx,dy,heat_loss_coefficient,bulk_ambient_temperature)
         if bulk_ambient_temperature is not None:
@@ -944,7 +950,7 @@ def solve_transient_conduction(dx, dy, conductivity, volumetric_heat_capacity, b
                                monotone_theta=False, dirichlet_flux_order=1, return_cell_heat=False,
                                bulk_ambient_temperature=None, cell_temperature_reference=None,
                                initial_storing_wall_state=None, return_storing_wall_state=False,
-                               return_storing_wall_heat=False, return_interior_traces=False):
+                               return_storing_wall_heat=False, return_interior_traces=False, periodic_contact_resistance_y=0.):
     """Advance cell-centred conduction with fixed material data and boundary types.
 
     Return temperature at each requested time with shape (nt, ny, nx). Cell
@@ -1010,8 +1016,10 @@ def solve_transient_conduction(dx, dy, conductivity, volumetric_heat_capacity, b
     heating) and "bulk" (the signed contribution of H*(Ta-T)). Both arrays have
     shape (nt-1,ny,nx) in joules per cell for unit depth. Positive heat
     enters the cell. Any H*Ta supplied in source is counted in "source".
+    periodic_contact_resistance_y adds scalar or per-column areal resistance
+    (m² K/W) to the periodic seam. Its default is perfect contact.
     With periodic_y=True omit the north and south BCs. Those two face powers
-    then report opposite inward transfers across a perfectly conducting contact
+    then report opposite inward transfers across the periodic connection
     between the last and first rows. Interior contact resistances are unchanged.
     On Robin faces, wall_areal_heat_capacity in J/(m² K) adds wall storage.
     initial_wall_temperature defaults to the adjacent initial cell temperature.
@@ -1136,8 +1144,7 @@ def solve_transient_conduction(dx, dy, conductivity, volumetric_heat_capacity, b
         previous_power = source_power(time[0])
     A, b, faces = _assemble_energy(dx, dy, k, np.zeros((ny, nx+1)), np.zeros((ny+1, nx)),
                                static_bc, 0. if varying_source else source, contact_resistance_x, contact_resistance_y, conductivity_y)
-    if periodic_y:
-        A, seam = _join_periodic_y(A, faces[1], bc)
+    A, seam = _join_periodic_y(A, faces[1], bc, dx, periodic_y, periodic_contact_resistance_y)
     _, _, side_specs, types, values, _ = faces
     A = _bulk_loss_operator(A,heat_loss_coefficient,volume)
     bulk_conductance = volume*np.asarray(heat_loss_coefficient)

@@ -898,3 +898,20 @@ def test_transient_contact_traces_follow_two_volume_decay(vertical, relative, re
             np.testing.assert_allclose(a-b, contact_r*result[1][axis]/.7, rtol=0., atol=1e-13)
     assert errors[-1] < 1e-4
     assert max(b/a for a, b in zip(errors, errors[1:])) < .26
+
+
+def test_resistive_periodic_seam_decay_and_heat(record_property):
+    times = np.linspace(0., .25, 65)
+    temperature, wall, heat = solve_transient_conduction(
+        [.75], [.5,.5], 1., 2., {}, times, [[1.],[-1.]], conductivity_y=[[2.],[1.]],
+        periodic_y=True, contact_resistance_y=.125, periodic_contact_resistance_y=.625,
+        return_wall_power=True, return_face_heat=True)
+    exact = np.exp(-6*times)
+    temp_error = np.max(abs(temperature[:,0,0]-exact))
+    power_error = np.max(abs(wall["south"][:,0]+1.5*exact))
+    # Integrate -1.5 exp(-6t) over the complete observation interval.
+    heat_error = abs(heat["wall"]["south"].sum() + .25*(1-exact[-1]))
+    for name, error in (("temperature_error_k",temp_error), ("power_error_w",power_error),
+                        ("heat_error_j",heat_error)):
+        record_property(name, float(error))
+    assert temp_error < 2e-5 and power_error < 3e-5 and heat_error < 1e-5
