@@ -1,0 +1,22 @@
+{
+  "source_commit": "d65cb391f1db8c9671602a6e0351e99e33d5b2f0",
+  "command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q -rs tests/test_robin_conduction.py tests/test_harmonic_conduction.py tests/test_transient_conduction.py tests/test_cht_conjugate_anchors.py -o junit_family=legacy --junitxml=/tmp/fvm-harmonic-traces.xml",
+  "passed": 182,
+  "skipped": [
+    "test_cylinder_conduction_limit_is_exact",
+    "test_cylinder_drag_and_nusselt_re40"
+  ],
+  "reference": "Continuum transfer matrices for a 1 m, two-layer slab with interface at its midpoint, resistance 0.375 m\u00b2 K/W, angular frequency 2 rad/s and complex wall temperatures. Maximum complex trace error over both sides scaled by the magnitude of the imposed wall temperature difference.",
+  "measurements": {
+    "test_harmonic_contact_traces_against_two_layer_transfer[False]": {
+      "normalized_phasor_error_n16": 0.0006855645807881128,
+      "normalized_phasor_error_n32": 0.00017152550617584902,
+      "normalized_phasor_error_n64": 4.288972100882655e-05
+    },
+    "test_harmonic_contact_traces_against_two_layer_transfer[True]": {
+      "normalized_phasor_error_n16": 0.0006855645807881128,
+      "normalized_phasor_error_n32": 0.00017152550617584902,
+      "normalized_phasor_error_n64": 4.288972100882655e-05
+    }
+  }
+}
