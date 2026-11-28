@@ -915,3 +915,24 @@ def test_resistive_periodic_seam_decay_and_heat(record_property):
                         ("heat_error_j",heat_error)):
         record_property(name, float(error))
     assert temp_error < 2e-5 and power_error < 3e-5 and heat_error < 1e-5
+
+
+@pytest.mark.parametrize("relative", [False, True])
+def test_periodic_seam_trace_history(relative, record_property):
+    datum = 0. if relative else 290.
+    errors = []
+    for steps in (16, 32, 64):
+        times = np.linspace(0., .25, steps+1)
+        _, traces = solve_transient_conduction(
+            [.75], [.5,.5], 1., 2., {}, times, datum+np.array([[1.],[-1.]]),
+            conductivity_y=[[2.],[1.]], periodic_y=True, contact_resistance_y=.125,
+            periodic_contact_resistance_y=.625, return_periodic_traces=True,
+            bulk_ambient_temperature=290., cell_temperature_reference=290. if relative else None)
+        mode = np.exp(-6*times)
+        assert traces["north"].shape == traces["south"].shape == (steps+1, 1)
+        error = max(np.max(abs(traces["north"][:,0]-(datum-.5*mode))),
+                    np.max(abs(traces["south"][:,0]-(datum+.75*mode))))
+        record_property(f"max_trace_error_k_steps_{steps}", float(error))
+        errors.append(error)
+    assert errors[-1] < 1.3e-5
+    assert max(b/a for a,b in zip(errors, errors[1:])) < .26
