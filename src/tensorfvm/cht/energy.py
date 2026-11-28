@@ -515,12 +515,12 @@ def _interior_conduction_traces(T, power, dx, dy, kappa, conductivity_y):
     dx, dy = np.asarray(dx), np.asarray(dy)
     flux_x = power["x"]/dy[:, None]
     flux_y = power["y"]/dx[None, :]
-    half_x = (0.5*dx[None, :])/np.broadcast_to(kappa, T.shape)
+    half_x = (0.5*dx[None, :])/np.broadcast_to(kappa, T.shape[-2:])
     ky = kappa if conductivity_y is None else conductivity_y
-    half_y = (0.5*dy[:, None])/np.broadcast_to(ky, T.shape)
+    half_y = (0.5*dy[:, None])/np.broadcast_to(ky, T.shape[-2:])
     return {
-        "x": (T[:, :-1] - flux_x*half_x[:, :-1], T[:, 1:] + flux_x*half_x[:, 1:]),
-        "y": (T[:-1, :] - flux_y*half_y[:-1, :], T[1:, :] + flux_y*half_y[1:, :]),
+        "x": (T[..., :-1] - flux_x*half_x[:, :-1], T[..., 1:] + flux_x*half_x[:, 1:]),
+        "y": (T[..., :-1, :] - flux_y*half_y[:-1, :], T[..., 1:, :] + flux_y*half_y[1:, :]),
     }
 
 
@@ -932,7 +932,7 @@ def solve_transient_conduction(dx, dy, conductivity, volumetric_heat_capacity, b
                                monotone_theta=False, dirichlet_flux_order=1, return_cell_heat=False,
                                bulk_ambient_temperature=None, cell_temperature_reference=None,
                                initial_storing_wall_state=None, return_storing_wall_state=False,
-                               return_storing_wall_heat=False):
+                               return_storing_wall_heat=False, return_interior_traces=False):
     """Advance cell-centred conduction with fixed material data and boundary types.
 
     Return temperature at each requested time with shape (nt, ny, nx). Cell
@@ -987,6 +987,10 @@ def solve_transient_conduction(dx, dy, conductivity, volumetric_heat_capacity, b
     of instantaneous powers in W, oriented towards increasing x or y. Its x
     and y arrays have shapes (nt,ny,nx-1) and (nt,ny-1,nx). With both flags
     the output is (temperature, wall_power, interior_power).
+    return_interior_traces appends a final dict of face temperature histories at
+    the requested times, in the same coordinates as the cell temperatures.
+    Its x and y entries pair the west/east and south/north one-sided values
+    respectively, with the same shapes as the corresponding interior powers.
     return_face_heat appends a dict containing "wall" and "interior" face
     heats in joules. Their leading index is the requested output interval.
     They integrate the theta-stage powers including internal steps at jumps.
@@ -1287,8 +1291,10 @@ def solve_transient_conduction(dx, dy, conductivity, volumetric_heat_capacity, b
             south = periodic_power(result[0])
             walls.update(south=south, north=-south)
         result.append(walls)
-    if return_interior_power:
-        result.append(_interior_conduction_power(result[0],faces))
+    if return_interior_power or return_interior_traces:
+        interior_power = _interior_conduction_power(result[0], faces)
+        if return_interior_power:
+            result.append(interior_power)
     if return_face_heat or return_cell_heat or return_storing_wall_heat:
         durations = np.diff(time)
         def integrate(power):
@@ -1347,6 +1353,11 @@ def solve_transient_conduction(dx, dy, conductivity, volumetric_heat_capacity, b
             if side in heater_stages:
                 wall_heat[side]["heater"] = integrate(heater_stages[side][1])
         result.append(wall_heat)
+    if return_interior_traces:
+        traces = _interior_conduction_traces(result[0], interior_power, dx, dy, k, conductivity_y)
+        if cell_temperature_reference is None and datum:
+            traces = {axis: tuple(t + datum for t in pair) for axis, pair in traces.items()}
+        result.append(traces)
     if cell_temperature_reference is None and datum:
         result[0] = result[0]+datum
     return tuple(result) if len(result)>1 else result[0]

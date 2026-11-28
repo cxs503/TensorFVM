@@ -859,3 +859,42 @@ def test_bulk_heat_for_small_temperature_ramp(moving, direction, record_property
     assert actual == expected
     if moving == "ambient":
         assert actual + heat["source"].item() == 0.
+
+
+@pytest.mark.parametrize("vertical", [False, True])
+@pytest.mark.parametrize("relative", [False, True])
+def test_transient_contact_traces_follow_two_volume_decay(vertical, relative, record_property):
+    # Per unit area, the two isolated volumes have capacities 1 and 1.5.
+    # The common heat flux relaxes their difference exponentially.
+    widths = [.25, .75]
+    r_left, contact_r, r_right = .25/(2*2), .3125, .75/2
+    resistance = r_left + contact_r + r_right
+    k, c = np.array([[2., 1.]]), np.array([[4., 2.]])
+    datum = 0. if relative else 290.
+    initial = datum + np.array([[3., 0.]])
+    opts = dict(bulk_ambient_temperature=290., cell_temperature_reference=290. if relative else None)
+    if vertical:
+        dx, dy, kx, c, initial = [.7], widths, 5., c.T, initial.T
+        opts.update(conductivity_y=k.T, contact_resistance_y=contact_r)
+    else:
+        dx, dy, kx = widths, [.7], k
+        opts.update(contact_resistance_x=contact_r)
+    errors = []
+    for steps in (8, 16, 32):
+        times = np.linspace(0., .5, steps+1)
+        result = solve_transient_conduction(dx, dy, kx, c, {}, times, initial,
+                                            return_interior_power=steps==32, return_interior_traces=True, **opts)
+        axis = "y" if vertical else "x"
+        a, b = result[-1][axis]
+        difference = 3*np.exp(-times*(1 + 1/1.5)/resistance)
+        flux = difference/resistance
+        # Cell temperatures follow from constant total energy and this difference.
+        expected_a = datum + 1.2 + .6*difference - r_left*flux
+        expected_b = datum + 1.2 - .4*difference + r_right*flux
+        error = max(np.max(abs(a[:,0,0]-expected_a)), np.max(abs(b[:,0,0]-expected_b)))
+        errors.append(error)
+        record_property(f"max_trace_error_k_steps_{steps}", float(error))
+        if steps == 32:
+            np.testing.assert_allclose(a-b, contact_r*result[1][axis]/.7, rtol=0., atol=1e-13)
+    assert errors[-1] < 1e-4
+    assert max(b/a for a, b in zip(errors, errors[1:])) < .26
