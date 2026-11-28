@@ -479,3 +479,47 @@ def test_harmonic_contact_traces_against_two_layer_transfer(vertical, record_pro
             assert abs(observed[0]-observed[1]-q*resistance) < 2e-15
     assert errors[-1] < .0003
     assert max(b/a for a, b in zip(errors, errors[1:])) < .27
+
+
+def test_low_frequency_contact_traces_against_layer_derivatives(record_property):
+    from scipy.linalg import expm_frechet
+    from tensorfvm.cht.energy import solve_low_frequency_conduction
+
+    # Differentiate the continuous transfer of [temperature, axial heat flux]
+    # with respect to s=i*omega at s=0, holding both wall phasors fixed.
+    def layer(k, c):
+        return expm_frechet([[0., -.5/k], [0., 0.]], [[0., 0.], [-.5*c, 0.]])
+
+    a, da = layer(2., 3.)
+    b, db = layer(.5, 1.5)
+    contact = np.array([[1., -.375], [0., 1.]])
+    transfer = b @ contact @ a
+    derivative = db @ contact @ a + b @ contact @ da
+    hot, cold = 2.+.5j, -.3j
+    start = np.array([hot, (cold-transfer[0,0]*hot)/transfer[0,1]])
+    dflux = -(derivative @ start)[0]/transfer[0,1]
+    upper = a @ start
+    dupper = da @ start + a @ [0., dflux]
+    exact = ([upper[0], (contact @ upper)[0]], [dupper[0], (contact @ dupper)[0]])
+    errors = []
+    for n in (16, 32, 64):
+        k, c = np.repeat([2., .5], n//2), np.repeat([3., 1.5], n//2)
+        cut = n//2-1
+        r = np.zeros((1, n-1))
+        r[0,cut] = .375
+        bc = {s: {"type": "dirichlet", "values": v} for s,v in zip(("west","east"), (hot,cold))}
+        outputs = solve_low_frequency_conduction(np.full(n, 1/n), [.75], k, c, bc,
+                                                 contact_resistance_x=r, return_interior_traces=True,
+                                                 return_cell_power=True, return_interior_power=n==64)
+        for label, result, expected in zip(("steady", "first"), outputs, exact):
+            values = [face[0,cut] for face in result[-1]["x"]]
+            error = max(abs(np.asarray(values)-expected))
+            record_property(f"{label}_max_abs_error_n{n}", float(error))
+            if label == "steady":
+                assert error < 3e-13
+            else:
+                errors.append(error)
+            if n==64:
+                assert abs(values[0]-values[1]-.375*result[2]["x"][0,cut]/.75) < 2e-15
+    assert errors[-1] < 2e-4
+    assert max(b/a for a,b in zip(errors, errors[1:])) < .26

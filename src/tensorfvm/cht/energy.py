@@ -524,6 +524,12 @@ def _interior_conduction_traces(T, power, dx, dy, kappa, conductivity_y):
     }
 
 
+def _append_frequency_traces(result, faces, dx, dy, conductivity, conductivity_y, has_power):
+    cell = result[0]
+    power = result[2] if has_power else _interior_conduction_power(cell, faces)
+    return (*result, _interior_conduction_traces(cell, power, dx, dy, conductivity, conductivity_y))
+
+
 def _second_order_wall(side, cells, mask, area, dx, dy, k, conductivity_y, faces):
     ny, nx = k.shape
     x_side = side in ("west","east")
@@ -764,9 +770,8 @@ def solve_harmonic_conduction(dx, dy, conductivity, volumetric_heat_capacity, bc
         result += (dict(source=faces[5],bulk=bulk_conductance*(ambient-cell),
                         storage=mass.reshape(cell.shape)*(rate+1j*angular_frequency*cell)),)
     if return_interior_traces:
-        cell = result[0]
-        power = result[2] if return_interior_power else _interior_conduction_power(cell, faces)
-        result += (_interior_conduction_traces(cell, power, dx, dy, conductivity, conductivity_y),)
+        result = _append_frequency_traces(result, faces, dx, dy, conductivity, conductivity_y,
+                                          return_interior_power)
     return (rate,*result) if return_uniform_rate else result
 
 
@@ -805,7 +810,8 @@ def solve_low_frequency_conduction(dx, dy, conductivity, volumetric_heat_capacit
                                    source=0., conductivity_y=None, contact_resistance_x=0.,
                                    contact_resistance_y=0., periodic_y=False, heat_loss_coefficient=0.,
                                    return_interior_power=False, dirichlet_flux_order=1, return_storing_wall_response=False,
-                                   return_uniform_rate=False, bulk_ambient_temperature=None, return_cell_power=False):
+                                   return_uniform_rate=False, bulk_ambient_temperature=None, return_cell_power=False,
+                                   return_interior_traces=False):
     """Return steady and first-order coefficients for the exp(+i*omega*t) response.
 
     Both outputs follow solve_harmonic_conduction's temperature and face-power
@@ -825,6 +831,9 @@ def solve_low_frequency_conduction(dx, dy, conductivity, volumetric_heat_capacit
     ambient phasor for H*(Ta-T). return_cell_power appends a dict to each
     output with source, bulk and storage power per cell. The first dict gives
     constant terms in W and the second gives coefficients of i*omega in W s.
+    return_interior_traces appends to each output the one-sided temperature
+    coefficients on interior faces. The steady values are in K and the
+    coefficients of i*omega in K s, in the same order as harmonic traces.
     dirichlet_flux_order selects the same fixed-wall reconstruction as in the harmonic solve.
     """
     A,b,faces,mass,seam,fixed_wall_links,heater_power,heater_surface_energy = _frequency_system(dx,dy,conductivity,volumetric_heat_capacity,bc,0.,
@@ -920,6 +929,9 @@ def solve_low_frequency_conduction(dx, dy, conductivity, volumetric_heat_capacit
                         storage=capacity*uniform_rate),)
         first += (dict(source=np.zeros_like(faces[5]),bulk=-bulk_conductance*cells_lag,
                        storage=capacity*steady[0]),)
+    if return_interior_traces:
+        steady = _append_frequency_traces(steady, faces, dx, dy, conductivity, conductivity_y, return_interior_power)
+        first = _append_frequency_traces(first, faces, dx, dy, conductivity, conductivity_y, return_interior_power)
     return (uniform_rate,steady,first) if return_uniform_rate else (steady,first)
 
 
