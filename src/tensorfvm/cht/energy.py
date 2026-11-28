@@ -615,14 +615,17 @@ def _second_order_wall(side, cells, mask, area, dx, dy, k, conductivity_y, faces
     near = 1 if forward else -2
     interface = (faces[0][:,near] if x_side else faces[1][near,:])[mask]
     # For q(x)=q0+b*x, cell averages satisfy T_wall-T_j=a_j*q0+b_j*b.
+    # Divide the moment equations' determinant by the centre-to-centre
+    # resistance before evaluating it. At an insulating first interior face
+    # the known zero flux closes the reconstruction in the first cell alone.
+    inverse_resistance = interface/area
     a1 = d1/(2*k1)
-    a2 = a1 + area/interface
-    contact = area/interface-a1-d2/(2*k2)
     b1 = d1**2/(6*k1)
-    b2 = d1**2/(2*k1)+d1*contact+(d1*d2/2+d2**2/6)/k2
-    scale = area/(a1*b2-a2*b1)
-    correction = scale*b1
-    g = scale*(b2-b1)
+    moment_difference = d2**2/(6*k2) - b1
+    scaled_moment = moment_difference*inverse_resistance
+    scale = area/(a1*(d1+scaled_moment)-b1)
+    correction = scale*b1*inverse_resistance
+    g = scale*(d1+scaled_moment)
     return inner, g, correction
 
 

@@ -971,3 +971,69 @@ def test_mixed_periodic_seam_jump_below_temperature_spacing(record_property):
     np.testing.assert_array_equal(traces["north"][:, 1], traces["south"][:, 1])
     record_property("tiny_jump_relative_error", float(np.max(abs(jump[:, 1]/expected[1]-1))))
     record_property("insulated_jump_error_K", float(np.max(abs(jump[:, -1]-expected[-1]))))
+
+
+@pytest.mark.parametrize("driven", ["west", "east"])
+def test_internal_insulator_fixed_wall_step(driven, record_property):
+    # Dirichlet step on a half-metre rod with zero flux at its far end.
+    # Integrate the sine modes over each finite volume to compare cell means.
+    samples = np.array([.01, .04, .12])
+    length = .5
+    wave = (np.arange(64)+.5)*np.pi/length
+    decay = np.exp(-samples[:, None]*wave**2)
+    exact_heat = length-(2/length)*(decay/wave**2).sum(axis=1)
+    previous = None
+    for n in (16, 32, 64):
+        mid, dx = n//2, 1/n
+        steps = 12*n
+        time = np.linspace(0., .12, steps+1)
+        idx = np.rint(samples*steps/.12).astype(int)
+        k = np.repeat([1., 3.], mid)
+        if driven == "east":
+            k = k[::-1]
+        contacts = np.zeros((1, n-1))
+        contacts[:, mid-1] = np.inf
+        bc = {s: dict(type="dirichlet", values=float(s == driven)) for s in ("west", "east")}
+        field, heat = solve_transient_conduction(np.full(n, dx), [1.], k, k, bc, time, 0.,
+            contact_resistance_x=contacts, rannacher=True, return_face_heat=True)
+        wall, interior = heat["wall"], heat["interior"]["x"][:, 0]
+        cuts = np.column_stack((wall["west"], interior, -wall["east"]))
+        balance = abs(dx*k*np.diff(field[:, 0], axis=0)+np.diff(cuts, axis=1)).max()
+        np.testing.assert_array_equal(interior[:, mid-1], 0.)
+        u = field[idx, 0]
+        if driven == "east":
+            u = u[:, ::-1]
+        np.testing.assert_allclose(u[:, mid:], 0., atol=1e-13, rtol=0.)
+        x = (np.arange(mid)+.5)*dx
+        exact = 1-(2/length)*(decay/wave*np.sinc(wave*dx/(2*np.pi))) @ np.sin(wave[:, None]*x)
+        error = np.array([abs(u[:, :mid]-exact).max(), abs(wall[driven][:, 0].cumsum()[idx-1]-exact_heat).max()])
+        for key, val in zip(("field_K", "uptake_J_m2", "cell_balance_J_m2"), (*error, balance)):
+            record_property(f"n{n}_{key}", float(val))
+        assert balance < 1e-12
+        if previous is not None:
+            assert np.all(previous > 3*error)
+        previous = error
+
+
+@pytest.mark.parametrize("driven", ["west", "east", "south", "north"])
+def test_second_order_wall_with_insulated_next_face(driven):
+    # A uniform source with one fixed wall and an insulated opposite face
+    # has an exact quadratic profile. Its cell mean is Q*d²/(3*k) above
+    # the wall, independent of the temperature beyond the open contact.
+    x_normal = driven in ("west", "east")
+    forward = driven in ("west", "south")
+    widths = np.array([.3, .7])
+    dx, dy = (widths, [1.]) if x_normal else ([1.], widths)
+    d = widths[0 if forward else -1]
+    exact = np.zeros(2)
+    exact[0 if forward else -1] = 9*d**2/(3*2)
+    source = np.zeros(2)
+    source[0 if forward else -1] = 9.
+    shape = (len(dy), len(dx))
+    opposite = dict(west="east", east="west", north="south", south="north")[driven]
+    bc = {driven: dict(type="dirichlet", values=0.), opposite: dict(type="dirichlet", values=0.)}
+    contact = {"contact_resistance_x" if x_normal else "contact_resistance_y": np.inf}
+    field, heat = solve_transient_conduction(dx, dy, 2., 1., bc, [0., .05], exact.reshape(shape),
+        source=source.reshape(shape), dirichlet_flux_order=2, return_face_heat=True, **contact)
+    np.testing.assert_allclose(field[-1], exact.reshape(shape), atol=1e-14)
+    np.testing.assert_allclose(heat["wall"][driven], -9*d*.05, atol=1e-14)
