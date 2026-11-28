@@ -574,24 +574,28 @@ def test_periodic_trace_transfer_and_contact_jump(record_property):
 
     # Both rows have unit areal capacity. Their antisymmetric mode decays
     # at rate 2*(G_interior+G_seam), with half-cell resistances .125 and .25.
-    for resistance in (0., .625):
+    for resistance in (0., 1e-16, .625, np.inf):
         g = 1/(.375+resistance)
         decay = 2*(2+g)
         opts = dict(dx=[.75], dy=[.5,.5], conductivity=1., conductivity_y=[[2.],[1.]],
                     volumetric_heat_capacity=2., bc={}, source=[[2.],[-2.]], periodic_y=True,
                     contact_resistance_y=.125, periodic_contact_resistance_y=resistance,
-                    return_periodic_traces=True)
+                    return_periodic_traces=True, return_periodic_jump=True)
         harmonic = solve_harmonic_conduction(**opts, angular_frequency=4.)
         steady, first = solve_low_frequency_conduction(**opts)
         for label, output, ref in (("harmonic", harmonic, 1/(decay+4j)),
                                    ("steady", steady, 1/decay), ("first", first, -1/decay**2)):
-            traces = output[-1]
+            traces, jump = output[-2:]
+            jump_factor = 1. if np.isinf(resistance) else resistance/(.375+resistance)
+            expected_jump = -2*jump_factor*ref
+            np.testing.assert_allclose(jump[0], expected_jump, atol=0., rtol=2e-13)
+            if resistance == 1e-16:
+                record_property(f"{label}_tiny_jump_relative_error", float(abs(jump[0]/expected_jump-1)))
             error = max(abs(traces["north"][0]-(-1+.5*g)*ref),
                         abs(traces["south"][0]-(1-.25*g)*ref))
             record_property(f"{label}_R{resistance}_max_error", float(error))
             assert error < 2e-15
-            np.testing.assert_allclose(traces["north"]-traces["south"],
-                                       resistance*output[1]["south"]/.75, atol=2e-15)
+            np.testing.assert_allclose(traces["north"]-traces["south"], expected_jump, atol=2e-15)
 
 
 def test_partially_insulated_periodic_seam(record_property):

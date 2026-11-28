@@ -566,6 +566,22 @@ def _periodic_seam_traces(cell, seam, conductance_y):
     return {"north": last-power/conductance_y[-1], "south": first+power/conductance_y[0]}
 
 
+def _periodic_seam_jump(cell, seam, conductance_y, dx, resistance):
+    """North minus south contact drop in the same coordinates as the cell field."""
+    if seam is None:
+        raise ValueError("return_periodic_jump requires periodic_y=True")
+    width = np.asarray(dx)
+    r = _contact_resistance(resistance, width.shape, "periodic y", allow_insulation=True)
+    half_cells = width/conductance_y[-1] + width/conductance_y[0]
+    # Scale before adding resistances. Insulation takes the entire cell
+    # difference; perfect contact takes none of it.
+    finite_r = np.where(np.isinf(r), 0., r)
+    scale = np.maximum(finite_r, half_cells)
+    ratio = finite_r/scale
+    fraction = np.where(np.isinf(r), 1., ratio/(ratio+half_cells/scale))
+    return (cell[..., -1, :]-cell[..., 0, :])*fraction
+
+
 def _append_frequency_traces(result, faces, dx, dy, conductivity, conductivity_y, has_power):
     cell = result[0]
     power = result[2] if has_power else _interior_conduction_power(cell, faces)
@@ -739,7 +755,8 @@ def solve_harmonic_conduction(dx, dy, conductivity, volumetric_heat_capacity, bc
                               contact_resistance_x=0., contact_resistance_y=0.,
                               return_interior_power=False, periodic_y=False, heat_loss_coefficient=0.,
                               dirichlet_flux_order=1, return_storing_wall_response=False, return_uniform_rate=False,
-                              bulk_ambient_temperature=None, return_cell_power=False, return_interior_traces=False, periodic_contact_resistance_y=0., return_periodic_traces=False):
+                              bulk_ambient_temperature=None, return_cell_power=False, return_interior_traces=False, periodic_contact_resistance_y=0., return_periodic_traces=False,
+                              return_periodic_jump=False):
     """Return cell temperature and inward power per wall face for unit depth.
 
     Use Re(phasor * exp(iωt)), with positive angular frequency in rad/s.
@@ -778,6 +795,8 @@ def solve_harmonic_conduction(dx, dy, conductivity, volumetric_heat_capacity, bc
     temperature datum as the cell output and exclude the periodic seam.
     return_periodic_traces appends the seam temperatures as a separate dict,
     keyed by north (last row) and south (first row), one value per x column.
+    return_periodic_jump appends the north-minus-south contact drop after any
+    traces, using the seam resistance fraction for each column.
     dirichlet_flux_order=2 reconstructs fixed-wall flux from two normal cell means.
     """
     if not np.isfinite(angular_frequency) or angular_frequency <= 0:
@@ -818,6 +837,8 @@ def solve_harmonic_conduction(dx, dy, conductivity, volumetric_heat_capacity, bc
                                           return_interior_power)
     if return_periodic_traces:
         result += (_periodic_seam_traces(result[0], seam, faces[1]),)
+    if return_periodic_jump:
+        result += (_periodic_seam_jump(result[0], seam, faces[1], dx, periodic_contact_resistance_y),)
     return (rate,*result) if return_uniform_rate else result
 
 
@@ -857,13 +878,15 @@ def solve_low_frequency_conduction(dx, dy, conductivity, volumetric_heat_capacit
                                    contact_resistance_y=0., periodic_y=False, heat_loss_coefficient=0.,
                                    return_interior_power=False, dirichlet_flux_order=1, return_storing_wall_response=False,
                                    return_uniform_rate=False, bulk_ambient_temperature=None, return_cell_power=False,
-                                   return_interior_traces=False, periodic_contact_resistance_y=0., return_periodic_traces=False):
+                                   return_interior_traces=False, periodic_contact_resistance_y=0., return_periodic_traces=False,
+                                   return_periodic_jump=False):
     """Return steady and first-order coefficients for the exp(+i*omega*t) response.
 
     periodic_contact_resistance_y uses the same scalar or per-column areal
     resistance as the harmonic solver when periodic_y=True, including +inf for
     insulation. return_periodic_traces
     appends north and south seam temperatures to both coefficient outputs.
+    return_periodic_jump appends the north-minus-south seam drop to each output.
     Both outputs follow solve_harmonic_conduction's temperature and face-power
     convention. First-order units are K s and W s. Loads and prescribed data
     are independent of frequency. An unanchored lossless body requires zero
@@ -985,6 +1008,9 @@ def solve_low_frequency_conduction(dx, dy, conductivity, volumetric_heat_capacit
     if return_periodic_traces:
         steady += (_periodic_seam_traces(steady[0], seam, faces[1]),)
         first += (_periodic_seam_traces(first[0], seam, faces[1]),)
+    if return_periodic_jump:
+        steady += (_periodic_seam_jump(steady[0], seam, faces[1], dx, periodic_contact_resistance_y),)
+        first += (_periodic_seam_jump(first[0], seam, faces[1], dx, periodic_contact_resistance_y),)
     return (uniform_rate,steady,first) if return_uniform_rate else (steady,first)
 
 
@@ -997,7 +1023,8 @@ def solve_transient_conduction(dx, dy, conductivity, volumetric_heat_capacity, b
                                monotone_theta=False, dirichlet_flux_order=1, return_cell_heat=False,
                                bulk_ambient_temperature=None, cell_temperature_reference=None,
                                initial_storing_wall_state=None, return_storing_wall_state=False,
-                               return_storing_wall_heat=False, return_interior_traces=False, periodic_contact_resistance_y=0., return_periodic_traces=False):
+                               return_storing_wall_heat=False, return_interior_traces=False, periodic_contact_resistance_y=0., return_periodic_traces=False,
+                               return_periodic_jump=False):
     """Advance cell-centred conduction with fixed material data and boundary types.
 
     Return temperature at each requested time with shape (nt, ny, nx). Cell
@@ -1067,6 +1094,8 @@ def solve_transient_conduction(dx, dy, conductivity, volumetric_heat_capacity, b
     (m² K/W) to the periodic seam. Zero gives perfect contact and +inf gives insulation.
     return_periodic_traces appends north and south seam temperature histories,
     shaped (nt, nx), in the same temperature coordinates as the cells.
+    return_periodic_jump appends a separate (nt, nx) north-minus-south drop
+    computed before restoring the absolute temperature datum.
     With periodic_y=True omit the north and south BCs. Those two face powers
     then report opposite inward transfers across the periodic connection
     between the last and first rows. Interior contact resistances are unchanged.
@@ -1431,6 +1460,8 @@ def solve_transient_conduction(dx, dy, conductivity, volumetric_heat_capacity, b
         if cell_temperature_reference is None and datum:
             traces = {side: t + datum for side, t in traces.items()}
         result.append(traces)
+    if return_periodic_jump:
+        result.append(_periodic_seam_jump(result[0], seam, faces[1], dx, periodic_contact_resistance_y))
     if cell_temperature_reference is None and datum:
         result[0] = result[0]+datum
     return tuple(result) if len(result)>1 else result[0]

@@ -953,3 +953,21 @@ def test_insulated_periodic_seam_transient_limit(record_property):
     for side, row in (("north",-1), ("south",0)):
         np.testing.assert_array_equal(traces[side], field[:,row,:])
         assert not np.any(wall[side]) and not np.any(heat["wall"][side])
+
+
+def test_mixed_periodic_seam_jump_below_temperature_spacing(record_property):
+    # At every column, the last and first row temperatures differ by -2 K.
+    # Force each pair to steady equilibrium despite its individual seam.
+    r = np.array([0., 1e-16, .625, np.inf])
+    g = 1/(.375+r)
+    source = np.stack((4*(2+g), -4*(2+g)))
+    field = np.broadcast_to([[301.], [299.]], source.shape)
+    _, traces, jump = solve_transient_conduction(
+        [.15,.3,.35,.2], [.5,.5], 1., 2., {}, [0.,.07,.2], field,
+        source=source, conductivity_y=[[2.],[1.]], periodic_y=True, contact_resistance_y=.125,
+        periodic_contact_resistance_y=r, return_periodic_traces=True, return_periodic_jump=True)
+    expected = np.array([0., -2e-16/(.375+1e-16), -1.25, -2.])
+    np.testing.assert_allclose(jump, np.broadcast_to(expected, jump.shape), rtol=1e-12, atol=0.)
+    np.testing.assert_array_equal(traces["north"][:, 1], traces["south"][:, 1])
+    record_property("tiny_jump_relative_error", float(np.max(abs(jump[:, 1]/expected[1]-1))))
+    record_property("insulated_jump_error_K", float(np.max(abs(jump[:, -1]-expected[-1]))))
