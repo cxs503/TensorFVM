@@ -201,3 +201,41 @@ def test_subspacing_contact_jump_from_face_power(vertical, direction, record_pro
     complex_drop = interior_contact_temperature_jumps(dx, dy, history, **contact)
     for key in drop:
         np.testing.assert_allclose(complex_drop[key], factors*drop[key], atol=0., rtol=1e-14)
+
+
+@pytest.mark.parametrize("axis", ["x", "y"])
+@pytest.mark.parametrize("cut", [0, 1])
+@pytest.mark.parametrize("direction", [-1., 1.])
+def test_three_layers_with_one_insulated_face(axis, cut, direction, record_property):
+    from tensorfvm.cht.energy import interior_contact_temperature_jumps
+
+    widths = np.array([.25, .5, .25])
+    strips = np.array([.125, .375])
+    dx, dy = widths, strips
+    k = np.tile([2., .5, 4.], (2, 1))
+    resistance = np.full((2, 2), .25)
+    resistance[:, cut] = np.inf
+    exact = np.where(np.arange(3) <= cut, 300.+direction, 300.)
+    walls = ("west", "east")
+    if axis == "y":
+        dx, dy, k, resistance = dy, dx, k.T, resistance.T
+        walls = ("south", "north")
+    bc = {s: dict(type="dirichlet", values=t) for s, t in zip(walls, (300.+direction, 300.))}
+    contact = {f"contact_resistance_{axis}": resistance}
+    field, info = solve_steady_energy(dx, dy, k, np.zeros((len(dy), len(dx)+1)),
+                                      np.zeros((len(dy)+1, len(dx))), bc, **contact,
+                                      return_interior_power=True, return_interior_traces=True)
+    power = info["interior_power"]
+    with pytest.raises(ValueError, match="need interior_traces"):
+        interior_contact_temperature_jumps(dx, dy, power, **contact)
+    drop = interior_contact_temperature_jumps(dx, dy, power, interior_traces=info["interior_traces"], **contact)
+    normal_power = power[axis] if axis == "x" else power[axis].T
+    np.testing.assert_array_equal(normal_power[:, cut], 0.)
+    jump = drop[axis] if axis == "x" else drop[axis].T
+    field_error = np.max(abs((field if axis == "x" else field.T)-exact))
+    jump_error = np.max(abs(jump + np.diff(exact)))
+    flux_error = np.max(abs(normal_power / strips[:, None]))
+    for name, error in (("field_error_K", field_error), ("jump_error_K", jump_error),
+                        ("flux_error_W_m2", flux_error)):
+        record_property(name, float(error))
+        assert error < 2e-11

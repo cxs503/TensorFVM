@@ -88,13 +88,12 @@ class Grid2D:
         return cls(xf, yf)
 
 
-def _contact_resistance(value, shape, axis, *, allow_insulation=False):
+def _contact_resistance(value, shape, axis):
     resistance = np.asarray(value, dtype=float)
     if resistance.ndim and resistance.shape != shape:
         raise ValueError(f"{axis} contact resistance needs shape {shape} or a scalar")
-    if not (resistance >= 0).all() or (not allow_insulation and np.isinf(resistance).any()):
-        requirement = "nonnegative (including +inf)" if allow_insulation else "finite and nonnegative"
-        raise ValueError(f"{axis} contact resistance must be {requirement}")
+    if not (resistance >= 0).all():
+        raise ValueError(f"{axis} contact resistance must be nonnegative (including +inf)")
     return resistance
 
 
@@ -393,7 +392,9 @@ def solve_steady_energy(dx, dy, kappa, flux_e, flux_n, bc, *,
         positive in the +x / +y direction (per unit depth).
     contact_resistance_x, contact_resistance_y : additional diffusive resistance
         per unit area on interior faces, scalar or shapes (ny, nx-1) and
-        (ny-1, nx), respectively. Set zero for perfect contact. Units are
+        (ny-1, nx), respectively. Set zero for perfect contact or +inf to block conduction.
+        For a steady pure conduction solve, each disconnected component needs
+        its own temperature reference (e.g. a Dirichlet wall). Units are
         length/kappa (s/m for diffusivity). In a static conductivity problem
         with kappa in W/(m K), supply the physical resistance in m² K/W.
     bc : dict side -> {"type": str, "values": float | array}.
@@ -484,7 +485,7 @@ def _join_periodic_y(operator, conductance_y, bc, dx, periodic_y, contact_resist
         if np.any(contact_resistance):
             raise ValueError("periodic_contact_resistance_y requires periodic_y")
         return operator, None
-    resistance = _contact_resistance(contact_resistance, dx.shape, "periodic y", allow_insulation=True)
+    resistance = _contact_resistance(contact_resistance, dx.shape, "periodic y")
     if "north" in bc or "south" in bc:
         raise ValueError("periodic_y requires omitting north and south boundary conditions")
     # Each incidence row takes the last-minus-first temperature. The two
@@ -518,7 +519,7 @@ def _interior_conduction_power(temperature, faces):
 
 
 def interior_contact_temperature_jumps(dx, dy, interior_power, *,
-                                       contact_resistance_x=0., contact_resistance_y=0.):
+                                       contact_resistance_x=0., contact_resistance_y=0., interior_traces=None):
     """Recover signed temperature jumps (K) from conductive face powers (W).
 
     Pass the x and y arrays returned by return_interior_power, and the same
@@ -526,6 +527,8 @@ def interior_contact_temperature_jumps(dx, dy, interior_power, *,
     jumps are west minus east and south minus north. Unit depth is assumed.
     Leading sample dimensions and complex phasors are preserved. Computing
     resistance times flux retains small jumps at large absolute temperatures.
+    For +inf faces supply the matching interior_traces from the solve. Their
+    two face temperatures determine the jump across a zero-conductance face.
     """
     dx, dy = np.asarray(dx, dtype=float), np.asarray(dy, dtype=float)
     for widths in (dx, dy):
@@ -539,7 +542,17 @@ def interior_contact_temperature_jumps(dx, dy, interior_power, *,
         if power.shape[-2:] != shape:
             raise ValueError(f"{axis} face powers must have trailing shape {shape}")
         r = _contact_resistance(resistance, shape, axis)
-        jumps[axis] = (power/area)*r
+        insulated = np.isinf(r)
+        if np.any(insulated) and power.size:
+            if interior_traces is None or axis not in interior_traces:
+                raise ValueError(f"{axis} insulated faces need interior_traces to recover temperature jumps")
+            lower, upper = map(np.asarray, interior_traces[axis])
+            if lower.shape != power.shape or upper.shape != power.shape:
+                raise ValueError(f"{axis} interior traces must match face power shape {power.shape}")
+            finite_jump = (power/area)*np.where(insulated, 0., r)
+            jumps[axis] = np.where(insulated, lower-upper, finite_jump)
+        else:
+            jumps[axis] = (power/area)*r
     return jumps
 
 
@@ -571,7 +584,7 @@ def _periodic_seam_jump(cell, seam, conductance_y, dx, resistance):
     if seam is None:
         raise ValueError("return_periodic_jump requires periodic_y=True")
     width = np.asarray(dx)
-    r = _contact_resistance(resistance, width.shape, "periodic y", allow_insulation=True)
+    r = _contact_resistance(resistance, width.shape, "periodic y")
     half_cells = width/conductance_y[-1] + width/conductance_y[0]
     # Scale before adding resistances. Insulation takes the entire cell
     # difference; perfect contact takes none of it.
