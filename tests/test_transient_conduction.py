@@ -936,3 +936,20 @@ def test_periodic_seam_trace_history(relative, record_property):
         errors.append(error)
     assert errors[-1] < 1.3e-5
     assert max(b/a for a,b in zip(errors, errors[1:])) < .26
+
+
+def test_insulated_periodic_seam_transient_limit(record_property):
+    # Removing the seam leaves one link of conductance 2 between unit
+    # areal capacities. The antisymmetric temperatures decay as exp(-4t).
+    times = np.linspace(0., .25, 65)
+    field, wall, heat, traces = solve_transient_conduction(
+        [.75], [.5,.5], 1., 2., {}, times, [[1.],[-1.]], conductivity_y=[[2.],[1.]],
+        periodic_y=True, contact_resistance_y=.125, periodic_contact_resistance_y=np.inf,
+        return_periodic_traces=True, return_wall_power=True, return_face_heat=True)
+    exact = np.exp(-4*times)
+    error = max(np.max(abs(traces["north"][:,0]+exact)), np.max(abs(traces["south"][:,0]-exact)))
+    record_property("max_trace_error_k", float(error))
+    assert error < 8e-6
+    for side, row in (("north",-1), ("south",0)):
+        np.testing.assert_array_equal(traces[side], field[:,row,:])
+        assert not np.any(wall[side]) and not np.any(heat["wall"][side])

@@ -88,12 +88,13 @@ class Grid2D:
         return cls(xf, yf)
 
 
-def _contact_resistance(value, shape, axis):
+def _contact_resistance(value, shape, axis, *, allow_insulation=False):
     resistance = np.asarray(value, dtype=float)
     if resistance.ndim and resistance.shape != shape:
         raise ValueError(f"{axis} contact resistance needs shape {shape} or a scalar")
-    if not np.isfinite(resistance).all() or (resistance < 0).any():
-        raise ValueError(f"{axis} contact resistance must be finite and nonnegative")
+    if not (resistance >= 0).all() or (not allow_insulation and np.isinf(resistance).any()):
+        requirement = "nonnegative (including +inf)" if allow_insulation else "finite and nonnegative"
+        raise ValueError(f"{axis} contact resistance must be {requirement}")
     return resistance
 
 
@@ -482,7 +483,7 @@ def _join_periodic_y(operator, conductance_y, bc, dx, periodic_y, contact_resist
         if np.any(contact_resistance):
             raise ValueError("periodic_contact_resistance_y requires periodic_y")
         return operator, None
-    resistance = _contact_resistance(contact_resistance, dx.shape, "periodic y")
+    resistance = _contact_resistance(contact_resistance, dx.shape, "periodic y", allow_insulation=True)
     if "north" in bc or "south" in bc:
         raise ValueError("periodic_y requires omitting north and south boundary conditions")
     # Each incidence row takes the last-minus-first temperature. The two
@@ -742,6 +743,7 @@ def solve_harmonic_conduction(dx, dy, conductivity, volumetric_heat_capacity, bc
     and (ny-1,nx), positive toward increasing coordinates. periodic_y joins
     north to south. Omit those two wall BCs. periodic_contact_resistance_y
     is an additional areal resistance (m² K/W), scalar or one value per x column.
+    Positive infinity insulates the corresponding column at the seam.
     Their reported face powers are then opposite inward seam transfers.
     contact_resistance_y continues to describe the ny-1 interior faces.
     return_interior_traces appends a final dictionary of complex face temperatures,
@@ -832,7 +834,8 @@ def solve_low_frequency_conduction(dx, dy, conductivity, volumetric_heat_capacit
     """Return steady and first-order coefficients for the exp(+i*omega*t) response.
 
     periodic_contact_resistance_y uses the same scalar or per-column areal
-    resistance as the harmonic solver when periodic_y=True. return_periodic_traces
+    resistance as the harmonic solver when periodic_y=True, including +inf for
+    insulation. return_periodic_traces
     appends north and south seam temperatures to both coefficient outputs.
     Both outputs follow solve_harmonic_conduction's temperature and face-power
     convention. First-order units are K s and W s. Loads and prescribed data
@@ -1034,7 +1037,7 @@ def solve_transient_conduction(dx, dy, conductivity, volumetric_heat_capacity, b
     shape (nt-1,ny,nx) in joules per cell for unit depth. Positive heat
     enters the cell. Any H*Ta supplied in source is counted in "source".
     periodic_contact_resistance_y adds scalar or per-column areal resistance
-    (m² K/W) to the periodic seam. Its default is perfect contact.
+    (m² K/W) to the periodic seam. Zero gives perfect contact and +inf gives insulation.
     return_periodic_traces appends north and south seam temperature histories,
     shaped (nt, nx), in the same temperature coordinates as the cells.
     With periodic_y=True omit the north and south BCs. Those two face powers

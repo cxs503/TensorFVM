@@ -592,3 +592,29 @@ def test_periodic_trace_transfer_and_contact_jump(record_property):
             assert error < 2e-15
             np.testing.assert_allclose(traces["north"]-traces["south"],
                                        resistance*output[1]["south"]/.75, atol=2e-15)
+
+
+def test_partially_insulated_periodic_seam(record_property):
+    from tensorfvm.cht.energy import solve_low_frequency_conduction
+
+    # Force an antisymmetric row mode. The two columns carry the same
+    # temperatures, with tailored loads to account for their different seams.
+    widths = np.array([.3, .7])
+    g = np.array([0., 1.])
+    decay = 2*(2+g)
+    opts = dict(dx=widths, dy=[.5,.5], conductivity=1., conductivity_y=[[2.],[1.]],
+                volumetric_heat_capacity=2., bc={}, periodic_y=True, contact_resistance_y=.125,
+                periodic_contact_resistance_y=[np.inf,.625], return_periodic_traces=True)
+    for label, s in (("harmonic",3j), ("steady",0.)):
+        load = (s+decay)/.5
+        source = np.stack((load,-load))
+        if s:
+            field, wall, traces = solve_harmonic_conduction(**opts, source=source, angular_frequency=3.)
+        else:
+            (field, wall, traces), _ = solve_low_frequency_conduction(**opts, source=source)
+        error = np.max(abs(field-np.array([[1.],[-1.]])))
+        record_property(f"{label}_max_temperature_error_k", float(error))
+        assert error < 2e-15
+        assert wall["south"][0] == wall["north"][0] == 0.
+        assert traces["north"][0] == field[-1,0] and traces["south"][0] == field[0,0]
+        np.testing.assert_allclose(wall["south"], -2*g*widths, atol=2e-15, rtol=0.)
