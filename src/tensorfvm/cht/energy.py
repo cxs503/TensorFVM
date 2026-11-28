@@ -409,7 +409,8 @@ def solve_steady_energy(dx, dy, kappa, flux_e, flux_n, bc, *,
     transport is reported separately in the ledger. With return_interior_power=True,
     info["interior_power"] contains conductive powers through internal faces
     in the +x and +y directions under keys "x" and "y", shaped (ny, nx-1)
-    and (ny-1, nx). Values include the face area for unit depth.
+    and (ny-1, nx). Values include the face area for unit depth. Use
+    interior_contact_temperature_jumps to recover the resistive temperature drops.
     With return_interior_traces=True, info["interior_traces"] has the same axes.
     Each entry is a pair of face temperature arrays reconstructed from the two
     adjacent cells, ordered (west, east) for x and (south, north) for y.
@@ -514,6 +515,32 @@ def _interior_conduction_power(temperature, faces):
     conductance_x,conductance_y = faces[:2]
     return {"x": -conductance_x[:,1:-1]*np.diff(temperature,axis=-1),
             "y": -conductance_y[1:-1,:]*np.diff(temperature,axis=-2)}
+
+
+def interior_contact_temperature_jumps(dx, dy, interior_power, *,
+                                       contact_resistance_x=0., contact_resistance_y=0.):
+    """Recover signed temperature jumps (K) from conductive face powers (W).
+
+    Pass the x and y arrays returned by return_interior_power, and the same
+    widths and areal contact resistances (m² K/W) used in the solve. Positive
+    jumps are west minus east and south minus north. Unit depth is assumed.
+    Leading sample dimensions and complex phasors are preserved. Computing
+    resistance times flux retains small jumps at large absolute temperatures.
+    """
+    dx, dy = np.asarray(dx, dtype=float), np.asarray(dy, dtype=float)
+    for widths in (dx, dy):
+        if widths.ndim != 1 or not widths.size or not np.isfinite(widths).all() or np.any(widths <= 0):
+            raise ValueError("cell widths must be nonempty finite positive vectors")
+    jumps = {}
+    for axis, resistance, shape, area in (
+            ("x", contact_resistance_x, (dy.size, dx.size-1), dy[:, None]),
+            ("y", contact_resistance_y, (dy.size-1, dx.size), dx[None, :])):
+        power = np.asarray(interior_power[axis])
+        if power.shape[-2:] != shape:
+            raise ValueError(f"{axis} face powers must have trailing shape {shape}")
+        r = _contact_resistance(resistance, shape, axis)
+        jumps[axis] = (power/area)*r
+    return jumps
 
 
 def _interior_conduction_traces(T, power, dx, dy, kappa, conductivity_y):

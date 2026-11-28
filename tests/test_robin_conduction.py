@@ -163,3 +163,41 @@ def test_steady_face_temperatures_at_resistive_and_perfect_contacts(vertical, ju
     record_property("max_trace_error_k", float(trace_error))
     record_property("max_jump_error_k", float(jump_error))
     assert max(trace_error, jump_error) < 5e-13
+
+
+@pytest.mark.parametrize("vertical", [False, True])
+@pytest.mark.parametrize("direction", [-1, 1])
+def test_subspacing_contact_jump_from_face_power(vertical, direction, record_property):
+    from tensorfvm.cht.energy import interior_contact_temperature_jumps
+
+    widths = np.array([.125, .375, .25, .25])
+    strips = np.array([.25, .75])
+    k = np.tile([2., 2., .5, .5], (2, 1))
+    resistance = np.tile([0., 1e-15, 0.], (2, 1))
+    if vertical:
+        dx, dy, k = strips, widths, k.T
+        contact = dict(contact_resistance_y=resistance.T)
+        walls, axis = ("south", "north"), "y"
+    else:
+        dx, dy = widths, strips
+        contact = dict(contact_resistance_x=resistance)
+        walls, axis = ("west", "east"), "x"
+    bc = {s: dict(type="dirichlet", values=t) for s, t in zip(walls, (300.+direction, 300.))}
+    _, info = solve_steady_energy(dx, dy, k, np.zeros((len(dy), len(dx)+1)), np.zeros((len(dy)+1, len(dx))),
+                                  bc, return_interior_power=True, return_interior_traces=True, **contact)
+    drop = interior_contact_temperature_jumps(dx, dy, info["interior_power"], **contact)
+    exact = direction*1e-15/(.5/2+.5/.5+1e-15)
+    observed = drop[axis].T if vertical else drop[axis]
+    error = np.max(abs(observed[:, 1]/exact-1))
+    lower, upper = info["interior_traces"][axis]
+    trace_delta = (lower-upper).T if vertical else lower-upper
+    record_property("trace_subtraction_max_abs_error_K", np.max(abs(trace_delta[:, 1]-exact)))
+    record_property("relative_jump_error", error)
+    assert error < 1e-11 and abs(exact) < np.spacing(300.)
+    np.testing.assert_array_equal(observed[:, [0, 2]], 0.)
+    # A sampled complex power history must retain both time and phase.
+    factors = np.array([1+2j, -.3j])[:, None, None]
+    history = {axis: factors*value for axis, value in info["interior_power"].items()}
+    complex_drop = interior_contact_temperature_jumps(dx, dy, history, **contact)
+    for key in drop:
+        np.testing.assert_allclose(complex_drop[key], factors*drop[key], atol=0., rtol=1e-14)
