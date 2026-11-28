@@ -1,0 +1,68 @@
+{
+  "source_commit": "db32458b5e0fed3f1fae02e2a7c39e025b82393b",
+  "benchmark_command": "PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python benchmarks/plate_section_reversal.py",
+  "regression_command": "PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m pytest -q tests/test_transient_conduction.py",
+  "regression": {
+    "tests": 103,
+    "skipped": 0,
+    "failures": 0,
+    "errors": 0
+  },
+  "reference": "x=3/8 in a unit periodic-y plate with west/east Dirichlet values 1 and 0 and unit material properties. Integrate the analytic power 1-0.75*pi*cos(5*pi*x)*exp(-25*pi^2*t) on either side of its zero. Compare the full storage history on each side to the volume integral of the decaying temperature modes.",
+  "runs": [
+    {
+      "n": 16,
+      "steps": 16,
+      "reversal_s": 0.003246567396144723,
+      "analytic_reversal_s": 0.0031526054738387427,
+      "reversal_error_s": 9.396192230598033e-05,
+      "left_right_heat_J": [
+        0.001559400530425532,
+        0.0049673244434278304
+      ],
+      "analytic_left_right_heat_J": [
+        0.0016169468457037867,
+        0.005251311644735942
+      ],
+      "directional_error_J": 0.000283987201308112,
+      "storage_history_error_J": 0.00047153873489581485,
+      "balance_J": 6.835894697521105e-17
+    },
+    {
+      "n": 32,
+      "steps": 32,
+      "reversal_s": 0.003177133417047817,
+      "analytic_reversal_s": 0.0031526054738387427,
+      "reversal_error_s": 2.4527943209074095e-05,
+      "left_right_heat_J": [
+        0.0016034783486223224,
+        0.005180315630723461
+      ],
+      "analytic_left_right_heat_J": [
+        0.0016169468457037867,
+        0.005251311644735942
+      ],
+      "directional_error_J": 7.099601401248153e-05,
+      "storage_history_error_J": 0.00011979485255943917,
+      "balance_J": 2.246466901389965e-16
+    },
+    {
+      "n": 64,
+      "steps": 64,
+      "reversal_s": 0.0031582665590418743,
+      "analytic_reversal_s": 0.0031526054738387427,
+      "reversal_error_s": 5.661085203131563e-06,
+      "left_right_heat_J": [
+        0.0016136392856159645,
+        0.005233570996476113
+      ],
+      "analytic_left_right_heat_J": [
+        0.0016169468457037867,
+        0.005251311644735942
+      ],
+      "directional_error_J": 1.7740648259829093e-05,
+      "storage_history_error_J": 3.005535023617445e-05,
+      "balance_J": 1.3511327473514356e-15
+    }
+  ]
+}
