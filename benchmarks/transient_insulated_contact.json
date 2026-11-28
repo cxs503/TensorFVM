@@ -1,0 +1,35 @@
+{
+  "source_commit": "d3e2dee414c36393c1bc391cfdf6ab4b9ae9318e",
+  "command": "PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m pytest -q tests/test_robin_conduction.py tests/test_transient_conduction.py tests/test_harmonic_conduction.py -o junit_family=legacy --junitxml=/tmp/fvm-cut-transient.xml",
+  "reference": "1 K fixed wall step on a half-metre driven rod with k=C=1. At 0.01, 0.04 and 0.12 s compare cell means and wall uptake against the integrated Dirichlet-Neumann sine series. Reverse the driven end, check every cell and time interval. Separate manufactured check on each of four wall orientations: constant generation Q with the next face insulated gives mean temperature Q*d^2/(3*k) above the prescribed wall.",
+  "regression": {
+    "tests": 200,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "measurements": {
+    "test_internal_insulator_fixed_wall_step[west]": {
+      "n16_field_K": 0.016956407593424705,
+      "n16_uptake_J_m2": 0.0028861188783023545,
+      "n16_cell_balance_J_m2": 1.7780915628762273e-17,
+      "n32_field_K": 0.004175236637409374,
+      "n32_uptake_J_m2": 0.0006986802787205953,
+      "n32_cell_balance_J_m2": 1.214306433183765e-17,
+      "n64_field_K": 0.0010382458390491567,
+      "n64_uptake_J_m2": 0.0001734363124091115,
+      "n64_cell_balance_J_m2": 7.535205098774256e-18
+    },
+    "test_internal_insulator_fixed_wall_step[east]": {
+      "n16_field_K": 0.01695640759342454,
+      "n16_uptake_J_m2": 0.0028861188783023545,
+      "n16_cell_balance_J_m2": 1.8648277366750676e-17,
+      "n32_field_K": 0.004175236637409041,
+      "n32_uptake_J_m2": 0.0006986802787206925,
+      "n32_cell_balance_J_m2": 1.3552527156068805e-17,
+      "n64_field_K": 0.0010382458390496563,
+      "n64_uptake_J_m2": 0.00017343631240891721,
+      "n64_cell_balance_J_m2": 9.86623976961809e-18
+    }
+  }
+}
