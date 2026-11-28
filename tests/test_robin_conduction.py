@@ -125,3 +125,41 @@ def test_steady_conductive_power_excludes_uniform_advective_transport():
     np.testing.assert_allclose(temperature, 4., atol=1e-14, rtol=0.)
     np.testing.assert_allclose(info["interior_power"]["x"], 0., atol=1e-14)
     assert info["interior_power"]["y"].shape == (0, 3)
+
+
+@pytest.mark.parametrize("vertical", [False, True])
+@pytest.mark.parametrize("jump", [-8., 8.])
+def test_steady_face_temperatures_at_resistive_and_perfect_contacts(vertical, jump, record_property):
+    widths = np.array([.125, .375, .25, .25])
+    strips = np.array([.25, .75])
+    normal_k = np.tile([2., 2., .5, .5], (2, 1))
+    contact_r = np.tile([0., .375, 0.], (2, 1))
+    if vertical:
+        dx, dy = strips, widths
+        k, ky = np.ones((4, 2)), normal_k.T
+        sides = ("south", "north")
+        contact = {"contact_resistance_y": contact_r.T}
+    else:
+        dx, dy = widths, strips
+        k, ky = normal_k, .75
+        sides = ("west", "east")
+        contact = {"contact_resistance_x": contact_r}
+    bc = {s: {"type": "dirichlet", "values": t} for s, t in zip(sides, (10.+jump, 10.))}
+    _, info = solve_steady_energy(dx, dy, k, np.zeros((len(dy), len(dx)+1)),
+                                  np.zeros((len(dy)+1, len(dx))), bc, conductivity_y=ky,
+                                  return_interior_traces=True, **contact)
+    assert "interior_power" not in info
+    q = jump/(.5/2 + .375 + .5/.5)
+    # Resistances measured from the first wall to each side of each face.
+    upstream = np.array([.125/2, .5/2, .5/2+.375+.25/.5])
+    downstream = upstream + contact_r[0]
+    a, b = info["interior_traces"]["y" if vertical else "x"]
+    if vertical:
+        a, b = a.T, b.T
+    assert a.shape == b.shape == (2, 3)
+    trace_error = max(np.max(abs(a-(10.+jump-q*upstream))),
+                      np.max(abs(b-(10.+jump-q*downstream))))
+    jump_error = np.max(abs(a-b-q*contact_r))
+    record_property("max_trace_error_k", float(trace_error))
+    record_property("max_jump_error_k", float(jump_error))
+    assert max(trace_error, jump_error) < 5e-13
