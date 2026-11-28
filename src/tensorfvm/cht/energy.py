@@ -377,7 +377,8 @@ def _assemble_energy(dx, dy, kappa, flux_e, flux_n, bc, source, contact_resistan
 def solve_steady_energy(dx, dy, kappa, flux_e, flux_n, bc, *,
                         t_init=None, tol=1e-13, max_picard=500, dc_relax=1.0,
                         high_order=True, source=0.0, contact_resistance_x=0.0,
-                        contact_resistance_y=0.0, conductivity_y=None, return_wall_power=False):
+                        contact_resistance_y=0.0, conductivity_y=None, return_wall_power=False,
+                        return_interior_power=False):
     """Solve ``div(u T) = div(kappa grad T) + source`` with the CHT face conductance.
 
     Parameters
@@ -404,7 +405,10 @@ def solve_steady_energy(dx, dy, kappa, flux_e, flux_n, bc, *,
     ``(T, info)`` where ``info`` holds the Picard history and the ledger.
     With return_wall_power=True, info["wall_power"] maps each wall to the
     inward conductive power per face (W for unit depth). Advective energy
-    transport is reported separately in the ledger.
+    transport is reported separately in the ledger. With return_interior_power=True,
+    info["interior_power"] contains conductive powers through internal faces
+    in the +x and +y directions under keys "x" and "y", shaped (ny, nx-1)
+    and (ny-1, nx). Values include the face area for unit depth.
     """
     ny, nx = kappa.shape
     A, b, faces = _assemble_energy(dx, dy, kappa, flux_e, flux_n, bc, source,
@@ -439,6 +443,8 @@ def solve_steady_energy(dx, dy, kappa, flux_e, flux_n, bc, *,
         info["wall_power"] = {
             side: _conductive_wall_power(btype[side], bval[side], conductance, area, state[cells])
             for side, cells, conductance, _, _, area in side_specs}
+    if return_interior_power:
+        info["interior_power"] = _interior_conduction_power(T, faces)
     return T, info
 
 

@@ -79,3 +79,49 @@ def test_steady_face_powers_obey_film_and_signed_generation_balance():
         expected = -x/n if s in ("west","south") else x/n
         np.testing.assert_allclose(face, expected, rtol=0, atol=1e-14)
         assert abs(face.sum()-info["ledger"].boundary[s]) < 1e-14
+
+
+@pytest.mark.parametrize("vertical", [False, True])
+@pytest.mark.parametrize("jump", [-8., 8.])
+def test_steady_interior_power_layered_slab(vertical, jump, record_property):
+    widths = np.array([.125, .375, .25, .25])
+    strips = np.array([.125, .375, .75])
+    normal_k = np.tile([2., 2., .5, .5], (3, 1))
+    resistance = np.tile([0., .375, 0.], (3, 1))
+    sides = ("west", "east")
+    dx, dy, kx, ky = widths, strips, normal_k, 3.
+    contact = {"contact_resistance_x": resistance}
+    if vertical:
+        dx, dy, kx, ky = strips, widths, np.full((4, 3), 3.), normal_k.T
+        sides = ("south", "north")
+        contact = {"contact_resistance_y": resistance.T}
+    bc = {s: {"type": "robin", "values": t, "film_coefficient": h}
+          for s, t, h in zip(sides, (10.+jump, 10.), (4., 8.))}
+    _, info = solve_steady_energy(dx, dy, kx, np.zeros((len(dy), len(dx)+1)),
+                                  np.zeros((len(dy)+1, len(dx))), bc, conductivity_y=ky,
+                                  return_wall_power=True, return_interior_power=True, **contact)
+    # Series resistance per unit area includes both films, both layers and the contact.
+    expected = strips*jump/(1/4 + .5/2 + .375 + .5/.5 + 1/8)
+    interior = info["interior_power"]
+    assert interior["x"].shape == (len(dy), len(dx)-1)
+    assert interior["y"].shape == (len(dy)-1, len(dx))
+    axial, lateral = (interior["y"].T, interior["x"]) if vertical else (interior["x"], interior["y"])
+    power_error = np.max(np.abs(axial-expected[:, None]))
+    wall_mismatch = np.max(np.abs(axial[:, -1]+info["wall_power"][sides[1]]))
+    record_property("axial_max_error_w", float(power_error))
+    record_property("lateral_max_power_w", float(np.max(np.abs(lateral))))
+    record_property("wall_mismatch_w", float(wall_mismatch))
+    assert max(power_error, np.max(np.abs(lateral)), wall_mismatch) < 5e-13
+
+
+def test_steady_conductive_power_excludes_uniform_advective_transport():
+    dx, dy = np.array([.25, .5, .25]), np.array([.75])
+    flux_x, flux_y = np.full((1, 4), 1.5), np.zeros((2, 3))
+    bc = {s: {"type": "dirichlet", "values": 4.} for s in ("west", "east")}
+    args = (dx, dy, np.ones((1, 3)), flux_x, flux_y, bc)
+    _, default = solve_steady_energy(*args)
+    temperature, info = solve_steady_energy(*args, return_interior_power=True)
+    assert "interior_power" not in default
+    np.testing.assert_allclose(temperature, 4., atol=1e-14, rtol=0.)
+    np.testing.assert_allclose(info["interior_power"]["x"], 0., atol=1e-14)
+    assert info["interior_power"]["y"].shape == (0, 3)
