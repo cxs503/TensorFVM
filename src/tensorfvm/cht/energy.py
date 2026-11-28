@@ -451,15 +451,7 @@ def solve_steady_energy(dx, dy, kappa, flux_e, flux_n, bc, *,
         if return_interior_power:
             info["interior_power"] = power
         if return_interior_traces:
-            # Extrapolate each cell through its own half-cell resistance.
-            flux_x = power["x"]/dy[:, None]
-            flux_y = power["y"]/dx[None, :]
-            half_x = (0.5*dx[None, :])/kappa
-            half_y = (0.5*dy[:, None])/(kappa if conductivity_y is None else conductivity_y)
-            info["interior_traces"] = {
-                "x": (T[:, :-1] - flux_x*half_x[:, :-1], T[:, 1:] + flux_x*half_x[:, 1:]),
-                "y": (T[:-1, :] - flux_y*half_y[:-1, :], T[1:, :] + flux_y*half_y[1:, :]),
-            }
+            info["interior_traces"] = _interior_conduction_traces(T, power, dx, dy, kappa, conductivity_y)
     return T, info
 
 
@@ -516,6 +508,20 @@ def _interior_conduction_power(temperature, faces):
     conductance_x,conductance_y = faces[:2]
     return {"x": -conductance_x[:,1:-1]*np.diff(temperature,axis=-1),
             "y": -conductance_y[1:-1,:]*np.diff(temperature,axis=-2)}
+
+
+def _interior_conduction_traces(T, power, dx, dy, kappa, conductivity_y):
+    """Extrapolate each cell through its own normal half-cell resistance."""
+    dx, dy = np.asarray(dx), np.asarray(dy)
+    flux_x = power["x"]/dy[:, None]
+    flux_y = power["y"]/dx[None, :]
+    half_x = (0.5*dx[None, :])/np.broadcast_to(kappa, T.shape)
+    ky = kappa if conductivity_y is None else conductivity_y
+    half_y = (0.5*dy[:, None])/np.broadcast_to(ky, T.shape)
+    return {
+        "x": (T[:, :-1] - flux_x*half_x[:, :-1], T[:, 1:] + flux_x*half_x[:, 1:]),
+        "y": (T[:-1, :] - flux_y*half_y[:-1, :], T[1:, :] + flux_y*half_y[1:, :]),
+    }
 
 
 def _second_order_wall(side, cells, mask, area, dx, dy, k, conductivity_y, faces):
@@ -687,7 +693,7 @@ def solve_harmonic_conduction(dx, dy, conductivity, volumetric_heat_capacity, bc
                               contact_resistance_x=0., contact_resistance_y=0.,
                               return_interior_power=False, periodic_y=False, heat_loss_coefficient=0.,
                               dirichlet_flux_order=1, return_storing_wall_response=False, return_uniform_rate=False,
-                              bulk_ambient_temperature=None, return_cell_power=False):
+                              bulk_ambient_temperature=None, return_cell_power=False, return_interior_traces=False):
     """Return cell temperature and inward power per wall face for unit depth.
 
     Use Re(phasor * exp(iωt)), with positive angular frequency in rad/s.
@@ -719,6 +725,9 @@ def solve_harmonic_conduction(dx, dy, conductivity, volumetric_heat_capacity, bc
     north to south with perfect thermal contact. Omit those two wall BCs.
     Their reported face powers are then opposite inward seam transfers.
     contact_resistance_y continues to describe the ny-1 interior faces.
+    return_interior_traces appends a final dictionary of complex face temperatures,
+    ordered (west, east) for x and (south, north) for y. These use the same
+    temperature datum as the cell output and exclude the periodic seam.
     dirichlet_flux_order=2 reconstructs fixed-wall flux from two normal cell means.
     """
     if not np.isfinite(angular_frequency) or angular_frequency <= 0:
@@ -754,6 +763,10 @@ def solve_harmonic_conduction(dx, dy, conductivity, volumetric_heat_capacity, bc
         cell = result[0]
         result += (dict(source=faces[5],bulk=bulk_conductance*(ambient-cell),
                         storage=mass.reshape(cell.shape)*(rate+1j*angular_frequency*cell)),)
+    if return_interior_traces:
+        cell = result[0]
+        power = result[2] if return_interior_power else _interior_conduction_power(cell, faces)
+        result += (_interior_conduction_traces(cell, power, dx, dy, conductivity, conductivity_y),)
     return (rate,*result) if return_uniform_rate else result
 
 

@@ -436,3 +436,46 @@ def test_low_frequency_cell_storage_includes_common_heating_and_relative_field()
     np.testing.assert_allclose(dc[-1]["storage"][0],mass*rate)
     np.testing.assert_allclose(lag[-1]["storage"],mass*dc[0])
     np.testing.assert_allclose(lag[-1]["storage"].sum(),0.,atol=1e-15)
+
+
+@pytest.mark.parametrize("vertical", [False, True])
+def test_harmonic_contact_traces_against_two_layer_transfer(vertical, record_property):
+    from scipy.linalg import expm
+
+    omega, resistance = 2., .375
+    hot, cold = 2.+.5j, -.3j
+    # Transfer the continuum state (temperature, positive axial heat flux).
+    first = expm(.5*np.array([[0., -1/2], [-1j*omega*3., 0.]]))
+    second = expm(.5*np.array([[0., -1/.5], [-1j*omega*1.5, 0.]]))
+    contact = np.array([[1., -resistance], [0., 1.]])
+    transfer = second @ contact @ first
+    initial_flux = (cold-transfer[0, 0]*hot)/transfer[0, 1]
+    upstream = first @ [hot, initial_flux]
+    exact = np.array([upstream[0], (contact @ upstream)[0]])
+    errors = []
+    for n in (16, 32, 64):
+        widths = np.full(n, 1/n)
+        k = np.repeat([2., .5], n//2)[None, :]
+        capacity = np.repeat([3., 1.5], n//2)[None, :]
+        r = np.zeros((1, n-1))
+        cut = n//2-1
+        r[0, cut] = resistance
+        if vertical:
+            dx, dy, kx, ky = [.75], widths, 1., k.T
+            capacity = capacity.T
+            sides, axis, options = ("south", "north"), "y", {"contact_resistance_y": r.T}
+        else:
+            dx, dy, kx, ky = widths, [.75], k, 1.
+            sides, axis, options = ("west", "east"), "x", {"contact_resistance_x": r}
+        bc = {s: {"type": "dirichlet", "values": v} for s, v in zip(sides, (hot, cold))}
+        result = solve_harmonic_conduction(dx, dy, kx, capacity, bc, omega, conductivity_y=ky,
+                                          return_interior_traces=True, return_interior_power=n==64, **options)
+        observed = np.array([face.ravel()[cut] for face in result[-1][axis]])
+        err = max(abs(observed-exact))/abs(hot-cold)
+        errors.append(err)
+        record_property(f"normalized_phasor_error_n{n}", err)
+        if n==64:
+            q = result[2][axis].ravel()[cut]/.75
+            assert abs(observed[0]-observed[1]-q*resistance) < 2e-15
+    assert errors[-1] < .0003
+    assert max(b/a for a, b in zip(errors, errors[1:])) < .27
