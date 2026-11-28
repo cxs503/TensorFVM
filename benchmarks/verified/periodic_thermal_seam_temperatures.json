@@ -1,0 +1,30 @@
+{
+  "source_commit": "ba45e1446633c7353eb79c7daf33551b9dd5cd2b",
+  "command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q -rs tests/test_robin_conduction.py tests/test_harmonic_conduction.py tests/test_transient_conduction.py tests/test_cht_conjugate_anchors.py -o junit_family=legacy --junitxml=/tmp/fvm-periodic-traces.xml",
+  "passed": 193,
+  "skipped": [
+    "test_cylinder_conduction_limit_is_exact",
+    "test_cylinder_drag_and_nusselt_re40"
+  ],
+  "reference": "Two unit-areal-capacity volumes in a periodic ring. For seam conductance G the signed row temperatures are +v and -v, north trace (-1+G/2)v and south trace (1-G/4)v. Compare perfect and resistive contacts in frequency space and compare transient histories in absolute and relative temperature coordinates with exp(-6t).",
+  "measurements": {
+    "test_periodic_trace_transfer_and_contact_jump": {
+      "harmonic_R0.0_max_error": 1.734723475976807e-17,
+      "steady_R0.0_max_error": 2.0816681711721685e-17,
+      "first_R0.0_max_error": 3.0357660829594124e-18,
+      "harmonic_R0.625_max_error": 1.3877787807814457e-17,
+      "steady_R0.625_max_error": 1.3877787807814457e-17,
+      "first_R0.625_max_error": 3.469446951953614e-18
+    },
+    "test_periodic_seam_trace_history[False]": {
+      "max_trace_error_k_steps_16": 0.0002021758164687526,
+      "max_trace_error_k_steps_32": 5.052642183045464e-05,
+      "max_trace_error_k_steps_64": 1.2630504215849214e-05
+    },
+    "test_periodic_seam_trace_history[True]": {
+      "max_trace_error_k_steps_16": 0.00020217581645060045,
+      "max_trace_error_k_steps_32": 5.052642181263556e-05,
+      "max_trace_error_k_steps_64": 1.2630504232113982e-05
+    }
+  }
+}
