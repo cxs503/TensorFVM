@@ -1,0 +1,96 @@
+{
+  "source_commit": "8ad3e8c422c2c1b60c0f6eb97792658d3dc306bf",
+  "benchmark_command": "PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python benchmarks/plate_section_reversal.py --double-reversal",
+  "regression_command": "PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m pytest -q tests/test_transient_conduction.py",
+  "regression": {
+    "tests": 103,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "single_reversal_matches_archive": true,
+  "reference": "On the unit periodic-y plate, choose axial modes 3*pi and 5*pi to place exact zeros at 0.003 and 0.015 s. Integrate each exponential analytically in time to get three signed heats. Independently integrate temperature change over the two subdomains. Reconstruct each crossing from the two numerical endpoint powers and compare both triangular parts to native integrated face heat.",
+  "runs": [
+    {
+      "n": 16,
+      "steps": 32,
+      "reversal_times_s": [
+        0.003265698157804439,
+        0.014921241656122592
+      ],
+      "analytic_reversal_times_s": [
+        0.003,
+        0.015
+      ],
+      "reversal_error_s": 0.00026569815780443876,
+      "signed_lobe_heat_J": [
+        0.0018090451778330777,
+        -0.0027133006190600195,
+        0.0029284127107293404
+      ],
+      "analytic_signed_lobe_heat_J": [
+        0.0018155587766965147,
+        -0.00330557166800894,
+        0.0030348454560481554
+      ],
+      "directional_error_J": 0.0005922710489489206,
+      "split_step_residual_J": 4.743384504624082e-20,
+      "storage_history_error_J": 0.0016062734415221505,
+      "balance_J": 4.163336342344337e-17
+    },
+    {
+      "n": 32,
+      "steps": 64,
+      "reversal_times_s": [
+        0.003062472401660003,
+        0.014989750327754795
+      ],
+      "analytic_reversal_times_s": [
+        0.003,
+        0.015
+      ],
+      "reversal_error_s": 6.247240166000305e-05,
+      "signed_lobe_heat_J": [
+        0.0018146307895065227,
+        -0.0031589036279835686,
+        0.003004821388420517
+      ],
+      "analytic_signed_lobe_heat_J": [
+        0.0018155587766965147,
+        -0.00330557166800894,
+        0.0030348454560481554
+      ],
+      "directional_error_J": 0.00014666804002537144,
+      "split_step_residual_J": 2.371692252312041e-20,
+      "storage_history_error_J": 0.00039525701610026304,
+      "balance_J": 1.5265566588595902e-16
+    },
+    {
+      "n": 64,
+      "steps": 128,
+      "reversal_times_s": [
+        0.003016262292559547,
+        0.014997931009309552
+      ],
+      "analytic_reversal_times_s": [
+        0.003,
+        0.015
+      ],
+      "reversal_error_s": 1.626229255954686e-05,
+      "signed_lobe_heat_J": [
+        0.0018153506354466496,
+        -0.003268987172515577,
+        0.003027139836855097
+      ],
+      "analytic_signed_lobe_heat_J": [
+        0.0018155587766965147,
+        -0.00330557166800894,
+        0.0030348454560481554
+      ],
+      "directional_error_J": 3.6584495493363015e-05,
+      "split_step_residual_J": 4.870439446712227e-21,
+      "storage_history_error_J": 9.841522151152193e-05,
+      "balance_J": 1.6792123247455493e-15
+    }
+  ]
+}
