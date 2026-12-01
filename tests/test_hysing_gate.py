@@ -180,6 +180,19 @@ class TestBubbleMetrics:
         record_property("analytic", expected)
         assert abs(value-expected) < .003
 
+    def test_gas_weighted_rise_from_staggered_velocity(self):
+        import torch
+
+        # Gas volumes 1, 1/2 and 1/4 have signed centre speeds -1, 4 and 3.
+        alpha = torch.tensor([[0., .5], [.75, 1.]])
+        velocity = torch.tensor([[-3., 2.], [1., 6.], [5., 20.]])
+        result = bubble_metrics(alpha, .2, .3, vertical_face_velocity=velocity)
+        assert result["rise_velocity"] == pytest.approx((-1.+.5*4+.25*3)/1.75)
+        empty = bubble_metrics(torch.ones_like(alpha), .2, .3, vertical_face_velocity=velocity)
+        assert empty["rise_velocity"] is None
+        with pytest.raises(ValueError, match="shape"):
+            bubble_metrics(alpha, .2, .3, vertical_face_velocity=velocity[:-1])
+
     def test_centroid_centered(self):
         import torch
         # Single cell bubble in the center
@@ -251,6 +264,7 @@ class TestHysingLegFast:
         assert rec["steps"] > 0
         assert rec["diverged"] is False
         assert rec["terminal_velocity"] >= 0
+        assert rec["peak_gas_rise_velocity"] == max(m["rise_velocity"] for m in result["history"])
         assert rec["min_circularity"] >= 0
         assert rec["worst_step_drift"] >= 0
         # Reference values are present

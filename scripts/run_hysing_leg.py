@@ -52,7 +52,7 @@ def run_with_fields(cpd: int, end_time: float, pressure_form: str,
         if solver.time + dt > end_time:
             dt = end_time - solver.time
         solver.step(dt)
-        m = bubble_metrics(solver.alpha, dx, dy)
+        m = bubble_metrics(solver.alpha, dx, dy, vertical_face_velocity=solver.v)
         m["time"] = float(solver.time)
         m["umax"] = float(max(solver.u.abs().max(), solver.v.abs().max()))
         history.append(m)
