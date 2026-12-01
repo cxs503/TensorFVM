@@ -7,18 +7,13 @@ half being the Zalesak slotted disk).
 
 Reference
 ---------
-Hysing, S., Turek, S., Kuzmin, D., Parolini, N., Lohner, R., Turek, S.,
-& van Brummelen, H. (2009). Quantitative benchmark computations of two-dimensional
-bubble dynamics. *International Journal for Numerical Methods in Fluids*, 60(11),
-1259-1288.
+Hysing et al. (2009), Quantitative benchmark computations of two-dimensional
+bubble dynamics, doi:10.1002/fld.1934. Shape is measured by the perimeter of
+the equal-area circle divided by the reconstructed interface length.
 
-The benchmark defines two cases; we implement **Case 2** (Eo = 10, M = 1e-3)
-which is the most widely cited.  The reference values are taken from Table II
-of the paper (2-D, level-set reference solution on a very fine mesh):
-
-* Terminal velocity ``U_T = 0.2342`` (dimensionless, in units of ``sqrt(g d)``)
-* Circularity ``c = 0.4644`` at ``t = 3`` (minimum during rise)
-* Centroid y-position ``y_c = 1.984`` at ``t = 3``
+The run uses the repository's bubble-unit configuration and legacy comparison
+constants listed below. Their mapping to the published case and unit system
+remains open (docs/GAP-FVM-TWOPHASE/HYSING-DECLARED-RESOLUTION.md, F3).
 
 Gates
 -----
@@ -71,7 +66,7 @@ __all__ = [
 ]
 
 # --------------------------------------------------------------------------- #
-# Reference values from Hysing et al. (2009), Table II, Case 2
+# Legacy campaign targets; case and unit provenance is unresolved (F3).
 # --------------------------------------------------------------------------- #
 
 #: Declared (gated) resolution in cells per bubble diameter.  The Hysing leg is
@@ -334,17 +329,15 @@ def bubble_metrics(alpha: torch.Tensor, dx: float, dy: float) -> dict:
     xc = float((bubble_np * xs[None, :]).sum() / total)
     yc = float((bubble_np * ys[:, None]).sum() / total)
 
-    # Circularity c = 4 pi A / P^2 with sub-cell area and a marching-squares
-    # contour length (a stair-case edge count biases P high => c far below 1
-    # even for a perfect disc; measured 0.64 at 8 cells/diameter).
+    # Hysing circularity is the equal-area circle perimeter divided by the
+    # measured bubble perimeter (Hysing et al., doi:10.1002/fld.1934).
     if (bubble_np > 0.5).sum() < 4:
         return {"volume": volume, "xc": xc, "yc": yc, "circularity": 0.0}
     area = volume
     # One Laplacian pass before contouring: a *binary* indicator has whole node
     # plateaus pinned at the 0.5 level, so the raw marching-squares length is
-    # ~+1.5 % high on a perfect digital disc (=> circularity 2-3 % low, a third
-    # of the 10 % gate).  One pass costs 0.5 % and keeps c <= 1 for a disc;
-    # the estimator is exact (1e-6) on an analytically smooth field.
+    # biased on a digital disc. Smooth the contour input but retain the
+    # volume fraction integral for the equal-area reference circle.
     smooth = bubble_np
     for _ in range(1):
         pad = np.pad(smooth, 1, mode="edge")
@@ -353,7 +346,7 @@ def bubble_metrics(alpha: torch.Tensor, dx: float, dy: float) -> dict:
     if perimeter < 1e-12:
         circularity = 0.0
     else:
-        circularity = 4.0 * math.pi * area / (perimeter ** 2)
+        circularity = 2.0 * math.sqrt(math.pi * area) / perimeter
 
     return {"volume": volume, "xc": xc, "yc": yc, "circularity": circularity}
 
@@ -470,14 +463,14 @@ def run_hysing_leg(
         "terminal_velocity": u_t,
         "peak_velocity": peak_velocity,
         "min_circularity": min_circularity,
+        "circularity_definition": "equal_area_circle_perimeter_over_interface_perimeter",
         "worst_step_drift": worst_step_drift,
         "total_volume_drift": history[-1]["volume_drift"] if history else 0.0,
         "diverged": diverged,
         "steps": len(history),
         "declared": cells_per_diameter == DECLARED_CPD,
         "reference": {
-            "source": "Hysing et al. (2009) Int. J. Numer. Meth. Fluids 60, "
-                      "1259-1288, Table II, Case 2 (Eo=10, M=1e-3)",
+            "source": "Legacy campaign targets; published case and unit mapping unverified (F3)",
             "terminal_velocity": HYSING_REF_UT,
             "min_circularity": HYSING_REF_CIRCULARITY,
             "centroid_y_at_t3": HYSING_REF_YC,

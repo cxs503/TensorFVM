@@ -157,6 +157,29 @@ class TestBubbleMetrics:
         assert abs(m["circularity"] - 1.0) < 0.02
         assert abs(m["volume"] - math.pi * r ** 2) / (math.pi * r ** 2) < 0.03
 
+    @pytest.mark.parametrize("aspect", [2., 4.])
+    def test_ellipse_circularity(self, aspect, record_property):
+        import numpy as np
+        import torch
+        from scipy.special import ellipe
+
+        # Exact ellipse perimeter from the complete elliptic integral of
+        # the second kind. An elongated bubble distinguishes Phi from Phi².
+        a, b = .375, .375/aspect
+        n = 256
+        centers = (np.arange(n)+.5)/n-.5
+        offsets = ((np.arange(8)+.5)/8-.5)/n
+        gas = np.zeros((n, n))
+        for ox in offsets:
+            for oy in offsets:
+                gas += ((centers[None, :]+ox)/a)**2 + ((centers[:, None]+oy)/b)**2 < 1.
+        alpha = torch.from_numpy(1.-gas/len(offsets)**2)
+        value = bubble_metrics(alpha, 1/n, 1/n)["circularity"]
+        expected = 2*math.pi*math.sqrt(a*b)/(4*a*ellipe(1-(b/a)**2))
+        record_property("measured", value)
+        record_property("analytic", expected)
+        assert abs(value-expected) < .003
+
     def test_centroid_centered(self):
         import torch
         # Single cell bubble in the center
