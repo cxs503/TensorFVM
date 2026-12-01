@@ -1,5 +1,12 @@
 # Hysing leg at the declared resolution (cpd=16) — m16901
 
+The historical `min_circularity` values in this report used `4*pi*A/P²`.
+The current leg uses the equal-area perimeter ratio `2*sqrt(pi*A)/P` and
+also samples the gas-volume-weighted vertical velocity on every step.
+The archived centroid-difference peak and final-window speed remain distinct
+observables. Fresh runs at both resolutions, with the converted historical
+shape values alongside them, are in the [observable verification record](artifacts/leg_hysing/hysing_observables_verified.json).
+
 - Anchor: `GAP-FVM-TWOPHASE` (feature_ledger, in_progress), verification debt D9
   (`docs/VERIFICATION_DEBT_LEDGER.md` §4b).
 - Predecessor: `docs/GAP-FVM-TWOPHASE/HYSING-LEG-REPAIR.md` (m16730) fixed the three
