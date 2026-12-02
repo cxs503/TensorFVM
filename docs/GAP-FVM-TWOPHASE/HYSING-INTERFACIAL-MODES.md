@@ -52,8 +52,10 @@ Switch from divergence curvature to the three- or five-column estimator at the s
 |---:|---|---:|---:|---:|---:|---:|---:|
 | 16 | adaptive_height | 1.147188 | 0.220768 | 4 | < 1e-12 | 0.00194 | 0.05244 |
 | 16 | height_fourth | 1.147163 | 0.220690 | 4 | < 1e-12 | 0.00198 | 0.05289 |
+| 32 | adaptive_height | 1.145425 | 0.220466 | 0 | < 1e-12 | 0.02226 | 0.14932 |
+| 32 | height_fourth | 1.145417 | 0.220446 | 0 | < 1e-12 | 0.02264 | 0.15419 |
 
-At 16 cells both branches retain four detached contours and negligible geometric overlap with the TP2D skirt. The improvement on smooth graph modes does not establish physical breakup accuracy. [Coupled endpoints, flux budgets and reference contours](artifacts/leg_hysing/coupled_height_curvature.json)
+At 16 cells both branches retain four detached contours and negligible geometric overlap with the TP2D skirt. At 32 cells both end with one main contour and no detached satellites. Switching from three to five columns changes the MooNMD overlap from 0.14932 to 0.15419. The improvement on smooth graph modes does not establish physical breakup accuracy. [Coupled endpoints, flux budgets and reference contours](artifacts/leg_hysing/coupled_height_curvature.json)
 
 ## Reproduce
 
@@ -66,7 +68,7 @@ python scripts/verify_hysing_interfacial_mode.py --cells 64 128 --modes 8 --stee
 python scripts/verify_capillary_wave_geometry.py
 python scripts/verify_hysing_fragment_equilibrium.py --cpd 16 32 64 --curvature adaptive_height height_fourth
 # LETHE contains the reference contour revision 156cc051038a296fb16897f1a942c54d6b3b44ba.
-python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 --pressure-preconditioner amg --late-curvature adaptive_height --geometric-overlap
-python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 --pressure-preconditioner amg --late-curvature height_fourth --geometric-overlap
+python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 32 --pressure-preconditioner amg --late-curvature adaptive_height --geometric-overlap
+python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 32 --pressure-preconditioner amg --late-curvature height_fourth --geometric-overlap
 python scripts/verify_hysing_units.py --duration .1 --vof-scheme plic --mass-momentum --conservative-stress --harmonic-vertex --pressure-preconditioner amg --curvature height_fourth
 ```
