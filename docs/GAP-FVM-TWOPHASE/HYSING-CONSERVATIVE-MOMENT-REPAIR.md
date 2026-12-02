@@ -144,3 +144,20 @@ The coupled comparison adds `--donor-volume-fit lvira` to the 2–3 s feedback r
 | 16 | 57 | LVIRA | 184.45 | 251.88 | 158.91 | 6.504 |
 
 On the coarsest grid, volume fitting improves all three terminal contour errors and the speed RMS. Native PLIC in the same run has a lower speed RMS of 38.005 mm/s. At 16 cells the fitted normal reduces speed RMS by 0.478 mm/s and slightly improves the MooNMD contour. The TP2D and FreeLIFE contour errors increase by 11.55 and 23.52 cm². [Common times, gas balance, trajectory errors and terminal contour errors](artifacts/leg_hysing/donor_volume_fit_feedback.json)
+
+### Subcell area and a quadratic height donor
+
+For the same polygon-derived cell fractions, intersect each PLIC gas half-plane with the original polygon. The symmetric difference is twice the gas area outside that intersection. At 32 cells per diameter, Youngs → LVIRA changes this difference from 4.86 → 4.40 cm² (TP2D), 35.04 → 27.48 cm² (FreeLIFE) and 26.47 → 24.88 cm² (MooNMD). These are errors in reconstructing the given terminal fractions. The coupled contour errors above also include the evolution of those fractions.
+
+A second reconstruction uses the three adjacent column integrals of a single-valued interface to fit a quadratic height. It integrates the two centered first moments analytically when the graph lies wholly inside the donor cell. On folded profiles, near boundaries without a full stencil or where the graph crosses the top or bottom of the donor, it uses Youngs. The coupled transfer continues to use its existing geometric flux operator with these input moments.
+
+| Cells per diameter | TP2D moment error change vs Youngs | FreeLIFE | MooNMD |
+|---:|---:|---:|---:|
+| 8 | +0.50% | +0.25% | +0.40% |
+| 16 | −2.39% | −0.71% | −0.71% |
+| 32 | −5.06% | −0.79% | −0.64% |
+| 64 | −14.19% | −1.40% | −1.41% |
+
+At 64 cells the quadratic fit applies to 150, 156 and 149 cells respectively. The local regression integrates an independently sampled quadratic in both coordinate directions and with either occupied side. Reproduce the polygon comparison with `python scripts/verify_hysing_donor_volume_fit.py "$FEATFLOW"` and the coupled comparison with `--donor-volume-fit height_quadratic`. [Moment errors, fit counts and geometric area differences](artifacts/leg_hysing/donor_volume_fit_geometry.json)
+
+In the 8-cell coupled run from 2 to 3 s, Youngs and the quadratic donor take 22 common steps. The quadratic fit changes the three terminal contour errors by less than 0.03 cm² and the rise-speed RMS from 40.394 to 40.397 mm/s. The static subcell improvement at higher resolution therefore needs a separate dynamical check. [Common times and per-branch errors](artifacts/leg_hysing/quadratic_height_feedback.json)

@@ -549,6 +549,56 @@ def band_plane_constants(fraction, normal, projected_moment):
     return plane_constant(beta,n,eps=0.), plane_constant((beta+f).clamp_max(1.),n,eps=0.)
 
 
+def parabolic_height_moments(fraction: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    """Centered unit-cell moments of a contained quadratic height graph.
+
+    Fit three column integrals on a 5-by-3 stencil. The validity mask
+    excludes boundaries, folded profiles and graphs that leave the target
+    cell. Unresolved cells have zero output and require a separate donor fit.
+    """
+    f = validate_alpha(fraction, "fraction").to(torch.float64)
+    if f.ndim != 2:
+        raise ValueError("parabolic height moments require a 2-D fraction field")
+
+    def vertical(field):
+        moments = field.new_zeros((*field.shape, 2))
+        slope_size = torch.full_like(field, torch.inf)
+        if field.shape[0] < 5 or field.shape[1] < 3:
+            return moments, slope_size
+        patch = field.unfold(0, 5, 1).unfold(1, 3, 1)
+        # Orient the vertical coordinate so occupied material lies below the graph.
+        below = patch[..., 0, 1] > patch[..., -1, 1]
+        columns = torch.where(below[..., None, None], patch, patch.flip(-2))
+        heights = columns.sum(dim=-2)
+        left, centre, right = heights.unbind(-1)
+        slope = (right - left) * 0.5
+        quadratic = (left + right) * 0.5 - centre
+        area = columns[..., 2, 1]
+        valid = ((area > 0) & (area < 1)
+                 & (columns[..., 0, :] == 1).all(-1) & (columns[..., -1, :] == 0).all(-1)
+                 & (columns[..., 1:, :] <= columns[..., :-1, :]).all(-1).all(-1)
+                 & (columns[..., 1, 1] == 1) & (columns[..., 3, 1] == 0))
+        # H(x) = area + slope*x + quadratic*(x² - 1/12), -1/2 <= x <= 1/2.
+        endpoint = area + quadratic / 6
+        vertex = (-slope / (2 * torch.where(quadratic != 0, quadratic, 1))).clamp(-0.5, 0.5)
+        interior = area + slope * vertex + quadratic * (vertex.square() - 1/12)
+        valid &= ((endpoint - slope.abs()/2 >= 0) & (endpoint + slope.abs()/2 <= 1)
+                  & (interior >= 0) & (interior <= 1))
+        vertical_moment = (area.square() - area + slope.square()/12 + quadratic.square()/180) / 2
+        fitted = torch.stack((slope/12, torch.where(below, vertical_moment, -vertical_moment)), dim=-1)
+        moments[2:-2, 1:-1] = torch.where(valid[..., None], fitted, 0.)
+        slope_size[2:-2, 1:-1] = torch.where(valid, slope.abs(), torch.inf)
+        return moments, slope_size
+
+    along_y, slope_y = vertical(f)
+    along_x, slope_x = vertical(f.T)
+    along_x, slope_x = along_x.transpose(0, 1).flip(-1), slope_x.T
+    selected = torch.where((slope_x < slope_y)[..., None], along_x, along_y)
+    # Equal slopes have no preferred coordinate axis.
+    selected = torch.where((slope_x == slope_y)[..., None], (along_x + along_y)/2, selected)
+    return selected, torch.isfinite(torch.minimum(slope_x, slope_y))
+
+
 def _stencil_residual(fractions, patches, candidates):
     offset = plane_constant(fractions[:, None], candidates)
     nx, ny = candidates.unbind(dim=2)

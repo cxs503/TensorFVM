@@ -72,3 +72,43 @@ def test_iterative_fit_reduces_volume_residual_for_an_independent_disk():
     runs = [measure(32, .25, (.487,.513), method) for method in ("elvira", "lvira")]
     assert runs[1]["stencil_rms_fraction"] < runs[0]["stencil_rms_fraction"]
     assert runs[1]["symmetric_difference_over_disk"] < .002
+
+
+@pytest.mark.parametrize("transpose", [False, True])
+@pytest.mark.parametrize("reflect", [False, True])
+def test_height_moments_integrate_a_contained_parabola(transpose, reflect):
+    import numpy as np
+    from tensorfvm.vof_plic import parabolic_height_moments
+
+    # Independent vertical strip integrals. Three-point Gauss is exact
+    # through degree five, including the squared quadratic in the y moment.
+    x, w = np.polynomial.legendre.leggauss(3)
+    x, w = x/2, w/2
+    field = torch.zeros((7, 5), dtype=torch.float64)
+    field[:3] = 1.
+    for i in range(1, 4):
+        t = x + i - 2
+        height = .42 + .11*t + .09*t*t
+        field[3, i] = float(w @ height)
+    height = .42 + .11*x + .09*x*x
+    expected = field.new_tensor([w @ (x*height), w @ ((height**2-height)/2)])
+    if reflect:
+        field = field.flip(0)
+        expected[1] *= -1
+    if transpose:
+        field = field.T
+        expected = expected.flip(0)
+    moment, valid = parabolic_height_moments(field)
+    idx = (2, 3) if transpose else (3, 2)
+    assert valid[idx]
+    torch.testing.assert_close(moment[idx], expected, rtol=0., atol=3.e-16)
+
+
+def test_height_moment_fit_rejects_an_isolated_subcell_drop():
+    from tensorfvm.vof_plic import parabolic_height_moments
+
+    field = torch.zeros((7, 7), dtype=torch.float64)
+    field[3, 3] = .4
+    moment, valid = parabolic_height_moments(field)
+    assert not valid.any()
+    assert not moment.any()
