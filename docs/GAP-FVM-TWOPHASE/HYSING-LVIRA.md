@@ -40,6 +40,17 @@ Starting from the same Youngs donor solution at 2.5 s, replace only the phase re
 | 16 | ELVIRA | 4 | 0.00000 | 0.01937 | 0.09141 |
 | 16 | LVIRA | 6 | 0.00000 | 0.04833 | 0.07997 |
 
+## Reconstruction and momentum interaction
+
+The four trajectories share the same Youngs donor history through 2.5 s. The table gives the intersection area divided by the union area below y = 0.8125 m at 3 s. A larger value indicates better overlap with the named reference.
+
+| Cells per diameter | Phase reconstruction | Momentum flux | TP2D | FreeLIFE | MooNMD |
+|---:|---|---|---:|---:|---:|
+| 16 | Youngs | donor | 0.00000 | 0.00262 | 0.05799 |
+| 16 | Youngs | FCT | 0.00000 | 0.03556 | 0.19433 |
+| 16 | LVIRA | donor | 0.00000 | 0.04833 | 0.07997 |
+| 16 | LVIRA | FCT | 0.00000 | 0.03850 | 0.19897 |
+
 ## Reproduce
 
 ```sh
@@ -48,5 +59,6 @@ python scripts/verify_plic_disk_geometry.py --quadrature 384
 python scripts/verify_hysing_fragment_translation.py "$LETHE" --cpd 16 32 64 --reconstruction youngs elvira lvira
 python scripts/verify_hysing_units.py --duration .1 --vof-scheme plic --mass-momentum --conservative-stress --harmonic-vertex --pressure-preconditioner amg --reconstruction lvira
 python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 32 64 --late-reconstruction lvira --pressure-preconditioner amg --geometric-overlap
+python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 32 --late-reconstruction lvira --pressure-preconditioner amg --geometric-overlap --flux-corrected-momentum --momentum-start 2.5
 python -m pytest -q tests/test_vof_elvira.py tests/test_vof_plic_interface.py
 ```
