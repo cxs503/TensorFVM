@@ -161,3 +161,15 @@ A second reconstruction uses the three adjacent column integrals of a single-val
 At 64 cells the quadratic fit applies to 150, 156 and 149 cells respectively. The local regression integrates an independently sampled quadratic in both coordinate directions and with either occupied side. Reproduce the polygon comparison with `python scripts/verify_hysing_donor_volume_fit.py "$FEATFLOW"` and the coupled comparison with `--donor-volume-fit height_quadratic`. [Moment errors, fit counts and geometric area differences](artifacts/leg_hysing/donor_volume_fit_geometry.json)
 
 In the 8-cell coupled run from 2 to 3 s, Youngs and the quadratic donor take 22 common steps. The quadratic fit changes the three terminal contour errors by less than 0.03 cm² and the rise-speed RMS from 40.394 to 40.397 mm/s. The static subcell improvement at higher resolution therefore needs a separate dynamical check. [Common times and per-branch errors](artifacts/leg_hysing/quadratic_height_feedback.json)
+
+### Donor reconstruction at the start of the breakup window
+
+Integrate the rise-speed distance from the three-code envelope over 2.0–2.1 s. Each grid uses its own adaptive time steps shared by all four branches. The 32-cell record covers the interval through its first accepted sample at or beyond 2.1 s. The speed values are RMS distances in mm/s.
+
+| Cells per diameter | Native PLIC | Transported moments | Youngs moments | LVIRA moments |
+|---:|---:|---:|---:|---:|
+| 8 | 31.558 | 31.300 | 30.722 | 33.338 |
+| 16 | 15.302 | 15.544 | 15.334 | 14.785 |
+| 32 | 0.252 | 0.649 | 0.260 | 0.224 |
+
+At 32 cells LVIRA also reduces the early centroid-height RMS from 0.395 to 0.384 mm relative to Youngs. The terminal contour comparison requires advancing to 3 s. Recompute from each volume-fit run with `python scripts/compare_hysing_momentum_history.py RUN.json --reference-directory "$FEATFLOW" --trajectory-start 2 --trajectory-end 2.1`. [Bracketing time samples, four observed trajectories and reference digests](artifacts/leg_hysing/donor_fit_early_window.json)
