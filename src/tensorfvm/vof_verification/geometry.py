@@ -146,7 +146,7 @@ def circle_alpha(
     alpha[dist <= radius - half_diag] = 1.0
     alpha[dist >= radius + half_diag] = 0.0
     band = (dist > radius - half_diag) & (dist < radius + half_diag)
-    rows, cols = torch.nonzero(band, as_tuple=True) if band.any() else ((), ())
+    rows, cols = torch.nonzero(band, as_tuple=True)
     cell = dx * dy
     for j, i in zip(rows.tolist(), cols.tolist()):
         area = disk_rect_area(cx, cy, radius, float(x0[i]), float(x0[i]) + dx,

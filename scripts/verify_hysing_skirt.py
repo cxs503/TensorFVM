@@ -16,9 +16,9 @@ def shape_and_inventory(alpha, dx, dy):
 
 
 def measure(cpd, *, curvature="divergence", stress=False, reconstruction="youngs",
-            passive_reconstruction=None):
+            passive_reconstruction=None, exact_disc=False):
     s = make_hysing_solver(2, cpd, "plic", curvature=curvature, conservative_stress=stress,
-                           record_plic_fluxes=True, reconstruction=reconstruction)
+                           record_plic_fluxes=True, reconstruction=reconstruction, exact_disc=exact_disc)
     passive = s.alpha.clone() if passive_reconstruction is not None else None
     row = round(SKIRT_CUT_M / s.dy)
     if row * s.dy != SKIRT_CUT_M:
@@ -69,9 +69,10 @@ if __name__ == "__main__":
     parser.add_argument("--reconstruction", choices=("youngs", "elvira"), default="youngs")
     parser.add_argument("--passive-reconstruction", choices=("youngs", "elvira"),
                         help="also advect a passive gas field with the coupled run's velocity")
+    parser.add_argument("--exact-disc", action="store_true", help="use disk/cell intersections at initialization")
     args = parser.parse_args()
     runs = [measure(n, curvature=args.curvature, stress=args.conservative_stress,
-                    reconstruction=args.reconstruction, passive_reconstruction=args.passive_reconstruction) for n in args.cpd]
+                    reconstruction=args.reconstruction, passive_reconstruction=args.passive_reconstruction, exact_disc=args.exact_disc) for n in args.cpd]
     path = Path(__file__).resolve().parents[1] / "docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/hysing_shape_reference.json"
     ref = json.loads(path.read_text())
     if ref["skirt_cut_m"] != SKIRT_CUT_M:
@@ -82,5 +83,5 @@ if __name__ == "__main__":
         area = run["samples"][-1]["gas_below_cut_m2"]
         run["final_signed_area_error_m2"] = {group: area - expected for group, expected in areas.items()}
     report = dict(cut_m=SKIRT_CUT_M, reference_areas_m2=areas, curvature=args.curvature,
-                  conservative_stress=args.conservative_stress, reconstruction=args.reconstruction, passive_reconstruction=args.passive_reconstruction, runs=runs)
+                  conservative_stress=args.conservative_stress, reconstruction=args.reconstruction, passive_reconstruction=args.passive_reconstruction, exact_disc=args.exact_disc, runs=runs)
     print(json.dumps(report, indent=2, allow_nan=False))

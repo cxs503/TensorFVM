@@ -26,8 +26,10 @@ def compare_shape(solver, reference):
         for group, data in reference.items()})
 
 
-def compare(case, cpd, references, shape_reference=None, *, conservative_stress=False, curvature="divergence"):
-    solver = make_hysing_solver(case, cpd, 'plic', conservative_stress=conservative_stress, curvature=curvature)
+def compare(case, cpd, references, shape_reference=None, *, conservative_stress=False, curvature="divergence",
+            exact_disc=False, reconstruction="youngs"):
+    solver = make_hysing_solver(case, cpd, 'plic', conservative_stress=conservative_stress, curvature=curvature,
+                                exact_disc=exact_disc, reconstruction=reconstruction)
     history = [observables(solver)]
     while solver.time < 3.0:
         solver.step(min(3.0 - solver.time, solver.stable_time_step()))
@@ -58,14 +60,18 @@ if __name__ == "__main__":
     parser.add_argument("--shape", action="store_true", help="compare the final 0.5 contour extents")
     parser.add_argument("--conservative-stress", action="store_true")
     parser.add_argument("--curvature", choices=("divergence", "height_function"), default="divergence")
+    parser.add_argument("--reconstruction", choices=("youngs", "elvira"), default="youngs")
+    parser.add_argument("--exact-disc", action="store_true", help="use disk/cell intersections at initialization")
     args = parser.parse_args()
     if min(args.cpd) < 1:
         parser.error("--cpd must be positive")
     reference = json.loads(REFERENCE.read_text())
     shapes = json.loads(REFERENCE.with_name("hysing_shape_reference.json").read_text())["cases"] if args.shape else {}
     runs = [compare(case, n, reference["cases"][str(case)], shapes.get(str(case)),
-                    conservative_stress=args.conservative_stress, curvature=args.curvature)
+                    conservative_stress=args.conservative_stress, curvature=args.curvature,
+                    exact_disc=args.exact_disc, reconstruction=args.reconstruction)
             for case in args.cases for n in args.cpd]
     report = dict(source=reference['source'], curvature=args.curvature,
-                  conservative_stress=args.conservative_stress, runs=runs)
+                  conservative_stress=args.conservative_stress, exact_disc=args.exact_disc,
+                  reconstruction=args.reconstruction, runs=runs)
     print(json.dumps(report, indent=2, allow_nan=False))

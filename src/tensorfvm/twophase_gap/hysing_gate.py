@@ -181,7 +181,7 @@ class HysingCase:
         return grid, tp
 
     def initial_alpha(self, nx: int, ny: int, dx: float, dy: float,
-                      subcell: int = 4) -> torch.Tensor:
+                      subcell: int | None = 4) -> torch.Tensor:
         """Initial volume fraction field.
 
         The solver convention: ``alpha = 1`` is liquid, ``alpha = 0`` is gas.
@@ -192,10 +192,13 @@ class HysingCase:
         cell-centre mask quantises the initial bubble area by O(dx) (at 8
         cells/diameter the area came out 3.4 % high, and with it the buoyancy
         force that drives the whole benchmark).  ``subcell=1`` reproduces the
-        historic sharp mask.
+        historic sharp mask. Use subcell=None for disk/cell intersection areas.
         """
         xc, yc = self.domain_width / 2.0, self.start_y
         r = self.bubble_radius
+        if subcell is None:
+            from tensorfvm.vof_verification.geometry import circle_alpha
+            return 1. - circle_alpha(nx, ny, nx*dx, ny*dy, (xc, yc), r)
         alpha = np.ones((ny, nx), dtype=np.float64)
         if subcell <= 1:
             xs = (np.arange(nx) + 0.5) * dx

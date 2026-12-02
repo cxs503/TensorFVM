@@ -10,7 +10,7 @@ from tensorfvm.twophase_gap.hysing_gate import HysingCase, bubble_metrics
 
 
 def make_hysing_solver(case_number, cpd, vof_scheme, *, bubble_units=False, conservative_stress=False,
-                       curvature="divergence", record_plic_fluxes=False, reconstruction="youngs"):
+                       curvature="divergence", record_plic_fluxes=False, reconstruction="youngs", exact_disc=False):
     # Hysing et al. 2009, Table I, DOI 10.1002/fld.1934. The common scales
     # are bubble diameter, liquid density, and the gravity velocity sqrt(gD).
     diameter, gravity, liquid_density, liquid_viscosity = .5, .98, 1000., 10.
@@ -28,13 +28,13 @@ def make_hysing_solver(case_number, cpd, vof_scheme, *, bubble_units=False, cons
     solver = TwoPhaseSolver(mesh, config)
     geometry = HysingCase(domain_width=mesh.length, domain_height=mesh.height,
                           diameter=diameter/length, start_y=.5/length)
-    solver.set_alpha(geometry.initial_alpha(mesh.nx, mesh.ny, solver.dx, solver.dy))
+    solver.set_alpha(geometry.initial_alpha(mesh.nx, mesh.ny, solver.dx, solver.dy, subcell=None if exact_disc else 4))
     return solver
 
 
-def compare(case_number, cpd, duration, vof_scheme, *, conservative_stress=False, curvature="divergence", reconstruction="youngs"):
+def compare(case_number, cpd, duration, vof_scheme, *, conservative_stress=False, curvature="divergence", reconstruction="youngs", exact_disc=False):
     solvers = [make_hysing_solver(case_number, cpd, vof_scheme, bubble_units=scaled,
-                                  conservative_stress=conservative_stress, curvature=curvature, reconstruction=reconstruction)
+                                  conservative_stress=conservative_stress, curvature=curvature, reconstruction=reconstruction, exact_disc=exact_disc)
                for scaled in (False, True)]
     si, scaled = solvers
     diameter = 0.5
@@ -96,13 +96,14 @@ if __name__ == "__main__":
     parser.add_argument("--conservative-stress", action="store_true")
     parser.add_argument("--curvature", choices=("divergence", "height_function"), default="divergence")
     parser.add_argument("--reconstruction", choices=("youngs", "elvira"), default="youngs")
+    parser.add_argument("--exact-disc", action="store_true", help="use disk/cell intersections at initialization")
     args = parser.parse_args()
     if not math.isfinite(args.duration) or args.duration <= 0:
         parser.error("duration must be finite and positive")
     runs = [compare(case, n, args.duration, args.vof_scheme, conservative_stress=args.conservative_stress,
-                    curvature=args.curvature, reconstruction=args.reconstruction) for case in (1, 2) for n in (8, 16)]
+                    curvature=args.curvature, reconstruction=args.reconstruction, exact_disc=args.exact_disc) for case in (1, 2) for n in (8, 16)]
     passed = all(row["passed"] for row in runs)
     report = dict(vof_scheme=args.vof_scheme, curvature=args.curvature,
-                  conservative_stress=args.conservative_stress, reconstruction=args.reconstruction, runs=runs, passed=passed)
+                  conservative_stress=args.conservative_stress, reconstruction=args.reconstruction, exact_disc=args.exact_disc, runs=runs, passed=passed)
     print(json.dumps(report, indent=2, allow_nan=False))
     raise SystemExit(0 if passed else 1)

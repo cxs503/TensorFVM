@@ -367,3 +367,19 @@ def test_clipped_reference_area_of_concave_contour():
         assert area_below_cut(points, 1.) == pytest.approx(2.)
         assert area_below_cut(points, 0.) == 0.
         assert area_below_cut(points, 3.) == pytest.approx(5.)
+
+
+
+def test_disk_intersections_preserve_gas_area_on_rectangular_cells():
+    import math
+    import torch
+    from tensorfvm.twophase_gap.hysing_gate import HysingCase
+
+    case = HysingCase(domain_width=1., diameter=0.5, start_y=0.513)
+    for nx, ny in [(16, 48), (32, 64), (64, 96)]:
+        dx, dy = 1./nx, 2./ny
+        gas = 1. - case.initial_alpha(nx, ny, dx, dy, subcell=None)
+        assert float(gas.sum()) * dx * dy == pytest.approx(math.pi/16, abs=3e-15)
+        assert float(gas.min()) >= 0. and float(gas.max()) <= 1.
+    outside = HysingCase(domain_width=1., diameter=0.5, start_y=3.)
+    assert torch.all(outside.initial_alpha(16, 32, 1./16, 1./16, subcell=None) == 1.)
