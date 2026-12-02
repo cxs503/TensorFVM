@@ -52,8 +52,14 @@ Both columns use the sampled initial disk, Youngs reconstruction, mass-consisten
 |---:|---|---:|---:|---:|---:|---:|---:|
 | 16 | standard | 1.147396 | 0.221566 | 4 | < 1e-12 | 0.00262 | 0.05799 |
 | 16 | facet | 1.149332 | 0.221996 | 4 | < 1e-12 | 0.00089 | 0.04422 |
+| 32 | standard | 1.145425 | 0.220287 | 2 | < 1e-12 | 0.01961 | 0.13734 |
+| 32 | facet | 1.145443 | 0.220091 | 2 | 0.01449 | 0.02959 | 0.04152 |
+| 64 | standard | 1.142108 | 0.219137 | 0 | < 1e-12 | < 1e-12 | 0.00019 |
+| 64 | facet | 1.142137 | 0.219112 | 0 | < 1e-12 | < 1e-12 | 0.00020 |
 
 The 16-cell run has four detached contours with either gravity treatment. Facet gravity reduces FreeLIFE and MooNMD skirt overlap on this mesh. The complete rising-bubble results therefore warrant retaining the new force as an opt-in control.
+
+At 64 cells both gravity treatments yield zero detached contours. Their terminal centroids differ by 0.029 mm and both TP2D skirt overlaps are below 1e-12.
 
 At 32 cells both runs have two detached contours. Facet gravity gives each an area of 0.00000646 m², compared with 0.001044 m² for the larger digitized TP2D satellite. Its skirt overlap increases against TP2D and FreeLIFE but decreases against MooNMD. The slight TP2D overlap therefore provides limited evidence about the amount of detached gas. [Independent contour sampling](HYSING-SAMPLED-CONTOURS.md)
 
@@ -93,5 +99,5 @@ python scripts/verify_hysing_subcell_observables.py --cpd 16 32 64 --end 1
 python scripts/verify_hysing_subcell_observables.py --cpd 16 32 64 --end 1 --plic-gravity-potential
 python scripts/verify_hysing_initial_buoyancy.py --width 2 --plic-gravity-potential
 python scripts/verify_hysing_units.py --duration .1 --vof-scheme plic --mass-momentum --conservative-stress --harmonic-vertex --pressure-preconditioner amg --plic-gravity-potential
-python scripts/verify_hysing_late_drainage.py "$LETHE_CHECKOUT" --cpd 16 32 --pressure-preconditioner amg --geometric-overlap --plic-gravity-potential
+python scripts/verify_hysing_late_drainage.py "$LETHE_CHECKOUT" --cpd 16 32 64 --pressure-preconditioner amg --geometric-overlap --plic-gravity-potential
 ```
