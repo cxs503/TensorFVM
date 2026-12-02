@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from tensorfvm.twophase_gap.hysing_gate import bubble_metrics, interface_bounds
+from tensorfvm.twophase_gap.hysing_gate import bubble_metrics, interface_geometry
 from verify_hysing_units import make_hysing_solver
 
 REFERENCE = (Path(__file__).resolve().parents[1] / "docs/GAP-FVM-TWOPHASE"
@@ -19,8 +19,9 @@ def observables(solver):
 
 
 def compare_shape(solver, reference):
-    bounds = interface_bounds(solver.alpha, solver.dx, solver.dy)
-    return dict(bounds_m=bounds, signed_error_m={
+    geometry = interface_geometry(solver.alpha, solver.dx, solver.dy)
+    bounds = geometry["bounds_m"]
+    return dict(**geometry, signed_error_m={
         group: {k: value - data["bounds_m"][k] for k, value in bounds.items()}
         for group, data in reference.items()})
 

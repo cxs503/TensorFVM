@@ -1,0 +1,43 @@
+"""Extract 3 s contour measurements from a local checkout of Lethe."""
+import argparse
+import csv
+import json
+import math
+from pathlib import Path
+import subprocess
+
+
+def measure(path):
+    with path.open(newline="") as stream:
+        reader = csv.DictReader(stream)
+        traces = {col: [] for col in reader.fieldnames if col.startswith("x")}
+        for row in reader:
+            for col, trace in traces.items():
+                x, y = row[col], row["y" + col[1:]]
+                if x or y:
+                    trace.append((float(x), float(y)))
+    points = [point for trace in traces.values() for point in trace]
+    xs, ys = zip(*points)
+    summary = []
+    for trace in traces.values():
+        # Digitized traces may leave a small endpoint gap. Close it by a
+        # straight chord and expose the gap alongside the enclosed area.
+        area = 0.5 * abs(sum(x0*y1 - y0*x1 for (x0, y0), (x1, y1)
+                             in zip(trace, trace[1:] + trace[:1])))
+        summary.append(dict(chord_closed_area_m2=area, endpoint_gap_m=math.dist(trace[0], trace[-1])))
+    return dict(samples=len(points),
+                bounds_m=dict(x_min=min(xs), x_max=max(xs), y_min=min(ys), y_max=max(ys)),
+                digitized_traces=sorted(summary, key=lambda v: -v["chord_closed_area_m2"]))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("lethe_checkout", type=Path)
+    root = parser.parse_args().lethe_checkout
+    commit = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
+    cases = {"1": {}, "2": {}}
+    for case, group in [("1", "ZKR"), ("2", "TP2D"), ("2", "FreeLIFE"), ("2", "MooNMD")]:
+        path = Path(f"examples/multiphysics/rising-bubble/reference_contour/case{case}_contour_{group}.csv")
+        data = measure(root / path)
+        cases[case][group] = dict(source=f"https://github.com/chaos-polymtl/lethe/blob/{commit}/{path}", **data)
+    print(json.dumps(dict(time_s=3., cases=cases), indent=2, allow_nan=False))

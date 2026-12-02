@@ -308,8 +308,8 @@ def _segment_lengths(x1, y1, x2, y2) -> float:
     return float(np.hypot(x2 - x1, y2 - y1).sum())
 
 
-def interface_bounds(alpha: torch.Tensor, dx: float, dy: float) -> dict:
-    """Return extents of all cell-centred 0.5 contours in physical coordinates."""
+def interface_geometry(alpha: torch.Tensor, dx: float, dy: float) -> dict:
+    """Measure the cell-centred 0.5 contour, retaining each closed loop."""
     from contourpy import contour_generator
 
     ny, nx = alpha.shape
@@ -319,8 +319,21 @@ def interface_bounds(alpha: torch.Tensor, dx: float, dy: float) -> dict:
     if not lines:
         raise ValueError("no bubble interface at level 0.5")
     points = np.concatenate(lines)
-    return dict(x_min=float(points[:, 0].min()), x_max=float(points[:, 0].max()),
-                y_min=float(points[:, 1].min()), y_max=float(points[:, 1].max()))
+    bounds = dict(x_min=float(points[:, 0].min()), x_max=float(points[:, 0].max()),
+                  y_min=float(points[:, 1].min()), y_max=float(points[:, 1].max()))
+    areas = []
+    for line in lines:
+        if np.array_equal(line[0], line[-1]):
+            # Shift to a local origin before the shoelace sum for small fragments.
+            xx, yy = (line - line[0]).T
+            areas.append(float(0.5 * abs(xx[:-1] @ yy[1:] - yy[:-1] @ xx[1:])))
+    return dict(bounds_m=bounds, closed_loop_areas_m2=sorted(areas, reverse=True),
+                open_traces=len(lines) - len(areas))
+
+
+def interface_bounds(alpha: torch.Tensor, dx: float, dy: float) -> dict:
+    """Return extents of all cell-centred 0.5 contours in physical coordinates."""
+    return interface_geometry(alpha, dx, dy)["bounds_m"]
 
 
 def bubble_metrics(alpha: torch.Tensor, dx: float, dy: float, *, vertical_face_velocity=None,

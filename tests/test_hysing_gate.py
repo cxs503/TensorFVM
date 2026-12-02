@@ -327,7 +327,7 @@ class TestConvergenceGateB4:
 
 def test_interface_bounds_include_detached_component():
     import torch
-    from tensorfvm.twophase_gap.hysing_gate import interface_bounds
+    from tensorfvm.twophase_gap.hysing_gate import interface_bounds, interface_geometry
     dx, dy = 0.025, 0.04
     x = (torch.arange(40, dtype=torch.float64) + 0.5) * dx
     y = (torch.arange(50, dtype=torch.float64)[:, None] + 0.5) * dy
@@ -336,6 +336,11 @@ def test_interface_bounds_include_detached_component():
         return torch.maximum((x - cx).abs() - half_width, (y - cy).abs() - half_height)
 
     distance = torch.minimum(rectangle(0.4, 1.3, 0.21, 0.27), rectangle(0.7, 0.4, 0.11, 0.13))
+    geometry = interface_geometry((0.5 + distance).clamp(0., 1.), dx, dy)
+    assert geometry["open_traces"] == 0
+    # Marching squares rounds the four corners within one cell at each corner.
+    assert geometry["closed_loop_areas_m2"] == pytest.approx([0.42*0.54, 0.22*0.26],
+                                                              abs=4*dx*dy)
     bounds = interface_bounds((0.5 + distance).clamp(0., 1.), dx, dy)
     assert bounds == pytest.approx(dict(x_min=0.19, x_max=0.81, y_min=0.27, y_max=1.57), abs=1e-12)
     with pytest.raises(ValueError, match="no bubble interface"):

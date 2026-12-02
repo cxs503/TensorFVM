@@ -1,49 +1,88 @@
 {
   "time_s": 3.0,
-  "description": "Coordinate extrema of all paired (x,y), (x_1,y_1), (x_2,y_2) samples in each digitized final contour. CSV trace count is not used as a component count.",
   "cases": {
     "1": {
       "ZKR": {
-        "samples": 234,
         "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case1_contour_ZKR.csv",
+        "samples": 234,
         "bounds_m": {
           "x_min": 0.15772151898734177,
           "x_max": 0.8453164556962026,
           "y_min": 0.9133220910623947,
           "y_max": 1.2856661045531197
-        }
+        },
+        "digitized_traces": [
+          {
+            "chord_closed_area_m2": 0.1975523726172433,
+            "endpoint_gap_m": 0.006070826306914023
+          }
+        ]
       }
     },
     "2": {
       "TP2D": {
-        "samples": 192,
         "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_TP2D.csv",
+        "samples": 192,
         "bounds_m": {
           "x_min": 0.1696,
           "x_max": 0.83067,
           "y_min": 0.59379,
           "y_max": 1.36014
-        }
+        },
+        "digitized_traces": [
+          {
+            "chord_closed_area_m2": 0.19471302615000013,
+            "endpoint_gap_m": 0.024167939506710166
+          },
+          {
+            "chord_closed_area_m2": 0.0010444539500000516,
+            "endpoint_gap_m": 0.004223091284829142
+          },
+          {
+            "chord_closed_area_m2": 0.0010419181500000221,
+            "endpoint_gap_m": 0.00948538349251101
+          }
+        ]
       },
       "FreeLIFE": {
-        "samples": 260,
         "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_FreeLIFE.csv",
+        "samples": 260,
         "bounds_m": {
           "x_min": 0.165622843219712,
           "x_max": 0.834997471240601,
           "y_min": 0.562218937473979,
           "y_max": 1.35276556863556
-        }
+        },
+        "digitized_traces": [
+          {
+            "chord_closed_area_m2": 0.19120589689926576,
+            "endpoint_gap_m": 0.010684539903484771
+          },
+          {
+            "chord_closed_area_m2": 0.002511435301481235,
+            "endpoint_gap_m": 0.007800582713705494
+          },
+          {
+            "chord_closed_area_m2": 0.002335986900746795,
+            "endpoint_gap_m": 0.012668738867192296
+          }
+        ]
       },
       "MooNMD": {
-        "samples": 209,
         "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_MooNMD.csv",
+        "samples": 209,
         "bounds_m": {
           "x_min": 0.161131678,
           "x_max": 0.838140819,
           "y_min": 0.653011642,
           "y_max": 1.359743817
-        }
+        },
+        "digitized_traces": [
+          {
+            "chord_closed_area_m2": 0.1968317994466062,
+            "endpoint_gap_m": 0.008191890928742005
+          }
+        ]
       }
     }
   }
