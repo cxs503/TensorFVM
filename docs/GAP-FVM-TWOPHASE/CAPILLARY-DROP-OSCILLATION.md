@@ -24,6 +24,8 @@ At 16 cells and ε = 0.02 the combined method gives two crossings and +4.10% per
 
 In coupled Hysing Case 2 at 16 parent-bubble cells the combined option gives TP2D maximum centroid and speed discrepancies of 0.00999 m and 0.00546 m/s. The 3 s skirt inventory, 0.006622 m², exceeds each independent reference. Both Hysing cases on the 8- and 16-cell grids pass the paired SI/bubble-unit checks through 3 s. The combined method remains optional. [Quadrupole time series, exact reference period, Hysing trajectories and unit checks](artifacts/leg_hysing/capillary_drop_oscillation.json)
 
+At 32 cells per parent bubble diameter the combined model leaves 0.001514 m² below the cut, 27.4% below the TP2D area. Its satellites enclose 0.0000832 and 0.0000821 m², about 10% of the corresponding matched-grid TP2D contours. The pure facet model reaches about 30%. Maximum centroid and speed discrepancies with the combined model are 0.01095 m and 0.00516 m/s. Its improvement on the independent oscillation period does not carry over to satellite area at this resolution. [Matched-grid comparison and reference limitations](HYSING-FACET-NORMAL.md)
+
 ## Reproduction
 
 ```sh
@@ -33,7 +35,7 @@ python scripts/verify_capillary_drop_oscillation.py --cpd 16 --deformation .02 -
 python scripts/verify_capillary_drop_oscillation.py --cpd 16 --box-diameters 6 --curvature facet_normal height_facet
 python scripts/verify_capillary_wave_geometry.py
 python scripts/verify_hysing_fragment_equilibrium.py --curvature height_facet
-python scripts/compare_hysing_trajectory.py --cpd 8 16 --cases 2 --shape --mass-momentum --conservative-stress --harmonic-vertex --curvature height_facet
+python scripts/compare_hysing_trajectory.py --cpd 8 16 32 --cases 2 --shape --mass-momentum --conservative-stress --harmonic-vertex --curvature height_facet
 python scripts/verify_hysing_units.py --duration 3 --vof-scheme plic --mass-momentum --conservative-stress --harmonic-vertex --curvature height_facet
 ```
 

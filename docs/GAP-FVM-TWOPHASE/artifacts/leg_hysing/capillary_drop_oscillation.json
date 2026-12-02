@@ -1358,6 +1358,125 @@
           "gas_below_cut_in_gas_majority_cells_m2": 0.0033996796594774523,
           "peak_gas_fraction_below_cut": 0.9852898658938103
         }
+      },
+      {
+        "case": 2,
+        "cells_per_diameter": 32,
+        "steps": 11892,
+        "errors": {
+          "TP2D": {
+            "centroid_y_m": {
+              "samples": 13,
+              "max_abs": 0.010948187564823852,
+              "worst_time_s": 3.0,
+              "worst_signed": 0.010948187564823852,
+              "rms": 0.005225130227596302
+            },
+            "rise_velocity_m_s": {
+              "samples": 13,
+              "max_abs": 0.005158287640149584,
+              "worst_time_s": 2.746,
+              "worst_signed": 0.005158287640149584,
+              "rms": 0.0029411847317900998
+            }
+          },
+          "FreeLIFE": {
+            "centroid_y_m": {
+              "samples": 13,
+              "max_abs": 0.023948187564823753,
+              "worst_time_s": 3.0,
+              "worst_signed": 0.023948187564823753,
+              "rms": 0.010648309691175323
+            },
+            "rise_velocity_m_s": {
+              "samples": 13,
+              "max_abs": 0.016585878306147606,
+              "worst_time_s": 2.999,
+              "worst_signed": 0.016585878306147606,
+              "rms": 0.007752156930294763
+            }
+          },
+          "MooNMD": {
+            "centroid_y_m": {
+              "samples": 13,
+              "max_abs": 0.010948187564823852,
+              "worst_time_s": 3.0,
+              "worst_signed": 0.010948187564823852,
+              "rms": 0.005225130227596302
+            },
+            "rise_velocity_m_s": {
+              "samples": 13,
+              "max_abs": 0.008585878306147599,
+              "worst_time_s": 2.999,
+              "worst_signed": 0.008585878306147599,
+              "rms": 0.0046352487819237235
+            }
+          }
+        },
+        "final_contour": {
+          "bounds_m": {
+            "x_min": 0.16763044852245082,
+            "x_max": 0.8324395547823316,
+            "y_min": 0.629678440305014,
+            "y_max": 1.3726743059887858
+          },
+          "closed_loop_areas_m2": [
+            0.19499036337463505,
+            8.315799239401925e-05,
+            8.211309283804624e-05
+          ],
+          "gas_loop_areas_m2": [
+            0.19499036337463505,
+            8.315799239401925e-05,
+            8.211309283804624e-05
+          ],
+          "liquid_loop_areas_m2": [],
+          "contour_length_m": 1.9451090829270403,
+          "gas_area_m2": 0.196716308593765,
+          "circularity": 0.8083159587883643,
+          "open_traces": 0,
+          "shape_error": {
+            "TP2D": {
+              "length_m": -0.31746668452230553,
+              "circularity": 0.11406458856101864
+            },
+            "FreeLIFE": {
+              "length_m": -1.4449302746370045,
+              "circularity": 0.3449595899928079
+            },
+            "MooNMD": {
+              "length_m": -1.1281482847954254,
+              "circularity": 0.2971982296672966
+            }
+          },
+          "signed_error_m": {
+            "TP2D": {
+              "x_min": -0.0019695514775491807,
+              "x_max": 0.0017695547823315394,
+              "y_min": 0.035888440305013924,
+              "y_max": 0.01253430598878591
+            },
+            "FreeLIFE": {
+              "x_min": 0.0020076053027388296,
+              "x_max": -0.002557916458269416,
+              "y_min": 0.06745950283103497,
+              "y_max": 0.019908737353225847
+            },
+            "MooNMD": {
+              "x_min": 0.00649877052245082,
+              "x_max": -0.005701264217668478,
+              "y_min": -0.023333201694985983,
+              "y_max": 0.012930488988785793
+            }
+          }
+        },
+        "final_skirt": {
+          "cut_m": 0.8125,
+          "total_gas_m2": 0.19671630859376496,
+          "gas_below_cut_m2": 0.0015138620964675598,
+          "gas_below_cut_in_gas_majority_cells_m2": 0.0003021922826761097,
+          "peak_gas_fraction_below_cut": 0.6195822624101532
+        }
       }
     ]
   },

@@ -17,6 +17,8 @@ The downward gas leaving the lower face equals the sum of five contributions aft
 
 The finer boxes receive more rising gas through the lower face. Most of that extra entry is offset by greater accumulation at 2.5 s. The upper boundary changes from net supply to net export, and the centre-side boundary exports more gas. At 2 s the two inventories differ by only 0.000544 m². By 2.5 s that gap reaches 0.004760 m². The storage divergence during 2–2.5 s identifies when to compare skirt drainage and the motion of the interface through these boxes. Every half-second budget closes within 10⁻¹⁵ m². The published independent final contours constrain the endpoint but contain no local gas-exchange histories. [Per-window areas and signed contributions](artifacts/leg_hysing/donor_band_budget.json) · [Measurements at the cut](HYSING-RETURN-FLOW.md)
 
+From 2 to 2.5 s the finer boxes receive 0.004690 m² more upward gas through the lower face and accumulate an extra 0.004216 m². In the following half second they lose this excess: their inventory falls to 0.000104 m², compared with 0.002452 m² on the coarse mesh. Fine-minus-coarse net export through the upper face in that last half second is +0.004665 m² and through the centre side is +0.001876 m². The next fragment-formation comparison should resolve the interface as it crosses the upper and centre boundaries during this drainage interval. [Raw directional transfers through all four faces](artifacts/leg_hysing/donor_band_budget.json)
+
 ## Reproduction
 
 ```sh
