@@ -419,3 +419,15 @@ def test_raw_closed_diamond_perimeter_and_circularity():
     assert result["contour_length_m"] == pytest.approx(perimeter)
     area = float((1.-alpha).sum())*dx*dy
     assert result["circularity"] == pytest.approx(2.*math.sqrt(math.pi*area)/perimeter)
+
+
+def test_closed_gas_loops_exclude_liquid_holes():
+    import torch
+    from tensorfvm.twophase_gap.hysing_gate import interface_geometry
+
+    alpha = torch.ones((9, 9), dtype=torch.float64)
+    alpha[1:8, 1:8] = 0.
+    alpha[3:6, 3:6] = 1.
+    result = interface_geometry(alpha, .125, .25)
+    assert result["gas_loop_areas_m2"] == pytest.approx([48.5 * .125 * .25])
+    assert result["liquid_loop_areas_m2"] == pytest.approx([8.5 * .125 * .25])

@@ -343,13 +343,17 @@ def interface_geometry(alpha: torch.Tensor, dx: float, dy: float) -> dict:
         if np.array_equal(line[0], line[-1]):
             # Shift to a local origin before the shoelace sum for small fragments.
             xx, yy = (line - line[0]).T
-            areas.append(float(0.5 * abs(xx[:-1] @ yy[1:] - yy[:-1] @ xx[1:])))
+            # ContourPy keeps high alpha on the left. A clockwise loop
+            # encloses gas, while a counterclockwise loop encloses liquid.
+            areas.append(float(0.5 * (xx[:-1] @ yy[1:] - yy[:-1] @ xx[1:])))
     perimeter = sum(float(np.linalg.norm(np.diff(line, axis=0), axis=1).sum()) for line in lines)
     open_traces = len(lines) - len(areas)
     gas_area = float((1.-alpha).sum()) * dx * dy
     circularity = (2.*math.sqrt(math.pi*gas_area)/perimeter
                    if open_traces == 0 and perimeter > 0. else None)
-    return dict(bounds_m=bounds, closed_loop_areas_m2=sorted(areas, reverse=True),
+    return dict(bounds_m=bounds, closed_loop_areas_m2=sorted(map(abs, areas), reverse=True),
+                gas_loop_areas_m2=sorted((-area for area in areas if area < 0.), reverse=True),
+                liquid_loop_areas_m2=sorted((area for area in areas if area > 0.), reverse=True),
                 contour_length_m=perimeter, gas_area_m2=gas_area, circularity=circularity,
                 open_traces=open_traces)
 

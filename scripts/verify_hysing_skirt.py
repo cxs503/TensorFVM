@@ -9,16 +9,18 @@ from tensorfvm.vof_plic import advect_plic
 from verify_hysing_units import make_hysing_solver
 
 
-def shape_and_inventory(alpha, dx, dy):
-    geom = interface_geometry(alpha, dx, dy)
+def shape_and_inventory(alpha, dx, dy, geom=None):
+    if geom is None:
+        geom = interface_geometry(alpha, dx, dy)
     return dict(contour_min_y_m=geom["bounds_m"]["y_min"], loops_m2=geom["closed_loop_areas_m2"],
                 **gas_inventory_below(alpha, dx, dy, SKIRT_CUT_M))
 
 
-def measure(cpd, *, curvature="divergence", stress=False, reconstruction="youngs",
-            passive_reconstruction=None, exact_disc=False, mass_momentum=False):
+def measure(cpd, *, curvature="divergence", stress=False, harmonic_vertex=False, reconstruction="youngs",
+            passive_reconstruction=None, exact_disc=False, mass_momentum=False, track_breakup=False):
     s = make_hysing_solver(2, cpd, "plic", curvature=curvature, conservative_stress=stress,
-                           record_plic_fluxes=True, reconstruction=reconstruction, exact_disc=exact_disc, mass_momentum=mass_momentum)
+                           harmonic_vertex=harmonic_vertex, record_plic_fluxes=True, reconstruction=reconstruction,
+                           exact_disc=exact_disc, mass_momentum=mass_momentum)
     passive = s.alpha.clone() if passive_reconstruction is not None else None
     row = round(SKIRT_CUT_M / s.dy)
     if row * s.dy != SKIRT_CUT_M:
@@ -29,9 +31,23 @@ def measure(cpd, *, curvature="divergence", stress=False, reconstruction="youngs
     rows = []
     target = 0.
     steps = 0
+    transitions = []
+    previous_counts = None
+    previous_time = 0.
     while True:
+        geom = None
+        if track_breakup:
+            geom = interface_geometry(s.alpha, s.dx, s.dy)
+            # Track closed gas cores above fixed grid-area thresholds. Small
+            # liquid holes also have a closed contour but belong to another phase.
+            counts = {str(cells): sum(loop >= cells*area for loop in geom["gas_loop_areas_m2"])
+                      for cells in (1, 4)}
+            if counts != previous_counts:
+                transitions.append(dict(previous_time_s=previous_time, time_s=s.time, step=steps,
+                                        gas_core_counts=counts, open_traces=geom["open_traces"]))
+            previous_counts, previous_time = counts, s.time
         if s.time >= target:
-            inventory = shape_and_inventory(s.alpha, s.dx, s.dy)
+            inventory = shape_and_inventory(s.alpha, s.dx, s.dy, geom)
             residual = inventory["gas_below_cut_m2"] - initial + exported - compression - bounds_change
             rows.append(dict(exported_upward_m2=exported, gas_compression_m2=compression,
                              gas_bounds_change_m2=bounds_change, sum_abs_net_cell_bounds_change_m2=absolute_bounds_change,
@@ -62,7 +78,11 @@ def measure(cpd, *, curvature="divergence", stress=False, reconstruction="youngs
         bounds_change += float(change.sum()) * area
         absolute_bounds_change += float(change.abs().sum()) * area
         steps += 1
-    return dict(cells_per_diameter=cpd, samples=rows)
+    result = dict(cells_per_diameter=cpd, samples=rows)
+    if track_breakup:
+        result["cell_area_m2"] = area
+        result["gas_core_count_transitions"] = transitions
+    return result
 
 
 if __name__ == "__main__":
@@ -75,9 +95,16 @@ if __name__ == "__main__":
                         help="also advect a passive gas field with the coupled run's velocity")
     parser.add_argument("--exact-disc", action="store_true", help="use disk/cell intersections at initialization")
     parser.add_argument("--mass-momentum", action="store_true", help="advect momentum with the PLIC mass flux")
+    parser.add_argument("--harmonic-vertex", action="store_true")
+    parser.add_argument("--track-breakup", action="store_true",
+                        help="inspect closed gas cores at every solver step")
     args = parser.parse_args()
-    runs = [measure(n, curvature=args.curvature, stress=args.conservative_stress,
-                    reconstruction=args.reconstruction, passive_reconstruction=args.passive_reconstruction, exact_disc=args.exact_disc, mass_momentum=args.mass_momentum) for n in args.cpd]
+    if args.harmonic_vertex and not args.conservative_stress:
+        parser.error("--harmonic-vertex requires --conservative-stress")
+    runs = [measure(n, curvature=args.curvature, stress=args.conservative_stress, harmonic_vertex=args.harmonic_vertex,
+                    track_breakup=args.track_breakup, reconstruction=args.reconstruction,
+                    passive_reconstruction=args.passive_reconstruction, exact_disc=args.exact_disc,
+                    mass_momentum=args.mass_momentum) for n in args.cpd]
     path = Path(__file__).resolve().parents[1] / "docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/hysing_shape_reference.json"
     ref = json.loads(path.read_text())
     if ref["skirt_cut_m"] != SKIRT_CUT_M:
@@ -88,5 +115,8 @@ if __name__ == "__main__":
         area = run["samples"][-1]["gas_below_cut_m2"]
         run["final_signed_area_error_m2"] = {group: area - expected for group, expected in areas.items()}
     report = dict(cut_m=SKIRT_CUT_M, reference_areas_m2=areas, curvature=args.curvature,
-                  conservative_stress=args.conservative_stress, reconstruction=args.reconstruction, passive_reconstruction=args.passive_reconstruction, exact_disc=args.exact_disc, mass_momentum=args.mass_momentum, runs=runs)
+                  conservative_stress=args.conservative_stress, harmonic_vertex=args.harmonic_vertex,
+                  track_breakup=args.track_breakup, reconstruction=args.reconstruction,
+                  passive_reconstruction=args.passive_reconstruction, exact_disc=args.exact_disc,
+                  mass_momentum=args.mass_momentum, runs=runs)
     print(json.dumps(report, indent=2, allow_nan=False))
