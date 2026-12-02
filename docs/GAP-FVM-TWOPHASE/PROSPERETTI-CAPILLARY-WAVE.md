@@ -11,6 +11,7 @@ TensorFVM records the maximum liquid column elevation above the mean initial dep
 | 16 × 16 | 8 | 737 | 0.0090041 | 3.389% | 9.959% |
 | 32 × 32 | 16 | 737 | 0.0097452 | 2.503% | 4.477% |
 | 64 × 64 | 32 | 2211 | 0.0099359 | 0.674% | 1.149% |
+| 128 × 128 | 64 | 5896 | 0.0099840 | 0.167% | 0.337% |
 
 ![Amplitude and signed error versus dimensionless time](artifacts/prosperetti_capillary_wave.png)
 
@@ -20,6 +21,6 @@ From the repository root, install the CPU AMG dependencies and Matplotlib for th
 
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-python scripts/verify_prosperetti_capillary_wave.py --cells 16 32 64 --plot /tmp/prosperetti_capillary_wave.png
+python scripts/verify_prosperetti_capillary_wave.py --cells 16 32 64 128 --plot /tmp/prosperetti_capillary_wave.png
 python -m pytest -q tests/test_hysing_wall_momentum.py tests/test_vof_free_surface_verification.py -k 'wall_diffusion_modes or free_slip_lids or standard_viscous_capillary'
 ```
