@@ -45,12 +45,16 @@ def compare(case_number, cpd, duration, vof_scheme, *, conservative_stress=False
     gas_initial = (1.-si.alpha).sum().item()
     max_gas_volume_drift = 0.
     first_alpha_mismatch = None
+    step_mismatch = None
     steps = 0
     while si.time < duration:
         stable = si.stable_time_step()
         dt = min(stable, duration-si.time)
-        if not math.isclose(stable, scaled.stable_time_step()*clock, rel_tol=1e-7):
-            raise AssertionError("stable time steps differ after conversion")
+        converted_step = scaled.stable_time_step() * clock
+        if not math.isclose(stable, converted_step, rel_tol=1e-7):
+            step_mismatch = dict(next_step=steps+1, time_s=si.time, si_step_s=stable,
+                                 converted_step_s=converted_step)
+            break
         si.step(dt)
         scaled.step(dt/clock)
         for solver in solvers:
@@ -72,11 +76,13 @@ def compare(case_number, cpd, duration, vof_scheme, *, conservative_stress=False
                                         si_liquid_fraction=si.alpha[row, col].item(),
                                         scaled_liquid_fraction=scaled.alpha[row, col].item())
         steps += 1
-    passed = errors["alpha"] < 1e-8 and errors["velocity_m_s"] < 1e-7 and errors["pressure_Pa"] < 1e-3
+    passed = (step_mismatch is None and errors["alpha"] < 1e-8
+              and errors["velocity_m_s"] < 1e-7 and errors["pressure_Pa"] < 1e-3)
     if vof_scheme == "plic":
         passed = passed and max_gas_volume_drift < 1e-9
     metrics = bubble_metrics(si.alpha, si.dx, si.dy, vertical_face_velocity=si.v)
     return dict(passed=passed, case=case_number, cells_per_diameter=cpd, time_s=si.time, time_bubble_units=scaled.time,
+                requested_duration_s=duration, first_stable_step_mismatch=step_mismatch,
                 steps=steps, max_relative_gas_volume_drift=max_gas_volume_drift, first_alpha_mismatch=first_alpha_mismatch, reynolds=viscosity_scale/si.tp.mu_liquid,
                 eotvos=si.tp.rho_liquid*si.tp.gravity*diameter**2/si.tp.sigma, max_conversion_errors=errors,
                 final_gas_rise_velocity_m_s=metrics["rise_velocity"], final_centroid_y_m=metrics["yc"])
