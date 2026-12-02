@@ -25,6 +25,8 @@ Repeat the face-centre run at 80 nominal observations per second. Each common sn
 |---:|---|---:|---:|---:|
 | 16 | left | 17 | 0.397 | 0.059 |
 | 16 | right | 17 | 0.397 | 0.059 |
+| 32 | left | 11 | 0.267 | 0.052 |
+| 32 | right | 17 | 0.416 | 0.088 |
 
 ## Reproduction
 
