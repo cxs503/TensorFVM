@@ -15,6 +15,16 @@ TensorFVM records the maximum liquid column elevation above the mean initial dep
 
 ![Amplitude and signed error versus dimensionless time](artifacts/prosperetti_capillary_wave.png)
 
+## Sensitivity to momentum flux
+
+Both runs start from the same cell fractions and compare with all 738 published amplitudes at identical times. The donor scheme transports phase mass and staggered momentum consistently. The corrected scheme adds the bounded high-order momentum flux. The last column gives the largest absolute difference between the two measured amplitudes divided by the initial 0.01. [Donor histories and paired errors](artifacts/prosperetti_capillary_momentum.json)
+
+| Grid | Steps, donor / corrected | Donor RMS | Corrected RMS | Maximum paired difference |
+|---|---:|---:|---:|---:|
+| 16 × 16 | 737 / 737 | 3.1575% | 3.3895% | 1.0458% |
+| 32 × 32 | 737 / 737 | 2.6198% | 2.5034% | 1.0892% |
+| 64 × 64 | 2211 / 2211 | 0.8544% | 0.6738% | 0.5685% |
+
 ## Reproduce
 
 From the repository root, install the CPU AMG dependencies and Matplotlib for the figure.
@@ -22,5 +32,6 @@ From the repository root, install the CPU AMG dependencies and Matplotlib for th
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_prosperetti_capillary_wave.py --cells 16 32 64 128 --plot /tmp/prosperetti_capillary_wave.png
+python scripts/verify_prosperetti_capillary_wave.py --cells 16 32 64 128 --momentum plic_mass
 python -m pytest -q tests/test_hysing_wall_momentum.py tests/test_vof_free_surface_verification.py -k 'wall_diffusion_modes or free_slip_lids or standard_viscous_capillary'
 ```
