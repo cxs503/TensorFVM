@@ -553,3 +553,13 @@ def test_atmospheric_plic_compression_keeps_wave_volume():
     result = run_capillary_wave(cfg)
     assert result["max_sampled_relative_liquid_area_drift"] < 1.e-11
     assert result["signed_mode_samples_s_m"][-1][1] < result["signed_mode_samples_s_m"][0][1]
+
+
+def test_pure_capillary_frequency_on_240_rows_with_atmospheric_plic_compression():
+    cfg = CapillaryWaveConfig(nx=20, ny=240, g=0., amplitude=.005, n_periods=3.,
+                              vof_scheme="plic", atmospheric_plic_compression=True,
+                              curvature="graph_height", right_angle_sidewalls=True)
+    wave = run_capillary_wave(cfg)
+    assert len(wave["zero_crossings_s"]) >= 5
+    assert wave["frequency_error"] < .05
+    assert wave["max_sampled_relative_liquid_area_drift"] < 1.e-10

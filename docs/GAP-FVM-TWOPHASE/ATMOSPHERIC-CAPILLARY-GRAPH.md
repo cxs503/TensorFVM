@@ -29,13 +29,19 @@ All runs below use right-angle wall reflection. The solver's historical `upwind`
 | 20 × 120 | 5.0 | graph_height | plic | 5 | -10.04% | 0.24701 |
 | 20 × 30 | 5.0 | graph_height | plic + compression | 5 | -20.69% | 0.02821 |
 | 20 × 120 | 5.0 | graph_height | plic + compression | 6 | -5.21% | 0.20903 |
+| 20 × 240 | 5.0 | graph_height | plic + compression | 6 | -2.80% | 0.22123 |
 | 20 × 30 | 0.5 | graph_height | upwind | 5 | -19.57% | 0.00244 |
 | 20 × 120 | 0.5 | graph_height | upwind | 6 | -5.18% | 0.00343 |
 | 20 × 240 | 0.5 | graph_height | upwind | 6 | -2.86% | 0.00550 |
+| 20 × 30 | 0.5 | graph_height | plic + compression | 5 | -17.62% | 0.00662 |
+| 20 × 120 | 0.5 | graph_height | plic + compression | 6 | -2.59% | 0.02313 |
+| 40 × 240 | 5.0 | graph_height | upwind | 6 | -8.04% | 0.08807 |
 
-The original 20 × 120 calculation with adaptive heights and the historical wall treatment has a frequency error of −58.36%. Comparing at the same 5 mm amplitude separates wall treatment, curvature and transport. The reduced-amplitude rows test the linear reference closer to its regime of validity. Passing the frequency criterion at small amplitude leaves the original finite-amplitude case and damping criterion to be assessed separately.
+The original 20 × 120 calculation with adaptive heights and the historical wall treatment has a frequency error of −58.36%. Comparing at the same 5 mm amplitude separates wall treatment, curvature and transport. The reduced-amplitude rows test the linear reference closer to its regime of validity.
 
 At 20 × 120 and 5 mm amplitude, adding atmospheric PLIC compression changes the frequency error from −10.04% to −5.21%. The fitted decay rate is 0.20903 s⁻¹, well above the 0.007896 s⁻¹ weak-viscosity reference. At 0.5 mm amplitude, blended transport with the graph estimator reaches a −2.86% frequency error on 20 × 240, with a fitted decay of 0.00550 s⁻¹. Neither pair meets both existing frequency and damping targets.
+
+At the original 5 mm amplitude, the compressed PLIC calculation on 20 × 240 gives six zero crossings and meets the 5% frequency criterion with a signed error of −2.80%. Its maximum sampled relative area drift is 1.89 × 10⁻¹⁵. The fitted decay of 0.22123 s⁻¹ is 28 times the theoretical rate and exceeds the 10% damping tolerance.
 
 ## Reproduce
 
