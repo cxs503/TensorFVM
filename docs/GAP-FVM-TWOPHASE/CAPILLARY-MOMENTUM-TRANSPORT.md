@@ -118,6 +118,9 @@ Digitized TP2D, FreeLIFE and MooNMD observations are compared at their own sampl
 | 32 | 0.50 | 0.00116 / 0.00054 | 0.00124 / 0.00149 |
 | 32 | 0.75 | 0.00193 / 0.00169 | 0.00052 / 0.00098 |
 | 32 | 1.00 | 0.00129 / 0.00238 | 0.00102 / 0.00118 |
+| 64 | 0.50 | 0.00161 / 0.00090 | 0.00112 / 0.00125 |
+| 64 | 0.75 | 0.00174 / 0.00166 | 0.00056 / 0.00059 |
+| 64 | 1.00 | 0.00156 / 0.00222 | 0.00107 / 0.00099 |
 
 At 32 cells the corrected flux reduces speed MAE in the first two windows but increases it at 1 s. Centroid MAE increases in all three windows. Terminal contour overlap and early trajectory errors therefore remain separate acceptance measures.
 
