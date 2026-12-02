@@ -1044,3 +1044,62 @@ def test_oblique_band_matches_independent_clipped_polygon_moments():
     assert result["max_area_error"] < 1.e-14
     assert result["max_projected_moment_error"] < 1.e-14
     assert result["max_symmetric_difference"] < 1.e-13
+
+
+def test_periodic_band_translation_transports_both_centred_moments():
+    from scripts.verify_plic_band_transport import measure
+    for step in ((-.25,.375),(2.,-1.)):
+        result = measure((2,-1),.25,step,3,cells=16,infer_normal=True)
+        assert result["max_fraction_error"] < 2.e-13
+        assert result["max_moment_component_error"] < 2.e-13
+        assert result["max_total_area_drift_cells"] < 2.e-12
+        assert result["max_direction_sine_error"] < 1.e-12
+        assert result["estimated_cell_steps"] > 0
+
+
+def test_band_direction_excludes_missing_sections_and_inconsistent_central_moment():
+    from tensorfvm.vof_plic import estimate_band_normal
+    f = torch.zeros((13,13),dtype=torch.float64)
+    f[6] = .25
+    moments = torch.zeros((*f.shape,2),dtype=f.dtype)
+    normals,valid = estimate_band_normal(f,moments)
+    assert valid[6,6] and not valid[6,0]
+    assert abs(float(normals[6,6,1])) == pytest.approx(1.)
+    moments[6,6,1] = .03
+    _,valid = estimate_band_normal(f,moments)
+    assert not valid[6,6]
+    f.fill_(.25)
+    assert not estimate_band_normal(f,moments,periodic=True)[1].any()
+
+
+def test_moment_aligned_single_cut_recovers_normals_from_polygon_centroids():
+    import numpy as np
+    from scripts.verify_plic_parallel_band import clip, polygon_area_moment
+    from tensorfvm.vof_plic import moment_aligned_normal
+
+    square = np.array([[0.,0.],[1.,0.],[1.,1.],[0.,1.]])
+    rows = []
+    for angle in (0.,17.,45.,71.,121.,195.,270.,315.):
+        direction = np.array([np.cos(np.deg2rad(angle)),np.sin(np.deg2rad(angle))])
+        for shift in (-.35,0.,.35):
+            area,moment = polygon_area_moment(clip(square,direction,.5*direction.sum()+shift))
+            rows.append((area,moment,direction))
+    fractions, moments, expected = [torch.from_numpy(np.stack(v)) for v in zip(*rows)]
+    normals = moment_aligned_normal(fractions,moments,torch.ones_like(expected))
+    torch.testing.assert_close(normals,expected,atol=5.e-13,rtol=0.)
+    empty = moment_aligned_normal(torch.zeros_like(fractions),torch.zeros_like(moments),expected)
+    torch.testing.assert_close(empty,expected)
+
+
+def test_local_band_tangent_uses_neighbour_sections_of_a_taper():
+    from tensorfvm.vof_plic import estimate_band_normal
+
+    f = torch.zeros((9,9),dtype=torch.float64)
+    f[4] = torch.linspace(.2,.6,9,dtype=f.dtype)
+    moments = torch.zeros((*f.shape,2),dtype=f.dtype)
+    # For the centred linear taper the first x moment is its width slope / 12.
+    moments[4,:,0] = .05/12
+    fixed = estimate_band_normal(f,moments,tolerance=.01)[1]
+    normal,local = estimate_band_normal(f,moments,tolerance=.01,local_tangent=True)
+    assert not fixed[4,4] and local[4,4]
+    assert abs(float(normal[4,4,1])) == pytest.approx(1.)

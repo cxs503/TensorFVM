@@ -88,6 +88,8 @@ __all__ = [
     "youngs_normal",
     "plane_constant",
     "band_plane_constants",
+    "estimate_band_normal",
+    "moment_aligned_normal",
     "reconstruct",
     "strip_volume",
     "advect_plic",
@@ -95,6 +97,7 @@ __all__ = [
     "shared_gas_apertures",
     "shared_band_apertures",
     "translate_periodic_plic",
+    "translate_periodic_band",
     "advect_1d_step",
     "interface_width_cells",
 ]
@@ -370,6 +373,130 @@ def plane_constant(
                         fraction * major + 0.5 * minor)
     depth = torch.where(fraction <= eps, 0.0, depth)
     return torch.where(a <= 0.5, lower + depth, upper - depth)
+
+
+def moment_aligned_normal(fraction, moments, fallback):
+    """Orient a single half-plane so its centred moment points along the supplied moment.
+
+    At fixed fraction the half-plane moment turns monotonically with the
+    normal inside each octant. A vanishing moment has no identifiable
+    direction and uses the supplied fallback. The occupied side is n·x <= c.
+    """
+    validate_alpha(fraction)
+    if moments.shape != (*fraction.shape,2) or fallback.shape != moments.shape:
+        raise ValueError("supply two moment and fallback components per fraction")
+    f = fraction.to(torch.float64)
+    m = moments.to(dtype=f.dtype,device=f.device)
+    backup = fallback.to(dtype=f.dtype,device=f.device)
+    if not bool(torch.isfinite(m).all() and torch.isfinite(backup).all()) or bool((backup.abs().amax(-1)==0.).any()):
+        raise ValueError("moments must be finite and fallback normals finite and nonzero")
+    small = f.minimum(1.-f)
+    x,y = m.abs().unbind(-1)
+    target = x.minimum(y)/x.maximum(y).clamp_min(torch.finfo(f.dtype).tiny)
+    lo,hi = torch.zeros_like(f),torch.ones_like(f)
+    for _ in range(48):
+        slope = .5*(lo+hi)
+        triangle = small < .5*slope
+        major = torch.where(triangle,small*(.5-(2.*small*slope).sqrt()/3.),
+                            .5*small*(1.-small)-slope.square()/24.)
+        minor = torch.where(triangle,small*(.5-(2.*small/slope).sqrt()/3.),slope/12.)
+        below = minor < target*major
+        lo,hi = torch.where(below,slope,lo),torch.where(below,hi,slope)
+    slope = .5*(lo+hi)
+    one = torch.ones_like(f)
+    normal = -m.sign()*torch.stack((torch.where(x>=y,one,slope),torch.where(x>=y,slope,one)),dim=-1)
+    usable = (small>0.) & (x.maximum(y)>8*torch.finfo(f.dtype).eps)
+    return torch.nn.functional.normalize(torch.where(usable[...,None],normal,backup),dim=-1)
+
+
+def estimate_band_normal(fraction, moments, *, periodic=False, tolerance=1.e-8, local_tangent=False):
+    """Estimate straight-band normals from complete cross sections of a 7×7 patch.
+
+    Moments are relative to each cell centre, in unit-cell coordinates. Return
+    the normal and a mask of successful fits. A zero normal marks an unresolved
+    cell. With local_tangent, estimate the tangent of a curved centreline
+    from the central section and its two nearest complete neighbours. The
+    central section then sets the width. The tolerance controls relative section-area variation and absolute
+    centroid deviations in cells. Nonperiodic boundary patches are excluded.
+    """
+    validate_alpha(fraction)
+    if fraction.ndim != 2 or moments.shape != (*fraction.shape,2):
+        raise ValueError("supply a 2-D fraction field and two first moments per cell")
+    if not math.isfinite(tolerance) or tolerance <= 0. or not bool(torch.isfinite(moments).all()):
+        raise ValueError("supply finite moments and a finite positive tolerance")
+    f = fraction.to(torch.float64)
+    m = moments.to(dtype=f.dtype,device=f.device)
+    shifts = torch.arange(-3,4,dtype=f.dtype,device=f.device)
+    def patches(a):
+        if periodic:
+            y = torch.arange(-3,f.shape[0]+3,device=f.device) % f.shape[0]
+            x = torch.arange(-3,f.shape[1]+3,device=f.device) % f.shape[1]
+            a = a.index_select(0,y).index_select(1,x)
+        else:
+            a = torch.nn.functional.pad(a,(3,3,3,3))
+        return a.unfold(0,7,1).unfold(1,7,1)
+
+    mass = patches(f)
+    mx,my = patches(m[...,0]),patches(m[...,1])
+    def section_fit(vol, along, across):
+        total = vol.sum(dim=-2)
+        valid = (total > 1.e-12) & (vol[...,0,:] <= 1.e-12) & (vol[...,-1,:] <= 1.e-12)
+        denom = total.clamp_min(1.e-30)
+        x = shifts + along.sum(dim=-2)/denom
+        y = (vol*shifts[:,None]+across).sum(dim=-2)/denom
+        count = valid.sum(dim=-1,keepdim=True).clamp_min(1)
+        def mean(value):
+            return torch.where(valid,value,0.).sum(dim=-1,keepdim=True)/count
+        dx,dy = x-mean(x),y-mean(y)
+        spread = mean(dx.square())
+        slope = mean(dx*dy)/spread.clamp_min(1.e-30)
+        max_error = torch.where(valid,(dy-slope*dx).abs(),0.).amax(dim=-1)
+        mass_error = torch.where(valid,(total-mean(total)).abs(),0.).amax(dim=-1)
+        ok = ((count[...,0] >= 2) & (spread[...,0] > .1) & (max_error <= tolerance)
+              & (mass_error <= tolerance*mean(total)[...,0]))
+        intercept = mean(y-slope*x)[...,0]
+        thickness = mean(total)[...,0]
+        if local_tangent:
+            # Differentiate the quadratic interpolant at the centroid of the
+            # middle section. This allows both section mass and slope to vary.
+            idx = torch.arange(7,device=f.device)
+            left = torch.where(valid & (idx < 3),idx,0).amax(dim=-1,keepdim=True)
+            right = torch.where(valid & (idx > 3),idx,6).amin(dim=-1,keepdim=True)
+            x0,y0 = x[...,3:4],y[...,3:4]
+            dl = x0-x.gather(-1,left)
+            dr = x.gather(-1,right)-x0
+            sl = (y0-y.gather(-1,left))/dl.clamp_min(1.e-30)
+            sr = (y.gather(-1,right)-y0)/dr.clamp_min(1.e-30)
+            slope = (sl*dr+sr*dl)/(dl+dr).clamp_min(1.e-30)
+            ok = valid[...,3] & valid[...,:3].any(-1) & valid[...,4:].any(-1)
+            ok &= (dl[...,0] > .1) & (dr[...,0] > .1)
+            intercept = (y0-slope*x0)[...,0]
+            thickness = total[...,3]
+            spread = torch.minimum(dl,dr)
+        # Check that the fitted strip actually explains the central cell.
+        # In this frame the complete vertical section length is mean(total).
+        a = -slope[...,0]
+        b = torch.ones_like(a)
+        offset = intercept + .5*(a+b)
+        half = .5*thickness
+        low = cut_area(a,b,offset-half)
+        high = cut_area(a,b,offset+half)
+        direction = torch.stack((a,b),dim=-1)
+        expected = cut_centered_moments(high,direction)-cut_centered_moments(low,direction)
+        local = torch.stack((along[...,3,3],across[...,3,3]),dim=-1)
+        ok &= ((high-low-f).abs() <= tolerance) & ((expected-local).abs().amax(dim=-1) <= tolerance)
+        return slope[...,0],torch.where(ok,spread[...,0],-1.)
+
+    sy,qx = section_fit(mass,mx,my)
+    sx,qy = section_fit(mass.transpose(-2,-1),my.transpose(-2,-1),mx.transpose(-2,-1))
+    one = torch.ones_like(f)
+    normal = torch.where((qx >= qy)[...,None],torch.stack((-sy,one),dim=-1),torch.stack((one,-sx),dim=-1))
+    resolved = (qx.maximum(qy) >= 0.) & (f > 1.e-12) & (f < 1.-1.e-12)
+    if not periodic:
+        interior = torch.zeros_like(resolved)
+        interior[3:-3,3:-3] = True
+        resolved = resolved & interior
+    return torch.where(resolved[...,None],torch.nn.functional.normalize(normal,dim=-1),0.),resolved
 
 
 def band_plane_constants(fraction, normal, projected_moment):
@@ -702,6 +829,43 @@ def translate_periodic_plic(alpha, x_cells, y_cells, *, reconstruction="youngs",
                 area = width*height*cut_area(px*width, py*height, c-px*left-py*bottom)
                 result += torch.roll(area, (shifts[0]+j, shifts[1]+i), dims=(0, 1))
     return result.clamp(0., 1.).to(alpha.dtype)
+
+
+def translate_periodic_band(fraction, normal, projected_moment, x_cells, y_cells):
+    """Translate reconstructed parallel bands on a periodic uniform mesh.
+
+    Inputs use the unit-cell area and projected moment convention of
+    band_plane_constants. Return double-precision occupied fractions and
+    both first moments about the centres of the *receiving* cells.
+    """
+    if fraction.ndim != 2 or not all(math.isfinite(d) for d in (x_cells,y_cells)):
+        raise ValueError("expected a 2-D fraction field and finite cell displacements")
+    lower, upper = band_plane_constants(fraction,normal,projected_moment)
+    n = normal.to(dtype=torch.float64,device=fraction.device)
+    ix,iy = math.floor(x_cells),math.floor(y_cells)
+    fx,fy = x_cells-ix,y_cells-iy
+    result = torch.zeros_like(lower)
+    moments = torch.zeros_like(n)
+    ny,nx = fraction.shape
+    for j,(bottom,height) in enumerate(((0.,1.-fy),(1.-fy,fy))):
+        for i,(left,width) in enumerate(((0.,1.-fx),(1.-fx,fx))):
+            if width == 0. or height == 0.:
+                continue
+            scale = n.new_tensor((width,height))
+            rect_normal = n*scale
+            rx,ry = rect_normal.unbind(-1)
+            origin = n[...,0]*left + n[...,1]*bottom
+            low = cut_area(rx,ry,lower-origin)
+            high = cut_area(rx,ry,upper-origin)
+            area = (high-low)*width*height
+            local = cut_centered_moments(high,rect_normal)-cut_centered_moments(low,rect_normal)
+            # Transform the rectangle moment into the receiving cell's frame.
+            offset = n.new_tensor((left+.5*width+fx-i-.5,bottom+.5*height+fy-j-.5))
+            contribution = local*(width*height)*scale + area[...,None]*offset
+            shift = ((iy+j)%ny,(ix+i)%nx)
+            result += torch.roll(area,shift,(0,1))
+            moments += torch.roll(contribution,shift,(0,1))
+    return result.clamp(0.,1.), moments
 
 
 def extend_plic(alpha, x_stretch, centre_cells, *, reconstruction="youngs", outside_liquid_fraction=1.):

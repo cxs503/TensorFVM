@@ -1089,3 +1089,13 @@ def test_polygon_aperture_intersects_one_sided_face_limits():
     np.testing.assert_allclose(x, [[0.],[1.]])
     _, edge_only = polygon_face_apertures([lower],2,2,.5,.5)
     assert np.max(edge_only) == 0.
+
+
+def test_native_polygon_subcell_moments_for_offcentre_rectangle():
+    from scripts.verify_hysing_reference_grid import polygon_cell_moments
+
+    rectangle = [[(.125,.25),(.375,.25),(.375,.5),(.125,.5)]]
+    f,m = polygon_cell_moments(rectangle,2,2,.5,.5)
+    assert float(f[0,0]) == pytest.approx(.25)
+    assert m[0,0].tolist() == pytest.approx([0.,.0625])
+    assert float(m[1:].abs().sum()) == 0.
