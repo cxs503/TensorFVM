@@ -13,6 +13,18 @@ At 3 s, refinement from 16 to 32 cells per initial diameter increases whole-bubb
 
 The Youngs PLIC cut places gas on one side of a line in each mixed cell. The reference polygon union is split into horizontal trapezoids at vertices, line crossings and grid faces. Intersecting each trapezoid with the gas half-plane gives the common area I. For gas areas A and B, Jaccard is I/(A+B−I), and the symmetric difference is A+B−2I in m². Using the smaller gas fraction in each cell gives an upper bound on I. Regression cases include crossed and opposite half-cells, overlapping polygons and an analytical triangle intersection. [Machine-readable areas and pinned reference links](artifacts/leg_hysing/geometric_reference_overlap.json)
 
+## Disagreement between the independent contours
+
+For each pair, integrate the union of both sets of digitized polygons and recover the common area by inclusion-exclusion. Grid faces split the integration intervals without approximating the polygon boundaries.
+
+| Pair | Whole geometric Jaccard | Skirt geometric Jaccard | Common skirt area (m²) |
+|---|---:|---:|---:|
+| TP2D / FreeLIFE | 0.92446 | 0.16273 | 0.00103524 |
+| TP2D / MooNMD | 0.93591 | < 1e-12 | < 1e-16 |
+| FreeLIFE / MooNMD | 0.89754 | 0.05205 | 0.00039804 |
+
+No two independent skirt contours overlap by more than 0.163 on this measure. Absolute agreement of the solver with all three skirts cannot be required simultaneously. Compare each group separately and retain the dimensional areas alongside the ratios. [Reference pair areas](artifacts/leg_hysing/geometric_reference_pairs.json)
+
 ## Reconstruction control
 
 Each reference was integrated onto each grid, reconstructed from its exact cell averages, then intersected with its own digitized contour. Entries are skirt geometric Jaccard for Youngs / ELVIRA. Each cell-average Jaccard is one by construction.
@@ -28,7 +40,7 @@ At 32 cells all three Youngs self-comparisons exceed 0.71. On this mesh the repr
 
 ## Initial disk sensitivity
 
-At 64 cells per diameter and 2.00 s, the sampled and analytically integrated disks each have one observed gas loop. Intersecting their PLIC gas regions gives whole-domain Jaccard 0.99877 and skirt Jaccard 0.99717. The whole-domain symmetric difference is 0.00024086 m². These two solver states test initialization sensitivity before breakup. The independent contour comparisons above are at 3.00 s. [Paired states](artifacts/leg_hysing/geometric_initialization_64.json)
+At 64 cells per diameter and 2.00 s, the sampled and analytically integrated disks each have one observed gas loop. Intersecting their PLIC gas regions gives whole-domain Jaccard 0.99877 and skirt Jaccard 0.99717. The whole-domain symmetric difference is 0.00024086 m². At nominal 2.25 s each initializer still gives a single loop. Whole-domain Jaccard is 0.99843 and skirt Jaccard is 0.98968. The accepted step times differ by 0.00000212 s. These paired states test initialization sensitivity before breakup. The independent contour comparisons above are at 3.00 s. [Paired states](artifacts/leg_hysing/geometric_initialization_64.json)
 
 ## Reproduce
 
@@ -37,6 +49,7 @@ Use the Lethe checkout at revision `156cc051038a296fb16897f1a942c54d6b3b44ba`. S
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_hysing_geometric_overlap.py "$LETHE" --cpd 16 32 --pressure-preconditioner jacobi
+python scripts/verify_hysing_geometric_overlap.py "$LETHE" --reference-pairs
 python scripts/verify_hysing_geometric_overlap.py "$LETHE" --reference-control --cpd 16 32 64 128
-python scripts/verify_hysing_geometric_overlap.py "$LETHE" --compare-initializations --cpd 64 --times 2
+python scripts/verify_hysing_geometric_overlap.py "$LETHE" --compare-initializations --cpd 64 --times 2 2.25
 ```

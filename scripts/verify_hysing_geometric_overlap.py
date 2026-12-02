@@ -2,6 +2,7 @@
 import argparse
 import json
 import math
+from itertools import combinations
 from pathlib import Path
 
 import numpy as np
@@ -74,6 +75,26 @@ def compare(alpha, dx, dy, checkout, reconstruction="youngs"):
     return reports
 
 
+def reference_pair_overlaps(checkout):
+    """Use polygon union area and inclusion-exclusion to intersect independent references."""
+    # Eight cells per diameter align the skirt face. Subcell integration gives
+    # the continuous polygon area independent of the integration grid.
+    n = 8
+    h = .5/n
+    refs = {name: (ref["source"], traces, cell_fractions(traces, 2*n, 4*n, h, h))
+            for name, ref, traces in reference_traces(checkout)}
+    results = []
+    for left, right in combinations(refs, 2):
+        source_a, traces_a, a = refs[left]
+        source_b, traces_b, b = refs[right]
+        union = cell_fractions(traces_a + traces_b, 2*n, 4*n, h, h)
+        common = (a+b-union).clamp_min(0.)
+        metrics = overlap_metrics(a, b, common, h, h)
+        results.append(dict(groups=[left, right], sources=[source_a, source_b],
+                            integration_cells_per_diameter=n, **metrics))
+    return results
+
+
 def paired_state(a, b, nominal_time):
     common = common_gas_fraction(a.alpha, b.alpha, reconstruction=a.tp.plic_reconstruction,
                                  other_reconstruction=b.tp.plic_reconstruction)
@@ -103,6 +124,7 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--compare-initializations", action="store_true")
     mode.add_argument("--reference-control", action="store_true", help="reconstruct each independent outline on the grid")
+    mode.add_argument("--reference-pairs", action="store_true", help="intersect the independent contour polygons")
     parser.add_argument("--times", type=float, nargs="+", default=[2., 2.25, 2.4, 2.5, 3.])
     args=parser.parse_args()
     if any(n <= 0 or n % 8 for n in args.cpd):
@@ -111,6 +133,9 @@ if __name__ == "__main__":
         parser.error("use distinct increasing times between 0 and 3 s")
     if args.exact_disc and args.compare_initializations:
         parser.error("the paired comparison already includes the exact disk")
+    if args.reference_pairs:
+        print(json.dumps(reference_pair_overlaps(args.checkout), indent=2, allow_nan=False))
+        raise SystemExit(0)
     out = {}
     for n in args.cpd:
         def solver(exact):

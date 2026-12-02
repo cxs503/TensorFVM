@@ -719,3 +719,16 @@ def test_reference_intersection_preserves_even_odd_fill_on_rectangular_cells():
     alpha = torch.zeros((5, 7), dtype=torch.float64)
     result = common_with_reference(alpha,.3,.2,traces)
     torch.testing.assert_close(result,cell_fractions(traces,7,5,.3,.2),rtol=0.,atol=2.e-14)
+
+
+def test_reference_pair_overlap_clips_to_the_physical_skirt(monkeypatch):
+    from scripts import verify_hysing_geometric_overlap as overlap
+
+    a = [[(.1,.5),(.5,.5),(.5,1.),(.1,1.)]]
+    b = [[(.3,.75),(.7,.75),(.7,1.),(.3,1.)]]
+    monkeypatch.setattr(overlap, "reference_traces", lambda _: [
+        ("A", {"source":"first"}, a), ("B", {"source":"second"}, b)])
+    row, = overlap.reference_pair_overlaps(None)
+    assert row["full"]["common_m2"] == pytest.approx(.05)
+    assert row["skirt"]["common_m2"] == pytest.approx(.2*(.8125-.75))
+    assert row["full"]["geometric_jaccard"] == pytest.approx(.05/(.2+.1-.05))
