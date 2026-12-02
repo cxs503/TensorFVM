@@ -118,3 +118,7 @@ Repeat the quadratic-curvature full-cycle command above at 16 and 32 cells per d
 | 32 | Phase moments | 1 | unavailable | 2.5018 | 31.5268 |
 
 Refinement brings the PLIC period error down from 5.51% to 2.91%. The moment branch yields no second crossing within the observation window on either grid. Its large nonmodal kinetic energy persists despite relative gas-area drift below 3×10⁻¹⁵. This physical control limits the conclusions that can be drawn from a smaller Hysing contour error. [Crossings, time samples, energy decomposition and physical parameters](artifacts/leg_hysing/quadratic_drop_refinement.json)
+
+## Donor-centroid transport at 32 cells per diameter
+
+Repeat the 16-cell quadratic-curvature pair with `--cpd 32`. Both runs contain the same 119 accepted time steps from 2 to 3 s. Transporting the donor centroid reduces terminal gas-field area L1 from 129.58 to 127.62 cm² against TP2D, 206.42 to 205.86 cm² against FreeLIFE and 101.64 to 100.69 cm² against MooNMD. The RMS rise-speed distance outside the three-group envelope drops from 0.828 to 0.815 mm/s. The native PLIC control reproduces the same contour errors and speed in both runs. The improvement on the moment branch is below 2 cm² for each reference. [Terminal areas, rise-speed envelope and satellite windows](artifacts/leg_hysing/quadratic_donor_transport_32.json)
