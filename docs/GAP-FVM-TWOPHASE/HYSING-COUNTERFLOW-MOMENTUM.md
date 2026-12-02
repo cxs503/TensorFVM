@@ -20,6 +20,8 @@ Both variants use linearly reconstructed half-face velocities, a sampled disk, Y
 | 16 | Directional | 1.147213 | 0.219383 | 2 | 0.00009 | 0.02121 | 0.15667 |
 | 32 | Net | 1.145863 | 0.220924 | 0 | < 1e-12 | 0.02784 | 0.02711 |
 | 32 | Directional | 1.145894 | 0.220873 | 2 | < 1e-12 | 0.03449 | 0.00750 |
+| 64 | Net | 1.142101 | 0.218905 | 0 | < 1e-12 | 0.00001 | 0.00004 |
+| 64 | Directional | 1.142101 | 0.218902 | 0 | < 1e-12 | < 1e-12 | 0.00010 |
 
 The 32-cell directional run gives two detached contours at y = 0.60170 m, each enclosing 0.00002215 m². Their areas are 2.64–2.66% of the matched-grid TP2D satellite areas. Their horizontal centroids are approximately 0.038 m closer to the centreline, and their geometric intersection with the TP2D skirt is negligible. The largest absolute donor-band budget residual in the 16- and 32-cell directional runs is below 1.4e-17 m². The four SI versus bubble-unit controls for both benchmark cases through 0.1 s pass with maximum relative gas-area drift 5.56e-15. [Directional shape, flux and trajectory data](artifacts/leg_hysing/coupled_directional_momentum.json) · [Matched net controls](artifacts/leg_hysing/coupled_linear_half_faces.json) · [Units](artifacts/leg_hysing/directional_momentum_units.json)
 
@@ -30,6 +32,6 @@ Set LETHE to a checkout containing revision `156cc051038a296fb16897f1a942c54d6b3
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_plic_counterflow_momentum.py
-python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 32 --half-face-velocities --directional-momentum --pressure-preconditioner amg --geometric-overlap
+python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 32 64 --half-face-velocities --directional-momentum --pressure-preconditioner amg --geometric-overlap
 python scripts/verify_hysing_units.py --duration .1 --vof-scheme plic --mass-momentum --conservative-stress --harmonic-vertex --pressure-preconditioner amg --half-face-velocities --directional-momentum
 ```
