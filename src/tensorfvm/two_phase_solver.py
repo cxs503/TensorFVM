@@ -136,6 +136,7 @@ class TwoPhaseConfig:
     #: * ``"plic_mass"``: use the same integrated geometric phase mass fluxes
     #:   for phase transport and donor momentum on the mixed-wall MAC grid.
     #: * "plic_fct" adds bounded shared antidiffusive momentum fluxes to the donor sweeps.
+    #: * "plic_unsplit_fct" applies transverse prediction and a shared two-axis limiter.
     momentum_advection_scheme: str = "upwind"
     #: How the body force and the pressure are split.
     #:
@@ -250,7 +251,7 @@ class TwoPhaseConfig:
 
     @property
     def uses_plic_momentum(self):
-        return self.momentum_advection_scheme in ("plic_mass", "plic_fct")
+        return self.momentum_advection_scheme in ("plic_mass", "plic_fct", "plic_unsplit_fct")
 
     def __post_init__(self):
         if type(self.csf_facet_radius) is not int or self.csf_facet_radius not in (1, 2):
@@ -307,9 +308,9 @@ class TwoPhaseConfig:
         if self.uses_plic_momentum and not (
                 self.momentum_advection and self.hysing_walls and self.vof_scheme == "plic"):
             raise ValueError(f"{self.momentum_advection_scheme} requires momentum_advection, hysing_walls and PLIC transport")
-        if self.momentum_advection_scheme not in ("upwind", "limited2", "plic_mass", "plic_fct"):
+        if self.momentum_advection_scheme not in ("upwind", "limited2", "plic_mass", "plic_fct", "plic_unsplit_fct"):
             raise ValueError(
-                "momentum_advection_scheme must be 'upwind', 'limited2', 'plic_mass' or 'plic_fct', got "
+                "momentum_advection_scheme must be 'upwind', 'limited2', 'plic_mass', 'plic_fct' or 'plic_unsplit_fct', got "
                 f"{self.momentum_advection_scheme!r}")
         if self.vof_scheme not in ("upwind", "donor_cell", "plic"):
             raise ValueError(
@@ -322,6 +323,131 @@ class TwoPhaseConfig:
             raise ValueError(
                 f"pressure_form must be 'total' or 'reduced', got {self.pressure_form!r}")
 
+
+
+def dual_donor_increment(
+    field,
+    component,
+    mass_x,
+    mass_y,
+    new_density,
+    *,
+    corrected=False,
+    multidimensional=False,
+    forward=None,
+):
+    """Transport momentum with the same integrated mass transfers as dual density."""
+    if component == 1:
+        centre = field[:, 1:-1]
+        west, east = field[:, :-2], field[:, 2:]
+        south = torch.cat((centre[:1], centre[:-1]), 0)
+        north = torch.cat((centre[1:], centre[-1:]), 0)
+        qx = 0.5 * (mass_x[:, :-1] + mass_x[:, 1:])
+        qy = 0.5 * (mass_y[:, :-1] + mass_y[:, 1:])
+    else:
+        centre = field[1:-1, :]
+        south, north = field[:-2, :], field[2:, :]
+        west = torch.cat((centre[:, :1], centre[:, :-1]), 1)
+        east = torch.cat((centre[:, 1:], centre[:, -1:]), 1)
+        qx = 0.5 * (mass_x[:-1, :] + mass_x[1:, :])
+        qy = 0.5 * (mass_y[:-1, :] + mass_y[1:, :])
+    if forward is None:
+        positive_x, positive_y = qx.clamp_min(0.0), qy.clamp_min(0.0)
+    elif component == 1:
+        positive_x = 0.5 * (forward[0][:, :-1] + forward[0][:, 1:])
+        positive_y = 0.5 * (forward[1][:, :-1] + forward[1][:, 1:])
+    else:
+        positive_x = 0.5 * (forward[0][:-1, :] + forward[0][1:, :])
+        positive_y = 0.5 * (forward[1][:-1, :] + forward[1][1:, :])
+    negative_x = (qx - positive_x).clamp_max(0.0)
+    negative_y = (qy - positive_y).clamp_max(0.0)
+    influx_x = positive_x[:, :-1] * (west - centre) - negative_x[:, 1:] * (
+        east - centre
+    )
+    influx_y = positive_y[:-1, :] * (south - centre) - negative_y[1:, :] * (
+        north - centre
+    )
+    increment = (influx_x + influx_y) / new_density
+    if multidimensional:
+        donor = centre + increment
+        # Bounds of the old face-centre velocities in the donor cross.
+        minimum = torch.minimum(
+            torch.minimum(west, east), torch.minimum(south, north)
+        ).minimum(centre)
+        maximum = torch.maximum(
+            torch.maximum(west, east), torch.maximum(south, north)
+        ).maximum(centre)
+        return increment + _unsplit_dual_correction(
+            centre,
+            donor,
+            new_density,
+            (qy, qx),
+            (influx_x / new_density, influx_y / new_density),
+            minimum,
+            maximum,
+        )
+    if corrected:
+        donor = centre + increment
+        fluxes = (qy, qx)
+        # Both orders start from the same unsplit donor balance. Averaging
+        # their bounded, conservative corrections preserves both properties.
+        correction = torch.zeros_like(donor)
+        for first, second in ((0, 1), (1, 0)):
+            delta = _limit_dual_momentum_flux(
+                centre, donor, new_density, fluxes[first], first
+            )
+            delta += _limit_dual_momentum_flux(
+                centre, donor + delta, new_density, fluxes[second], second
+            )
+            correction += 0.5 * delta
+        increment += correction
+    return increment
+
+
+def _unsplit_dual_correction(
+    old, donor, density, fluxes, transverse_changes, minimum, maximum
+):
+    """Limit both directions against a common receiving and releasing momentum budget."""
+    gains = torch.zeros_like(old)
+    losses = torch.zeros_like(old)
+    candidates = []
+    for axis, (flux, transverse) in enumerate(zip(fluxes, transverse_changes)):
+        low = old.transpose(0, axis)
+        mass = density.transpose(0, axis)
+        across = transverse.transpose(0, axis)
+        face = flux.transpose(0, axis)[1:-1]
+        donor_mass = torch.where(face >= 0.0, mass[:-1], mass[1:])
+        courant = (face.abs() / donor_mass).clamp_max(1.0)
+        candidate = 0.5 * face.abs() * (1.0 - courant) * low.diff(
+            dim=0
+        ) + 0.25 * face * (across[:-1] + across[1:])
+        plus, minus = candidate.clamp_min(0.0), (-candidate).clamp_min(0.0)
+        gain = gains.transpose(0, axis)
+        loss = losses.transpose(0, axis)
+        gain[1:] += plus
+        gain[:-1] += minus
+        loss[:-1] += plus
+        loss[1:] += minus
+        candidates.append(candidate)
+    tiny = torch.finfo(old.dtype).tiny
+    accept = (
+        (maximum - donor).clamp_min(0.0) * density / gains.clamp_min(tiny)
+    ).clamp_max(1.0)
+    release = (
+        (donor - minimum).clamp_min(0.0) * density / losses.clamp_min(tiny)
+    ).clamp_max(1.0)
+    net = torch.zeros_like(old)
+    for axis, candidate in enumerate(candidates):
+        add = accept.transpose(0, axis)
+        remove = release.transpose(0, axis)
+        factor = torch.where(
+            candidate >= 0.0, remove[:-1].minimum(add[1:]), add[:-1].minimum(remove[1:])
+        )
+        change = candidate * factor
+        amount = net.transpose(0, axis)
+        amount[1:] += change
+        amount[:-1] -= change
+    return net / density
 
 
 def _limit_dual_momentum_flux(velocity, donor_velocity, mass, flux, axis, exchange_delta=None,
@@ -1718,8 +1844,6 @@ class TwoPhaseSolver:
         mx = liquid * (u * (dt/self.dx) - gx) + gas * gx
         my = liquid * (v * (dt/self.dy) - gy) + gas * gy
 
-        alpha_mid = self.plic_flux_ledger["first_sweep_alpha"]
-        mid = mixture_density(alpha_mid, liquid, gas)
         # Resolve opposed donor transfers in the low-order update. The FCT
         # candidate acts on the net mass flux; equal counterflows retain their
         # physical exchange without an antidiffusive correction.
@@ -1728,6 +1852,10 @@ class TwoPhaseSolver:
             ledger = self.plic_flux_ledger
             forward = (liquid*ledger["liquid_positive_x"] + gas*ledger["gas_positive_x"],
                        liquid*ledger["liquid_positive_y"] + gas*ledger["gas_positive_y"])
+        if self.tp.momentum_advection_scheme == "plic_unsplit_fct":
+            return (dual_donor_increment(u, 1, mx, my, rho_u, multidimensional=True, forward=forward),
+                    dual_donor_increment(v, 0, mx, my, rho_v, multidimensional=True, forward=forward))
+        mid = mixture_density(self.plic_flux_ledger["first_sweep_alpha"], liquid, gas)
         return self._split_dual_increment(u, v, mx, my, mid, rho_u, rho_v, forward)
 
     def _split_dual_increment(self, u, v, mx, my, mid, rho_u, rho_v, forward=None):

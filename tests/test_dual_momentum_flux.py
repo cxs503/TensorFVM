@@ -82,3 +82,27 @@ def test_swept_centroids_resolve_affine_streams_at_density_contrast(axis):
     for density in (1.,1000.):
         wave = measure(density, axis, True, smooth=True, n=64, swept_mass_centroids=True, **options)
         assert wave["directional"]["rms_velocity_error_m_s"] < 1.9e-5
+
+
+def test_unsplit_limiter_transposes_and_conserves_with_changing_density():
+    from tensorfvm.two_phase_solver import dual_donor_increment
+
+    generator = torch.Generator().manual_seed(1517)
+    def draw(shape):
+        return torch.rand(shape, dtype=torch.float64, generator=generator)
+
+    old = 1. + 999. * draw((7, 12))
+    # The integrated mass transfers stay below the available donor mass.
+    mx, my = .1 * (draw((7, 13)) - .5), .1 * (draw((8, 12)) - .5)
+    new = old - mx.diff(dim=1) - my.diff(dim=0)
+    dual = .5 * (new[:, :-1] + new[:, 1:])
+    field = draw(mx.shape)
+    baseline = dual_donor_increment(field, 1, mx, my, dual)
+    change = dual_donor_increment(field, 1, mx, my, dual, multidimensional=True)
+    transposed = dual_donor_increment(field.T, 0, my.T, mx.T, dual.T, multidimensional=True)
+    torch.testing.assert_close(transposed.T, change, rtol=1.e-13, atol=1.e-15)
+    assert abs(((change - baseline) * dual).sum().item()) < 1.e-13
+    assert (change - baseline).abs().max() > 1.e-6
+    updated = field[:, 1:-1] + change
+    assert updated.min() >= field.min()
+    assert updated.max() <= field.max()

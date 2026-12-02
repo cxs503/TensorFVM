@@ -1559,3 +1559,77 @@ def test_drop_release_with_prescribed_ellipse_curvature_resolves_restoring_accel
         assert row["acceleration_per_s2"]<0.
         assert abs(row["relative_signed_error"])<abs(coarse["methods"][name]["relative_signed_error"])
     assert abs(refined["methods"]["sharp_analytic"]["relative_signed_error"])<.1
+
+
+@pytest.mark.parametrize("component,angle", [(0, -42.), (1, 31.)])
+def test_unsplit_fct_oblique_material_transport(component, angle):
+    from scripts.verify_unsplit_dual_transport import run
+
+    for n in (24, 48):
+        result = run(n, angle, 1000., component)
+        schemes = result["methods"]
+        unsplit = schemes["unsplit_fct"]
+        error = unsplit["relative_mass_weighted_l1"]
+        assert error < schemes["axis_corrected"]["relative_mass_weighted_l1"]
+        assert unsplit["minimum"] >= -1.e-14
+        assert unsplit["peak"] <= 1.
+        assert abs(unsplit["relative_momentum_change"]) < 1.e-7
+        if n == 24:
+            coarse = error
+        else:
+            assert error < 0.6 * coarse
+
+
+@pytest.mark.parametrize("directional", [False, True])
+def test_unsplit_fct_in_two_phase_step(directional):
+    import torch
+    from tensorfvm.twophase_gap import make_hysing_solver
+
+    solver = make_hysing_solver(2, 8, "plic", unsplit_momentum=True,
+                                half_face_velocities=directional, directional_momentum=directional)
+    assert solver.tp.momentum_advection_scheme == "plic_unsplit_fct"
+    psi = torch.zeros((solver.ny + 1, solver.nx + 1), dtype=solver.u.dtype)
+    psi[solver.ny // 4, solver.nx // 4] = .005
+    solver.u = psi.diff(dim=0) / solver.dy
+    solver.v = -psi.diff(dim=1) / solver.dx
+    mass = solver.alpha.sum()
+    for _ in range(2):
+        solver.step(.001)
+    assert solver.time == pytest.approx(.002)
+    torch.testing.assert_close(solver.alpha.sum(), mass)
+    assert torch.isfinite(solver.u).all() and torch.isfinite(solver.v).all()
+
+
+def test_hysing_satellite_observation_brackets_after_reappearance():
+    from scripts.compare_hysing_momentum_history import branch
+
+    frames = []
+    for i, present in enumerate((False, True, False, False, True, True)):
+        sides = {"left": {"numerical": {} if present else None}, "right": {"numerical": None}}
+        rows = [dict(threshold=threshold, satellites=sides) for threshold in (.1, .5)]
+        frames.append(dict(time_s=i, methods={"control": rows}))
+    run = dict(steps=5, start_s=0, end_s=5, paired_history=frames, methods={"control": {"errors": {}}})
+    left, right = branch(run, "control")["observations"][:2]
+    assert left["first_seen_s"] == [0, 1]
+    assert left["final_episode_start_s"] == [3, 4]
+    assert left["presence_episodes"] == 2
+    assert right["final_episode_start_s"] is None
+    with pytest.raises(ValueError, match="every accepted time step"):
+        branch(dict(run, steps=4), "control")
+
+
+def test_native_satellite_sampling_tracks_gas_through_an_unresolved_gap():
+    from scripts.verify_hysing_satellite_sampling import sample
+
+    def rectangle(x0, x1):
+        return [(x0, .5), (x1, .5), (x1, .75), (x0, .75)]
+
+    polygons = [rectangle(.375, .75), rectangle(.21875, .34375)]
+    coarse = sample(polygons, 4, (.1,))[0]
+    assert coarse["selected"] is None
+    assert coarse["in_parent"] == pytest.approx(1.)
+    fine = sample(polygons, 32, (.5,))[0]
+    assert fine["in_selected"] == pytest.approx(1.)
+    assert fine["selected"]["native_purity"] == pytest.approx(1.)
+    assert fine["selected"]["area_m2"] == pytest.approx(.125 * .25)
+    assert fine["selected"]["centroid_x_m"] == pytest.approx(.28125)

@@ -35,6 +35,7 @@ def make_hysing_solver(
     right_angle_sidewalls=False,
     plic_gravity=False,
     flux_corrected_momentum=False,
+    unsplit_momentum=False,
     implicit_viscous_stress=False,
     viscous_theta=1.0,
 ):
@@ -64,6 +65,10 @@ def make_hysing_solver(
     scheme = "plic_mass" if mass_momentum else "upwind"
     if flux_corrected_momentum:
         scheme = "plic_fct"
+    if unsplit_momentum:
+        if flux_corrected_momentum:
+            raise ValueError("select one of split and unsplit flux-corrected momentum")
+        scheme = "plic_unsplit_fct"
     config = TwoPhaseConfig(
         enabled=True,
         top_atmosphere=False,

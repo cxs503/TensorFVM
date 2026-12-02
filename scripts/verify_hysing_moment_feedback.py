@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import torch
-from tensorfvm.two_phase_solver import TwoPhaseSolver, _limit_dual_momentum_flux
+from tensorfvm.two_phase_solver import TwoPhaseSolver, dual_donor_increment
 from tensorfvm.two_phase_vof import balanced_csf_face_forces,facet_surface_stress_forces,sharp_facet_pressure_forces
 from tensorfvm.twophase_gap import make_hysing_solver
 
@@ -28,43 +28,11 @@ else:
     from verify_hysing_reference_grid import fraction_overlap, polygon_cell_moments
 
 
-def dual_donor_increment(field,component,mass_x,mass_y,new_density,*,corrected=False):
-    """Transport momentum with the same integrated mass transfers as dual density."""
-    if component==1:
-        centre=field[:,1:-1]
-        west,east=field[:,:-2],field[:,2:]
-        south=torch.cat((centre[:1],centre[:-1]),0)
-        north=torch.cat((centre[1:],centre[-1:]),0)
-        qx=.5*(mass_x[:,:-1]+mass_x[:,1:])
-        qy=.5*(mass_y[:,:-1]+mass_y[:,1:])
-    else:
-        centre=field[1:-1,:]
-        south,north=field[:-2,:],field[2:,:]
-        west=torch.cat((centre[:,:1],centre[:,:-1]),1)
-        east=torch.cat((centre[:,1:],centre[:,-1:]),1)
-        qx=.5*(mass_x[:-1,:]+mass_x[1:,:])
-        qy=.5*(mass_y[:-1,:]+mass_y[1:,:])
-    incoming=(qx[:,:-1].clamp_min(0.)*(west-centre)-qx[:,1:].clamp_max(0.)*(east-centre)
-              +qy[:-1,:].clamp_min(0.)*(south-centre)-qy[1:,:].clamp_max(0.)*(north-centre))
-    increment=incoming/new_density
-    if corrected:
-        donor=centre+increment
-        fluxes=(qy,qx)
-        # Both orders start from the same unsplit donor balance. Averaging
-        # their bounded, conservative corrections preserves both properties.
-        correction=torch.zeros_like(donor)
-        for first,second in ((0,1),(1,0)):
-            delta=_limit_dual_momentum_flux(centre,donor,new_density,fluxes[first],first)
-            delta+=_limit_dual_momentum_flux(centre,donor+delta,new_density,fluxes[second],second)
-            correction+=.5*delta
-        increment+=correction
-    return increment
-
-
 class FeedbackSolver(TwoPhaseSolver):
     mode = "baseline"
     moments = None
     corrected = False
+    multidimensional = False
     moment_curvature = False
     align_moment_normals = False
     match_work = False
@@ -122,8 +90,8 @@ class FeedbackSolver(TwoPhaseSolver):
         gx,gy=(self.plic_flux_ledger[k] for k in ("gas_flux_x","gas_flux_y"))
         mx=liquid*(u*(dt/self.dx)-gx)+gas*gx
         my=liquid*(v*(dt/self.dy)-gy)+gas*gy
-        return (dual_donor_increment(u,1,mx,my,rho_u,corrected=self.corrected),
-                dual_donor_increment(v,0,mx,my,rho_v,corrected=self.corrected))
+        return (dual_donor_increment(u,1,mx,my,rho_u,corrected=self.corrected,multidimensional=self.multidimensional),
+                dual_donor_increment(v,0,mx,my,rho_v,corrected=self.corrected,multidimensional=self.multidimensional))
 
 
 def fragment_areas(gas,h):
@@ -134,7 +102,7 @@ def fragment_areas(gas,h):
                  excluded_m2=row["excluded_gas_m2"]) for row in rows]
 
 
-def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2,surface_stress=False,match_work=False,paired_forces=False,sharp_jump=False):
+def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2,surface_stress=False,match_work=False,paired_forces=False,sharp_jump=False,paired_momentum=False,multidimensional=False):
     import copy
     base=make_hysing_solver(2,n,"plic",solver_type=FeedbackSolver,mass_momentum=True,conservative_stress=True,
                             harmonic_vertex=True,flux_corrected_momentum=True,implicit_viscous_stress=True,
@@ -149,11 +117,14 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
     keys=["baseline","plic_donor","moments"]
     if paired_forces:
         keys.append("balanced_moments")
+    if paired_momentum:
+        keys.append("alternate_momentum")
     solvers={key:copy.deepcopy(base) for key in keys}
     for key,s in solvers.items():
-        s.mode="moments" if key=="balanced_moments" else key
-        s.corrected=corrected
-        s.match_work=match_work and key=="moments"
+        s.mode="moments" if key in ("balanced_moments","alternate_momentum") else key
+        s.corrected=(not corrected if key=="alternate_momentum" and not multidimensional else corrected)
+        s.multidimensional=multidimensional and key!="alternate_momentum"
+        s.match_work=match_work and key in ("moments","alternate_momentum")
         if match_work:
             s.work_history=[]
         s.moment_curvature=moment_curvature or align_moment_normals or match_work
@@ -161,14 +132,15 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
         if s.mode=="moments":
             s.moments=plic_moments(base.alpha)
             s.tp.csf_facet_radius=facet_radius
-            if sharp_jump and key=="moments":
+            if sharp_jump and key!="balanced_moments":
                 s.tp.csf_balance="sharp_facet"
-            if surface_stress and key=="moments":
+            if surface_stress and key!="balanced_moments":
                 s.tp.csf_balance="facet_stress"
     reference={g:(polygon_cell_moments(traces,base.nx,base.ny,base.dx,base.dy),hashes)
                for g,_,traces,hashes in records(directory,2)}
     snapshots=[]
-    if paired_forces:
+    record_history=paired_forces or paired_momentum
+    if record_history:
         native_tp=next(traces for group,_,traces,_ in records(directory,2) if group=="TP2D")
         native=[polygon_gas_loop(points) for points in native_tp]
     def observe():
@@ -179,8 +151,15 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
             state[key]=[dict(threshold=row["threshold"],count=len(row["components"]),
                              detached_m2=sum(c["area_m2"] for c in row["components"][1:]),
                              satellites=satellite_offsets(native,row["components"])) for row in inventory]
-        snapshots.append(dict(time_s=solvers["baseline"].time,methods=state))
-    if paired_forces:
+        frame=dict(time_s=solvers["baseline"].time,methods=state)
+        if paired_momentum:
+            a,b=solvers["moments"],solvers["alternate_momentum"]
+            dp=a.p-b.p
+            frame["momentum_difference"]=dict(area_l1_m2=float((a.alpha-b.alpha).abs().sum())*a.dx*a.dy,
+                pressure_rms_pa=float((dp-dp.mean()).square().mean().sqrt()),
+                peak_face_velocity_m_s=max(float((getattr(a,k)-getattr(b,k)).abs().max()) for k in ("u","v")))
+        snapshots.append(frame)
+    if record_history:
         observe()
     steps=0
     peak_divergence=dict.fromkeys(solvers,0.)
@@ -190,7 +169,7 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
             step=s.step(dt)
             peak_divergence[key]=max(peak_divergence[key],step["continuity"])
         steps+=1
-        if paired_forces:
+        if record_history:
             observe()
     output={}
     for key,s in solvers.items():
@@ -202,9 +181,10 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
         output[key]=dict(errors=errors,fragments=fragment_areas(f,s.dx),peak_divergence_per_s=peak_divergence[key],
                          gas_area_delta_m2=float((base.alpha-s.alpha).sum())*s.dx**2,
                          max_velocity_difference_from_baseline_m_s=max(float((getattr(s,k)-getattr(solvers["baseline"],k)).abs().max()) for k in ("u","v")))
-    if match_work:
-        output["moments"]["work_history"]=solvers["moments"].work_history
-    return dict(cpd=n,sharp_jump=sharp_jump,paired_history=snapshots,match_work=match_work,surface_stress=surface_stress,facet_radius=facet_radius,corrected_momentum=corrected,moment_curvature=moment_curvature or align_moment_normals,aligned_normals=align_moment_normals,start_s=start,end_s=solvers["baseline"].time,steps=steps,methods=output,
+    for key,s in solvers.items():
+        if s.match_work:
+            output[key]["work_history"]=s.work_history
+    return dict(cpd=n,multidimensional=multidimensional,paired_momentum=paired_momentum,sharp_jump=sharp_jump,paired_history=snapshots,match_work=match_work,surface_stress=surface_stress,facet_radius=facet_radius,corrected_momentum=corrected,moment_curvature=moment_curvature or align_moment_normals,aligned_normals=align_moment_normals,start_s=start,end_s=solvers["baseline"].time,steps=steps,methods=output,
                 source=SOURCE,reference_fragments={g:fragment_areas(r[0][0],base.dx) for g,r in reference.items()},
                 files_sha256={g:r[1] for g,r in reference.items()})
 
@@ -223,7 +203,9 @@ if __name__=="__main__":
     force.add_argument("--sharp-jump",action="store_true",help="apply a sharp capillary pressure jump between unlike phase centres")
     force.add_argument("--surface-stress",action="store_true",help="use the conservative facet stress in the phase-moment branch")
     parser.add_argument("--paired-forces",action="store_true",help="include a balanced moment branch on the same steps and record detached gas at each endpoint")
+    parser.add_argument("--paired-momentum",action="store_true",help="compare corrected and donor momentum with identical phase and force schemes on common steps")
+    parser.add_argument("--multidimensional-momentum",action="store_true",help="use transverse prediction and one unsplit limiting budget, optionally paired against the selected control")
     args=parser.parse_args()
     if args.cpd<8 or args.cpd%8 or not 1.5<=args.start<3.:
         parser.error("use a multiple of eight cells per diameter and a start time in [1.5,3)")
-    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius,args.surface_stress,args.match_work,args.paired_forces,args.sharp_jump),indent=2,allow_nan=False))
+    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius,args.surface_stress,args.match_work,args.paired_forces,args.sharp_jump,args.paired_momentum,args.multidimensional_momentum),indent=2,allow_nan=False))

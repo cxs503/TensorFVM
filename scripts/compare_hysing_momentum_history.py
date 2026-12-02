@@ -1,0 +1,181 @@
+"""Compare detached-gas histories for Hysing Case 2 under two momentum discretizations."""
+
+import argparse
+import json
+from pathlib import Path
+
+
+def threshold_series(history, method, threshold):
+    return [
+        next(row for row in frame["methods"][method] if row["threshold"] == threshold)
+        for frame in history
+    ]
+
+
+def entry_bracket(times, index):
+    """Last preceding observation and first qualifying observation, or the initial instant."""
+    if index is None:
+        return None
+    return [times[max(0, index - 1)], times[index]]
+
+
+def branch(run, method):
+    history = run["paired_history"]
+    times = [frame["time_s"] for frame in history]
+    if (
+        len(times) != run["steps"] + 1
+        or times[0] != run["start_s"]
+        or times[-1] != run["end_s"]
+        or any(b <= a for a, b in zip(times, times[1:]))
+    ):
+        raise ValueError(
+            "history must contain the initial state and every accepted time step"
+        )
+    summary = []
+    for threshold in (0.1, 0.5):
+        rows = threshold_series(history, method, threshold)
+        for side in ("left", "right"):
+            sats = [r["satellites"][side] for r in rows]
+            present = [s["numerical"] is not None for s in sats]
+            first = next((i for i, p in enumerate(present) if p), None)
+            final_start = (
+                max((i + 1 for i, p in enumerate(present) if not p), default=0)
+                if present[-1]
+                else None
+            )
+            summary.append(
+                dict(
+                    threshold=threshold,
+                    side=side,
+                    first_seen_s=entry_bracket(times, first),
+                    final_episode_start_s=entry_bracket(times, final_start),
+                    terminal=sats[-1],
+                    presence_episodes=sum(
+                        p and (i == 0 or not present[i - 1])
+                        for i, p in enumerate(present)
+                    ),
+                )
+            )
+    return dict(
+        steps=run["steps"],
+        terminal_errors=run["methods"][method]["errors"],
+        observations=summary,
+    )
+
+
+def compare(donor, corrected=None):
+    if corrected and (
+        donor.get("multidimensional") or corrected.get("multidimensional")
+    ):
+        raise ValueError("expected donor and axis-corrected momentum comparisons")
+    together = corrected is None
+    if together:
+        if not donor.get("paired_momentum"):
+            raise ValueError("a single run must include paired momentum histories")
+        corrected = donor
+        donor_key, corr_key = (
+            ("alternate_momentum", "moments")
+            if donor["corrected_momentum"]
+            else ("moments", "alternate_momentum")
+        )
+        if donor.get("multidimensional"):
+            donor_key, corr_key = "alternate_momentum", "moments"
+    else:
+        if donor["corrected_momentum"] or not corrected["corrected_momentum"]:
+            raise ValueError("supply the donor run first and the corrected run second")
+        for key in (
+            "cpd",
+            "start_s",
+            "end_s",
+            "source",
+            "files_sha256",
+            "match_work",
+            "surface_stress",
+            "aligned_normals",
+            "facet_radius",
+            "moment_curvature",
+            "sharp_jump",
+        ):
+            if donor.get(key, False) != corrected.get(key, False):
+                raise ValueError(f"inconsistent run setting: {key}")
+        donor_key = corr_key = "moments"
+    result = dict(
+        cpd=donor["cpd"],
+        start_s=donor["start_s"],
+        end_s=donor["end_s"],
+        common_steps=together,
+        source=donor["source"],
+        files_sha256=donor["files_sha256"],
+        donor=branch(donor, donor_key),
+        corrected=branch(corrected, corr_key),
+    )
+    if together:
+        hist = donor["paired_history"]
+        times = [f["time_s"] for f in hist]
+        h = 0.5 / donor["cpd"]
+
+        def first(values):
+            return entry_bracket(
+                times, next((i for i, m in enumerate(values) if m), None)
+            )
+
+        events = []
+        for threshold in (0.1, 0.5):
+            a, b = (threshold_series(hist, k, threshold) for k in (donor_key, corr_key))
+            for side in ("left", "right"):
+                pairs = [
+                    (
+                        x["satellites"][side]["numerical"],
+                        y["satellites"][side]["numerical"],
+                    )
+                    for x, y in zip(a, b)
+                ]
+                events.append(
+                    dict(
+                        side=side,
+                        threshold=threshold,
+                        first_presence_disagreement_s=first(
+                            (x is None) != (y is None) for x, y in pairs
+                        ),
+                        first_area_difference_one_cell_s=first(
+                            x is not None
+                            and y is not None
+                            and abs(x["area_m2"] - y["area_m2"]) >= h * h
+                            for x, y in pairs
+                        ),
+                        first_centroid_difference_one_cell_s=first(
+                            x is not None
+                            and y is not None
+                            and (x["centroid_x_m"] - y["centroid_x_m"]) ** 2
+                            + (x["centroid_y_m"] - y["centroid_y_m"]) ** 2
+                            >= h * h
+                            for x, y in pairs
+                        ),
+                    )
+                )
+        result.update(
+            events=events,
+            first_full_area_difference_one_cell_s=first(
+                f["momentum_difference"]["area_l1_m2"] >= h * h for f in hist
+            ),
+            field_history=[
+                dict(time_s=f["time_s"], **f["momentum_difference"]) for f in hist
+            ],
+        )
+    if donor.get("multidimensional"):
+        control = "axis_corrected" if donor["corrected_momentum"] else "donor"
+        result["unsplit_fct"] = result.pop("corrected")
+        result[control] = result.pop("donor")
+    return result
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("run", type=Path, help="joint run, or independent donor run")
+    parser.add_argument(
+        "corrected", nargs="?", type=Path, help="independent corrected run"
+    )
+    args = parser.parse_args()
+    data = json.loads(args.run.read_text())
+    other = json.loads(args.corrected.read_text()) if args.corrected else None
+    print(json.dumps(compare(data, other), indent=2, allow_nan=False))
