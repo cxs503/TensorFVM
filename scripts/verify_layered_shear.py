@@ -9,10 +9,10 @@ from tensorfvm.two_phase_solver import GridConfig, TwoPhaseConfig, TwoPhaseSolve
 from tensorfvm.vof_plic import cut_area
 
 
-def measure(cells, angle, ratio, offset, harmonic):
+def measure(cells, angle, ratio, offset, harmonic, plic_vertex=False):
     cfg = TwoPhaseConfig(enabled=True, sealed_pressure_gauge=True, top_atmosphere=False,
                          hysing_walls=True, conservative_viscous_stress=True,
-                         harmonic_vertex_viscosity=harmonic, mu_liquid=ratio, mu_gas=1.)
+                         harmonic_vertex_viscosity=harmonic or plic_vertex, plic_vertex_fraction=plic_vertex, mu_liquid=ratio, mu_gas=1.)
     s = TwoPhaseSolver(GridConfig(nx=cells, ny=cells, height=1., length=1.), cfg)
     nx, ny = math.cos(math.radians(angle)), math.sin(math.radians(angle))
     h = s.dx
@@ -40,7 +40,7 @@ def measure(cells, angle, ratio, offset, harmonic):
     # by the imposed unit traction measures the local flux imbalance.
     defect = max(fu[2:-2, 2:-2].abs().max(), fv[2:-2, 2:-2].abs().max()).item()*h
     return dict(cells=cells, angle_degrees=angle, viscosity_ratio=ratio,
-                offset_cells=offset, harmonic_vertex=harmonic, peak_force_times_h_over_traction=defect)
+                offset_cells=offset, harmonic_vertex=harmonic or plic_vertex, plic_vertex=plic_vertex, peak_force_times_h_over_traction=defect)
 
 
 if __name__ == "__main__":
@@ -49,6 +49,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if min(args.cells) < 8:
         parser.error("--cells must be at least 8 for the interior stencil")
-    rows = [measure(n, a, r, offset, harmonic) for n in args.cells for r in (1., 10., 100.)
-            for a in (0., 15., 30., 45.) for offset in (0., .25) for harmonic in (False, True)]
+    rows = [measure(n, a, r, offset, harmonic, plic_vertex) for n in args.cells for r in (1., 10., 100.)
+            for a in (0., 15., 30., 45.) for offset in (0., .25) for harmonic, plic_vertex in ((False, False), (True, False), (True, True))]
     print(json.dumps(rows, indent=2, allow_nan=False))

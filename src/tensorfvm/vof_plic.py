@@ -392,6 +392,22 @@ def reconstruct(
     return n, plane_constant(alpha, n)
 
 
+def vertex_liquid_fraction(alpha, *, method="youngs"):
+    """Mean liquid fraction in each interior vertex-centred dual rectangle."""
+    # The plane coefficients and integration bounds both use unit-cell
+    # coordinates, including on a mesh with unequal physical spacings.
+    normal, offset = reconstruct(alpha, method=method)
+    nx, ny = normal.unbind(dim=-1)
+    def quadrant(x0, y0, rows, cols):
+        x, y = nx[rows, cols], ny[rows, cols]
+        c = offset[rows, cols] - x0*x - y0*y
+        return cut_area(.5*x, .5*y, c)
+
+    lower, upper = slice(None, -1), slice(1, None)
+    return .25 * (quadrant(.5, .5, lower, lower) + quadrant(0., .5, lower, upper)
+                  + quadrant(.5, 0., upper, lower) + quadrant(0., 0., upper, upper))
+
+
 def strip_volume(normal, c, a, b, axis: int = 1) -> torch.Tensor:
     """Reconstructed liquid volume inside ``x_axis ∈ [a, b]`` of the unit cell.
 

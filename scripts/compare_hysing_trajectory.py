@@ -42,9 +42,9 @@ class VolumeFluxControl(TwoPhaseSolver):
                                           self.alpha.new_ones(self.alpha.shape), 1., 1.)
 
 
-def compare(case, cpd, references, shape_reference=None, *, conservative_stress=False, harmonic_vertex=False, curvature="divergence",
+def compare(case, cpd, references, shape_reference=None, *, conservative_stress=False, harmonic_vertex=False, plic_vertex=False, curvature="divergence",
             exact_disc=False, reconstruction="youngs", mass_momentum=False, volume_flux_control=False):
-    solver = make_hysing_solver(case, cpd, 'plic', conservative_stress=conservative_stress, harmonic_vertex=harmonic_vertex, curvature=curvature,
+    solver = make_hysing_solver(case, cpd, 'plic', conservative_stress=conservative_stress, harmonic_vertex=harmonic_vertex, plic_vertex=plic_vertex, curvature=curvature,
                                 exact_disc=exact_disc, reconstruction=reconstruction,
                                 mass_momentum=mass_momentum or volume_flux_control,
                                 solver_type=VolumeFluxControl if volume_flux_control else TwoPhaseSolver)
@@ -87,20 +87,21 @@ if __name__ == "__main__":
     momentum.add_argument("--volume-flux-control", action="store_true", help="hold the phase-first ordering and dual volumes fixed while using volume fluxes")
     momentum.add_argument("--mass-momentum", action="store_true", help="advect momentum with the PLIC mass flux")
     parser.add_argument("--harmonic-vertex", action="store_true", help="use harmonic viscosity at interior shear vertices")
+    parser.add_argument("--plic-vertex", action="store_true", help="use the reconstructed vertex phase fraction for harmonic shear viscosity")
     args = parser.parse_args()
-    if args.harmonic_vertex and not args.conservative_stress:
-        parser.error("--harmonic-vertex requires --conservative-stress")
+    if (args.harmonic_vertex or args.plic_vertex) and not args.conservative_stress:
+        parser.error("vertex viscosity options require --conservative-stress")
     if min(args.cpd) < 1:
         parser.error("--cpd must be positive")
     reference = json.loads(REFERENCE.read_text())
     shapes = json.loads(REFERENCE.with_name("hysing_shape_reference.json").read_text())["cases"] if args.shape else {}
     runs = [compare(case, n, reference["cases"][str(case)], shapes.get(str(case)),
-                    conservative_stress=args.conservative_stress, harmonic_vertex=args.harmonic_vertex, curvature=args.curvature,
+                    conservative_stress=args.conservative_stress, harmonic_vertex=args.harmonic_vertex or args.plic_vertex, plic_vertex=args.plic_vertex, curvature=args.curvature,
                     exact_disc=args.exact_disc, reconstruction=args.reconstruction, mass_momentum=args.mass_momentum,
                     volume_flux_control=args.volume_flux_control)
             for case in args.cases for n in args.cpd]
     report = dict(source=reference['source'], curvature=args.curvature,
-                  conservative_stress=args.conservative_stress, harmonic_vertex=args.harmonic_vertex, exact_disc=args.exact_disc,
+                  conservative_stress=args.conservative_stress, harmonic_vertex=args.harmonic_vertex or args.plic_vertex, plic_vertex=args.plic_vertex, exact_disc=args.exact_disc,
                   reconstruction=args.reconstruction, mass_momentum=args.mass_momentum,
                   volume_flux_control=args.volume_flux_control, runs=runs)
     print(json.dumps(report, indent=2, allow_nan=False))

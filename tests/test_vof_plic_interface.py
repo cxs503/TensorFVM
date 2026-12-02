@@ -420,3 +420,20 @@ def test_recorded_budget_closes_cellwise_after_bounding(split_compression):
     torch.testing.assert_close(a - moved, change, rtol=0., atol=5e-16)
     if not split_compression:
         assert ledger["gas_bounds_change"].abs().max().item() > 1e-3
+
+
+def test_vertex_dual_integrals_of_diagonal_plane():
+    from tensorfvm.vof_plic import vertex_liquid_fraction
+
+    # For X,Y uniform on [0,1], the sum has a triangular distribution.
+    def area(c):
+        return torch.where(c < 1., .5*c.clamp(0., 1.)**2,
+                           1.-.5*(2.-c).clamp(0., 1.)**2)
+    y, x = torch.meshgrid(torch.arange(11, dtype=torch.float64),
+                          torch.arange(15, dtype=torch.float64), indexing="ij")
+    alpha = area(11.375-x-y)
+    # Each vertex dual cell starts half a cell further along both axes.
+    expected = area(10.375-x[:-1, :-1]-y[:-1, :-1])
+    for method in ("youngs", "elvira"):
+        measured = vertex_liquid_fraction(alpha, method=method)
+        torch.testing.assert_close(measured[2:-2, 2:-2], expected[2:-2, 2:-2], rtol=0., atol=2e-14)

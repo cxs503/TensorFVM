@@ -43,7 +43,7 @@ from .two_phase_vof import (
     mixture_viscosity,
 )
 from .free_surface_bc import FreeSurfaceBC
-from .vof_plic import advect_plic
+from .vof_plic import advect_plic, vertex_liquid_fraction
 from .registry import capability
 
 
@@ -194,8 +194,12 @@ class TwoPhaseConfig:
 
     # Interior shear viscosity at the intersection of four cell quadrants.
     harmonic_vertex_viscosity: bool = False
+    # Integrate reconstructed phase volumes on the vertex dual rectangle.
+    plic_vertex_fraction: bool = False
 
     def __post_init__(self):
+        if self.plic_vertex_fraction and not self.harmonic_vertex_viscosity:
+            raise ValueError("plic_vertex_fraction requires harmonic_vertex_viscosity")
         if self.harmonic_vertex_viscosity and not self.conservative_viscous_stress:
             raise ValueError("harmonic_vertex_viscosity requires conservative_viscous_stress")
         if self.plic_reconstruction not in ("youngs", "elvira"):
@@ -858,7 +862,10 @@ class TwoPhaseSolver:
     def _stress_viscosities(self):
         """Vertex viscosities inside the box and at its two no-slip lids."""
         mu = self.mu_field
-        if self.tp.harmonic_vertex_viscosity:
+        if self.tp.plic_vertex_fraction:
+            fraction = vertex_liquid_fraction(self.alpha, method=self.tp.plic_reconstruction)
+            vertex = mixture_viscosity(fraction, self.props.mu_liquid, self.props.mu_gas)
+        elif self.tp.harmonic_vertex_viscosity:
             quadrants = torch.stack((mu[:-1, :-1], mu[1:, :-1], mu[:-1, 1:], mu[1:, 1:]))
             smallest = quadrants.amin(dim=0)
             # Scale the reciprocals and take the zero-viscosity limit explicitly.
