@@ -452,3 +452,14 @@ def test_cell_midline_lengths_for_shifted_vertical_interface():
             expected = phase.clone()
             expected[:, 3] = vertical if phase is alpha else 1.-vertical
             torch.testing.assert_close(fy, expected, rtol=0., atol=2.e-15)
+
+
+def test_planar_viscosity_does_not_extrapolate_roundoff_slivers():
+    from tensorfvm.vof_plic import planar_shear_fraction
+
+    for pure in (0., 1.):
+        phase = torch.full((6, 8), pure, dtype=torch.float64)
+        phase[2, 4] = torch.nextafter(phase[2, 4], phase.new_tensor(1.-pure))
+        for method in ("youngs", "elvira"):
+            torch.testing.assert_close(planar_shear_fraction(phase, method=method),
+                                       torch.full_like(phase[:-1, :-1], pure), atol=2.e-16, rtol=0.)

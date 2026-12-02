@@ -430,7 +430,10 @@ def planar_shear_fraction(alpha, *, method="youngs"):
     # Extrapolate each neighbouring mixed cell's plane to the vertex.
     # Their contributions agree for an exact plane. For a curved interface
     # average with alpha*(1-alpha) so vanishing slivers lose influence.
-    weights = alpha*(1.-alpha)
+    # plane_constant pins roundoff-sized slivers to the pure-cell bracket.
+    # Such cells have no fitted interface to extrapolate to a vertex.
+    mixed = (alpha > _EPS) & (alpha < 1.-_EPS)
+    weights = torch.where(mixed, alpha*(1.-alpha), 0.)
     total = torch.zeros_like(alpha[:-1, :-1])
     numerator = torch.zeros_like(total)
     for x, y in ((0, 0), (1, 0), (0, 1), (1, 1)):
