@@ -96,6 +96,15 @@ At 64 cells per diameter, intersect the Youngs PLIC gas half-planes with the two
 
 Neither initialization places gas inside either outline at 3 s. Before 3 s the outlines are fixed spatial probes. The published terminal positions supply no earlier satellite trajectory, so the small occupancies at 2.25 and 2.50 s cannot date a physical breakup.
 
+## Case 1 terminal contour
+
+The independent ZKR outline encloses 0.197552 m² at 3 s. The two physical simulations use the Case 1 density, viscosity and surface tension, the same sampled initial disk and Youngs PLIC geometry. Each advances to the scheduled comparison times 1, 1.5, 2, 2.5 and 3 s. The control integrates the ZKR outline onto the same grid and reconstructs it with Youngs. All Jaccard values use the full gas region. The dimensional symmetric difference counts both missing and excess gas area. [Areas, ratios and reference revision](artifacts/leg_hysing/case1_terminal_overlap.json) · [Case 1 trajectory errors](HYSING-SUBCELL-OBSERVABLES.md#case-1-against-two-independent-trajectories)
+
+| Cells per diameter | Reference self-overlap | Donor overlap | Corrected overlap | Symmetric difference, donor / corrected (m²) |
+|---:|---:|---:|---:|---:|
+| 8 | 0.99307 | 0.75874 | 0.74753 | 0.054295 / 0.057181 |
+| 16 | 0.99640 | 0.91626 | 0.93012 | 0.017242 / 0.014284 |
+
 ## Reproduce
 
 Use the Lethe checkout at revision `156cc051038a296fb16897f1a942c54d6b3b44ba`. Set LETHE to its root. Run from TensorFVM with PyTorch, NumPy, SciPy and PyAMG installed.
@@ -109,6 +118,9 @@ done
 python scripts/verify_hysing_contour_distance.py "$LETHE" --cpd 16 32 64 --plot /tmp/tp2d-satellites.png
 python scripts/verify_hysing_geometric_overlap.py "$LETHE" --cpd 16 32 --pressure-preconditioner jacobi
 python scripts/verify_hysing_geometric_overlap.py "$LETHE" --reference-pairs
+python scripts/verify_hysing_geometric_overlap.py "$LETHE" --case 1 --reference-control --cpd 8 16 32
+python scripts/verify_hysing_geometric_overlap.py "$LETHE" --case 1 --cpd 8 16 32
+python scripts/verify_hysing_geometric_overlap.py "$LETHE" --case 1 --cpd 8 16 32 --flux-corrected-momentum
 python scripts/verify_hysing_geometric_overlap.py "$LETHE" --reference-control --cpd 16 32 64 128
 python scripts/verify_hysing_geometric_overlap.py "$LETHE" --compare-initializations --cpd 64 --times 2 2.25 2.4 2.5 3
 ```

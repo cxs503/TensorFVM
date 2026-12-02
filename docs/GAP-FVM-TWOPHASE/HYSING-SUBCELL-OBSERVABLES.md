@@ -67,3 +67,23 @@ python scripts/verify_hysing_subcell_observables.py --dt-factor .25
 python scripts/verify_hysing_subcell_observables.py --cpd 64 --from-time .48 --end .5 --exact-disc
 python scripts/verify_hysing_centroid_transport.py
 ```
+
+## Case 1 against two independent trajectories
+
+Case 1 uses liquid and gas densities of 1000 and 100 kg/m³, dynamic viscosities of 10 and 1 Pa·s, surface tension of 24.5 N/m and gravity of 0.98 m/s². Compare the centroid and gas-averaged rise speed at every tabulated time through 3 s. The Hysing et al. (H) data contain 11 samples per observable and end near 2.75 s. Zahedi, Kronbichler and Kreiss (ZKR) contribute 33 positions and 44 speeds ending near 2.98 s. Each mean absolute error weights the samples of its own series equally. The table uses the cell-centre observable. The archive includes signed errors for Youngs and ELVIRA subcell integration and the two integration times bracketing every measurement. [Independent reference samples](artifacts/leg_hysing/hysing_trajectory_reference.json) · [Paired sample errors in SI units](artifacts/leg_hysing/case1_trajectory_errors.csv)
+
+| Cells per diameter | Momentum scheme | H centroid MAE (m) | H speed MAE (m/s) | ZKR centroid MAE (m) | ZKR speed MAE (m/s) |
+|---:|---|---:|---:|---:|---:|
+| 8 | donor | 0.007553 | 0.011172 | 0.008065 | 0.008304 |
+| 8 | fct | 0.006370 | 0.005574 | 0.006613 | 0.004595 |
+| 16 | donor | 0.003342 | 0.005476 | 0.003463 | 0.003932 |
+| 16 | fct | 0.002578 | 0.003076 | 0.002527 | 0.002878 |
+| 32 | donor | 0.001323 | 0.001847 | 0.001070 | 0.001271 |
+| 32 | fct | 0.000707 | 0.000484 | 0.000358 | 0.000935 |
+
+~~~sh
+export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_hysing_subcell_observables.py --case 1 --cpd 8 16 32 --end 3
+python scripts/verify_hysing_subcell_observables.py --case 1 --cpd 8 16 32 --end 3 --flux-corrected-momentum
+python -m pytest -q tests/test_hysing_gate.py -k case_one_rise
+~~~

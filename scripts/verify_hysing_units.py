@@ -28,6 +28,8 @@ def viscosity_options(parser, args):
 def make_hysing_solver(case_number, cpd, vof_scheme, *, bubble_units=False, conservative_stress=False, harmonic_vertex=False, plic_vertex=False, plic_normal=False, planar_shear=False,
                        curvature="divergence", record_plic_fluxes=False, reconstruction="youngs", exact_disc=False,
                        mass_momentum=False, solver_type=TwoPhaseSolver, pressure_preconditioner="jacobi", stress_reconstruction=None, half_face_velocities=False, directional_momentum=False, right_angle_sidewalls=False, plic_gravity=False, flux_corrected_momentum=False):
+    if case_number not in (1, 2):
+        raise ValueError("Hysing case must be 1 or 2")
     # Hysing et al. 2009, Table I, DOI 10.1002/fld.1934. The common scales
     # are bubble diameter, liquid density, and the gravity velocity sqrt(gD).
     diameter, gravity, liquid_density, liquid_viscosity = .5, .98, 1000., 10.

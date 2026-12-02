@@ -1,4 +1,4 @@
-"""Intersect reconstructed gas directly with independent digitized Case 2 outlines."""
+"""Intersect reconstructed gas directly with independent digitized Hysing outlines."""
 import argparse
 import json
 import math
@@ -65,10 +65,10 @@ def overlap_metrics(a, b, common, dx, dy):
     return result
 
 
-def compare(alpha, dx, dy, checkout, reconstruction="youngs"):
+def compare(alpha, dx, dy, checkout, reconstruction="youngs", *, case=2):
     ny,nx = alpha.shape
     reports = {}
-    for name, ref, traces in reference_traces(checkout):
+    for name, ref, traces in reference_traces(checkout, case):
         gas = cell_fractions(traces,nx,ny,dx,dy).to(alpha.device)
         common = common_with_reference(alpha,dx,dy,traces,reconstruction)
         reports[name] = dict(source=ref["source"], **overlap_metrics(1.-alpha, gas, common,dx,dy))
@@ -154,6 +154,8 @@ if __name__ == "__main__":
     parser.add_argument("--cpd",type=int,nargs="+",default=[16,32])
     parser.add_argument("--pressure-preconditioner",choices=("amg","jacobi"),default="amg")
     parser.add_argument("--exact-disc",action="store_true")
+    parser.add_argument("--case", type=int, choices=(1, 2), default=2)
+    parser.add_argument("--flux-corrected-momentum", action="store_true")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--compare-initializations", action="store_true")
     mode.add_argument("--reference-control", action="store_true", help="reconstruct each independent outline on the grid")
@@ -168,19 +170,23 @@ if __name__ == "__main__":
         parser.error("use distinct increasing times between 0 and 3 s")
     if args.exact_disc and args.compare_initializations:
         parser.error("the paired comparison already includes the exact disk")
+    if args.case == 1 and (args.reference_pairs or args.satellite_occupancy or args.compare_initializations):
+        parser.error("the reference-pair, detached-satellite and paired breakup controls use Case 2")
+    if args.flux_corrected_momentum and (args.reference_pairs or args.reference_control):
+        parser.error("momentum flux applies only to runs that advance the solver")
     if args.reference_pairs:
         print(json.dumps(reference_pair_overlaps(args.checkout), indent=2, allow_nan=False))
         raise SystemExit(0)
     out = {}
     for n in args.cpd:
         def solver(exact):
-            return make_hysing_solver(2,n,"plic",mass_momentum=True,conservative_stress=True,harmonic_vertex=True,
-                                      pressure_preconditioner=args.pressure_preconditioner,exact_disc=exact)
+            return make_hysing_solver(args.case,n,"plic",mass_momentum=True,conservative_stress=True,harmonic_vertex=True,
+                                      pressure_preconditioner=args.pressure_preconditioner,exact_disc=exact, flux_corrected_momentum=args.flux_corrected_momentum)
 
         if args.reference_control:
             h = .5/n
             out[n] = {}
-            for group, ref, traces in reference_traces(args.checkout):
+            for group, ref, traces in reference_traces(args.checkout, args.case):
                 gas = cell_fractions(traces, 2*n, 4*n, h, h)
                 out[n][group] = {"source":ref["source"]}
                 for method in ("youngs","elvira"):
@@ -208,5 +214,5 @@ if __name__ == "__main__":
         else:
             s = solver(args.exact_disc)
             advance(s, 3.)
-            out[n] = compare(s.alpha,s.dx,s.dy,args.checkout)
+            out[n] = compare(s.alpha,s.dx,s.dy,args.checkout,case=args.case)
     print(json.dumps(out,indent=2,allow_nan=False))

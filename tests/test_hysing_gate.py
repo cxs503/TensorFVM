@@ -822,3 +822,24 @@ def test_satellite_footprint_intersects_partial_cells_in_physical_area():
     assert result["footprint_m2"] == pytest.approx(.56 * .20)
     assert result["gas_m2"] == pytest.approx(.56 * .15)
     assert result["occupied_fraction"] == pytest.approx(.75)
+
+
+def test_case_one_rise_and_centroid_at_independent_sample_times():
+    pytest.importorskip("pyamg")
+    from scripts.verify_hysing_units import make_hysing_solver
+    from scripts.verify_hysing_subcell_observables import compare_window
+
+    with pytest.raises(ValueError, match="Hysing case"):
+        make_hysing_solver(3, 8, "plic")
+
+    # Hysing et al. samples transcribed in the pinned Lethe case 1 benchmark.
+    reference = {"H": {"centroid_y_m": [(.49894, .554469)],
+                       "rise_velocity_m_s": [(.49537, .196094)]}}
+    solver = make_hysing_solver(1, 8, "plic", mass_momentum=True, harmonic_vertex=True,
+                                conservative_stress=True, pressure_preconditioner="amg")
+    rows = compare_window(solver, reference, .5)
+    assert len(rows) == 2
+    for row in rows:
+        assert row["bracket_s"][0] <= row["time_s"] <= row["bracket_s"][1]
+        limit = .004 if row["observable"] == "centroid_y_m" else .008
+        assert abs(row["signed_errors"]["cell_centre"]) < limit

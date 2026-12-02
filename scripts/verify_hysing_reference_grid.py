@@ -120,9 +120,9 @@ def sample(traces, n, reference):
                 cut_area_residual_m2=inventory["gas_below_cut_m2"]-sum(t["area_below_cut_m2"] for t in expected))
 
 
-def reference_traces(checkout):
+def reference_traces(checkout, case=2):
     base = Path(__file__).resolve().parents[1] / "docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing"
-    refs = json.loads((base/"hysing_shape_reference.json").read_text())["cases"]["2"]
+    refs = json.loads((base/"hysing_shape_reference.json").read_text())["cases"][str(case)]
     for group, ref in refs.items():
         source = ref["source"].split("/blob/")[1]
         revision, path = source.split("/", 1)

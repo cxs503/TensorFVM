@@ -1,4 +1,4 @@
-"""Test PLIC first moments on off-centre disks and at published Case 2 sample times."""
+"""Test PLIC first moments on off-centre disks and at published Hysing sample times."""
 import argparse
 import json
 import math
@@ -72,6 +72,7 @@ def compare_window(solver, curves, end, from_time=0., dt_factor=1.):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--case", type=int, choices=(1, 2), default=2, help="Hysing material parameters and independent trajectory set")
     parser.add_argument("--cpd", type=int, nargs="+", default=[16, 32])
     parser.add_argument("--end", type=float, default=.5)
     parser.add_argument("--from-time", type=float, default=0., help="first reference time to include")
@@ -90,12 +91,12 @@ if __name__ == "__main__":
     radius = math.sqrt(shape["digitized_traces"][1]["chord_closed_area_m2"]/math.pi)
     runs = {}
     for n in args.cpd:
-        solver = make_hysing_solver(2, n, "plic", mass_momentum=True, harmonic_vertex=True,
+        solver = make_hysing_solver(args.case, n, "plic", mass_momentum=True, harmonic_vertex=True,
                                     conservative_stress=True, pressure_preconditioner="amg", exact_disc=args.exact_disc, plic_gravity=args.plic_gravity_potential,
                                     plic_normal=bool(args.geometric_stress), plic_vertex=bool(args.geometric_stress),
                                     planar_shear=bool(args.geometric_stress), stress_reconstruction=args.geometric_stress,
                                     flux_corrected_momentum=args.flux_corrected_momentum)
         runs[n] = dict(disks=[disk(n, r) for r in (.25, radius)],
-                       trajectory=compare_window(solver, ref["cases"]["2"], args.end, args.from_time, args.dt_factor))
-    print(json.dumps(dict(source=ref["source"], satellite_source=shape["source"], flux_corrected_momentum=args.flux_corrected_momentum, dt_factor=args.dt_factor, exact_disc=args.exact_disc, geometric_stress=args.geometric_stress, plic_gravity=args.plic_gravity_potential, runs=runs),
+                       trajectory=compare_window(solver, ref["cases"][str(args.case)], args.end, args.from_time, args.dt_factor))
+    print(json.dumps(dict(case=args.case, source=ref["source"], satellite_source=shape["source"], flux_corrected_momentum=args.flux_corrected_momentum, dt_factor=args.dt_factor, exact_disc=args.exact_disc, geometric_stress=args.geometric_stress, plic_gravity=args.plic_gravity_potential, runs=runs),
                      indent=2, allow_nan=False))
