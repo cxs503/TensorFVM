@@ -24,6 +24,8 @@ Vary the density ratio while keeping the sum of densities at 1001 kg/m³, the pr
 
 A second control evaluates the buoyancy jump at the known graph elevation Y. Transform pressure by adding ρgy to it. The gravitational source in this pressure variable is gY∇ρ. Translating back to the usual pressure, the extra force on an interior face is g(Y−y_face)Δρ/Δs, where Δρ is the density change between its adjacent cell averages. This control uses the analytical graph at release. At density ratio 1000 it gives −5.983, −6.305 and −6.419 s⁻² on 32, 64 and 128 cells, respectively. At ratio 2 the corresponding results are −5.929, −6.201 and −6.283 s⁻². This isolates the sensitivity to the location used to evaluate gravitational potential. [Matched-density measurements and analytical-graph results](artifacts/leg_hysing/matched_density_gravity_controls.json)
 
+The solver can also estimate the interface elevation from reconstructed PLIC facets. [Reconstructed gravity, wave errors and coupled release](HYSING-PLIC-GRAVITY.md)
+
 ## Reproduce
 
 ```sh

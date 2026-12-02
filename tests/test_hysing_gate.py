@@ -776,7 +776,7 @@ def test_late_reconstruction_switch_keeps_the_existing_integration_times(monkeyp
     assert result["reconstruction_start_s"] == switch
 
 
-@pytest.mark.parametrize(("key", "changed"), [("late_dt_factor", .5), ("reconstruction_start_s", 2.), ("directional_momentum", True)])
+@pytest.mark.parametrize(("key", "changed"), [("late_dt_factor", .5), ("reconstruction_start_s", 2.), ("directional_momentum", True), ("plic_gravity", True)])
 def test_paired_initialization_rejects_different_late_transport_settings(key, changed):
     from scripts.compare_hysing_initialization import compare
 

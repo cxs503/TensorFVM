@@ -311,3 +311,11 @@ def test_matched_density_mode_keeps_the_linear_reference_and_known_graph_potenti
     assert low["exact_rate_s2"] == pytest.approx(high["exact_rate_s2"])
     assert low["top_density_kg_m3"] + low["bottom_density_kg_m3"] == pytest.approx(1001.)
     assert high["transported_height_rate_s2"] == pytest.approx(high["exact_rate_s2"], rel=.04)
+
+
+def test_reconstructed_gravity_tracks_the_known_interface_force_for_a_restoring_mode():
+    pytest.importorskip("pyamg")
+    from scripts.verify_hysing_interfacial_mode import impulse
+
+    result = impulse(64, 8, curvature="height_fourth", right_angle_sidewalls=True, plic_gravity=True)
+    assert result["transported_height_rate_s2"] == pytest.approx(result["exact_rate_s2"], rel=.025)

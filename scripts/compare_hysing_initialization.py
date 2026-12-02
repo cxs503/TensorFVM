@@ -41,6 +41,7 @@ def compare(sampled, integrated):
             a["late_curvature"] != b["late_curvature"] or
             a["late_reconstruction"] != b["late_reconstruction"] or
             a.get("reconstruction_start_s", 2.5) != b.get("reconstruction_start_s", 2.5) or
+            a.get("plic_gravity", False) != b.get("plic_gravity", False) or
             a.get("directional_momentum", False) != b.get("directional_momentum", False) or
             a.get("half_face_velocities", False) != b.get("half_face_velocities", False) or
             a.get("late_dt_factor", 1.) != b.get("late_dt_factor", 1.) or

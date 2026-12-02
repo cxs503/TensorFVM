@@ -44,7 +44,7 @@ from .two_phase_vof import (
     mixture_viscosity,
 )
 from .free_surface_bc import FreeSurfaceBC
-from .vof_plic import (advect_plic, centreline_liquid_fractions, linear_half_face_velocities,
+from .vof_plic import (advect_plic, centreline_liquid_fractions, interface_height_offsets, linear_half_face_velocities,
                        planar_shear_fraction, vertex_liquid_fraction)
 from .registry import capability
 
@@ -218,6 +218,8 @@ class TwoPhaseConfig:
     directional_plic_momentum: bool = False
     #: Impose 90-degree contact at closed vertical walls in balanced CSF.
     csf_right_angle_sidewalls: bool = False
+    #: Evaluate the gravity jump at reconstructed facet elevations in a sealed PLIC projection.
+    plic_gravity_potential: bool = False
 
     def __post_init__(self):
         if self.pressure_preconditioner not in ("jacobi", "amg"):
@@ -236,6 +238,8 @@ class TwoPhaseConfig:
             raise ValueError("stress_reconstruction must be youngs, elvira or None")
         if self.stress_reconstruction is not None and not (self.plic_vertex_fraction or self.plic_normal_viscosity):
             raise ValueError("stress_reconstruction requires geometric vertex or normal viscosity")
+        if self.plic_gravity_potential and not (self.sealed_pressure_gauge and self.vof_scheme == "plic"):
+            raise ValueError("PLIC gravity potential requires sealed PLIC projection")
         if self.csf_right_angle_sidewalls and (self.csf_balance != "balanced" or self.side_outlet or self.domain_type != "closed"):
             raise ValueError("right-angle sidewalls require balanced CSF and closed sides")
         if self.directional_plic_momentum and not (self.plic_half_face_velocities and self.momentum_advection_scheme == "plic_mass"):
@@ -520,8 +524,24 @@ class TwoPhaseSolver:
         # the top *face* by the projection pressure operator, so the top cell
         # centre carries the discrete-consistent value rho_g g dy/2.
 
+    def _interface_gravity_correction(self):
+        """Correction to the original gravity force density on interior faces."""
+        delta_y_x, delta_y_y = interface_height_offsets(self.alpha, self.dy, method=self.tp.plic_reconstruction)
+        factor = self.tp.gravity*(self.tp.rho_liquid-self.tp.rho_gas)
+        return (factor*delta_y_x*self.alpha.diff(dim=1)/self.dx,
+                factor*delta_y_y*self.alpha.diff(dim=0)/self.dy)
+
+    def _hydrostatic_weight(self):
+        weight = self._rho_face_v()*self.tp.gravity
+        if self.tp.plic_gravity_potential:
+            _, correction = self._interface_gravity_correction()
+            weight[1:-1] -= correction
+            if self.tp.pressure_form == "reduced":
+                weight -= self.tp.rho_liquid*self.tp.gravity
+        return weight
+
     def discrete_hydrostatic_pressure(self) -> torch.Tensor:
-        """Pressure whose *discrete* gradient balances gravity face by face.
+        r"""Pressure whose *discrete* gradient balances gravity face by face.
 
         The momentum equation differentiates the cell-centre pressure with the
         two-point stencil ``(p[j] - p[j-1])/dy`` on the v-faces and multiplies
@@ -552,19 +572,23 @@ class TwoPhaseSolver:
         interface, and reduces to ``rho g (H - y)`` for a uniform column, so
         the analytic anchor is preserved to round-off.
 
-        Requires ``alpha`` (hence ``rho_field``) to be set first.
+        With PLIC gravity potential enabled, integrate the face weight including
+        the reconstructed interfacial potential correction. Reduced-pressure
+        runs also subtract the reference liquid hydrostatic weight.
+
+        Requires the phase and density fields to be set first.
         """
         if self.rho_field is None or self.v is None:
             raise ValueError("set_alpha() must be called before a discrete "
                              "hydrostatic initialisation")
-        g, dy = self.tp.gravity, self.dy
-        rho_face = self._rho_face_v()
+        dy = self.dy
+        weight = self._hydrostatic_weight()
         p = torch.zeros((self.ny, self.nx), dtype=self.p.dtype, device=self.p.device)
         # Top cell centre sits half a cell below the atmospheric datum on the
         # top face; walk down accumulating the face density of each segment.
-        p[-1, :] = 0.5 * rho_face[-1, :] * g * dy
+        p[-1, :] = 0.5 * weight[-1, :] * dy
         for j in range(self.ny - 1, 0, -1):
-            p[j - 1, :] = p[j, :] + rho_face[j, :] * g * dy
+            p[j - 1, :] = p[j, :] + weight[j, :] * dy
         return p
 
     def hydrostatic_balance_residual(self) -> dict:
@@ -575,13 +599,11 @@ class TwoPhaseSolver:
 
         Returns the max and RMS of |dp/dy + ρ·g| · dx (per-face residual).
         """
-        g = self.tp.gravity
-        rho_v = self._rho_face_v()
         # Discrete pressure gradient at v-faces: dp/dy ≈ (p_N - p_S) / dy
         dpdy = torch.zeros_like(self.v)
         dpdy[1:-1, :] = (self.p[1:, :] - self.p[:-1, :]) / self.dy
         # Residual: dp/dy + rho*g should be 0 for hydrostatic balance
-        residual = dpdy + rho_v * g
+        residual = dpdy + self._hydrostatic_weight()
         # Only evaluate at active interior v-faces (dpdy is not defined on the
         # two boundary rows, where it is left at zero and would report a
         # spurious rho g residual)
@@ -1569,6 +1591,10 @@ class TwoPhaseSolver:
             dv_dt -= (rho_v - self.props.rho_liquid) / rho_v * self.tp.gravity
         else:
             dv_dt -= self.tp.gravity
+        if self.tp.plic_gravity_potential and self.tp.gravity != 0.:
+            bx, by = self._interface_gravity_correction()
+            du_dt += bx[span, :] / rho_u
+            dv_dt += by[:, span] / rho_v
         f_u, f_v = self._csf_face_forces()
         if f_u is not None:
             du_dt += f_u[span, :] / rho_u
@@ -1666,6 +1692,8 @@ class TwoPhaseSolver:
         """
         c = self.config
         dt_eff = dt if dt is not None else (c.time_step if c.time_step else 0.0)
+        if self.tp.plic_gravity_potential and dt_eff <= 0.:
+            raise ValueError("PLIC gravity potential requires a positive projection time step")
         if dt_eff > 0 and self.tp.momentum_advection_scheme == "plic_mass":
             return self._mass_transport_step(dt_eff)
         self._current_dt = dt_eff if dt_eff > 0 else None

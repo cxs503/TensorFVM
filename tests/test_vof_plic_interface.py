@@ -667,3 +667,39 @@ def test_coupled_half_face_transport_uses_half_face_cfl_and_keeps_sealed_flux_ze
     assert torch.count_nonzero(ledger["gas_flux_x"][:, [0, -1]]) == 0
     assert torch.count_nonzero(ledger["gas_flux_y"][[0, -1]]) == 0
     assert torch.isfinite(s.alpha).all()
+
+
+@pytest.mark.parametrize("method", ["youngs", "elvira"])
+def test_interface_height_offsets_for_horizontal_and_vertical_cuts(method):
+    from tensorfvm.vof_plic import interface_height_offsets
+
+    dy = .3
+    alpha = torch.tensor([[1.,1.,1.],[1.,1.,1.],[.25,.25,.25],[0.,0.,0.],[0.,0.,0.]], dtype=torch.float64)
+    x, y = interface_height_offsets(alpha, dy, method=method)
+    assert torch.allclose(x[2], x.new_full((2,), -.25*dy))
+    assert torch.allclose(y[1], y.new_full((3,), .25*dy))
+    assert torch.allclose(y[2], y.new_full((3,), -.75*dy))
+    xc, yc = interface_height_offsets(1.-alpha, dy, method=method)
+    torch.testing.assert_close(x, xc)
+    torch.testing.assert_close(y, yc)
+    vx, vy = interface_height_offsets(alpha.T, dy, method=method)
+    assert float(vx.abs().max()) < 1.e-14
+    assert float(vy.abs().max()) < 1.e-14
+
+
+@pytest.mark.parametrize("pressure_form", ["total", "reduced"])
+def test_interface_potential_balances_an_off_face_hydrostatic_layer(pressure_form):
+    from scripts.verify_hysing_units import make_hysing_solver
+
+    s = make_hysing_solver(2, 8, "plic", mass_momentum=True, plic_gravity=True)
+    s.tp.pressure_form = pressure_form
+    layer = torch.zeros_like(s.alpha)
+    layer[:11] = 1.
+    layer[11] = .25
+    s.set_alpha(layer)
+    s.initialize_hydrostatic_pressure(discrete=True)
+    assert s.hydrostatic_balance_residual()["max_residual"] < 1.e-10
+    s.step(.0001)
+    assert float(s.u.abs().max()) < 1.e-12
+    assert float(s.v.abs().max()) < 1.e-12
+    torch.testing.assert_close(s.alpha, layer)

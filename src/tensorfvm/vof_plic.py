@@ -81,6 +81,7 @@ __all__ = [
     "validate_directional_speed",
     "cut_area",
     "cut_centered_moments",
+    "interface_height_offsets",
     "gas_area_in_trapezoid",
     "common_gas_fraction",
     "youngs_normal",
@@ -576,6 +577,31 @@ def translate_periodic_plic(alpha, x_cells, y_cells, *, reconstruction="youngs",
                 area = width*height*cut_area(px*width, py*height, c-px*left-py*bottom)
                 result += torch.roll(area, (shifts[0]+j, shifts[1]+i), dims=(0, 1))
     return result.clamp(0., 1.).to(alpha.dtype)
+
+
+def interface_height_offsets(alpha, dy, *, method="youngs"):
+    """Height of the adjacent PLIC facets relative to each interior MAC face.
+
+    Return signed vertical displacements in physical units. Average the
+    segment midpoints when both neighbours are mixed. An unresolved jump
+    between pure cells is placed on their shared face.
+    """
+    normal, cut = reconstruct(alpha, method=method)
+    nx, ny = normal.unbind(dim=-1)
+    # The y-projection of the segment is the interval between its two
+    # side intersections clipped to [0,1]. A vertical segment spans the cell.
+    divisor = torch.where(ny != 0., ny, 1.)
+    y0 = (cut/divisor).clamp(0., 1.)
+    y1 = ((cut-nx)/divisor).clamp(0., 1.)
+    midpoint = torch.where(ny != 0., .5*(y0+y1), .5)
+    weight = ((alpha > _EPS) & (alpha < 1.-_EPS)).to(midpoint.dtype)
+
+    def average(a, wa, b, wb):
+        return dy*(wa*a+wb*b)/(wa+wb).clamp_min(1.)
+
+    x_offset = average(midpoint[:, :-1]-.5, weight[:, :-1], midpoint[:, 1:]-.5, weight[:, 1:])
+    y_offset = average(midpoint[:-1]-1., weight[:-1], midpoint[1:], weight[1:])
+    return x_offset, y_offset
 
 
 def centreline_liquid_fractions(alpha, *, method="youngs"):
