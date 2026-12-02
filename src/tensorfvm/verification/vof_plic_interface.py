@@ -767,8 +767,8 @@ def main(argv=None) -> int:
     parser.add_argument("--output", default="docs/m4956-vof-plic-interface")
     parser.add_argument("--quick", action="store_true", help="small grids, 1/4 revolution")
     args = parser.parse_args(argv)
-    torch.set_grad_enabled(False)
-    results = run(args.output, quick=args.quick)
+    with torch.no_grad():
+        results = run(args.output, quick=args.quick)
     passed = [k for k, v in results["criteria"].items() if v.get("pass")]
     failed = [k for k, v in results["criteria"].items() if not v.get("pass")]
     print(json.dumps({"pass": passed, "fail": failed}, indent=2))

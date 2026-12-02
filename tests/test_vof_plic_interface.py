@@ -32,7 +32,10 @@ from tensorfvm.vof_plic import (
     youngs_normal,
 )
 
-torch.set_grad_enabled(False)
+@pytest.fixture(scope="module", autouse=True)
+def disable_gradients_for_plic_tests():
+    with torch.no_grad():
+        yield
 
 
 # ---------------------------------------------------------------------------
