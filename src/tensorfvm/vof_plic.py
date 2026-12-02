@@ -805,12 +805,13 @@ def _repair_bounds(a: torch.Tensor, target: float, rounds: int = 4) -> torch.Ten
     return a
 
 
-def linear_half_face_velocities(u: torch.Tensor, v: torch.Tensor):
+def linear_half_face_velocities(u: torch.Tensor, v: torch.Tensor, *, endpoints=False):
     """Estimate normal speeds at the two half-face centroids on a uniform MAC mesh.
 
     A monotonized central slope along each face preserves its mean and resolves
     affine shear. Use one-sided secants at the ends of each tangential row.
-    The two values are ordered by increasing tangential coordinate.
+    The two values are ordered by increasing tangential coordinate. With
+    endpoints=True return the two end values of the same affine profile.
     """
     if u.ndim != 2 or v.shape != (u.shape[0]+1, u.shape[1]-1) or u.shape[0] < 1 or u.shape[1] < 2:
         raise ValueError("expected a matching pair of 2-D staggered velocity fields")
@@ -824,9 +825,33 @@ def linear_half_face_velocities(u: torch.Tensor, v: torch.Tensor):
             central = .5*(left+right)
             magnitude = torch.minimum(central.abs(), 2.*torch.minimum(left.abs(), right.abs()))
             slope[1:-1] = torch.where(left*right > 0., central.sign()*magnitude, 0.)
-        return torch.stack((values-.25*slope, values+.25*slope), dim=-1)
+        delta = (.5 if endpoints else .25) * slope
+        return torch.stack((values-delta, values+delta), dim=-1)
 
     return halves(u), halves(v.T).transpose(0, 1)
+
+
+def _linear_face_transfer(first, last, normal, cut, *, forward):
+    """Integrate one sign of an affine Courant profile over its donor PLIC cut."""
+    # first/last are signed widths towards this side. Split the face at
+    # the zero of the velocity when the two ends have opposite donors.
+    difference = first - last
+    zero = (first / torch.where(difference != 0., difference, 1.)).clamp(0., 1.)
+    bottom = torch.where(first < 0., zero, 0.)
+    top = torch.where(last < 0., zero, 1.)
+    bottom_width, top_width = first.clamp_min(0.), last.clamp_min(0.)
+    height = (top - bottom).clamp_min(0.)
+    total = 0.5 * height * (bottom_width + top_width)
+    if forward:
+        bottom_left, top_left = 1. - bottom_width, 1. - top_width
+        bottom_right = top_right = 1.
+    else:
+        bottom_left = top_left = 0.
+        bottom_right, top_right = bottom_width, top_width
+    nx, ny = normal.unbind(-1)
+    liquid = gas_area_in_trapezoid(bottom_left, bottom_right, top_left, top_right,
+                                   bottom, top, -nx, -ny, -cut)
+    return liquid, total
 
 
 def _sweep_impl(
@@ -839,6 +864,7 @@ def _sweep_impl(
     ledger: dict | None,
     reconstruction: str,
     half_velocity: torch.Tensor | None = None,
+    linear_face_flux: bool = False,
 ) -> torch.Tensor:
     work = alpha if axis == 1 else alpha.T.contiguous()
     vel = face_velocity if axis == 1 else face_velocity.T.contiguous()
@@ -875,6 +901,17 @@ def _sweep_impl(
             strip_volume(nw, cw, 1.0 - C, 1.0, axis=1),
             -strip_volume(ne, ce, 0.0, C, axis=1),
         )
+    elif linear_face_flux:
+        endpoints = half_velocity if axis == 1 else half_velocity.transpose(0, 1)
+        first, last = (endpoints.to(torch.float64) * (dt/h)).unbind(-1)
+        eastward, total = _linear_face_transfer(first, last, nw, cw, forward=True)
+        westward, _ = _linear_face_transfer(-first, -last, ne, ce, forward=False)
+        flux = eastward - westward
+        if ledger is not None:
+            tag = "x" if axis == 1 else "y"
+            gas = (total - eastward).clamp_min(0.)
+            ledger["gas_positive_"+tag] = gas if axis == 1 else gas.T.contiguous()
+            ledger["liquid_positive_"+tag] = eastward if axis == 1 else eastward.T.contiguous()
     else:
         halves = half_velocity if axis == 1 else half_velocity.transpose(0, 1)
         speed = halves.to(torch.float64) * (dt/h)
@@ -924,6 +961,7 @@ def advect_plic(
     reconstruction: str = "youngs",
     *,
     half_face_velocities: bool = False,
+    linear_face_flux: bool = False,
 ) -> torch.Tensor:
     """Advance ``alpha`` one step with PLIC geometric advection (dimensional split).
 
@@ -961,6 +999,9 @@ def advect_plic(
         ordered by increasing tangential coordinate. Each speed sweeps one
         half-face rectangle. Their mean sets the mixture flux and compression.
         Each half-face must satisfy the directional CFL limit.
+    linear_face_flux : bool, optional
+        Supply the two endpoint velocities on each face. Integrate the affine
+        velocity profile against each donor plane, splitting at sign changes.
     flux_ledger : dict, optional
         Receive signed gas volumes crossing each face in one step, divided
         by cell volume (``gas_flux_x``, ``gas_flux_y``). Positive flux points
@@ -984,7 +1025,9 @@ def advect_plic(
     # projected, not used to mask an upstream error.
     validate_alpha(alpha, "alpha", tol=_ROUNDOFF)
     half_u = half_v = None
-    if half_face_velocities:
+    if linear_face_flux and half_face_velocities:
+        raise ValueError("choose endpoint or half-face centroid velocities")
+    if half_face_velocities or linear_face_flux:
         if any(not isinstance(f, torch.Tensor) or f.ndim != 3 or f.shape[-1] != 2 for f in (u, v)):
             raise ValueError("half-face velocities require two normal speeds per staggered face")
         validate_velocity(u.abs().amax(dim=-1), v.abs().amax(dim=-1), dt, dx, dy)
@@ -1017,7 +1060,8 @@ def advect_plic(
     for axis in axes:
         faces, spacing = (uu, dx) if axis == 1 else (vv, dy)
         swept = _sweep_impl(a, faces, dt, spacing, axis, strict=not conservative_bounds,
-                            ledger=ledger, reconstruction=reconstruction, half_velocity=half_u if axis == 1 else half_v)
+                            ledger=ledger, reconstruction=reconstruction, half_velocity=half_u if axis == 1 else half_v,
+                            linear_face_flux=linear_face_flux)
         sweep_target = target
         if compression is not None or ledger is not None:
             divergence = faces.diff(dim=axis) * (dt/spacing)

@@ -1,0 +1,354 @@
+[
+  {
+    "cpd": 16,
+    "start_s": 1.5,
+    "curvature": "component_facet",
+    "face_velocity": "affine",
+    "group": "TP2D",
+    "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+    "files_sha256": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "grids": {
+      "16": {
+        "left": {
+          "reference": {
+            "area_m2": 0.0011050826606691002,
+            "centroid_x_m": 0.20457772774512414,
+            "centroid_y_m": 0.6147377653458025
+          },
+          "numerical": {
+            "area_m2": 0.0009993339638829316,
+            "centroid_x_m": 0.17249032612330736,
+            "centroid_y_m": 0.6454315064512444
+          },
+          "dx_m": -0.03208740162181678,
+          "dy_m": 0.030693741105441874,
+          "distance_m": 0.04440390845283399,
+          "area_ratio": 0.9043069803283852
+        },
+        "right": {
+          "reference": {
+            "area_m2": 0.0011001669567875,
+            "centroid_x_m": 0.7953390523076154,
+            "centroid_y_m": 0.6146939518626079
+          },
+          "numerical": {
+            "area_m2": 0.0009993339638810796,
+            "centroid_x_m": 0.827509673876691,
+            "centroid_y_m": 0.6454315064511901
+          },
+          "dx_m": 0.032170621569075686,
+          "dy_m": 0.030737554588582183,
+          "distance_m": 0.04449433845138893,
+          "area_ratio": 0.9083475537196155
+        }
+      }
+    }
+  },
+  {
+    "cpd": 16,
+    "start_s": 2,
+    "curvature": "component_facet",
+    "face_velocity": "centre",
+    "group": "TP2D",
+    "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+    "files_sha256": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "grids": {
+      "16": {
+        "left": {
+          "reference": {
+            "area_m2": 0.0011050826606691002,
+            "centroid_x_m": 0.20457772774512414,
+            "centroid_y_m": 0.6147377653458025
+          },
+          "numerical": {
+            "area_m2": 0.002384982504495107,
+            "centroid_x_m": 0.1815837239413487,
+            "centroid_y_m": 0.6582491707246146
+          },
+          "dx_m": -0.022994003803775448,
+          "dy_m": 0.04351140537881215,
+          "distance_m": 0.049213479951811606,
+          "area_ratio": 2.1581937617689695
+        },
+        "right": {
+          "reference": {
+            "area_m2": 0.0011001669567875,
+            "centroid_x_m": 0.7953390523076154,
+            "centroid_y_m": 0.6146939518626079
+          },
+          "numerical": {
+            "area_m2": 0.0023849825044867704,
+            "centroid_x_m": 0.8184162760585564,
+            "centroid_y_m": 0.658249170724198
+          },
+          "dx_m": 0.02307722375094101,
+          "dy_m": 0.043555218861590084,
+          "distance_m": 0.049291128472900764,
+          "area_ratio": 2.1678368812774984
+        }
+      }
+    }
+  },
+  {
+    "cpd": 32,
+    "start_s": 0,
+    "curvature": "component_facet",
+    "face_velocity": "centre",
+    "group": "TP2D",
+    "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+    "files_sha256": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "grids": {
+      "32": {
+        "left": {
+          "reference": {
+            "area_m2": 0.0011050826606691002,
+            "centroid_x_m": 0.20457772774512414,
+            "centroid_y_m": 0.6147377653458025
+          },
+          "numerical": {
+            "area_m2": 0.00038655894642000894,
+            "centroid_x_m": 0.2355756176057519,
+            "centroid_y_m": 0.6216947208668581
+          },
+          "dx_m": 0.030997889860627764,
+          "dy_m": 0.0069569555210555745,
+          "distance_m": 0.03176898496857517,
+          "area_ratio": 0.3498009336115699
+        },
+        "right": {
+          "reference": {
+            "area_m2": 0.0011001669567875,
+            "centroid_x_m": 0.7953390523076154,
+            "centroid_y_m": 0.6146939518626079
+          },
+          "numerical": {
+            "area_m2": 0.0003865610794087118,
+            "centroid_x_m": 0.7644245046066553,
+            "centroid_y_m": 0.6216948520486335
+          },
+          "dx_m": -0.030914547700960027,
+          "dy_m": 0.007000900186025616,
+          "distance_m": 0.03169734788542452,
+          "area_ratio": 0.35136583317996983
+        }
+      }
+    }
+  },
+  {
+    "cpd": 32,
+    "start_s": 1,
+    "curvature": "component_facet",
+    "face_velocity": "centre",
+    "group": "TP2D",
+    "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+    "files_sha256": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "grids": {
+      "32": {
+        "left": {
+          "reference": {
+            "area_m2": 0.0011050826606691002,
+            "centroid_x_m": 0.20457772774512414,
+            "centroid_y_m": 0.6147377653458025
+          },
+          "numerical": {
+            "area_m2": 0.00024513892099935935,
+            "centroid_x_m": 0.22441440212673416,
+            "centroid_y_m": 0.5870746109925704
+          },
+          "dx_m": 0.01983667438161002,
+          "dy_m": -0.027663154353232078,
+          "distance_m": 0.03404032548746804,
+          "area_ratio": 0.22182858325813726
+        },
+        "right": {
+          "reference": {
+            "area_m2": 0.0011001669567875,
+            "centroid_x_m": 0.7953390523076154,
+            "centroid_y_m": 0.6146939518626079
+          },
+          "numerical": {
+            "area_m2": 0.00024331807403782016,
+            "centroid_x_m": 0.7755627035740478,
+            "centroid_y_m": 0.5868869809082479
+          },
+          "dx_m": -0.019776348733567595,
+          "dy_m": -0.027806970954360022,
+          "distance_m": 0.03412230359879448,
+          "area_ratio": 0.2211646809937936
+        }
+      }
+    }
+  },
+  {
+    "cpd": 32,
+    "start_s": 1.5,
+    "curvature": "component_facet",
+    "face_velocity": "centre",
+    "group": "TP2D",
+    "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+    "files_sha256": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "grids": {
+      "32": {
+        "left": {
+          "reference": {
+            "area_m2": 0.0011050826606691002,
+            "centroid_x_m": 0.20457772774512414,
+            "centroid_y_m": 0.6147377653458025
+          },
+          "numerical": {
+            "area_m2": 0.00029376197836557266,
+            "centroid_x_m": 0.2257519113477256,
+            "centroid_y_m": 0.5901236310789267
+          },
+          "dx_m": 0.021174183602601454,
+          "dy_m": -0.024614134266875753,
+          "distance_m": 0.03246847173712467,
+          "area_ratio": 0.2658280586790739
+        },
+        "right": {
+          "reference": {
+            "area_m2": 0.0011001669567875,
+            "centroid_x_m": 0.7953390523076154,
+            "centroid_y_m": 0.6146939518626079
+          },
+          "numerical": {
+            "area_m2": 0.0003167918434959959,
+            "centroid_x_m": 0.773693019842907,
+            "centroid_y_m": 0.5920082753510015
+          },
+          "dx_m": -0.02164603246470842,
+          "dy_m": -0.022685676511606356,
+          "distance_m": 0.0313558709056607,
+          "area_ratio": 0.287948880432686
+        }
+      }
+    }
+  },
+  {
+    "cpd": 32,
+    "start_s": 1.5,
+    "curvature": "component_facet",
+    "face_velocity": "affine",
+    "group": "TP2D",
+    "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+    "files_sha256": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "grids": {
+      "32": {
+        "left": {
+          "reference": {
+            "area_m2": 0.0011050826606691002,
+            "centroid_x_m": 0.20457772774512414,
+            "centroid_y_m": 0.6147377653458025
+          },
+          "numerical": null
+        },
+        "right": {
+          "reference": {
+            "area_m2": 0.0011001669567875,
+            "centroid_x_m": 0.7953390523076154,
+            "centroid_y_m": 0.6146939518626079
+          },
+          "numerical": null
+        }
+      }
+    }
+  },
+  {
+    "cpd": 32,
+    "start_s": 1.5,
+    "curvature": "divergence",
+    "face_velocity": "centre",
+    "group": "TP2D",
+    "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+    "files_sha256": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "grids": {
+      "32": {
+        "left": {
+          "reference": {
+            "area_m2": 0.0011050826606691002,
+            "centroid_x_m": 0.20457772774512414,
+            "centroid_y_m": 0.6147377653458025
+          },
+          "numerical": null
+        },
+        "right": {
+          "reference": {
+            "area_m2": 0.0011001669567875,
+            "centroid_x_m": 0.7953390523076154,
+            "centroid_y_m": 0.6146939518626079
+          },
+          "numerical": null
+        }
+      }
+    }
+  },
+  {
+    "cpd": 32,
+    "start_s": 2,
+    "curvature": "component_facet",
+    "face_velocity": "centre",
+    "group": "TP2D",
+    "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+    "files_sha256": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "grids": {
+      "32": {
+        "left": {
+          "reference": {
+            "area_m2": 0.0011050826606691002,
+            "centroid_x_m": 0.20457772774512414,
+            "centroid_y_m": 0.6147377653458025
+          },
+          "numerical": {
+            "area_m2": 7.943989190131931e-06,
+            "centroid_x_m": 0.25750943836183393,
+            "centroid_y_m": 0.5858294165734661
+          },
+          "dx_m": 0.05293171061670979,
+          "dy_m": -0.02890834877233639,
+          "distance_m": 0.0603113473365846,
+          "area_ratio": 0.0071885927386844
+        },
+        "right": {
+          "reference": {
+            "area_m2": 0.0011001669567875,
+            "centroid_x_m": 0.7953390523076154,
+            "centroid_y_m": 0.6146939518626079
+          },
+          "numerical": {
+            "area_m2": 5.499867960101254e-07,
+            "centroid_x_m": 0.7422685987235282,
+            "centroid_y_m": 0.5858896021831091
+          },
+          "dx_m": -0.05307045358408713,
+          "dy_m": -0.028804349679498742,
+          "distance_m": 0.06038347128212807,
+          "area_ratio": 0.0004999121202622674
+        }
+      }
+    }
+  }
+]

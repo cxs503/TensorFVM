@@ -235,6 +235,8 @@ class TwoPhaseConfig:
     viscous_theta: float = 1.
     #: Interpolate balanced CSF face curvature using alpha*(1-alpha) weights.
     csf_mixed_cell_weighting: bool = False
+    #: Integrate affine tangential normal-speed profiles against donor PLIC planes.
+    plic_linear_face_flux: bool = False
 
     @property
     def uses_plic_momentum(self):
@@ -269,9 +271,9 @@ class TwoPhaseConfig:
             raise ValueError("PLIC gravity potential requires sealed PLIC projection")
         if self.csf_right_angle_sidewalls and (self.csf_balance != "balanced" or self.side_outlet or self.domain_type != "closed"):
             raise ValueError("right-angle sidewalls require balanced CSF and closed sides")
-        if self.directional_plic_momentum and not (self.plic_half_face_velocities and self.momentum_advection_scheme == "plic_mass"):
+        if self.directional_plic_momentum and not ((self.plic_half_face_velocities or self.plic_linear_face_flux) and self.momentum_advection_scheme == "plic_mass"):
             raise ValueError("directional PLIC momentum requires plic_mass and half-face velocities")
-        if self.plic_half_face_velocities and self.vof_scheme != "plic":
+        if (self.plic_half_face_velocities or self.plic_linear_face_flux) and self.vof_scheme != "plic":
             raise ValueError("half-face velocities require PLIC transport")
         if self.plic_reconstruction not in ("youngs", "elvira", "lvira"):
             raise ValueError("plic_reconstruction must be youngs, elvira or lvira")
@@ -1271,8 +1273,8 @@ class TwoPhaseSolver:
         """
         h = min(self.dx, self.dy)
         u, v = self.u, self.v
-        if self.tp.plic_half_face_velocities:
-            u, v = linear_half_face_velocities(u, v)
+        if self.tp.plic_half_face_velocities or self.tp.plic_linear_face_flux:
+            u, v = linear_half_face_velocities(u, v, endpoints=self.tp.plic_linear_face_flux)
         umax = max(float(u.abs().max()), float(v.abs().max()))
         dt_cfl = cfl * h / umax if umax > 0.0 else math.inf
         dt_visc = math.inf
@@ -1332,8 +1334,8 @@ class TwoPhaseSolver:
             order = "xy" if self._plic_sweeps % 2 == 0 else "yx"
             self._plic_sweeps += 1
             self.plic_diagnostics = {}
-            if self.tp.plic_half_face_velocities:
-                u, v = linear_half_face_velocities(u, v)
+            if self.tp.plic_half_face_velocities or self.tp.plic_linear_face_flux:
+                u, v = linear_half_face_velocities(u, v, endpoints=self.tp.plic_linear_face_flux)
             compression = self.tp.sealed_pressure_gauge
             if self.tp.atmospheric_plic_compression:
                 # PLIC closes the upper phase flux while projection leaves the
@@ -1345,7 +1347,8 @@ class TwoPhaseSolver:
                 self.alpha, u, v, dt, self.dx, self.dy, order=order,
                 conservative_bounds=True, split_compression=compression,
                 diagnostics=self.plic_diagnostics, flux_ledger=self.plic_flux_ledger,
-                reconstruction=self.tp.plic_reconstruction, half_face_velocities=self.tp.plic_half_face_velocities)
+                reconstruction=self.tp.plic_reconstruction, half_face_velocities=self.tp.plic_half_face_velocities and not self.tp.plic_linear_face_flux,
+                linear_face_flux=self.tp.plic_linear_face_flux)
         else:
             self.alpha = self.vof.advect(self.alpha, self.u, self.v, dt)
         self._update_properties()

@@ -928,3 +928,22 @@ def test_featflow_reference_grid_separates_polygon_and_field_circularity():
     assert result["polygon_perimeter_m"] == pytest.approx(2.0)
     assert measured["contours"] == result["polygon_contours"] == 1
     assert result["circularity_bias"] > 0
+
+
+def test_satellite_centres_use_signed_offsets_and_exclude_the_parent():
+    from scripts.verify_hysing_featflow import polygon_gas_loop, satellite_offsets
+
+    triangle = [(0.125, 0.5), (0.25, 0.5), (0.125, 0.875)]
+    left = polygon_gas_loop(triangle[::-1])
+    assert left["centroid_x_m"] == pytest.approx(1 / 6)
+    assert left["centroid_y_m"] == pytest.approx(.625)
+    assert left["area_m2"] == pytest.approx(.125 * .375 / 2)
+    parent = dict(left, area_m2=1., centroid_x_m=.49)
+    right = dict(left, centroid_x_m=.75)
+    moved = dict(left, centroid_x_m=.20, centroid_y_m=.60, area_m2=.01)
+    tiny = dict(left, area_m2=.001)
+    rows = satellite_offsets([left, right, parent], [tiny, moved, parent])
+    assert rows["left"]["dx_m"] == pytest.approx(.20 - 1 / 6)
+    assert rows["left"]["dy_m"] == pytest.approx(-.025)
+    assert rows["left"]["area_ratio"] == pytest.approx(.01 / left["area_m2"])
+    assert rows["right"]["numerical"] is None

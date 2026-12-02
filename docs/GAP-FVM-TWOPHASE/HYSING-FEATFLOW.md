@@ -72,6 +72,8 @@ Start from the same initial disk and use divergence curvature through 1.5 s. Cha
 | 64 | divergence | 0.04187 | 0.17312 | 0.25677 | 0.29396 | 0.38193 |
 | 64 | adaptive_height | 0.04251 | 0.16640 | 0.24873 | 0.28893 | 0.37387 |
 | 64 | oriented_facet | 0.03132 | 0.14912 | 0.18868 | 0.22609 | 0.31574 |
+| 64 | oriented_weighted | 0.03147 | 0.13224 | 0.20342 | 0.21622 | 0.30076 |
+| 64 | component_facet | 0.03132 | 0.14912 | 0.18640 | 0.22545 | 0.31569 |
 
 ## Terminal skirt geometry after the curvature switch
 
@@ -96,7 +98,10 @@ Advance from the initial disk with divergence curvature until the indicated time
 | 16 | 1 | 0.22102 | 3 | 0.20432 | 0.22283 | 0.02580 |
 | 16 | 1.5 | 0.22063 | 3 | 0.03481 | 0.23756 | 0.14003 |
 | 16 | 2 | 0.18383 | 3 | 0.05886 | 0.26033 | 0.16125 |
+| 32 | 0 | 0.31849 | 3 | 0.00111 | 0.01885 | 0.02196 |
+| 32 | 1 | 0.31488 | 4 | 0.00000 | 0.00966 | 0.02078 |
 | 32 | 1.5 | 0.32432 | 3 | 0.00000 | 0.02418 | 0.01294 |
+| 32 | 2 | 0.37599 | 3 | 0.00000 | 0.00624 | 0.03583 |
 
 ## Solver trajectories and extrema
 
@@ -124,6 +129,7 @@ The trajectory comparison samples all three original histories on the same 60 ti
 | 2 | 32 | implicit | 4.947 | 3.618 |
 | 2 | 32 | oriented | 5.985 | 4.084 |
 | 2 | 64 | implicit | 4.351 | 3.530 |
+| 2 | 64 | oriented | 5.638 | 3.628 |
 
 The following independent run records quantities at every accepted solver step with backward-Euler stress. Circularity is 2√(πA)/P, using the integrated gas area and the total unsmoothed half-fraction contour length. The extrema are sampled values. Finite time and space resolution affect their values and locations.
 
@@ -132,6 +138,7 @@ The following independent run records quantities at every accepted solver step w
 | 1 | 8 | 0.24210 (0.896) | 0.74917 (2.529) | 1.09723 |
 | 1 | 16 | 0.24224 (0.957) | 0.88908 (1.964) | 1.08947 |
 | 1 | 32 | 0.24192 (0.918) | 0.89909 (1.882) | 1.08147 |
+| 1 | 64 | 0.24155 (0.920) | 0.89879 (1.900) | 1.07915 |
 | 2 | 8 | 0.25689 (0.638) / 0.23993 (1.565) | 0.63728 (3.000) | 1.10781 |
 | 2 | 16 | 0.25322 (0.701) / 0.23908 (1.836) | 0.61685 (3.000) | 1.13301 |
 | 2 | 32 | 0.25140 (0.713) / 0.24098 (2.002) | 0.72546 (1.894) | 1.14241 |

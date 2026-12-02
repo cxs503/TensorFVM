@@ -25,10 +25,10 @@ def viscosity_options(parser, args):
                 planar_shear=args.planar_shear)
 
 
-def compare(case_number, cpd, duration, vof_scheme, *, conservative_stress=False, harmonic_vertex=False, plic_vertex=False, plic_normal=False, planar_shear=False, curvature="divergence", reconstruction="youngs", exact_disc=False, mass_momentum=False, pressure_preconditioner="jacobi", stress_reconstruction=None, half_face_velocities=False, directional_momentum=False, right_angle_sidewalls=False, plic_gravity=False, flux_corrected_momentum=False, implicit_viscous_stress=False, viscous_theta=1.):
+def compare(case_number, cpd, duration, vof_scheme, *, conservative_stress=False, harmonic_vertex=False, plic_vertex=False, plic_normal=False, planar_shear=False, curvature="divergence", reconstruction="youngs", exact_disc=False, mass_momentum=False, pressure_preconditioner="jacobi", stress_reconstruction=None, half_face_velocities=False, linear_face_flux=False, directional_momentum=False, right_angle_sidewalls=False, plic_gravity=False, flux_corrected_momentum=False, implicit_viscous_stress=False, viscous_theta=1.):
     solvers = [make_hysing_solver(case_number, cpd, vof_scheme, bubble_units=scaled,
                                   conservative_stress=conservative_stress, harmonic_vertex=harmonic_vertex, plic_vertex=plic_vertex, plic_normal=plic_normal, planar_shear=planar_shear, curvature=curvature, reconstruction=reconstruction, exact_disc=exact_disc, mass_momentum=mass_momentum,
-                                  pressure_preconditioner=pressure_preconditioner, stress_reconstruction=stress_reconstruction, half_face_velocities=half_face_velocities, directional_momentum=directional_momentum, right_angle_sidewalls=right_angle_sidewalls, plic_gravity=plic_gravity, flux_corrected_momentum=flux_corrected_momentum, implicit_viscous_stress=implicit_viscous_stress, viscous_theta=viscous_theta)
+                                  pressure_preconditioner=pressure_preconditioner, stress_reconstruction=stress_reconstruction, half_face_velocities=half_face_velocities, linear_face_flux=linear_face_flux, directional_momentum=directional_momentum, right_angle_sidewalls=right_angle_sidewalls, plic_gravity=plic_gravity, flux_corrected_momentum=flux_corrected_momentum, implicit_viscous_stress=implicit_viscous_stress, viscous_theta=viscous_theta)
                for scaled in (False, True)]
     si, scaled = solvers
     diameter = 0.5
@@ -95,6 +95,7 @@ if __name__ == "__main__":
     parser.add_argument("--pressure-preconditioner", choices=("jacobi", "amg"), default="jacobi")
     add_viscosity_arguments(parser)
     parser.add_argument("--stress-reconstruction", choices=("youngs", "elvira", "lvira"))
+    parser.add_argument("--linear-face-flux", action="store_true", help="integrate affine PLIC face velocities")
     parser.add_argument("--half-face-velocities", action="store_true", help="linearly reconstruct PLIC half-face speeds")
     parser.add_argument("--directional-momentum", action="store_true", help="upwind positive and negative PLIC mass separately")
     parser.add_argument("--right-angle-sidewalls", action="store_true", help="reflect phase at left and right walls for balanced CSF")
@@ -110,9 +111,9 @@ if __name__ == "__main__":
         parser.error("duration must be finite and positive")
     runs = [compare(case, n, args.duration, args.vof_scheme, conservative_stress=args.conservative_stress, **viscosity,
                     curvature=args.curvature, reconstruction=args.reconstruction, exact_disc=args.exact_disc, mass_momentum=args.mass_momentum,
-                    pressure_preconditioner=args.pressure_preconditioner, stress_reconstruction=args.stress_reconstruction, half_face_velocities=args.half_face_velocities, directional_momentum=args.directional_momentum, right_angle_sidewalls=args.right_angle_sidewalls, plic_gravity=args.plic_gravity_potential, flux_corrected_momentum=args.flux_corrected_momentum, implicit_viscous_stress=args.implicit_viscosity, viscous_theta=args.viscous_theta) for case in (1, 2) for n in (8, 16)]
+                    pressure_preconditioner=args.pressure_preconditioner, stress_reconstruction=args.stress_reconstruction, half_face_velocities=args.half_face_velocities, linear_face_flux=args.linear_face_flux, directional_momentum=args.directional_momentum, right_angle_sidewalls=args.right_angle_sidewalls, plic_gravity=args.plic_gravity_potential, flux_corrected_momentum=args.flux_corrected_momentum, implicit_viscous_stress=args.implicit_viscosity, viscous_theta=args.viscous_theta) for case in (1, 2) for n in (8, 16)]
     passed = all(row["passed"] for row in runs)
-    report = dict(viscous_theta=args.viscous_theta, implicit_viscous_stress=args.implicit_viscosity, flux_corrected_momentum=args.flux_corrected_momentum, plic_gravity=args.plic_gravity_potential, right_angle_sidewalls=args.right_angle_sidewalls, directional_momentum=args.directional_momentum, half_face_velocities=args.half_face_velocities, stress_reconstruction=args.stress_reconstruction, vof_scheme=args.vof_scheme, curvature=args.curvature, pressure_preconditioner=args.pressure_preconditioner,
+    report = dict(viscous_theta=args.viscous_theta, implicit_viscous_stress=args.implicit_viscosity, flux_corrected_momentum=args.flux_corrected_momentum, plic_gravity=args.plic_gravity_potential, right_angle_sidewalls=args.right_angle_sidewalls, directional_momentum=args.directional_momentum, half_face_velocities=args.half_face_velocities, linear_face_flux=args.linear_face_flux, stress_reconstruction=args.stress_reconstruction, vof_scheme=args.vof_scheme, curvature=args.curvature, pressure_preconditioner=args.pressure_preconditioner,
                   conservative_stress=args.conservative_stress, **viscosity, reconstruction=args.reconstruction, exact_disc=args.exact_disc, mass_momentum=args.mass_momentum, runs=runs, passed=passed)
     print(json.dumps(report, indent=2, allow_nan=False))
     raise SystemExit(0 if passed else 1)

@@ -653,14 +653,15 @@ def test_linear_half_faces_preserve_the_mean_and_resolve_tangential_shear():
     torch.testing.assert_close(halves[..., 0], single)
 
 
-def test_coupled_half_face_transport_uses_half_face_cfl_and_keeps_sealed_flux_zero():
+@pytest.mark.parametrize("endpoints", [False, True])
+def test_coupled_half_face_transport_uses_face_cfl_and_keeps_sealed_flux_zero(endpoints):
     from scripts.verify_hysing_units import make_hysing_solver
     from tensorfvm.vof_plic import linear_half_face_velocities
 
     s = make_hysing_solver(2, 8, "plic", mass_momentum=True, record_plic_fluxes=True,
-                           half_face_velocities=True)
+                           half_face_velocities=not endpoints, linear_face_flux=endpoints)
     s.u[:, 1:-1] = torch.linspace(-100., 100., s.ny)[:, None]
-    u, v = linear_half_face_velocities(s.u, s.v)
+    u, v = linear_half_face_velocities(s.u, s.v, endpoints=endpoints)
     assert s.stable_time_step() <= .4*s.dx/float(u.abs().max())
     s.step(.1*s.stable_time_step())
     ledger = s.plic_flux_ledger
@@ -918,3 +919,41 @@ def test_masked_split_compression_conserves_mass_with_atmospheric_face_closure()
         assert torch.allclose(ledger["gas_compression"][-1], .25*(u[-1].diff()+v[-1]-v[-2]),atol=1.e-14)
         with pytest.raises(ValueError,match="mask"):
             advect_plic(a,u,v,.25,1.,1.,conservative_bounds=True,split_compression=mask[:-1])
+
+
+@pytest.mark.parametrize("transpose", [False, True])
+def test_linear_face_flux_integrates_counterflow_across_a_partly_wet_face(transpose):
+    # The central row holds liquid up to y=0.3. With Courant number
+    # C(y)=-0.1+0.8y, the donor changes at y=0.125, inside the liquid.
+    alpha = torch.tensor([1., 1., .3, 0., 0.], dtype=torch.float64)[:, None].expand(5, 8)
+    u = alpha.new_zeros((5, 9, 2))
+    u[2, :, 0], u[2, :, 1] = -.1, .7
+    v = alpha.new_zeros((6, 8, 2))
+    if transpose:
+        alpha, u, v = alpha.T, v.transpose(0, 1), u.transpose(0, 1)
+    ledger = {}
+    result = advect_plic(alpha, u, v, 1., 1., 1., linear_face_flux=True, flux_ledger=ledger)
+    axis = "y" if transpose else "x"
+    for name, expected in (("liquid_positive_", .5*.175*.14),
+                           ("gas_positive_", .5*.875*.7 - .5*.175*.14),
+                           ("gas_flux_", .3 - (-.1*.3 + .4*.3**2))):
+        values = ledger[name + axis]
+        row = values[:, 2] if transpose else values[2]
+        torch.testing.assert_close(row, torch.full_like(row, expected), atol=2.e-14, rtol=0.)
+    torch.testing.assert_close(result, alpha, atol=2.e-14, rtol=0.)
+
+
+def test_constant_endpoint_speeds_recover_signed_full_face_transport():
+    generator = torch.Generator().manual_seed(743)
+    alpha = torch.rand(7, 11, generator=generator, dtype=torch.float64)
+    u = .4*torch.randn(7, 12, generator=generator, dtype=alpha.dtype)
+    v = .3*torch.randn(8, 11, generator=generator, dtype=alpha.dtype)
+    u[:, [0, -1]], v[[0, -1], :] = 0., 0.
+    options = dict(conservative_bounds=True, split_compression=True, order="yx")
+    full, linear = {}, {}
+    a = advect_plic(alpha, u, v, .2, 1., 1., flux_ledger=full, **options)
+    b = advect_plic(alpha, u[..., None].expand(-1, -1, 2), v[..., None].expand(-1, -1, 2),
+                    .2, 1., 1., linear_face_flux=True, flux_ledger=linear, **options)
+    torch.testing.assert_close(a, b, atol=2.e-14, rtol=0.)
+    for key in ("gas_flux_x", "gas_flux_y"):
+        torch.testing.assert_close(full[key], linear[key], atol=2.e-14, rtol=0.)

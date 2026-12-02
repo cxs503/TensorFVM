@@ -45,6 +45,7 @@ def main(argv=None):
         default=1.0,
         help="implicit stress weight (0.5 for Crank–Nicolson)",
     )
+    parser.add_argument("--linear-face-flux", action="store_true", help="integrate affine face velocity profiles")
     args = parser.parse_args(argv)
     if not 0.5 <= args.viscous_theta <= 1.0 or (
         args.viscous_theta != 1.0 and not args.implicit_viscosity
@@ -66,6 +67,7 @@ def main(argv=None):
             cpd,
             "plic",
             curvature=args.curvature,
+            linear_face_flux=args.linear_face_flux,
             mixed_cell_weighting=args.mixed_cell_weighting,
             implicit_viscous_stress=args.implicit_viscosity,
             viscous_theta=args.viscous_theta,
@@ -94,6 +96,7 @@ def main(argv=None):
                 reference_sha256=hashlib.sha256(reference_bytes).hexdigest(),
                 momentum=args.momentum,
                 curvature=args.curvature,
+                linear_face_flux=args.linear_face_flux,
                 mixed_cell_weighting=args.mixed_cell_weighting,
                 pressure=args.pressure,
                 implicit_viscosity=args.implicit_viscosity,

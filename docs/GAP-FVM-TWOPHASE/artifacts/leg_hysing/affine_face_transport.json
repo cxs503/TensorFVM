@@ -1,0 +1,1601 @@
+{
+  "plane": {
+    "centre": {
+      "cases": 120,
+      "max_abs": 0.10615292335505551,
+      "rms": 0.0595264836782677
+    },
+    "half": {
+      "cases": 120,
+      "max_abs": 0.04721937023102121,
+      "rms": 0.013740358327657323
+    },
+    "affine": {
+      "cases": 120,
+      "max_abs": 2.220446049250313e-16,
+      "rms": 6.451717536947316e-17
+    }
+  },
+  "original_shape_shear": [
+    {
+      "cpd": 16,
+      "method": "centre",
+      "groups": {
+        "TP2D": {
+          "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+          "runs": [
+            {
+              "cells_per_diameter": 16,
+              "strain": 1.5,
+              "steps_per_leg": 59,
+              "reconstruction": "youngs",
+              "half_face_velocities": false,
+              "linear_face_flux": false,
+              "stretched": {
+                "global_relative_l1": 0.026377847529252256,
+                "skirt_relative_l1": 0.0987056823602753,
+                "total_gas_error_m2": 1.942890293094024e-16,
+                "skirt_gas_error_m2": 2.7931658426801065e-05,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.19333789546735147,
+                  0.00042780320974570505,
+                  9.642788588455514e-05
+                ],
+                "exact_skirt_m2": 0.02971416618044094
+              },
+              "returned": {
+                "global_relative_l1": 0.014801765696834081,
+                "skirt_relative_l1": 0.055120173938813265,
+                "total_gas_error_m2": -2.7755575615628914e-17,
+                "skirt_gas_error_m2": -4.336808689942018e-19,
+                "peak_gas_fraction_below_cut": 0.8339829080353459,
+                "gas_loop_areas_m2": [
+                  0.19316197227021048,
+                  0.0003843617473676617,
+                  0.00037755556460100447
+                ],
+                "exact_skirt_m2": 0.0022052496174565996
+              }
+            },
+            {
+              "cells_per_diameter": 16,
+              "strain": 1.5,
+              "steps_per_leg": 59,
+              "reconstruction": "elvira",
+              "half_face_velocities": false,
+              "linear_face_flux": false,
+              "stretched": {
+                "global_relative_l1": 0.03139016036912756,
+                "skirt_relative_l1": 0.09217365752403159,
+                "total_gas_error_m2": 1.942890293094024e-16,
+                "skirt_gas_error_m2": 3.819510302849674e-05,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.19333229178650768,
+                  0.00038513440029015885,
+                  0.00014204034025462817
+                ],
+                "exact_skirt_m2": 0.02971416618044094
+              },
+              "returned": {
+                "global_relative_l1": 0.017047059663667413,
+                "skirt_relative_l1": 0.1986407557918247,
+                "total_gas_error_m2": 0.0,
+                "skirt_gas_error_m2": -2.168404344971009e-18,
+                "peak_gas_fraction_below_cut": 0.783406530500518,
+                "gas_loop_areas_m2": [
+                  0.19322539000494365,
+                  0.00032648082484832206,
+                  0.00030821569799115286
+                ],
+                "exact_skirt_m2": 0.0022052496174565996
+              }
+            }
+          ],
+          "files_sha256": {
+            "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+            "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+          }
+        },
+        "FreeLIFE": {
+          "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+          "runs": [
+            {
+              "cells_per_diameter": 16,
+              "strain": 1.5,
+              "steps_per_leg": 59,
+              "reconstruction": "youngs",
+              "half_face_velocities": false,
+              "linear_face_flux": false,
+              "stretched": {
+                "global_relative_l1": 0.06815922279238858,
+                "skirt_relative_l1": 0.22036631414178257,
+                "total_gas_error_m2": 1.1102230246251565e-16,
+                "skirt_gas_error_m2": 2.526633483666829e-05,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.18917654582791776,
+                  0.0012666607220101409,
+                  0.001148361435476387,
+                  0.00035618273380220924,
+                  0.0002525868785668728
+                ],
+                "exact_skirt_m2": 0.031183325950338108
+              },
+              "returned": {
+                "global_relative_l1": 0.05217787559606437,
+                "skirt_relative_l1": 0.8757875532857095,
+                "total_gas_error_m2": 2.7755575615628914e-17,
+                "skirt_gas_error_m2": -0.00012996902275082527,
+                "peak_gas_fraction_below_cut": 0.7594687049687205,
+                "gas_loop_areas_m2": [
+                  0.188571799630336,
+                  0.001419992163339855,
+                  0.0011705289955701245,
+                  0.0005079892258108127,
+                  0.0003076929535567966
+                ],
+                "exact_skirt_m2": 0.005190649382857694
+              }
+            },
+            {
+              "cells_per_diameter": 16,
+              "strain": 1.5,
+              "steps_per_leg": 59,
+              "reconstruction": "elvira",
+              "half_face_velocities": false,
+              "linear_face_flux": false,
+              "stretched": {
+                "global_relative_l1": 0.06492964207719079,
+                "skirt_relative_l1": 0.1992360475626499,
+                "total_gas_error_m2": 1.3877787807814457e-16,
+                "skirt_gas_error_m2": 3.565544806419241e-05,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.18951151656065335,
+                  0.0012354429153601575,
+                  0.0006206508252744897,
+                  0.00045683389240352214,
+                  0.00012902682865612418
+                ],
+                "exact_skirt_m2": 0.031183325950338108
+              },
+              "returned": {
+                "global_relative_l1": 0.04761459169830724,
+                "skirt_relative_l1": 0.7845790700332004,
+                "total_gas_error_m2": 0.0,
+                "skirt_gas_error_m2": -0.0007565168998543131,
+                "peak_gas_fraction_below_cut": 0.7549990986665294,
+                "gas_loop_areas_m2": [
+                  0.18875970939709497,
+                  0.001289234547275176,
+                  0.0010949851318192933,
+                  0.00044155349041022287,
+                  0.00016984504736785794
+                ],
+                "exact_skirt_m2": 0.005190649382857694
+              }
+            }
+          ],
+          "files_sha256": {
+            "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+            "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+          }
+        },
+        "MooNMD": {
+          "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+          "runs": [
+            {
+              "cells_per_diameter": 16,
+              "strain": 1.5,
+              "steps_per_leg": 59,
+              "reconstruction": "youngs",
+              "half_face_velocities": false,
+              "linear_face_flux": false,
+              "stretched": {
+                "global_relative_l1": 0.04085914167779905,
+                "skirt_relative_l1": 0.13586642969648235,
+                "total_gas_error_m2": 8.326672684688674e-17,
+                "skirt_gas_error_m2": 2.703815535863227e-05,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.19346642734253905,
+                  0.0002723076920803584,
+                  0.00011966635273681857
+                ],
+                "exact_skirt_m2": 0.029823657694066353
+              },
+              "returned": {
+                "global_relative_l1": 0.03190750048233728,
+                "skirt_relative_l1": 0.9733128023170496,
+                "total_gas_error_m2": 5.551115123125783e-17,
+                "skirt_gas_error_m2": -0.00021084703417846443,
+                "peak_gas_fraction_below_cut": 0.7799971140401134,
+                "gas_loop_areas_m2": [
+                  0.19307645021857756,
+                  0.0002973336830958538,
+                  8.217069987291809e-05
+                ],
+                "exact_skirt_m2": 0.0022030720687109357
+              }
+            },
+            {
+              "cells_per_diameter": 16,
+              "strain": 1.5,
+              "steps_per_leg": 59,
+              "reconstruction": "elvira",
+              "half_face_velocities": false,
+              "linear_face_flux": false,
+              "stretched": {
+                "global_relative_l1": 0.03774051879146716,
+                "skirt_relative_l1": 0.12551219951489972,
+                "total_gas_error_m2": 8.326672684688674e-17,
+                "skirt_gas_error_m2": 3.831042387609021e-05,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.19346605302795794,
+                  0.00020929330452067042,
+                  9.501740303424715e-05
+                ],
+                "exact_skirt_m2": 0.029823657694066353
+              },
+              "returned": {
+                "global_relative_l1": 0.026269647565974528,
+                "skirt_relative_l1": 0.9894214782878791,
+                "total_gas_error_m2": 5.551115123125783e-17,
+                "skirt_gas_error_m2": -0.00021084703417846486,
+                "peak_gas_fraction_below_cut": 0.6776252816004924,
+                "gas_loop_areas_m2": [
+                  0.19295425211529915,
+                  0.00018291678383319646,
+                  0.00017198763927354398
+                ],
+                "exact_skirt_m2": 0.0022030720687109357
+              }
+            }
+          ],
+          "files_sha256": {
+            "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+            "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+          }
+        }
+      }
+    },
+    {
+      "cpd": 16,
+      "method": "half",
+      "groups": {
+        "TP2D": {
+          "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+          "runs": [
+            {
+              "cells_per_diameter": 16,
+              "strain": 1.5,
+              "steps_per_leg": 59,
+              "reconstruction": "youngs",
+              "half_face_velocities": true,
+              "linear_face_flux": false,
+              "stretched": {
+                "global_relative_l1": 0.022196068015432526,
+                "skirt_relative_l1": 0.09758542980653141,
+                "total_gas_error_m2": 1.6653345369377348e-16,
+                "skirt_gas_error_m2": -4.419499458507836e-06,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.19335996052757842,
+                  0.00044426508414193507,
+                  9.604632487564588e-05
+                ],
+                "exact_skirt_m2": 0.02971416618044094
+              },
+              "returned": {
+                "global_relative_l1": 0.014388577996237804,
+                "skirt_relative_l1": 0.05680874238556777,
+                "total_gas_error_m2": 0.0,
+                "skirt_gas_error_m2": 4.336808689942018e-19,
+                "peak_gas_fraction_below_cut": 0.8362662208436407,
+                "gas_loop_areas_m2": [
+                  0.1931547600314425,
+                  0.000386379745416405,
+                  0.0003738557983760911
+                ],
+                "exact_skirt_m2": 0.0022052496174565996
+              }
+            },
+            {
+              "cells_per_diameter": 16,
+              "strain": 1.5,
+              "steps_per_leg": 59,
+              "reconstruction": "elvira",
+              "half_face_velocities": true,
+              "linear_face_flux": false,
+              "stretched": {
+                "global_relative_l1": 0.02568717231481204,
+                "skirt_relative_l1": 0.08651437877039979,
+                "total_gas_error_m2": 1.6653345369377348e-16,
+                "skirt_gas_error_m2": 9.453364369024081e-06,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.19335179859795915,
+                  0.0003896718644997546,
+                  0.00013520730466599933
+                ],
+                "exact_skirt_m2": 0.02971416618044094
+              },
+              "returned": {
+                "global_relative_l1": 0.0167567422843313,
+                "skirt_relative_l1": 0.1737678250501542,
+                "total_gas_error_m2": 0.0,
+                "skirt_gas_error_m2": 8.673617379884035e-19,
+                "peak_gas_fraction_below_cut": 0.8491330997829617,
+                "gas_loop_areas_m2": [
+                  0.19321545056868183,
+                  0.00039413605673224505,
+                  0.000329513511895834
+                ],
+                "exact_skirt_m2": 0.0022052496174565996
+              }
+            }
+          ],
+          "files_sha256": {
+            "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+            "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+          }
+        },
+        "FreeLIFE": {
+          "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+          "runs": [
+            {
+              "cells_per_diameter": 16,
+              "strain": 1.5,
+              "steps_per_leg": 59,
+              "reconstruction": "youngs",
+              "half_face_velocities": true,
+              "linear_face_flux": false,
+              "stretched": {
+                "global_relative_l1": 0.06547936876935805,
+                "skirt_relative_l1": 0.22406991539066531,
+                "total_gas_error_m2": 1.3877787807814457e-16,
+                "skirt_gas_error_m2": -4.861290896229081e-06,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.18916995300971173,
+                  0.0012708040841032065,
+                  0.0011514447584120842,
+                  0.0003611558319102611,
+                  0.00025423679539286813
+                ],
+                "exact_skirt_m2": 0.031183325950338108
+              },
+              "returned": {
+                "global_relative_l1": 0.05174216522791925,
+                "skirt_relative_l1": 0.8670169181574987,
+                "total_gas_error_m2": 0.0,
+                "skirt_gas_error_m2": -0.00013269480443093857,
+                "peak_gas_fraction_below_cut": 0.7575909799618716,
+                "gas_loop_areas_m2": [
+                  0.1885683964119671,
+                  0.0014149541029065977,
+                  0.0011589097539123063,
+                  0.0005090322046281108,
+                  0.00030534949681922476
+                ],
+                "exact_skirt_m2": 0.005190649382857694
+              }
+            },
+            {
+              "cells_per_diameter": 16,
+              "strain": 1.5,
+              "steps_per_leg": 59,
+              "reconstruction": "elvira",
+              "half_face_velocities": true,
+              "linear_face_flux": false,
+              "stretched": {
+                "global_relative_l1": 0.058004096343008404,
+                "skirt_relative_l1": 0.18311574122318408,
+                "total_gas_error_m2": 1.1102230246251565e-16,
+                "skirt_gas_error_m2": 8.537355832265864e-06,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.18937742835626103,
+                  0.0012312685526027966,
+                  0.0006051474831198041,
+                  0.0004538783570600186,
+                  9.98121260988806e-05
+                ],
+                "exact_skirt_m2": 0.031183325950338108
+              },
+              "returned": {
+                "global_relative_l1": 0.04748484533024185,
+                "skirt_relative_l1": 0.7791413907320565,
+                "total_gas_error_m2": 2.7755575615628914e-17,
+                "skirt_gas_error_m2": -0.0007546912824601126,
+                "peak_gas_fraction_below_cut": 0.739538857679846,
+                "gas_loop_areas_m2": [
+                  0.1887247721160803,
+                  0.0013645049705484859,
+                  0.0011305223934421804,
+                  0.00044246333139150347,
+                  0.00017016247581246724
+                ],
+                "exact_skirt_m2": 0.005190649382857694
+              }
+            }
+          ],
+          "files_sha256": {
+            "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+            "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+          }
+        },
+        "MooNMD": {
+          "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+          "runs": [
+            {
+              "cells_per_diameter": 16,
+              "strain": 1.5,
+              "steps_per_leg": 59,
+              "reconstruction": "youngs",
+              "half_face_velocities": true,
+              "linear_face_flux": false,
+              "stretched": {
+                "global_relative_l1": 0.03726945811392553,
+                "skirt_relative_l1": 0.1361009270755081,
+                "total_gas_error_m2": 8.326672684688674e-17,
+                "skirt_gas_error_m2": -4.983307911494983e-06,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.19348554860228617,
+                  0.00023283549114803487,
+                  0.00015940969525560044
+                ],
+                "exact_skirt_m2": 0.029823657694066353
+              },
+              "returned": {
+                "global_relative_l1": 0.03115990132088464,
+                "skirt_relative_l1": 0.9660577582284676,
+                "total_gas_error_m2": 2.7755575615628914e-17,
+                "skirt_gas_error_m2": -0.00021084703417846616,
+                "peak_gas_fraction_below_cut": 0.7753791808353461,
+                "gas_loop_areas_m2": [
+                  0.19307200323494467,
+                  0.0002923359734650973,
+                  7.855469102779905e-05
+                ],
+                "exact_skirt_m2": 0.0022030720687109357
+              }
+            },
+            {
+              "cells_per_diameter": 16,
+              "strain": 1.5,
+              "steps_per_leg": 59,
+              "reconstruction": "elvira",
+              "half_face_velocities": true,
+              "linear_face_flux": false,
+              "stretched": {
+                "global_relative_l1": 0.03196718520912864,
+                "skirt_relative_l1": 0.11461357024693145,
+                "total_gas_error_m2": 1.1102230246251565e-16,
+                "skirt_gas_error_m2": 9.16816688484312e-06,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.1933740552568448,
+                  0.00021041307404441928,
+                  8.625820184840935e-05
+                ],
+                "exact_skirt_m2": 0.029823657694066353
+              },
+              "returned": {
+                "global_relative_l1": 0.02623103817511427,
+                "skirt_relative_l1": 0.9876705861409829,
+                "total_gas_error_m2": 0.0,
+                "skirt_gas_error_m2": -0.00021084703417846573,
+                "peak_gas_fraction_below_cut": 0.6803881229806914,
+                "gas_loop_areas_m2": [
+                  0.1928683866012797,
+                  0.00018605510863420278,
+                  0.00016418827060692568
+                ],
+                "exact_skirt_m2": 0.0022030720687109357
+              }
+            }
+          ],
+          "files_sha256": {
+            "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+            "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+          }
+        }
+      }
+    },
+    {
+      "cpd": 16,
+      "method": "affine",
+      "groups": {
+        "TP2D": {
+          "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+          "runs": [
+            {
+              "cells_per_diameter": 16,
+              "strain": 1.5,
+              "steps_per_leg": 59,
+              "reconstruction": "youngs",
+              "half_face_velocities": false,
+              "linear_face_flux": true,
+              "stretched": {
+                "global_relative_l1": 0.02266140836740567,
+                "skirt_relative_l1": 0.09932794082339377,
+                "total_gas_error_m2": 1.942890293094024e-16,
+                "skirt_gas_error_m2": -1.2556983681671213e-05,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.1933655148824105,
+                  0.00044748931567640637,
+                  9.587282291139477e-05
+                ],
+                "exact_skirt_m2": 0.02971416618044094
+              },
+              "returned": {
+                "global_relative_l1": 0.014313231816962022,
+                "skirt_relative_l1": 0.05655264390100781,
+                "total_gas_error_m2": -2.7755575615628914e-17,
+                "skirt_gas_error_m2": 1.3010426069826053e-18,
+                "peak_gas_fraction_below_cut": 0.8387863767381907,
+                "gas_loop_areas_m2": [
+                  0.1931554204924546,
+                  0.0003886021525867633,
+                  0.0003719428764525226
+                ],
+                "exact_skirt_m2": 0.0022052496174565996
+              }
+            },
+            {
+              "cells_per_diameter": 16,
+              "strain": 1.5,
+              "steps_per_leg": 59,
+              "reconstruction": "elvira",
+              "half_face_velocities": false,
+              "linear_face_flux": true,
+              "stretched": {
+                "global_relative_l1": 0.023814753805217623,
+                "skirt_relative_l1": 0.08375326932761705,
+                "total_gas_error_m2": 1.6653345369377348e-16,
+                "skirt_gas_error_m2": 2.1867363987002064e-06,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.19334008230524624,
+                  0.0003288128270372623,
+                  0.00013549907156487962
+                ],
+                "exact_skirt_m2": 0.02971416618044094
+              },
+              "returned": {
+                "global_relative_l1": 0.016582539695204943,
+                "skirt_relative_l1": 0.17418418266717484,
+                "total_gas_error_m2": -2.7755575615628914e-17,
+                "skirt_gas_error_m2": 0.0,
+                "peak_gas_fraction_below_cut": 0.7883069251989334,
+                "gas_loop_areas_m2": [
+                  0.19321654716594416,
+                  0.0003321720634318027,
+                  0.0003286816192242538
+                ],
+                "exact_skirt_m2": 0.0022052496174565996
+              }
+            }
+          ],
+          "files_sha256": {
+            "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+            "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+          }
+        },
+        "FreeLIFE": {
+          "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+          "runs": [
+            {
+              "cells_per_diameter": 16,
+              "strain": 1.5,
+              "steps_per_leg": 59,
+              "reconstruction": "youngs",
+              "half_face_velocities": false,
+              "linear_face_flux": true,
+              "stretched": {
+                "global_relative_l1": 0.06631427608662392,
+                "skirt_relative_l1": 0.22720241722499135,
+                "total_gas_error_m2": 1.3877787807814457e-16,
+                "skirt_gas_error_m2": -1.240584618717247e-05,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.18917082028534615,
+                  0.001272003916435352,
+                  0.001152463155511339,
+                  0.0003616429965323845,
+                  0.0002579280934995747
+                ],
+                "exact_skirt_m2": 0.031183325950338108
+              },
+              "returned": {
+                "global_relative_l1": 0.051671403373290424,
+                "skirt_relative_l1": 0.8633860265443606,
+                "total_gas_error_m2": 0.0,
+                "skirt_gas_error_m2": -0.00013841027937535645,
+                "peak_gas_fraction_below_cut": 0.758131697860245,
+                "gas_loop_areas_m2": [
+                  0.18857007983449048,
+                  0.0014121502193285937,
+                  0.0011544632434122453,
+                  0.0005091062626767858,
+                  0.0003004406359386291
+                ],
+                "exact_skirt_m2": 0.005190649382857694
+              }
+            },
+            {
+              "cells_per_diameter": 16,
+              "strain": 1.5,
+              "steps_per_leg": 59,
+              "reconstruction": "elvira",
+              "half_face_velocities": false,
+              "linear_face_flux": true,
+              "stretched": {
+                "global_relative_l1": 0.056367570161729344,
+                "skirt_relative_l1": 0.18129637585041883,
+                "total_gas_error_m2": 1.3877787807814457e-16,
+                "skirt_gas_error_m2": 1.8378686837405844e-06,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.18936658536268602,
+                  0.0012324751738681248,
+                  0.0006367248612006444,
+                  0.0004524137026003239,
+                  0.00010075429707128819
+                ],
+                "exact_skirt_m2": 0.031183325950338108
+              },
+              "returned": {
+                "global_relative_l1": 0.0473133085215226,
+                "skirt_relative_l1": 0.7742118537407529,
+                "total_gas_error_m2": 0.0,
+                "skirt_gas_error_m2": -0.0007535606464172942,
+                "peak_gas_fraction_below_cut": 0.7362845434160656,
+                "gas_loop_areas_m2": [
+                  0.18872808965131327,
+                  0.0013463866455827244,
+                  0.001120767656180391,
+                  0.0004421376257445715,
+                  0.00016651021850698386
+                ],
+                "exact_skirt_m2": 0.005190649382857694
+              }
+            }
+          ],
+          "files_sha256": {
+            "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+            "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+          }
+        },
+        "MooNMD": {
+          "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+          "runs": [
+            {
+              "cells_per_diameter": 16,
+              "strain": 1.5,
+              "steps_per_leg": 59,
+              "reconstruction": "youngs",
+              "half_face_velocities": false,
+              "linear_face_flux": true,
+              "stretched": {
+                "global_relative_l1": 0.03807045568257122,
+                "skirt_relative_l1": 0.13939464124094406,
+                "total_gas_error_m2": 1.1102230246251565e-16,
+                "skirt_gas_error_m2": -1.3147708831755256e-05,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.19349533821226217,
+                  0.0002334536307467393,
+                  0.0001590622915808919
+                ],
+                "exact_skirt_m2": 0.029823657694066353
+              },
+              "returned": {
+                "global_relative_l1": 0.031176222092666902,
+                "skirt_relative_l1": 0.9659739173028137,
+                "total_gas_error_m2": 5.551115123125783e-17,
+                "skirt_gas_error_m2": -0.00021084703417846573,
+                "peak_gas_fraction_below_cut": 0.7758604155672579,
+                "gas_loop_areas_m2": [
+                  0.19307084701469002,
+                  0.0002928977928009976,
+                  7.668075010864377e-05
+                ],
+                "exact_skirt_m2": 0.0022030720687109357
+              }
+            },
+            {
+              "cells_per_diameter": 16,
+              "strain": 1.5,
+              "steps_per_leg": 59,
+              "reconstruction": "elvira",
+              "half_face_velocities": false,
+              "linear_face_flux": true,
+              "stretched": {
+                "global_relative_l1": 0.030634400577598298,
+                "skirt_relative_l1": 0.11316283379614166,
+                "total_gas_error_m2": 1.1102230246251565e-16,
+                "skirt_gas_error_m2": 2.1108501101277377e-06,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.19337234050195207,
+                  0.0002111348880712239,
+                  8.325294797312e-05
+                ],
+                "exact_skirt_m2": 0.029823657694066353
+              },
+              "returned": {
+                "global_relative_l1": 0.026215121030074128,
+                "skirt_relative_l1": 0.9868973874277777,
+                "total_gas_error_m2": 2.7755575615628914e-17,
+                "skirt_gas_error_m2": -0.000210847034178464,
+                "peak_gas_fraction_below_cut": 0.6804253717053187,
+                "gas_loop_areas_m2": [
+                  0.19285234177287514,
+                  0.00018600250154934166,
+                  0.00016225486791876656
+                ],
+                "exact_skirt_m2": 0.0022030720687109357
+              }
+            }
+          ],
+          "files_sha256": {
+            "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+            "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+          }
+        }
+      }
+    },
+    {
+      "cpd": 32,
+      "method": "centre",
+      "groups": {
+        "TP2D": {
+          "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+          "runs": [
+            {
+              "cells_per_diameter": 32,
+              "strain": 1.5,
+              "steps_per_leg": 119,
+              "reconstruction": "youngs",
+              "half_face_velocities": false,
+              "linear_face_flux": false,
+              "stretched": {
+                "global_relative_l1": 0.008010884966702771,
+                "skirt_relative_l1": 0.03166731025997261,
+                "total_gas_error_m2": 1.6653345369377348e-16,
+                "skirt_gas_error_m2": 2.8564225627511486e-07,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.19394757067874835,
+                  0.0008913049493344656,
+                  0.0008559695347613279
+                ],
+                "exact_skirt_m2": 0.029714166180440944
+              },
+              "returned": {
+                "global_relative_l1": 0.0066277780789262344,
+                "skirt_relative_l1": 0.3537031479179236,
+                "total_gas_error_m2": 2.7755575615628914e-17,
+                "skirt_gas_error_m2": 0.0,
+                "peak_gas_fraction_below_cut": 0.9878034445946281,
+                "gas_loop_areas_m2": [
+                  0.1938918108561527,
+                  0.0009079965116641445,
+                  0.0008924048878112814
+                ],
+                "exact_skirt_m2": 0.0022052496174565983
+              }
+            },
+            {
+              "cells_per_diameter": 32,
+              "strain": 1.5,
+              "steps_per_leg": 119,
+              "reconstruction": "elvira",
+              "half_face_velocities": false,
+              "linear_face_flux": false,
+              "stretched": {
+                "global_relative_l1": 0.00816532475583919,
+                "skirt_relative_l1": 0.024645925883194898,
+                "total_gas_error_m2": 1.942890293094024e-16,
+                "skirt_gas_error_m2": 2.0969948512708503e-07,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.1939480272889611,
+                  0.0009014066504962933,
+                  0.0008650199789383274
+                ],
+                "exact_skirt_m2": 0.029714166180440944
+              },
+              "returned": {
+                "global_relative_l1": 0.00635766044272264,
+                "skirt_relative_l1": 0.37404467067669844,
+                "total_gas_error_m2": 0.0,
+                "skirt_gas_error_m2": 8.673617379884035e-19,
+                "peak_gas_fraction_below_cut": 0.9781773023268737,
+                "gas_loop_areas_m2": [
+                  0.1938772256217991,
+                  0.0008879442874650651,
+                  0.0008854255309552867
+                ],
+                "exact_skirt_m2": 0.0022052496174565983
+              }
+            }
+          ],
+          "files_sha256": {
+            "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+            "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+          }
+        },
+        "FreeLIFE": {
+          "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+          "runs": [
+            {
+              "cells_per_diameter": 32,
+              "strain": 1.5,
+              "steps_per_leg": 119,
+              "reconstruction": "youngs",
+              "half_face_velocities": false,
+              "linear_face_flux": false,
+              "stretched": {
+                "global_relative_l1": 0.02601306277964321,
+                "skirt_relative_l1": 0.07860102546695258,
+                "total_gas_error_m2": 1.3877787807814457e-16,
+                "skirt_gas_error_m2": 8.16192682787098e-07,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.1887128047928286,
+                  0.0018070587638766623,
+                  0.0017178793981658252,
+                  0.0006712985438154882,
+                  0.0006168387894281208,
+                  0.0004037275838299309,
+                  0.000384478779748906,
+                  0.0001834412008190774,
+                  0.00013127013374449623
+                ],
+                "exact_skirt_m2": 0.03118332595033811
+              },
+              "returned": {
+                "global_relative_l1": 0.024203124854016867,
+                "skirt_relative_l1": 0.49485309844795633,
+                "total_gas_error_m2": 2.7755575615628914e-17,
+                "skirt_gas_error_m2": -0.0001006994595220672,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.18857362703433544,
+                  0.0017861081549114498,
+                  0.0017285403898364886,
+                  0.0006610024991612045,
+                  0.0005979395305365433,
+                  0.0003737844735674972,
+                  0.00030781137043200686,
+                  0.00017530134486220942,
+                  8.641500265108967e-05
+                ],
+                "exact_skirt_m2": 0.0051906493828576955
+              }
+            },
+            {
+              "cells_per_diameter": 32,
+              "strain": 1.5,
+              "steps_per_leg": 119,
+              "reconstruction": "elvira",
+              "half_face_velocities": false,
+              "linear_face_flux": false,
+              "stretched": {
+                "global_relative_l1": 0.024693077487955052,
+                "skirt_relative_l1": 0.060838535381810846,
+                "total_gas_error_m2": 1.3877787807814457e-16,
+                "skirt_gas_error_m2": 1.8244450939765289e-06,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.19018350206082957,
+                  0.0018433908855869465,
+                  0.0016520235869017007,
+                  0.000713080792379825,
+                  0.00011907215237866536,
+                  8.648273155454957e-05
+                ],
+                "exact_skirt_m2": 0.03118332595033811
+              },
+              "returned": {
+                "global_relative_l1": 0.022320379682258133,
+                "skirt_relative_l1": 0.4729585073184899,
+                "total_gas_error_m2": 0.0,
+                "skirt_gas_error_m2": -0.00022002536695605798,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.1899897184121544,
+                  0.0018628392854884088,
+                  0.0016898165022526264,
+                  0.0007183851704193993,
+                  0.00011869336134786065,
+                  8.165146724860861e-05
+                ],
+                "exact_skirt_m2": 0.0051906493828576955
+              }
+            }
+          ],
+          "files_sha256": {
+            "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+            "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+          }
+        },
+        "MooNMD": {
+          "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+          "runs": [
+            {
+              "cells_per_diameter": 32,
+              "strain": 1.5,
+              "steps_per_leg": 119,
+              "reconstruction": "youngs",
+              "half_face_velocities": false,
+              "linear_face_flux": false,
+              "stretched": {
+                "global_relative_l1": 0.02089036627744726,
+                "skirt_relative_l1": 0.0598638000473066,
+                "total_gas_error_m2": 8.326672684688674e-17,
+                "skirt_gas_error_m2": 1.8281305426068317e-07,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.19404419062329836,
+                  0.0007749493301292896,
+                  0.0007662623880652802
+                ],
+                "exact_skirt_m2": 0.02982365769406635
+              },
+              "returned": {
+                "global_relative_l1": 0.02063337847113013,
+                "skirt_relative_l1": 0.8520669210628091,
+                "total_gas_error_m2": 0.0,
+                "skirt_gas_error_m2": -0.00020090358107428992,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.19393474952634993,
+                  0.000788668941119453,
+                  0.0007462194392896703
+                ],
+                "exact_skirt_m2": 0.0022030720687109357
+              }
+            },
+            {
+              "cells_per_diameter": 32,
+              "strain": 1.5,
+              "steps_per_leg": 119,
+              "reconstruction": "elvira",
+              "half_face_velocities": false,
+              "linear_face_flux": false,
+              "stretched": {
+                "global_relative_l1": 0.020423382355309057,
+                "skirt_relative_l1": 0.05811607678665021,
+                "total_gas_error_m2": 8.326672684688674e-17,
+                "skirt_gas_error_m2": 7.448269720433665e-08,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.1938585108852635,
+                  0.0007591816584224843,
+                  0.0007397562111130741,
+                  3.554903962811452e-05
+                ],
+                "exact_skirt_m2": 0.02982365769406635
+              },
+              "returned": {
+                "global_relative_l1": 0.019039174676315204,
+                "skirt_relative_l1": 0.8286803150059596,
+                "total_gas_error_m2": 2.7755575615628914e-17,
+                "skirt_gas_error_m2": -0.00021715517528831264,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.19368760493536552,
+                  0.0007614430000187774,
+                  0.0007482677862292062,
+                  1.6451362912586608e-05
+                ],
+                "exact_skirt_m2": 0.0022030720687109357
+              }
+            }
+          ],
+          "files_sha256": {
+            "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+            "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+          }
+        }
+      }
+    },
+    {
+      "cpd": 32,
+      "method": "half",
+      "groups": {
+        "TP2D": {
+          "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+          "runs": [
+            {
+              "cells_per_diameter": 32,
+              "strain": 1.5,
+              "steps_per_leg": 119,
+              "reconstruction": "youngs",
+              "half_face_velocities": true,
+              "linear_face_flux": false,
+              "stretched": {
+                "global_relative_l1": 0.007483568459906477,
+                "skirt_relative_l1": 0.03011750639132355,
+                "total_gas_error_m2": 1.6653345369377348e-16,
+                "skirt_gas_error_m2": -3.966498226745663e-08,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.1939452261644874,
+                  0.0008925702638105227,
+                  0.0008539741545142992
+                ],
+                "exact_skirt_m2": 0.029714166180440944
+              },
+              "returned": {
+                "global_relative_l1": 0.006177479770306767,
+                "skirt_relative_l1": 0.3503752141436417,
+                "total_gas_error_m2": 2.7755575615628914e-17,
+                "skirt_gas_error_m2": 0.0,
+                "peak_gas_fraction_below_cut": 0.9859739435791043,
+                "gas_loop_areas_m2": [
+                  0.19388928445406517,
+                  0.0009077396939334727,
+                  0.0008933748558224432
+                ],
+                "exact_skirt_m2": 0.0022052496174565983
+              }
+            },
+            {
+              "cells_per_diameter": 32,
+              "strain": 1.5,
+              "steps_per_leg": 119,
+              "reconstruction": "elvira",
+              "half_face_velocities": true,
+              "linear_face_flux": false,
+              "stretched": {
+                "global_relative_l1": 0.006423914377441287,
+                "skirt_relative_l1": 0.02163187686084996,
+                "total_gas_error_m2": 1.942890293094024e-16,
+                "skirt_gas_error_m2": 8.488799884201481e-08,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.1939483638217041,
+                  0.0009008433137708072,
+                  0.0008632385983806683
+                ],
+                "exact_skirt_m2": 0.029714166180440944
+              },
+              "returned": {
+                "global_relative_l1": 0.005641451140742479,
+                "skirt_relative_l1": 0.35684998660398703,
+                "total_gas_error_m2": 0.0,
+                "skirt_gas_error_m2": -4.336808689942018e-19,
+                "peak_gas_fraction_below_cut": 0.9886099969603381,
+                "gas_loop_areas_m2": [
+                  0.19387533505417842,
+                  0.0008852286599528741,
+                  0.0008799932937578652
+                ],
+                "exact_skirt_m2": 0.0022052496174565983
+              }
+            }
+          ],
+          "files_sha256": {
+            "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+            "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+          }
+        },
+        "FreeLIFE": {
+          "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+          "runs": [
+            {
+              "cells_per_diameter": 32,
+              "strain": 1.5,
+              "steps_per_leg": 119,
+              "reconstruction": "youngs",
+              "half_face_velocities": true,
+              "linear_face_flux": false,
+              "stretched": {
+                "global_relative_l1": 0.02531062715434132,
+                "skirt_relative_l1": 0.0769729837109087,
+                "total_gas_error_m2": 1.6653345369377348e-16,
+                "skirt_gas_error_m2": -7.506110364374763e-07,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.1887079167776875,
+                  0.0018069307082329857,
+                  0.0017182375800585557,
+                  0.0006713639630386711,
+                  0.0006168850310173022,
+                  0.0004041738382720463,
+                  0.00038420299455756135,
+                  0.00018344834997642865,
+                  0.00013133588241716796
+                ],
+                "exact_skirt_m2": 0.03118332595033811
+              },
+              "returned": {
+                "global_relative_l1": 0.023851899833902557,
+                "skirt_relative_l1": 0.49449632362745993,
+                "total_gas_error_m2": -2.7755575615628914e-17,
+                "skirt_gas_error_m2": -0.00010116179742411524,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.18857491490960143,
+                  0.0017855000873237496,
+                  0.0017360707123654242,
+                  0.0006608853122134087,
+                  0.0005980909400498848,
+                  0.0003736471031509127,
+                  0.00030665815042643196,
+                  0.00017540045926659885,
+                  8.674064173789706e-05
+                ],
+                "exact_skirt_m2": 0.0051906493828576955
+              }
+            },
+            {
+              "cells_per_diameter": 32,
+              "strain": 1.5,
+              "steps_per_leg": 119,
+              "reconstruction": "elvira",
+              "half_face_velocities": true,
+              "linear_face_flux": false,
+              "stretched": {
+                "global_relative_l1": 0.022602197874243307,
+                "skirt_relative_l1": 0.056840514216894504,
+                "total_gas_error_m2": 1.3877787807814457e-16,
+                "skirt_gas_error_m2": 5.179125954352104e-07,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.19013847266451833,
+                  0.001853926661640185,
+                  0.0016578920208566213,
+                  0.0007103374325543436,
+                  0.0001041158451586432,
+                  7.721187704516957e-05
+                ],
+                "exact_skirt_m2": 0.03118332595033811
+              },
+              "returned": {
+                "global_relative_l1": 0.021596398823753162,
+                "skirt_relative_l1": 0.4579690950948263,
+                "total_gas_error_m2": 2.7755575615628914e-17,
+                "skirt_gas_error_m2": -0.0002242235338843655,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.1900553192080796,
+                  0.0018651715368488372,
+                  0.0016881630919653057,
+                  0.0007219395220096638,
+                  8.740920718961406e-05,
+                  7.061612696992461e-05
+                ],
+                "exact_skirt_m2": 0.0051906493828576955
+              }
+            }
+          ],
+          "files_sha256": {
+            "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+            "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+          }
+        },
+        "MooNMD": {
+          "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+          "runs": [
+            {
+              "cells_per_diameter": 32,
+              "strain": 1.5,
+              "steps_per_leg": 119,
+              "reconstruction": "youngs",
+              "half_face_velocities": true,
+              "linear_face_flux": false,
+              "stretched": {
+                "global_relative_l1": 0.020665283938832154,
+                "skirt_relative_l1": 0.059139165715190914,
+                "total_gas_error_m2": 8.326672684688674e-17,
+                "skirt_gas_error_m2": -7.30131622869723e-09,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.1940577417187228,
+                  0.0007745080665337093,
+                  0.0007662323615008116
+                ],
+                "exact_skirt_m2": 0.02982365769406635
+              },
+              "returned": {
+                "global_relative_l1": 0.02035440930538594,
+                "skirt_relative_l1": 0.8539411641761736,
+                "total_gas_error_m2": 5.551115123125783e-17,
+                "skirt_gas_error_m2": -0.0002014767360475709,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.19392293717397102,
+                  0.0007887188234036566,
+                  0.000747148208414427
+                ],
+                "exact_skirt_m2": 0.0022030720687109357
+              }
+            },
+            {
+              "cells_per_diameter": 32,
+              "strain": 1.5,
+              "steps_per_leg": 119,
+              "reconstruction": "elvira",
+              "half_face_velocities": true,
+              "linear_face_flux": false,
+              "stretched": {
+                "global_relative_l1": 0.018512165998695908,
+                "skirt_relative_l1": 0.053314139660364725,
+                "total_gas_error_m2": 8.326672684688674e-17,
+                "skirt_gas_error_m2": 5.2966979961766025e-08,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.19384944049830466,
+                  0.0007584017867171889,
+                  0.0007421308533548201,
+                  3.460951633477812e-05
+                ],
+                "exact_skirt_m2": 0.02982365769406635
+              },
+              "returned": {
+                "global_relative_l1": 0.01888916641527381,
+                "skirt_relative_l1": 0.8300934960820129,
+                "total_gas_error_m2": 5.551115123125783e-17,
+                "skirt_gas_error_m2": -0.00021699398685917247,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.1936985543065326,
+                  0.0007619230699370874,
+                  0.0007441795947901659,
+                  1.7583691189961437e-05
+                ],
+                "exact_skirt_m2": 0.0022030720687109357
+              }
+            }
+          ],
+          "files_sha256": {
+            "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+            "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+          }
+        }
+      }
+    },
+    {
+      "cpd": 32,
+      "method": "affine",
+      "groups": {
+        "TP2D": {
+          "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+          "runs": [
+            {
+              "cells_per_diameter": 32,
+              "strain": 1.5,
+              "steps_per_leg": 119,
+              "reconstruction": "youngs",
+              "half_face_velocities": false,
+              "linear_face_flux": true,
+              "stretched": {
+                "global_relative_l1": 0.007746245342305756,
+                "skirt_relative_l1": 0.0302731058552788,
+                "total_gas_error_m2": 1.942890293094024e-16,
+                "skirt_gas_error_m2": -1.6528609808261208e-07,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.19394570601136252,
+                  0.0008931610774909997,
+                  0.0008532826524268256
+                ],
+                "exact_skirt_m2": 0.029714166180440944
+              },
+              "returned": {
+                "global_relative_l1": 0.006033529910340104,
+                "skirt_relative_l1": 0.3486848263317561,
+                "total_gas_error_m2": 0.0,
+                "skirt_gas_error_m2": -1.3010426069826053e-18,
+                "peak_gas_fraction_below_cut": 0.9851356735397647,
+                "gas_loop_areas_m2": [
+                  0.1938894559002513,
+                  0.0009074385701091106,
+                  0.0008938748746586071
+                ],
+                "exact_skirt_m2": 0.0022052496174565983
+              }
+            },
+            {
+              "cells_per_diameter": 32,
+              "strain": 1.5,
+              "steps_per_leg": 119,
+              "reconstruction": "elvira",
+              "half_face_velocities": false,
+              "linear_face_flux": true,
+              "stretched": {
+                "global_relative_l1": 0.005883442342486741,
+                "skirt_relative_l1": 0.020495446703297865,
+                "total_gas_error_m2": 1.942890293094024e-16,
+                "skirt_gas_error_m2": 4.566107285677856e-08,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.19395008741934916,
+                  0.0009002442214230012,
+                  0.0008628753403919969
+                ],
+                "exact_skirt_m2": 0.029714166180440944
+              },
+              "returned": {
+                "global_relative_l1": 0.005494391993621264,
+                "skirt_relative_l1": 0.35873055136574317,
+                "total_gas_error_m2": 0.0,
+                "skirt_gas_error_m2": -4.336808689942018e-19,
+                "peak_gas_fraction_below_cut": 0.9936995438344016,
+                "gas_loop_areas_m2": [
+                  0.1938759884468615,
+                  0.0008864239315522756,
+                  0.0008761780672672025
+                ],
+                "exact_skirt_m2": 0.0022052496174565983
+              }
+            }
+          ],
+          "files_sha256": {
+            "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+            "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+          }
+        },
+        "FreeLIFE": {
+          "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+          "runs": [
+            {
+              "cells_per_diameter": 32,
+              "strain": 1.5,
+              "steps_per_leg": 119,
+              "reconstruction": "youngs",
+              "half_face_velocities": false,
+              "linear_face_flux": true,
+              "stretched": {
+                "global_relative_l1": 0.025506907571117562,
+                "skirt_relative_l1": 0.07706750214808576,
+                "total_gas_error_m2": 1.3877787807814457e-16,
+                "skirt_gas_error_m2": -1.2440457349653655e-06,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.18870950591005453,
+                  0.0018069431858674008,
+                  0.001718364897858863,
+                  0.000671390699647751,
+                  0.0006169113772439439,
+                  0.00040409317305338836,
+                  0.0003841511779065958,
+                  0.00018351324645254137,
+                  0.00013138792858360772
+                ],
+                "exact_skirt_m2": 0.03118332595033811
+              },
+              "returned": {
+                "global_relative_l1": 0.023762401344103675,
+                "skirt_relative_l1": 0.4942345965801477,
+                "total_gas_error_m2": 0.0,
+                "skirt_gas_error_m2": -0.00010148554834594949,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.18857666920727212,
+                  0.001785321431328859,
+                  0.0017378050853435376,
+                  0.0006608350265585646,
+                  0.0005981752609477301,
+                  0.00037354766833265377,
+                  0.00030590398536350265,
+                  0.00017543187094365577,
+                  8.692363164216417e-05
+                ],
+                "exact_skirt_m2": 0.0051906493828576955
+              }
+            },
+            {
+              "cells_per_diameter": 32,
+              "strain": 1.5,
+              "steps_per_leg": 119,
+              "reconstruction": "elvira",
+              "half_face_velocities": false,
+              "linear_face_flux": true,
+              "stretched": {
+                "global_relative_l1": 0.021754191323390557,
+                "skirt_relative_l1": 0.05550035483392836,
+                "total_gas_error_m2": 1.3877787807814457e-16,
+                "skirt_gas_error_m2": 1.2569435601378354e-07,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.19012470979184215,
+                  0.0018523310194134101,
+                  0.001660534188562113,
+                  0.0007061024172986483,
+                  0.00010478491926668021,
+                  9.95598062763152e-05
+                ],
+                "exact_skirt_m2": 0.03118332595033811
+              },
+              "returned": {
+                "global_relative_l1": 0.021519954137805837,
+                "skirt_relative_l1": 0.4583850509756881,
+                "total_gas_error_m2": 0.0,
+                "skirt_gas_error_m2": -0.00022463530685167162,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.19007789823557175,
+                  0.0018652578209753558,
+                  0.001688030819713097,
+                  0.0007228210537899438,
+                  8.279352653401046e-05,
+                  7.093752226253788e-05
+                ],
+                "exact_skirt_m2": 0.0051906493828576955
+              }
+            }
+          ],
+          "files_sha256": {
+            "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+            "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+          }
+        },
+        "MooNMD": {
+          "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+          "runs": [
+            {
+              "cells_per_diameter": 32,
+              "strain": 1.5,
+              "steps_per_leg": 119,
+              "reconstruction": "youngs",
+              "half_face_velocities": false,
+              "linear_face_flux": true,
+              "stretched": {
+                "global_relative_l1": 0.021046756513330326,
+                "skirt_relative_l1": 0.059828363051756726,
+                "total_gas_error_m2": 8.326672684688674e-17,
+                "skirt_gas_error_m2": -1.0215902861501758e-07,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.19406291024991873,
+                  0.0007740868553241606,
+                  0.0007661115173912958
+                ],
+                "exact_skirt_m2": 0.02982365769406635
+              },
+              "returned": {
+                "global_relative_l1": 0.020319829891662543,
+                "skirt_relative_l1": 0.8542353170157686,
+                "total_gas_error_m2": 2.7755575615628914e-17,
+                "skirt_gas_error_m2": -0.00020199378931308899,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.1939197473846983,
+                  0.0007884781801742325,
+                  0.0007472027200101923
+                ],
+                "exact_skirt_m2": 0.0022030720687109357
+              }
+            },
+            {
+              "cells_per_diameter": 32,
+              "strain": 1.5,
+              "steps_per_leg": 119,
+              "reconstruction": "elvira",
+              "half_face_velocities": false,
+              "linear_face_flux": true,
+              "stretched": {
+                "global_relative_l1": 0.01806985453098812,
+                "skirt_relative_l1": 0.0525715433652393,
+                "total_gas_error_m2": 8.326672684688674e-17,
+                "skirt_gas_error_m2": 3.534942407193431e-08,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.19386300664177014,
+                  0.0007582728847611958,
+                  0.0007434602118562511,
+                  3.4271607971672705e-05
+                ],
+                "exact_skirt_m2": 0.02982365769406635
+              },
+              "returned": {
+                "global_relative_l1": 0.01883464450554558,
+                "skirt_relative_l1": 0.8313738362787516,
+                "total_gas_error_m2": 2.7755575615628914e-17,
+                "skirt_gas_error_m2": -0.00021686351057802807,
+                "peak_gas_fraction_below_cut": 1.0,
+                "gas_loop_areas_m2": [
+                  0.19369704337112914,
+                  0.0007618920095680236,
+                  0.0007445133141234846,
+                  1.775815398225667e-05
+                ],
+                "exact_skirt_m2": 0.0022030720687109357
+              }
+            }
+          ],
+          "files_sha256": {
+            "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+            "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+          }
+        }
+      }
+    }
+  ],
+  "case2": [
+    {
+      "cpd": 16,
+      "method": "centre",
+      "observed": {
+        "area_m2": 0.19702148437501177,
+        "perimeter_m": 2.2959097279955967,
+        "contours": 3,
+        "circularity": 0.685341320752011,
+        "centroid_y_m": 1.1335001587278506,
+        "rise_velocity_m_s": 0.20715167913068736
+      },
+      "max_abs_circularity_error": 0.22063339075201105,
+      "skirt_jaccard": {
+        "TP2D": 0.03481197016116874,
+        "FreeLIFE": 0.23756097954421942,
+        "MooNMD": 0.14002646278824646
+      }
+    },
+    {
+      "cpd": 16,
+      "method": "affine",
+      "observed": {
+        "area_m2": 0.19702148437501366,
+        "perimeter_m": 2.232311947842575,
+        "contours": 3,
+        "circularity": 0.7048664532896475,
+        "centroid_y_m": 1.1363000757689643,
+        "rise_velocity_m_s": 0.20882544081827467
+      },
+      "max_abs_circularity_error": 0.24015852328964749,
+      "skirt_jaccard": {
+        "TP2D": 0.05259327546733362,
+        "FreeLIFE": 0.2767675154180147,
+        "MooNMD": 0.06948136296765808
+      }
+    },
+    {
+      "cpd": 32,
+      "method": "centre",
+      "observed": {
+        "area_m2": 0.19671630859375486,
+        "perimeter_m": 1.9926456053784078,
+        "contours": 3,
+        "circularity": 0.7890327858954678,
+        "centroid_y_m": 1.140893289964929,
+        "rise_velocity_m_s": 0.2185048223461212
+      },
+      "max_abs_circularity_error": 0.3243248558954678,
+      "skirt_jaccard": {
+        "TP2D": 3.5336887056934696e-16,
+        "FreeLIFE": 0.02418397131157943,
+        "MooNMD": 0.012939747095166779
+      }
+    },
+    {
+      "cpd": 32,
+      "method": "affine",
+      "observed": {
+        "area_m2": 0.19671630859374872,
+        "perimeter_m": 1.8566073856905394,
+        "contours": 1,
+        "circularity": 0.8468471715840342,
+        "centroid_y_m": 1.1424165765343348,
+        "rise_velocity_m_s": 0.2196358012829768
+      },
+      "max_abs_circularity_error": 0.38213924158403423,
+      "skirt_jaccard": {
+        "TP2D": 2.651160808748546e-16,
+        "FreeLIFE": 0.00200581386193733,
+        "MooNMD": 0.001799571925692715
+      }
+    }
+  ]
+}

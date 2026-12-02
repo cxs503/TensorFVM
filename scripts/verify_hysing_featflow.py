@@ -226,6 +226,57 @@ def references(root):
     return dict(source=SOURCE, cases=curves), metrics
 
 
+def polygon_gas_loop(line):
+    """Area and centroid of a simple filled polygon in physical coordinates."""
+    vertices = np.asarray(line, dtype=float)
+    local = vertices - vertices[0]
+    after = np.roll(local, -1, axis=0)
+    cross = local[:, 0] * after[:, 1] - local[:, 1] * after[:, 0]
+    twice_area = cross.sum()
+    if twice_area == 0:
+        raise ValueError("zero-area reference contour")
+    centroid = vertices[0] + (local + after).T @ cross / (3 * twice_area)
+    return dict(area_m2=float(abs(twice_area) / 2), centroid_x_m=float(centroid[0]),
+                centroid_y_m=float(centroid[1]))
+
+
+def satellite_offsets(reference, numerical):
+    """Compare the largest detached gas loop on each side of the SI box."""
+    def satellites(loops):
+        detached = sorted(loops, key=lambda loop: -loop["area_m2"])[1:]
+        sides = {}
+        for loop in detached:
+            x = loop["centroid_x_m"]
+            if x != 0.5:
+                sides.setdefault("left" if x < 0.5 else "right", loop)
+        return sides
+
+    measured = satellites(numerical)
+    result = {}
+    for side, target in satellites(reference).items():
+        loop = measured.get(side)
+        row = dict(reference=target, numerical=loop)
+        if loop is not None:
+            dx = loop["centroid_x_m"] - target["centroid_x_m"]
+            dy = loop["centroid_y_m"] - target["centroid_y_m"]
+            row.update(dx_m=dx, dy_m=dy, distance_m=float(np.hypot(dx, dy)),
+                       area_ratio=loop["area_m2"] / target["area_m2"])
+        result[side] = row
+    return result
+
+
+def compare_satellite_centres(root, history):
+    group, _, outlines, hashes = next(records(root, 2))
+    reference = [polygon_gas_loop(line) for line in outlines]
+    grids = {}
+    for n, samples in history.items():
+        end = samples[-1]
+        if end["time_s"] != 3.0 or "numerical_gas_loops" not in end:
+            raise ValueError("expected terminal gas loops at 3 s from --terminal-shape")
+        grids[n] = satellite_offsets(reference, end["numerical_gas_loops"])
+    return dict(group=group, source=SOURCE, files_sha256=hashes, grids=grids)
+
+
 def shape_comparison(root, case, alpha, dx, dy):
     ny, nx = alpha.shape
     result = {}
@@ -351,6 +402,8 @@ if __name__ == "__main__":
         "--reference-grid-case", type=int, choices=(1, 2),
         help="measure original terminal contours after exact cell averaging",
     )
+    mode.add_argument("--satellite-offsets", type=Path, metavar="HISTORY",
+                      help="compare signed terminal centroid offsets with the TP2D satellites")
     parser.add_argument("--cpd", type=int, nargs="+", default=[16])
     parser.add_argument("--flux-corrected-momentum", action="store_true")
     parser.add_argument(
@@ -390,9 +443,11 @@ if __name__ == "__main__":
                         help="weight face curvature from the breakup switch time")
     parser.add_argument("--terminal-shape", action="store_true",
                         help="compare final breakup fields with the original polygons")
+    parser.add_argument("--linear-face-flux", action="store_true",
+                        help="integrate affine face velocity from the breakup switch time")
     args = parser.parse_args()
     if not args.breakup_history and (
-        args.breakup_curvature != "divergence" or args.curvature_start != 1.5 or args.mixed_cell_weighting or args.terminal_shape
+        args.breakup_curvature != "divergence" or args.curvature_start != 1.5 or args.mixed_cell_weighting or args.terminal_shape or args.linear_face_flux
     ):
         parser.error("breakup curvature and switch time apply to --breakup-history")
     if args.plot and not args.compare_digitization:
@@ -405,6 +460,8 @@ if __name__ == "__main__":
         result = compare_digitization(args.directory, args.compare_digitization)
         if args.plot:
             plot_digitization(args.directory, args.compare_digitization, args.plot)
+    elif args.satellite_offsets:
+        result = compare_satellite_centres(args.directory, json.loads(args.satellite_offsets.read_bytes()))
     elif args.reference_grid_case:
         if any(n <= 0 for n in args.cpd):
             parser.error("cells per diameter must be positive")
@@ -438,6 +495,7 @@ if __name__ == "__main__":
             if args.breakup_history:
                 histories = {g: h for g, h, _, _ in records(args.directory, case)}
                 advance(solver, args.curvature_start)
+                solver.tp.plic_linear_face_flux = args.linear_face_flux
                 solver.tp.csf_curvature = args.breakup_curvature
                 solver.tp.csf_mixed_cell_weighting = args.mixed_cell_weighting
                 result[n] = []

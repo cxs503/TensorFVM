@@ -166,5 +166,185 @@
         ]
       }
     }
+  },
+  "32": {
+    "reference_overlap": {
+      "TP2D": {
+        "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_TP2D.csv",
+        "reference_skirt_m2": 0.0020863720999999983,
+        "runs": [
+          {
+            "subdivisions": 4,
+            "substeps": 1,
+            "material_skirt_m2": 0.0021531481152697535,
+            "material_inside_reference_m2": 0.00026925165139461276,
+            "fraction_of_material_skirt_inside": 0.1250502227343891
+          },
+          {
+            "subdivisions": 8,
+            "substeps": 1,
+            "material_skirt_m2": 0.0021544984983591408,
+            "material_inside_reference_m2": 0.0001627251848109884,
+            "fraction_of_material_skirt_inside": 0.0755281031455438
+          },
+          {
+            "subdivisions": 16,
+            "substeps": 1,
+            "material_skirt_m2": 0.002134668744814439,
+            "material_inside_reference_m2": 0.0002291839292627151,
+            "fraction_of_material_skirt_inside": 0.10736276053109
+          }
+        ]
+      },
+      "FreeLIFE": {
+        "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_FreeLIFE.csv",
+        "reference_skirt_m2": 0.005310716401960416,
+        "runs": [
+          {
+            "subdivisions": 4,
+            "substeps": 1,
+            "material_skirt_m2": 0.0021531481152697535,
+            "material_inside_reference_m2": 0.000500742475746482,
+            "fraction_of_material_skirt_inside": 0.23256294919764373
+          },
+          {
+            "subdivisions": 8,
+            "substeps": 1,
+            "material_skirt_m2": 0.0021544984983591408,
+            "material_inside_reference_m2": 0.0005217864323524694,
+            "fraction_of_material_skirt_inside": 0.2421846349625494
+          },
+          {
+            "subdivisions": 16,
+            "substeps": 1,
+            "material_skirt_m2": 0.002134668744814439,
+            "material_inside_reference_m2": 0.0004978500916239889,
+            "fraction_of_material_skirt_inside": 0.23322123998553493
+          }
+        ]
+      },
+      "MooNMD": {
+        "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_MooNMD.csv",
+        "reference_skirt_m2": 0.002734874801781506,
+        "runs": [
+          {
+            "subdivisions": 4,
+            "substeps": 1,
+            "material_skirt_m2": 0.0021531481152697535,
+            "material_inside_reference_m2": 0.0005068829138269517,
+            "fraction_of_material_skirt_inside": 0.2354147911294285
+          },
+          {
+            "subdivisions": 8,
+            "substeps": 1,
+            "material_skirt_m2": 0.0021544984983591408,
+            "material_inside_reference_m2": 0.000499166770701807,
+            "fraction_of_material_skirt_inside": 0.23168582901402382
+          },
+          {
+            "subdivisions": 16,
+            "substeps": 1,
+            "material_skirt_m2": 0.002134668744814439,
+            "material_inside_reference_m2": 0.00047327942092075697,
+            "fraction_of_material_skirt_inside": 0.22171094324140575
+          }
+        ]
+      }
+    },
+    "featflow_overlap": {
+      "TP2D": {
+        "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+        "reference_skirt_m2": 0.0022052496174565983,
+        "runs": [
+          {
+            "subdivisions": 4,
+            "substeps": 1,
+            "material_skirt_m2": 0.0021531481152697535,
+            "material_inside_reference_m2": 0.00032579419653263074,
+            "fraction_of_material_skirt_inside": 0.15131062940916823
+          },
+          {
+            "subdivisions": 8,
+            "substeps": 1,
+            "material_skirt_m2": 0.0021544984983591408,
+            "material_inside_reference_m2": 0.00017606794808884156,
+            "fraction_of_material_skirt_inside": 0.08172108183084571
+          },
+          {
+            "subdivisions": 16,
+            "substeps": 1,
+            "material_skirt_m2": 0.002134668744814439,
+            "material_inside_reference_m2": 0.0002398202224308294,
+            "fraction_of_material_skirt_inside": 0.11234540394775692
+          }
+        ],
+        "files_sha256": {
+          "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+          "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+        }
+      },
+      "FreeLIFE": {
+        "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+        "reference_skirt_m2": 0.005190649382857694,
+        "runs": [
+          {
+            "subdivisions": 4,
+            "substeps": 1,
+            "material_skirt_m2": 0.0021531481152697535,
+            "material_inside_reference_m2": 0.0004173370309368145,
+            "fraction_of_material_skirt_inside": 0.19382643858874946
+          },
+          {
+            "subdivisions": 8,
+            "substeps": 1,
+            "material_skirt_m2": 0.0021544984983591408,
+            "material_inside_reference_m2": 0.00040565729599460884,
+            "fraction_of_material_skirt_inside": 0.18828386109507905
+          },
+          {
+            "subdivisions": 16,
+            "substeps": 1,
+            "material_skirt_m2": 0.002134668744814439,
+            "material_inside_reference_m2": 0.0003988606205273654,
+            "fraction_of_material_skirt_inside": 0.18684895326091322
+          }
+        ],
+        "files_sha256": {
+          "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+          "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+        }
+      },
+      "MooNMD": {
+        "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+        "reference_skirt_m2": 0.002203072068710936,
+        "runs": [
+          {
+            "subdivisions": 4,
+            "substeps": 1,
+            "material_skirt_m2": 0.0021531481152697535,
+            "material_inside_reference_m2": 0.0005544753102222517,
+            "fraction_of_material_skirt_inside": 0.2575184244362981
+          },
+          {
+            "subdivisions": 8,
+            "substeps": 1,
+            "material_skirt_m2": 0.0021544984983591408,
+            "material_inside_reference_m2": 0.0005337822737303442,
+            "fraction_of_material_skirt_inside": 0.2477524463984872
+          },
+          {
+            "subdivisions": 16,
+            "substeps": 1,
+            "material_skirt_m2": 0.002134668744814439,
+            "material_inside_reference_m2": 0.000512335342673054,
+            "fraction_of_material_skirt_inside": 0.24000695373351238
+          }
+        ],
+        "files_sha256": {
+          "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+          "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+        }
+      }
+    }
   }
 }
