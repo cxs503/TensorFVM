@@ -82,12 +82,30 @@ At 2.50 s both observed main contours lie entirely above the fixed cut. Neither 
 
 At 3 s the two initializers retain similar total skirt areas, 0.00007165 and 0.00007218 m². Only 0.00000709 m² is shared geometrically. Neither initializer produces a detached half-fraction contour. The three independent terminal comparisons and the 32-to-64 flux budgets are in the [fine-grid drainage report](HYSING-LATE-DRAINAGE.md).
 
+## Gas within the terminal TP2D satellite outlines
+
+At 64 cells per diameter, intersect the Youngs PLIC gas half-planes with the two digitized terminal satellite interiors. Each percentage divides the gas area inside one fixed outline by that outline's area. The left and right outlines cover 0.00104192 and 0.00104445 m². Applying the same reconstruction to TP2D's own cell averages recovers 98.52% and 98.78% of those areas. [Exact sampling times, areas and controls](artifacts/leg_hysing/tp2d_satellite_occupancy.json)
+
+| Nominal time (s) | Sampled initial disk, left / right | Integrated initial disk, left / right |
+|---:|---:|---:|
+| 2.00 | 0.00% / 0.00% | 0.00% / 0.00% |
+| 2.25 | 1.03% / 1.03% | 0.65% / 0.71% |
+| 2.40 | 0.00% / 0.00% | 0.00% / 0.00% |
+| 2.50 | 2.92% / 2.81% | 3.01% / 2.89% |
+| 3.00 | 0.00% / 0.00% | 0.00% / 0.00% |
+
+Neither initialization places gas inside either outline at 3 s. Before 3 s the outlines are fixed spatial probes. The published terminal positions supply no earlier satellite trajectory, so the small occupancies at 2.25 and 2.50 s cannot date a physical breakup.
+
 ## Reproduce
 
 Use the Lethe checkout at revision `156cc051038a296fb16897f1a942c54d6b3b44ba`. Set LETHE to its root. Run from TensorFVM with PyTorch, NumPy, SciPy and PyAMG installed.
 
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+for init in sampled integrated; do
+  case "$init" in sampled) set -- ;; integrated) set -- --exact-disc ;; esac
+  python scripts/verify_hysing_geometric_overlap.py "$LETHE" --satellite-occupancy --cpd 64 --times 2 2.25 2.4 2.5 3 "$@"
+done
 python scripts/verify_hysing_contour_distance.py "$LETHE" --cpd 16 32 64 --plot /tmp/tp2d-satellites.png
 python scripts/verify_hysing_geometric_overlap.py "$LETHE" --cpd 16 32 --pressure-preconditioner jacobi
 python scripts/verify_hysing_geometric_overlap.py "$LETHE" --reference-pairs

@@ -807,3 +807,18 @@ def test_directed_polyline_distance_uses_segment_interiors_and_arc_weights():
     assert abs(ramp["mean_m"]-.5) < 1.e-12
     assert ramp["maximum_m"] < 1. <= ramp["maximum_upper_m"]+1.e-14
     assert ramp["maximum_upper_m"]-ramp["maximum_m"] <= .04
+
+
+def test_satellite_footprint_intersects_partial_cells_in_physical_area():
+    from scripts.verify_hysing_geometric_overlap import footprint_occupancy
+    import torch
+
+    # Liquid below y = 0.28 m. The footprint spans 0.23 to 0.43 m.
+    dy, dx = .1, .125
+    y = torch.arange(8, dtype=torch.float64) * dy
+    alpha = ((.28 - y) / dy).clamp(0., 1.)[:, None].expand(8, 8)
+    trace = [(.22, .23), (.78, .23), (.78, .43), (.22, .43)]
+    result = footprint_occupancy(alpha, dx, dy, trace)
+    assert result["footprint_m2"] == pytest.approx(.56 * .20)
+    assert result["gas_m2"] == pytest.approx(.56 * .15)
+    assert result["occupied_fraction"] == pytest.approx(.75)

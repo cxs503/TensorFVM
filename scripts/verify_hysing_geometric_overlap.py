@@ -75,6 +75,26 @@ def compare(alpha, dx, dy, checkout, reconstruction="youngs"):
     return reports
 
 
+def satellite_footprints(traces):
+    """Select the two detached TP2D traces below the skirt cut, ordered left to right."""
+    satellites = [line for line in traces if max(y for x, y in line) < SKIRT_CUT_M]
+    if len(satellites) != 2:
+        raise ValueError("expected two terminal TP2D satellite outlines below the skirt cut")
+    return sorted(satellites, key=lambda line: min(x for x, y in line))
+
+
+def footprint_occupancy(alpha, dx, dy, trace):
+    """Measure gas inside one fixed closed reference outline, including partial cells."""
+    ny, nx = alpha.shape
+    reference = cell_fractions([trace], nx, ny, dx, dy)
+    area = float(reference.sum()) * dx * dy
+    if area <= 0.:
+        raise ValueError("reference footprint must have positive area inside the grid")
+    common = common_with_reference(alpha, dx, dy, [trace])
+    gas_area = float(common.sum()) * dx * dy
+    return dict(footprint_m2=area, gas_m2=gas_area, occupied_fraction=gas_area / area)
+
+
 def reference_pair_overlaps(checkout):
     """Use polygon union area and inclusion-exclusion to intersect independent references."""
     # Eight cells per diameter align the skirt face. Subcell integration gives
@@ -137,6 +157,8 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--compare-initializations", action="store_true")
     mode.add_argument("--reference-control", action="store_true", help="reconstruct each independent outline on the grid")
+    mode.add_argument("--satellite-occupancy", action="store_true",
+                      help="measure gas in the two fixed terminal TP2D satellite footprints over time")
     mode.add_argument("--reference-pairs", action="store_true", help="intersect the independent contour polygons")
     parser.add_argument("--times", type=float, nargs="+", default=[2., 2.25, 2.4, 2.5, 3.])
     args=parser.parse_args()
@@ -164,6 +186,18 @@ if __name__ == "__main__":
                 for method in ("youngs","elvira"):
                     common = common_with_reference(1.-gas,h,h,traces,method)
                     out[n][group][method] = overlap_metrics(gas, gas, common,h,h)
+        elif args.satellite_occupancy:
+            state = solver(args.exact_disc)
+            _, ref, traces = next(entry for entry in reference_traces(args.checkout) if entry[0] == "TP2D")
+            satellites = satellite_footprints(traces)
+            projected = 1. - cell_fractions(traces, state.nx, state.ny, state.dx, state.dy)
+            control = [footprint_occupancy(projected, state.dx, state.dy, tr) for tr in satellites]
+            samples = []
+            for target in args.times:
+                advance(state, target)
+                samples.append(dict(nominal_time_s=target, time_s=state.time, footprints=[
+                    footprint_occupancy(state.alpha, state.dx, state.dy, trace) for trace in satellites]))
+            out[n] = dict(source=ref["source"], exact_disc=args.exact_disc, reference_reconstructed_on_same_grid=control, samples=samples)
         elif args.compare_initializations:
             a, b = solver(False), solver(True)
             out[n] = []
