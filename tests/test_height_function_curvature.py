@@ -186,3 +186,18 @@ def test_unknown_curvature_model_is_rejected():
     except ValueError:
         return
     raise AssertionError("unknown curvature model must be rejected")
+
+
+def test_height_coordinates_follow_double_precision_field():
+    previous = torch.get_default_dtype()
+    try:
+        torch.set_default_dtype(torch.float32)
+        h = 0.0137
+        a = torch.zeros((95, 5), dtype=torch.float64)
+        a[:63] = 1.
+        a[63] = 0.27
+        expected = torch.full((5,), (63 + 0.27)*h, dtype=a.dtype)
+        torch.testing.assert_close(height_function(a, h, 0)[63], expected, atol=2e-15, rtol=0.)
+        torch.testing.assert_close(height_function(a.T, h, 1)[:, 63], expected, atol=2e-15, rtol=0.)
+    finally:
+        torch.set_default_dtype(previous)

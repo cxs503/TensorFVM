@@ -139,8 +139,8 @@ def height_function(
 
     sums = _window_sum(alpha, half, axis)
     width = float(2 * half + 1)
-    idx = (torch.arange(ny).view(-1, 1) if axis == 0
-           else torch.arange(nx).view(1, -1))
+    idx = torch.arange(ny if axis == 0 else nx, dtype=alpha.dtype, device=alpha.device)
+    idx = idx[:, None] if axis == 0 else idx[None, :]
     base = (idx - half) * spacing
     # ``liquid on the low side of the interface`` (n_component > 0) -> the
     # interface sits at the top of the liquid column; otherwise the gas column
