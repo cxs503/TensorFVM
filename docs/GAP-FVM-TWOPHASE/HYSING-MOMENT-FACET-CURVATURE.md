@@ -24,6 +24,9 @@ Both moment-transport runs branch at 2.95 s, couple identical limited gas fluxes
 | 16 | TP2D | 233.3325 | 233.3569 | 71.5844 | 71.5823 |
 | 16 | FreeLIFE | 260.7747 | 260.7158 | 58.7184 | 58.6714 |
 | 16 | MooNMD | 188.4972 | 188.6051 | 58.2868 | 58.4149 |
+| 32 | TP2D | 86.1376 | 86.1066 | 38.2881 | 38.2747 |
+| 32 | FreeLIFE | 179.9347 | 179.8916 | 64.3609 | 64.3434 |
+| 32 | MooNMD | 90.3021 | 89.9895 | 34.1371 | 34.1098 |
 
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1

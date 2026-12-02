@@ -42,6 +42,15 @@ Start once from native polygon areas and vector moments. Keep the MAC velocity f
 | 32 | MooNMD | 1 | 1.8844 | 3.145e-06 | 6.94e-18 |
 | 32 | MooNMD | 2 | 1.2117 | 2.052e-06 | 2.4e-17 |
 | 32 | MooNMD | 4 | 1.0176 | 1.284e-06 | 3.36e-16 |
+| 64 | TP2D | 1 | 0.3563 | 5.893e-07 | 2.91e-17 |
+| 64 | TP2D | 2 | 0.1948 | 1.899e-07 | 5.28e-16 |
+| 64 | TP2D | 4 | 0.1274 | 1.546e-07 | 6.98e-16 |
+| 64 | FreeLIFE | 1 | 0.7472 | 5.462e-07 | 2.95e-17 |
+| 64 | FreeLIFE | 2 | 0.6117 | 3.963e-07 | 4.24e-16 |
+| 64 | FreeLIFE | 4 | 0.5516 | 3.379e-07 | 6.15e-16 |
+| 64 | MooNMD | 1 | 0.6195 | 5.168e-07 | 2.85e-17 |
+| 64 | MooNMD | 2 | 0.4230 | 2.731e-07 | 4.74e-16 |
+| 64 | MooNMD | 4 | 0.3353 | 1.963e-07 | 6.15e-16 |
 
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
