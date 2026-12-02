@@ -38,8 +38,10 @@ Apply the linear velocity estimate from initialization through 3 s. Pair every m
 |---:|---|---:|---:|---:|---:|---:|---:|
 | 16 | mean | 1.147396 | 0.221566 | 4 | < 1e-12 | 0.00262 | 0.05799 |
 | 16 | linear | 1.147327 | 0.220119 | 2 | 0.00013 | 0.01381 | 0.10109 |
+| 32 | mean | 1.145425 | 0.220287 | 2 | < 1e-12 | 0.01961 | 0.13734 |
+| 32 | linear | 1.145863 | 0.220924 | 0 | < 1e-12 | 0.02784 | 0.02711 |
 
-At 16 cells the linear estimate changes the number of detached contours from four to two and improves skirt overlap with FreeLIFE and MooNMD. TP2D skirt overlap remains below 0.001. [Coupled results and budgets](artifacts/leg_hysing/coupled_linear_half_faces.json)
+At 16 cells the linear estimate changes the number of detached contours from four to two and improves skirt overlap with FreeLIFE and MooNMD. TP2D skirt overlap remains below 0.001. At 32 cells the linear estimate loses both detached contours. FreeLIFE overlap increases from 0.01961 to 0.02784, while MooNMD overlap falls from 0.13734 to 0.02711. Neither grid establishes a physical improvement across the independent references. [Coupled results and budgets](artifacts/leg_hysing/coupled_linear_half_faces.json)
 
 ## Reproduce
 
