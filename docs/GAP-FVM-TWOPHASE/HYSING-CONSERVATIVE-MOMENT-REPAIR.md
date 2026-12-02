@@ -191,15 +191,18 @@ At 8 cells per diameter, the clipped donor takes the same 22 coupled steps as Yo
 
 ### Coupled time-step sensitivity on a fixed grid
 
-The `--feedback-dt-factor` switch scales the common stable time step of all coupled branches after the warm start. It also refines the momentum and pressure updates. The 8-cell runs use the same 2 s state, reference digests, curvature and phase subcycling. Each reaches 3 s. A factor of 1 takes 22 steps and 0.5 takes 44.
+The `--feedback-dt-factor` switch scales the common stable time step of all coupled branches after the warm start. It also refines the momentum and pressure updates. The 8-cell runs use the same 2 s state, reference digests, curvature and phase subcycling. Each reaches 3 s. A factor of 1 takes 22 steps and 0.5 takes 44. A factor of 0.25 takes 87.
 
 | Donor | Factor | TP2D contour (cm²) | FreeLIFE (cm²) | MooNMD (cm²) | Speed RMS (mm/s) |
 |---|---:|---:|---:|---:|---:|
 | Native PLIC | 1 | 631.23 | 573.31 | 550.71 | 38.037 |
 | Native PLIC | 0.5 | 671.60 | 594.53 | 593.69 | 40.057 |
+| Native PLIC | 0.25 | 675.32 | 590.52 | 598.96 | 40.998 |
 | Transported moments | 1 | 699.85 | 620.83 | 652.60 | 42.690 |
 | Transported moments | 0.5 | 717.05 | 639.81 | 663.90 | 43.638 |
+| Transported moments | 0.25 | 720.29 | 643.05 | 673.95 | 44.021 |
 | Youngs moments | 1 | 643.76 | 593.74 | 575.53 | 40.394 |
 | Youngs moments | 0.5 | 644.63 | 591.88 | 566.08 | 40.997 |
+| Youngs moments | 0.25 | 677.46 | 591.65 | 604.22 | 41.412 |
 
-Halving the step on this coarse grid increases native PLIC's TP2D contour error by 40.37 cm². Youngs moments have a much smaller change against TP2D and improve against MooNMD by 9.45 cm². All three rise-speed RMS errors increase. Reproduce the paired runs with `--compare-reconstructed-transport --feedback-dt-factor 1` and `--compare-reconstructed-transport --feedback-dt-factor 0.5` using the same warm-start options. Run `python scripts/compare_hysing_feedback_steps.py RUN1.json RUN2.json` to check controls, initial observations, accepted times and error budgets. [Two time-step factors at eight cells](artifacts/leg_hysing/feedback_dt_8.json)
+Halving the step on this coarse grid increases native PLIC's TP2D contour error by 40.37 cm². Youngs moments have a much smaller change against TP2D and improve against MooNMD by 9.45 cm². All three rise-speed RMS errors increase. At a quarter step the Youngs TP2D and MooNMD errors grow relative to the half step by 32.83 and 38.14 cm². The half-step improvement against MooNMD does not persist. Reproduce the paired runs with `--compare-reconstructed-transport --feedback-dt-factor 1` and `--compare-reconstructed-transport --feedback-dt-factor 0.5` using the same warm-start options. Run `python scripts/compare_hysing_feedback_steps.py RUN1.json RUN2.json` to check controls, initial observations, accepted times and error budgets. [Three time-step factors at eight cells](artifacts/leg_hysing/feedback_dt_8.json)
