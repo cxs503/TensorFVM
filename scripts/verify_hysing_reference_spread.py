@@ -2,6 +2,7 @@
 import argparse
 import itertools
 import json
+import math
 from pathlib import Path
 
 import torch
@@ -26,6 +27,26 @@ def spread(fields,scale):
                 pairwise_l1=pairs,errors_to_coordinate_median=dict(zip(fields,errors.tolist())))
 
 
+def fixed_area_floor(fields, cell_area, target_area):
+    """Minimum mean L1 to three fraction fields subject to one global gas-area constraint."""
+    if len(fields) != 3 or cell_area <= 0:
+        raise ValueError("three reference fields and a positive cell area are required")
+    lower, median, upper = torch.stack(list(fields.values())).sort(dim=0).values
+    if not 0 <= target_area <= median.numel() * cell_area:
+        raise ValueError("target gas area falls outside the domain")
+    median_area = float(median.sum()) * cell_area
+    difference = target_area - median_area
+    # Moving from the median toward the nearer outer order statistic in the
+    # required direction costs 1/3 per unit area. Beyond it, all three distances grow.
+    capacity = float((upper - median if difference >= 0 else median - lower).sum()) * cell_area
+    inner = min(abs(difference), capacity)
+    penalty = inner / 3 + (abs(difference) - inner)
+    unconstrained = float((upper - lower).sum()) * cell_area / 3
+    return dict(target_area_m2=target_area, median_area_m2=median_area,
+                signed_area_adjustment_m2=difference, available_inner_area_m2=capacity,
+                mass_constraint_penalty_m2=penalty, mean_l1_floor_m2=unconstrained + penalty)
+
+
 def run(directory,n):
     h=.5/n
     fields={}
@@ -39,6 +60,9 @@ def run(directory,n):
     for name,index,rows,scale in (("area_m2",0,slice(None),h*h),("skirt_m2",0,slice(row),h*h),
                                   ("moment_m3",1,slice(None),h**3)):
         result[name]=spread({g:state[index][rows] for g,state in fields.items()},scale)
+    result["fixed_area_m2"] = fixed_area_floor(
+        {g: state[0] for g, state in fields.items()}, h*h, math.pi * .25**2
+    )
     return dict(cpd=n,source=SOURCE,files_sha256=hashes,metrics=result)
 
 

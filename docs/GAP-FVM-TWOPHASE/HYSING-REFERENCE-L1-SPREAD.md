@@ -20,3 +20,16 @@ The last two columns give the actual three-reference mean L1 minus the median lo
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_hysing_reference_spread.py "$FEATFLOW" --cpd 16 32 64
 ```
+
+## Simultaneous agreement at the physical gas area
+
+An incompressible two-dimensional bubble initialized from the exact disc has area π(0.25 m)². The coordinatewise median of the three terminal contours can have a different total. To impose the physical area, move fractions from the median toward the outer reference in the required direction. Each unit of area moved costs one third of a unit in mean L1 until that capacity is exhausted. Any further change costs one full unit. These slopes follow by counting the three absolute-value terms in each cell. Maximizing use of the first interval gives the exact minimum over bounded cell fractions with the specified total area. It does not impose topology or the equations of motion.
+
+| Cells per diameter | Median area (cm²) | Required change (cm²) | Unconstrained minimum (cm²) | Fixed-area minimum (cm²) |
+|---:|---:|---:|---:|---:|
+| 8 | 1969.467 | −5.972 | 61.135 | 63.126 |
+| 16 | 1964.717 | −1.222 | 64.618 | 65.025 |
+| 32 | 1940.288 | +23.207 | 74.427 | 82.163 |
+| 64 | 1939.627 | +23.868 | 75.669 | 83.625 |
+
+For the 32-cell height/facet phase experiment with the exact disc, the normal-linear moment branch has a three-group mean L1 of 178.37 cm² and the donor-centroid branch has 162.57 cm². Their respective excesses above the attainable fixed-area minimum are 96.21 and 80.40 cm². This floor applies to mean error across all three groups. An individual error can fall below it. Reproduce the bounds with the command above using `--cpd 8 16 32 64`. [Reference measurements](artifacts/leg_hysing/reference_l1_spread.json) · [Coupled errors](artifacts/leg_hysing/donor_transverse_moment_32.json)

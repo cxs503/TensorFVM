@@ -1,5 +1,75 @@
 [
   {
+    "cpd": 8,
+    "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+    "files_sha256": {
+      "TP2D": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "FreeLIFE": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "MooNMD": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    },
+    "metrics": {
+      "area_m2": {
+        "mean_l1_floor": 0.006113523616521579,
+        "worst_l1_lower_bound": 0.0069336456760360436,
+        "pairwise_l1": {
+          "TP2D-FreeLIFE": 0.012457407241992603,
+          "TP2D-MooNMD": 0.010356443105064781,
+          "FreeLIFE-MooNMD": 0.013867291352072087
+        },
+        "errors_to_coordinate_median": {
+          "TP2D": 0.004473279497492649,
+          "FreeLIFE": 0.007984127744499955,
+          "MooNMD": 0.005883163607572133
+        }
+      },
+      "skirt_m2": {
+        "mean_l1_floor": 0.0019073173140850396,
+        "worst_l1_lower_bound": 0.001993969579289746,
+        "pairwise_l1": {
+          "TP2D-FreeLIFE": 0.0036480518667176944,
+          "TP2D-MooNMD": 0.0038079128592130506,
+          "FreeLIFE-MooNMD": 0.003987939158579492
+        },
+        "errors_to_coordinate_median": {
+          "TP2D": 0.0017340127836756266,
+          "FreeLIFE": 0.0019140390830420682,
+          "MooNMD": 0.002073900075537424
+        }
+      },
+      "moment_m3": {
+        "mean_l1_floor": 0.00015591416757118585,
+        "worst_l1_lower_bound": 0.00018839253010140397,
+        "pairwise_l1": {
+          "TP2D-FreeLIFE": 0.00032283546060298684,
+          "TP2D-MooNMD": 0.00023586448462132047,
+          "FreeLIFE-MooNMD": 0.00037678506020280794
+        },
+        "errors_to_coordinate_median": {
+          "TP2D": 9.095744251074973e-05,
+          "FreeLIFE": 0.00023187801809223716,
+          "MooNMD": 0.0001449070421105707
+        }
+      },
+      "fixed_area_m2": {
+        "target_area_m2": 0.19634954084936207,
+        "median_area_m2": 0.1969467016383998,
+        "signed_area_adjustment_m2": -0.0005971607890377373,
+        "available_inner_area_m2": 0.010148027170789414,
+        "mass_constraint_penalty_m2": 0.00019905359634591244,
+        "mean_l1_floor_m2": 0.006312577212867491
+      }
+    }
+  },
+  {
     "cpd": 16,
     "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
     "files_sha256": {
@@ -58,6 +128,14 @@
           "FreeLIFE": 0.00011938646864809173,
           "MooNMD": 6.26756560380611e-05
         }
+      },
+      "fixed_area_m2": {
+        "target_area_m2": 0.19634954084936207,
+        "median_area_m2": 0.1964717072021713,
+        "signed_area_adjustment_m2": -0.00012216635280923316,
+        "available_inner_area_m2": 0.009957989359716216,
+        "mass_constraint_penalty_m2": 4.072211760307772e-05,
+        "mean_l1_floor_m2": 0.006502548296304361
       }
     }
   },
@@ -120,6 +198,14 @@
           "FreeLIFE": 4.4058546810659066e-05,
           "MooNMD": 3.3888335386951486e-05
         }
+      },
+      "fixed_area_m2": {
+        "target_area_m2": 0.19634954084936207,
+        "median_area_m2": 0.19402881481345813,
+        "signed_area_adjustment_m2": 0.0023207260359039417,
+        "available_inner_area_m2": 0.014563198831161587,
+        "mass_constraint_penalty_m2": 0.0007735753453013139,
+        "mean_l1_floor_m2": 0.00821631557180541
       }
     }
   },
@@ -182,6 +268,14 @@
           "FreeLIFE": 1.736452910121203e-05,
           "MooNMD": 1.0567275019670339e-05
         }
+      },
+      "fixed_area_m2": {
+        "target_area_m2": 0.19634954084936207,
+        "median_area_m2": 0.19396274123244842,
+        "signed_area_adjustment_m2": 0.002386799616913654,
+        "available_inner_area_m2": 0.014848518020761252,
+        "mass_constraint_penalty_m2": 0.0007955998723045513,
+        "mean_l1_floor_m2": 0.008362479310865388
       }
     }
   }

@@ -1953,3 +1953,25 @@ def test_subcycled_moment_flux_matches_individual_frozen_velocity_steps():
     for actual, reference in ((new, expected), (moments, first), (total[1], fx), (total[0], fy)):
         torch.testing.assert_close(actual, reference, rtol=0., atol=0.)
     torch.testing.assert_close(new - gas, -fx.diff(dim=1) - fy.diff(dim=0), rtol=0., atol=1.e-14)
+
+
+@pytest.mark.parametrize("target", [0., .25, .70, 1.05, 1.50])
+def test_hysing_fixed_area_floor_matches_independent_linear_program(target):
+    import numpy as np
+    from scipy.optimize import linprog
+    import torch
+    from scripts.verify_hysing_reference_spread import fixed_area_floor
+
+    values = np.array([[.1, .3, .9], [.2, .8, .5], [.7, .9, .4]])
+    cell_area = .5
+    # Unknowns are three gas fractions followed by the nine absolute deviations.
+    gather = np.tile(np.eye(3), (3, 1))
+    constraints = np.block([[gather, -np.eye(9)], [-gather, -np.eye(9)]])
+    optimum = linprog(np.r_[np.zeros(3), np.full(9, cell_area / 3)],
+                      A_ub=constraints, b_ub=np.r_[values.ravel(), -values.ravel()],
+                      A_eq=[np.r_[np.full(3, cell_area), np.zeros(9)]], b_eq=[target],
+                      bounds=[(0, 1)] * 3 + [(0, None)] * 9)
+    assert optimum.success
+    fields = {i: torch.from_numpy(v) for i, v in enumerate(values)}
+    floor = fixed_area_floor(fields, cell_area, target)
+    assert floor["mean_l1_floor_m2"] == pytest.approx(optimum.fun, abs=1.e-12)
