@@ -112,6 +112,8 @@ Reproduce with `python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cp
 
 At 16 cells per diameter the paired gravity runs took 58 steps. Facet gravity increased all three terminal contour errors for native PLIC and carried moments. The native PLIC rise-speed RMS moved from 6.817 to 6.740 mm/s and the carried-moment RMS moved from 6.576 to 6.599 mm/s. The coarse-grid improvement for carried moments does not persist on this refinement. [Per-grid results](artifacts/leg_hysing/breakup_facet_gravity.json)
 
+At 32 cells per diameter, the four branches take 119 shared steps. Native PLIC with facet gravity gives 89.13, 183.89 and 97.24 cm² against TP2D, FreeLIFE and MooNMD, compared with 84.87, 181.35 and 98.74 cm² using cell gravity. Its speed RMS outside the published envelope increases from 1.885 to 2.065 mm/s. With carried moments, facet gravity increases all three contour errors and raises the speed RMS from 0.904 to 1.017 mm/s. [Three-grid gravity comparison](artifacts/leg_hysing/breakup_facet_gravity.json)
+
 ### Segment-length-weighted facet elevation
 
 Set `plic_gravity_potential="length_weighted"` to integrate height along the two adjacent PLIC segments and divide by their combined physical length. This gives the centroid elevation of their union, including unequal segments on rectangular cells. A clipped straight-line regression exercises both face directions and both phase orientations. An additional regression uses two different segment slopes on a rectangular mesh.
