@@ -137,6 +137,7 @@ class TwoPhaseConfig:
     #:   for phase transport and donor momentum on the mixed-wall MAC grid.
     #: * "plic_fct" adds bounded shared antidiffusive momentum fluxes to the donor sweeps.
     #: * "plic_unsplit_fct" applies transverse prediction and a shared two-axis limiter.
+    #: * "plic_bounded_fct" also mixes incoming momentum into transfers that exceed donor mass.
     momentum_advection_scheme: str = "upwind"
     #: How the body force and the pressure are split.
     #:
@@ -251,7 +252,7 @@ class TwoPhaseConfig:
 
     @property
     def uses_plic_momentum(self):
-        return self.momentum_advection_scheme in ("plic_mass", "plic_fct", "plic_unsplit_fct")
+        return self.momentum_advection_scheme in ("plic_mass", "plic_fct", "plic_unsplit_fct", "plic_bounded_fct")
 
     def __post_init__(self):
         if type(self.csf_facet_radius) is not int or self.csf_facet_radius not in (1, 2):
@@ -308,9 +309,9 @@ class TwoPhaseConfig:
         if self.uses_plic_momentum and not (
                 self.momentum_advection and self.hysing_walls and self.vof_scheme == "plic"):
             raise ValueError(f"{self.momentum_advection_scheme} requires momentum_advection, hysing_walls and PLIC transport")
-        if self.momentum_advection_scheme not in ("upwind", "limited2", "plic_mass", "plic_fct", "plic_unsplit_fct"):
+        if self.momentum_advection_scheme not in ("upwind", "limited2", "plic_mass", "plic_fct", "plic_unsplit_fct", "plic_bounded_fct"):
             raise ValueError(
-                "momentum_advection_scheme must be 'upwind', 'limited2', 'plic_mass', 'plic_fct' or 'plic_unsplit_fct', got "
+                "momentum_advection_scheme must be 'upwind', 'limited2', 'plic_mass', 'plic_fct', 'plic_unsplit_fct' or 'plic_bounded_fct', got "
                 f"{self.momentum_advection_scheme!r}")
         if self.vof_scheme not in ("upwind", "donor_cell", "plic"):
             raise ValueError(
@@ -334,6 +335,7 @@ def dual_donor_increment(
     *,
     corrected=False,
     multidimensional=False,
+    throughflow=False,
     forward=None,
 ):
     """Transport momentum with the same integrated mass transfers as dual density."""
@@ -368,6 +370,10 @@ def dual_donor_increment(
         north - centre
     )
     increment = (influx_x + influx_y) / new_density
+    if throughflow:
+        increment = _throughflow_donor_increment(
+            new_density, influx_x + influx_y, positive_x, negative_x, positive_y, negative_y
+        )
     if multidimensional:
         donor = centre + increment
         # Bounds of the old face-centre velocities in the donor cross.
@@ -402,6 +408,50 @@ def dual_donor_increment(
             correction += 0.5 * delta
         increment += correction
     return increment
+
+
+def _throughflow_donor_increment(
+    density, influx_difference, positive_x, negative_x, positive_y, negative_y
+):
+    """Mix the part of the incoming mass that must immediately leave a dual cell.
+
+    Integrated geometric fluxes can pass more mass through a mixed cell than
+    it initially holds. Export its available old mass at its own velocity and
+    the remainder at the mass-weighted velocity of the incoming streams.
+    Neighbouring pass-through cells share the same corrected face velocity.
+    """
+    incoming = positive_x[:, :-1] - negative_x[:, 1:] + positive_y[:-1] - negative_y[1:]
+    passing = (incoming - density).clamp_min(0.0)
+    if not torch.any(passing > 0.0):
+        return influx_difference / density
+    outgoing = positive_x[:, 1:] - negative_x[:, :-1] + positive_y[1:] - negative_y[:-1]
+    eps = torch.finfo(density.dtype).eps
+    if torch.any(passing > outgoing + 64 * eps * (density + incoming + outgoing)):
+        raise ValueError("dual fluxes imply negative initial mass")
+    tiny = torch.finfo(density.dtype).tiny
+    weight = (passing / outgoing.clamp_min(tiny)).clamp_max(1.0) / incoming.clamp_min(
+        tiny
+    )
+
+    def incoming_shift(export):
+        # The outer dual faces receive the prescribed boundary donor velocity.
+        changes = torch.zeros_like(export)
+        changes[:, 1:] += positive_x[:, 1:-1] * export[:, :-1]
+        changes[:, :-1] -= negative_x[:, 1:-1] * export[:, 1:]
+        changes[1:, :] += positive_y[1:-1] * export[:-1]
+        changes[:-1, :] -= negative_y[1:-1] * export[1:]
+        return changes
+
+    export = weight * influx_difference
+    tolerance = 16 * eps * max(float(export.abs().max()), tiny)
+    for _ in range(256):
+        received = influx_difference + incoming_shift(export)
+        updated = weight * received
+        if float((updated - export).abs().max()) <= tolerance:
+            # Use the converged face transfers on both sides for conservation.
+            return (received - outgoing * export) / density
+        export = updated
+    raise RuntimeError("dual through-flow momentum iteration did not converge")
 
 
 def _unsplit_dual_correction(
@@ -1852,9 +1902,10 @@ class TwoPhaseSolver:
             ledger = self.plic_flux_ledger
             forward = (liquid*ledger["liquid_positive_x"] + gas*ledger["gas_positive_x"],
                        liquid*ledger["liquid_positive_y"] + gas*ledger["gas_positive_y"])
-        if self.tp.momentum_advection_scheme == "plic_unsplit_fct":
-            return (dual_donor_increment(u, 1, mx, my, rho_u, multidimensional=True, forward=forward),
-                    dual_donor_increment(v, 0, mx, my, rho_v, multidimensional=True, forward=forward))
+        if self.tp.momentum_advection_scheme in ("plic_unsplit_fct", "plic_bounded_fct"):
+            throughflow = self.tp.momentum_advection_scheme == "plic_bounded_fct"
+            return (dual_donor_increment(u, 1, mx, my, rho_u, multidimensional=True, throughflow=throughflow, forward=forward),
+                    dual_donor_increment(v, 0, mx, my, rho_v, multidimensional=True, throughflow=throughflow, forward=forward))
         mid = mixture_density(self.plic_flux_ledger["first_sweep_alpha"], liquid, gas)
         return self._split_dual_increment(u, v, mx, my, mid, rho_u, rho_v, forward)
 

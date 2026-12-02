@@ -33,6 +33,7 @@ class FeedbackSolver(TwoPhaseSolver):
     moments = None
     corrected = False
     multidimensional = False
+    throughflow = False
     moment_curvature = False
     align_moment_normals = False
     match_work = False
@@ -90,8 +91,8 @@ class FeedbackSolver(TwoPhaseSolver):
         gx,gy=(self.plic_flux_ledger[k] for k in ("gas_flux_x","gas_flux_y"))
         mx=liquid*(u*(dt/self.dx)-gx)+gas*gx
         my=liquid*(v*(dt/self.dy)-gy)+gas*gy
-        return (dual_donor_increment(u,1,mx,my,rho_u,corrected=self.corrected,multidimensional=self.multidimensional),
-                dual_donor_increment(v,0,mx,my,rho_v,corrected=self.corrected,multidimensional=self.multidimensional))
+        return (dual_donor_increment(u,1,mx,my,rho_u,corrected=self.corrected,multidimensional=self.multidimensional,throughflow=self.throughflow),
+                dual_donor_increment(v,0,mx,my,rho_v,corrected=self.corrected,multidimensional=self.multidimensional,throughflow=self.throughflow))
 
 
 def fragment_areas(gas,h):
@@ -102,7 +103,7 @@ def fragment_areas(gas,h):
                  excluded_m2=row["excluded_gas_m2"]) for row in rows]
 
 
-def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2,surface_stress=False,match_work=False,paired_forces=False,sharp_jump=False,paired_momentum=False,multidimensional=False):
+def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2,surface_stress=False,match_work=False,paired_forces=False,sharp_jump=False,paired_momentum=False,multidimensional=False,throughflow=False):
     import copy
     base=make_hysing_solver(2,n,"plic",solver_type=FeedbackSolver,mass_momentum=True,conservative_stress=True,
                             harmonic_vertex=True,flux_corrected_momentum=True,implicit_viscous_stress=True,
@@ -123,7 +124,8 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
     for key,s in solvers.items():
         s.mode="moments" if key in ("balanced_moments","alternate_momentum") else key
         s.corrected=(not corrected if key=="alternate_momentum" and not multidimensional else corrected)
-        s.multidimensional=multidimensional and key!="alternate_momentum"
+        s.multidimensional=throughflow or (multidimensional and key!="alternate_momentum")
+        s.throughflow=throughflow and key!="alternate_momentum"
         s.match_work=match_work and key in ("moments","alternate_momentum")
         if match_work:
             s.work_history=[]
@@ -184,7 +186,7 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
     for key,s in solvers.items():
         if s.match_work:
             output[key]["work_history"]=s.work_history
-    return dict(cpd=n,multidimensional=multidimensional,paired_momentum=paired_momentum,sharp_jump=sharp_jump,paired_history=snapshots,match_work=match_work,surface_stress=surface_stress,facet_radius=facet_radius,corrected_momentum=corrected,moment_curvature=moment_curvature or align_moment_normals,aligned_normals=align_moment_normals,start_s=start,end_s=solvers["baseline"].time,steps=steps,methods=output,
+    return dict(cpd=n,throughflow=throughflow,multidimensional=multidimensional or throughflow,paired_momentum=paired_momentum,sharp_jump=sharp_jump,paired_history=snapshots,match_work=match_work,surface_stress=surface_stress,facet_radius=facet_radius,corrected_momentum=corrected,moment_curvature=moment_curvature or align_moment_normals,aligned_normals=align_moment_normals,start_s=start,end_s=solvers["baseline"].time,steps=steps,methods=output,
                 source=SOURCE,reference_fragments={g:fragment_areas(r[0][0],base.dx) for g,r in reference.items()},
                 files_sha256={g:r[1] for g,r in reference.items()})
 
@@ -204,8 +206,9 @@ if __name__=="__main__":
     force.add_argument("--surface-stress",action="store_true",help="use the conservative facet stress in the phase-moment branch")
     parser.add_argument("--paired-forces",action="store_true",help="include a balanced moment branch on the same steps and record detached gas at each endpoint")
     parser.add_argument("--paired-momentum",action="store_true",help="compare corrected and donor momentum with identical phase and force schemes on common steps")
+    parser.add_argument("--throughflow-momentum",action="store_true",help="mix overdrawn donor transfers, optionally paired against the unsplit FCT control")
     parser.add_argument("--multidimensional-momentum",action="store_true",help="use transverse prediction and one unsplit limiting budget, optionally paired against the selected control")
     args=parser.parse_args()
     if args.cpd<8 or args.cpd%8 or not 1.5<=args.start<3.:
         parser.error("use a multiple of eight cells per diameter and a start time in [1.5,3)")
-    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius,args.surface_stress,args.match_work,args.paired_forces,args.sharp_jump,args.paired_momentum,args.multidimensional_momentum),indent=2,allow_nan=False))
+    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius,args.surface_stress,args.match_work,args.paired_forces,args.sharp_jump,args.paired_momentum,args.multidimensional_momentum,args.throughflow_momentum),indent=2,allow_nan=False))

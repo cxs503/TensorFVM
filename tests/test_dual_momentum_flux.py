@@ -106,3 +106,53 @@ def test_unsplit_limiter_transposes_and_conserves_with_changing_density():
     updated = field[:, 1:-1] + change
     assert updated.min() >= field.min()
     assert updated.max() <= field.max()
+
+
+def test_overdrawn_donors_propagate_incoming_momentum_conservatively():
+    from tensorfvm.two_phase_solver import _throughflow_donor_increment
+
+    # Three cells of unit mass. Two units traverse each interior face.
+    # End the step with masses (1, 1, 1) using equal boundary fluxes.
+    u = torch.tensor([[0., .25, 1.]], dtype=torch.float64)
+    q = torch.full((1, 4), 2., dtype=u.dtype)
+    no_y = torch.zeros((2, 3), dtype=u.dtype)
+    inflow = torch.tensor([[1., 0., .25]], dtype=u.dtype)
+    delta = _throughflow_donor_increment(torch.ones_like(u), q[:, :-1]*(inflow-u),
+                                         q, 0*q, no_y, no_y)
+    # Each cell exports half old and half incoming. Its retained momentum
+    # equals the incoming velocity. The final exported speed is 0.6875.
+    torch.testing.assert_close(u+delta, torch.tensor([[1., .5, .375]], dtype=u.dtype))
+    assert float(delta.sum()) == pytest.approx(2.*(1.-.6875))
+
+
+@pytest.mark.parametrize("component,angle", [(0, -42.), (1, 31.)])
+def test_bounded_fct_preserves_moving_contact_range(component, angle):
+    from scripts.verify_dual_moving_contact import run
+
+    measurement = run(24, angle, 1000., component)
+    assert measurement["max_gas_balance_residual"] < 1.e-12
+    control = measurement["methods"]["unsplit_fct"]
+    corrected = measurement["methods"]["bounded_fct"]
+    assert control["minimum_over_run"] < -1.e-4
+    assert corrected["minimum_over_run"] >= -1.e-14
+    assert corrected["maximum_over_run"] <= 1.+1.e-14
+    assert corrected["relative_momentum_l1"] < control["relative_momentum_l1"]
+
+
+@pytest.mark.parametrize("directional", [False, True])
+def test_bounded_plic_momentum_steps_in_sealed_solver(directional):
+    from tensorfvm.twophase_gap import make_hysing_solver
+
+    solver = make_hysing_solver(2, 8, "plic", bound_throughflow=True,
+                                half_face_velocities=directional, directional_momentum=directional)
+    assert solver.tp.momentum_advection_scheme == "plic_bounded_fct"
+    psi = torch.zeros((solver.ny+1, solver.nx+1), dtype=solver.u.dtype)
+    psi[solver.ny//4, solver.nx//4] = .008
+    solver.u = psi.diff(dim=0)/solver.dy
+    solver.v = -psi.diff(dim=1)/solver.dx
+    mass = solver.alpha.sum()
+    for _ in range(3):
+        solver.step(.001)
+    assert solver.time == pytest.approx(.003)
+    torch.testing.assert_close(mass, solver.alpha.sum())
+    assert torch.isfinite(solver.u).all() and torch.isfinite(solver.v).all()

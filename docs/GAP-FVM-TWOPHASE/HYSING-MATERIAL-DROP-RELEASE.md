@@ -59,6 +59,11 @@ Start from the same ellipse in a four-diameter box at ε = 0.04, evolve each sel
 | 8 | sharp | 168 | 1 | — | 1.0217 |
 | 8 | matched | 168 | 2 | -53.74 | 4.4180 |
 | 8 | height_facet | 168 | 2 | +27.44 | 0.4205 |
+| 16 | aligned | 432 | 1 | — | 3.5435 |
+| 16 | compact | 432 | 1 | — | 2.0545 |
+| 16 | sharp | 432 | 1 | — | 3.0380 |
+| 16 | matched | 432 | 2 | +13.82 | 1.7840 |
+| 16 | height_facet | 432 | 2 | -24.44 | 0.5144 |
 
 ```sh
 export PYTHONPATH=src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1

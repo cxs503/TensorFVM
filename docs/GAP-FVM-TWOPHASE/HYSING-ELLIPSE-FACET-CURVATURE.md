@@ -39,6 +39,9 @@ Compare matched runs from 2.95 to 3 s with transported moments, aligned facet no
 | 32 | TP2D | 86.0964 | 86.0609 | 38.2808 | 38.2853 |
 | 32 | FreeLIFE | 179.8514 | 180.1090 | 64.3318 | 64.4174 |
 | 32 | MooNMD | 90.1681 | 90.1340 | 34.1381 | 34.1374 |
+| 64 | TP2D | 52.1530 | 52.2575 | 29.1182 | 29.1205 |
+| 64 | FreeLIFE | 158.6249 | 158.5986 | 58.6956 | 58.6102 |
+| 64 | MooNMD | 99.1661 | 99.0682 | 28.7515 | 28.7546 |
 
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
