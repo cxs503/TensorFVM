@@ -54,3 +54,24 @@ Reproduce with the command below. Repeat once with `--donor-tangent` and once wi
 ```sh
 PYTHONPATH=src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 32 --start 2 --paired-phase --material-momentum --exact-disc
 ```
+
+## Minimum error at the numerical gas area in each horizontal row
+
+Keeping the numerical gas area in each row fixes its vertical distribution while allowing arbitrary lateral redistribution within that row. Apply the fixed-area minimization above separately to each row and sum the minima. Subtract the global fixed-area minimum to measure the penalty imposed by the vertical distribution. Subtract the row-constrained minimum from the observed mean L1 to measure the remaining penalty from lateral placement. These are attainable bounds over bounded fractions. They relax interface connectivity, smoothness and the equations of motion.
+
+The table gives terminal mean L1 in cm² from the same 2–3 s native PLIC and carried-moment runs. The order in each pair is native PLIC / carried moments.
+
+| Cells per diameter | Fixed-total minimum | Row inventory penalty | Lateral placement penalty | Observed mean |
+|---:|---:|---:|---:|---:|
+| 8 | 63.13 | 502.33 / 567.63 | 18.20 / 28.65 | 583.66 / 659.40 |
+| 16 | 65.03 | 103.93 / 118.51 | 21.40 / 36.14 | 190.36 / 219.68 |
+| 32 | 82.16 | 19.50 / 40.78 | 19.38 / 22.94 | 121.04 / 145.88 |
+| 64 | 83.62 | 14.07 / 11.09 | 9.24 / 12.35 | 106.94 / 107.07 |
+
+At 64 cells the two transports give nearly identical mean errors. Carried moments reduce the row inventory penalty by 2.98 cm² while increasing the lateral placement penalty by 3.11 cm². In the height interval 0.5–1.0 m the lateral penalties are 9.23 and 10.11 cm² respectively. This interval accounts for almost all of the native PLIC lateral penalty and 82% of the carried-moment lateral penalty. The paired comparison therefore localizes a candidate region for examining the horizontal gas flux. [Row-by-row floors and observed errors at four resolutions](artifacts/leg_hysing/row_constrained_floor.json)
+
+Reproduce each grid by selecting its resolution in the command below. The row budget is stored under each method's `row_constrained_area` key. The linear-program regression minimizes the three full cellwise L1 distances with bounded fractions, once with a total-area constraint and once with a separate constraint for each row.
+
+```sh
+PYTHONPATH=src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 64 --start 2 --paired-phase --material-momentum --exact-disc --phase-curvature height_parabola --window-fluxes
+```

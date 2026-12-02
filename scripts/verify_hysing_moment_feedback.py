@@ -12,7 +12,7 @@ from tensorfvm.twophase_gap import make_hysing_solver
 from tensorfvm.twophase_gap.hysing_gate import bubble_metrics
 
 if __package__:
-    from .verify_hysing_reference_spread import area_envelope_budget, SKIRT_CUT_M
+    from .verify_hysing_reference_spread import area_envelope_budget, row_constrained_area_budget, SKIRT_CUT_M
     from . import hysing_restart
     from .verify_hysing_component_mass import component_inventory
     from .hysing_capillary_work import matched_forces
@@ -24,7 +24,7 @@ if __package__:
     from .verify_hysing_reference_grid import fraction_overlap, polygon_cell_moments
     from .verify_hysing_satellite_sampling import satellite_windows, window_inventory, window_step_fluxes, summarize_window_fluxes
 else:
-    from verify_hysing_reference_spread import area_envelope_budget, SKIRT_CUT_M
+    from verify_hysing_reference_spread import area_envelope_budget, row_constrained_area_budget, SKIRT_CUT_M
     import hysing_restart
     from verify_hysing_component_mass import component_inventory
     from hysing_capillary_work import matched_forces
@@ -392,6 +392,7 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
             "full": area_envelope_budget(f, ordered, s.dx*s.dy),
             "skirt": area_envelope_budget(f[:skirt_rows], ordered[:, :skirt_rows], s.dx*s.dy),
         }
+        output[key]["row_constrained_area"] = row_constrained_area_budget(f, ordered, s.dx*s.dy)
         if paired_phase:
             output[key]["terminal_rise_observations"] = terminal_rise_observations(
                 s.alpha, s.v, m, s.dx, s.dy, s.time, histories)

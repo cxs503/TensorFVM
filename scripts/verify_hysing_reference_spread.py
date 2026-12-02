@@ -59,6 +59,29 @@ def fixed_area_floor(fields, cell_area, target_area):
                 mass_constraint_penalty_m2=penalty, mean_l1_floor_m2=unconstrained + penalty)
 
 
+def row_constrained_area_budget(field, ordered, cell_area):
+    """Partition excess mean L1 at fixed total mass by preserving each row's gas area."""
+    lower, median, upper = ordered
+    adjustment = (field - median).sum(dim=1) * cell_area
+    increase = (upper - median).sum(dim=1) * cell_area
+    decrease = (median - lower).sum(dim=1) * cell_area
+    capacity = torch.where(adjustment >= 0, increase, decrease)
+    # For each row the mean L1 slopes are 1/3 inside and 1 outside the envelope.
+    inside = torch.minimum(adjustment.abs(), capacity)
+    median_floor = (upper - lower).sum(dim=1) * (cell_area / 3)
+    row_floors = median_floor + adjustment.abs() - (2 / 3) * inside
+    observed = (ordered - field).abs().sum(dim=2).mean(dim=0) * cell_area
+    delta = adjustment.sum()
+    global_capacity = torch.where(delta >= 0, increase.sum(), decrease.sum())
+    global_floor = median_floor.sum() + delta.abs() - (2 / 3) * torch.minimum(delta.abs(), global_capacity)
+    return dict(fixed_total_floor_m2=float(global_floor),
+                fixed_rows_floor_m2=float(row_floors.sum()),
+                row_inventory_penalty_m2=float(row_floors.sum() - global_floor),
+                lateral_placement_penalty_m2=float((observed - row_floors).sum()),
+                observed_mean_l1_m2=float(observed.sum()),
+                row_floors_m2=row_floors.tolist(), observed_by_row_m2=observed.tolist())
+
+
 def run(directory,n):
     h=.5/n
     fields={}

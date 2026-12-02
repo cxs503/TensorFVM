@@ -2196,3 +2196,31 @@ def test_horizontal_slice_budget_separates_volume_and_lateral_placement():
     assert budget["row_area_mismatch_m2"] == pytest.approx(.25 * .125)
     assert budget["lateral_placement_m2"] == pytest.approx(3. * .125)
     assert sum(budget.values()) == pytest.approx(.125 * float((gas - reference).abs().sum()))
+
+
+def test_row_inventory_and_lateral_penalties_match_constrained_linear_programs():
+    import numpy as np
+    import torch
+    from scipy.optimize import linprog
+    from scripts.verify_hysing_reference_spread import row_constrained_area_budget
+
+    refs = np.array([[[.1, .2], [.7, .6]], [[.3, .1], [.6, .9]], [[.0, .4], [.5, .8]]])
+    field = np.array([[.9, .0], [.1, .5]])
+    cell_area = .25
+    ordered = torch.from_numpy(np.sort(refs, axis=0))
+    result = row_constrained_area_budget(torch.from_numpy(field), ordered, cell_area)
+    gather = np.tile(np.eye(4), (3, 1))
+    inequalities = np.block([[gather, -np.eye(12)], [-gather, -np.eye(12)]])
+    for constraints, key in ((np.ones((1, 4)), "fixed_total_floor_m2"),
+                             (np.repeat(np.eye(2), 2, axis=1), "fixed_rows_floor_m2")):
+        equalities = np.pad(constraints, ((0, 0), (0, 12)))
+        lp = linprog(np.r_[np.zeros(4), np.full(12, cell_area / 3)],
+                     A_ub=inequalities, b_ub=np.r_[refs.ravel(), -refs.ravel()],
+                     A_eq=equalities, b_eq=constraints @ field.ravel(),
+                     bounds=[(0, 1)] * 4 + [(0, None)] * 12)
+        assert lp.success
+        assert result[key] == pytest.approx(lp.fun, abs=1.e-12)
+    observed = cell_area * abs(refs - field).sum(axis=(1, 2)).mean()
+    assert result["row_inventory_penalty_m2"] > 0 and result["lateral_placement_penalty_m2"] > 0
+    assert (result["fixed_total_floor_m2"] + result["row_inventory_penalty_m2"] +
+            result["lateral_placement_penalty_m2"]) == pytest.approx(observed)
