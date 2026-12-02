@@ -395,3 +395,33 @@ def test_capillary_source_is_gated_by_the_switch():
     f_u, f_v = on._csf_face_forces()
     assert f_u is not None and f_v is not None
     assert float(f_v.abs().max()) > 0.0
+
+
+@pytest.mark.parametrize("ratio", [1., 1000.])
+def test_sealed_projection_recovers_discrete_potential(ratio, record_property):
+    solver = TwoPhaseSolver(GridConfig(nx=16, ny=24, length=1., height=2.),
+        TwoPhaseConfig(enabled=True, top_atmosphere=False, sealed_pressure_gauge=True,
+                       rho_liquid=ratio, rho_gas=1., gravity=0.))
+    x = (torch.arange(16, dtype=torch.float64)+.5)*solver.dx
+    y = (torch.arange(24, dtype=torch.float64)+.5)*solver.dy
+    solver.set_alpha((y[:, None] < 1.).expand(24, 16).double())
+    exact = torch.cos(math.pi*x)[None, :]*torch.cos(math.pi*y/2)[:, None]
+    rho, dt = solver.rho_field, .025
+    solver.u[:, 1:-1] = dt*2*exact.diff(dim=1)/(solver.dx*(rho[:, :-1]+rho[:, 1:]))
+    solver.v[1:-1] = dt*2*exact.diff(dim=0)/(solver.dy*(rho[:-1]+rho[1:]))
+    correction = solver._projection_pressure(solver.u, solver.v, dt)
+    u, v = solver._velocity_correction(solver.u, solver.v, correction, dt)
+    assert solver.cg_diagnostics["converged"]
+    for name, value, tolerance in (("pressure_error", (correction-exact).abs().max(), 2e-8),
+                                  ("mean_correction", correction.mean().abs(), 1e-10),
+                                  ("velocity_error", max(u.abs().max(), v.abs().max()), 1e-9)):
+        record_property(name, value.item())
+        assert value < tolerance
+
+
+@pytest.mark.parametrize("options", [{"top_atmosphere": True}, {"side_outlet": True}, {"bottom_wall": False}])
+def test_sealed_gauge_needs_impermeable_box(options):
+    params = dict(enabled=True, top_atmosphere=False, sealed_pressure_gauge=True)
+    params.update(options)
+    with pytest.raises(ValueError, match="impermeable"):
+        TwoPhaseConfig(**params)

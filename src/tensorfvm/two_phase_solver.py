@@ -104,6 +104,7 @@ class TwoPhaseConfig:
     # VOF transport
     vof_cfl_limit: float = 0.5
     #: Interface transport scheme.  ``"upwind"`` is the historical donor-cell
+    #: blended transport. "donor_cell" selects pure first-order upwind
     #: transport of :class:`~tensorfvm.two_phase_vof.VOFTransport`;
     #: ``"plic"`` uses the geometric PLIC reconstruction of
     #: :mod:`tensorfvm.vof_plic` (sharp interface, conservative, bounded).
@@ -179,15 +180,21 @@ class TwoPhaseConfig:
     # Domain boundary type for two-phase (not using inlet/outlet channel)
     # "closed" = all walls except top atmosphere; "channel" = inlet+outlet
     domain_type: str = "closed"
+    # For a sealed rectangular transient domain use a zero-mean pressure
+    # correction. Leave False to retain the requirement for an open datum.
+    sealed_pressure_gauge: bool = False
 
     def __post_init__(self):
+        if self.sealed_pressure_gauge and (not self.enabled or self.top_atmosphere or self.side_outlet
+                                           or not self.bottom_wall or self.domain_type != "closed"):
+            raise ValueError("sealed_pressure_gauge requires a closed two-phase box with impermeable walls")
         if self.momentum_advection_scheme not in ("upwind", "limited2"):
             raise ValueError(
                 "momentum_advection_scheme must be 'upwind' or 'limited2', got "
                 f"{self.momentum_advection_scheme!r}")
-        if self.vof_scheme not in ("upwind", "plic"):
+        if self.vof_scheme not in ("upwind", "donor_cell", "plic"):
             raise ValueError(
-                f"vof_scheme must be 'upwind' or 'plic', got {self.vof_scheme!r}")
+                f"vof_scheme must be 'upwind', 'donor_cell' or 'plic', got {self.vof_scheme!r}")
         if self.rho_liquid <= 0 or self.rho_gas <= 0:
             raise ValueError("phase densities must be positive")
         if self.mu_liquid < 0 or self.mu_gas < 0:
@@ -308,6 +315,8 @@ class TwoPhaseSolver:
         self.config = config
         self.tp = tp_config or TwoPhaseConfig()
         c = config
+        if self.tp.sealed_pressure_gauge and (c.cylinder_radius or c.inlet_velocity):
+            raise ValueError("sealed projection requires a rectangular fluid domain with zero imposed inlet flow")
         self.dx, self.dy = c.length / c.nx, c.height / c.ny
         opts = {"dtype": torch.float64, "device": c.device}
 
@@ -347,7 +356,8 @@ class TwoPhaseSolver:
                 surface_tension=self.tp.surface_tension,
             )
             self._update_properties()
-            self.vof = VOFTransport(ny, nx, self.dx, self.dy, device=c.device)
+            scheme = "upwind" if self.tp.vof_scheme == "donor_cell" else "blend"
+            self.vof = VOFTransport(ny, nx, self.dx, self.dy, device=c.device, scheme=scheme)
             self.fs_bc = FreeSurfaceBC(
                 ny, nx, self.dx, self.dy, device=c.device,
                 top_atmosphere=self.tp.top_atmosphere,
@@ -364,6 +374,8 @@ class TwoPhaseSolver:
         self._u_active[:, 0] = False  # inlet prescribed (or zero)
         self._v_active = torch.ones((ny + 1, nx), dtype=torch.bool, device=c.device)
         self._v_active[0, :] = False  # bottom wall
+        if self.tp.sealed_pressure_gauge:
+            self._u_active[:, -1] = False
         if self.tp.enabled:
             if not self.tp.top_atmosphere:
                 self._v_active[-1, :] = False
@@ -1065,16 +1077,15 @@ class TwoPhaseSolver:
 
         # Boundary conditions.
         # A sealed box has no Dirichlet datum: the pressure operator is a pure
-        # Neumann Laplacian, singular up to an additive constant.  Refuse the
-        # configuration instead of silently returning an arbitrary pressure
-        # level (downstream this produced a non-finite iterate).
-        if not self.tp.top_atmosphere and not self.tp.side_outlet:
+        # Neumann Laplacian, singular up to an additive constant. Require
+        # an explicit gauge before solving it.
+        if not self.tp.top_atmosphere and not self.tp.side_outlet and not self.tp.sealed_pressure_gauge:
             raise ValueError(
                 "two-phase transient projection needs a pressure datum: set "
                 "top_atmosphere=True (p=0 on the top face) or "
                 "side_outlet=True (p=0 on the side columns). A fully sealed "
                 "domain gives an all-Neumann Poisson problem whose pressure "
-                "level is not unique."
+                "level is not unique. For a sealed rectangular box enable sealed_pressure_gauge."
             )
         # Top atmosphere: p = 0 on the top *face*, i.e. half a cell above the
         # top cell centre.  The half-cell distance is what makes the discrete
@@ -1093,8 +1104,15 @@ class TwoPhaseSolver:
 
         coeffs_proj = [off_e, off_w, off_n, off_s]
 
+        gauge_weight = diag.mean() if self.tp.sealed_pressure_gauge else None
+
         def matvec_proj(q):
-            return diag * q - self._neighbor_sum(q, coeffs_proj)
+            result = diag * q - self._neighbor_sum(q, coeffs_proj)
+            # A rank-one term fixes the constant mode while preserving the
+            # Neumann operator on every zero-mean pressure field.
+            if gauge_weight is not None:
+                result = result + gauge_weight*q.mean()
+            return result
 
         # RHS: (1/dt) * div(u*) * cell volume.  The volume factor is not
         # cosmetic: the operator columns carry face areas (dy/dx, dx/dy), so

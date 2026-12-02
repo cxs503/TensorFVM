@@ -1,0 +1,73 @@
+"""Verify Hysing material and time scaling in a sealed rectangular projection run."""
+import argparse
+import json
+import math
+
+import torch
+
+from tensorfvm.two_phase_solver import GridConfig, TwoPhaseConfig, TwoPhaseSolver
+from tensorfvm.twophase_gap.hysing_gate import HysingCase, bubble_metrics
+
+
+def compare(case_number, cpd, duration, vof_scheme):
+    # Hysing et al. 2009, Table I, DOI 10.1002/fld.1934. The common scales
+    # are bubble diameter, liquid density, and the gravity velocity sqrt(gD).
+    diameter, gravity, liquid_density, liquid_viscosity = .5, .98, 1000., 10.
+    gas_density, gas_viscosity, sigma = (100., 1., 24.5) if case_number == 1 else (1., .1, 1.96)
+    speed = math.sqrt(gravity*diameter)
+    clock = diameter/speed
+    viscosity_scale = liquid_density*speed*diameter
+    pressure_scale = liquid_density*speed**2
+    solvers = []
+    for length, density, velocity in ((1., 1., 1.), (diameter, liquid_density, speed)):
+        mesh = GridConfig(nx=2*cpd, ny=4*cpd, length=1/length, height=2/length)
+        config = TwoPhaseConfig(enabled=True, top_atmosphere=False, sealed_pressure_gauge=True,
+            rho_liquid=liquid_density/density, rho_gas=gas_density/density,
+            mu_liquid=liquid_viscosity/(density*velocity*length),
+            mu_gas=gas_viscosity/(density*velocity*length), sigma=sigma/(density*velocity**2*length),
+            gravity=gravity*length/velocity**2, surface_tension=True, momentum_advection=True, vof_scheme=vof_scheme)
+        solver = TwoPhaseSolver(mesh, config)
+        geometry = HysingCase(domain_width=mesh.length, domain_height=mesh.height,
+                              diameter=diameter/length, start_y=.5/length)
+        solver.set_alpha(geometry.initial_alpha(mesh.nx, mesh.ny, solver.dx, solver.dy))
+        solvers.append(solver)
+    si, scaled = solvers
+    errors = dict(alpha=0., velocity_m_s=0., pressure_Pa=0.)
+    steps = 0
+    while si.time < duration:
+        stable = si.stable_time_step()
+        dt = min(stable, duration-si.time)
+        if not math.isclose(stable, scaled.stable_time_step()*clock, rel_tol=1e-7):
+            raise AssertionError("stable time steps differ after conversion")
+        si.step(dt)
+        scaled.step(dt/clock)
+        for solver in solvers:
+            if not solver.cg_diagnostics["converged"]:
+                raise AssertionError("projection did not converge")
+            for normal in (solver.u[:, [0, -1]], solver.v[[0, -1], :]):
+                torch.testing.assert_close(normal, torch.zeros_like(normal), atol=0., rtol=0.)
+        for key, difference in (("alpha", si.alpha-scaled.alpha), ("velocity_m_s", si.u-speed*scaled.u),
+                                ("velocity_m_s", si.v-speed*scaled.v), ("pressure_Pa", si.p-pressure_scale*scaled.p)):
+            errors[key] = max(errors[key], difference.abs().max().item())
+            if not torch.isfinite(difference).all():
+                raise AssertionError(f"nonfinite {key}")
+        steps += 1
+    passed = errors["alpha"] < 1e-8 and errors["velocity_m_s"] < 1e-7 and errors["pressure_Pa"] < 1e-3
+    metrics = bubble_metrics(si.alpha, si.dx, si.dy, vertical_face_velocity=si.v)
+    return dict(passed=passed, case=case_number, cells_per_diameter=cpd, time_s=si.time, time_bubble_units=scaled.time,
+                steps=steps, reynolds=viscosity_scale/liquid_viscosity,
+                eotvos=liquid_density*gravity*diameter**2/sigma, max_conversion_errors=errors,
+                final_gas_rise_velocity_m_s=metrics["rise_velocity"], final_centroid_y_m=metrics["yc"])
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--duration", type=float, default=.1, help="end time in seconds")
+    parser.add_argument("--vof-scheme", choices=("donor_cell", "upwind", "plic"), default="donor_cell")
+    args = parser.parse_args()
+    if not math.isfinite(args.duration) or args.duration <= 0:
+        parser.error("duration must be finite and positive")
+    runs = [compare(case, n, args.duration, args.vof_scheme) for case in (1, 2) for n in (8, 16)]
+    passed = all(row["passed"] for row in runs)
+    print(json.dumps(dict(vof_scheme=args.vof_scheme, runs=runs, passed=passed), indent=2, allow_nan=False))
+    raise SystemExit(0 if passed else 1)
