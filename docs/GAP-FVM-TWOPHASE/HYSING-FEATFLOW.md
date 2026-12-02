@@ -108,6 +108,7 @@ Advance from the initial disk with divergence curvature until the indicated time
 | 64 | 0 | 0.31727 | 3 | 0.00000 | 0.00000 | 0.00276 |
 | 64 | 1 | 0.30857 | 5 | 0.00000 | 0.00829 | 0.00522 |
 | 64 | 1.5 | 0.31569 | 3 | 0.00000 | 0.00000 | 0.00490 |
+| 64 | 2 | 0.33628 | 5 | 0.00000 | 0.00000 | 0.00000 |
 
 ## Solver trajectories and extrema
 

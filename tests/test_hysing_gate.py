@@ -1028,3 +1028,19 @@ def test_component_inventory_conserves_area_and_separates_diagonal_contacts():
             assert budget["total_m2"] == pytest.approx(1.35*.06)
             assert budget["detached_m2"] == pytest.approx(included-row["components"][0]["area_m2"])
         assert rows[-1]["excluded_gas_m2"] == pytest.approx(.1*.06)
+
+
+def test_reference_components_preserve_two_aligned_square_areas(monkeypatch):
+    from scripts import verify_hysing_component_mass as mass
+    from pathlib import Path
+    import numpy as np
+
+    parent = np.array([[.125,.25],[.375,.25],[.375,.5],[.125,.5]])
+    satellite = np.array([[.625,.25],[.75,.25],[.75,.375],[.625,.375]])
+    monkeypatch.setattr(mass, "records", lambda root, case: [("squares", None, [parent,satellite], {})])
+    group = mass.reference_inventory(Path("."), 8)["groups"]["squares"]
+    assert group["native_contours"] == 2
+    for row in group["budgets"]:
+        assert row["count"] == 2
+        assert row["parent_m2"] == pytest.approx(.25**2)
+        assert row["detached_m2"] == pytest.approx(.125**2)

@@ -54,6 +54,23 @@ def detached_summary(inventory, native):
                 largest_by_side={side: row["numerical"] for side, row in offsets.items()})
 
 
+def reference_inventory(directory, n):
+    """Measure all three original terminal shapes on the same observation grid."""
+    spacing = .5/n
+    groups = {}
+    for name, _, outlines, hashes in records(directory, 2):
+        gas = cell_fractions(outlines, 2*n, 4*n, spacing, spacing)
+        budgets = []
+        for neighbours in (4, 8):
+            inventory = component_inventory(1.-gas, spacing, spacing, (.01, .1, .5), neighbours)
+            for row in inventory:
+                summary = detached_summary(row, [])
+                summary.pop("largest_by_side")
+                budgets.append(dict(neighbours=neighbours, **summary))
+        groups[name] = dict(native_contours=len(outlines), files_sha256=hashes, budgets=budgets)
+    return dict(cpd=n, time_s=3., source=SOURCE, groups=groups)
+
+
 def run(directory, n, affine=False, start=1.5, history_hz=0):
     group, _, outlines, hashes = next(records(directory,2))
     native = [polygon_gas_loop(p) for p in outlines]
@@ -93,6 +110,8 @@ if __name__ == "__main__":
     parser.add_argument("--cpd",type=int,nargs="+",default=[32])
     parser.add_argument("--linear-face-flux",action="store_true")
     parser.add_argument("--start",type=float,choices=(0.,1.,1.5,2.),default=1.5)
+    parser.add_argument("--references-only", action="store_true",
+                        help="measure all three published terminal shapes without advancing a solver")
     parser.add_argument("--history-hz", type=int, default=0,
                         help="record four-neighbour component budgets from 2 to 3 s")
     args=parser.parse_args()
@@ -100,5 +119,9 @@ if __name__ == "__main__":
         parser.error("history frequency must be nonnegative")
     if any(n<8 or n%8 for n in args.cpd):
         parser.error("use positive multiples of eight cells per diameter")
-    print(json.dumps([run(args.directory,n,args.linear_face_flux,args.start,args.history_hz) for n in args.cpd],
-                     indent=2,allow_nan=False))
+    if args.references_only:
+        results = [reference_inventory(args.directory, n) for n in args.cpd]
+    else:
+        results = [run(args.directory, n, args.linear_face_flux, args.start, args.history_hz)
+                   for n in args.cpd]
+    print(json.dumps(results, indent=2, allow_nan=False))

@@ -22,7 +22,8 @@ def reference_slabs(traces, ny, dx, dy):
     edges = []
     cuts = set(np.arange(ny+1)*dy)
     for group, trace in enumerate(traces):
-        for (xa, ya), (xb, yb) in zip(trace, trace[1:] + trace[:1]):
+        for index, (xb, yb) in enumerate(trace):
+            xa, ya = trace[index-1]
             if ya == yb:
                 continue
             lo, hi = sorted((ya, yb))

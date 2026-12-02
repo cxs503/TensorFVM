@@ -17,7 +17,7 @@ Group connected cells whose gas fraction meets a stated minimum. Accumulate the 
 | 32 | affine | 0.1 | 7 | 22.75 | 22.85 |
 | 32 | affine | 0.5 | 1 | — | — |
 
-At 32 cells with affine transport the half-fraction contour has only the parent at 3 s. At a gas-fraction floor of 0.1 the largest other connected cell sets contain about 23% of each reference satellite's area. With face-centre transport, the corresponding volumes reach 53% and 51%. A component below the half-fraction contour threshold is detectable in the volume field. Lowering the threshold also changes which peripheral cells touch each other. The centroids and reference-region overlaps are needed to assess spatial accuracy. [Terminal offsets](HYSING-SATELLITE-OFFSETS.md) · [Exact polygon overlaps](HYSING-FEATFLOW.md)
+At 32 cells with affine transport the half-fraction contour has only the parent at 3 s. At a gas-fraction floor of 0.1 the largest other connected cell sets contain about 23% of each reference satellite's area. With face-centre transport, the corresponding volumes reach 53% and 51%. A component below the half-fraction contour threshold is detectable in the volume field. Lowering the threshold also changes which peripheral cells touch each other. The centroids and reference-region overlaps are needed to assess spatial accuracy. [Time history of detached gas](HYSING-DETACHED-GAS-HISTORY.md) · [Terminal offsets](HYSING-SATELLITE-OFFSETS.md) · [Exact polygon overlaps](HYSING-FEATFLOW.md)
 
 ## Reproduction
 
