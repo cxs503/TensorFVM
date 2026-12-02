@@ -780,7 +780,7 @@ def test_late_reconstruction_switch_keeps_the_existing_integration_times(monkeyp
     assert result["reconstruction_start_s"] == switch
 
 
-@pytest.mark.parametrize(("key", "changed"), [("implicit_viscous_stress", True), ("flux_corrected_momentum", True), ("momentum_start_s", 2.), ("dt_factor", .5), ("late_dt_factor", .5), ("curvature_start_s", 2.), ("reconstruction_start_s", 2.), ("directional_momentum", True), ("plic_gravity", True)])
+@pytest.mark.parametrize(("key", "changed"), [("viscous_theta", .5), ("implicit_viscous_stress", True), ("flux_corrected_momentum", True), ("momentum_start_s", 2.), ("dt_factor", .5), ("late_dt_factor", .5), ("curvature_start_s", 2.), ("reconstruction_start_s", 2.), ("directional_momentum", True), ("plic_gravity", True)])
 def test_paired_initialization_rejects_different_late_transport_settings(key, changed):
     from scripts.compare_hysing_initialization import compare
 
@@ -865,3 +865,33 @@ def test_public_hysing_trajectory_at_rest_and_at_an_existing_endpoint():
     assert scaled.tp.sigma == pytest.approx(.008)
     with pytest.raises(ValueError, match="cells per diameter"):
         make_hysing_solver(2, 0, "plic")
+
+
+def test_featflow_segment_pairs_recover_separate_contours_and_areas():
+    from scripts.verify_hysing_featflow import closed_traces, contour_area
+    import numpy as np
+
+    # Shuffle and reverse edges of two disjoint closed triangles.
+    points = np.array([[0.,0.],[2.,0.], [4.,2.],[4.,0.], [0.,1.],[0.,0.],
+                       [5.,0.],[4.,2.], [2.,0.],[0.,1.], [4.,0.],[5.,0.]])
+    traces = closed_traces(points)
+    assert [len(line) for line in traces] == [3,3]
+    assert [contour_area(line) for line in traces] == pytest.approx([1.,1.])
+    with pytest.raises(ValueError, match="two incident"):
+        closed_traces(points[:-2])
+
+
+def test_featflow_extrema_use_the_three_second_horizon():
+    import numpy as np
+    from scripts.verify_hysing_featflow import extrema
+
+    history = np.array([[0., .2, 1., .5, 0.],
+                        [1., .2, .8, .7, .3],
+                        [2., .2, .6, .9, .2],
+                        [4., .2, .4, 1.3, .24]])
+    result = extrema(history, 2)
+    assert result["centroid_at_3s_m"] == pytest.approx(1.1)
+    assert result["minimum_circularity"] == pytest.approx(.5)
+    assert result["sampled_minimum_time_s"] == 3.
+    assert result["sampled_speed_peaks"][0]["time_s"] == 1.
+    assert result["sampled_speed_peaks"][1]["rise_velocity_m_s"] == pytest.approx(.22)

@@ -1,0 +1,98 @@
+# Hysing against the original FeatFlow benchmark files
+
+For each case use the finest file supplied by each research group. TP2D uses levels 7 and 8 in Cases 1 and 2, FreeLIFE level 3 and MooNMD level 4. The 12 history and shape files are byte-identical in the pinned FeatFlow benchmark site and the TU Darmstadt BoSSS example. Their SHA-256 digests are archived with the results. The files carry the original groups' numerical reference solutions in SI units. The two repositories distribute the same data. [Benchmark file formats](https://github.com/rmuenste/ff-angular/blob/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/app/components/benchmark-2d-rising-bubble/benchmark-2d-rising-bubble.component.html) · [FeatFlow files](https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2) · [BoSSS copy](https://github.com/FDYdarmstadt/BoSSS/tree/e08bdef0f8ca325840579141d017488f1de6c155/examples/RisingBubble/Featflow_referenceData) · [Benchmark paper](https://doi.org/10.1002/fld.1934)
+
+## Dimensional reference values
+
+Read each velocity peak and circularity minimum on the native time grid through 3 s, including an interpolated sample at exactly 3 s where needed. Case 2 has an early and a late rise-speed maximum, tabulated in the windows [0, 1.5] and [1.5, 3] s. Parentheses give the time in seconds. The rows column counts every record in the source file, including those beyond 3 s. The MooNMD area column is zero and is excluded from area comparisons. [Exact reference quantities, source digests and solver measurements](artifacts/leg_hysing/featflow_validation.json)
+
+| Case | Group | Source rows | Peak speed (m/s) and time | Minimum circularity and time | Height at 3 s (m) |
+|---:|---|---:|---|---|---:|
+| 1 | TP2D | 15361 | 0.24170 (0.921) | 0.90125 (1.904) | 1.08132 |
+| 1 | FreeLIFE | 960 | 0.24210 (0.931) | 0.90110 (1.875) | 1.07987 |
+| 1 | MooNMD | 2102 | 0.24166 (0.924) | 0.90125 (1.900) | 1.08175 |
+| 2 | TP2D | 30723 | 0.25240 (0.733) / 0.24341 (2.071) | 0.58687 (2.400) | 1.13803 |
+| 2 | FreeLIFE | 960 | 0.25143 (0.728) / 0.24402 (1.984) | 0.46471 (3.000) | 1.12492 |
+| 2 | MooNMD | 800 | 0.25022 (0.732) / 0.23933 (2.060) | 0.51437 (3.000) | 1.13770 |
+
+## Terminal shape and digitization
+
+Join each pair of endpoint rows to form one segment. Trace the two neighbours at each vertex until the component closes. Original Case 2 files contain six loops for TP2D, four for FreeLIFE and one for MooNMD. The corresponding Lethe digitizations contain three, three and one. The three smallest TP2D components enclose approximately 9.60 × 10⁻⁶, 3.05 × 10⁻⁶ and 2.11 × 10⁻⁶ m². The two larger satellites enclose 0.001105 and 0.001100 m². Below the fixed y = 0.8125 m cut, original and digitized shapes have Jaccard overlaps of 0.93409, 0.83036 and 0.73064, respectively. This measures the change due to digitization of each group's own outline.
+
+![Original FeatFlow and digitized Lethe reference skirts](artifacts/leg_hysing/featflow_and_lethe_skirts.png)
+
+The table intersects the standard donor-momentum PLIC gas field with the original segment geometry at 3 s. Going from 16 to 64 cells per diameter improves full-domain overlap for every group. The fine-grid skirt comparison still misses the reference gas below the cut. [Digitized comparison on the same fields](HYSING-GEOMETRIC-OVERLAP.md)
+
+| Cells per diameter | Group | Full Jaccard | Skirt Jaccard | Skirt symmetric difference (m²) |
+|---:|---|---:|---:|---:|
+| 16 | TP2D | 0.81191 | 0.000000 | 0.0096915 |
+| 16 | FreeLIFE | 0.78484 | 0.000649 | 0.0126604 |
+| 16 | MooNMD | 0.81171 | 0.048926 | 0.0087854 |
+| 32 | TP2D | 0.94020 | 0.000000 | 0.0035703 |
+| 32 | FreeLIFE | 0.89682 | 0.016690 | 0.0063404 |
+| 32 | MooNMD | 0.94599 | 0.157602 | 0.0025965 |
+| 64 | TP2D | 0.97360 | 0.000000 | 0.0022769 |
+| 64 | FreeLIFE | 0.92238 | 0.000088 | 0.0052614 |
+| 64 | MooNMD | 0.94683 | 0.000234 | 0.0022737 |
+
+The two larger original TP2D satellites each occupy the equivalent of 18 full cells on the 64-cell-per-diameter mesh. Both contain zero computed gas at 3 s. The arc-weighted mean distances from their boundaries to the nearest computed half-fraction contour are 327.94 and 328.01 mm. In contrast, each of the three smaller components occupies less than 0.16 of a cell. The archive gives each component's bounds and matched gas area.
+
+## Timing of the Case 2 shape discrepancy
+
+The 64-cell donor solution uses full explicit viscous stress and standard divergence curvature. The table compares its unsmoothed half-fraction circularity with all three original time histories at the actual accepted time. At 2 s the largest absolute discrepancy is 0.045. At 2.25 s it exceeds 0.126 for every group and at 2.4 s the discrepancies range from 0.199 to 0.250. The computed circularity increases over this interval while all three reference values decrease. Replacing the initially sampled disk with exact intersections changes the computed circularity by less than 0.0003 at the five observations. This locates a discrepancy in overall interface deformation before the 2.5 s late-switch tests. It does not identify a physical breakup time for each reference satellite.
+
+| Actual solver time (s) | TensorFVM | TP2D | FreeLIFE | MooNMD |
+|---:|---:|---:|---:|---:|
+| 2.00000 | 0.71909 | 0.69131 | 0.67438 | 0.69009 |
+| 2.25005 | 0.76976 | 0.62459 | 0.60679 | 0.64370 |
+| 2.40001 | 0.81047 | 0.58702 | 0.56067 | 0.61094 |
+| 2.50000 | 0.83034 | 0.62386 | 0.53916 | 0.59067 |
+| 3.00000 | 0.84409 | 0.71462 | 0.46471 | 0.51437 |
+
+## Solver trajectories and extrema
+
+The trajectory comparison samples all three original histories on the same 60 times from 0.05 to 3.00 s, spaced by 0.05 s. Each run checks 360 values. Use the cell-centred gas first moment and volume-weighted rise speed. The table reports the largest of the three group-specific mean absolute errors per observable. All runs use corrected PLIC momentum, harmonic vertex viscosity and the AMG pressure projection. [Interpolated SI reference for the installed command](artifacts/leg_hysing/featflow_trajectory_reference.json)
+
+| Case | Cells per diameter | Viscous stress | Centroid MAE (mm) | Speed MAE (mm/s) |
+|---:|---:|---|---:|---:|
+| 1 | 8 | explicit | 7.109 | 5.311 |
+| 1 | 8 | implicit | 6.107 | 5.858 |
+| 1 | 16 | explicit | 3.407 | 3.002 |
+| 1 | 16 | implicit | 2.937 | 2.799 |
+| 1 | 32 | explicit | 1.260 | 0.610 |
+| 1 | 32 | implicit | 1.077 | 0.583 |
+| 2 | 8 | explicit | 9.087 | 21.432 |
+| 2 | 8 | implicit | 8.597 | 15.241 |
+| 2 | 16 | explicit | 4.369 | 5.279 |
+| 2 | 16 | implicit | 2.729 | 5.699 |
+| 2 | 32 | implicit | 4.947 | 3.618 |
+
+The following independent run records quantities at every accepted solver step with backward-Euler stress. Circularity is 2√(πA)/P, using the integrated gas area and the total unsmoothed half-fraction contour length. The extrema are sampled values. Finite time and space resolution affect their values and locations.
+
+| Case | Cells per diameter | Peak speed (m/s) and time | Minimum circularity and time | Height at 3 s (m) |
+|---:|---:|---|---|---:|
+| 1 | 8 | 0.24210 (0.896) | 0.74917 (2.529) | 1.09723 |
+| 1 | 16 | 0.24224 (0.957) | 0.88908 (1.964) | 1.08947 |
+| 1 | 32 | 0.24192 (0.918) | 0.89909 (1.882) | 1.08147 |
+| 2 | 8 | 0.25689 (0.638) / 0.23993 (1.565) | 0.63728 (3.000) | 1.10781 |
+| 2 | 16 | 0.25322 (0.701) / 0.23908 (1.836) | 0.61685 (3.000) | 1.13301 |
+| 2 | 32 | 0.25140 (0.713) / 0.24098 (2.002) | 0.72546 (1.894) | 1.14241 |
+
+## Reproduce
+
+Set FEATFLOW to the pinned checkout's src/assets/files/bubble2 directory, or the BoSSS checkout's examples/RisingBubble/Featflow_referenceData directory. LETHE points to the checkout at revision 156cc051038a296fb16897f1a942c54d6b3b44ba.
+
+~~~sh
+export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_hysing_featflow.py "$FEATFLOW"
+python scripts/verify_hysing_featflow.py "$FEATFLOW" --trajectory-reference > /tmp/featflow-reference.json
+python scripts/verify_hysing_featflow.py "$FEATFLOW" --compare-digitization "$LETHE" --plot /tmp/featflow-skirts.png
+python scripts/verify_hysing_featflow.py "$FEATFLOW" --shape-case 2 --cpd 16 32 64
+python scripts/verify_hysing_featflow.py "$FEATFLOW" --breakup-history --cpd 64
+python scripts/verify_hysing_featflow.py "$FEATFLOW" --breakup-history --cpd 64 --exact-disc
+for c in 1 2; do
+  python scripts/verify_hysing_featflow.py "$FEATFLOW" --extrema-case "$c" --cpd 8 16 32 64 --implicit-viscosity --flux-corrected-momentum
+  python -m tensorfvm.twophase_gap.hysing_trajectory /tmp/featflow-reference.json --case "$c" --cpd 8 16 32 64 --pressure amg --momentum plic_fct
+  python -m tensorfvm.twophase_gap.hysing_trajectory /tmp/featflow-reference.json --case "$c" --cpd 8 16 32 64 --pressure amg --momentum plic_fct --implicit-viscosity
+done
+~~~

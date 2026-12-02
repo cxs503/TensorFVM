@@ -1,5 +1,7 @@
 # Hysing leg at the declared resolution (cpd=16) — m16901
 
+The original SI histories and three-second contours of all three benchmark groups are now available for both published material cases. In Case 2, converting the independent 3 s centroids to bubble diameters gives 2.250–2.276, and the first speed peaks divided by √(gD) give 0.357–0.361. The historical gate lists 1.984 and 0.2342. The SI comparisons use the individual group's original series and observation times. [Published reference values and independent solver comparisons](HYSING-FEATFLOW.md)
+
 The historical `min_circularity` values in this report used `4*pi*A/P²`.
 The current leg uses the equal-area perimeter ratio `2*sqrt(pi*A)/P` and
 also samples the gas-volume-weighted vertical velocity on every step.
