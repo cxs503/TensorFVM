@@ -6,54 +6,210 @@
   "methods": {
     "plic_donor": {
       "TP2D": {
+        "raw_slice_budget": {
+          "row_area_mismatch_m2": 0.005455827432446497,
+          "lateral_placement_m2": 0.00022414873466556576
+        },
+        "aligned_slice_budget": {
+          "row_area_mismatch_m2": 0.007934238694942204,
+          "lateral_placement_m2": 0.0002442615546677151
+        },
         "vertical_shift_m": 0.002214138266095622,
         "reference_centroid_y_m": 1.1373604357390932,
         "numerical_centroid_y_m": 1.1395745740051888,
         "reference_area_m2": 0.1963482573126744,
         "raw_l1_m2": 0.005679976167112062,
-        "aligned_l1_m2": 0.008178500249609918
+        "aligned_l1_m2": 0.008178500249609918,
+        "youngs_geometric_overlap": {
+          "full": {
+            "common_m2": 0.19348353011393912,
+            "union_m2": 0.19921426804810818,
+            "symmetric_difference_m2": 0.005730737934169061,
+            "geometric_jaccard": 0.9712332957356993,
+            "grid_jaccard": 0.971484472613078,
+            "unshared_within_cell_m2": 2.5380883528491882e-05
+          },
+          "skirt": {
+            "common_m2": 1.7634732476018176e-18,
+            "union_m2": 0.0028932813542857758,
+            "symmetric_difference_m2": 0.002893281354285774,
+            "geometric_jaccard": 6.095063119214487e-16,
+            "grid_jaccard": 0.0059644644160435885,
+            "unshared_within_cell_m2": 1.7154555944732763e-05
+          }
+        }
       },
       "FreeLIFE": {
+        "raw_slice_budget": {
+          "row_area_mismatch_m2": 0.014080820234386355,
+          "lateral_placement_m2": 0.0015229868309902701
+        },
+        "aligned_slice_budget": {
+          "row_area_mismatch_m2": 0.02519016404863732,
+          "lateral_placement_m2": 0.0005541487065444537
+        },
         "vertical_shift_m": 0.014650914161048245,
         "reference_centroid_y_m": 1.1249236598441406,
         "numerical_centroid_y_m": 1.1395745740051888,
         "reference_area_m2": 0.19635390834001087,
         "raw_l1_m2": 0.015603807065376625,
-        "aligned_l1_m2": 0.025744312755181773
+        "aligned_l1_m2": 0.025744312755181773,
+        "youngs_geometric_overlap": {
+          "full": {
+            "common_m2": 0.18850224996041282,
+            "union_m2": 0.204201199228971,
+            "symmetric_difference_m2": 0.015698949268558193,
+            "geometric_jaccard": 0.9231201906363197,
+            "grid_jaccard": 0.9235683087853781,
+            "unshared_within_cell_m2": 4.7571101590759834e-05
+          },
+          "skirt": {
+            "common_m2": 1.9767389899836076e-05,
+            "union_m2": 0.005858913729787038,
+            "symmetric_difference_m2": 0.0058391463398872025,
+            "geometric_jaccard": 0.0033739001479638764,
+            "grid_jaccard": 0.008281508345027009,
+            "unshared_within_cell_m2": 2.8517088539473077e-05
+          }
+        }
       },
       "MooNMD": {
+        "raw_slice_budget": {
+          "row_area_mismatch_m2": 0.008788735570792877,
+          "lateral_placement_m2": 0.0020083779217454165
+        },
+        "aligned_slice_budget": {
+          "row_area_mismatch_m2": 0.01084231747539823,
+          "lateral_placement_m2": 0.002006174397830663
+        },
         "vertical_shift_m": 0.0017782156955890027,
         "reference_centroid_y_m": 1.1377963583095998,
         "numerical_centroid_y_m": 1.1395745740051888,
         "reference_area_m2": 0.19618245577049997,
         "raw_l1_m2": 0.010797113492538292,
-        "aligned_l1_m2": 0.012848491873228892
+        "aligned_l1_m2": 0.012848491873228892,
+        "youngs_geometric_overlap": {
+          "full": {
+            "common_m2": 0.19082844726188503,
+            "union_m2": 0.2017035493579879,
+            "symmetric_difference_m2": 0.010875102096102873,
+            "geometric_jaccard": 0.9460837346158867,
+            "grid_jaccard": 0.946460033645828,
+            "unshared_within_cell_m2": 3.899430178228025e-05
+          },
+          "skirt": {
+            "common_m2": 1.4157608507530214e-18,
+            "union_m2": 0.0028911038055401145,
+            "symmetric_difference_m2": 0.002891103805540113,
+            "geometric_jaccard": 4.896956131564877e-16,
+            "grid_jaccard": 0.000695816440452057,
+            "unshared_within_cell_m2": 2.0102787739261132e-06
+          }
+        }
       }
     },
     "moments": {
       "TP2D": {
+        "raw_slice_budget": {
+          "row_area_mismatch_m2": 0.0038575994425964722,
+          "lateral_placement_m2": 0.0028784313490256164
+        },
+        "aligned_slice_budget": {
+          "row_area_mismatch_m2": 0.00430534764459843,
+          "lateral_placement_m2": 0.0023753018577706347
+        },
         "vertical_shift_m": 0.0015395390690762234,
         "reference_centroid_y_m": 1.1373604357390932,
         "numerical_centroid_y_m": 1.1388999748081694,
         "reference_area_m2": 0.1963482573126744,
         "raw_l1_m2": 0.006736030791622088,
-        "aligned_l1_m2": 0.006680649502369065
+        "aligned_l1_m2": 0.006680649502369065,
+        "youngs_geometric_overlap": {
+          "full": {
+            "common_m2": 0.19293436767809663,
+            "union_m2": 0.19976343048385975,
+            "symmetric_difference_m2": 0.00682906280576312,
+            "geometric_jaccard": 0.9658142494388386,
+            "grid_jaccard": 0.9662721066502109,
+            "unshared_within_cell_m2": 4.651600707050729e-05
+          },
+          "skirt": {
+            "common_m2": 0.0006055274185750613,
+            "union_m2": 0.003215646591325853,
+            "symmetric_difference_m2": 0.0026101191727507917,
+            "geometric_jaccard": 0.1883065820132288,
+            "grid_jaccard": 0.19759390067875757,
+            "unshared_within_cell_m2": 2.4937280151842963e-05
+          }
+        }
       },
       "FreeLIFE": {
+        "raw_slice_budget": {
+          "row_area_mismatch_m2": 0.013224251846073143,
+          "lateral_placement_m2": 0.00321469764795962
+        },
+        "aligned_slice_budget": {
+          "row_area_mismatch_m2": 0.019819517102862665,
+          "lateral_placement_m2": 0.002491351283108568
+        },
         "vertical_shift_m": 0.013976314964028846,
         "reference_centroid_y_m": 1.1249236598441406,
         "numerical_centroid_y_m": 1.1388999748081694,
         "reference_area_m2": 0.19635390834001087,
         "raw_l1_m2": 0.01643894949403276,
-        "aligned_l1_m2": 0.02231086838597124
+        "aligned_l1_m2": 0.02231086838597124,
+        "youngs_geometric_overlap": {
+          "full": {
+            "common_m2": 0.18790617390311662,
+            "union_m2": 0.20479727528617622,
+            "symmetric_difference_m2": 0.016891101383059604,
+            "geometric_jaccard": 0.9175228217296515,
+            "grid_jaccard": 0.9196419166190768,
+            "unshared_within_cell_m2": 0.00022607594451340418
+          },
+          "skirt": {
+            "common_m2": 0.0006385633161328584,
+            "union_m2": 0.006168010459169153,
+            "symmetric_difference_m2": 0.0055294471430362944,
+            "geometric_jaccard": 0.1035282479431584,
+            "grid_jaccard": 0.1311003824959957,
+            "unshared_within_cell_m2": 0.0001503537766720911
+          }
+        }
       },
       "MooNMD": {
+        "raw_slice_budget": {
+          "row_area_mismatch_m2": 0.007574853790561343,
+          "lateral_placement_m2": 0.001371079359795283
+        },
+        "aligned_slice_budget": {
+          "row_area_mismatch_m2": 0.008061881631599823,
+          "lateral_placement_m2": 0.0012475272385286224
+        },
         "vertical_shift_m": 0.001103616498569604,
         "reference_centroid_y_m": 1.1377963583095998,
         "numerical_centroid_y_m": 1.1388999748081694,
         "reference_area_m2": 0.19618245577049997,
         "raw_l1_m2": 0.008945933150356626,
-        "aligned_l1_m2": 0.009309408870128443
+        "aligned_l1_m2": 0.009309408870128443,
+        "youngs_geometric_overlap": {
+          "full": {
+            "common_m2": 0.19165420291008337,
+            "union_m2": 0.20087779370969858,
+            "symmetric_difference_m2": 0.009223590799615211,
+            "geometric_jaccard": 0.9540835717613226,
+            "grid_jaccard": 0.955434994120456,
+            "unshared_within_cell_m2": 0.00013882882462926127
+          },
+          "skirt": {
+            "common_m2": 9.42375925663556e-05,
+            "union_m2": 0.0037247588685888973,
+            "symmetric_difference_m2": 0.0036305212760225415,
+            "geometric_jaccard": 0.025300320340483396,
+            "grid_jaccard": 0.04307195848423786,
+            "unshared_within_cell_m2": 6.346164926290888e-05
+          }
+        }
       }
     }
   },

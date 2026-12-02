@@ -2184,3 +2184,15 @@ def test_physical_donor_relaxation_agrees_for_subdivided_frozen_interval():
             branch._advect_vof(dt)
         torch.testing.assert_close(branch.alpha, initial, atol=1.e-14, rtol=0.)
         torch.testing.assert_close(branch.moments, (1 - math.exp(-.8))*target, atol=1.e-13, rtol=0.)
+
+def test_horizontal_slice_budget_separates_volume_and_lateral_placement():
+    import torch
+    from scripts.verify_hysing_height_alignment import horizontal_slice_budget
+
+    # Row one moves gas sideways. Row two both loses and redistributes gas.
+    reference = torch.tensor([[1., 0., 0.], [1., .5, 0.]], dtype=torch.float64)
+    gas = torch.tensor([[0., 0., 1.], [.25, 1., 0.]], dtype=torch.float64)
+    budget = horizontal_slice_budget(gas, reference, .125)
+    assert budget["row_area_mismatch_m2"] == pytest.approx(.25 * .125)
+    assert budget["lateral_placement_m2"] == pytest.approx(3. * .125)
+    assert sum(budget.values()) == pytest.approx(.125 * float((gas - reference).abs().sum()))
