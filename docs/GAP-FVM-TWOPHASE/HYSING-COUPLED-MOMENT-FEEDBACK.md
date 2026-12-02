@@ -12,6 +12,9 @@ The baseline uses the original split PLIC and flux-corrected momentum transport.
 | 32 | 6 | TP2D | 87.81 | 87.49 | 86.14 | 3.936e-05 | 3.945e-05 | 4.023e-05 |
 | 32 | 6 | FreeLIFE | 181.55 | 181.24 | 179.93 | 7.601e-05 | 7.612e-05 | 7.648e-05 |
 | 32 | 6 | MooNMD | 90.74 | 90.50 | 90.30 | 4.504e-05 | 4.51e-05 | 4.342e-05 |
+| 64 | 17 | TP2D | 52.44 | 52.40 | 52.22 | 7.596e-06 | 7.597e-06 | 7.671e-06 |
+| 64 | 17 | FreeLIFE | 159.03 | 158.87 | 158.52 | 2.411e-05 | 2.411e-05 | 2.408e-05 |
+| 64 | 17 | MooNMD | 98.61 | 98.79 | 98.99 | 1.457e-05 | 1.46e-05 | 1.467e-05 |
 
 At 16 cells per diameter the coupled moment branch increases the terminal area error against all three reference contours relative to the matched donor control. Only FreeLIFE has a lower moment error on this mesh. The measured projected velocities differ between the three branches. The diagnostic remains experimental.
 
@@ -32,6 +35,9 @@ The skirt occupies the part of the domain below 0.8125 m. For cell averages the 
 | 32 | TP2D | 22.052 | 38.298 | 38.299 | 38.288 | 0.001 | 0.001 | 0.001 |
 | 32 | FreeLIFE | 51.906 | 64.135 | 64.158 | 64.361 | 0.031 | 0.031 | 0.029 |
 | 32 | MooNMD | 22.031 | 34.502 | 34.452 | 34.137 | 0.053 | 0.053 | 0.058 |
+| 64 | TP2D | 22.052 | 29.056 | 29.056 | 29.091 | 0.001 | 0.001 | 0.001 |
+| 64 | FreeLIFE | 51.906 | 58.643 | 58.642 | 58.571 | 0.003 | 0.003 | 0.003 |
+| 64 | MooNMD | 22.031 | 28.771 | 28.771 | 28.750 | 0.005 | 0.005 | 0.006 |
 
 For each field and gas fraction threshold, count face-connected components and integrate gas in every component except the largest. Each entry gives the total component count followed by detached area in cm². Subthreshold gas is tracked in the JSON archive. The same observation is applied to the published outlines after projecting them onto the solver grid.
 
@@ -49,3 +55,9 @@ For each field and gas fraction threshold, count face-connected components and i
 | 32 | baseline | 8 / 17.26 | 8 / 14.96 | 3 / 7.32 |
 | 32 | plic_donor | 8 / 17.26 | 8 / 14.95 | 3 / 7.32 |
 | 32 | moments | 8 / 17.27 | 10 / 15.61 | 3 / 7.46 |
+| 64 | TP2D | 6 / 22.17 | 4 / 21.99 | 3 / 20.33 |
+| 64 | FreeLIFE | 3 / 46.55 | 3 / 46.04 | 6 / 40.50 |
+| 64 | MooNMD | 1 / 0.00 | 1 / 0.00 | 5 / 12.58 |
+| 64 | baseline | 7 / 7.16 | 5 / 6.85 | 3 / 4.95 |
+| 64 | plic_donor | 7 / 7.16 | 5 / 6.85 | 3 / 4.95 |
+| 64 | moments | 7 / 7.13 | 5 / 6.84 | 3 / 4.90 |

@@ -12,9 +12,9 @@ The last two columns give the actual three-reference mean L1 minus the median lo
 | 32 | Full area (cm²) | 74.427 | 95.2 | 45.316 | 44.364 |
 | 32 | Skirt (cm²) | 27.058 | 32.946 | 18.578 | 18.537 |
 | 32 | First moments (m³) | 3.0677e-05 | 3.8973e-05 | 2.288e-05 | 2.2699e-05 |
-| 64 | Full area (cm²) | 75.669 | 97.663 | — | — |
-| 64 | Skirt (cm²) | 27.476 | 33.948 | — | — |
-| 64 | First moments (m³) | 1.0945e-05 | 1.3966e-05 | — | — |
+| 64 | Full area (cm²) | 75.669 | 97.663 | 27.684 | 27.576 |
+| 64 | Skirt (cm²) | 27.476 | 33.948 | 11.347 | 11.328 |
+| 64 | First moments (m³) | 1.0945e-05 | 1.3966e-05 | 4.4924e-06 | 4.5274e-06 |
 
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
