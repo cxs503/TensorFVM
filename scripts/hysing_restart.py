@@ -48,7 +48,7 @@ def read_checkpoint(path):
 
 def pack(solver):
     fields = ("alpha", "u", "v", "p", "moments", "time", "_last_dp", "_plic_sweeps")
-    state = {name: getattr(solver, name) for name in fields}
+    state = {name: getattr(solver, name) for name in fields if hasattr(solver, name)}
     if hasattr(solver, "work_history"):
         state["work_history"] = json.dumps(solver.work_history, allow_nan=False)
     return state
@@ -56,7 +56,8 @@ def pack(solver):
 
 def restore(solver, state):
     for name in ("alpha", "u", "v", "p", "moments", "time", "_last_dp", "_plic_sweeps"):
-        setattr(solver, name, state[name])
+        if name in state:
+            setattr(solver, name, state[name])
     if "work_history" in state:
         solver.work_history = json.loads(state["work_history"])
     solver._update_properties()

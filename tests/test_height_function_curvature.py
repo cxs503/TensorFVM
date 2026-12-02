@@ -511,3 +511,21 @@ def test_polygon_turn_measure_conserves_length_and_angle_on_nonuniform_edges():
             np.testing.assert_allclose(measure.sum(), 2*np.pi)
         assert np.count_nonzero(turns) == 4
         assert np.all(spread[arc == 0.] == 0.)
+
+
+def test_static_satellite_resumes_pressure_velocity_and_peak_after_interruption(tmp_path, monkeypatch):
+    from scripts import hysing_restart
+    from scripts.verify_hysing_fragment_equilibrium import run
+
+    args = (32, .01875, .25, "height_bracketed", 2.)
+    reference = run(*args)
+    save = hysing_restart.write_checkpoint
+    def interrupt(path, state):
+        save(path, state)
+        raise InterruptedError
+    with monkeypatch.context() as patch:
+        patch.setattr(hysing_restart, "write_checkpoint", interrupt)
+        with pytest.raises(InterruptedError):
+            run(*args, checkpoint_dir=tmp_path)
+    assert reference["steps"] > 8
+    assert run(*args, checkpoint_dir=tmp_path) == reference

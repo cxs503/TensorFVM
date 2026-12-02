@@ -1,5 +1,6 @@
 """Static Laplace equilibrium of a circle with the area of a digitized TP2D fragment."""
 import argparse
+from contextlib import nullcontext
 from dataclasses import replace
 import json
 import math
@@ -11,9 +12,11 @@ from tensorfvm.two_phase_solver import GridConfig, TwoPhaseSolver
 from tensorfvm.twophase_gap.hysing_gate import interface_geometry
 from tensorfvm.vof_verification.geometry import circle_alpha
 if __package__:
+    from . import hysing_restart
     from .verify_hysing_units import make_hysing_solver
     from .verify_hysing_featflow import SOURCE, tp2d_left_satellite
 else:
+    import hysing_restart
     from verify_hysing_units import make_hysing_solver
     from verify_hysing_featflow import SOURCE, tp2d_left_satellite
 
@@ -26,7 +29,7 @@ class KnownCurvature(TwoPhaseSolver):
         return capillary_pressure.diff(dim=1)/self.dx, capillary_pressure.diff(dim=0)/self.dy
 
 
-def run(cpd, radius, offset, model, periods, *, wall_drop=False, right_angle_sidewalls=False):
+def run(cpd, radius, offset, model, periods, *, wall_drop=False, right_angle_sidewalls=False, checkpoint_dir=None):
     h = .5/cpd
     length = .25
     n = round(length/h)
@@ -42,10 +45,23 @@ def run(cpd, radius, offset, model, periods, *, wall_drop=False, right_angle_sid
     solver.p = jump*(gas0-gas0.mean())
     clock = math.sqrt((solver.tp.rho_liquid+solver.tp.rho_gas)*radius**3/solver.tp.sigma)
     speed, steps = 0., 0
-    while solver.time < periods*clock:
-        solver.step(min(solver.stable_time_step(), periods*clock-solver.time))
-        steps += 1
-        speed = max(speed, float(solver.u.abs().max()), float(solver.v.abs().max()))
+    path = None
+    if checkpoint_dir is not None:
+        settings = dict(version=1,cpd=cpd,radius=radius,offset=offset,model=model,
+                        periods=periods,wall_drop=wall_drop,right_angle_sidewalls=right_angle_sidewalls)
+        path = hysing_restart.checkpoint_path(checkpoint_dir,"equilibrium",settings)
+    with hysing_restart.checkpoint_lock(path) if path is not None else nullcontext():
+        saved = hysing_restart.read_checkpoint(path) if path is not None else None
+        if saved is not None:
+            hysing_restart.restore(solver,saved["solver"])
+            speed, steps = saved["speed"], saved["steps"]
+        while solver.time < periods*clock:
+            solver.step(min(solver.stable_time_step(), periods*clock-solver.time))
+            steps += 1
+            speed = max(speed, float(solver.u.abs().max()), float(solver.v.abs().max()))
+            if path is not None and (steps % 8 == 0 or solver.time == periods*clock):
+                hysing_restart.write_checkpoint(path, dict(solver=hysing_restart.pack(solver),
+                                                          speed=speed,steps=steps))
     gas = 1.-solver.alpha
     centred = gas-gas.mean()
     measured = float(((solver.p-solver.p.mean())*centred).sum()/centred.square().sum())
@@ -64,6 +80,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cpd", type=int, nargs="+", default=[16, 32, 64])
     parser.add_argument("--native-directory",type=Path,help="use the original left TP2D satellite polygon for the area target")
+    parser.add_argument("--checkpoint-dir",type=Path,help="resume the static drop, pressure and peak speed at a saved step")
     parser.add_argument("--periods", type=float, default=1.)
     parser.add_argument("--curvature", nargs="+", choices=("known", "divergence", "height_function", "adaptive_height", "facet_normal", "oriented_facet", "component_facet", "height_facet", "height_fourth", "height_variational", "height_parabola", "height_bracketed"),
                         default=["known", "divergence", "height_function", "adaptive_height"])
@@ -82,7 +99,7 @@ if __name__ == "__main__":
         source = dict(source=SOURCE, files_sha256=hashes, satellite_side="left")
     radius = math.sqrt(area/math.pi)
     runs = [run(n, radius, shift, mode, args.periods, wall_drop=args.wall_drop,
-                right_angle_sidewalls=args.right_angle_sidewalls) for n in args.cpd for shift in (0., .25)
+                right_angle_sidewalls=args.right_angle_sidewalls,checkpoint_dir=args.checkpoint_dir) for n in args.cpd for shift in (0., .25)
             for mode in args.curvature]
     print(json.dumps(dict(**source, target_area_m2=area, radius_m=radius, runs=runs),
                      indent=2, allow_nan=False))

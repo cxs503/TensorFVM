@@ -76,3 +76,5 @@ python scripts/verify_ellipse_facet_curvature.py --heights --ratios 1 4
 ```
 
 With bracketed fits and an integrated initial disk at 16 cells per diameter, native PLIC gives terminal full-field errors of 205.98, 225.09 and 150.08 cm² against TP2D, FreeLIFE and MooNMD. The moment branch gives 225.86, 268.42 and 166.97 cm². Their rise-speed RMS outside the reference range is 6.75 and 6.61 mm/s respectively. Bracketing improves local equilibrium on a shifted coarse drop, while the best full-field closure depends on the reference group.
+
+The static-drop driver also accepts `--checkpoint-dir DIRECTORY`. It checkpoints each combination of grid, radius, subcell position, wall condition, duration and curvature independently. Restart restores the pressure warm start and maximum face speed over the completed steps. The shifted 32-cell regression interrupts the calculation after eight steps and compares the final report with an uninterrupted run.

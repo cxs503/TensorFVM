@@ -35,3 +35,5 @@ python scripts/verify_hysing_satellite_moment_translation.py "$FEATFLOW" --cpd 1
 python scripts/verify_moment_drop_release.py --cpd 8 --box 4 --deformation .04 --full-cycle --mode-energy --models height_facet moment_donor_tangent
 python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 16 --start 2 --paired-phase --material-momentum --exact-disc --donor-tangent
 ```
+
+On the 32-cell parent grid, the outbound/returned relative area errors are 17.88%/28.72% for the existing limited flux and 17.67%/28.58% with the donor centroid. Geometric moment remapping gives 8.64%/13.31% and geometric PLIC gives 22.89%/25.24%. The largest measured improvement on this grid comes from transporting the reconstructed material across both directions in one remap. Coupling that remap to momentum requires signed transfers on the actual staggered faces.
