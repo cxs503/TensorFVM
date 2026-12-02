@@ -1,4 +1,4 @@
-"""Track the signed phase-height mode of an inviscid sealed two-layer release."""
+"""Track a signed phase-height mode against inviscid or viscous two-layer theory."""
 import argparse
 import json
 import math
@@ -6,14 +6,21 @@ import math
 import torch
 
 if __package__:
+    from .hysing_viscous_mode import viscous_amplitude
     from .verify_hysing_interfacial_mode import mode_solver, potential_rate
 else:
+    from hysing_viscous_mode import viscous_amplitude
     from verify_hysing_interfacial_mode import mode_solver, potential_rate
 
 
-def history(n, mode, curvature, steepness=.04, max_dt=.001, times=(.025, .05, .10, .15), *, right_angle_sidewalls=False, plic_gravity=False, period_fractions=None):
-    s, _, _ = mode_solver(n, mode, steepness, True, curvature, True, True, inviscid=True,
-                          right_angle_sidewalls=right_angle_sidewalls, plic_gravity=plic_gravity)
+def history(n, mode, curvature, steepness=.04, max_dt=.001, times=(.025, .05, .10, .15), *,
+            right_angle_sidewalls=False, plic_gravity=False, period_fractions=None, viscous=False,
+            stress_reconstruction=None):
+    if stress_reconstruction is not None and not viscous:
+        raise ValueError("geometric stress comparison requires viscosity")
+    s, _, _ = mode_solver(n, mode, steepness, True, curvature, True, True, inviscid=not viscous,
+                          right_angle_sidewalls=right_angle_sidewalls, plic_gravity=plic_gravity,
+                          stress_reconstruction=stress_reconstruction)
     k = mode*math.pi
     rate = potential_rate(k, s.tp.rho_liquid, s.tp.rho_gas, s.tp.gravity, s.tp.sigma, .5, .5)
     if period_fractions is not None:
@@ -48,15 +55,27 @@ def history(n, mode, curvature, steepness=.04, max_dt=.001, times=(.025, .05, .1
                     fraction = previous_ratio/(previous_ratio-ratio)
                     zero_crossings.append(previous_time+fraction*(s.time-previous_time))
                 previous_ratio = ratio
-        exact = (math.cosh if rate > 0. else math.cos)(math.sqrt(abs(rate))*end)
+        if viscous:
+            top = (s.tp.rho_liquid, s.tp.mu_liquid, .5)
+            bottom = (s.tp.rho_gas, s.tp.mu_gas, .5)
+            exact = viscous_amplitude(end, k, top, bottom, s.tp.gravity, s.tp.sigma)
+        else:
+            exact = (math.cosh if rate > 0. else math.cos)(math.sqrt(abs(rate))*end)
         observed = amplitude()/initial
         rows.append(dict(time_s=end, steps=steps, exact_amplitude_ratio=exact, measured_amplitude_ratio=observed,
                          signed_ratio_error=observed-exact,
                          gas_area_change_m2=float((1.-s.alpha).sum())*s.dx*s.dy-initial_gas))
     result = dict(cells=n, mode=mode, steepness=steepness, curvature=curvature, max_step_s=max_dt,
-                plic_gravity=plic_gravity, right_angle_sidewalls=right_angle_sidewalls, viscosity_pa_s=0., initial_mode_m=initial, linear_rate_s2=rate, samples=rows)
+                plic_gravity=plic_gravity, right_angle_sidewalls=right_angle_sidewalls, initial_mode_m=initial, samples=rows)
+    if viscous:
+        result.update(stress_reconstruction=stress_reconstruction, inviscid_linear_rate_s2=rate,
+                      top_viscosity_pa_s=s.tp.mu_liquid, bottom_viscosity_pa_s=s.tp.mu_gas,
+                      amplitude_reference="linear unsteady two-fluid Stokes")
+    else:
+        result.update(viscosity_pa_s=0., linear_rate_s2=rate)
     if period_fractions is not None:
-        result.update(linear_period_s=period, zero_crossings_s=zero_crossings)
+        result["inviscid_period_s" if viscous else "linear_period_s"] = period
+        result["zero_crossings_s"] = zero_crossings
     return result
 
 
@@ -70,8 +89,19 @@ if __name__ == "__main__":
     p.add_argument("--max-step", type=float, default=.001)
     p.add_argument("--right-angle-sidewalls", action="store_true")
     p.add_argument("--plic-gravity-potential", action="store_true")
-    p.add_argument("--period-fractions", nargs="+", type=float,
-                   help="sample oscillatory modes at these fractions of the linear period and track zero crossings")
+    observations = p.add_mutually_exclusive_group()
+    observations.add_argument("--times", type=float, nargs="+", default=(.025, .05, .10, .15),
+                              help="sample at the specified physical times in seconds")
+    observations.add_argument("--period-fractions", nargs="+", type=float,
+                   help="sample oscillatory modes at these fractions of the inviscid linear period and track zero crossings")
+    p.add_argument("--viscous", action="store_true", help="use Hysing viscosities and the linear unsteady Stokes reference")
+    p.add_argument("--geometric-stress", choices=("youngs", "elvira"),
+                   help="use geometric normal and shear viscosities with this reconstruction")
     args = p.parse_args()
-    print(json.dumps([history(n,m,c,args.steepness,args.max_step, right_angle_sidewalls=args.right_angle_sidewalls, plic_gravity=args.plic_gravity_potential, period_fractions=args.period_fractions) for n in args.cells for m in args.modes
-                      for c in args.curvature],indent=2,allow_nan=False))
+    runs = [
+        history(n, mode, curvature, args.steepness, args.max_step, times=args.times,
+                right_angle_sidewalls=args.right_angle_sidewalls, plic_gravity=args.plic_gravity_potential,
+                period_fractions=args.period_fractions, viscous=args.viscous, stress_reconstruction=args.geometric_stress)
+        for n in args.cells for mode in args.modes for curvature in args.curvature
+    ]
+    print(json.dumps(runs, indent=2, allow_nan=False))

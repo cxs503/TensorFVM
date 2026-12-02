@@ -60,7 +60,7 @@ class KnownGraphForces(TwoPhaseSolver):
         return fx, fy
 
 
-def mode_solver(n, mode, steepness, inverted, curvature, gravity, capillarity, inviscid=False, right_angle_sidewalls=False, matched_density_ratio=None, gravity_at_graph=False, plic_gravity=False):
+def mode_solver(n, mode, steepness, inverted, curvature, gravity, capillarity, inviscid=False, right_angle_sidewalls=False, matched_density_ratio=None, gravity_at_graph=False, plic_gravity=False, stress_reconstruction=None):
     if gravity_at_graph and plic_gravity:
         raise ValueError("choose either known or reconstructed interface potential")
     if mode < 1 or n < 2*mode or not 0. < steepness < .5:
@@ -79,6 +79,9 @@ def mode_solver(n, mode, steepness, inverted, curvature, gravity, capillarity, i
         heavy = total-light
         g = config.gravity*(config.rho_liquid-config.rho_gas)/(heavy-light)
         config = replace(config, rho_liquid=heavy, rho_gas=light, gravity=g)
+    if stress_reconstruction is not None:
+        config = replace(config, stress_reconstruction=stress_reconstruction, plic_normal_viscosity=True,
+                         plic_vertex_fraction=True, planar_shear_viscosity=True)
     if inviscid:
         config = replace(config, mu_liquid=0., mu_gas=0.)
     mesh = GridConfig(nx=n, ny=n, length=1., height=1.)

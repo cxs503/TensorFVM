@@ -336,3 +336,39 @@ def test_wave_period_samples_use_the_finite_depth_dispersion_relation():
     crossing, = result["zero_crossings_s"]
     assert sample["time_s"] < crossing < last["time_s"]
     assert last["measured_amplitude_ratio"] < 0.
+
+
+def test_viscous_interface_reference_matches_deep_symmetric_layers_and_shallow_inviscid_limit():
+    from scripts.hysing_viscous_mode import interfacial_impedance, viscous_amplitude
+
+    # In identical deep layers symmetry gives zero tangential velocity on
+    # the interface. The decaying half-space solution has w proportional
+    # to q exp(-k z) - k exp(-q z) on the upper side.
+    k = 3.
+    rho, mu, depth = 2., .4, 15.
+    for s in (1.+3j, 2.+70j):
+        q = (k*k+rho*s/mu)**.5
+        expected = -2.*rho*s*q/(k*(q-k))
+        assert interfacial_impedance(s, k, (rho, mu, depth), (rho, mu, depth)) == pytest.approx(expected, rel=1.e-10)
+
+    k, t = 2., .5
+    inertia = 1./math.tanh(.2*k)+3./math.tanh(.3*k)
+    omega = math.sqrt((2.*k+.7*k**3)/inertia)
+    result = viscous_amplitude(t, k, (1., 1.e-12, .2), (3., 3.e-12, .3), 1., .7)
+    assert result == pytest.approx(math.cos(omega*t), abs=2.e-6)
+
+
+def test_viscous_mode_inversion_and_finite_volume_evolution():
+    from scripts.hysing_viscous_mode import invert_at
+
+    t = .5
+    measured = invert_at(lambda s: (s+.2)/((s+.2)**2+9.), t)
+    assert measured == pytest.approx(math.exp(-.2*t)*math.cos(3.*t), abs=1.e-8)
+
+    pytest.importorskip("pyamg")
+    from scripts.verify_interfacial_mode_history import history
+    result = history(32, 8, "height_fourth", times=(.05,), viscous=True,
+                     right_angle_sidewalls=True, plic_gravity=True)
+    sample, = result["samples"]
+    assert sample["exact_amplitude_ratio"] == pytest.approx(.993997, abs=1.e-6)
+    assert abs(sample["signed_ratio_error"]) < .002

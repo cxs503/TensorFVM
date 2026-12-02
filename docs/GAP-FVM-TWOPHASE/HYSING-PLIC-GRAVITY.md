@@ -14,6 +14,8 @@ The 1 m sealed square uses the density contrast and capillary coefficient of Hys
 
 The unstable mode 6 has analytical amplitude ratio 1.06047. Facet gravity gives 1.05233, 1.05805 and 1.05952 on the same grids. At matched density ratio 2 and known curvature, the mode 8 release rates are −6.407, −6.320 and −6.312 s⁻². The density-ratio-1000 improvement does not establish convergence across contrasts.
 
+The same release with the two Hysing viscosities has a different amplitude history. [Viscous two-layer reference and stress comparison](HYSING-VISCOUS-MODES.md)
+
 ## One complete capillary–gravity oscillation
 
 Mode 8 has a linear period of 2.46381 s. Its first zero is at 0.61595 s and its amplitude ratios at half and full period are −1 and +1. The benchmark interpolates each signed zero crossing between successive time steps. Twice the interval between the first two crossings gives an independent numerical period estimate. The amplitude at the reference period includes phase and damping errors. [Full histories and measured crossings](artifacts/leg_hysing/plic_gravity_period.json)
@@ -52,6 +54,8 @@ Both columns use the sampled initial disk, Youngs reconstruction, mass-consisten
 The 16-cell run has four detached contours with either gravity treatment. Facet gravity reduces FreeLIFE and MooNMD skirt overlap on this mesh. The complete rising-bubble results therefore warrant retaining the new force as an opt-in control.
 
 At 32 cells both runs have two detached contours. Facet gravity gives each an area of 0.00000646 m², compared with 0.001044 m² for the larger digitized TP2D satellite. Its skirt overlap increases against TP2D and FreeLIFE but decreases against MooNMD. The slight TP2D overlap therefore provides limited evidence about the amount of detached gas. [Independent contour sampling](HYSING-SAMPLED-CONTOURS.md)
+
+At the same 32-cell observation resolution, sampling the larger TP2D fragment gives 0.000839 m², about 130 times the facet-gravity result. Between 2.5 and 3 s, upward net gas export from the two donor boxes changes from 0.011804 to 0.011808 m² and inward export from 0.002049 to 0.002039 m². Both treatments drain more than 99% of the gas initially in these boxes. [Donor-box geometry and flux convention](HYSING-LATE-DRAINAGE.md)
 
 ## Rising-bubble trajectory
 
