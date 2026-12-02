@@ -105,3 +105,16 @@ With the bracketed fit on the 32-cell grid, the native PLIC branch gives 82.96, 
 Using unrestricted quadratic curvature with donor-centroid transport at 8 cells per diameter changes the three moment-branch area errors from 701.36, 623.11 and 653.73 to 700.01, 619.32 and 654.95 cm². Speed RMS changes from 42.76 to 42.84 mm/s. Add `--donor-tangent --window-fluxes` to the 8-cell paired-phase quadratic run and repeat without `--donor-tangent`. [Matched window balances and trajectory measurements](artifacts/leg_hysing/quadratic_donor_transport.json)
 
 At 16 cells, donor-centroid transport changes the same three errors from 220.76, 269.48, 168.80 to 216.56, 265.76, 165.90 cm². Speed RMS changes from 6.588 to 6.635 mm/s. [16-cell controls and flux balances](artifacts/leg_hysing/quadratic_donor_transport_16.json)
+
+## Release of the deformed drop on the finer mesh
+
+Repeat the quadratic-curvature full-cycle command above at 16 and 32 cells per drop diameter. The analytic small-deformation period is 0.160319 s. Two successive quadrupole zero crossings provide the measured period. At the analytic period, decompose the numerical kinetic energy into the resolved quadrupole mode and its residual. The table reports the residual divided by the initial linearized excess surface energy.
+
+| Cells per diameter | Transport | Zero crossings | Measured period (s) | Quadrupole RMS | Terminal residual energy ratio |
+|---:|---|---:|---:|---:|---:|
+| 16 | PLIC | 2 | 0.169146 | 0.1410 | 0.0065 |
+| 32 | PLIC | 2 | 0.164977 | 0.0825 | 0.0297 |
+| 16 | Phase moments | 1 | unavailable | 0.6660 | 19.8714 |
+| 32 | Phase moments | 1 | unavailable | 2.5018 | 31.5268 |
+
+Refinement brings the PLIC period error down from 5.51% to 2.91%. The moment branch yields no second crossing within the observation window on either grid. Its large nonmodal kinetic energy persists despite relative gas-area drift below 3×10⁻¹⁵. This physical control limits the conclusions that can be drawn from a smaller Hysing contour error. [Crossings, time samples, energy decomposition and physical parameters](artifacts/leg_hysing/quadratic_drop_refinement.json)
