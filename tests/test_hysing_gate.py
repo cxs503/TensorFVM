@@ -1992,3 +1992,20 @@ def test_area_envelope_budget_matches_all_three_independent_l1_errors():
     assert budget["above_all_m2"] == pytest.approx(.15 * .25)
     assert budget["within_band_penalty_m2"] == pytest.approx((.1 + .4 + .2) * .25 / 3)
     assert budget["mean_l1_m2"] == pytest.approx(float((field - values).abs().sum(dim=1).mean()) * .25)
+
+
+def test_height_error_splits_into_initial_rise_and_closure_on_unequal_grids():
+    import numpy as np
+    from scripts.verify_hysing_featflow import integrated_history_errors
+
+    times = [0., 0.3, 1.]
+    obs = [dict(area_m2=1., circularity=1., centroid_y_m=2+t*t+0.1*t,
+                rise_velocity_m_s=2*t) for t in times]
+    ref_t = np.array([0., 0.4, 0.8, 1.])
+    ref = np.column_stack((ref_t, np.ones(4), np.ones(4), 1+ref_t, np.ones(4)))
+    field = integrated_history_errors(times, obs, {"ref": ref})["ref"]["centroid_y_m"]
+    balances = field["kinematic_balance"]
+    assert balances["numerical"]["closure_residual_m"] == pytest.approx(0.1)
+    assert balances["reference"]["closure_residual_m"] == pytest.approx(0.)
+    assert sum(balances["numerical"][k] - balances["reference"][k]
+               for k in balances["reference"]) == pytest.approx(field["terminal_signed"])

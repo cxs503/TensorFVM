@@ -298,6 +298,21 @@ def integrated_history_errors(times, observations, histories):
                 terminal_signed=float(difference[-1]),
                 terminal_reference=float(reference[-1]),
             )
+        # For a material gas volume, centroid displacement equals the
+        # time integral of its volume-weighted rise speed. Integrate the
+        # two sampled velocities independently on their common interval.
+        terms = {}
+        for label, height, speed in (
+            ("numerical", [row["centroid_y_m"] for row in observations],
+             np.interp(knots, times, [row["rise_velocity_m_s"] for row in observations])),
+            ("reference", np.interp([start, end], reference_times, table[:, 3]),
+             np.interp(knots, reference_times, table[:, 4])),
+        ):
+            rise = float(np.sum(dt * (speed[1:] + speed[:-1]) * 0.5))
+            terms[label] = dict(initial_height_m=float(height[0]),
+                                integrated_rise_m=rise,
+                                closure_residual_m=float(height[-1] - height[0] - rise))
+        errors["centroid_y_m"]["kinematic_balance"] = terms
         result[group] = errors
     return result
 

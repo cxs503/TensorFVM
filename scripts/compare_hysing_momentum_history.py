@@ -226,7 +226,10 @@ if __name__ == "__main__":
         "corrected", nargs="?", type=Path, help="independent corrected run"
     )
     parser.add_argument("--reference-directory",type=Path,help="recalculate phase trajectory errors from recorded observations and matching source files")
+    parser.add_argument("--trajectory-start", type=float, help="start time for re-integrating recorded phase observations")
     args = parser.parse_args()
+    if args.trajectory_start is not None and not args.reference_directory:
+        parser.error("--trajectory-start requires --reference-directory")
     data = json.loads(args.run.read_text())
     other = json.loads(args.corrected.read_text()) if args.corrected else None
     if args.reference_directory:
@@ -240,5 +243,5 @@ if __name__ == "__main__":
         if {g:hashes for g,_,_,hashes in original} != data["files_sha256"]:
             parser.error("trajectory reference digests differ from the archived run")
         histories = {g:history for g,history,_,_ in original}
-        data["reference_holdout"] = summarize_phase_trajectories(data["methods"],data["paired_history"],histories)
+        data["reference_holdout"] = summarize_phase_trajectories(data["methods"],data["paired_history"],histories, trajectory_start=args.trajectory_start)
     print(json.dumps(compare(data, other), indent=2, allow_nan=False))

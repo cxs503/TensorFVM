@@ -61,3 +61,16 @@ for start in 0 2; do
     PYTHONPATH=src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 32 --paired-phase --material-momentum --exact-disc --start "$start" --trajectory-start 2
 done
 ```
+
+## Centroid displacement and integrated speed from 2 to 3 s
+
+For a material gas volume in a closed incompressible system, its vertical centroid displacement equals the time integral of its gas-averaged vertical velocity. For each recorded trajectory, subtract the trapezoidal integral of speed from the observed height change and retain that residual. Use each group's original time grid, with interpolated endpoints. The three contributions below add to the terminal height error relative to TP2D. All columns are in mm.
+
+| Coupling begins (s) | Transport | Height error at 2 s | Integrated speed difference | Difference of closure residuals | Height error at 3 s |
+|---:|---|---:|---:|---:|---:|
+| 0 | PLIC | +2.685 | +1.684 | +3.486 | +7.855 |
+| 2 | PLIC | +0.321 | +0.915 | +3.503 | +4.739 |
+| 0 | Phase moments | +2.584 | +5.089 | +2.895 | +10.568 |
+| 2 | Phase moments | +0.321 | −1.630 | +2.949 | +1.640 |
+
+For moment transport from rest, its own displacement residual is −0.494 mm. On the same interval the published residuals are −3.389 mm for TP2D, −4.197 mm for FreeLIFE and +0.332 mm for MooNMD. Thus the closure contribution depends on both recorded trajectories. The larger TP2D height error for moment transport coupled from rest arises chiefly from the integrated speed difference. Recompute with `scripts/compare_hysing_momentum_history.py RUN.json --reference-directory "$FEATFLOW" --trajectory-start 2`. [All three groups, absolute balances, SI units and source digests](artifacts/leg_hysing/centroid_rise_balance_32.json)
