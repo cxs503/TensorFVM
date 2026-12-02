@@ -77,6 +77,8 @@ if __name__ == "__main__":
     parser.add_argument("--from-time", type=float, default=0., help="first reference time to include")
     parser.add_argument("--dt-factor", type=float, default=1., help="fraction of each stable time step")
     parser.add_argument("--exact-disc", action="store_true", help="use disk–cell intersections at initialization")
+    parser.add_argument("--geometric-stress", choices=("youngs", "elvira"),
+                        help="use geometric normal and shear stresses with the selected reconstruction")
     args = parser.parse_args()
     if not 0. <= args.from_time < args.end <= 3. or min(args.cpd) < 4:
         parser.error("use at least four cells per bubble diameter and 0 <= from-time < end <= 3 s")
@@ -87,8 +89,10 @@ if __name__ == "__main__":
     runs = {}
     for n in args.cpd:
         solver = make_hysing_solver(2, n, "plic", mass_momentum=True, harmonic_vertex=True,
-                                    conservative_stress=True, pressure_preconditioner="amg", exact_disc=args.exact_disc)
+                                    conservative_stress=True, pressure_preconditioner="amg", exact_disc=args.exact_disc,
+                                    plic_normal=bool(args.geometric_stress), plic_vertex=bool(args.geometric_stress),
+                                    planar_shear=bool(args.geometric_stress), stress_reconstruction=args.geometric_stress)
         runs[n] = dict(disks=[disk(n, r) for r in (.25, radius)],
                        trajectory=compare_window(solver, ref["cases"]["2"], args.end, args.from_time, args.dt_factor))
-    print(json.dumps(dict(source=ref["source"], satellite_source=shape["source"], dt_factor=args.dt_factor, exact_disc=args.exact_disc, runs=runs),
+    print(json.dumps(dict(source=ref["source"], satellite_source=shape["source"], dt_factor=args.dt_factor, exact_disc=args.exact_disc, geometric_stress=args.geometric_stress, runs=runs),
                      indent=2, allow_nan=False))

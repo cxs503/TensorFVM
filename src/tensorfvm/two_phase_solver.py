@@ -208,6 +208,8 @@ class TwoPhaseConfig:
     atmospheric_tank_walls: bool = False
     #: CPU sealed-box pressure PCG preconditioner. AMG uses the optional amg extra.
     pressure_preconditioner: str = "jacobi"
+    #: Override the PLIC normal estimator only for geometric viscous stresses.
+    stress_reconstruction: str | None = None
 
     def __post_init__(self):
         if self.pressure_preconditioner not in ("jacobi", "amg"):
@@ -222,6 +224,10 @@ class TwoPhaseConfig:
             raise ValueError("plic_vertex_fraction requires harmonic_vertex_viscosity")
         if self.harmonic_vertex_viscosity and not self.conservative_viscous_stress:
             raise ValueError("harmonic_vertex_viscosity requires conservative_viscous_stress")
+        if self.stress_reconstruction not in (None, "youngs", "elvira"):
+            raise ValueError("stress_reconstruction must be youngs, elvira or None")
+        if self.stress_reconstruction is not None and not (self.plic_vertex_fraction or self.plic_normal_viscosity):
+            raise ValueError("stress_reconstruction requires geometric vertex or normal viscosity")
         if self.plic_reconstruction not in ("youngs", "elvira"):
             raise ValueError("plic_reconstruction must be youngs or elvira")
         if self.conservative_viscous_stress and not self.hysing_walls:
@@ -892,7 +898,7 @@ class TwoPhaseSolver:
         mu = self.mu_field
         if self.tp.plic_vertex_fraction:
             estimator = planar_shear_fraction if self.tp.planar_shear_viscosity else vertex_liquid_fraction
-            fraction = estimator(self.alpha, method=self.tp.plic_reconstruction)
+            fraction = estimator(self.alpha, method=self.tp.stress_reconstruction or self.tp.plic_reconstruction)
             vertex = mixture_viscosity(fraction, self.props.mu_liquid, self.props.mu_gas)
         elif self.tp.harmonic_vertex_viscosity:
             quadrants = torch.stack((mu[:-1, :-1], mu[1:, :-1], mu[:-1, 1:], mu[1:, 1:]))
@@ -908,7 +914,7 @@ class TwoPhaseSolver:
     def _normal_viscosities(self):
         if not self.tp.plic_normal_viscosity:
             return self.mu_field, self.mu_field
-        fx, fy = centreline_liquid_fractions(self.alpha, method=self.tp.plic_reconstruction)
+        fx, fy = centreline_liquid_fractions(self.alpha, method=self.tp.stress_reconstruction or self.tp.plic_reconstruction)
         materials = self.props.mu_liquid, self.props.mu_gas
         return mixture_viscosity(fx, *materials), mixture_viscosity(fy, *materials)
 
