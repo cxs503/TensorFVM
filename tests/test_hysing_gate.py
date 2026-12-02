@@ -765,22 +765,22 @@ def test_late_reconstruction_switch_keeps_the_existing_integration_times(monkeyp
     from scripts import verify_hysing_late_drainage as benchmark
 
     visits = []
-    monkeypatch.setattr(benchmark, "window", lambda solver, end:
-                        visits.append((end, solver.tp.plic_reconstruction, solver.tp.csf_curvature)))
+    monkeypatch.setattr(benchmark, "window", lambda solver, end, *, dt_factor:
+                        visits.append((end, solver.tp.plic_reconstruction, solver.tp.csf_curvature, dt_factor)))
     monkeypatch.setattr(benchmark, "reference_fields", lambda checkout, n: {})
     monkeypatch.setattr(benchmark, "drainage", lambda solver, fields, dt:
                         dict(reconstruction=solver.tp.plic_reconstruction, curvature=solver.tp.csf_curvature))
-    result = benchmark.run(8, None, "facet_normal", "elvira", reconstruction_start_s=switch, curvature_start_s=curvature_start)
+    result = benchmark.run(8, None, "facet_normal", "elvira", reconstruction_start_s=switch, curvature_start_s=curvature_start, dt_factor=.5)
     ends = (1., 1.5, 2., 2.5)
     expected_curvatures = ["divergence" if t <= curvature_start else "facet_normal" for t in ends]
-    assert visits == list(zip(ends, expected_methods, expected_curvatures))
+    assert visits == list(zip(ends, expected_methods, expected_curvatures, [.5]*len(ends)))
     assert result["curvature_start_s"] == curvature_start
     assert result["reconstruction"] == "elvira"
     assert result["curvature"] == "facet_normal"
     assert result["reconstruction_start_s"] == switch
 
 
-@pytest.mark.parametrize(("key", "changed"), [("late_dt_factor", .5), ("curvature_start_s", 2.), ("reconstruction_start_s", 2.), ("directional_momentum", True), ("plic_gravity", True)])
+@pytest.mark.parametrize(("key", "changed"), [("implicit_viscous_stress", True), ("flux_corrected_momentum", True), ("momentum_start_s", 2.), ("dt_factor", .5), ("late_dt_factor", .5), ("curvature_start_s", 2.), ("reconstruction_start_s", 2.), ("directional_momentum", True), ("plic_gravity", True)])
 def test_paired_initialization_rejects_different_late_transport_settings(key, changed):
     from scripts.compare_hysing_initialization import compare
 

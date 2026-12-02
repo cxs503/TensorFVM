@@ -434,3 +434,54 @@ def test_full_stress_free_slip_lids_have_zero_tangential_traction():
     s.u[:, 1:-1] = 1.
     force, _ = s._hysing_stress_forces(s.u, s.v)
     torch.testing.assert_close(force[:, 5], torch.zeros_like(force[:, 5]))
+
+
+def test_implicit_viscous_vortex_has_exact_backward_euler_decay():
+    from scripts.verify_hysing_implicit_stress import decay
+
+    coarse, fine = decay(16, 2), decay(16, 8)
+    assert coarse["dt_s"] > 10*coarse["explicit_stable_step_s"]
+    assert coarse["discrete_field_max_error"] < 1.e-9
+    assert fine["discrete_field_max_error"] < 1.e-9
+    assert fine["maximum_divergence_s_inv"] < 1.e-9
+    assert 0. < fine["continuum_relative_error"] < .4*coarse["continuum_relative_error"]
+
+
+def test_implicit_variable_viscosity_predictor_matches_discrete_dissipation():
+    # Build the mass and strain-energy matrices from independent cell/vertex
+    # sums on a small rectangular mesh, including the half-cell wall tractions.
+    s = TwoPhaseSolver(GridConfig(nx=4, ny=5, length=1., height=1.5),
+                       TwoPhaseConfig(enabled=True, top_atmosphere=False, sealed_pressure_gauge=True,
+                                      hysing_walls=True, conservative_viscous_stress=True,
+                                      implicit_viscous_stress=True, harmonic_vertex_viscosity=True,
+                                      rho_gas=1., rho_liquid=1000., mu_gas=.1, mu_liquid=10.))
+    rng = torch.Generator().manual_seed(137)
+    s.set_alpha(torch.rand(s.alpha.shape, dtype=s.alpha.dtype, generator=rng))
+    ny, nx = s.alpha.shape
+    nu = ny*(nx-1)
+    total = nu+(ny-1)*nx
+    eye = torch.eye(total, dtype=s.u.dtype)
+    u = eye.new_zeros(ny, nx+1, total)
+    v = eye.new_zeros(ny+1, nx, total)
+    u[:, 1:-1] = eye[:nu].reshape(ny, nx-1, total)
+    v[1:-1] = eye[nu:].reshape(ny-1, nx, total)
+    mu = s.mu_field
+    rho_u = .5*(s.rho_field[:, 1:]+s.rho_field[:, :-1])
+    rho_v = .5*(s.rho_field[1:]+s.rho_field[:-1])
+    mass = torch.cat((rho_u.flatten(), rho_v.flatten()))
+    stiffness = torch.zeros_like(eye)
+    for gradient in (u.diff(dim=1)/s.dx, v.diff(dim=0)/s.dy):
+        stiffness += torch.einsum("ijk,ij,ijl->kl", gradient, 2*mu, gradient)
+    viscosity = 4./(1/mu[:-1, :-1]+1/mu[1:, :-1]+1/mu[:-1, 1:]+1/mu[1:, 1:])
+    shear = u.diff(dim=0)[:, 1:-1]/s.dy + v.diff(dim=1)[1:-1]/s.dx
+    stiffness += torch.einsum("ijk,ij,ijl->kl", shear, viscosity, shear)
+    for j in (0, -1):
+        wall = u[j, 1:-1]/s.dy
+        stiffness += torch.einsum("ik,i,il->kl", wall, mu[j, :-1]+mu[j, 1:], wall)
+    dt = .3
+    rhs = torch.randn(total, dtype=mass.dtype, generator=rng)
+    exact = torch.linalg.solve(torch.diag(mass)+dt*stiffness, mass*rhs)
+    actual_u, actual_v, steps = s._implicit_stress_predictor(u@rhs, v@rhs, rho_u, rho_v, dt)
+    assert steps > 0
+    torch.testing.assert_close(torch.cat((actual_u[:, 1:-1].flatten(), actual_v[1:-1].flatten())),
+                               exact, atol=1.e-9, rtol=1.e-9)

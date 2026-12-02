@@ -227,12 +227,16 @@ class TwoPhaseConfig:
     atmospheric_plic_compression: bool = False
     #: Reflect tangential velocity evenly at both impermeable horizontal walls.
     free_slip_lids: bool = False
+    #: Backward Euler for the full symmetric stress in a sealed MAC predictor.
+    implicit_viscous_stress: bool = False
 
     @property
     def uses_plic_momentum(self):
         return self.momentum_advection_scheme in ("plic_mass", "plic_fct")
 
     def __post_init__(self):
+        if self.implicit_viscous_stress and not self.conservative_viscous_stress:
+            raise ValueError("implicit_viscous_stress requires conservative_viscous_stress")
         if self.free_slip_lids and not self.hysing_walls:
             raise ValueError("free_slip_lids requires the sealed rectangular wall configuration")
         if self.pressure_preconditioner not in ("jacobi", "amg"):
@@ -1024,13 +1028,14 @@ class TwoPhaseSolver:
         return max((2*row_u/(rho[:, :-1] + rho[:, 1:])).max().item(),
                    (2*row_v/(rho[:-1] + rho[1:])).max().item())
 
-    def _hysing_stresses(self, u, v):
+    def _hysing_stresses(self, u, v, viscosities=None):
         """Normal stresses at cell centres and shear stress at vertices."""
-        mu_x, mu_y = self._normal_viscosities()
+        if viscosities is None:
+            viscosities = (*self._normal_viscosities(), *self._stress_viscosities())
+        mu_x, mu_y, vertex_mu, lids = viscosities
         normal_x = 2.0 * mu_x * (u[:, 1:] - u[:, :-1]) / self.dx
         normal_y = 2.0 * mu_y * (v[1:] - v[:-1]) / self.dy
         shear = mu_x.new_zeros((self.ny+1, self.nx+1))
-        vertex_mu, lids = self._stress_viscosities()
         shear[1:-1, 1:-1] = vertex_mu * ((u[1:, 1:-1] - u[:-1, 1:-1]) / self.dy
                                         + (v[1:-1, 1:] - v[1:-1, :-1]) / self.dx)
         # Vertical walls carry no shear. At the lids the half-cell gradient
@@ -1039,13 +1044,65 @@ class TwoPhaseSolver:
         shear[-1, 1:-1] = -2*lids[1] * u[-1, 1:-1] / self.dy
         return normal_x, normal_y, shear
 
-    def _hysing_stress_forces(self, u, v):
+    def _hysing_stress_forces(self, u, v, viscosities=None):
         """Full Newtonian stress divergence on evolved faces of the mixed-wall box."""
-        normal_x, normal_y, shear = self._hysing_stresses(u, v)
+        normal_x, normal_y, shear = self._hysing_stresses(u, v, viscosities)
         return ((normal_x[:, 1:] - normal_x[:, :-1]) / self.dx
                 + (shear[1:, 1:-1] - shear[:-1, 1:-1]) / self.dy,
                 (normal_y[1:] - normal_y[:-1]) / self.dy
                 + (shear[1:-1, 1:] - shear[1:-1, :-1]) / self.dx)
+
+    def _implicit_stress_predictor(self, rhs_u, rhs_v, rho_u, rho_v, dt):
+        """Solve (M - dt L) w = M rhs for the two coupled MAC components.
+
+        L is the discrete symmetric stress divergence with frozen phase
+        viscosities. Solve for w - rhs with homogeneous normal wall values.
+        """
+        viscosities = (*self._normal_viscosities(), *self._stress_viscosities())
+        mu_x, mu_y, vertex, lids = viscosities
+
+        def pack(u, v):
+            return torch.cat((u.reshape(-1), v.reshape(-1)))
+
+        # Diagonal of M - dt L. Reflection at a no-slip lid gives twice
+        # the interior shear coefficient. The side walls have zero shear.
+        shear_y = torch.cat((2*lids[:1], vertex, 2*lids[1:]), dim=0)
+        shear_x = torch.nn.functional.pad(vertex, (1, 1))
+        diagonal = pack(
+            rho_u + dt*(2*(mu_x[:, :-1]+mu_x[:, 1:])/self.dx**2
+                        + (shear_y[:-1]+shear_y[1:])/self.dy**2),
+            rho_v + dt*(2*(mu_y[:-1]+mu_y[1:])/self.dy**2
+                        + (shear_x[:, :-1]+shear_x[:, 1:])/self.dx**2),
+        )
+        mass = pack(rho_u, rho_v)
+        residual = dt * pack(*self._hysing_stress_forces(rhs_u, rhs_v, viscosities))
+        correction = torch.zeros_like(residual)
+        norm = torch.linalg.vector_norm(residual).item()
+        if norm == 0.:
+            return rhs_u, rhs_v, 0
+        direction = residual / diagonal
+        rz = torch.dot(residual, direction)
+        trial_u, trial_v = torch.zeros_like(rhs_u), torch.zeros_like(rhs_v)
+        for iteration in range(1, mass.numel()+1):
+            trial_u[:, 1:-1] = direction[:rho_u.numel()].reshape_as(rho_u)
+            trial_v[1:-1, :] = direction[rho_u.numel():].reshape_as(rho_v)
+            product = mass*direction - dt*pack(*self._hysing_stress_forces(trial_u, trial_v, viscosities))
+            denominator = torch.dot(direction, product)
+            if not torch.isfinite(denominator) or denominator <= 0:
+                break
+            step = rz/denominator
+            correction += step*direction
+            residual -= step*product
+            if torch.linalg.vector_norm(residual).item() <= 1.e-10*norm:
+                u, v = rhs_u.clone(), rhs_v.clone()
+                u[:, 1:-1] += correction[:rho_u.numel()].reshape_as(rho_u)
+                v[1:-1, :] += correction[rho_u.numel():].reshape_as(rho_v)
+                return u, v, iteration
+            z = residual / diagonal
+            new_rz = torch.dot(residual, z)
+            direction = z + (new_rz/rz)*direction
+            rz = new_rz
+        raise RuntimeError("implicit viscous stress solve did not converge")
 
     def _advective_accel(self, order: int = 1):
         """Advective acceleration ``u·∇u`` on the interior MAC faces.
@@ -1179,7 +1236,7 @@ class TwoPhaseSolver:
         capillary_safety: float = 0.5,
         viscous_safety: float = 0.25,
     ) -> float:
-        """Largest explicit step this discretisation tolerates right now.
+        """Estimate the stable step for the configured two-phase predictor.
 
         The transient predictor is explicit in convection, diffusion and
         surface tension, so the step respects three limits:
@@ -1189,6 +1246,10 @@ class TwoPhaseSolver:
           ``ν = μ/ρ`` taken *per cell* (the gas phase is the restrictive one in
           an air/water pair, its kinematic viscosity is ~30× the liquid's);
         * capillary wave: ``dt ≤ c·sqrt(ρ_l h³/(2πσ))`` (Brackbill et al. 1992).
+
+        Backward-Euler stress removes the explicit viscous stability constraint.
+        A quiescent case without surface tension uses the viscous estimate
+        for its initial step when available.
 
         When convection is included in the momentum predictor, the advective
         and diffusive rates share its explicit step budget. The full-stress
@@ -1206,7 +1267,14 @@ class TwoPhaseSolver:
         umax = max(float(u.abs().max()), float(v.abs().max()))
         dt_cfl = cfl * h / umax if umax > 0.0 else math.inf
         dt_visc = math.inf
-        if self.tp.conservative_viscous_stress:
+        if self.tp.implicit_viscous_stress:
+            # With a resting interface and no surface tension, use a finite
+            # diffusive launch step until the advective speed becomes available.
+            if umax == 0. and not (self.props.surface_tension and self.props.sigma > 0.):
+                rate = self._stress_viscous_rate()
+                if rate > 0.:
+                    dt_visc = 8.0 * viscous_safety / rate
+        elif self.tp.conservative_viscous_stress:
             # The negative stress operator is self-adjoint in the face mass
             # inner product. Forward Euler's negative-real limit is 2/rate.
             rate = self._stress_viscous_rate()
@@ -1222,6 +1290,9 @@ class TwoPhaseSolver:
             dt_cap = capillary_safety * math.sqrt(
                 self.props.rho_liquid * h ** 3 / (2.0 * math.pi * self.props.sigma))
         dt = min(dt_cfl, dt_visc, dt_cap)
+        if self.tp.implicit_viscous_stress and self.tp.gravity:
+            # Limit displacement from gravity during acceleration out of rest.
+            dt = min(dt, math.sqrt(cfl*h/abs(self.tp.gravity)))
         if self.tp.momentum_advection and dt > 0.0 and umax > 0.0 and math.isfinite(dt_visc):
             # Both upwind transport and the Laplacian draw from the centre
             # coefficient of the same explicit Euler predictor. Their rates
@@ -1679,7 +1750,9 @@ class TwoPhaseSolver:
         vs, vn = v_old[:-2, span], v_old[2:, span]
         rho_u = 0.5 * (rho[span, :-1] + rho[span, 1:])
         rho_v = 0.5 * (rho[:-1, span] + rho[1:, span])
-        if self.tp.conservative_viscous_stress:
+        if self.tp.implicit_viscous_stress:
+            visc_u = visc_v = 0.
+        elif self.tp.conservative_viscous_stress:
             visc_u, visc_v = self._hysing_stress_forces(u_old, v_old)
         else:
             lap_u = (uw - 2*u + ue) / self.dx**2 + (us - 2*u + un) / self.dy**2
@@ -1724,14 +1797,17 @@ class TwoPhaseSolver:
         self.u[span, 1:-1] = u + dt * du_dt
         self.v[1:-1, span] = v + dt * dv_dt
 
+        if self.tp.implicit_viscous_stress:
+            self.u, self.v, stress_iterations = self._implicit_stress_predictor(
+                self.u, self.v, rho_u, rho_v, dt)
         self._boundaries(projection=True)
 
         # --- Step 2: Solve pressure-correction Poisson ---
         u_star = self.u.clone()
         v_star = self.v.clone()
         dp = self._projection_pressure(u_star, v_star, dt)
-        if mass_transport and not self.cg_diagnostics["converged"]:
-            raise RuntimeError("pressure projection did not converge during PLIC momentum transport")
+        if (mass_transport or self.tp.implicit_viscous_stress) and not self.cg_diagnostics["converged"]:
+            raise RuntimeError("pressure projection did not converge during the momentum step")
 
         # --- Step 3: Velocity correction ---
         self.u, self.v = self._velocity_correction(u_star, v_star, dp, dt)
@@ -1762,6 +1838,8 @@ class TwoPhaseSolver:
             "velocity_change": vel_change,
             "volume_drift": v_drift,
         }
+        if self.tp.implicit_viscous_stress:
+            item["viscous_iterations"] = stress_iterations
         if not torch.isfinite(self.u).all() or not torch.isfinite(self.v).all():
             raise RuntimeError("non-finite iterate")
         self.history.append(item)
@@ -1797,7 +1875,7 @@ class TwoPhaseSolver:
         dt_eff = dt if dt is not None else (c.time_step if c.time_step else 0.0)
         if self.tp.plic_gravity_potential and dt_eff <= 0.:
             raise ValueError("PLIC gravity potential requires a positive projection time step")
-        if dt_eff > 0 and self.tp.uses_plic_momentum:
+        if dt_eff > 0 and (self.tp.uses_plic_momentum or self.tp.implicit_viscous_stress):
             return self._mass_transport_step(dt_eff)
         self._current_dt = dt_eff if dt_eff > 0 else None
 

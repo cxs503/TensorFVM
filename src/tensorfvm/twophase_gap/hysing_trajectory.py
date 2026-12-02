@@ -22,7 +22,17 @@ def main(argv=None):
     parser.add_argument(
         "--momentum", choices=("plic_mass", "plic_fct"), default="plic_mass"
     )
+    parser.add_argument(
+        "--implicit-viscosity",
+        action="store_true",
+        help="use backward Euler for the coupled viscous stress",
+    )
+    parser.add_argument(
+        "--dt-factor", type=float, default=1.0, help="fraction of each stable step"
+    )
     args = parser.parse_args(argv)
+    if not 0.0 < args.dt_factor <= 1.0:
+        parser.error("dt-factor must lie in (0, 1]")
     if min(args.cpd) < 4 or not 0.0 <= args.end <= 3.0:
         parser.error(
             "use at least four cells per diameter and an end time in [0, 3] seconds"
@@ -36,15 +46,23 @@ def main(argv=None):
             args.case,
             cpd,
             "plic",
+            implicit_viscous_stress=args.implicit_viscosity,
             mass_momentum=True,
             harmonic_vertex=True,
             conservative_stress=True,
             pressure_preconditioner=args.pressure,
             flux_corrected_momentum=args.momentum == "plic_fct",
         )
-        samples = compare_hysing_trajectory(solver, curves, args.end)
+        samples = compare_hysing_trajectory(
+            solver, curves, args.end, dt_factor=args.dt_factor
+        )
         runs.append(
-            dict(cells_per_diameter=cpd, solver_time_s=solver.time, samples=samples)
+            dict(
+                cells_per_diameter=cpd,
+                solver_time_s=solver.time,
+                steps=len(solver.history),
+                samples=samples,
+            )
         )
     print(
         json.dumps(
@@ -54,6 +72,8 @@ def main(argv=None):
                 reference_sha256=hashlib.sha256(reference_bytes).hexdigest(),
                 momentum=args.momentum,
                 pressure=args.pressure,
+                implicit_viscosity=args.implicit_viscosity,
+                dt_factor=args.dt_factor,
                 requested_end_s=args.end,
                 runs=runs,
             ),

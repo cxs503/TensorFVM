@@ -68,7 +68,9 @@ class DonorBandBudget:
                     outgoing_m2=dict(zip(self.names, self.outgoing.tolist())), residual_m2=residual)
 
 
-def window(solver, end, *, donor_band=False):
+def window(solver, end, *, donor_band=False, dt_factor=1.):
+    if not 0. < dt_factor <= 1.:
+        raise ValueError("dt_factor must lie in (0, 1]")
     start = solver.time
     row = round(SKIRT_CUT_M/solver.dy)
     if row*solver.dy != SKIRT_CUT_M:
@@ -79,7 +81,7 @@ def window(solver, end, *, donor_band=False):
     corrections = net = 0.
     steps = 0
     while solver.time < end:
-        dt = min(end-solver.time, solver.stable_time_step())
+        dt = min(end-solver.time, dt_factor*solver.stable_time_step())
         # Phase-first mass transport uses the previous projected velocity.
         velocity = solver.v[row].clone()
         gas_before = 1.-solver.alpha[row]
