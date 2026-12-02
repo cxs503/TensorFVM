@@ -9,8 +9,31 @@ All area columns are cm². Refinement columns measure the change in the pulled c
 | 16 | TP2D | 230.842 | 231.825 | 52.732 | 71.783 | 1.250 | 0.415 | 0.122 | 0 | 2e-14 |
 | 16 | FreeLIFE | 290.206 | 258.037 | 76.122 | 59.129 | 15.384 | 4.585 | -3.186 | 0 | 1.5e-13 |
 | 16 | MooNMD | 227.207 | 184.367 | 69.898 | 58.114 | 16.962 | 7.344 | 0.150 | 0 | 4.7e-15 |
+| 32 | TP2D | 85.720 | 87.862 | 30.235 | 38.299 | 6.193 | 4.315 | -3.132 | 0 | 5.2e-14 |
+| 32 | FreeLIFE | 181.955 | 181.636 | 58.899 | 64.105 | 3.183 | 4.309 | -5.011 | 0 | 1.1e-13 |
+| 32 | MooNMD | 125.117 | 90.978 | 31.273 | 34.668 | 40.472 | 21.861 | -39.925 | 0 | 4.1e-14 |
 
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_hysing_reference_backtrace.py "$FEATFLOW" --cpd 16 --start 2.5 --subdivisions 4 8 16
+```
+
+## Additional vertex refinement on the 32 grid
+
+The MooNMD contour showed strong stretching between 2.5 and 3 s. Bisect the edges twice more on all three original contours while retaining the same velocity history. The table reports the pulled area mismatch, the effect of the last refinement, and signed area drift in cm². [Corner diagnostics and skirt errors](artifacts/leg_hysing/reference_backtrace_dense32.json)
+
+| Group | Subdivisions | Vertices | Start full L1 | Refinement L1 | Area drift |
+|---|---:|---:|---:|---:|---:|
+| TP2D | 16 | 17264 | 85.720 | 4.315 | -3.132 |
+| TP2D | 32 | 34528 | 85.431 | 3.137 | -0.179 |
+| TP2D | 64 | 69056 | 85.356 | 0.658 | 0.088 |
+| FreeLIFE | 16 | 6180 | 181.955 | 4.309 | -5.011 |
+| FreeLIFE | 32 | 12360 | 180.675 | 2.821 | -3.596 |
+| FreeLIFE | 64 | 24720 | 180.103 | 2.038 | -2.154 |
+| MooNMD | 16 | 5956 | 125.117 | 21.861 | -39.925 |
+| MooNMD | 32 | 11912 | 112.915 | 16.277 | -26.238 |
+| MooNMD | 64 | 23824 | 100.144 | 14.294 | -13.497 |
+
+```sh
+python scripts/verify_hysing_reference_backtrace.py "$FEATFLOW" --cpd 32 --subdivisions 4 8 16 32 64
 ```

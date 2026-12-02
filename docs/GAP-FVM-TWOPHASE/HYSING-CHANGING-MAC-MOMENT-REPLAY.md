@@ -16,8 +16,13 @@ Two independent comparisons answer different questions. Weighted material marker
 | 32 | 6 | TP2D | 87.81 | 86.46 | 3.936e-05 | 4.032e-05 |
 | 32 | 6 | FreeLIFE | 181.55 | 180.16 | 7.601e-05 | 7.647e-05 |
 | 32 | 6 | MooNMD | 90.74 | 90.36 | 4.504e-05 | 4.358e-05 |
+| 64 | 17 | 4 × 4 markers | 138.25 | 137.38 | 0.0001212 | 0.0001208 |
+| 64 | 17 | 8 × 8 markers | 75.91 | 75.23 | 4.841e-05 | 4.791e-05 |
+| 64 | 17 | TP2D | 52.44 | 52.31 | 7.596e-06 | 7.699e-06 |
+| 64 | 17 | FreeLIFE | 159.03 | 158.74 | 2.411e-05 | 2.405e-05 |
+| 64 | 17 | MooNMD | 98.61 | 98.90 | 1.457e-05 | 1.461e-05 |
 
-On the 16-grid run the replay reduces both errors against both marker samplings. Its area error increases against each of the three benchmark contours. At 32 cells per diameter the replay reduces area error against all three benchmark contours. Moment errors increase for TP2D and FreeLIFE and decrease for MooNMD. This short history therefore supports a transport check and leaves the coupled breakup criterion open.
+On the 16-grid run the replay reduces both errors against both marker samplings. Its area error increases against each of the three benchmark contours. At 32 cells per diameter the replay reduces area error against all three benchmark contours. At 64 it reduces area error for TP2D and FreeLIFE, while the MooNMD error rises from 98.61 to 98.90 cm². Both marker densities show reduced area and moment error at all three resolutions. This short history therefore supports a transport check and leaves the coupled breakup criterion open.
 
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1

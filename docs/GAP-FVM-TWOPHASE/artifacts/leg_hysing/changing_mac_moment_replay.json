@@ -174,5 +174,93 @@
       }
     },
     "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2"
+  },
+  {
+    "cpd": 64,
+    "start_s": 2.95,
+    "requested_start_s": 2.95,
+    "end_s": 3.0,
+    "steps": 17,
+    "area_drift_m2": -9.853229343548264e-15,
+    "max_repair_aggregate_shift_m3": 7.488224135113388e-18,
+    "marker_comparison": {
+      "4": {
+        "errors": {
+          "plic": {
+            "area_l1_m2": 0.013825183388840225,
+            "moment_l1_m3": 0.00012117210985593117
+          },
+          "replay": {
+            "area_l1_m2": 0.013738225563740386,
+            "moment_l1_m3": 0.00012076515076349064
+          }
+        },
+        "unresolved_m2": 6.77626357870602e-21
+      },
+      "8": {
+        "errors": {
+          "plic": {
+            "area_l1_m2": 0.007590788140696283,
+            "moment_l1_m3": 4.840910520852764e-05
+          },
+          "replay": {
+            "area_l1_m2": 0.0075227383550382125,
+            "moment_l1_m3": 4.791070360507716e-05
+          }
+        },
+        "unresolved_m2": 6.776263489456471e-21
+      }
+    },
+    "native_comparison": {
+      "TP2D": {
+        "errors": {
+          "plic": {
+            "area_l1_m2": 0.005244397525483551,
+            "moment_l1_m3": 7.596296434571715e-06
+          },
+          "replay": {
+            "area_l1_m2": 0.00523112123412572,
+            "moment_l1_m3": 7.69899345079314e-06
+          }
+        },
+        "files_sha256": {
+          "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+          "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+        }
+      },
+      "FreeLIFE": {
+        "errors": {
+          "plic": {
+            "area_l1_m2": 0.015903237511241234,
+            "moment_l1_m3": 2.4108305167417662e-05
+          },
+          "replay": {
+            "area_l1_m2": 0.015874243612732444,
+            "moment_l1_m3": 2.404837865421206e-05
+          }
+        },
+        "files_sha256": {
+          "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+          "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+        }
+      },
+      "MooNMD": {
+        "errors": {
+          "plic": {
+            "area_l1_m2": 0.009860946545184695,
+            "moment_l1_m3": 1.456610880233734e-05
+          },
+          "replay": {
+            "area_l1_m2": 0.009890292585547036,
+            "moment_l1_m3": 1.4610323480242356e-05
+          }
+        },
+        "files_sha256": {
+          "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+          "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+        }
+      }
+    },
+    "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2"
   }
 ]
