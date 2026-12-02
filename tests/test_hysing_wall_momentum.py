@@ -101,11 +101,14 @@ def test_variable_viscosity_shear_supplies_body_acceleration(monkeypatch):
     s.step(dt)
 
 
-@pytest.mark.parametrize(("harmonic", "plic_vertex"), [(False, False), (True, False), (True, True)])
-def test_stress_work_and_stable_step_on_heterogeneous_rectangle(harmonic, plic_vertex):
+@pytest.mark.parametrize(("harmonic", "plic_vertex", "plic_normal"), [
+    (False, False, False), (True, False, False), (True, True, False),
+    (False, False, True), (True, True, True),
+])
+def test_stress_work_and_stable_step_on_heterogeneous_rectangle(harmonic, plic_vertex, plic_normal):
     cfg = TwoPhaseConfig(enabled=True, top_atmosphere=False, sealed_pressure_gauge=True,
                          hysing_walls=True, conservative_viscous_stress=True, harmonic_vertex_viscosity=harmonic,
-                         plic_vertex_fraction=plic_vertex, mu_liquid=4., mu_gas=0.1, rho_liquid=100., rho_gas=1.)
+                         plic_vertex_fraction=plic_vertex, plic_normal_viscosity=plic_normal, mu_liquid=4., mu_gas=0.1, rho_liquid=100., rho_gas=1.)
     s = TwoPhaseSolver(GridConfig(nx=5, ny=4, length=2., height=1.), cfg)
     s.set_alpha(torch.rand(s.alpha.shape, generator=torch.Generator().manual_seed(32),
                            dtype=s.alpha.dtype))
@@ -285,3 +288,15 @@ def test_reconstructed_vertex_transmits_shifted_layer_traction(offset):
     for angle in (0., 90.):
         r = measure(32, angle, 100., offset, True, plic_vertex=True)
         assert r["peak_force_times_h_over_traction"] < 5.e-12
+
+
+@pytest.mark.parametrize("angle", [-65., -30., 15., 45., 120.])
+def test_oblique_normal_tractions_with_exact_planar_reconstruction(angle):
+    from scripts.verify_layered_shear import measure
+
+    control = measure(32, angle, 100., .25, True, True, reconstruction="elvira")
+    geometric = measure(32, angle, 100., .25, True, True, plic_normal=True, reconstruction="elvira")
+    exact = geometric["max_stress_error_over_traction"]
+    assert max(exact["xx"], exact["yy"]) < 5.e-12
+    assert exact["xy"] == control["max_stress_error_over_traction"]["xy"]
+    assert max(control["max_stress_error_over_traction"][k] for k in ("xx", "yy")) > .1

@@ -437,3 +437,18 @@ def test_vertex_dual_integrals_of_diagonal_plane():
     for method in ("youngs", "elvira"):
         measured = vertex_liquid_fraction(alpha, method=method)
         torch.testing.assert_close(measured[2:-2, 2:-2], expected[2:-2, 2:-2], rtol=0., atol=2e-14)
+
+
+def test_cell_midline_lengths_for_shifted_vertical_interface():
+    from tensorfvm.vof_plic import centreline_liquid_fractions
+
+    for fraction, vertical in ((.25, 0.), (.5, .5), (.75, 1.)):
+        alpha = torch.ones((5, 7), dtype=torch.float64)
+        alpha[:, :3] = 0.
+        alpha[:, 3] = fraction
+        for phase in (alpha, 1.-alpha):
+            fx, fy = centreline_liquid_fractions(phase)
+            torch.testing.assert_close(fx, phase, rtol=0., atol=2.e-15)
+            expected = phase.clone()
+            expected[:, 3] = vertical if phase is alpha else 1.-vertical
+            torch.testing.assert_close(fy, expected, rtol=0., atol=2.e-15)

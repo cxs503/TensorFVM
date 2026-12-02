@@ -43,7 +43,7 @@ from .two_phase_vof import (
     mixture_viscosity,
 )
 from .free_surface_bc import FreeSurfaceBC
-from .vof_plic import advect_plic, vertex_liquid_fraction
+from .vof_plic import advect_plic, centreline_liquid_fractions, vertex_liquid_fraction
 from .registry import capability
 
 
@@ -196,8 +196,12 @@ class TwoPhaseConfig:
     harmonic_vertex_viscosity: bool = False
     # Integrate reconstructed phase volumes on the vertex dual rectangle.
     plic_vertex_fraction: bool = False
+    # Evaluate normal stress using material lengths between MAC velocities.
+    plic_normal_viscosity: bool = False
 
     def __post_init__(self):
+        if self.plic_normal_viscosity and not self.conservative_viscous_stress:
+            raise ValueError("plic_normal_viscosity requires conservative_viscous_stress")
         if self.plic_vertex_fraction and not self.harmonic_vertex_viscosity:
             raise ValueError("plic_vertex_fraction requires harmonic_vertex_viscosity")
         if self.harmonic_vertex_viscosity and not self.conservative_viscous_stress:
@@ -876,6 +880,13 @@ class TwoPhaseSolver:
         lids = 0.5 * (mu[[0, -1], :-1] + mu[[0, -1], 1:])
         return vertex, lids
 
+    def _normal_viscosities(self):
+        if not self.tp.plic_normal_viscosity:
+            return self.mu_field, self.mu_field
+        fx, fy = centreline_liquid_fractions(self.alpha, method=self.tp.plic_reconstruction)
+        materials = self.props.mu_liquid, self.props.mu_gas
+        return mixture_viscosity(fx, *materials), mixture_viscosity(fy, *materials)
+
     def _stress_viscous_rate(self):
         """Maximum absolute row sum bound for the density-scaled stress operator."""
         mu, rho = self.mu_field, self.rho_field
@@ -885,8 +896,9 @@ class TwoPhaseSolver:
         shear_mu[[0, -1], 1:-1] = lids
         # Each normal stress difference couples two same-component faces per
         # cell. Each shear stress also couples two transverse faces per vertex.
-        mu_x = mu[:, :-1] + mu[:, 1:]
-        mu_y = mu[:-1] + mu[1:]
+        normal_x, normal_y = self._normal_viscosities()
+        mu_x = normal_x[:, :-1] + normal_x[:, 1:]
+        mu_y = normal_y[:-1] + normal_y[1:]
         adjacent_y = shear_mu[1:, 1:-1] + shear_mu[:-1, 1:-1]
         adjacent_x = shear_mu[1:-1, 1:] + shear_mu[1:-1, :-1]
         row_u = (4*mu_x/self.dx**2 + 2*adjacent_y*(1/self.dy**2 + 1/(self.dx*self.dy)))
@@ -894,12 +906,12 @@ class TwoPhaseSolver:
         return max((2*row_u/(rho[:, :-1] + rho[:, 1:])).max().item(),
                    (2*row_v/(rho[:-1] + rho[1:])).max().item())
 
-    def _hysing_stress_forces(self, u, v):
-        """Full Newtonian stress on all evolved faces of the mixed-wall box."""
-        mu = self.mu_field
-        normal_x = 2.0 * mu * (u[:, 1:] - u[:, :-1]) / self.dx
-        normal_y = 2.0 * mu * (v[1:] - v[:-1]) / self.dy
-        shear = mu.new_zeros((self.ny+1, self.nx+1))
+    def _hysing_stresses(self, u, v):
+        """Normal stresses at cell centres and shear stress at vertices."""
+        mu_x, mu_y = self._normal_viscosities()
+        normal_x = 2.0 * mu_x * (u[:, 1:] - u[:, :-1]) / self.dx
+        normal_y = 2.0 * mu_y * (v[1:] - v[:-1]) / self.dy
+        shear = mu_x.new_zeros((self.ny+1, self.nx+1))
         vertex_mu, lids = self._stress_viscosities()
         shear[1:-1, 1:-1] = vertex_mu * ((u[1:, 1:-1] - u[:-1, 1:-1]) / self.dy
                                         + (v[1:-1, 1:] - v[1:-1, :-1]) / self.dx)
@@ -907,6 +919,11 @@ class TwoPhaseSolver:
         # supplies tangential traction and v vanishes along the whole wall.
         shear[0, 1:-1] = 2*lids[0] * u[0, 1:-1] / self.dy
         shear[-1, 1:-1] = -2*lids[1] * u[-1, 1:-1] / self.dy
+        return normal_x, normal_y, shear
+
+    def _hysing_stress_forces(self, u, v):
+        """Full Newtonian stress divergence on evolved faces of the mixed-wall box."""
+        normal_x, normal_y, shear = self._hysing_stresses(u, v)
         return ((normal_x[:, 1:] - normal_x[:, :-1]) / self.dx
                 + (shear[1:, 1:-1] - shear[:-1, 1:-1]) / self.dy,
                 (normal_y[1:] - normal_y[:-1]) / self.dy

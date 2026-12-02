@@ -392,6 +392,22 @@ def reconstruct(
     return n, plane_constant(alpha, n)
 
 
+def centreline_liquid_fractions(alpha, *, method="youngs"):
+    """PLIC liquid lengths along the horizontal and vertical cell midlines."""
+    normal, offset = reconstruct(alpha, method=method)
+    nx, ny = normal.unbind(dim=-1)
+
+    def length(coefficient, transverse):
+        # On the midline the liquid satisfies coefficient*s <= rhs, 0<=s<=1.
+        rhs = offset - .5 * transverse
+        magnitude = coefficient.abs()
+        fraction = (rhs - coefficient.clamp_max(0.)) / torch.where(magnitude > 0., magnitude, 1.)
+        parallel = torch.where(rhs == 0., .5, (rhs > 0.).to(rhs.dtype))
+        return torch.where(magnitude > 0., fraction.clamp(0., 1.), parallel)
+
+    return length(nx, ny), length(ny, nx)
+
+
 def vertex_liquid_fraction(alpha, *, method="youngs"):
     """Mean liquid fraction in each interior vertex-centred dual rectangle."""
     # The plane coefficients and integration bounds both use unit-cell
