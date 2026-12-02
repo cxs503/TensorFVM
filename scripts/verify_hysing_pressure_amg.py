@@ -12,7 +12,7 @@ else:
     from verify_hysing_units import make_hysing_solver
 
 
-def manufactured(n, method, case=2):
+def manufactured(n, method, case=2, *, initial_pressure_scale=None):
     solver = make_hysing_solver(case, n, "plic", pressure_preconditioner=method)
     nx, ny = solver.nx, solver.ny
     x = torch.arange(nx+1, dtype=solver.p.dtype) / nx
@@ -30,6 +30,9 @@ def manufactured(n, method, case=2):
     rho = solver.rho_field
     predicted_u[:, 1:-1] += dt*exact.diff(dim=1)/(solver.dx*.5*(rho[:, 1:]+rho[:, :-1]))
     predicted_v[1:-1] += dt*exact.diff(dim=0)/(solver.dy*.5*(rho[1:]+rho[:-1]))
+    if initial_pressure_scale is not None:
+        solver.tp.warm_start_pressure = True
+        solver._last_dp = initial_pressure_scale * exact
     start = time.perf_counter()
     pressure = solver._projection_pressure(predicted_u, predicted_v, dt)
     elapsed = time.perf_counter() - start
@@ -37,6 +40,7 @@ def manufactured(n, method, case=2):
     return dict(cells_per_diameter=n, case=case, method=method,
                 density_ratio=solver.tp.rho_liquid/solver.tp.rho_gas,
                 iterations=solver.cg_diagnostics["iterations"], converged=solver.cg_diagnostics["converged"],
+                residual=solver.cg_diagnostics["residual"], rhs_norm=solver.cg_diagnostics["rhs_norm"],
                 pressure_max_error_pa=float((pressure-exact).abs().max()),
                 pressure_mean_pa=float(pressure.mean()),
                 velocity_max_error_m_s=max(float((corrected_u-u).abs().max()), float((corrected_v-v).abs().max())),
@@ -71,7 +75,18 @@ def coupled(n, steps):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cpd", type=int, nargs="+", default=[16, 32, 64])
+    parser.add_argument("--warm-start-control", action="store_true",
+                        help="start from manufactured pressures inside and outside the solver tolerance")
     args = parser.parse_args()
+    if args.warm_start_control:
+        runs = []
+        for n in args.cpd:
+            for method in ("jacobi", "amg"):
+                for scale in (1.+1.e-12, 1.01):
+                    run = manufactured(n, method, initial_pressure_scale=scale)
+                    runs.append(dict(initial_pressure_scale=scale, **run))
+        print(json.dumps(runs, indent=2, allow_nan=False))
+        raise SystemExit(0)
     result = dict(manufactured=[manufactured(n, method, case) for n in args.cpd for case in (1, 2)
                                 for method in ("jacobi", "amg")],
                   coupled=[coupled(n, 12) for n in args.cpd])

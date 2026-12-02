@@ -26,3 +26,15 @@ The full 3 s Case 2 runs retain the nominal Jacobi control's late observable val
 ```sh
 PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_hysing_late_drainage.py /path/to/lethe --pressure-preconditioner amg
 ```
+
+## Initial residual in a warm pressure solve
+
+When a saved pressure correction is used as the next initial guess, the solver explicitly evaluates its residual with the current density field and boundary conditions. A residual within the PCG stopping tolerance returns immediately and records the measured norm. This also skips AMG construction for that solve.
+
+On the Case 2 manufactured MAC problem, scaling the exact pressure by 1 + 10⁻¹² gives a nonzero initial residual within tolerance at 8, 16 and 32 cells per diameter. Both preconditioners accept it with zero iterations. The largest corrected velocity error is 4.97 × 10⁻¹⁴ m/s. Starting instead from 1.01 times the exact pressure requires 105, 222 and 453 Jacobi-preconditioned iterations or 7, 9 and 11 AMG-preconditioned iterations. These are manufactured initial guesses. [Residuals, exact-field errors and iteration counts](artifacts/leg_hysing/warm_pressure_control.json)
+
+~~~sh
+export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_hysing_pressure_amg.py --cpd 8 16 32 --warm-start-control
+python -m pytest -q tests/test_two_phase_pressure_amg.py tests/test_two_phase_adjoint_projection.py
+~~~

@@ -1446,12 +1446,14 @@ class TwoPhaseSolver:
                                    "converged": True, "residual_history": []}
             self._last_dp = None
             return torch.zeros_like(b)
+        target = max(norm * 1e-10, 1e-14)
         if (self.tp.warm_start_pressure and self._last_dp is not None
                 and self._last_dp.shape == b.shape):
             q = self._last_dp.clone()
             r = b - matvec_proj(q)
-            if torch.count_nonzero(r).item() == 0:
-                self.cg_diagnostics = {"rhs_norm": norm, "iterations": 0, "residual": 0.,
+            initial_residual = torch.linalg.vector_norm(r).item()
+            if initial_residual <= target:
+                self.cg_diagnostics = {"rhs_norm": norm, "iterations": 0, "residual": initial_residual,
                                        "converged": True, "residual_history": []}
                 return q
         else:
@@ -1462,7 +1464,6 @@ class TwoPhaseSolver:
             precondition = self._step_amg_preconditioner(diag, ce_e, cn_n, gauge_weight)
         z = r / diag if precondition is None else precondition(r)
         direction, rz = z.clone(), torch.sum(r * z)
-        target = max(norm * 1e-10, 1e-14)
         self.cg_diagnostics = {"rhs_norm": norm, "iterations": 0, "residual": norm,
                                "converged": False, "residual_history": []}
         for _ in range(max(500, nx * ny)):

@@ -112,3 +112,18 @@ def test_uniform_amg_checkpoint_rebuilds_and_resumes_same_wave():
     assert resumed._uniform_amg_cache[-1] is not solver._uniform_amg_cache[-1]
     for field in ("alpha", "u", "v", "p"):
         assert torch.equal(getattr(solver, field), getattr(resumed, field))
+
+
+@pytest.mark.parametrize("method", ["jacobi", "amg"])
+def test_warm_projection_uses_the_same_tolerance_before_and_during_cg(method):
+    if method == "amg":
+        pytest.importorskip("pyamg")
+    from scripts.verify_hysing_pressure_amg import manufactured
+
+    close = manufactured(8, method, initial_pressure_scale=1. + 1.e-12)
+    assert close["converged"] and close["iterations"] == 0
+    assert 0. < close["residual"] <= max(1.e-14, 1.e-10 * close["rhs_norm"])
+    assert close["velocity_max_error_m_s"] < 1.e-11
+    farther = manufactured(8, method, initial_pressure_scale=1.01)
+    assert farther["iterations"] > 0 and farther["converged"]
+    assert farther["pressure_max_error_pa"] < 1.e-8
