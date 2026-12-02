@@ -104,12 +104,12 @@ def drainage(solver, fields, dt_factor=1.):
 
 
 def run(n, checkout, late_curvature, late_reconstruction="youngs", pressure_preconditioner="jacobi",
-        exact_disc=False, late_dt_factor=1., measure_overlap=False, reconstruction_start_s=2.5, half_face_velocities=False):
+        exact_disc=False, late_dt_factor=1., measure_overlap=False, reconstruction_start_s=2.5, half_face_velocities=False, directional_momentum=False):
     if reconstruction_start_s not in (1., 1.5, 2., 2.5):
         raise ValueError("switch reconstruction at an existing observation time")
     solver = make_hysing_solver(2, n, "plic", mass_momentum=True, conservative_stress=True,
                                 harmonic_vertex=True, record_plic_fluxes=True, pressure_preconditioner=pressure_preconditioner,
-                                exact_disc=exact_disc, half_face_velocities=half_face_velocities)
+                                exact_disc=exact_disc, half_face_velocities=half_face_velocities, directional_momentum=directional_momentum)
     initial_gas = float((1. - solver.alpha).sum()) * solver.dx * solver.dy
     for end in (1., 1.5, 2., 2.5):
         window(solver, end)
@@ -120,6 +120,7 @@ def run(n, checkout, late_curvature, late_reconstruction="youngs", pressure_prec
     if measure_overlap:
         result["geometric_overlap"] = geometric_overlap(solver.alpha, solver.dx, solver.dy, checkout, late_reconstruction)
     result["pressure_preconditioner"] = pressure_preconditioner
+    result["directional_momentum"] = directional_momentum
     result["half_face_velocities"] = half_face_velocities
     result["reconstruction_start_s"] = reconstruction_start_s
     result["initial_gas_m2"] = initial_gas
@@ -166,10 +167,11 @@ if __name__ == "__main__":
     parser.add_argument("--pressure-preconditioner", choices=("jacobi", "amg"), default="jacobi")
     parser.add_argument("--exact-disc", action="store_true", help="integrate the initial disk over each cell")
     parser.add_argument("--half-face-velocities", action="store_true", help="linearly reconstruct PLIC half-face speeds throughout")
+    parser.add_argument("--directional-momentum", action="store_true", help="upwind opposing PLIC mass transfers separately")
     args = parser.parse_args()
     if not 0. < args.late_dt_factor <= 1.:
         parser.error("late dt factor must lie in (0, 1]")
     runs = {n: run(n, args.lethe_checkout, args.late_curvature, args.late_reconstruction,
                    args.pressure_preconditioner, args.exact_disc, args.late_dt_factor, args.geometric_overlap,
-                   args.reconstruction_start, args.half_face_velocities) for n in args.cpd}
+                   args.reconstruction_start, args.half_face_velocities, args.directional_momentum) for n in args.cpd}
     print(json.dumps(report(runs), indent=2, allow_nan=False))

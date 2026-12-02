@@ -788,7 +788,14 @@ def _sweep_impl(
         offset = torch.where(positive, cw[..., None], ce[..., None])
         lower = speed.new_tensor((0., .5))
         offset = offset - along*torch.where(positive, 1.-width, 0.) - across*lower
-        flux = (.5*speed*cut_area(along*width, .5*across, offset)).sum(dim=-1)
+        half_liquid = .5*speed*cut_area(along*width, .5*across, offset)
+        flux = half_liquid.sum(dim=-1)
+        if ledger is not None:
+            tag = "x" if axis == 1 else "y"
+            gas_positive = (.5*speed-half_liquid).clamp_min(0.).sum(dim=-1)
+            liquid_positive = half_liquid.clamp_min(0.).sum(dim=-1)
+            ledger["gas_positive_"+tag] = gas_positive if axis == 1 else gas_positive.T.contiguous()
+            ledger["liquid_positive_"+tag] = liquid_positive if axis == 1 else liquid_positive.T.contiguous()
     if ledger is not None:
         gas_flux = cour - flux
         if axis == 1:
@@ -861,6 +868,8 @@ def advect_plic(
         their discrete differences plus ``gas_compression`` and
         ``gas_bounds_change``. The ledger also records ``first_axis`` and
         ``first_sweep_alpha`` for momentum transport on the same sweeps.
+        Half-face transport additionally records the positive-direction
+        gas and liquid volumes on each axis (gas_positive_x/y and liquid_positive_x/y).
     diagnostics : dict, optional
         Filled with ``sweeps`` (per-sweep clipped volume, ``|ΔV|/Σα``) and
         ``final_imbalance`` when ``conservative_bounds`` is on.
@@ -932,6 +941,9 @@ def advect_plic(
             ledger["gas_bounds_change"] += a - bounded
         a = bounded
     if ledger is not None:
+        if not half_face_velocities:
+            for key in ("gas_positive_x", "liquid_positive_x", "gas_positive_y", "liquid_positive_y"):
+                flux_ledger.pop(key, None)
         flux_ledger.update(ledger)
     return a.to(dtype=alpha.dtype, device=alpha.device)
 

@@ -213,6 +213,8 @@ class TwoPhaseConfig:
     stress_reconstruction: str | None = None
     #: Tangential linear reconstruction of the two PLIC half-face transport speeds.
     plic_half_face_velocities: bool = False
+    #: Upwind opposing mass transfers separately on staggered momentum cells.
+    directional_plic_momentum: bool = False
 
     def __post_init__(self):
         if self.pressure_preconditioner not in ("jacobi", "amg"):
@@ -231,6 +233,8 @@ class TwoPhaseConfig:
             raise ValueError("stress_reconstruction must be youngs, elvira or None")
         if self.stress_reconstruction is not None and not (self.plic_vertex_fraction or self.plic_normal_viscosity):
             raise ValueError("stress_reconstruction requires geometric vertex or normal viscosity")
+        if self.directional_plic_momentum and not (self.plic_half_face_velocities and self.momentum_advection_scheme == "plic_mass"):
+            raise ValueError("directional PLIC momentum requires plic_mass and half-face velocities")
         if self.plic_half_face_velocities and self.vof_scheme != "plic":
             raise ValueError("half-face velocities require PLIC transport")
         if self.plic_reconstruction not in ("youngs", "elvira"):
@@ -1449,19 +1453,28 @@ class TwoPhaseSolver:
 
         alpha_mid = self.plic_flux_ledger["first_sweep_alpha"]
         mid = mixture_density(alpha_mid, liquid, gas)
-        return self._split_dual_increment(u, v, mx, my, mid, rho_u, rho_v)
+        forward = None
+        if self.tp.directional_plic_momentum:
+            ledger = self.plic_flux_ledger
+            forward = (liquid*ledger["liquid_positive_x"] + gas*ledger["gas_positive_x"],
+                       liquid*ledger["liquid_positive_y"] + gas*ledger["gas_positive_y"])
+        return self._split_dual_increment(u, v, mx, my, mid, rho_u, rho_v, forward)
 
-    def _split_dual_increment(self, u, v, mx, my, mid, rho_u, rho_v):
+    def _split_dual_increment(self, u, v, mx, my, mid, rho_u, rho_v, forward=None):
         """Use the PLIC sweep order and intermediate face masses for the donors."""
         first = self.plic_flux_ledger["first_axis"]
         mid_u = 0.5*(mid[:, :-1] + mid[:, 1:])
         mid_v = 0.5*(mid[:-1] + mid[1:])
         # A dual face lies midway between two primal faces. The average of
         # their integrated mass fluxes is shared by both adjacent dual cells.
-        dual_u = (0.5*(my[:, :-1]+my[:, 1:]), 0.5*(mx[:, :-1]+mx[:, 1:]))
-        dual_v = (0.5*(my[:-1]+my[1:]), 0.5*(mx[:-1]+mx[1:]))
+        def dual_fluxes(x, y):
+            return ((.5*(y[:, :-1]+y[:, 1:]), .5*(x[:, :-1]+x[:, 1:])),
+                    (.5*(y[:-1]+y[1:]), .5*(x[:-1]+x[1:])))
 
-        def transport(field, component, fluxes, mass_mid, mass_final):
+        dual_u, dual_v = dual_fluxes(mx, my)
+        forward_u, forward_v = (None, None) if forward is None else dual_fluxes(*forward)
+
+        def transport(field, component, fluxes, forward_fluxes, mass_mid, mass_final):
             interior = (slice(None), slice(1, -1)) if component == 1 else (slice(1, -1), slice(None))
 
             def donor_influx(state, axis):
@@ -1473,8 +1486,12 @@ class TwoPhaseSolver:
                 else:
                     lower = torch.cat((centre[:1], centre[:-1]), dim=0)
                     upper = torch.cat((centre[1:], centre[-1:]), dim=0)
-                return (flux[:-1].clamp_min(0.)*(lower-centre)
-                        - flux[1:].clamp_max(0.)*(upper-centre)).transpose(0, axis)
+                if forward_fluxes is None:
+                    positive, negative = flux.clamp_min(0.), flux.clamp_max(0.)
+                else:
+                    positive = forward_fluxes[axis].transpose(0, axis)
+                    negative = (flux-positive).clamp_max(0.)
+                return (positive[:-1]*(lower-centre) - negative[1:]*(upper-centre)).transpose(0, axis)
 
             delta = donor_influx(field, first) / mass_mid
             interim = field.clone()
@@ -1487,8 +1504,8 @@ class TwoPhaseSolver:
             delta = interim[interior] - field[interior]
             return delta + (donor_influx(interim, second) - source*delta)/mass_final
 
-        return (transport(u, 1, dual_u, mid_u, rho_u),
-                transport(v, 0, dual_v, mid_v, rho_v))
+        return (transport(u, 1, dual_u, forward_u, mid_u, rho_u),
+                transport(v, 0, dual_v, forward_v, mid_v, rho_v))
 
     def _projection_step(self, dt: float) -> dict:
         """Chorin projection step for two-phase flow on staggered MAC grid.

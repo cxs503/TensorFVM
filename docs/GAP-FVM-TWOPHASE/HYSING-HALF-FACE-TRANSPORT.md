@@ -56,3 +56,5 @@ python scripts/verify_hysing_fragment_shear.py "$LETHE" --cpd 16 32 64 --half-fa
 python scripts/verify_hysing_units.py --duration .1 --vof-scheme plic --mass-momentum --conservative-stress --harmonic-vertex --pressure-preconditioner amg --half-face-velocities
 python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 32 64 --pressure-preconditioner amg --geometric-overlap --half-face-velocities
 ```
+
+The [directional momentum comparison](HYSING-COUNTERFLOW-MOMENTUM.md) tests how opposing phase transfers on these faces carry tangential momentum.
