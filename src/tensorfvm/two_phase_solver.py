@@ -967,13 +967,16 @@ class TwoPhaseSolver:
         """Largest explicit step this discretisation tolerates right now.
 
         The transient predictor is explicit in convection, diffusion and
-        surface tension, so the step is the minimum of three limits:
+        surface tension, so the step respects three limits:
 
         * CFL on the MAC faces: ``dt ≤ cfl·h/|u|_max``;
         * explicit viscous diffusion: ``dt ≤ 0.25·h²/ν_max`` with
           ``ν = μ/ρ`` taken *per cell* (the gas phase is the restrictive one in
           an air/water pair, its kinematic viscosity is ~30× the liquid's);
         * capillary wave: ``dt ≤ c·sqrt(ρ_l h³/(2πσ))`` (Brackbill et al. 1992).
+
+        When convection is included in the momentum predictor, the advective
+        and diffusive rates share its explicit step budget.
 
         ``h = min(dx, dy)``.  Returns a positive finite float; callers that step
         manually must respect it or the interface transport raises (PLIC
@@ -993,6 +996,12 @@ class TwoPhaseSolver:
             dt_cap = capillary_safety * math.sqrt(
                 self.props.rho_liquid * h ** 3 / (2.0 * math.pi * self.props.sigma))
         dt = min(dt_cfl, dt_visc, dt_cap)
+        if self.tp.momentum_advection and dt > 0.0 and umax > 0.0 and math.isfinite(dt_visc):
+            # Both upwind transport and the Laplacian draw from the centre
+            # coefficient of the same explicit Euler predictor. Their rates
+            # add. Taking only the smaller individual step can make this
+            # coefficient negative even when each individual limit holds.
+            dt = min(dt, 1.0 / (1.0 / dt_cfl + 1.0 / dt_visc))
         if not math.isfinite(dt) or dt <= 0.0:
             raise ValueError("no finite stable step (check velocities and properties)")
         return float(dt)

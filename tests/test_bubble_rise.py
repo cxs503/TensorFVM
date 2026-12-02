@@ -242,3 +242,19 @@ def test_stable_time_step_respects_its_limits():
     # and a stiff capillary case must return a smaller step than a slack one
     solver2 = _solver(nx=16, ny=32, sigma=100.0, surface_tension=True)
     assert solver2.stable_time_step() < dt
+
+
+
+def test_advective_diffusive_predictor_has_nonnegative_centre_weight():
+    solver = _solver(momentum_advection=True, mu_liquid=0.1)
+    solver.set_alpha(torch.ones_like(solver.alpha))
+    solver.u.fill_(0.5)
+    solver.v.fill_(0.5)
+    # On a uniform square mesh the upwind stencil removes (|u|+|v|)/h
+    # times the centre value and the Laplacian removes 4*nu/h**2.
+    h = solver.dx
+    centre_loss = 1.0 / h + 4.0 * 0.1 / h**2
+    dt = solver.stable_time_step()
+    assert 1.0 - dt * centre_loss >= 0.0
+    separate_step = min(0.4 * h / 0.5, 0.25 * h**2 / 0.1)
+    assert 1.0 - separate_step * centre_loss < 0.0
