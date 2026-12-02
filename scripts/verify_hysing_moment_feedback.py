@@ -8,19 +8,21 @@ from tensorfvm.two_phase_solver import TwoPhaseSolver
 from tensorfvm.twophase_gap import make_hysing_solver
 
 if __package__:
+    from .verify_hysing_component_mass import component_inventory
     from .hysing_moment_repair import repair
     from .verify_hysing_featflow import records, SOURCE
     from .verify_hysing_geometric_overlap import advance
     from .verify_hysing_moment_history import plic_moments
     from .verify_hysing_moment_step import trial
-    from .verify_hysing_reference_grid import polygon_cell_moments
+    from .verify_hysing_reference_grid import fraction_overlap, polygon_cell_moments
 else:
+    from verify_hysing_component_mass import component_inventory
     from hysing_moment_repair import repair
     from verify_hysing_featflow import records, SOURCE
     from verify_hysing_geometric_overlap import advance
     from verify_hysing_moment_history import plic_moments
     from verify_hysing_moment_step import trial
-    from verify_hysing_reference_grid import polygon_cell_moments
+    from verify_hysing_reference_grid import fraction_overlap, polygon_cell_moments
 
 
 def dual_donor_increment(field,component,mass_x,mass_y,new_density):
@@ -80,6 +82,14 @@ class FeedbackSolver(TwoPhaseSolver):
         return dual_donor_increment(u,1,mx,my,rho_u),dual_donor_increment(v,0,mx,my,rho_v)
 
 
+def fragment_areas(gas,h):
+    """Report detached gas and the gas below the observation threshold separately."""
+    rows=component_inventory(1.-gas,h,h,(.01,.1,.5),4)
+    return [dict(threshold=row["threshold"],count=len(row["components"]),
+                 detached_m2=sum(c["area_m2"] for c in row["components"][1:]),
+                 excluded_m2=row["excluded_gas_m2"]) for row in rows]
+
+
 def run(directory,n,start):
     import copy
     base=make_hysing_solver(2,n,"plic",solver_type=FeedbackSolver,mass_momentum=True,conservative_stress=True,
@@ -111,12 +121,14 @@ def run(directory,n,start):
         f=1.-s.alpha
         m=s.moments if key=="moments" else plic_moments(s.alpha)
         errors={g:dict(area_l1_m2=float((f-a).abs().sum())*s.dx**2,
-                       moment_l1_m3=float((m-b).abs().sum())*s.dx**3) for g,((a,b),_) in reference.items()}
-        output[key]=dict(errors=errors,peak_divergence_per_s=peak_divergence[key],
+                       moment_l1_m3=float((m-b).abs().sum())*s.dx**3,
+                       skirt=fraction_overlap(f,a,s.dx,s.dy)["skirt"]) for g,((a,b),_) in reference.items()}
+        output[key]=dict(errors=errors,fragments=fragment_areas(f,s.dx),peak_divergence_per_s=peak_divergence[key],
                          gas_area_delta_m2=float((base.alpha-s.alpha).sum())*s.dx**2,
                          max_velocity_difference_from_baseline_m_s=max(float((getattr(s,k)-getattr(solvers["baseline"],k)).abs().max()) for k in ("u","v")))
     return dict(cpd=n,start_s=start,end_s=solvers["baseline"].time,steps=steps,methods=output,
-                source=SOURCE,files_sha256={g:r[1] for g,r in reference.items()})
+                source=SOURCE,reference_fragments={g:fragment_areas(r[0][0],base.dx) for g,r in reference.items()},
+                files_sha256={g:r[1] for g,r in reference.items()})
 
 
 if __name__=="__main__":

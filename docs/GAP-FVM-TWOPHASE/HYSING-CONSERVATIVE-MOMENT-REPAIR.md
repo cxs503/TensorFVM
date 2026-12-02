@@ -12,6 +12,9 @@ Start with the bounded-area, trapezoidal-source update on the frozen Case 2 MAC 
 | 32 | TP2D | 127 | 32 | 323 | 2.688e-06 | 5.949e-06 | 2.674e-06 |
 | 32 | FreeLIFE | 122 | 32 | 403 | 4.021e-06 | 6.989e-06 | 4.15e-06 |
 | 32 | MooNMD | 140 | 32 | 345 | 2.949e-06 | 5.383e-06 | 3.145e-06 |
+| 64 | TP2D | 232 | 32 | 554 | 3.062e-07 | 1.002e-06 | 5.893e-07 |
+| 64 | FreeLIFE | 235 | 32 | 518 | 5.246e-07 | 1.125e-06 | 5.462e-07 |
+| 64 | MooNMD | 289 | 32 | 634 | 4.507e-07 | 1.051e-06 | 5.168e-07 |
 
 Every completed one-step row has zero remaining infeasible cells at the 1e-12 unit-cell moment threshold. The sum of each vector correction component is below 1e-13 m³. Feasibility can require changing several neighbouring cells. The error against the transported reference polygon can therefore increase, even when the closest repair minimizes the change from the original numerical update.
 

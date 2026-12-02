@@ -16,3 +16,24 @@ At 16 cells per diameter the coupled moment branch increases the terminal area e
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 16 --start 2.95
 ```
+
+## Terminal skirt and detached gas
+
+The skirt occupies the part of the domain below 0.8125 m. For cell averages the overlap sums the smaller gas fraction in each cell and the union sums the larger. The Jaccard index divides the overlap by that union. The area L1 includes both excess and missing gas. The baseline, donor control and moment solver have separate velocity histories.
+
+| Cells per diameter | Reference | Reference skirt (cm²) | Baseline L1 (cm²) | Donor L1 | Moments L1 | Baseline Jaccard | Donor | Moments |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| 16 | TP2D | 22.052 | 71.805 | 71.758 | 71.584 | 0.082 | 0.083 | 0.084 |
+| 16 | FreeLIFE | 51.906 | 59.155 | 59.021 | 58.718 | 0.319 | 0.320 | 0.322 |
+| 16 | MooNMD | 22.031 | 58.089 | 58.255 | 58.287 | 0.186 | 0.185 | 0.185 |
+
+For each field and gas fraction threshold, count face-connected components and integrate gas in every component except the largest. Each entry gives the total component count followed by detached area in cm². Subthreshold gas is tracked in the JSON archive. The same observation is applied to the published outlines after projecting them onto the solver grid.
+
+| Cells per diameter | Field | 1% threshold | 10% threshold | 50% threshold |
+|---:|---|---:|---:|---:|
+| 16 | TP2D | 3 / 21.95 | 3 / 20.48 | 3 / 16.46 |
+| 16 | FreeLIFE | 1 / 0.00 | 3 / 41.99 | 3 / 10.50 |
+| 16 | MooNMD | 1 / 0.00 | 1 / 0.00 | 1 / 0.00 |
+| 16 | baseline | 3 / 62.45 | 3 / 62.45 | 3 / 41.28 |
+| 16 | plic_donor | 3 / 62.45 | 3 / 62.45 | 3 / 41.31 |
+| 16 | moments | 3 / 62.42 | 3 / 62.42 | 3 / 41.14 |
