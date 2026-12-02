@@ -140,5 +140,7 @@ The coupled comparison adds `--donor-volume-fit lvira` to the 2–3 s feedback r
 |---:|---:|---|---:|---:|---:|---:|
 | 8 | 22 | Youngs | 643.39 | 596.03 | 575.85 | 40.384 |
 | 8 | 22 | LVIRA | 607.49 | 519.26 | 540.00 | 38.652 |
+| 16 | 57 | Youngs | 172.90 | 228.36 | 159.53 | 6.982 |
+| 16 | 57 | LVIRA | 184.45 | 251.88 | 158.91 | 6.504 |
 
-On the coarsest grid, volume fitting improves all three terminal contour errors and the speed RMS. Native PLIC in the same run has a lower speed RMS of 38.005 mm/s. [Common times, gas balance, trajectory errors and terminal contour errors](artifacts/leg_hysing/donor_volume_fit_feedback.json)
+On the coarsest grid, volume fitting improves all three terminal contour errors and the speed RMS. Native PLIC in the same run has a lower speed RMS of 38.005 mm/s. At 16 cells the fitted normal reduces speed RMS by 0.478 mm/s and slightly improves the MooNMD contour. The TP2D and FreeLIFE contour errors increase by 11.55 and 23.52 cm². [Common times, gas balance, trajectory errors and terminal contour errors](artifacts/leg_hysing/donor_volume_fit_feedback.json)
