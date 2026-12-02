@@ -49,3 +49,17 @@ On the 16-cell parent Hysing mesh the optional donor-centroid limiter gives term
 ```sh
 python scripts/verify_hysing_corner_transport.py --native-directory "$FEATFLOW" --moments --cpd 16 32 64
 ```
+
+## Variable shear and material momentum
+
+The geometric moment solver can integrate the phase volumes crossing each physical face for a shear displacement that varies linearly within each row or column. Use `shear_periodic_moments(..., flux_ledger=ledger, face_fluxes=True)` for edge displacements up to one cell. The ledger includes the signed gas volume and the positive gas and liquid volumes in units of one cell volume. Opposed streams can exchange material even when their net face volume is zero.
+
+Test four strip orientations, two widths, both shear axes and three velocity profiles. For each original strip, clip its donor polygon against the straight lines corresponding to the final position crossing the left or right face. Accumulate the results independently on the physical faces. Across 48 cases, the maximum absolute errors are 3.20×10⁻¹⁵ cell volumes for positive gas, 1.45×10⁻¹⁵ for negative gas and 3.20×10⁻¹⁵ for positive liquid (rounded upwards). The maximum cellwise residual in the fraction update is 2.23×10⁻¹⁶. [All individual nonuniform shear comparisons](artifacts/leg_hysing/nonuniform_shear_faces.json)
+
+A separate manufactured contact assigns phase velocities of +0.75 and −0.25 m/s. Prescribe advection independently by a sine or opposed shear. Calculate the target staggered velocity from exact sheared polygon areas and the two constant material velocities. `periodic_phase_increment` extends the existing velocity fit and momentum limiter across both periodic seams. On 16- and 32-cell grids at liquid-to-gas density ratio 1000, maximum errors over both components including the seam are 2.23×10⁻¹³ and 1.12×10⁻¹³ m/s. On the same periodic data, applying the interior update with its physical boundary stencil gives peaks of 0.341 and 0.529 m/s near the boundary. This control isolates one prescribed transport step. Hysing rise also requires pressure projection, gravity and surface tension on its sealed domain. [Material contact and seam comparisons](artifacts/leg_hysing/periodic_material_contact.json)
+
+```sh
+export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_plic_moment_shear.py
+python scripts/verify_shear_material_contact.py --cells 16 32
+```

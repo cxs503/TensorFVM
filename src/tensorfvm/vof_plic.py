@@ -1052,7 +1052,8 @@ def moment_face_transfers(fraction, moments, face_displacements, *, axis, detect
     return result
 
 
-def shear_periodic_moments(fraction, moments, edge_displacements, *, axis=1, detect_bands=True, flux_ledger=None):
+def shear_periodic_moments(fraction, moments, edge_displacements, *, axis=1, detect_bands=True, flux_ledger=None,
+                           face_fluxes=False):
     """Remap area and vector moments by a conservative piecewise-affine shear.
 
     For axis=1 the x displacement in cell units is specified on each of
@@ -1060,6 +1061,9 @@ def shear_periodic_moments(fraction, moments, edge_displacements, *, axis=1, det
     row. For axis=0 exchange x and y. The normal coordinate stays fixed.
     Transport wraps periodically along the direction of displacement. An
     optional ledger records signed x and y wrap flux in cell volumes.
+    For displacements up to one cell, face_fluxes also records net and
+    positive occupied and complementary volumes across each staggered face. Opposing flows
+    within a row may cross the same face during one step.
     """
     validate_alpha(fraction)
     if fraction.ndim != 2 or moments.shape != (*fraction.shape,2) or axis not in (0,1):
@@ -1072,6 +1076,12 @@ def shear_periodic_moments(fraction, moments, edge_displacements, *, axis=1, det
     edges = torch.as_tensor(edge_displacements,dtype=f.dtype,device=f.device)
     if edges.shape != (ny+1,) or not bool(torch.isfinite(edges).all()):
         raise ValueError("supply a finite displacement on every tangential grid line")
+    if face_fluxes:
+        if flux_ledger is None or bool((edges.abs()>1.).any()):
+            raise ValueError("face fluxes require a ledger and displacement of at most one cell per edge")
+        positive = torch.zeros_like(f)
+        negative = torch.zeros_like(f)
+        forward_volume = f.new_zeros((ny,1))
     left = edges[:-1,None]
     slope = edges.diff()[:,None]
     first = left.minimum(edges[1:,None]).floor().long()
@@ -1098,12 +1108,30 @@ def shear_periodic_moments(fraction, moments, edge_displacements, *, axis=1, det
             v[pts] += weight[pts][:,None]*part_m
         if crossings is not None:
             crossings[1-axis] += (a*((cols+shift)//nx)).sum()
+        if face_fluxes:
+            forward_volume += torch.where(shift == 1, full_area, 0.)
+            positive += torch.where(shift == 1, a, 0.).roll(1,1)
+            negative += torch.where(shift == -1, a, 0.)
         idx = (cols-shift)%nx
         area += a.gather(1,idx)
         moment += v.gather(1,idx[...,None].expand_as(v))
     area = area.clamp(0.,1.)
     if flux_ledger is not None:
         flux_ledger["periodic_crossings"] = crossings
+    if face_fluxes:
+        # Repeat the periodic seam face. Return a staggered zero field
+        # on the transverse faces, which no parcel crosses in this sweep.
+        positive = torch.cat((positive,positive[:,:1]),dim=1)
+        negative = torch.cat((negative,negative[:,:1]),dim=1)
+        along, across = ("x","y") if axis == 1 else ("y","x")
+        cross = f.new_zeros((ny+1,nx))
+        flux_ledger["gas_flux_"+along] = positive-negative if axis==1 else (positive-negative).T
+        flux_ledger["gas_positive_"+along] = positive if axis==1 else positive.T
+        liquid = (forward_volume-positive).clamp_min(0.)
+        flux_ledger["liquid_positive_"+along] = liquid if axis==1 else liquid.T
+        flux_ledger["gas_flux_"+across] = cross if axis==1 else cross.T
+        flux_ledger["gas_positive_"+across] = torch.zeros_like(flux_ledger["gas_flux_"+across])
+        flux_ledger["liquid_positive_"+across] = torch.zeros_like(flux_ledger["gas_flux_"+across])
     if axis==0:
         return area.T,moment.transpose(0,1).flip((-1,))
     return area,moment

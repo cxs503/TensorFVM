@@ -1246,3 +1246,28 @@ def test_moment_remap_partitions_triangle_in_diagonal_crossing():
     assert float(gx[3,3]) == pytest.approx(.5)
     assert float(gx[2,3]) == pytest.approx(0.,abs=1.e-14)
     assert float(gy[3,3]) == pytest.approx(0.,abs=1.e-14)
+
+
+@pytest.mark.parametrize("axis", [0,1])
+def test_opposed_shear_face_volumes_match_independent_polygon_clips(axis):
+    from scripts.verify_plic_moment_shear import measure
+
+    row = measure((2,-1),.75,axis,"opposed")
+    for key in ("max_positive_face_error","max_negative_face_error","max_positive_liquid_error","max_cell_balance_error"):
+        assert row[key] < 2.e-12
+
+
+def test_equal_opposed_shear_has_nonzero_throughput_and_zero_net_transfer():
+    from tensorfvm.vof_plic import shear_periodic_moments
+
+    f=torch.ones(3,7,dtype=torch.float64)
+    m=f.new_zeros((*f.shape,2))
+    ledger={}
+    new,first=shear_periodic_moments(f,m,[-1.,1.,-1.,1.],flux_ledger=ledger,face_fluxes=True)
+    torch.testing.assert_close(new,f)
+    torch.testing.assert_close(first,m)
+    torch.testing.assert_close(ledger["gas_positive_x"],f.new_full((3,8),.25))
+    torch.testing.assert_close(ledger["gas_flux_x"],f.new_zeros((3,8)))
+    torch.testing.assert_close(ledger["liquid_positive_x"],torch.zeros_like(ledger["gas_flux_x"]))
+    with pytest.raises(ValueError,match="one cell"):
+        shear_periodic_moments(f,m,[2.,0.,0.,0.],flux_ledger={},face_fluxes=True)

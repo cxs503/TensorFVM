@@ -1,0 +1,242 @@
+{
+  "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "files_sha256": {
+    "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+    "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+  },
+  "satellite_side": "left",
+  "target_area_m2": 0.0011050826606691002,
+  "radius_m": 0.018755232228401277,
+  "runs": [
+    {
+      "cells_per_diameter": 64,
+      "fragment_diameter_cells": 4.801339450470727,
+      "offset_cells": 0.0,
+      "curvature": "known",
+      "wall_drop": false,
+      "right_angle_sidewalls": false,
+      "initial_gas_m2": 0.0011050826606691004,
+      "capillary_time_s": 0.058046050058658996,
+      "time_s": 0.058046050058658996,
+      "steps": 856,
+      "analytic_jump_pa": 104.50417121638985,
+      "fitted_jump_pa": 104.50417121638985,
+      "relative_jump_error": 0.0,
+      "max_face_speed_m_s": 1.5127910409937895e-18,
+      "peak_gas_before": 1.0,
+      "peak_gas_after": 1.0,
+      "relative_fraction_l1": 2.18449169966445e-17,
+      "relative_mass_drift": 0.0,
+      "gas_loop_areas_m2": [
+        0.0010284336003182166
+      ]
+    },
+    {
+      "cells_per_diameter": 64,
+      "fragment_diameter_cells": 4.801339450470727,
+      "offset_cells": 0.0,
+      "curvature": "height_facet",
+      "wall_drop": false,
+      "right_angle_sidewalls": false,
+      "initial_gas_m2": 0.0011050826606691004,
+      "capillary_time_s": 0.058046050058658996,
+      "time_s": 0.058046050058658996,
+      "steps": 858,
+      "analytic_jump_pa": 104.50417121638985,
+      "fitted_jump_pa": 105.34035816257934,
+      "relative_jump_error": 0.008001469572521236,
+      "max_face_speed_m_s": 0.003324497792868606,
+      "peak_gas_before": 1.0,
+      "peak_gas_after": 1.0,
+      "relative_fraction_l1": 0.012564222282722233,
+      "relative_mass_drift": 1.13464793116691e-13,
+      "gas_loop_areas_m2": [
+        0.001026951964761399
+      ]
+    },
+    {
+      "cells_per_diameter": 64,
+      "fragment_diameter_cells": 4.801339450470727,
+      "offset_cells": 0.0,
+      "curvature": "height_variational",
+      "wall_drop": false,
+      "right_angle_sidewalls": false,
+      "initial_gas_m2": 0.0011050826606691004,
+      "capillary_time_s": 0.058046050058658996,
+      "time_s": 0.058046050058658996,
+      "steps": 857,
+      "analytic_jump_pa": 104.50417121638985,
+      "fitted_jump_pa": 105.15857824623491,
+      "relative_jump_error": 0.006262018273797132,
+      "max_face_speed_m_s": 0.0025081216963518905,
+      "peak_gas_before": 1.0,
+      "peak_gas_after": 1.0,
+      "relative_fraction_l1": 0.009610383540822734,
+      "relative_mass_drift": 1.0613732115416497e-13,
+      "gas_loop_areas_m2": [
+        0.0010273012561350255
+      ]
+    },
+    {
+      "cells_per_diameter": 64,
+      "fragment_diameter_cells": 4.801339450470727,
+      "offset_cells": 0.0,
+      "curvature": "height_parabola",
+      "wall_drop": false,
+      "right_angle_sidewalls": false,
+      "initial_gas_m2": 0.0011050826606691004,
+      "capillary_time_s": 0.058046050058658996,
+      "time_s": 0.058046050058658996,
+      "steps": 854,
+      "analytic_jump_pa": 104.50417121638985,
+      "fitted_jump_pa": 120.37140689094025,
+      "relative_jump_error": 0.15183351525457467,
+      "max_face_speed_m_s": 0.004752646369408668,
+      "peak_gas_before": 1.0,
+      "peak_gas_after": 1.0,
+      "relative_fraction_l1": 0.01284477225022492,
+      "relative_mass_drift": 1.0702549957386509e-13,
+      "gas_loop_areas_m2": [
+        0.001029372576503076
+      ]
+    },
+    {
+      "cells_per_diameter": 64,
+      "fragment_diameter_cells": 4.801339450470727,
+      "offset_cells": 0.0,
+      "curvature": "height_bracketed",
+      "wall_drop": false,
+      "right_angle_sidewalls": false,
+      "initial_gas_m2": 0.0011050826606691004,
+      "capillary_time_s": 0.058046050058658996,
+      "time_s": 0.058046050058658996,
+      "steps": 854,
+      "analytic_jump_pa": 104.50417121638985,
+      "fitted_jump_pa": 120.37140689094025,
+      "relative_jump_error": 0.15183351525457467,
+      "max_face_speed_m_s": 0.00475264636940866,
+      "peak_gas_before": 1.0,
+      "peak_gas_after": 1.0,
+      "relative_fraction_l1": 0.012844772250224932,
+      "relative_mass_drift": 1.0702549957386509e-13,
+      "gas_loop_areas_m2": [
+        0.0010293725765030755
+      ]
+    },
+    {
+      "cells_per_diameter": 64,
+      "fragment_diameter_cells": 4.801339450470727,
+      "offset_cells": 0.25,
+      "curvature": "known",
+      "wall_drop": false,
+      "right_angle_sidewalls": false,
+      "initial_gas_m2": 0.0011050826606691004,
+      "capillary_time_s": 0.058046050058658996,
+      "time_s": 0.058046050058658996,
+      "steps": 814,
+      "analytic_jump_pa": 104.50417121638985,
+      "fitted_jump_pa": 104.50417121638986,
+      "relative_jump_error": 2.220446049250313e-16,
+      "max_face_speed_m_s": 1.2794581244514811e-17,
+      "peak_gas_before": 1.0,
+      "peak_gas_after": 1.0,
+      "relative_fraction_l1": 1.0706883659539574e-17,
+      "relative_mass_drift": 0.0,
+      "gas_loop_areas_m2": [
+        0.0010503132135639007
+      ]
+    },
+    {
+      "cells_per_diameter": 64,
+      "fragment_diameter_cells": 4.801339450470727,
+      "offset_cells": 0.25,
+      "curvature": "height_facet",
+      "wall_drop": false,
+      "right_angle_sidewalls": false,
+      "initial_gas_m2": 0.0011050826606691004,
+      "capillary_time_s": 0.058046050058658996,
+      "time_s": 0.058046050058658996,
+      "steps": 819,
+      "analytic_jump_pa": 104.50417121638985,
+      "fitted_jump_pa": 105.43661559419745,
+      "relative_jump_error": 0.008922556554004313,
+      "max_face_speed_m_s": 0.011092081195829717,
+      "peak_gas_before": 1.0,
+      "peak_gas_after": 1.0,
+      "relative_fraction_l1": 0.014029889020518833,
+      "relative_mass_drift": 1.0791367799356522e-13,
+      "gas_loop_areas_m2": [
+        0.001048819231629504
+      ]
+    },
+    {
+      "cells_per_diameter": 64,
+      "fragment_diameter_cells": 4.801339450470727,
+      "offset_cells": 0.25,
+      "curvature": "height_variational",
+      "wall_drop": false,
+      "right_angle_sidewalls": false,
+      "initial_gas_m2": 0.0011050826606691004,
+      "capillary_time_s": 0.058046050058658996,
+      "time_s": 0.058046050058658996,
+      "steps": 817,
+      "analytic_jump_pa": 104.50417121638985,
+      "fitted_jump_pa": 105.06497029087325,
+      "relative_jump_error": 0.005366284120106535,
+      "max_face_speed_m_s": 0.009755200141286793,
+      "peak_gas_before": 1.0,
+      "peak_gas_after": 1.0,
+      "relative_fraction_l1": 0.011950948671131464,
+      "relative_mass_drift": 1.0547118733938987e-13,
+      "gas_loop_areas_m2": [
+        0.001048877542644197
+      ]
+    },
+    {
+      "cells_per_diameter": 64,
+      "fragment_diameter_cells": 4.801339450470727,
+      "offset_cells": 0.25,
+      "curvature": "height_parabola",
+      "wall_drop": false,
+      "right_angle_sidewalls": false,
+      "initial_gas_m2": 0.0011050826606691004,
+      "capillary_time_s": 0.058046050058658996,
+      "time_s": 0.058046050058658996,
+      "steps": 813,
+      "analytic_jump_pa": 104.50417121638985,
+      "fitted_jump_pa": 117.00564761254924,
+      "relative_jump_error": 0.1196265780652277,
+      "max_face_speed_m_s": 0.009666279710908233,
+      "peak_gas_before": 1.0,
+      "peak_gas_after": 1.0,
+      "relative_fraction_l1": 0.010889264646391079,
+      "relative_mass_drift": 1.021405182655144e-13,
+      "gas_loop_areas_m2": [
+        0.0010499995538304765
+      ]
+    },
+    {
+      "cells_per_diameter": 64,
+      "fragment_diameter_cells": 4.801339450470727,
+      "offset_cells": 0.25,
+      "curvature": "height_bracketed",
+      "wall_drop": false,
+      "right_angle_sidewalls": false,
+      "initial_gas_m2": 0.0011050826606691004,
+      "capillary_time_s": 0.058046050058658996,
+      "time_s": 0.058046050058658996,
+      "steps": 813,
+      "analytic_jump_pa": 104.50417121638985,
+      "fitted_jump_pa": 117.00564761254925,
+      "relative_jump_error": 0.11962657806522792,
+      "max_face_speed_m_s": 0.009666279710908256,
+      "peak_gas_before": 1.0,
+      "peak_gas_after": 1.0,
+      "relative_fraction_l1": 0.010889264646390895,
+      "relative_mass_drift": 1.0191847366058937e-13,
+      "gas_loop_areas_m2": [
+        0.0010499995538304765
+      ]
+    }
+  ]
+}

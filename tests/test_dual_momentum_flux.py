@@ -204,3 +204,13 @@ def test_material_momentum_steps_through_plic_solver(directional):
     torch.testing.assert_close(solver.plic_flux_ledger["old_gas_fraction"], 1.-alpha)
     torch.testing.assert_close(solver.alpha.sum(), alpha.sum())
     assert torch.isfinite(solver.u).all() and torch.isfinite(solver.v).all()
+
+
+@pytest.mark.parametrize("axis", [0, 1])
+def test_periodic_material_contact_preserves_phase_velocities_across_the_seam(axis):
+    from scripts.verify_shear_material_contact import run
+
+    result = run(16,axis,1000.,opposed=True)
+    for row in result["components"]:
+        assert row["periodic_linf_m_s"] < 5.e-12
+    assert result["max_fraction_error"] < 1.e-12

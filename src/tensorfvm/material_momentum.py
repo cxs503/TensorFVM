@@ -108,3 +108,62 @@ def phase_increment(
         )
         momentum += rho * volume * (state + change)
     return momentum / new_density - u
+
+
+def periodic_phase_increment(
+    field,
+    component,
+    old_gas,
+    new_gas,
+    gas_fluxes,
+    liquid_fluxes,
+    gas_density,
+    liquid_density,
+    forward=(None, None),
+):
+    """Return the material momentum velocity increment on all periodic MAC faces.
+
+    The staggered inputs repeat the seam in their face-normal direction.
+    Extend the material fit and dual flux limiter across both periodic seams
+    and return one increment per supplied velocity, including the repeated face.
+    """
+    if component not in (0, 1) or old_gas.ndim != 2 or new_gas.shape != old_gas.shape:
+        raise ValueError("expected two-dimensional gas fractions and a MAC component")
+    ny, nx = old_gas.shape
+    # Four halo cells cover the material-velocity fit and dual FCT stencil.
+    halo = 4
+    iy = torch.arange(-halo, ny + halo + 1, device=field.device) % ny
+    ix = torch.arange(-halo, nx + halo + 1, device=field.device) % nx
+
+    def extend(value, face=None):
+        rows = ny + int(face == 0)
+        cols = nx + int(face == 1)
+        if value.shape != (rows, cols):
+            raise ValueError("incompatible periodic cell or staggered-face shape")
+        if face is not None and not torch.equal(
+            value.select(face, 0), value.select(face, -1)
+        ):
+            raise ValueError("periodic staggered face must repeat the seam")
+        return value.index_select(0, iy[: rows + 2 * halo]).index_select(
+            1, ix[: cols + 2 * halo]
+        )
+
+    def faces(pair):
+        return (extend(pair[0], 1), extend(pair[1], 0)) if pair is not None else None
+
+    increment = phase_increment(
+        extend(field, component),
+        component,
+        extend(old_gas),
+        extend(new_gas),
+        faces(gas_fluxes),
+        faces(liquid_fluxes),
+        gas_density,
+        liquid_density,
+        forward=tuple(faces(pair) for pair in forward),
+    )
+    # phase_increment returns only the interior staggered faces, so index
+    # zero in its normal dimension corresponds to extended face index one.
+    row = halo - int(component == 0)
+    col = halo - int(component == 1)
+    return increment[row : row + field.shape[0], col : col + field.shape[1]]
