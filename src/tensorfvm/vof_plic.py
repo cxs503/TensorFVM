@@ -933,6 +933,10 @@ def _sweep_impl(
             ledger["gas_positive_"+tag] = gas_positive if axis == 1 else gas_positive.T.contiguous()
             ledger["liquid_positive_"+tag] = liquid_positive if axis == 1 else liquid_positive.T.contiguous()
     if ledger is not None:
+        if half_velocity is not None:
+            # Stored on the physical MAC faces, including the transposed sweep.
+            tag = "x" if axis == 1 else "y"
+            ledger["peak_courant_"+tag] = half_velocity.abs().amax(dim=-1) * (dt/h)
         gas_flux = cour - flux
         if axis == 1:
             ledger["gas_flux_x"] = gas_flux

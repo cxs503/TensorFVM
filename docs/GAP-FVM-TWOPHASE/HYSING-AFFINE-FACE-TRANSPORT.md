@@ -34,6 +34,8 @@ Prescribe vertical shear v = 1.5(x−0.5) for one second, then reverse it for on
 | 64 | centre | elvira | 4.298 | 22.663 | 55.626 |
 | 64 | half | youngs | 5.865 | 21.882 | 60.665 |
 | 64 | half | elvira | 4.120 | 22.598 | 55.275 |
+| 64 | affine | youngs | 5.818 | 21.876 | 59.721 |
+| 64 | affine | elvira | 4.107 | 22.482 | 55.217 |
 
 ## Coupled Hysing Case 2
 
@@ -45,6 +47,7 @@ Change the curvature to component_facet at 1.5 s with corrected PLIC momentum an
 | 16 | affine | 3 | 0.24016 | 0.05259 | 0.27677 | 0.06948 |
 | 32 | centre | 3 | 0.32432 | 0.00000 | 0.02418 | 0.01294 |
 | 32 | affine | 1 | 0.38214 | 0.00000 | 0.00201 | 0.00180 |
+| 64 | affine | 3 | 0.32851 | 0.00000 | 0.00000 | 0.00000 |
 
 At 32 cells the affine arm has one terminal contour. The face-centre arm has three. The planar integration control and the coupled satellite measurements therefore support different conclusions about accuracy.
 

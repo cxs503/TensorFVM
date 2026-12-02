@@ -57,3 +57,15 @@ def test_net_correction_preserves_an_opposed_exchange_at_a_jump():
     mass = torch.ones_like(old)
     corrected = _limit_dual_momentum_flux(old, donor, mass, net_flux, 1, exchange)
     torch.testing.assert_close(corrected, torch.zeros_like(old), atol=1.e-16, rtol=0.)
+
+
+@pytest.mark.parametrize("axis", ["x", "y"])
+def test_reconstructed_affine_streams_reduce_the_one_step_sine_error(axis):
+    from scripts.verify_plic_counterflow_momentum import measure
+
+    options = dict(flux_corrected=True, linear_face_flux=True, smooth=True, n=64)
+    donor = measure(1., axis, True, **options)
+    limited = measure(1., axis, True, reconstruct_counterflow=True, **options)
+    assert limited["directional"]["rms_velocity_error_m_s"] < .17*donor["directional"]["rms_velocity_error_m_s"]
+    assert limited["directional"]["minimum_m_s"] >= .1
+    assert limited["directional"]["maximum_m_s"] <= .9

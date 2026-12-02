@@ -947,3 +947,50 @@ def test_satellite_centres_use_signed_offsets_and_exclude_the_parent():
     assert rows["left"]["dy_m"] == pytest.approx(-.025)
     assert rows["left"]["area_ratio"] == pytest.approx(.01 / left["area_m2"])
     assert rows["right"]["numerical"] is None
+
+
+def test_matched_satellite_observation_has_zero_offset_for_the_reference_field(monkeypatch):
+    from scripts import verify_hysing_featflow as featflow
+    from scripts.verify_hysing_reference_grid import cell_fractions
+
+    def square(x, y, size):
+        return [(x, y), (x+size, y), (x+size, y+size), (x, y+size)]
+
+    polygons = [square(.35, .9, .3), square(.14, .6, .1), square(.76, .61, .1)]
+    monkeypatch.setattr(featflow, "records", lambda *args: iter([("TP2D", None, polygons, {})]))
+    h = .5/16
+    reference = cell_fractions(polygons, 32, 64, h, h)
+    loops = featflow.interface_geometry(1.-reference, h, h)["gas_loops"]
+    result = featflow.compare_satellite_centres(None, {"16": [dict(time_s=3., numerical_gas_loops=loops)]})
+    for row in result["matched_grid_offsets"]["16"].values():
+        assert row["dx_m"] == row["dy_m"] == 0.
+        assert row["area_ratio"] == 1.
+    assert result["reference_grid_offsets"]["16"]["left"]["area_ratio"] < 1.
+
+
+def test_satellite_mean_mac_velocity_integrates_oblique_polygon_across_rectangular_cells():
+    import numpy as np
+    from scripts.verify_hysing_satellite_motion import mean_mac_velocity
+
+    dx, dy = .12, .09
+    nx, ny = 9, 11
+    u = np.broadcast_to(1. + 2.*np.arange(nx+1)*dx, (ny, nx+1))
+    v = np.broadcast_to((-.5 + 3.*np.arange(ny+1)*dy)[:, None], (ny+1, nx))
+    triangle = [(.08, .18), (.91, .27), (.46, .83)]
+    velocity = mean_mac_velocity(triangle, u, v, dx, dy)
+    cx, cy = np.mean(triangle, axis=0)
+    assert velocity["mean_u_m_s"] == pytest.approx(1.+2.*cx, abs=2.e-14)
+    assert velocity["mean_v_m_s"] == pytest.approx(-.5+3.*cy, abs=2.e-14)
+
+
+def test_satellite_motion_interval_requires_unique_loop_on_each_side():
+    from scripts.verify_hysing_satellite_motion import transport_intervals
+
+    loop = dict(centroid_x_m=.12, centroid_y_m=.4, mean_u_m_s=.2, mean_v_m_s=-.1, area_m2=.001)
+    moved = dict(loop, centroid_x_m=.14, centroid_y_m=.39)
+    samples = [dict(time_s=0., detached=[loop]), dict(time_s=.1, detached=[moved]),
+               dict(time_s=.2, detached=[loop, moved])]
+    (interval,) = transport_intervals(samples)
+    assert interval["side"] == "left"
+    assert interval["residual_x_m"] == pytest.approx(0., abs=1.e-15)
+    assert interval["residual_y_m"] == pytest.approx(0., abs=1.e-15)

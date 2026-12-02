@@ -5,15 +5,21 @@ For each terminal field remove the largest gas contour, then select the largest 
 | Cells per diameter | Start (s) | Curvature | Face velocity | Horizontal offset (mm) | Vertical offset (mm) | Original area recovered (%) |
 |---:|---:|---|---|---:|---:|---:|
 | 16 | 1.5 | component_facet | affine | -32.09 / +32.17 | +30.69 / +30.74 | +90.43 / +90.83 |
+| 16 | 1.5 | component_facet | directional | -31.63 / +31.71 | +26.43 / +26.47 | +69.68 / +69.99 |
+| 16 | 1.5 | component_facet | reconstructed | -30.96 / +31.04 | +18.76 / +18.81 | +74.80 / +75.14 |
 | 16 | 2 | component_facet | centre | -22.99 / +23.08 | +43.51 / +43.56 | +215.82 / +216.78 |
 | 32 | 0 | component_facet | centre | +31.00 / -30.91 | +6.96 / +7.00 | +34.98 / +35.14 |
 | 32 | 1 | component_facet | centre | +19.84 / -19.78 | -27.66 / -27.81 | +22.18 / +22.12 |
 | 32 | 1.5 | component_facet | centre | +21.17 / -21.65 | -24.61 / -22.69 | +26.58 / +28.79 |
 | 32 | 1.5 | component_facet | affine | — / — | — / — | — / — |
+| 32 | 1.5 | component_facet | directional | — / — | — / — | — / — |
+| 32 | 1.5 | component_facet | reconstructed | — / — | — / — | — / — |
 | 32 | 1.5 | divergence | centre | — / — | — / — | — / — |
 | 32 | 2 | component_facet | centre | +52.93 / -53.07 | -28.91 / -28.80 | +0.72 / +0.05 |
+| 64 | 0 | component_facet | centre | +12.61 / -12.28 | -29.74 / -32.86 | +20.98 / +22.21 |
+| 64 | 1.5 | component_facet | affine | +13.10 / -19.79 | -40.98 / -37.13 | +13.45 / +10.15 |
 
-At 32 cells with the component curvature switch at 1.5 s and face-centre transport, the two satellites lie about 21–22 mm inward and 23–25 mm below their published positions. The computed areas are 26.6% and 28.8% of the original polygons. The TP2D reference polygons have areas 0.0011051 and 0.0011002 m². The [geometric overlap](HYSING-FEATFLOW.md) additionally measures how much gas lies inside each original polygon.
+At 32 cells with the component curvature switch at 1.5 s and face-centre transport, the two satellites lie about 21–22 mm inward and 23–25 mm below their published positions. The computed areas are 26.6% and 28.8% of the original polygons. Sampling the original polygons into the same 32-cell grid before extracting their half-fraction contours gives area ratios of 32.6% and 35.3% for the numerical satellites, with inward offsets of 22.02 and 22.53 mm. Both comparisons are included in the data file. The TP2D reference polygons have areas 0.0011051 and 0.0011002 m². The [geometric overlap](HYSING-FEATFLOW.md) additionally measures how much gas lies inside each original polygon.
 
 ## Reproduction
 

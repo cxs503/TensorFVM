@@ -237,6 +237,8 @@ class TwoPhaseConfig:
     csf_mixed_cell_weighting: bool = False
     #: Integrate affine tangential normal-speed profiles against donor PLIC planes.
     plic_linear_face_flux: bool = False
+    #: Reconstruct tangential and normal donor velocities for opposed MAC mass transfers.
+    reconstruct_counterflow: bool = False
 
     @property
     def uses_plic_momentum(self):
@@ -271,6 +273,8 @@ class TwoPhaseConfig:
             raise ValueError("PLIC gravity potential requires sealed PLIC projection")
         if self.csf_right_angle_sidewalls and (self.csf_balance != "balanced" or self.side_outlet or self.domain_type != "closed"):
             raise ValueError("right-angle sidewalls require balanced CSF and closed sides")
+        if self.reconstruct_counterflow and not (self.directional_plic_momentum and self.momentum_advection_scheme == "plic_fct"):
+            raise ValueError("counterflow reconstruction requires directional flux-corrected PLIC momentum")
         if self.directional_plic_momentum and not ((self.plic_half_face_velocities or self.plic_linear_face_flux) and self.uses_plic_momentum):
             raise ValueError("directional PLIC momentum requires PLIC mass transport and resolved face velocities")
         if (self.plic_half_face_velocities or self.plic_linear_face_flux) and self.vof_scheme != "plic":
@@ -308,7 +312,8 @@ class TwoPhaseConfig:
 
 
 
-def _limit_dual_momentum_flux(velocity, donor_velocity, mass, flux, axis, exchange_delta=None):
+def _limit_dual_momentum_flux(velocity, donor_velocity, mass, flux, axis, exchange_delta=None,
+                              forward_mass=None, peak_courant=None):
     """Return a conservative FCT velocity correction on interior MAC dual faces.
 
     The candidate adds the Lax–Wendroff correction to the donor flux. At
@@ -323,6 +328,29 @@ def _limit_dual_momentum_flux(velocity, donor_velocity, mass, flux, axis, exchan
     donor_mass = torch.where(interior >= 0., density[:-1], density[1:])
     courant = (interior.abs()/donor_mass).clamp(max=1.)
     candidate = .5*interior.abs()*(1.-courant)*old.diff(dim=0)
+    exchange = None if exchange_delta is None else exchange_delta.transpose(0, axis)
+    correction = _bounded_dual_flux(old, low, density, candidate, exchange)
+    if forward_mass is not None:
+        # Limit piecewise-linear donor traces independently of the net-flux
+        # correction. A constant plateau has zero slope on both sides of a jump.
+        delta = old.diff(dim=0)
+        slope = torch.zeros_like(old)
+        a, b = delta[:-1], delta[1:]
+        centred = .5*(a+b)
+        magnitude = centred.abs().minimum(2.*a.abs()).minimum(2.*b.abs())
+        slope[1:-1] = torch.where(a*b > 0., centred.sign()*magnitude, 0.)
+        positive = forward_mass.transpose(0, axis)[1:-1]
+        opposed = positive.minimum((positive-interior).clamp_min(0.))
+        # Peak displacement gives a lower bound on the distance from the
+        # donor centre to the mean of a swept strip in a constant-speed stream.
+        peak = peak_courant.transpose(0, axis)[1:-1].clamp(max=1.)
+        candidate = .5*opposed*(1.-peak)*(slope[:-1]+slope[1:])
+        correction = correction + _bounded_dual_flux(old, low+correction, density, candidate, None)
+    return correction.transpose(0, axis)
+
+
+def _bounded_dual_flux(old, low, density, candidate, exchange):
+    """Limit a shared interior momentum flux to both adjacent velocity budgets."""
     zero = torch.zeros_like(old[:1])
     left = torch.cat((zero, candidate))
     right = torch.cat((candidate, zero))
@@ -334,11 +362,10 @@ def _limit_dual_momentum_flux(velocity, donor_velocity, mass, flux, axis, exchan
     maximum = old.maximum(lower).maximum(upper)
     tiny = torch.finfo(old.dtype).tiny
     gain_margin, loss_margin = maximum - low, low - minimum
-    if exchange_delta is not None:
+    if exchange is not None:
         # The limiter for net transport must respect the same bounds before
         # adding the symmetric exchange. Otherwise it can use that physical
         # exchange as a new antidiffusive budget at a discontinuity.
-        exchange = exchange_delta.transpose(0, axis)
         gain_margin = gain_margin + exchange.clamp_max(0.)
         loss_margin = loss_margin - exchange.clamp_min(0.)
     accept = (gain_margin.clamp_min(0.)*density/gain.clamp_min(tiny)).clamp(max=1.)
@@ -346,7 +373,7 @@ def _limit_dual_momentum_flux(velocity, donor_velocity, mass, flux, axis, exchan
     factor = torch.where(candidate >= 0., release[:-1].minimum(accept[1:]),
                          accept[:-1].minimum(release[1:]))
     shared = candidate*factor
-    return ((torch.cat((zero, shared))-torch.cat((shared, zero)))/density).transpose(0, axis)
+    return ((torch.cat((zero, shared))-torch.cat((shared, zero)))/density)
 
 
 def _interior_mask(length: int, lo: int, hi: int):
@@ -1690,8 +1717,14 @@ class TwoPhaseSolver:
 
         dual_u, dual_v = dual_fluxes(mx, my)
         forward_u, forward_v = (None, None) if forward is None else dual_fluxes(*forward)
+        peak_u = peak_v = None
+        if self.tp.reconstruct_counterflow:
+            cx = self.plic_flux_ledger["peak_courant_x"]
+            cy = self.plic_flux_ledger["peak_courant_y"]
+            peak_u = (cy[:, :-1].maximum(cy[:, 1:]), cx[:, :-1].maximum(cx[:, 1:]))
+            peak_v = (cy[:-1].maximum(cy[1:]), cx[:-1].maximum(cx[1:]))
 
-        def transport(field, component, fluxes, forward_fluxes, mass_mid, mass_final):
+        def transport(field, component, fluxes, forward_fluxes, mass_mid, mass_final, peaks):
             interior = (slice(None), slice(1, -1)) if component == 1 else (slice(1, -1), slice(None))
 
             def donor_influx(state, axis, mass):
@@ -1716,11 +1749,18 @@ class TwoPhaseSolver:
                 influx = (positive[:-1]*from_left - negative[1:]*from_right).transpose(0, axis)
                 return influx, exchange_delta
 
+            def correction(old, low, mass, axis, exchange):
+                return _limit_dual_momentum_flux(
+                    old, low, mass, fluxes[axis], axis, exchange,
+                    forward_fluxes[axis] if peaks is not None else None,
+                    peaks[axis] if peaks is not None else None,
+                )
+
             influx, exchange = donor_influx(field, first, mass_mid)
             delta = influx / mass_mid
             if self.tp.momentum_advection_scheme == "plic_fct":
                 old = field[interior]
-                delta += _limit_dual_momentum_flux(old, old+delta, mass_mid, fluxes[first], first, exchange)
+                delta += correction(old, old+delta, mass_mid, first, exchange)
             interim = field.clone()
             interim[interior] = field[interior] + delta
             second = 1-first
@@ -1732,12 +1772,11 @@ class TwoPhaseSolver:
             influx, exchange = donor_influx(interim, second, mass_final)
             increment = delta + (influx - source*delta)/mass_final
             if self.tp.momentum_advection_scheme == "plic_fct":
-                increment += _limit_dual_momentum_flux(interim[interior], field[interior]+increment,
-                                                       mass_final, fluxes[second], second, exchange)
+                increment += correction(interim[interior], field[interior]+increment, mass_final, second, exchange)
             return increment
 
-        return (transport(u, 1, dual_u, forward_u, mid_u, rho_u),
-                transport(v, 0, dual_v, forward_v, mid_v, rho_v))
+        return (transport(u, 1, dual_u, forward_u, mid_u, rho_u, peak_u),
+                transport(v, 0, dual_v, forward_v, mid_v, rho_v, peak_v))
 
     def _projection_step(self, dt: float) -> dict:
         """Chorin projection step for two-phase flow on staggered MAC grid.

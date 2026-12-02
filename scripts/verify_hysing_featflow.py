@@ -268,13 +268,23 @@ def satellite_offsets(reference, numerical):
 def compare_satellite_centres(root, history):
     group, _, outlines, hashes = next(records(root, 2))
     reference = [polygon_gas_loop(line) for line in outlines]
-    grids = {}
+    grids, sampled, matched = {}, {}, {}
     for n, samples in history.items():
         end = samples[-1]
         if end["time_s"] != 3.0 or "numerical_gas_loops" not in end:
             raise ValueError("expected terminal gas loops at 3 s from --terminal-shape")
-        grids[n] = satellite_offsets(reference, end["numerical_gas_loops"])
-    return dict(group=group, source=SOURCE, files_sha256=hashes, grids=grids)
+        measured = end["numerical_gas_loops"]
+        grids[n] = satellite_offsets(reference, measured)
+        cpd = int(n)
+        if cpd < 1:
+            raise ValueError("expected positive cells per diameter")
+        h = .5 / cpd
+        gas = cell_fractions(outlines, 2*cpd, 4*cpd, h, h)
+        projected = interface_geometry(1.-gas, h, h)["gas_loops"]
+        sampled[n] = satellite_offsets(reference, projected)
+        matched[n] = satellite_offsets(projected, measured)
+    return dict(group=group, source=SOURCE, files_sha256=hashes, grids=grids,
+                reference_grid_offsets=sampled, matched_grid_offsets=matched)
 
 
 def shape_comparison(root, case, alpha, dx, dy):
@@ -447,7 +457,10 @@ if __name__ == "__main__":
                         help="integrate affine face velocity from the breakup switch time")
     parser.add_argument("--directional-momentum", action="store_true",
                         help="retain opposed face transfers in the affine PLIC momentum update")
+    parser.add_argument("--reconstruct-counterflow", action="store_true", help="use slope-limited opposed momentum transfers")
     args = parser.parse_args()
+    if args.reconstruct_counterflow and not (args.directional_momentum and args.flux_corrected_momentum):
+        parser.error("counterflow reconstruction requires directional flux-corrected momentum")
     if args.directional_momentum and not args.linear_face_flux:
         parser.error("directional momentum in this comparison requires --linear-face-flux")
     if not args.breakup_history and (
@@ -501,6 +514,7 @@ if __name__ == "__main__":
                 advance(solver, args.curvature_start)
                 solver.tp.plic_linear_face_flux = args.linear_face_flux
                 solver.tp.directional_plic_momentum = args.directional_momentum
+                solver.tp.reconstruct_counterflow = args.reconstruct_counterflow
                 solver.tp.csf_curvature = args.breakup_curvature
                 solver.tp.csf_mixed_cell_weighting = args.mixed_cell_weighting
                 result[n] = []

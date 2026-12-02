@@ -407,6 +407,108 @@
         0.1020754642185853,
         0.13710716462073252
       ]
+    },
+    {
+      "cpd": 64,
+      "switch_s": 0,
+      "time_s": 3.0,
+      "observed": {
+        "area_m2": 0.19633483886718975,
+        "perimeter_m": 2.008683182717158,
+        "contours": 3,
+        "circularity": 0.7819737484139165,
+        "centroid_y_m": 1.143309060404815,
+        "rise_velocity_m_s": 0.2190038212759754
+      },
+      "circularity_errors": {
+        "TP2D": 0.06735274841391659,
+        "FreeLIFE": 0.31726581841391654,
+        "MooNMD": 0.2676038414449995
+      },
+      "skirt_overlap": {
+        "TP2D": {
+          "common_m2": 1.4363463845563549e-18,
+          "union_m2": 0.0028305551432537723,
+          "symmetric_difference_m2": 0.0028305551432537706,
+          "geometric_jaccard": 5.074433501073749e-16,
+          "grid_jaccard": 0.00018364873784537767,
+          "unshared_within_cell_m2": 5.19732431253844e-07
+        },
+        "FreeLIFE": {
+          "common_m2": 3.1499454674284893e-18,
+          "union_m2": 0.0058159549086548665,
+          "symmetric_difference_m2": 0.005815954908654864,
+          "geometric_jaccard": 5.41604176253323e-16,
+          "grid_jaccard": 0.001699878975412956,
+          "unshared_within_cell_m2": 9.869642273773005e-06
+        },
+        "MooNMD": {
+          "common_m2": 7.782341548230705e-06,
+          "union_m2": 0.0028205952529598813,
+          "symmetric_difference_m2": 0.0028128129114116506,
+          "geometric_jaccard": 0.0027591131836671914,
+          "grid_jaccard": 0.010165195836511468,
+          "unshared_within_cell_m2": 2.0679351911686657e-05
+        }
+      },
+      "tp2d_satellite_occupied_fraction": [
+        6.957665056122787e-16,
+        6.037130931802529e-16,
+        0.015117447946650089,
+        0.08877215292835566,
+        0.12085845652457847
+      ]
+    },
+    {
+      "cpd": 64,
+      "switch_s": 1.5,
+      "time_s": 3.0,
+      "observed": {
+        "area_m2": 0.19633483886719125,
+        "perimeter_m": 2.0127362258783394,
+        "contours": 3,
+        "circularity": 0.7803990893441005,
+        "centroid_y_m": 1.1397609110452833,
+        "rise_velocity_m_s": 0.21789274386492546
+      },
+      "circularity_errors": {
+        "TP2D": 0.06577808934410057,
+        "FreeLIFE": 0.3156911593441005,
+        "MooNMD": 0.26602918237518347
+      },
+      "skirt_overlap": {
+        "TP2D": {
+          "common_m2": 1.983281264258773e-18,
+          "union_m2": 0.0029088571448050134,
+          "symmetric_difference_m2": 0.0029088571448050117,
+          "geometric_jaccard": 6.818077222529662e-16,
+          "grid_jaccard": 0.0005565884006373426,
+          "unshared_within_cell_m2": 1.6181355104517693e-06
+        },
+        "FreeLIFE": {
+          "common_m2": 3.1118862470589252e-18,
+          "union_m2": 0.005894256910206109,
+          "symmetric_difference_m2": 0.005894256910206106,
+          "geometric_jaccard": 5.279522583534809e-16,
+          "grid_jaccard": 0.0025366734015521432,
+          "unshared_within_cell_m2": 1.4913972847797166e-05
+        },
+        "MooNMD": {
+          "common_m2": 1.4178805397330676e-05,
+          "union_m2": 0.0028925007906620234,
+          "symmetric_difference_m2": 0.0028783219852646924,
+          "geometric_jaccard": 0.004901919281441403,
+          "grid_jaccard": 0.005107234703207942,
+          "unshared_within_cell_m2": 5.908573725172522e-07
+        }
+      },
+      "tp2d_satellite_occupied_fraction": [
+        8.563034982912765e-16,
+        9.390918397437858e-16,
+        0.0,
+        1.8259862583981855e-05,
+        0.0241195296375522
+      ]
     }
   ],
   "terminal_curvature_shapes": [
@@ -1466,6 +1568,229 @@
         "rise_velocity_m_s": 0.218022478208003
       },
       "numerical_gas_loops": null
+    },
+    {
+      "cpd": 64,
+      "curvature": "component_facet",
+      "switch_s": 1.5,
+      "terminal": {
+        "TP2D": {
+          "detached_reference_components": [
+            {
+              "area_m2": 0.0011050826606719966,
+              "equivalent_full_cells": 18.10567431244999,
+              "lower_xy_m": [
+                0.1863897,
+                0.59345752
+              ],
+              "upper_xy_m": [
+                0.22291349,
+                0.63585778
+              ],
+              "numerical_gas_m2": 9.462861482344623e-19,
+              "occupied_fraction": 8.563034982912765e-16,
+              "mean_boundary_distance_m": 0.026376774349087258
+            },
+            {
+              "area_m2": 0.0011001669568031502,
+              "equivalent_full_cells": 18.025135420262814,
+              "lower_xy_m": [
+                0.77704178,
+                0.59347307
+              ],
+              "upper_xy_m": [
+                0.81347951,
+                0.63576458
+              ],
+              "numerical_gas_m2": 1.0331578114895923e-18,
+              "occupied_fraction": 9.390918397437858e-16,
+              "mean_boundary_distance_m": 0.029634839700133298
+            },
+            {
+              "area_m2": 9.604973102650405e-06,
+              "equivalent_full_cells": 0.15736787931382423,
+              "lower_xy_m": [
+                0.17874665,
+                0.90949157
+              ],
+              "upper_xy_m": [
+                0.18261663,
+                0.91362749
+              ],
+              "numerical_gas_m2": 0.0,
+              "occupied_fraction": 0.0,
+              "mean_boundary_distance_m": 0.022371863395277112
+            },
+            {
+              "area_m2": 3.051724493552399e-06,
+              "equivalent_full_cells": 0.049999454102362506,
+              "lower_xy_m": [
+                0.81945835,
+                0.88996948
+              ],
+              "upper_xy_m": [
+                0.82104127,
+                0.89296652
+              ],
+              "numerical_gas_m2": 5.572406989643843e-11,
+              "occupied_fraction": 1.8259862583981855e-05,
+              "mean_boundary_distance_m": 0.04293904557856512
+            },
+            {
+              "area_m2": 2.1133694949604376e-06,
+              "equivalent_full_cells": 0.03462544580543181,
+              "lower_xy_m": [
+                0.17918483,
+                0.88996031
+              ],
+              "upper_xy_m": [
+                0.18026844,
+                0.89274558
+              ],
+              "numerical_gas_m2": 5.0973478168797e-08,
+              "occupied_fraction": 0.0241195296375522,
+              "mean_boundary_distance_m": 0.04269148915220603
+            }
+          ],
+          "files_sha256": {
+            "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+            "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+          },
+          "full": {
+            "common_m2": 0.1937069345125659,
+            "union_m2": 0.19897616166729978,
+            "symmetric_difference_m2": 0.00526922715473388,
+            "geometric_jaccard": 0.9735182993249998,
+            "grid_jaccard": 0.9736288479107124,
+            "unshared_within_cell_m2": 1.114522281436825e-05
+          },
+          "skirt": {
+            "common_m2": 1.983281264258773e-18,
+            "union_m2": 0.0029088571448050134,
+            "symmetric_difference_m2": 0.0029088571448050117,
+            "geometric_jaccard": 6.818077222529662e-16,
+            "grid_jaccard": 0.0005565884006373426,
+            "unshared_within_cell_m2": 1.6181355104517693e-06
+          }
+        },
+        "FreeLIFE": {
+          "detached_reference_components": [
+            {
+              "area_m2": 0.0023494569336106608,
+              "equivalent_full_cells": 38.493502400277066,
+              "lower_xy_m": [
+                0.1650049,
+                0.57701491
+              ],
+              "upper_xy_m": [
+                0.20563131,
+                0.77357148
+              ],
+              "numerical_gas_m2": 1.294051043248456e-18,
+              "occupied_fraction": 5.507873009869348e-16,
+              "mean_boundary_distance_m": 0.08780661195398581
+            },
+            {
+              "area_m2": 0.0022536787454754403,
+              "equivalent_full_cells": 36.924272565869614,
+              "lower_xy_m": [
+                0.79365292,
+                0.56404414
+              ],
+              "upper_xy_m": [
+                0.83462206,
+                0.73154251
+              ],
+              "numerical_gas_m2": 1.193497515557912e-18,
+              "occupied_fraction": 5.295774821296145e-16,
+              "mean_boundary_distance_m": 0.0670716129565042
+            },
+            {
+              "area_m2": 5.3826452934835345e-05,
+              "equivalent_full_cells": 0.8818926048843423,
+              "lower_xy_m": [
+                0.17853438,
+                0.56193289
+              ],
+              "upper_xy_m": [
+                0.18511319,
+                0.57993541
+              ],
+              "numerical_gas_m2": 2.9525968081392607e-19,
+              "occupied_fraction": 5.4854010382475015e-15,
+              "mean_boundary_distance_m": 0.02303399417522397
+            }
+          ],
+          "files_sha256": {
+            "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+            "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+          },
+          "full": {
+            "common_m2": 0.1883594373026278,
+            "union_m2": 0.20432930990457435,
+            "symmetric_difference_m2": 0.015969872601946544,
+            "geometric_jaccard": 0.9218424776680116,
+            "grid_jaccard": 0.9221481408273208,
+            "unshared_within_cell_m2": 3.2492782984977486e-05
+          },
+          "skirt": {
+            "common_m2": 3.1118862470589252e-18,
+            "union_m2": 0.005894256910206109,
+            "symmetric_difference_m2": 0.005894256910206106,
+            "geometric_jaccard": 5.279522583534809e-16,
+            "grid_jaccard": 0.0025366734015521432,
+            "unshared_within_cell_m2": 1.4913972847797166e-05
+          }
+        },
+        "MooNMD": {
+          "detached_reference_components": [],
+          "files_sha256": {
+            "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+            "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+          },
+          "full": {
+            "common_m2": 0.19124894568610568,
+            "union_m2": 0.20126834895158557,
+            "symmetric_difference_m2": 0.010019403265479898,
+            "geometric_jaccard": 0.9502186840719301,
+            "grid_jaccard": 0.9509900601501373,
+            "unshared_within_cell_m2": 7.957682248241338e-05
+          },
+          "skirt": {
+            "common_m2": 1.4178805397330676e-05,
+            "union_m2": 0.0028925007906620234,
+            "symmetric_difference_m2": 0.0028783219852646924,
+            "geometric_jaccard": 0.004901919281441403,
+            "grid_jaccard": 0.005107234703207942,
+            "unshared_within_cell_m2": 5.908573725172522e-07
+          }
+        }
+      },
+      "observed": {
+        "area_m2": 0.19633483886719125,
+        "perimeter_m": 2.0127362258783394,
+        "contours": 3,
+        "circularity": 0.7803990893441005,
+        "centroid_y_m": 1.1397609110452833,
+        "rise_velocity_m_s": 0.21789274386492546
+      },
+      "numerical_gas_loops": [
+        {
+          "area_m2": 0.1955508876353207,
+          "centroid_x_m": 0.49995109099319146,
+          "centroid_y_m": 1.141824988570928
+        },
+        {
+          "area_m2": 0.0002837984887775832,
+          "centroid_x_m": 0.21207067441732125,
+          "centroid_y_m": 0.5821939458939986
+        },
+        {
+          "area_m2": 0.00026401739968682966,
+          "centroid_x_m": 0.7897991912065211,
+          "centroid_y_m": 0.5785903142004026
+        }
+      ]
     }
   ],
   "curvature_switches": [
@@ -7511,6 +7836,26 @@
         }
       },
       "steps": 1206
+    },
+    {
+      "case": 1,
+      "cpd": 64,
+      "method": "explicit",
+      "per_group_mae": {
+        "TP2D": {
+          "centroid_y_m": 0.0004868549533670552,
+          "rise_velocity_m_s": 0.0010120069172481914
+        },
+        "FreeLIFE": {
+          "centroid_y_m": 0.0006230768094816522,
+          "rise_velocity_m_s": 0.0014135170023204884
+        },
+        "MooNMD": {
+          "centroid_y_m": 0.000540962250967153,
+          "rise_velocity_m_s": 0.001001648064316111
+        }
+      },
+      "steps": 5023
     },
     {
       "case": 1,

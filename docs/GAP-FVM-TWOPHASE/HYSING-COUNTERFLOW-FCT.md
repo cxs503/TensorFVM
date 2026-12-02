@@ -17,16 +17,25 @@ The smooth control advances a cell-averaged sine wave by the same frozen stream 
 
 Where the net mass transfer vanishes, the correction leaves the directional donor exchange unchanged. This smears the smooth wave even though it transports the discontinuous pulse accurately.
 
+## Reconstructed opposed momentum
+
+An additional option uses monotonized central slopes of the dual-cell velocity to reconstruct both donors of the opposed mass. The peak normal Courant number of the two contributing primal faces limits the distance of extrapolation. A second conservative limiter applies the shared correction within the neighbouring velocity range. Flat regions next to a jump have zero reconstruction slope.
+
+For equal-density affine streams on the 64-cell sine control, the one-step RMS error changes from 0.00014633 to 0.00002225 m/s. At 128 cells it changes from 0.00003605 to 0.00000462 m/s. The discontinuous pulse retains maximum error below 3 × 10⁻¹⁷ m/s. At density ratio 1000 with opposite streams in adjacent columns, the 64-cell errors are 0.00009333 and 0.00009338 m/s. The archived unit check runs both Hysing cases at 8 and 16 cells to 0.1 s in SI and bubble units.
+
 ## Hysing Case 2
 
-Both arms use affine faces, component curvature, corrected PLIC momentum and implicit viscosity, switching the face profile and curvature at 1.5 s. The directional arm also enables opposed transfer at the switch. [Reference shape and units](HYSING-FEATFLOW.md)
+Both arms use affine faces, component curvature, corrected PLIC momentum and implicit viscosity, switching the face profile and curvature at 1.5 s. The directional arm also enables opposed transfer at the switch. The reconstructed arm additionally reconstructs the two donor velocities. [Reference shape and units](HYSING-FEATFLOW.md)
 
 | Cells per diameter | Momentum | Terminal contours | TP2D skirt Jaccard | FreeLIFE skirt Jaccard | MooNMD skirt Jaccard |
 |---:|---|---:|---:|---:|---:|
 | 16 | net | 3 | 0.05259 | 0.27677 | 0.06948 |
 | 16 | directional | 3 | 0.08232 | 0.32518 | 0.06466 |
+| 16 | reconstructed | 3 | 0.09961 | 0.35402 | 0.05703 |
 | 32 | net | 1 | 0.00000 | 0.00201 | 0.00180 |
 | 32 | directional | 1 | 0.00000 | 0.01456 | 0.00000 |
+| 32 | reconstructed | 1 | 0.00000 | 0.01201 | 0.00000 |
+| 64 | net | 3 | 0.00000 | 0.00000 | 0.00000 |
 
 ## Reproduction
 
@@ -36,5 +45,6 @@ python scripts/verify_plic_counterflow_momentum.py --flux-corrected
 python scripts/verify_plic_counterflow_momentum.py --flux-corrected --linear-face-flux
 python scripts/verify_plic_counterflow_momentum.py --linear-face-flux --smooth --cells 16 32 64 128
 python scripts/verify_plic_counterflow_momentum.py --flux-corrected --linear-face-flux --smooth --cells 16 32 64 128
-python scripts/verify_hysing_featflow.py "$FEATFLOW" --breakup-history --terminal-shape --cpd 16 32 64 --implicit-viscosity --flux-corrected-momentum --breakup-curvature component_facet --linear-face-flux --directional-momentum
+python scripts/verify_plic_counterflow_momentum.py --flux-corrected --linear-face-flux --smooth --cells 16 32 64 128 --reconstruct-counterflow
+python scripts/verify_hysing_featflow.py "$FEATFLOW" --breakup-history --terminal-shape --cpd 16 32 64 --implicit-viscosity --flux-corrected-momentum --breakup-curvature component_facet --linear-face-flux --directional-momentum --reconstruct-counterflow
 ```

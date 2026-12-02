@@ -47,7 +47,10 @@ def main(argv=None):
     )
     parser.add_argument("--linear-face-flux", action="store_true", help="integrate affine face velocity profiles")
     parser.add_argument("--directional-momentum", action="store_true", help="retain opposed affine face transfers")
+    parser.add_argument("--reconstruct-counterflow", action="store_true", help="use slope-limited opposed momentum transfers")
     args = parser.parse_args(argv)
+    if args.reconstruct_counterflow and not (args.directional_momentum and args.momentum == "plic_fct"):
+        parser.error("counterflow reconstruction requires directional flux-corrected momentum")
     if args.directional_momentum and not args.linear_face_flux:
         parser.error("directional momentum requires --linear-face-flux")
     if not 0.5 <= args.viscous_theta <= 1.0 or (
@@ -72,6 +75,7 @@ def main(argv=None):
             curvature=args.curvature,
             linear_face_flux=args.linear_face_flux,
             directional_momentum=args.directional_momentum,
+            reconstruct_counterflow=args.reconstruct_counterflow,
             mixed_cell_weighting=args.mixed_cell_weighting,
             implicit_viscous_stress=args.implicit_viscosity,
             viscous_theta=args.viscous_theta,
@@ -102,6 +106,7 @@ def main(argv=None):
                 curvature=args.curvature,
                 linear_face_flux=args.linear_face_flux,
                 directional_momentum=args.directional_momentum,
+                reconstruct_counterflow=args.reconstruct_counterflow,
                 mixed_cell_weighting=args.mixed_cell_weighting,
                 pressure=args.pressure,
                 implicit_viscosity=args.implicit_viscosity,

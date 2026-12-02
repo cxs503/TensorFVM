@@ -9,7 +9,7 @@ from tensorfvm.two_phase_solver import GridConfig, TwoPhaseConfig, TwoPhaseSolve
 from tensorfvm.vof_plic import advect_plic
 
 
-def measure(ratio, axis, mixed_face, *, flux_corrected=False, linear_face_flux=False, smooth=False, n=16):
+def measure(ratio, axis, mixed_face, *, flux_corrected=False, linear_face_flux=False, smooth=False, n=16, reconstruct_counterflow=False):
     config = TwoPhaseConfig(enabled=True, rho_liquid=ratio, rho_gas=1., top_atmosphere=False,
                             sealed_pressure_gauge=True, hysing_walls=True, vof_scheme="plic",
                             momentum_advection=True, momentum_advection_scheme="plic_fct" if flux_corrected else "plic_mass",
@@ -65,6 +65,7 @@ def measure(ratio, axis, mixed_face, *, flux_corrected=False, linear_face_flux=F
     result = {}
     for name, directional in (("net", False), ("directional", True)):
         solver.tp.directional_plic_momentum = directional
+        solver.tp.reconstruct_counterflow = directional and reconstruct_counterflow
         du, dv = solver._plic_momentum_increment(u.mean(dim=-1), v.mean(dim=-1), dt, ru, rv)
         measured = pulse + (du[:, n//2] if axis == "y" else dv[n//2])
         # Interior dual cells have the analytic continuation of the sine on
@@ -78,7 +79,8 @@ def measure(ratio, axis, mixed_face, *, flux_corrected=False, linear_face_flux=F
         if not smooth:
             result[name]["relative_momentum_drift"] = float(measured.sum()/pulse.sum()-1.)
     return dict(cells=n, smooth=smooth, axis=axis, within_face=mixed_face, density_ratio=ratio, courant=c,
-                flux_corrected=flux_corrected, linear_face_flux=linear_face_flux, **result)
+                flux_corrected=flux_corrected, linear_face_flux=linear_face_flux,
+                reconstruct_counterflow=reconstruct_counterflow, **result)
 
 
 if __name__ == "__main__":
@@ -87,9 +89,13 @@ if __name__ == "__main__":
     parser.add_argument("--flux-corrected", action="store_true")
     parser.add_argument("--smooth", action="store_true", help="measure the first step of a cell-averaged sine wave")
     parser.add_argument("--cells", type=int, nargs="+", default=[16])
+    parser.add_argument("--reconstruct-counterflow", action="store_true")
     args = parser.parse_args()
+    if args.reconstruct_counterflow and not args.flux_corrected:
+        parser.error("counterflow reconstruction requires --flux-corrected")
     if min(args.cells) < 8:
         parser.error("use at least eight cells")
     print(json.dumps([measure(ratio, axis, mixed, flux_corrected=args.flux_corrected,
-                              linear_face_flux=args.linear_face_flux, smooth=args.smooth, n=n) for n in args.cells for mixed in (False, True)
+                              linear_face_flux=args.linear_face_flux, smooth=args.smooth, n=n,
+                              reconstruct_counterflow=args.reconstruct_counterflow) for n in args.cells for mixed in (False, True)
                       for axis in ("x", "y") for ratio in (1., 10., 1000.)], indent=2, allow_nan=False))
