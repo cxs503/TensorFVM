@@ -41,6 +41,7 @@ from .two_phase_vof import (
     TwoPhaseProperties,
     balanced_csf_face_forces,
     facet_surface_stress_forces,
+    sharp_facet_pressure_forces,
     mixture_density,
     mixture_viscosity,
 )
@@ -172,6 +173,7 @@ class TwoPhaseConfig:
     # pressure gradient uses (Francois et al. 2006); ``"legacy"`` averages the
     # cell-centred force, which leaves a residual curl that drives spurious
     # currents growing with resolution (see docs/two-phase-csf-balance/).
+    # "sharp_facet" concentrates the pressure jump on cut centre-to-centre segments.
     # "facet_stress" takes the MAC divergence of shared interfacial stresses.
     csf_balance: str = "balanced"
     #: Brackbill--Kothe--Zemach smoothing passes applied to alpha before the
@@ -924,6 +926,9 @@ class TwoPhaseSolver:
         if (self.props is None or not self.props.surface_tension
                 or self.props.sigma == 0.0):
             return None, None
+        if self.tp.csf_balance == "sharp_facet":
+            return sharp_facet_pressure_forces(self.alpha, self.props.sigma, self.dx, self.dy,
+                                                facet_radius=self.tp.csf_facet_radius)
         if self.tp.csf_balance == "facet_stress":
             return facet_surface_stress_forces(self.alpha, self.props.sigma, self.dx, self.dy)
         if getattr(self.tp, 'csf_balance', 'balanced') == 'balanced':

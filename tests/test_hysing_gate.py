@@ -1520,3 +1520,42 @@ def test_block_moment_newton_projection_recovers_known_support_points_across_oct
         obtained,ok=aggregate_state(f,wanted.sum(0))
         assert ok
         torch.testing.assert_close(obtained,wanted,rtol=2.e-13,atol=2.e-15)
+
+
+def test_material_quadrupole_acceleration_matches_area_preserving_linear_strain():
+    from types import SimpleNamespace
+    import torch
+    from scripts.verify_moment_drop_release import shape_acceleration
+
+    n,h,dt,rate=24,.05,.013,2.7
+    u=dt*rate*((torch.arange(n+1,dtype=torch.float64)-.5*n)*h).expand(n,-1)
+    v=-dt*rate*((torch.arange(n+1,dtype=torch.float64)-.5*n)*h)[:,None].expand(-1,n)
+    solver=SimpleNamespace(nx=n,dx=h,dy=h,u=u,v=v)
+    a,b=.23,.17
+    q=(a*a-b*b)/(a*a+b*b)
+    assert abs(shape_acceleration(solver,a,b,dt,2048)-2.*rate*(1.-q*q))<2e-13
+
+
+def test_constant_sharp_jump_equals_discrete_pressure_gradient_at_half_fraction(monkeypatch):
+    import torch
+    from tensorfvm import two_phase_curvature
+    from tensorfvm.two_phase_vof import sharp_facet_pressure_forces
+
+    alpha=torch.tensor([[0.,.4,.5,.6,1.],[.8,.5,.1,.6,.4]],dtype=torch.float64)
+    monkeypatch.setattr(two_phase_curvature,"facet_normal_curvature",lambda a,*args,**kw:torch.full_like(a,-2.))
+    fx,fy=sharp_facet_pressure_forces(alpha,1.3,.2,.3)
+    pressure=-2.6*torch.tensor([[0.,0.,.5,1.,1.],[1.,.5,0.,1.,0.]],dtype=alpha.dtype)
+    torch.testing.assert_close(fx,pressure.diff(dim=1)/.2)
+    torch.testing.assert_close(fy,pressure.diff(dim=0)/.3)
+
+
+def test_drop_release_with_prescribed_ellipse_curvature_resolves_restoring_acceleration():
+    pytest.importorskip("pyamg")
+    from scripts.verify_moment_drop_release import run
+
+    coarse=run(8,4,.04,models=["analytic","sharp_analytic"])
+    refined=run(16,4,.04,models=["analytic","sharp_analytic"])
+    for name,row in refined["methods"].items():
+        assert row["acceleration_per_s2"]<0.
+        assert abs(row["relative_signed_error"])<abs(coarse["methods"][name]["relative_signed_error"])
+    assert abs(refined["methods"]["sharp_analytic"]["relative_signed_error"])<.1

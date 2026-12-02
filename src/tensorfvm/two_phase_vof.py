@@ -205,6 +205,33 @@ def facet_surface_stress_forces(alpha, sigma, dx, dy, *, phase_moments=None, ali
     return fx, fy
 
 
+def sharp_facet_pressure_forces(alpha, sigma, dx, dy, *, phase_moments=None,
+                                align_moment_normals=False, facet_radius=2):
+    """Apply a sharp pressure jump on MAC faces that separate unlike phase centres.
+
+    A liquid fraction of 1/2 places the centre on the interface and splits the jump.
+    Interpolate the fitted curvature to the half-fraction crossing of the two
+    cell averages. Each centre-to-centre segment carries at most one jump.
+    """
+    from .two_phase_curvature import facet_normal_curvature
+
+    curvature = facet_normal_curvature(alpha, dx, dy, preserve_enclosed=True,
+                                        phase_moments=phase_moments, align_moment_normals=align_moment_normals,
+                                        facet_radius=facet_radius)
+    liquid = .5 * ((alpha > .5).to(curvature.dtype) + (alpha >= .5).to(curvature.dtype))
+    forces = []
+    for axis, spacing in ((1, dx), (0, dy)):
+        size = alpha.shape[axis] - 1
+        first = alpha.narrow(axis, 0, size)
+        change = alpha.diff(dim=axis)
+        jump = liquid.diff(dim=axis)
+        fraction = (.5 - first) / torch.where(jump != 0., change, 1.)
+        face = torch.lerp(curvature.narrow(axis, 0, size), curvature.narrow(axis, 1, size),
+                          fraction.to(curvature.dtype).clamp(0., 1.))
+        forces.append(sigma * face * jump / spacing)
+    return tuple(forces)
+
+
 def balanced_csf_face_forces(
     alpha: torch.Tensor,
     sigma: float,
