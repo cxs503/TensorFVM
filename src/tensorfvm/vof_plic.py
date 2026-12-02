@@ -27,7 +27,7 @@ Uniform Cartesian cells of size ``dx × dy``; a cell is the unit square
 The reconstruction is volume-consistent: ``c`` is solved from the cell's own α by
 inverting the exact cut-area function ``A(n, c)`` (2-D form of the
 Scardovelli–Zaleski cube/plane relations, here a closed-form piecewise
-polynomial, vectorised, inverted by bracketed bisection).
+polynomial with a vectorised analytic inverse).
 
 The flux through an x-face of a donor cell at directional Courant number
 ``C = |u| dt/dx ∈ (0, 1]`` is the reconstructed liquid volume inside the *swept
@@ -225,42 +225,27 @@ def validate_directional_speed(speed: float) -> float:
 def cut_area(n1, n2, c) -> torch.Tensor:
     """Exact area of ``{x ∈ [0,1]² : n1 x1 + n2 x2 ≤ c}``.
 
-    Closed-form piecewise polynomial, valid for **unnormalised** ``(n1, n2)`` (the
-    area depends only on the ratio to ``c``).  For ``n1, n2 ≥ 0`` the region is
-    described by ``x1 ∈ [0, xb]`` with ``x2 ≤ (c - n1 x1)/n2``::
-
-        xa = clamp((c - n2)/n1, 0, 1)     (where the cap x2 = 1 ends)
-        xb = clamp(c/n1, 0, 1)            (where the line leaves the cell)
-        A  = xa + [c (xb - xa) - n1 (xb² - xa²)/2] / n2
-
-    Negative components are removed by the reflection ``x → 1 - x``, which maps
-    the plane to ``|n|·x ≤ c - n⁻`` with ``n⁻ = min(n, 0)``; degenerate axes
-    (``|n1|`` or ``|n2| ≈ 0``) fall back to the one-dimensional cut.
+    Reflect negative normal components into the positive quadrant. The smaller
+    side of a cut is a triangle near a corner and a trapezoid farther in.
+    Sorting the coefficients avoids cancellation for almost axis-aligned cuts.
     """
     n1 = torch.as_tensor(n1, dtype=torch.float64)
     n2 = torch.as_tensor(n2, dtype=torch.float64)
     c = torch.as_tensor(c, dtype=torch.float64)
     n1, n2, c = torch.broadcast_tensors(n1, n2, c)
-    p = n1.abs()
-    q = n2.abs()
-    zero = torch.zeros_like(n1)
-    d = c - torch.where(n1 < 0, n1, zero) - torch.where(n2 < 0, n2, zero)
-
-    pmax = p.clamp_min(_EPS)
-    qmax = q.clamp_min(_EPS)
-    xa = ((d - q) / pmax).clamp(0.0, 1.0)
-    xb = (d / pmax).clamp(0.0, 1.0)
-    general = (xa + (d * (xb - xa) - 0.5 * p * (xb * xb - xa * xa)) / qmax).clamp(
-        0.0, 1.0
-    )
-    one_d_q = (d / pmax).clamp(0.0, 1.0)  # n2 == 0
-    one_d_p = (d / qmax).clamp(0.0, 1.0)  # n1 == 0
-    degenerate = (d > 0.0).to(torch.float64)
-    return torch.where(
-        p > _EPS,
-        torch.where(q > _EPS, general, one_d_q),
-        torch.where(q > _EPS, one_d_p, degenerate),
-    )
+    major = torch.maximum(n1.abs(), n2.abs())
+    minor = torch.minimum(n1.abs(), n2.abs())
+    lower = n1.clamp_max(0.0) + n2.clamp_max(0.0)
+    upper = n1.clamp_min(0.0) + n2.clamp_min(0.0)
+    left, right = c - lower, upper - c
+    depth = torch.minimum(left, right).clamp_min(0.0)
+    safe_major = torch.where(major > 0, major, 1.0)
+    safe_minor = torch.where(minor > 0, minor, 1.0)
+    triangle = 0.5 * (depth / safe_major) * (depth / safe_minor).clamp_max(1.0)
+    trapezoid = (depth - 0.5 * minor) / safe_major
+    small_area = torch.where(depth < minor, triangle, trapezoid)
+    area = torch.where(left <= right, small_area, 1.0 - small_area)
+    return torch.where(major > 0, area, (c > 0).to(c.dtype))
 
 
 def _pad_replicate(a: torch.Tensor) -> torch.Tensor:
@@ -321,42 +306,25 @@ def plane_constant(
     """Solve the plane constant ``c`` from the cell volume fraction (exact inverse).
 
     ``c`` is defined by ``A(n, c) = α`` with ``A`` the exact cut area of
-    :func:`cut_area`.  ``A`` is continuous and strictly increasing in ``c`` on
-    ``[Σ min(n_i,0), Σ max(n_i,0)]``, so a bracketed bisection converges to
-    ``2/2**iters`` (machine precision for the default 44).  Bulk cells
-    (``α ≤ eps`` or ``α ≥ 1-eps``) are pinned to the bracket ends and skip the
-    iteration, so the cost scales with the interface length, not the grid size.
+    :func:`cut_area`. Invert the triangle or trapezoid on the smaller side of
+    the cut. Bulk cells within ``eps`` of pure are pinned to the bracket ends.
+    The analytic solution accepts ``iters`` for compatibility with older callers.
     """
     a = torch.as_tensor(alpha, dtype=torch.float64)
     n = torch.as_tensor(normal, dtype=torch.float64)
-    n1 = n[..., 0]
-    n2 = n[..., 1]
-    zero = torch.zeros_like(a)
-    # reference normal (1, 0) for degenerate cells → bracket [0, 1], c = alpha
-    n1 = torch.where((n1 == 0.0) & (n2 == 0.0), torch.ones_like(n1), n1)
-    c_min = n1.clamp_max(0.0) + n2.clamp_max(0.0)
-    c_max = n1.clamp_min(0.0) + n2.clamp_min(0.0)
-    c = torch.where(a <= eps, c_min, torch.where(a >= 1.0 - eps, c_max, zero))
-
-    hit = torch.nonzero((a > eps) & (a < 1.0 - eps), as_tuple=False)
-    if hit.numel() == 0:
-        return c
-    iy, ix = hit[:, 0], hit[:, 1]
-    a_i = a[iy, ix].clone()
-    n1_i = n1[iy, ix].clone()
-    n2_i = n2[iy, ix].clone()
-    lo = c_min[iy, ix].clone()
-    hi = c_max[iy, ix].clone()
-    for _ in range(int(iters)):
-        mid = 0.5 * (lo + hi)
-        below = cut_area(n1_i.abs(), n2_i.abs(), mid
-                         - torch.where(n1_i < 0, n1_i, torch.zeros_like(n1_i))
-                         - torch.where(n2_i < 0, n2_i, torch.zeros_like(n2_i))) < a_i
-        lo = torch.where(below, mid, lo)
-        hi = torch.where(below, hi, mid)
-    out = c.clone()
-    out[iy, ix] = 0.5 * (lo + hi)
-    return out
+    n1, n2 = n.unbind(dim=-1)
+    n1 = torch.where((n1 == 0) & (n2 == 0), 1.0, n1)
+    lower = n1.clamp_max(0.0) + n2.clamp_max(0.0)
+    upper = n1.clamp_min(0.0) + n2.clamp_min(0.0)
+    major = torch.maximum(n1.abs(), n2.abs())
+    minor = torch.minimum(n1.abs(), n2.abs())
+    fraction = torch.minimum(a, 1.0 - a).clamp_min(0.0)
+    triangle = fraction < 0.5 * (minor / major)
+    depth = torch.where(triangle,
+                        (2.0 * fraction).sqrt() * minor.sqrt() * major.sqrt(),
+                        fraction * major + 0.5 * minor)
+    depth = torch.where(fraction <= eps, 0.0, depth)
+    return torch.where(a <= 0.5, lower + depth, upper - depth)
 
 
 @capability('fvm.freesurface.plic_geometry',

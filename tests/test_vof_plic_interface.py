@@ -6,6 +6,8 @@ the cases are **negative evidence** — they assert that the input guards reject
 invalid data instead of silently repairing it.
 """
 
+from fractions import Fraction
+
 import pytest
 import torch
 
@@ -53,6 +55,25 @@ def test_cut_area_matches_quadrature(n1, n2, c):
     exact = float(cut_area(torch.tensor(n1), torch.tensor(n2), torch.tensor(c)).item())
     ref = _numeric_cut_area(n1, n2, c)
     assert abs(exact - ref) < 5e-3, (exact, ref)
+
+
+@pytest.mark.parametrize("n1,n2", [(1., 2.**-35), (-1., 2.**-35), (2.**-35, -1.)])
+@pytest.mark.parametrize("fraction", [2.**-37, 0.31, 0.72, 1. - 2.**-36])
+def test_near_axis_cut_and_inverse_against_exact_area(n1, n2, fraction):
+    # Inclusion-exclusion of four unbounded right triangles, in exact arithmetic.
+    normal = torch.tensor([[[n1, n2]]], dtype=torch.float64)
+    alpha = torch.tensor([[fraction]], dtype=torch.float64)
+    c = plane_constant(alpha, normal).item()
+    p, q = abs(Fraction(n1)), abs(Fraction(n2))
+    d = Fraction(c) - min(Fraction(n1), 0) - min(Fraction(n2), 0)
+
+    def square(x):
+        return max(x, 0) ** 2
+
+    reference = float((square(d) - square(d - p) - square(d - q)
+                       + square(d - p - q)) / (2 * p * q))
+    assert abs(reference - fraction) < 5e-16
+    assert abs(cut_area(n1, n2, c).item() - reference) < 5e-16
 
 
 def test_reconstruction_is_volume_consistent():
