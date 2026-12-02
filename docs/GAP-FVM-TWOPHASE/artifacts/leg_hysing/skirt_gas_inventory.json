@@ -1,0 +1,1841 @@
+{
+  "reference": "hysing_shape_reference.json",
+  "geometry": "SI horizontal cut at y=13/16 m, coincident with a cell face on every recorded mesh. Gas area is per unit depth. The reference uses chord-closed digitized traces.",
+  "baseline": {
+    "source_commit": "0ece6685",
+    "command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_hysing_skirt.py --cpd 8 16 32",
+    "result": {
+      "cut_m": 0.8125,
+      "reference_areas_m2": {
+        "TP2D": 0.0020863721000000737,
+        "FreeLIFE": 0.005310716401960167,
+        "MooNMD": 0.002734874801781355
+      },
+      "curvature": "divergence",
+      "conservative_stress": false,
+      "runs": [
+        {
+          "cells_per_diameter": 8,
+          "samples": [
+            {
+              "exported_upward_m2": 0.0,
+              "gas_compression_m2": 0.0,
+              "gas_bounds_change_m2": 0.0,
+              "sum_abs_net_cell_bounds_change_m2": 0.0,
+              "budget_residual_m2": 0.0,
+              "time_s": 0.0,
+              "step": 0,
+              "contour_min_y_m": 0.25,
+              "loops_m2": [
+                0.1958550347222222
+              ],
+              "total_gas_m2": 0.1982421875,
+              "gas_below_cut_m2": 0.1982421875,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.1923828125,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": -9.10983934772e-19,
+              "gas_compression_m2": 2.902965213464229e-17,
+              "gas_bounds_change_m2": 3.9898639947466563e-17,
+              "sum_abs_net_cell_bounds_change_m2": 3.9898639947466563e-17,
+              "budget_residual_m2": 1.5220532890815045e-16,
+              "time_s": 0.2551519381469123,
+              "step": 28,
+              "contour_min_y_m": 0.27100591659106993,
+              "loops_m2": [
+                0.19452268117189703
+              ],
+              "total_gas_m2": 0.1982421875000006,
+              "gas_below_cut_m2": 0.19824218750000022,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.18474110015210424,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.001014186966745295,
+              "gas_compression_m2": 9.178701141098305e-17,
+              "gas_bounds_change_m2": 7.282180475561634e-17,
+              "sum_abs_net_cell_bounds_change_m2": 7.289496722643544e-17,
+              "budget_residual_m2": 2.237524020177083e-16,
+              "time_s": 0.5008190732465908,
+              "step": 58,
+              "contour_min_y_m": 0.3504598629037561,
+              "loops_m2": [
+                0.19317190732946454
+              ],
+              "total_gas_m2": 0.19824218750000092,
+              "gas_below_cut_m2": 0.1972280005332551,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.18255648732946939,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.014724489772142208,
+              "gas_compression_m2": 2.068259771966031e-16,
+              "gas_bounds_change_m2": 9.967869164909824e-17,
+              "sum_abs_net_cell_bounds_change_m2": 9.981450808823456e-17,
+              "budget_residual_m2": 2.65954078226645e-16,
+              "time_s": 0.7516490439904623,
+              "step": 90,
+              "contour_min_y_m": 0.42592865356036713,
+              "loops_m2": [
+                0.19293955313215916
+              ],
+              "total_gas_m2": 0.1982421875000017,
+              "gas_below_cut_m2": 0.18351769772785836,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.1680070173817329,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.03863961048846835,
+              "gas_compression_m2": -2.265172576819421e-15,
+              "gas_bounds_change_m2": 1.464815500891938e-16,
+              "sum_abs_net_cell_bounds_change_m2": 1.4668671735088658e-16,
+              "budget_residual_m2": 3.2151750561825495e-16,
+              "time_s": 1.00132417042093,
+              "step": 121,
+              "contour_min_y_m": 0.4808757545449276,
+              "loops_m2": [
+                0.19318905559232258
+              ],
+              "total_gas_m2": 0.19824218750000186,
+              "gas_below_cut_m2": 0.15960257701152986,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.14145813910881386,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.07022491907550771,
+              "gas_compression_m2": 1.7392857625212025e-15,
+              "gas_bounds_change_m2": 1.794217825285127e-16,
+              "sum_abs_net_cell_bounds_change_m2": 1.7966597699868634e-16,
+              "budget_residual_m2": 3.850052310474846e-16,
+              "time_s": 1.2570467047597274,
+              "step": 152,
+              "contour_min_y_m": 0.5060063548919018,
+              "loops_m2": [
+                0.19741062341860327
+              ],
+              "total_gas_m2": 0.19824218750000203,
+              "gas_below_cut_m2": 0.1280172684244946,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.12095978407176403,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.10456773971478761,
+              "gas_compression_m2": 7.91384677601622e-16,
+              "gas_bounds_change_m2": 2.054426346681648e-16,
+              "sum_abs_net_cell_bounds_change_m2": 2.0568682913833845e-16,
+              "budget_residual_m2": 4.3258483193510217e-16,
+              "time_s": 1.5002558249433813,
+              "step": 182,
+              "contour_min_y_m": 0.5629283002892168,
+              "loops_m2": [
+                0.19517711049885467
+              ],
+              "total_gas_m2": 0.19824218750000222,
+              "gas_below_cut_m2": 0.09367444778521382,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.0866545303877601,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.14283570629348585,
+              "gas_compression_m2": 4.0787499332025444e-15,
+              "gas_bounds_change_m2": 2.3230017792946275e-16,
+              "sum_abs_net_cell_bounds_change_m2": 2.326057136323215e-16,
+              "budget_residual_m2": 4.906644703717948e-16,
+              "time_s": 1.7510541350408928,
+              "step": 214,
+              "contour_min_y_m": 0.6067385986270168,
+              "loops_m2": [
+                0.19239337497091324
+              ],
+              "total_gas_m2": 0.19824218750000233,
+              "gas_below_cut_m2": 0.05540648120651895,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.042321379064160225,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.1744859702623542,
+              "gas_compression_m2": 4.507269089295297e-15,
+              "gas_bounds_change_m2": 2.6869816636354774e-16,
+              "sum_abs_net_cell_bounds_change_m2": 2.690661111892624e-16,
+              "budget_residual_m2": 4.6983653569502e-16,
+              "time_s": 2.00723173518259,
+              "step": 247,
+              "contour_min_y_m": 0.676211758909949,
+              "loops_m2": [
+                0.19348925341188483
+              ],
+              "total_gas_m2": 0.19824218750000136,
+              "gas_below_cut_m2": 0.02375621723765102,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.01511645332785097,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.18973750785623825,
+              "gas_compression_m2": 4.849945373711207e-15,
+              "gas_bounds_change_m2": 2.860454011233158e-16,
+              "sum_abs_net_cell_bounds_change_m2": 2.864133459490305e-16,
+              "budget_residual_m2": 5.816578019850332e-16,
+              "time_s": 2.25634555186659,
+              "step": 278,
+              "contour_min_y_m": 0.7695283814189487,
+              "loops_m2": [
+                0.1910011016898865
+              ],
+              "total_gas_m2": 0.19824218750000105,
+              "gas_below_cut_m2": 0.008504679643767481,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.00478032297403779,
+              "peak_gas_fraction_below_cut": 0.611881340676925
+            },
+            {
+              "exported_upward_m2": 0.1963088916236895,
+              "gas_compression_m2": 4.870782384213663e-15,
+              "gas_bounds_change_m2": 3.033926358830839e-16,
+              "sum_abs_net_cell_bounds_change_m2": 3.0376058070879855e-16,
+              "budget_residual_m2": 6.54495859185325e-16,
+              "time_s": 2.5076018019831143,
+              "step": 309,
+              "contour_min_y_m": 0.8583087561805407,
+              "loops_m2": [
+                0.19125885663660092
+              ],
+              "total_gas_m2": 0.1982421875000019,
+              "gas_below_cut_m2": 0.00193329587631634,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.0,
+              "peak_gas_fraction_below_cut": 0.1259141863462072
+            },
+            {
+              "exported_upward_m2": 0.19671761862314363,
+              "gas_compression_m2": 4.870782384213663e-15,
+              "gas_bounds_change_m2": 3.120662532629679e-16,
+              "sum_abs_net_cell_bounds_change_m2": 3.124341980886826e-16,
+              "budget_residual_m2": 7.290889686523277e-16,
+              "time_s": 2.751141063581233,
+              "step": 339,
+              "contour_min_y_m": 0.9346976554077779,
+              "loops_m2": [
+                0.19328015918281505
+              ],
+              "total_gas_m2": 0.19824218750000208,
+              "gas_below_cut_m2": 0.0015245688768622937,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.0,
+              "peak_gas_fraction_below_cut": 0.16159977073307408
+            },
+            {
+              "exported_upward_m2": 0.19824218750000502,
+              "gas_compression_m2": 4.870782384213663e-15,
+              "gas_bounds_change_m2": 3.2507667933279397e-16,
+              "sum_abs_net_cell_bounds_change_m2": 3.2544462415850864e-16,
+              "budget_residual_m2": 7.438341181981306e-16,
+              "time_s": 3.0,
+              "step": 370,
+              "contour_min_y_m": 0.9947092830548327,
+              "loops_m2": [
+                0.1952038635185247
+              ],
+              "total_gas_m2": 0.19824218750000236,
+              "gas_below_cut_m2": 9.250412935646324e-16,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.0,
+              "peak_gas_fraction_below_cut": 4.773959005888173e-15
+            }
+          ],
+          "final_signed_area_error_m2": {
+            "TP2D": -0.0020863720999991487,
+            "FreeLIFE": -0.005310716401959242,
+            "MooNMD": -0.00273487480178043
+          }
+        },
+        {
+          "cells_per_diameter": 16,
+          "samples": [
+            {
+              "exported_upward_m2": 0.0,
+              "gas_compression_m2": 0.0,
+              "gas_bounds_change_m2": 0.0,
+              "sum_abs_net_cell_bounds_change_m2": 0.0,
+              "budget_residual_m2": 0.0,
+              "time_s": 0.0,
+              "step": 0,
+              "contour_min_y_m": 0.25,
+              "loops_m2": [
+                0.19689974196810134
+              ],
+              "total_gas_m2": 0.197021484375,
+              "gas_below_cut_m2": 0.197021484375,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.195068359375,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": -4.724433279802609e-19,
+              "gas_compression_m2": -8.985914663380233e-17,
+              "gas_bounds_change_m2": 1.0689424479427027e-16,
+              "sum_abs_net_cell_bounds_change_m2": 1.069104236198712e-16,
+              "budget_residual_m2": 2.8780379028346984e-16,
+              "time_s": 0.2506294322510048,
+              "step": 106,
+              "contour_min_y_m": 0.27667279322587957,
+              "loops_m2": [
+                0.19586523897399677
+              ],
+              "total_gas_m2": 0.19702148437500117,
+              "gas_below_cut_m2": 0.1970214843750003,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.1906166141874691,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.0004497829311437264,
+              "gas_compression_m2": -2.573159276453188e-16,
+              "gas_bounds_change_m2": 1.671279485292623e-16,
+              "sum_abs_net_cell_bounds_change_m2": 1.6724000146526728e-16,
+              "budget_residual_m2": 4.222791045483665e-16,
+              "time_s": 0.5008027905930628,
+              "step": 218,
+              "contour_min_y_m": 0.3463937544216812,
+              "loops_m2": [
+                0.19643777634613158
+              ],
+              "total_gas_m2": 0.19702148437500164,
+              "gas_below_cut_m2": 0.1965717014438566,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.19175712362100877,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.013794685725190967,
+              "gas_compression_m2": -4.279468274310113e-16,
+              "gas_bounds_change_m2": 2.1395404878001664e-16,
+              "sum_abs_net_cell_bounds_change_m2": 2.140889689172605e-16,
+              "budget_residual_m2": 5.782847086061241e-16,
+              "time_s": 0.7520839248097279,
+              "step": 333,
+              "contour_min_y_m": 0.42328724650411537,
+              "loops_m2": [
+                0.19660735262085338
+              ],
+              "total_gas_m2": 0.19702148437500208,
+              "gas_below_cut_m2": 0.1832267986498094,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.17697128107870436,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.03704713960681914,
+              "gas_compression_m2": 5.463066649741788e-17,
+              "gas_bounds_change_m2": 2.677022359494126e-16,
+              "sum_abs_net_cell_bounds_change_m2": 2.6789363725842657e-16,
+              "budget_residual_m2": 6.074788806767381e-16,
+              "time_s": 1.0005224219064863,
+              "step": 445,
+              "contour_min_y_m": 0.46753713801142416,
+              "loops_m2": [
+                0.19669055069228314
+              ],
+              "total_gas_m2": 0.19702148437500244,
+              "gas_below_cut_m2": 0.1599743447681818,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.1551370801659497,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.06683128768780136,
+              "gas_compression_m2": 5.808040459383267e-16,
+              "gas_bounds_change_m2": 3.307970650633403e-16,
+              "sum_abs_net_cell_bounds_change_m2": 3.309999410218116e-16,
+              "budget_residual_m2": 6.70466699089181e-16,
+              "time_s": 1.2514041324356695,
+              "step": 557,
+              "contour_min_y_m": 0.5023111047738498,
+              "loops_m2": [
+                0.196722593089532
+              ],
+              "total_gas_m2": 0.19702148437500272,
+              "gas_below_cut_m2": 0.13019019668720022,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.125715945258417,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.1005640152766124,
+              "gas_compression_m2": 6.867247416108676e-16,
+              "gas_bounds_change_m2": 4.120918760479619e-16,
+              "sum_abs_net_cell_bounds_change_m2": 4.123354559100157e-16,
+              "budget_residual_m2": 7.469291607804933e-16,
+              "time_s": 1.5015780036928519,
+              "step": 669,
+              "contour_min_y_m": 0.5326894539008171,
+              "loops_m2": [
+                0.1955427375862242
+              ],
+              "total_gas_m2": 0.19702148437500297,
+              "gas_below_cut_m2": 0.09645746909838944,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.08885833570478367,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.1366388828075436,
+              "gas_compression_m2": 7.860499616974396e-16,
+              "gas_bounds_change_m2": 5.029388860282846e-16,
+              "sum_abs_net_cell_bounds_change_m2": 5.032007300382635e-16,
+              "budget_residual_m2": 7.649237478308155e-16,
+              "time_s": 1.7507670804075246,
+              "step": 782,
+              "contour_min_y_m": 0.5683950538635989,
+              "loops_m2": [
+                0.19704679272412662
+              ],
+              "total_gas_m2": 0.19702148437500316,
+              "gas_below_cut_m2": 0.06038260156745846,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.05644130899738185,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.17246029902586324,
+              "gas_compression_m2": 1.3624599423132325e-15,
+              "gas_bounds_change_m2": 5.829526126197432e-16,
+              "sum_abs_net_cell_bounds_change_m2": 5.832152441056653e-16,
+              "budget_residual_m2": 8.579005822455445e-16,
+              "time_s": 2.0017448053380096,
+              "step": 900,
+              "contour_min_y_m": 0.617540172159683,
+              "loops_m2": [
+                0.19677275029960573
+              ],
+              "total_gas_m2": 0.19702148437500347,
+              "gas_below_cut_m2": 0.024561185349139564,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.021997525981665503,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.18626113988689535,
+              "gas_compression_m2": 1.3845028564173375e-15,
+              "gas_bounds_change_m2": 6.330388089914129e-16,
+              "sum_abs_net_cell_bounds_change_m2": 6.333093284716563e-16,
+              "budget_residual_m2": 9.245493498479144e-16,
+              "time_s": 2.250347108349176,
+              "step": 1014,
+              "contour_min_y_m": 0.6386096153970388,
+              "loops_m2": [
+                0.18260510876342062,
+                0.0022505929665100396,
+                0.0022505929665098644,
+                0.002058849114595941,
+                0.0020588491145959197
+              ],
+              "total_gas_m2": 0.1970214843750037,
+              "gas_below_cut_m2": 0.010760344488107594,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.006969665357667597,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.18988677124272668,
+              "gas_compression_m2": 1.383243477243448e-15,
+              "gas_bounds_change_m2": 6.733544009071654e-16,
+              "sum_abs_net_cell_bounds_change_m2": 6.736583781888253e-16,
+              "budget_residual_m2": 9.965154395685671e-16,
+              "time_s": 2.501858092539223,
+              "step": 1128,
+              "contour_min_y_m": 0.7018501231297619,
+              "loops_m2": [
+                0.1874764626629586,
+                0.00106685412935884,
+                0.0010668541293587922,
+                1.5989925648421729e-06,
+                1.5989925647536395e-06
+              ],
+              "total_gas_m2": 0.197021484375004,
+              "gas_below_cut_m2": 0.0071347131322763695,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.0040302342982889905,
+              "peak_gas_fraction_below_cut": 0.7836720281884141
+            },
+            {
+              "exported_upward_m2": 0.1935446629091252,
+              "gas_compression_m2": 1.3771907055338219e-15,
+              "gas_bounds_change_m2": 7.019773382607827e-16,
+              "sum_abs_net_cell_bounds_change_m2": 7.022813155424427e-16,
+              "budget_residual_m2": 1.1127231520027205e-15,
+              "time_s": 2.75212805374722,
+              "step": 1241,
+              "contour_min_y_m": 0.7140390606064739,
+              "loops_m2": [
+                0.18848486428873024,
+                0.0004505146913373556,
+                0.00045051469133712557,
+                0.0003279194672764236,
+                0.0003279194672760439
+              ],
+              "total_gas_m2": 0.1970214843750043,
+              "gas_below_cut_m2": 0.003476821465878006,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.001446082147897184,
+              "peak_gas_fraction_below_cut": 0.7403940597234961
+            },
+            {
+              "exported_upward_m2": 0.1935446629091252,
+              "gas_compression_m2": 1.3859596637511087e-15,
+              "gas_bounds_change_m2": 7.312507969178913e-16,
+              "sum_abs_net_cell_bounds_change_m2": 7.315547741995513e-16,
+              "budget_residual_m2": 1.2412141888220985e-15,
+              "time_s": 3.0,
+              "step": 1353,
+              "contour_min_y_m": 0.760544545105838,
+              "loops_m2": [
+                0.18859373889491238,
+                0.0008570917134441184,
+                0.0008570917134439957,
+                2.264067395584745e-05,
+                2.2640673955481206e-05
+              ],
+              "total_gas_m2": 0.1970214843750047,
+              "gas_below_cut_m2": 0.0034768214658781505,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.001030227183556201,
+              "peak_gas_fraction_below_cut": 0.527476317980896
+            }
+          ],
+          "final_signed_area_error_m2": {
+            "TP2D": 0.0013904493658780767,
+            "FreeLIFE": -0.0018338949360820161,
+            "MooNMD": 0.0007419466640967956
+          }
+        },
+        {
+          "cells_per_diameter": 32,
+          "samples": [
+            {
+              "exported_upward_m2": 0.0,
+              "gas_compression_m2": 0.0,
+              "gas_bounds_change_m2": 0.0,
+              "sum_abs_net_cell_bounds_change_m2": 0.0,
+              "budget_residual_m2": 0.0,
+              "time_s": 0.0,
+              "step": 0,
+              "contour_min_y_m": 0.25,
+              "loops_m2": [
+                0.19663221571180567
+              ],
+              "total_gas_m2": 0.19671630859375,
+              "gas_below_cut_m2": 0.19671630859375,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.1949462890625,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 8.361595805541084e-19,
+              "gas_compression_m2": -4.16444418969829e-18,
+              "gas_bounds_change_m2": 2.3401479814662884e-16,
+              "sum_abs_net_cell_bounds_change_m2": 2.340352797153634e-16,
+              "budget_residual_m2": 6.03653074092491e-16,
+              "time_s": 0.25011400993299787,
+              "step": 416,
+              "contour_min_y_m": 0.2732218305365827,
+              "loops_m2": [
+                0.1964573177727733
+              ],
+              "total_gas_m2": 0.19671630859375258,
+              "gas_below_cut_m2": 0.19671630859375083,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.1937073785454907,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.00024795033065909546,
+              "gas_compression_m2": -2.4835428912146474e-17,
+              "gas_bounds_change_m2": 3.551516828584011e-16,
+              "sum_abs_net_cell_bounds_change_m2": 3.552175805541014e-16,
+              "budget_residual_m2": 8.228953868179521e-16,
+              "time_s": 0.5003022936124197,
+              "step": 844,
+              "contour_min_y_m": 0.3470435248024741,
+              "loops_m2": [
+                0.19651690210376116
+              ],
+              "total_gas_m2": 0.1967163085937537,
+              "gas_below_cut_m2": 0.19646835826309206,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.1933638521567627,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.013196081104675626,
+              "gas_compression_m2": -9.520845691481125e-17,
+              "gas_bounds_change_m2": 4.691973113556821e-16,
+              "sum_abs_net_cell_bounds_change_m2": 4.692880891477704e-16,
+              "budget_residual_m2": 1.0398107784802268e-15,
+              "time_s": 0.7502790480171649,
+              "step": 1277,
+              "contour_min_y_m": 0.4216535552847339,
+              "loops_m2": [
+                0.19663723712486902
+              ],
+              "total_gas_m2": 0.1967163085937546,
+              "gas_below_cut_m2": 0.1835202274890758,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.1813509402615888,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.036347593665819335,
+              "gas_compression_m2": -2.8873840406944106e-16,
+              "gas_bounds_change_m2": 5.779295627425928e-16,
+              "sum_abs_net_cell_bounds_change_m2": 5.78046793561452e-16,
+              "budget_residual_m2": 1.2165488184747168e-15,
+              "time_s": 1.0003838770347027,
+              "step": 1707,
+              "contour_min_y_m": 0.46793961636387116,
+              "loops_m2": [
+                0.19649477900731505
+              ],
+              "total_gas_m2": 0.19671630859375544,
+              "gas_below_cut_m2": 0.16036871492793217,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.15828035836290705,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.0656081355251535,
+              "gas_compression_m2": -2.909513472339936e-16,
+              "gas_bounds_change_m2": 7.103529343968712e-16,
+              "sum_abs_net_cell_bounds_change_m2": 7.104940126453822e-16,
+              "budget_residual_m2": 1.426344191276445e-15,
+              "time_s": 1.250213965266009,
+              "step": 2134,
+              "contour_min_y_m": 0.5014109761836588,
+              "loops_m2": [
+                0.19655495587043337
+              ],
+              "total_gas_m2": 0.19671630859375622,
+              "gas_below_cut_m2": 0.13110817306859834,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.1284830976622346,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.09874490267387012,
+              "gas_compression_m2": -1.6678109953465068e-16,
+              "gas_bounds_change_m2": 8.828932916604999e-16,
+              "sum_abs_net_cell_bounds_change_m2": 8.830552068838896e-16,
+              "budget_residual_m2": 1.573722796163536e-15,
+              "time_s": 1.5002412076052338,
+              "step": 2563,
+              "contour_min_y_m": 0.5316227780860654,
+              "loops_m2": [
+                0.1967268311831072
+              ],
+              "total_gas_m2": 0.19671630859375688,
+              "gas_below_cut_m2": 0.09797140591988217,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.09594889425244668,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.1341653657411923,
+              "gas_compression_m2": -2.011547946972727e-16,
+              "gas_bounds_change_m2": 1.049202304667986e-15,
+              "sum_abs_net_cell_bounds_change_m2": 1.0493794203949564e-15,
+              "budget_residual_m2": 1.7332210222827757e-15,
+              "time_s": 1.7501314826394536,
+              "step": 2994,
+              "contour_min_y_m": 0.5630076222550473,
+              "loops_m2": [
+                0.19650938403844975
+              ],
+              "total_gas_m2": 0.1967163085937575,
+              "gas_below_cut_m2": 0.06255094285256027,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.06023239518057534,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.16804620617574484,
+              "gas_compression_m2": -2.6280220554283713e-16,
+              "gas_bounds_change_m2": 1.2302065238960489e-15,
+              "sum_abs_net_cell_bounds_change_m2": 1.2303903065598034e-15,
+              "budget_residual_m2": 2.05795342375034e-15,
+              "time_s": 2.000372728936772,
+              "step": 3430,
+              "contour_min_y_m": 0.6069941269468978,
+              "loops_m2": [
+                0.19656862340757542
+              ],
+              "total_gas_m2": 0.19671630859375816,
+              "gas_below_cut_m2": 0.028670102418008197,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.02700766004039562,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.19318280114051034,
+              "gas_compression_m2": -3.491086131049322e-16,
+              "gas_bounds_change_m2": 1.3578154181323092e-15,
+              "sum_abs_net_cell_bounds_change_m2": 1.3580026037266309e-15,
+              "budget_residual_m2": 2.3497178444637216e-15,
+              "time_s": 2.2505400774435778,
+              "step": 3874,
+              "contour_min_y_m": 0.7088047073271291,
+              "loops_m2": [
+                0.1953238001122255,
+                0.0003656472979345666,
+                0.00036564729793454745
+              ],
+              "total_gas_m2": 0.19671630859375877,
+              "gas_below_cut_m2": 0.003533507453243008,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.0023146857519864084,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.1964378007963714,
+              "gas_compression_m2": -3.4832888719788647e-16,
+              "gas_bounds_change_m2": 1.4589172707165825e-15,
+              "sum_abs_net_cell_bounds_change_m2": 1.4591044563109042e-15,
+              "budget_residual_m2": 2.5531475977443206e-15,
+              "time_s": 2.500508035933532,
+              "step": 4308,
+              "contour_min_y_m": 0.8128770374263898,
+              "loops_m2": [
+                0.19536928087632055,
+                0.0004892241535234697,
+                0.0004892241535232648
+              ],
+              "total_gas_m2": 0.19671630859375924,
+              "gas_below_cut_m2": 0.00027850779738225457,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.0,
+              "peak_gas_fraction_below_cut": 0.4288209517369401
+            },
+            {
+              "exported_upward_m2": 0.19671630859375003,
+              "gas_compression_m2": -3.4832888719788647e-16,
+              "gas_bounds_change_m2": 1.5672290677478844e-15,
+              "sum_abs_net_cell_bounds_change_m2": 1.567416253342206e-15,
+              "budget_residual_m2": 2.639124830022421e-15,
+              "time_s": 2.7502285345707924,
+              "step": 4738,
+              "contour_min_y_m": 0.8754283271814864,
+              "loops_m2": [
+                0.19473662865622465,
+                0.000594850551645105,
+                0.0005948505516450765
+              ],
+              "total_gas_m2": 0.19671630859375974,
+              "gas_below_cut_m2": 3.842412499288628e-15,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.0,
+              "peak_gas_fraction_below_cut": 2.8066438062523957e-13
+            },
+            {
+              "exported_upward_m2": 0.19671630859375003,
+              "gas_compression_m2": -3.4832888719788647e-16,
+              "gas_bounds_change_m2": 1.6431232198218697e-15,
+              "sum_abs_net_cell_bounds_change_m2": 1.6433104054161914e-15,
+              "budget_residual_m2": 2.757519707257838e-15,
+              "time_s": 3.0,
+              "step": 5168,
+              "contour_min_y_m": 0.9511970444824607,
+              "loops_m2": [
+                0.1949283871137526,
+                0.00043558846596060896,
+                0.00043558846596019723
+              ],
+              "total_gas_m2": 0.19671630859376033,
+              "gas_below_cut_m2": 4.028597117358701e-15,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.0,
+              "peak_gas_fraction_below_cut": 2.7833291227352674e-13
+            }
+          ],
+          "final_signed_area_error_m2": {
+            "TP2D": -0.0020863720999960453,
+            "FreeLIFE": -0.005310716401956138,
+            "MooNMD": -0.0027348748017773264
+          }
+        }
+      ]
+    }
+  },
+  "height_function": {
+    "source_commit": "0ece6685",
+    "command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_hysing_skirt.py --cpd 16 --curvature height_function",
+    "result": {
+      "cut_m": 0.8125,
+      "reference_areas_m2": {
+        "TP2D": 0.0020863721000000737,
+        "FreeLIFE": 0.005310716401960167,
+        "MooNMD": 0.002734874801781355
+      },
+      "curvature": "height_function",
+      "conservative_stress": false,
+      "runs": [
+        {
+          "cells_per_diameter": 16,
+          "samples": [
+            {
+              "exported_upward_m2": 0.0,
+              "gas_compression_m2": 0.0,
+              "gas_bounds_change_m2": 0.0,
+              "sum_abs_net_cell_bounds_change_m2": 0.0,
+              "budget_residual_m2": 0.0,
+              "time_s": 0.0,
+              "step": 0,
+              "contour_min_y_m": 0.25,
+              "loops_m2": [
+                0.19689974196810134
+              ],
+              "total_gas_m2": 0.197021484375,
+              "gas_below_cut_m2": 0.197021484375,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.195068359375,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 5.484174438625557e-19,
+              "gas_compression_m2": -9.256087844783325e-17,
+              "gas_bounds_change_m2": 9.475787793705731e-17,
+              "sum_abs_net_cell_bounds_change_m2": 9.476066181340886e-17,
+              "budget_residual_m2": 3.3141832534218545e-16,
+              "time_s": 0.2506129802715263,
+              "step": 106,
+              "contour_min_y_m": 0.2761727717035759,
+              "loops_m2": [
+                0.19587597182380867
+              ],
+              "total_gas_m2": 0.19702148437500114,
+              "gas_below_cut_m2": 0.19702148437500033,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.19066593006333504,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.00048163283028507665,
+              "gas_compression_m2": -2.6182864248668127e-16,
+              "gas_bounds_change_m2": 1.4264916900978492e-16,
+              "sum_abs_net_cell_bounds_change_m2": 1.4271284278839984e-16,
+              "budget_residual_m2": 4.563663491198882e-16,
+              "time_s": 0.5007628397561518,
+              "step": 218,
+              "contour_min_y_m": 0.3465537665631302,
+              "loops_m2": [
+                0.19640991738178204
+              ],
+              "total_gas_m2": 0.19702148437500153,
+              "gas_below_cut_m2": 0.19653985154471526,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.1917490242094604,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.013986014869386337,
+              "gas_compression_m2": -4.490437778803047e-16,
+              "gas_bounds_change_m2": 1.8426733854709237e-16,
+              "sum_abs_net_cell_bounds_change_m2": 1.8436140009797913e-16,
+              "budget_residual_m2": 6.308030927643186e-16,
+              "time_s": 0.7521046338708754,
+              "step": 333,
+              "contour_min_y_m": 0.4237341504927474,
+              "loops_m2": [
+                0.19665698619667604
+              ],
+              "total_gas_m2": 0.1970214843750021,
+              "gas_below_cut_m2": 0.18303546950561403,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.1778421172174803,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.03735542607133662,
+              "gas_compression_m2": -6.216939533406438e-16,
+              "gas_bounds_change_m2": 2.4561020656825826e-16,
+              "sum_abs_net_cell_bounds_change_m2": 2.4575021800217235e-16,
+              "budget_residual_m2": 6.467006090247675e-16,
+              "time_s": 1.0004407766141084,
+              "step": 445,
+              "contour_min_y_m": 0.4680230836656478,
+              "loops_m2": [
+                0.196706407410006
+              ],
+              "total_gas_m2": 0.1970214843750025,
+              "gas_below_cut_m2": 0.15966605830366365,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.15511345969362889,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.06726197796606853,
+              "gas_compression_m2": -3.343031674562361e-16,
+              "gas_bounds_change_m2": 3.225769633289508e-16,
+              "sum_abs_net_cell_bounds_change_m2": 3.2274016973442146e-16,
+              "budget_residual_m2": 7.333711701336371e-16,
+              "time_s": 1.2514763711273085,
+              "step": 557,
+              "contour_min_y_m": 0.5033278197187729,
+              "loops_m2": [
+                0.19672918293140684
+              ],
+              "total_gas_m2": 0.19702148437500291,
+              "gas_below_cut_m2": 0.1297595064089322,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.12567384481713112,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.10109037733491898,
+              "gas_compression_m2": 1.0143704418712308e-16,
+              "gas_bounds_change_m2": 4.0754536447762033e-16,
+              "sum_abs_net_cell_bounds_change_m2": 4.07774669231479e-16,
+              "budget_residual_m2": 9.3430752334796e-16,
+              "time_s": 1.501666604448074,
+              "step": 669,
+              "contour_min_y_m": 0.5366725820591831,
+              "loops_m2": [
+                0.19562554321825854
+              ],
+              "total_gas_m2": 0.19702148437500328,
+              "gas_below_cut_m2": 0.09593110704008247,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.088620404669168,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.1373860867217312,
+              "gas_compression_m2": 3.570596221907176e-16,
+              "gas_bounds_change_m2": 4.702082950447423e-16,
+              "sum_abs_net_cell_bounds_change_m2": 4.704455098036813e-16,
+              "budget_residual_m2": 1.0601112246273062e-15,
+              "time_s": 1.7517251274728702,
+              "step": 782,
+              "contour_min_y_m": 0.5723656359211216,
+              "loops_m2": [
+                0.19671819163470117
+              ],
+              "total_gas_m2": 0.19702148437500344,
+              "gas_below_cut_m2": 0.05963539765327069,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.05608473839152407,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.17207658824157746,
+              "gas_compression_m2": 1.3176725673011068e-15,
+              "gas_bounds_change_m2": 5.359109401833166e-16,
+              "sum_abs_net_cell_bounds_change_m2": 5.361481679703502e-16,
+              "budget_residual_m2": 1.0052407809253547e-15,
+              "time_s": 2.0012427812919134,
+              "step": 901,
+              "contour_min_y_m": 0.6035807873247003,
+              "loops_m2": [
+                0.1947260418795338
+              ],
+              "total_gas_m2": 0.19702148437500383,
+              "gas_below_cut_m2": 0.024944896133425393,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.01871696886384356,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.18749161930165575,
+              "gas_compression_m2": 1.4163374200693457e-15,
+              "gas_bounds_change_m2": 5.992174983759412e-16,
+              "sum_abs_net_cell_bounds_change_m2": 5.994764235240325e-16,
+              "budget_residual_m2": 1.0653139748895224e-15,
+              "time_s": 2.2511227659501505,
+              "step": 1016,
+              "contour_min_y_m": 0.6562502670729637,
+              "loops_m2": [
+                0.18594786382462591,
+                0.0014112819256873119,
+                0.0014112819256871887,
+                0.0002390463841039583,
+                0.00023904638410348394
+              ],
+              "total_gas_m2": 0.19702148437500405,
+              "gas_below_cut_m2": 0.009529865073347335,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.004441457084951823,
+              "peak_gas_fraction_below_cut": 0.9975585442253168
+            },
+            {
+              "exported_upward_m2": 0.19250679594506112,
+              "gas_compression_m2": 1.3980974258180614e-15,
+              "gas_bounds_change_m2": 6.443203087513382e-16,
+              "sum_abs_net_cell_bounds_change_m2": 6.445792338994294e-16,
+              "budget_residual_m2": 1.1772290368435543e-15,
+              "time_s": 2.5011479079196417,
+              "step": 1129,
+              "contour_min_y_m": 0.6878547895546125,
+              "loops_m2": [
+                0.18483967179068417,
+                0.0022747504976689667,
+                0.002274750497668711,
+                0.000631856068431368,
+                0.0006318560684305788
+              ],
+              "total_gas_m2": 0.19702148437500425,
+              "gas_below_cut_m2": 0.0045146884299421056,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.0026666572514282396,
+              "peak_gas_fraction_below_cut": 0.8518522533618134
+            },
+            {
+              "exported_upward_m2": 0.19250683850045858,
+              "gas_compression_m2": 1.3977848640430797e-15,
+              "gas_bounds_change_m2": 6.78147416532886e-16,
+              "sum_abs_net_cell_bounds_change_m2": 6.784063416809772e-16,
+              "budget_residual_m2": 1.254736793299504e-15,
+              "time_s": 2.751865628104629,
+              "step": 1242,
+              "contour_min_y_m": 0.7192057794793165,
+              "loops_m2": [
+                0.19203000461747877,
+                0.0005729825110365356,
+                0.0005729825110361649
+              ],
+              "total_gas_m2": 0.1970214843750045,
+              "gas_below_cut_m2": 0.004514645874544744,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.0016826491850959128,
+              "peak_gas_fraction_below_cut": 0.8615163827691499
+            },
+            {
+              "exported_upward_m2": 0.19250683850045858,
+              "gas_compression_m2": 1.3974004235815895e-15,
+              "gas_bounds_change_m2": 7.002651408515903e-16,
+              "sum_abs_net_cell_bounds_change_m2": 7.005240659996815e-16,
+              "budget_residual_m2": 1.3162702362891766e-15,
+              "time_s": 3.0,
+              "step": 1354,
+              "contour_min_y_m": 0.7555321755732644,
+              "loops_m2": [
+                0.1908359610913557,
+                0.00048679735432774767,
+                0.0004867973543271855
+              ],
+              "total_gas_m2": 0.19702148437500477,
+              "gas_below_cut_m2": 0.004514645874544827,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.0014191921358245613,
+              "peak_gas_fraction_below_cut": 0.7266263735424774
+            }
+          ],
+          "final_signed_area_error_m2": {
+            "TP2D": 0.002428273774544753,
+            "FreeLIFE": -0.00079607052741534,
+            "MooNMD": 0.0017797710727634718
+          }
+        }
+      ]
+    }
+  },
+  "full_stress": {
+    "source_commit": "0ece6685",
+    "command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_hysing_skirt.py --cpd 16 --conservative-stress",
+    "result": {
+      "cut_m": 0.8125,
+      "reference_areas_m2": {
+        "TP2D": 0.0020863721000000737,
+        "FreeLIFE": 0.005310716401960167,
+        "MooNMD": 0.002734874801781355
+      },
+      "curvature": "divergence",
+      "conservative_stress": true,
+      "runs": [
+        {
+          "cells_per_diameter": 16,
+          "samples": [
+            {
+              "exported_upward_m2": 0.0,
+              "gas_compression_m2": 0.0,
+              "gas_bounds_change_m2": 0.0,
+              "sum_abs_net_cell_bounds_change_m2": 0.0,
+              "budget_residual_m2": 0.0,
+              "time_s": 0.0,
+              "step": 0,
+              "contour_min_y_m": 0.25,
+              "loops_m2": [
+                0.19689974196810134
+              ],
+              "total_gas_m2": 0.197021484375,
+              "gas_below_cut_m2": 0.197021484375,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.195068359375,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 8.109241459794389e-18,
+              "gas_compression_m2": -6.5418919479791576e-18,
+              "gas_bounds_change_m2": 3.662419594455671e-16,
+              "sum_abs_net_cell_bounds_change_m2": 3.662450282856397e-16,
+              "budget_residual_m2": 6.198543205092184e-16,
+              "time_s": 0.25024207482174354,
+              "step": 663,
+              "contour_min_y_m": 0.27138701835790147,
+              "loops_m2": [
+                0.19576781696391643
+              ],
+              "total_gas_m2": 0.19702148437500314,
+              "gas_below_cut_m2": 0.19702148437500097,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.18942826379966765,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 8.44150998568959e-18,
+              "gas_compression_m2": -2.3229662052529544e-17,
+              "gas_bounds_change_m2": 4.930869309771818e-16,
+              "sum_abs_net_cell_bounds_change_m2": 4.931033651156331e-16,
+              "budget_residual_m2": 8.430962949955963e-16,
+              "time_s": 0.5004324151951173,
+              "step": 1067,
+              "contour_min_y_m": 0.3344634251087896,
+              "loops_m2": [
+                0.19598876518476416
+              ],
+              "total_gas_m2": 0.19702148437500405,
+              "gas_below_cut_m2": 0.1970214843750013,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.19159342971572063,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.010554183700831376,
+              "gas_compression_m2": -4.401434468130464e-17,
+              "gas_bounds_change_m2": 6.114722641186807e-16,
+              "sum_abs_net_cell_bounds_change_m2": 6.115077864449683e-16,
+              "budget_residual_m2": 9.469556750903765e-16,
+              "time_s": 0.7501590668339572,
+              "step": 1461,
+              "contour_min_y_m": 0.4189388622134058,
+              "loops_m2": [
+                0.19602583729302592
+              ],
+              "total_gas_m2": 0.1970214843750048,
+              "gas_below_cut_m2": 0.18646730067417014,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.18135183824691817,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.031533795344186384,
+              "gas_compression_m2": -5.859618024594997e-17,
+              "gas_bounds_change_m2": 7.363625589226593e-16,
+              "sum_abs_net_cell_bounds_change_m2": 7.364176721816499e-16,
+              "budget_residual_m2": 1.0500182033961905e-15,
+              "time_s": 1.0003034996161715,
+              "step": 1827,
+              "contour_min_y_m": 0.4730044155030639,
+              "loops_m2": [
+                0.19543768282042429
+              ],
+              "total_gas_m2": 0.19702148437500544,
+              "gas_below_cut_m2": 0.16548768903081534,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.15907712288894915,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.058914462003319346,
+              "gas_compression_m2": -1.1738601621733706e-16,
+              "gas_bounds_change_m2": 8.629823928416632e-16,
+              "sum_abs_net_cell_bounds_change_m2": 8.630674657552599e-16,
+              "budget_residual_m2": 1.2250494920853267e-15,
+              "time_s": 1.2502481303055506,
+              "step": 2172,
+              "contour_min_y_m": 0.521074103898432,
+              "loops_m2": [
+                0.1962212577140796
+              ],
+              "total_gas_m2": 0.19702148437500594,
+              "gas_below_cut_m2": 0.13810702237168263,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.1337185658117736,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.09070739775716748,
+              "gas_compression_m2": -4.889625953336703e-17,
+              "gas_bounds_change_m2": 9.97630807044521e-16,
+              "sum_abs_net_cell_bounds_change_m2": 9.977348711978013e-16,
+              "budget_residual_m2": 1.2855892895469735e-15,
+              "time_s": 1.5005137240846549,
+              "step": 2529,
+              "contour_min_y_m": 0.5600998860549946,
+              "loops_m2": [
+                0.19611500923206826
+              ],
+              "total_gas_m2": 0.19702148437500658,
+              "gas_below_cut_m2": 0.10631408661783476,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.10190147503064924,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.12545854401579173,
+              "gas_compression_m2": -5.946212366968705e-17,
+              "gas_bounds_change_m2": 1.1589578395486862e-15,
+              "sum_abs_net_cell_bounds_change_m2": 1.1590664052253223e-15,
+              "budget_residual_m2": 1.426261665143232e-15,
+              "time_s": 1.750751476768974,
+              "step": 2910,
+              "contour_min_y_m": 0.5972657547624255,
+              "loops_m2": [
+                0.19624294733405678
+              ],
+              "total_gas_m2": 0.19702148437500708,
+              "gas_below_cut_m2": 0.07156294035921078,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.06466671633853666,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.16222389961103253,
+              "gas_compression_m2": -1.5123737810412994e-16,
+              "gas_bounds_change_m2": 1.281255844605051e-15,
+              "sum_abs_net_cell_bounds_change_m2": 1.2813644102816872e-15,
+              "budget_residual_m2": 1.4790056413681967e-15,
+              "time_s": 2.0006051438681745,
+              "step": 3280,
+              "contour_min_y_m": 0.6496585014521812,
+              "loops_m2": [
+                0.19582624275953986
+              ],
+              "total_gas_m2": 0.19702148437500755,
+              "gas_below_cut_m2": 0.03479758476397008,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.030412185214304548,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.18809671965348881,
+              "gas_compression_m2": -9.019479755748066e-17,
+              "gas_bounds_change_m2": 1.4196000414006111e-15,
+              "sum_abs_net_cell_bounds_change_m2": 1.4197086079044279e-15,
+              "budget_residual_m2": 1.8069748007229368e-15,
+              "time_s": 2.250409368522619,
+              "step": 3702,
+              "contour_min_y_m": 0.7250940134206032,
+              "loops_m2": [
+                0.19498695996799098
+              ],
+              "total_gas_m2": 0.19702148437500822,
+              "gas_below_cut_m2": 0.00892476472151433,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.006803321279194176,
+              "peak_gas_fraction_below_cut": 0.9918179046567237
+            },
+            {
+              "exported_upward_m2": 0.19173245798403912,
+              "gas_compression_m2": -8.899604276087787e-17,
+              "gas_bounds_change_m2": 1.513708789972353e-15,
+              "sum_abs_net_cell_bounds_change_m2": 1.5138173564761697e-15,
+              "budget_residual_m2": 2.044734204742139e-15,
+              "time_s": 2.5000433094207386,
+              "step": 4105,
+              "contour_min_y_m": 0.8031257090171062,
+              "loops_m2": [
+                0.19042843791625463
+              ],
+              "total_gas_m2": 0.19702148437500866,
+              "gas_below_cut_m2": 0.00528902639096435,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.0,
+              "peak_gas_fraction_below_cut": 0.4878762068367968
+            },
+            {
+              "exported_upward_m2": 0.19185625320867847,
+              "gas_compression_m2": -8.899604276087787e-17,
+              "gas_bounds_change_m2": 1.6379583589391917e-15,
+              "sum_abs_net_cell_bounds_change_m2": 1.6380669254430085e-15,
+              "budget_residual_m2": 2.1702848163159606e-15,
+              "time_s": 2.750127274914536,
+              "step": 4579,
+              "contour_min_y_m": 0.908563333243465,
+              "loops_m2": [
+                0.18669094886247306
+              ],
+              "total_gas_m2": 0.1970214843750093,
+              "gas_below_cut_m2": 0.005165231166325246,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.0,
+              "peak_gas_fraction_below_cut": 0.46037894016058456
+            },
+            {
+              "exported_upward_m2": 0.19247842080224467,
+              "gas_compression_m2": -9.135772943650047e-17,
+              "gas_bounds_change_m2": 1.7552690340021233e-15,
+              "sum_abs_net_cell_bounds_change_m2": 1.75537760050594e-15,
+              "budget_residual_m2": 2.1386025547755383e-15,
+              "time_s": 3.0,
+              "step": 4993,
+              "contour_min_y_m": 0.7578612336350314,
+              "loops_m2": [
+                0.18158761926652156,
+                0.001953761972954237,
+                0.0019537619729521945,
+                8.018859369811516e-05,
+                8.018859369796541e-05,
+                1.3831911294208215e-06,
+                1.3831911293270098e-06
+              ],
+              "total_gas_m2": 0.19702148437500974,
+              "gas_below_cut_m2": 0.004543063572759146,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.0026094483307163856,
+              "peak_gas_fraction_below_cut": 0.7695673793044124
+            }
+          ],
+          "final_signed_area_error_m2": {
+            "TP2D": 0.002456691472759072,
+            "FreeLIFE": -0.000767652829201021,
+            "MooNMD": 0.0018081887709777908
+          }
+        }
+      ]
+    }
+  },
+  "exact_initial_disc": {
+    "source_commit": "3228bc0b",
+    "commands": [
+      "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_hysing_skirt.py --cpd 8 16 --exact-disc",
+      "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_hysing_units.py --duration 3 --vof-scheme plic --exact-disc"
+    ],
+    "result": {
+      "cut_m": 0.8125,
+      "reference_areas_m2": {
+        "TP2D": 0.0020863721000000737,
+        "FreeLIFE": 0.005310716401960167,
+        "MooNMD": 0.002734874801781355
+      },
+      "curvature": "divergence",
+      "conservative_stress": false,
+      "reconstruction": "youngs",
+      "passive_reconstruction": null,
+      "exact_disc": true,
+      "runs": [
+        {
+          "cells_per_diameter": 8,
+          "samples": [
+            {
+              "exported_upward_m2": 0.0,
+              "gas_compression_m2": 0.0,
+              "gas_bounds_change_m2": 0.0,
+              "sum_abs_net_cell_bounds_change_m2": 0.0,
+              "budget_residual_m2": 0.0,
+              "time_s": 0.0,
+              "step": 0,
+              "contour_min_y_m": 0.25137229894975766,
+              "loops_m2": [
+                0.19486435818672831
+              ],
+              "total_gas_m2": 0.19634954084936207,
+              "gas_below_cut_m2": 0.19634954084936207,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.1913384409747904,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": -3.506928159869617e-18,
+              "gas_compression_m2": -4.531602047962171e-16,
+              "gas_bounds_change_m2": 3.987913171990011e-17,
+              "sum_abs_net_cell_bounds_change_m2": 3.9918148175033014e-17,
+              "budget_residual_m2": 1.3221838876015826e-16,
+              "time_s": 0.25550298231852525,
+              "step": 28,
+              "contour_min_y_m": 0.27237126453955285,
+              "loops_m2": [
+                0.1926799528023248
+              ],
+              "total_gas_m2": 0.19634954084936215,
+              "gas_below_cut_m2": 0.1963495408493618,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.18411265872544924,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.0004501820994584785,
+              "gas_compression_m2": -6.41835496777912e-16,
+              "gas_bounds_change_m2": 7.799646137929088e-17,
+              "sum_abs_net_cell_bounds_change_m2": 7.812865145862176e-17,
+              "budget_residual_m2": 1.9109032849810474e-16,
+              "time_s": 0.5007678711771995,
+              "step": 58,
+              "contour_min_y_m": 0.35205755016837026,
+              "loops_m2": [
+                0.19147413294700877
+              ],
+              "total_gas_m2": 0.19634954084936238,
+              "gas_below_cut_m2": 0.19589935874990322,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.1820764783746686,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.013547296227054879,
+              "gas_compression_m2": -1.4652466936016499e-16,
+              "gas_bounds_change_m2": 1.1347867153977352e-16,
+              "sum_abs_net_cell_bounds_change_m2": 1.137701038131882e-16,
+              "budget_residual_m2": 3.0019341312081976e-16,
+              "time_s": 0.7512983678305238,
+              "step": 90,
+              "contour_min_y_m": 0.42682553600107553,
+              "loops_m2": [
+                0.19132016661599993
+              ],
+              "total_gas_m2": 0.19634954084936337,
+              "gas_below_cut_m2": 0.18280224462230746,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.1679208041668442,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.036894019092715814,
+              "gas_compression_m2": -3.1746705262887225e-15,
+              "gas_bounds_change_m2": 1.4728407410204787e-16,
+              "sum_abs_net_cell_bounds_change_m2": 1.4761891681400934e-16,
+              "budget_residual_m2": 3.1427893575894833e-16,
+              "time_s": 1.0014024473244245,
+              "step": 121,
+              "contour_min_y_m": 0.481728235147866,
+              "loops_m2": [
+                0.19156341344026173
+              ],
+              "total_gas_m2": 0.196349540849363,
+              "gas_below_cut_m2": 0.15945552175664354,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.14166603844428843,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.06780236914733608,
+              "gas_compression_m2": -3.48333925843554e-15,
+              "gas_bounds_change_m2": 1.6981668574622916e-16,
+              "sum_abs_net_cell_bounds_change_m2": 1.7018911554522503e-16,
+              "budget_residual_m2": 3.5755376962483173e-16,
+              "time_s": 1.2575629267836645,
+              "step": 152,
+              "contour_min_y_m": 0.5065382370000342,
+              "loops_m2": [
+                0.1961164324469511
+              ],
+              "total_gas_m2": 0.19634954084936376,
+              "gas_below_cut_m2": 0.12854717170202304,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.12133594827157668,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.10144769639303847,
+              "gas_compression_m2": 2.3878905232748055e-15,
+              "gas_bounds_change_m2": 1.9902619341582008e-16,
+              "sum_abs_net_cell_bounds_change_m2": 1.9996020605884555e-16,
+              "budget_residual_m2": 4.1068544979729707e-16,
+              "time_s": 1.5015381768404055,
+              "step": 182,
+              "contour_min_y_m": 0.5615198989957304,
+              "loops_m2": [
+                0.19372415356779382
+              ],
+              "total_gas_m2": 0.19634954084936432,
+              "gas_below_cut_m2": 0.0949018444563266,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.08731607891823578,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.13920561889711391,
+              "gas_compression_m2": 3.0731355983316634e-15,
+              "gas_bounds_change_m2": 2.2157747783514914e-16,
+              "sum_abs_net_cell_bounds_change_m2": 2.225117320149135e-16,
+              "budget_residual_m2": 4.245340563274619e-16,
+              "time_s": 1.754065190135793,
+              "step": 214,
+              "contour_min_y_m": 0.6045015740984124,
+              "loops_m2": [
+                0.19110343350170167
+              ],
+              "total_gas_m2": 0.1963495408493634,
+              "gas_below_cut_m2": 0.05714392195225188,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.04250189141605655,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.17143890583777174,
+              "gas_compression_m2": 4.309763679016184e-15,
+              "gas_bounds_change_m2": 2.4496855737137266e-16,
+              "sum_abs_net_cell_bounds_change_m2": 2.4595818633006375e-16,
+              "budget_residual_m2": 5.522936768881633e-16,
+              "time_s": 2.0044471666166293,
+              "step": 246,
+              "contour_min_y_m": 0.6738337022681116,
+              "loops_m2": [
+                0.1924779890124424
+              ],
+              "total_gas_m2": 0.1963495408493635,
+              "gas_below_cut_m2": 0.024910635011595426,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.015000710395466483,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.1872488564177162,
+              "gas_compression_m2": 3.9006426891462984e-15,
+              "gas_bounds_change_m2": 2.6578523908309434e-16,
+              "sum_abs_net_cell_bounds_change_m2": 2.6677486804178543e-16,
+              "budget_residual_m2": 6.075310776587804e-16,
+              "time_s": 2.2539956846092615,
+              "step": 277,
+              "contour_min_y_m": 0.7716044875579082,
+              "loops_m2": [
+                0.18912500298120993
+              ],
+              "total_gas_m2": 0.19634954084936276,
+              "gas_below_cut_m2": 0.009100684431650664,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.00458611899624604,
+              "peak_gas_fraction_below_cut": 0.5870232315195192
+            },
+            {
+              "exported_upward_m2": 0.19384927245623984,
+              "gas_compression_m2": 3.916187437794309e-15,
+              "gas_bounds_change_m2": 2.761935799389552e-16,
+              "sum_abs_net_cell_bounds_change_m2": 2.771832088976463e-16,
+              "budget_residual_m2": 6.370891393861664e-16,
+              "time_s": 2.5055898148813363,
+              "step": 308,
+              "contour_min_y_m": 0.8606316303513757,
+              "loops_m2": [
+                0.1899670906518659
+              ],
+              "total_gas_m2": 0.196349540849363,
+              "gas_below_cut_m2": 0.0025002683931270556,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.0,
+              "peak_gas_fraction_below_cut": 0.14016673512481215
+            },
+            {
+              "exported_upward_m2": 0.19502447835840947,
+              "gas_compression_m2": 3.916187437794309e-15,
+              "gas_bounds_change_m2": 2.8920400600878124e-16,
+              "sum_abs_net_cell_bounds_change_m2": 2.9019363496747233e-16,
+              "budget_residual_m2": 6.518342889319693e-16,
+              "time_s": 2.7575411623353285,
+              "step": 339,
+              "contour_min_y_m": 0.9337759818847516,
+              "loops_m2": [
+                0.19142365644230974
+              ],
+              "total_gas_m2": 0.19634954084936324,
+              "gas_below_cut_m2": 0.001325062490957458,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.0,
+              "peak_gas_fraction_below_cut": 0.1642567276142436
+            },
+            {
+              "exported_upward_m2": 0.19634954084936604,
+              "gas_compression_m2": 3.916187437794309e-15,
+              "gas_bounds_change_m2": 2.987449851266537e-16,
+              "sum_abs_net_cell_bounds_change_m2": 2.9973461408534477e-16,
+              "budget_residual_m2": 6.978044610453547e-16,
+              "time_s": 3.0,
+              "step": 369,
+              "contour_min_y_m": 0.9926455039308477,
+              "loops_m2": [
+                0.19330769265029013
+              ],
+              "total_gas_m2": 0.19634954084936374,
+              "gas_below_cut_m2": 9.462916561453483e-16,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.0,
+              "peak_gas_fraction_below_cut": 5.218048215738236e-15
+            }
+          ],
+          "final_signed_area_error_m2": {
+            "TP2D": -0.0020863720999991274,
+            "FreeLIFE": -0.00531071640195922,
+            "MooNMD": -0.0027348748017804085
+          }
+        },
+        {
+          "cells_per_diameter": 16,
+          "samples": [
+            {
+              "exported_upward_m2": 0.0,
+              "gas_compression_m2": 0.0,
+              "gas_bounds_change_m2": 0.0,
+              "sum_abs_net_cell_bounds_change_m2": 0.0,
+              "budget_residual_m2": 0.0,
+              "time_s": 0.0,
+              "step": 0,
+              "contour_min_y_m": 0.2503332470735856,
+              "loops_m2": [
+                0.19655476535413474
+              ],
+              "total_gas_m2": 0.19634954084936207,
+              "gas_below_cut_m2": 0.19634954084936207,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.19457310243901926,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 2.684843186685069e-19,
+              "gas_compression_m2": -1.760505781894002e-17,
+              "gas_bounds_change_m2": 9.454180370445198e-17,
+              "sum_abs_net_cell_bounds_change_m2": 9.454305517701999e-17,
+              "budget_residual_m2": 3.1190979705196133e-16,
+              "time_s": 0.2506649725670772,
+              "step": 106,
+              "contour_min_y_m": 0.27673152747618207,
+              "loops_m2": [
+                0.195231162855535
+              ],
+              "total_gas_m2": 0.19634954084936332,
+              "gas_below_cut_m2": 0.19634954084936246,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.18931845473451522,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.00038622777674534464,
+              "gas_compression_m2": -1.8922265725828065e-16,
+              "gas_bounds_change_m2": 1.5393989898089772e-16,
+              "sum_abs_net_cell_bounds_change_m2": 1.5397351800498553e-16,
+              "budget_residual_m2": 4.1703034320952904e-16,
+              "time_s": 0.5007522273707983,
+              "step": 218,
+              "contour_min_y_m": 0.346811211308599,
+              "loops_m2": [
+                0.19580289033660392
+              ],
+              "total_gas_m2": 0.19634954084936368,
+              "gas_below_cut_m2": 0.1959633130726171,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.19140706100207833,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.013481414155463006,
+              "gas_compression_m2": -3.9249558549579274e-16,
+              "gas_bounds_change_m2": 2.1007857909994275e-16,
+              "sum_abs_net_cell_bounds_change_m2": 2.1015818295543876e-16,
+              "budget_residual_m2": 5.761992354425852e-16,
+              "time_s": 0.7520121094936705,
+              "step": 333,
+              "contour_min_y_m": 0.4239991566915816,
+              "loops_m2": [
+                0.19590415493287527
+              ],
+              "total_gas_m2": 0.19634954084936412,
+              "gas_below_cut_m2": 0.18286812669389946,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.17576625389700273,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.03660844450255047,
+              "gas_compression_m2": -5.409757826288517e-17,
+              "gas_bounds_change_m2": 2.950401061709269e-16,
+              "sum_abs_net_cell_bounds_change_m2": 2.9519955653018173e-16,
+              "budget_residual_m2": 6.819303613116197e-16,
+              "time_s": 1.0004938433654427,
+              "step": 445,
+              "contour_min_y_m": 0.46768107122314184,
+              "loops_m2": [
+                0.19604847315601748
+              ],
+              "total_gas_m2": 0.1963495408493645,
+              "gas_below_cut_m2": 0.15974109634681252,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.15492627078839735,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.06632652373955372,
+              "gas_compression_m2": -6.710116458302117e-17,
+              "gas_bounds_change_m2": 3.7699541425722716e-16,
+              "sum_abs_net_cell_bounds_change_m2": 3.7717561692368973e-16,
+              "budget_residual_m2": 7.448176237196927e-16,
+              "time_s": 1.2514126078460572,
+              "step": 557,
+              "contour_min_y_m": 0.5024618612542227,
+              "loops_m2": [
+                0.19598430216817198
+              ],
+              "total_gas_m2": 0.19634954084936493,
+              "gas_below_cut_m2": 0.1300230171098094,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.12562794152985893,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.10002660814146555,
+              "gas_compression_m2": 1.4551955019080822e-16,
+              "gas_bounds_change_m2": 4.554655717683101e-16,
+              "sum_abs_net_cell_bounds_change_m2": 4.556979339885078e-16,
+              "budget_residual_m2": 8.700603856692141e-16,
+              "time_s": 1.5016194313778004,
+              "step": 669,
+              "contour_min_y_m": 0.5328485634562224,
+              "loops_m2": [
+                0.19479512271507282
+              ],
+              "total_gas_m2": 0.19634954084936518,
+              "gas_below_cut_m2": 0.09632293270789799,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.0887830931001727,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.13608838001187207,
+              "gas_compression_m2": 2.898351685846771e-16,
+              "gas_bounds_change_m2": 5.471830129470792e-16,
+              "sum_abs_net_cell_bounds_change_m2": 5.474275003942861e-16,
+              "budget_residual_m2": 9.393386578684941e-16,
+              "time_s": 1.7508269161137349,
+              "step": 782,
+              "contour_min_y_m": 0.5687518368484217,
+              "loops_m2": [
+                0.19630888701737392
+              ],
+              "total_gas_m2": 0.1963495408493653,
+              "gas_below_cut_m2": 0.060261160837491765,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.05637635324679688,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.17202725355412038,
+              "gas_compression_m2": 1.403910531404463e-16,
+              "gas_bounds_change_m2": 6.289318159169059e-16,
+              "sum_abs_net_cell_bounds_change_m2": 6.291763850352735e-16,
+              "budget_residual_m2": 1.118056272805414e-15,
+              "time_s": 2.0018570579633064,
+              "step": 900,
+              "contour_min_y_m": 0.6192676325700504,
+              "loops_m2": [
+                0.1959630262375569
+              ],
+              "total_gas_m2": 0.1963495408493655,
+              "gas_below_cut_m2": 0.024322287295243574,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.02091135544646657,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.1857873653984743,
+              "gas_compression_m2": 2.2385675580214083e-16,
+              "gas_bounds_change_m2": 6.827075554579172e-16,
+              "sum_abs_net_cell_bounds_change_m2": 6.829535010048241e-16,
+              "budget_residual_m2": 1.2028594355277394e-15,
+              "time_s": 2.25038655000029,
+              "step": 1014,
+              "contour_min_y_m": 0.6395900281846095,
+              "loops_m2": [
+                0.18215971289612187,
+                0.0020611807991943176,
+                0.0020611807991941754,
+                0.002049409432059361,
+                0.0020494094320593404
+              ],
+              "total_gas_m2": 0.19634954084936582,
+              "gas_below_cut_m2": 0.010562175450889893,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.0068084213798063845,
+              "peak_gas_fraction_below_cut": 1.0
+            },
+            {
+              "exported_upward_m2": 0.18942652909037788,
+              "gas_compression_m2": 2.2802141497172076e-16,
+              "gas_bounds_change_m2": 7.23039876274378e-16,
+              "sum_abs_net_cell_bounds_change_m2": 7.232858218212849e-16,
+              "budget_residual_m2": 1.2416291823885854e-15,
+              "time_s": 2.5018512985854,
+              "step": 1128,
+              "contour_min_y_m": 0.7568786843392543,
+              "loops_m2": [
+                0.18690218326390817,
+                0.0010714597056701361,
+                0.0010714597056699763
+              ],
+              "total_gas_m2": 0.19634954084936612,
+              "gas_below_cut_m2": 0.006923011758986375,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.0030765189644639435,
+              "peak_gas_fraction_below_cut": 0.8830368605551349
+            },
+            {
+              "exported_upward_m2": 0.1930232274820962,
+              "gas_compression_m2": 2.2072223593457116e-16,
+              "gas_bounds_change_m2": 7.568669840559257e-16,
+              "sum_abs_net_cell_bounds_change_m2": 7.571129296028326e-16,
+              "budget_residual_m2": 1.4093902829535897e-15,
+              "time_s": 2.7520208402124937,
+              "step": 1241,
+              "contour_min_y_m": 0.7098228941432725,
+              "loops_m2": [
+                0.18798796125036987,
+                0.0005156577360693922,
+                0.0005156577360691739,
+                0.00046524011666894795,
+                0.0004652401166686488
+              ],
+              "total_gas_m2": 0.19634954084936637,
+              "gas_below_cut_m2": 0.0033263133672682735,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.00166137600208573,
+              "peak_gas_fraction_below_cut": 0.850624513067995
+            },
+            {
+              "exported_upward_m2": 0.1930232274820962,
+              "gas_compression_m2": 2.342722947836921e-16,
+              "gas_bounds_change_m2": 7.924288153134503e-16,
+              "sum_abs_net_cell_bounds_change_m2": 7.926747608603572e-16,
+              "budget_residual_m2": 1.4990562709250887e-15,
+              "time_s": 3.0,
+              "step": 1353,
+              "contour_min_y_m": 0.7432113999534469,
+              "loops_m2": [
+                0.18771216400387836,
+                0.0008109584569170347,
+                0.0008109584569169651,
+                0.00017539881301081945,
+                0.00017539881301038165
+              ],
+              "total_gas_m2": 0.19634954084936682,
+              "gas_below_cut_m2": 0.003326313367268405,
+              "gas_below_cut_in_gas_majority_cells_m2": 0.0011368070431228973,
+              "peak_gas_fraction_below_cut": 0.58204520607905
+            }
+          ],
+          "final_signed_area_error_m2": {
+            "TP2D": 0.0012399412672683312,
+            "FreeLIFE": -0.0019844030346917617,
+            "MooNMD": 0.0005914385654870501
+          }
+        }
+      ]
+    },
+    "unit_pairs": {
+      "vof_scheme": "plic",
+      "curvature": "divergence",
+      "conservative_stress": false,
+      "reconstruction": "youngs",
+      "exact_disc": true,
+      "runs": [
+        {
+          "passed": true,
+          "case": 1,
+          "cells_per_diameter": 8,
+          "time_s": 3.0,
+          "time_bubble_units": 4.200000000000001,
+          "requested_duration_s": 3.0,
+          "first_stable_step_mismatch": null,
+          "steps": 151,
+          "max_relative_gas_volume_drift": 3.7059244561987725e-13,
+          "first_alpha_mismatch": null,
+          "reynolds": 35.0,
+          "eotvos": 10.0,
+          "max_conversion_errors": {
+            "alpha": 6.162848009694244e-13,
+            "velocity_m_s": 1.6666529267794772e-12,
+            "pressure_Pa": 1.6054855223046616e-09
+          },
+          "final_gas_rise_velocity_m_s": 0.20325009716899123,
+          "final_centroid_y_m": 1.1160737387942739
+        },
+        {
+          "passed": true,
+          "case": 1,
+          "cells_per_diameter": 16,
+          "time_s": 3.0,
+          "time_bubble_units": 4.200000000000004,
+          "requested_duration_s": 3.0,
+          "first_stable_step_mismatch": null,
+          "steps": 427,
+          "max_relative_gas_volume_drift": 1.8329782136561334e-13,
+          "first_alpha_mismatch": null,
+          "reynolds": 35.0,
+          "eotvos": 10.0,
+          "max_conversion_errors": {
+            "alpha": 1.2589929099249275e-13,
+            "velocity_m_s": 4.4603210014315664e-13,
+            "pressure_Pa": 1.552606931909395e-09
+          },
+          "final_gas_rise_velocity_m_s": 0.20080033623316493,
+          "final_centroid_y_m": 1.0873064953163187
+        },
+        {
+          "passed": true,
+          "case": 2,
+          "cells_per_diameter": 8,
+          "time_s": 3.0,
+          "time_bubble_units": 4.200000000000005,
+          "requested_duration_s": 3.0,
+          "first_stable_step_mismatch": null,
+          "steps": 369,
+          "max_relative_gas_volume_drift": 1.3766765505351941e-14,
+          "first_alpha_mismatch": null,
+          "reynolds": 35.0,
+          "eotvos": 125.0,
+          "max_conversion_errors": {
+            "alpha": 2.439159985101469e-13,
+            "velocity_m_s": 3.6086897359233205e-12,
+            "pressure_Pa": 1.7307911548414268e-08
+          },
+          "final_gas_rise_velocity_m_s": 0.24396909960775037,
+          "final_centroid_y_m": 1.2010571328975475
+        },
+        {
+          "passed": true,
+          "case": 2,
+          "cells_per_diameter": 16,
+          "time_s": 3.0,
+          "time_bubble_units": 4.199999999999997,
+          "requested_duration_s": 3.0,
+          "first_stable_step_mismatch": null,
+          "steps": 1353,
+          "max_relative_gas_volume_drift": 2.398081733190338e-14,
+          "first_alpha_mismatch": null,
+          "reynolds": 35.0,
+          "eotvos": 125.0,
+          "max_conversion_errors": {
+            "alpha": 5.261902025210929e-13,
+            "velocity_m_s": 8.457401445838286e-13,
+            "pressure_Pa": 1.1900397112185601e-08
+          },
+          "final_gas_rise_velocity_m_s": 0.22492451973385091,
+          "final_centroid_y_m": 1.1666304131009693
+        }
+      ],
+      "passed": true
+    }
+  }
+}
