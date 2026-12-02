@@ -160,7 +160,7 @@ A second reconstruction uses the three adjacent column integrals of a single-val
 
 At 64 cells the quadratic fit applies to 150, 156 and 149 cells respectively. The local regression integrates an independently sampled quadratic in both coordinate directions and with either occupied side. Reproduce the polygon comparison with `python scripts/verify_hysing_donor_volume_fit.py "$FEATFLOW"` and the coupled comparison with `--donor-volume-fit height_quadratic`. [Moment errors, fit counts and geometric area differences](artifacts/leg_hysing/donor_volume_fit_geometry.json)
 
-In the 8-cell coupled run from 2 to 3 s, Youngs and the quadratic donor take 22 common steps. The quadratic fit changes the three terminal contour errors by less than 0.03 cm² and the rise-speed RMS from 40.394 to 40.397 mm/s. The static subcell improvement at higher resolution therefore needs a separate dynamical check. [Common times and per-branch errors](artifacts/leg_hysing/quadratic_height_feedback.json)
+In the 8-cell coupled run from 2 to 3 s, Youngs and the quadratic donor take 22 common steps. The quadratic fit changes the three terminal contour errors by less than 0.03 cm² and the rise-speed RMS from 40.394 to 40.397 mm/s. At 16 cells, 57 shared steps give the same speed RMS to three decimals (6.986 mm/s). Youngs gives 169.82, 231.98 and 162.51 cm² against TP2D, FreeLIFE and MooNMD. The contained quadratic gives 169.82, 232.11 and 162.74 cm². The small static gain at this resolution does not improve the coupled trajectory. [Common times and per-branch errors](artifacts/leg_hysing/quadratic_height_feedback.json)
 
 ### Donor reconstruction at the start of the breakup window
 
