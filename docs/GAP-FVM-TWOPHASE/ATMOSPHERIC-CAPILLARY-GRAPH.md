@@ -37,6 +37,7 @@ All runs below use right-angle wall reflection. The solver's historical `upwind`
 | 20 × 120 | 0.5 | graph_height | plic + compression | 6 | -2.59% | 0.02313 |
 | 20 × 240 | 0.5 | graph_height | plic + compression | 6 | -1.19% | 0.03181 |
 | 40 × 240 | 5.0 | graph_height | plic + compression (AMG) | 6 | -2.39% | 0.23262 |
+| 80 × 240 | 5.0 | graph_height | plic + compression (AMG) | 6 | -2.29% | 0.23525 |
 | 40 × 240 | 5.0 | graph_height | plic + compression | 6 | -2.39% | 0.23262 |
 | 40 × 240 | 0.5 | graph_height | upwind | 6 | -2.47% | 0.00378 |
 | 40 × 240 | 5.0 | graph_height | upwind | 6 | -8.04% | 0.08807 |
@@ -57,8 +58,9 @@ Set both phase viscosities to zero and retain the original 5 mm release, geometr
 | 20 × 120 | 0.2 | 541 | 0.26280 | -0.00021 |
 | 20 × 240 | 0.2 | 721 | 0.37049 | +0.00017 |
 | 20 × 240 | 0.1 | 1520 | 0.37047 | +0.00015 |
+| 20 × 240 | 0.05 | 11011 | 0.37088 | +0.00013 |
 
-On the 20 × 240 mesh with physical viscosities, the exact sampled oscillator biases the fitted rate by +0.00119 s⁻¹. The measured excess over theory is 0.21333 s⁻¹. Removing both viscosities yields 0.37049 s⁻¹ at the original Courant limit. On 40 × 240 with physical viscosities, Jacobi and AMG both give 0.23262 s⁻¹ over 1,561 steps. Horizontal refinement from 20 to 40 columns leaves the damping discrepancy open.
+On the 20 × 240 mesh with physical viscosities, the exact sampled oscillator biases the fitted rate by +0.00119 s⁻¹. The measured excess over theory is 0.21333 s⁻¹. Removing both viscosities yields 0.37049 s⁻¹ at the original Courant limit. On 40 × 240 with physical viscosities, Jacobi and AMG both give 0.23262 s⁻¹ over 1,561 steps. Increasing the resolution to 80 columns gives 0.23525 s⁻¹. Reducing the Courant limit fourfold in the inviscid 20 × 240 case changes decay by less than 0.0004 s⁻¹.
 
 ## Wave energy
 
@@ -73,7 +75,7 @@ At each observation, integrate kinetic energy over staggered face volumes with p
 | 20 × 240 | 1.0e-06 | 0.00017647 | 0.00017934 | 0.1206 | 0.1114 | 0.2321 |
 | 20 × 30 | 1.0e-06 | 0.00017647 | 0.00017934 | 0.4041 | 0.4453 | 0.8494 |
 
-On 20 × 240 after three analytical periods, the inviscid calculation retains 27.58% of its initial resolved energy. Kinetic energy accounts for 25.23 percentage points and surface energy for 2.35. With physical viscosities the corresponding total is 23.21%. These results motivate checking how momentum and density are updated during interface transport.
+On 20 × 240 after three analytical periods, the inviscid calculation retains 27.58% of its initial resolved energy. Kinetic energy accounts for 25.23 percentage points and surface energy for 2.35. With physical viscosities the corresponding total is 23.21%. The phase-density contribution has now been measured at each step. [Momentum transport and energy changes](CAPILLARY-MOMENTUM-TRANSPORT.md)
 
 ## Variational curvature
 
@@ -85,6 +87,8 @@ The optional `graph_variational` curvature differentiates the length of the piec
 | 20 × 30 | inviscid | 0.02981 / 0.02996 | 0.8516 / 0.8510 |
 | 20 × 120 | viscous | 0.20903 / 0.20893 | 0.2754 / 0.2751 |
 | 20 × 120 | inviscid | 0.26280 / 0.26288 | 0.3030 / 0.3023 |
+| 20 × 240 | viscous | 0.22123 / 0.22121 | 0.2321 / 0.2321 |
+| 20 × 240 | inviscid | 0.37049 / 0.37052 | 0.2758 / 0.2754 |
 
 ## Atmospheric pressure projection
 
@@ -102,7 +106,9 @@ A coupled regression compares every sampled signed amplitude and sample time ove
 
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-python scripts/verify_capillary_mode_signal.py --nx 40 --ny 240 --periods 3 --right-angle-sidewalls --curvature graph_height --vof-scheme plic --pure-capillary --atmospheric-plic-compression --pressure-preconditioner amg
+for nx in 40 80; do
+  python scripts/verify_capillary_mode_signal.py --nx "$nx" --ny 240 --periods 3 --right-angle-sidewalls --curvature graph_height --vof-scheme plic --pure-capillary --atmospheric-plic-compression --pressure-preconditioner amg
+done
 python scripts/verify_capillary_mode_signal.py --ny 30 120 240 --periods 3 --right-angle-sidewalls --curvature graph_height --vof-scheme plic --pure-capillary --atmospheric-plic-compression --pressure-preconditioner amg --inviscid
 python scripts/verify_capillary_envelope_sampling.py docs/GAP-FVM-TWOPHASE/artifacts/atmospheric_capillary_inviscid.json
 for curvature in graph_height graph_variational; do
