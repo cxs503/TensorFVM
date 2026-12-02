@@ -334,7 +334,7 @@ def test_subcell_fragment_stays_in_known_laplace_equilibrium():
 
 
 @pytest.mark.parametrize("offset", [0., .25])
-@pytest.mark.parametrize("method", ["facet_normal", "height_facet"])
+@pytest.mark.parametrize("method", ["facet_normal", "height_facet", "component_facet"])
 def test_facet_curvature_pressure_on_two_cell_fragment(offset, method):
     from scripts.verify_hysing_fragment_equilibrium import run
 

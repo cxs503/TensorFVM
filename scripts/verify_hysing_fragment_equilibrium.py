@@ -62,7 +62,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cpd", type=int, nargs="+", default=[16, 32, 64])
     parser.add_argument("--periods", type=float, default=1.)
-    parser.add_argument("--curvature", nargs="+", choices=("known", "divergence", "height_function", "adaptive_height", "facet_normal", "oriented_facet", "height_facet", "height_fourth"),
+    parser.add_argument("--curvature", nargs="+", choices=("known", "divergence", "height_function", "adaptive_height", "facet_normal", "oriented_facet", "component_facet", "height_facet", "height_fourth"),
                         default=["known", "divergence", "height_function", "adaptive_height"])
     parser.add_argument("--wall-drop", action="store_true", help="place the disk centre on the left wall")
     parser.add_argument("--right-angle-sidewalls", action="store_true", help="reflect phase across the sidewalls for CSF")

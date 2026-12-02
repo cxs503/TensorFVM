@@ -62,11 +62,13 @@ Start from the same initial disk and use divergence curvature through 1.5 s. Cha
 | 16 | facet_normal | 0.01349 | 0.02912 | 0.14795 | 0.12096 | 0.17158 |
 | 16 | oriented_facet | 0.02349 | 0.01925 | 0.12198 | 0.16794 | 0.22040 |
 | 16 | oriented_weighted | 0.02422 | 0.02207 | 0.11238 | 0.16030 | 0.22007 |
+| 16 | component_facet | 0.02349 | 0.01925 | 0.12198 | 0.16794 | 0.22063 |
 | 32 | divergence | 0.05786 | 0.19223 | 0.27761 | 0.31057 | 0.39855 |
 | 32 | adaptive_height | 0.05849 | 0.18065 | 0.26996 | 0.30741 | 0.39231 |
 | 32 | facet_normal | 0.05403 | 0.17621 | 0.25302 | 0.30761 | 0.38701 |
 | 32 | oriented_facet | 0.04320 | 0.12000 | 0.21326 | 0.27699 | 0.31784 |
 | 32 | oriented_weighted | 0.04340 | 0.12008 | 0.21482 | 0.28565 | 0.31404 |
+| 32 | component_facet | 0.04320 | 0.12000 | 0.21335 | 0.25730 | 0.32432 |
 | 64 | divergence | 0.04187 | 0.17312 | 0.25677 | 0.29396 | 0.38193 |
 
 ## Solver trajectories and extrema
@@ -84,6 +86,7 @@ The trajectory comparison samples all three original histories on the same 60 ti
 | 1 | 16 | oriented | 2.415 | 1.936 |
 | 1 | 32 | explicit | 1.260 | 0.610 |
 | 1 | 32 | implicit | 1.077 | 0.583 |
+| 1 | 32 | oriented | 4.292 | 2.398 |
 | 1 | 64 | implicit | 0.570 | 1.390 |
 | 2 | 8 | explicit | 9.087 | 21.432 |
 | 2 | 8 | implicit | 8.597 | 15.241 |
@@ -118,7 +121,7 @@ python scripts/verify_hysing_featflow.py "$FEATFLOW" --compare-digitization "$LE
 python scripts/verify_hysing_featflow.py "$FEATFLOW" --shape-case 2 --cpd 16 32 64
 python scripts/verify_hysing_featflow.py "$FEATFLOW" --breakup-history --cpd 64
 python scripts/verify_hysing_featflow.py "$FEATFLOW" --breakup-history --cpd 64 --exact-disc
-for curvature in divergence adaptive_height facet_normal oriented_facet; do
+for curvature in divergence adaptive_height facet_normal oriented_facet component_facet; do
   python scripts/verify_hysing_featflow.py "$FEATFLOW" --breakup-history --cpd 16 32 64 --implicit-viscosity --flux-corrected-momentum --breakup-curvature "$curvature" --curvature-start 1.5
 done
 python scripts/verify_hysing_featflow.py "$FEATFLOW" --breakup-history --cpd 16 32 64 --implicit-viscosity --flux-corrected-momentum --breakup-curvature oriented_facet --mixed-cell-weighting --curvature-start 1.5

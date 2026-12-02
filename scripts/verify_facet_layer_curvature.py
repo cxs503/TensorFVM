@@ -23,8 +23,11 @@ def annulus_errors(n, thickness_cells):
     pressure = disk / outer + hole / inner
     px, py = pressure.diff(dim=1) / h, pressure.diff(dim=0) / h
     result = {}
-    for name, oriented in (("facet_normal", False), ("oriented_facet", True)):
-        curvature = facet_normal_curvature(alpha, h, h, oriented=oriented)
+    for name in ("facet_normal", "oriented_facet", "component_facet"):
+        curvature = facet_normal_curvature(
+            alpha, h, h, oriented=name == "oriented_facet",
+            preserve_enclosed=name == "component_facet",
+        )
         errors = {}
         for label, field, exact in (("outer", disk, 1 / outer), ("inner", hole, -1 / inner)):
             mixed = (field > 1.e-6) & (field < 1.0 - 1.e-6)

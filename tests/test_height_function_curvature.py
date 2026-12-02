@@ -428,8 +428,20 @@ def test_oriented_facets_resolve_opposite_curvatures_of_a_thin_annulus():
     from scripts.verify_facet_layer_curvature import annulus_errors
 
     result = annulus_errors(64, 2.)
+    assert result["component_facet"] == result["oriented_facet"]
     assert result["oriented_facet"]["mixed_cell_face_force_l2"] < .05
     for side in ("inner", "outer"):
         assert result["oriented_facet"][side]["wrong_sign_cells"] == 0
         assert result["oriented_facet"][side]["relative_rms"] < .06
         assert result["facet_normal"][side]["relative_rms"] > 1.
+
+
+def test_enclosure_distinguishes_a_satellite_from_a_layer_crossing_the_patch():
+    from tensorfvm.two_phase_curvature import _enclosed_interface
+
+    field = torch.ones(19, 23, dtype=torch.float64)
+    field[8:11, 10:13] = .25
+    assert _enclosed_interface(field, 6)[9, 11]
+    assert _enclosed_interface(1.-field, 6)[9, 11]
+    field[9, :] = .25
+    assert not _enclosed_interface(field, 6)[9, 11]

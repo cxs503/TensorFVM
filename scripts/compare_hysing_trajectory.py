@@ -85,7 +85,7 @@ if __name__ == "__main__":
     parser.add_argument("--cpd", nargs="+", type=int, default=[8, 16], help="cells per bubble diameter")
     parser.add_argument("--shape", action="store_true", help="compare the final 0.5 contour extents")
     parser.add_argument("--conservative-stress", action="store_true")
-    parser.add_argument("--curvature", choices=("divergence", "height_function", "adaptive_height", "facet_normal", "oriented_facet", "height_facet"), default="divergence")
+    parser.add_argument("--curvature", choices=("divergence", "height_function", "adaptive_height", "facet_normal", "oriented_facet", "component_facet", "height_facet"), default="divergence")
     parser.add_argument("--reconstruction", choices=("youngs", "elvira"), default="youngs")
     parser.add_argument("--exact-disc", action="store_true", help="use disk/cell intersections at initialization")
     parser.add_argument("--reference-checkout", type=Path,

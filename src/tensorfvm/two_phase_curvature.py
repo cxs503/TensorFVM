@@ -297,7 +297,24 @@ def graph_height_curvature(alpha, dx, dy, *, smoothing=3, variational=False):
     return result
 
 
-def facet_normal_curvature(alpha, dx, dy, *, smoothing=3, oriented=False):
+def _enclosed_interface(alpha, radius):
+    """Cells surrounded by a square rim of a single pure phase."""
+    width = 2 * radius + 1
+    padded = torch.nn.functional.pad(alpha[None, None], (radius,) * 4, mode="replicate")[0, 0]
+    rows = padded.unfold(1, width, 1)
+    cols = padded.unfold(0, width, 1)
+    bottom, top = rows[:-2*radius], rows[2*radius:]
+    left, right = cols[:, :-2*radius], cols[:, 2*radius:]
+    rim = (bottom, top, left, right)
+    liquid = torch.ones_like(alpha, dtype=torch.bool)
+    gas = torch.ones_like(liquid)
+    for side in rim:
+        liquid &= side.amin(-1) >= 1. - 1.e-12
+        gas &= side.amax(-1) <= 1.e-12
+    return liquid | gas
+
+
+def facet_normal_curvature(alpha, dx, dy, *, smoothing=3, oriented=False, preserve_enclosed=False):
     """Fit the variation of PLIC unit normals with position on a local 5×5 patch.
 
     On a circle the difference of two outward unit normals is exactly the
@@ -307,6 +324,8 @@ def facet_normal_curvature(alpha, dx, dy, *, smoothing=3, oriented=False):
     interfacial extent for the slope to be determined. With oriented=True,
     weight neighbours by their positive normal alignment with the nearest
     facet midpoint to avoid fitting across opposing sides of a thin layer.
+    With preserve_enclosed, use all facet orientations for a small component
+    surrounded by a single pure phase on the rim of a 13 × 13 neighbourhood.
     """
     from .vof_plic import reconstruct
 
@@ -340,13 +359,19 @@ def facet_normal_curvature(alpha, dx, dy, *, smoothing=3, oriented=False):
     shifts = torch.arange(-2, 3, dtype=x.dtype, device=x.device)
     x = x + sx * shifts
     y = y + sy * shifts[:, None]
-    if oriented:
+    if oriented or preserve_enclosed:
         distance2 = (x.square() + y.square()).masked_fill(w <= 0., torch.inf)
         index = distance2.flatten(-2).argmin(-1, keepdim=True)
         ref_u = u.flatten(-2).gather(-1, index).unsqueeze(-1)
         ref_v = v.flatten(-2).gather(-1, index).unsqueeze(-1)
         alignment = (ref_u * u + ref_v * v).clamp_min(0.)
-        w = w * alignment.square()
+        factor = alignment.square()
+        if preserve_enclosed:
+            # A complete isolated drop supplies normals around the same centre.
+            # Its opposing sides constrain the curvature of that one component.
+            enclosed = _enclosed_interface(alpha, radius=6)
+            factor = torch.where(enclosed[..., None, None], 1.0, factor)
+        w = w * factor
     dims = (-2, -1)
     total = w.sum(dim=dims, keepdim=True)
 

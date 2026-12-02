@@ -149,7 +149,7 @@ def test_right_angle_wall_reproduces_interior_slice_of_evenly_tiled_field():
     n = 32
     a = cosine_fractions(n, .03, 8.*math.pi)
     tiled = torch.cat((a.flip((1,)), a, a.flip((1,))), dim=1)
-    for method in ("divergence", "height_function", "adaptive_height", "height_fourth", "facet_normal", "oriented_facet", "height_facet"):
+    for method in ("divergence", "height_function", "adaptive_height", "height_fourth", "facet_normal", "oriented_facet", "component_facet", "height_facet"):
         x, y = balanced_csf_face_forces(a, 1.96, 1./n, 1./n, curvature=method, right_angle_sidewalls=True)
         full_x, full_y = balanced_csf_face_forces(tiled, 1.96, 1./n, 1./n, curvature=method)
         torch.testing.assert_close(x, full_x[:, n:2*n-1], atol=1.e-10, rtol=1.e-12)

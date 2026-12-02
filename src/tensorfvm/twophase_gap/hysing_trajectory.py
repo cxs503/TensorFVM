@@ -21,7 +21,7 @@ def main(argv=None):
     parser.add_argument(
         "--curvature",
         choices=("divergence", "height_function", "adaptive_height", "height_fourth",
-                 "height_facet", "facet_normal", "oriented_facet", "graph_height", "graph_variational"),
+                 "height_facet", "facet_normal", "oriented_facet", "component_facet", "graph_height", "graph_variational"),
         default="divergence",
         help="curvature used in the balanced surface-tension force",
     )

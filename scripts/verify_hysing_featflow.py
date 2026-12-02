@@ -379,7 +379,7 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--breakup-curvature",
-        choices=("divergence", "adaptive_height", "facet_normal", "oriented_facet"),
+        choices=("divergence", "adaptive_height", "facet_normal", "oriented_facet", "component_facet"),
         default="divergence",
         help="curvature operator to use from the breakup switch time",
     )
@@ -388,9 +388,11 @@ if __name__ == "__main__":
     )
     parser.add_argument("--mixed-cell-weighting", action="store_true",
                         help="weight face curvature from the breakup switch time")
+    parser.add_argument("--terminal-shape", action="store_true",
+                        help="compare final breakup fields with the original polygons")
     args = parser.parse_args()
     if not args.breakup_history and (
-        args.breakup_curvature != "divergence" or args.curvature_start != 1.5 or args.mixed_cell_weighting
+        args.breakup_curvature != "divergence" or args.curvature_start != 1.5 or args.mixed_cell_weighting or args.terminal_shape
     ):
         parser.error("breakup curvature and switch time apply to --breakup-history")
     if args.plot and not args.compare_digitization:
@@ -443,6 +445,10 @@ if __name__ == "__main__":
                     advance(solver, target)
                     m = observe(solver.alpha, solver.dx, solver.dy, solver.v)
                     result[n].append(snapshot_errors(m, solver.time, histories))
+                if args.terminal_shape:
+                    result[n][-1]["terminal_shape"] = shape_comparison(
+                        args.directory, case, solver.alpha, solver.dx, solver.dy
+                    )
             elif args.extrema_case:
                 result[n] = dict(
                     case=case,

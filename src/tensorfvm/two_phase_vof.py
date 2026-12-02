@@ -220,7 +220,7 @@ def balanced_csf_face_forces(
     if right_angle_sidewalls:
         # Repeat the cell-centred even reflection for domains narrower than
         # the stencil. Include smoothing and the following normal derivatives.
-        width = max(5, smoothing+3)
+        width = max(6 if curvature == "component_facet" else 5, smoothing+3)
         nx = alpha.shape[1]
         columns = torch.arange(-width, nx+width, device=alpha.device).remainder(2*nx)
         alpha = alpha.index_select(1, torch.minimum(columns, 2*nx-1-columns))
@@ -228,10 +228,11 @@ def balanced_csf_face_forces(
         from .two_phase_curvature import graph_height_curvature
         kappa = graph_height_curvature(alpha, dx, dy, smoothing=smoothing,
                                       variational=curvature == "graph_variational")
-    elif curvature in ("facet_normal", "oriented_facet"):
+    elif curvature in ("facet_normal", "oriented_facet", "component_facet"):
         from .two_phase_curvature import facet_normal_curvature
         kappa = facet_normal_curvature(alpha, dx, dy, smoothing=smoothing,
-                                      oriented=curvature == "oriented_facet")
+                                      oriented=curvature == "oriented_facet",
+                                      preserve_enclosed=curvature == "component_facet")
     elif curvature in ("adaptive_height", "height_facet", "height_fourth"):
         from .two_phase_curvature import adaptive_height_curvature
         kappa = adaptive_height_curvature(alpha, dx, dy, smoothing=smoothing,
@@ -244,7 +245,7 @@ def balanced_csf_face_forces(
     else:
         raise ValueError(
             f"unknown curvature model {curvature!r}; "
-            "expected 'divergence', 'height_function', 'adaptive_height', 'facet_normal', 'oriented_facet', 'height_fourth', 'graph_height', 'graph_variational' or 'height_facet'")
+            "expected 'divergence', 'height_function', 'adaptive_height', 'facet_normal', 'oriented_facet', 'component_facet', 'height_fourth', 'graph_height', 'graph_variational' or 'height_facet'")
     if right_angle_sidewalls:
         kappa = kappa[:, width:width+nx]
         alpha = physical_alpha
