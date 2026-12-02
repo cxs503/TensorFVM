@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from tensorfvm.twophase_gap.hysing_gate import bubble_metrics
+from tensorfvm.twophase_gap.hysing_gate import bubble_metrics, interface_bounds
 from verify_hysing_units import make_hysing_solver
 
 REFERENCE = (Path(__file__).resolve().parents[1] / "docs/GAP-FVM-TWOPHASE"
@@ -18,7 +18,14 @@ def observables(solver):
     return solver.time, values["yc"], values["rise_velocity"]
 
 
-def compare(case, cpd, references):
+def compare_shape(solver, reference):
+    bounds = interface_bounds(solver.alpha, solver.dx, solver.dy)
+    return dict(bounds_m=bounds, signed_error_m={
+        group: {k: value - data["bounds_m"][k] for k, value in bounds.items()}
+        for group, data in reference.items()})
+
+
+def compare(case, cpd, references, shape_reference=None):
     solver = make_hysing_solver(case, cpd, 'plic')
     history = [observables(solver)]
     while solver.time < 3.0:
@@ -37,16 +44,22 @@ def compare(case, cpd, references):
             results[group][name] = dict(samples=len(error), max_abs=float(abs(error[worst])),
                                         worst_time_s=float(sample_time[worst]),
                                         worst_signed=float(error[worst]), rms=float(np.sqrt(np.mean(error**2))))
-    return dict(case=case, cells_per_diameter=cpd, steps=len(history)-1, errors=results)
+    record = dict(case=case, cells_per_diameter=cpd, steps=len(history)-1, errors=results)
+    if shape_reference is not None:
+        record["final_contour"] = compare_shape(solver, shape_reference)
+    return record
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cases", nargs="+", type=int, choices=(1, 2), default=[1, 2])
     parser.add_argument("--cpd", nargs="+", type=int, default=[8, 16], help="cells per bubble diameter")
+    parser.add_argument("--shape", action="store_true", help="compare the final 0.5 contour extents")
     args = parser.parse_args()
     if min(args.cpd) < 1:
         parser.error("--cpd must be positive")
     reference = json.loads(REFERENCE.read_text())
-    runs = [compare(case, n, reference['cases'][str(case)]) for case in args.cases for n in args.cpd]
+    shapes = json.loads(REFERENCE.with_name("hysing_shape_reference.json").read_text())["cases"] if args.shape else {}
+    runs = [compare(case, n, reference["cases"][str(case)], shapes.get(str(case)))
+            for case in args.cases for n in args.cpd]
     print(json.dumps(dict(source=reference['source'], runs=runs), indent=2, allow_nan=False))

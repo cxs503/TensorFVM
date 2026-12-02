@@ -308,6 +308,21 @@ def _segment_lengths(x1, y1, x2, y2) -> float:
     return float(np.hypot(x2 - x1, y2 - y1).sum())
 
 
+def interface_bounds(alpha: torch.Tensor, dx: float, dy: float) -> dict:
+    """Return extents of all cell-centred 0.5 contours in physical coordinates."""
+    from contourpy import contour_generator
+
+    ny, nx = alpha.shape
+    x = (np.arange(nx) + 0.5) * dx
+    y = (np.arange(ny) + 0.5) * dy
+    lines = contour_generator(x=x, y=y, z=alpha.detach().cpu().numpy()).lines(0.5)
+    if not lines:
+        raise ValueError("no bubble interface at level 0.5")
+    points = np.concatenate(lines)
+    return dict(x_min=float(points[:, 0].min()), x_max=float(points[:, 0].max()),
+                y_min=float(points[:, 1].min()), y_max=float(points[:, 1].max()))
+
+
 def bubble_metrics(alpha: torch.Tensor, dx: float, dy: float, *, vertical_face_velocity=None,
                    compute_circularity: bool = True) -> dict:
     """Compute bubble shape and position metrics from the liquid fraction field.

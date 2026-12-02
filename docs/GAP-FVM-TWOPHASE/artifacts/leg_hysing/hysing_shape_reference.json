@@ -1,0 +1,50 @@
+{
+  "time_s": 3.0,
+  "description": "Coordinate extrema of all paired (x,y), (x_1,y_1), (x_2,y_2) samples in each digitized final contour. CSV trace count is not used as a component count.",
+  "cases": {
+    "1": {
+      "ZKR": {
+        "samples": 234,
+        "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case1_contour_ZKR.csv",
+        "bounds_m": {
+          "x_min": 0.15772151898734177,
+          "x_max": 0.8453164556962026,
+          "y_min": 0.9133220910623947,
+          "y_max": 1.2856661045531197
+        }
+      }
+    },
+    "2": {
+      "TP2D": {
+        "samples": 192,
+        "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_TP2D.csv",
+        "bounds_m": {
+          "x_min": 0.1696,
+          "x_max": 0.83067,
+          "y_min": 0.59379,
+          "y_max": 1.36014
+        }
+      },
+      "FreeLIFE": {
+        "samples": 260,
+        "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_FreeLIFE.csv",
+        "bounds_m": {
+          "x_min": 0.165622843219712,
+          "x_max": 0.834997471240601,
+          "y_min": 0.562218937473979,
+          "y_max": 1.35276556863556
+        }
+      },
+      "MooNMD": {
+        "samples": 209,
+        "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_MooNMD.csv",
+        "bounds_m": {
+          "x_min": 0.161131678,
+          "x_max": 0.838140819,
+          "y_min": 0.653011642,
+          "y_max": 1.359743817
+        }
+      }
+    }
+  }
+}

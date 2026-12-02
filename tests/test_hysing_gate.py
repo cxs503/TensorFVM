@@ -322,3 +322,21 @@ class TestConvergenceGateB4:
         assert gate["got"] is None
         assert gate["passed"] is False
         assert gate["status"] == "not_run"
+
+
+
+def test_interface_bounds_include_detached_component():
+    import torch
+    from tensorfvm.twophase_gap.hysing_gate import interface_bounds
+    dx, dy = 0.025, 0.04
+    x = (torch.arange(40, dtype=torch.float64) + 0.5) * dx
+    y = (torch.arange(50, dtype=torch.float64)[:, None] + 0.5) * dy
+
+    def rectangle(cx, cy, half_width, half_height):
+        return torch.maximum((x - cx).abs() - half_width, (y - cy).abs() - half_height)
+
+    distance = torch.minimum(rectangle(0.4, 1.3, 0.21, 0.27), rectangle(0.7, 0.4, 0.11, 0.13))
+    bounds = interface_bounds((0.5 + distance).clamp(0., 1.), dx, dy)
+    assert bounds == pytest.approx(dict(x_min=0.19, x_max=0.81, y_min=0.27, y_max=1.57), abs=1e-12)
+    with pytest.raises(ValueError, match="no bubble interface"):
+        interface_bounds(torch.ones_like(distance), dx, dy)
