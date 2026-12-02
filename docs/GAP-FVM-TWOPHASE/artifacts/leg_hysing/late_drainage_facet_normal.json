@@ -4,6 +4,7 @@
       "dx_m": 0.03125,
       "dy_m": 0.03125,
       "late_curvature": "facet_normal",
+      "late_reconstruction": "youngs",
       "windows": [
         {
           "start_s": 2.5,
@@ -708,12 +709,57 @@
           "band_overlap": 0.44850109784119235,
           "band_l1_m2": 0.0017575733688929567
         }
+      },
+      "terminal_trajectory_errors": {
+        "TP2D": {
+          "centroid_y_m": {
+            "time_s": 3.0,
+            "expected": 1.138,
+            "measured": 1.1469371549302914,
+            "signed_error": 0.008937154930291458
+          },
+          "rise_velocity_m_s": {
+            "time_s": 2.999,
+            "expected": 0.217,
+            "measured": 0.2202258010952949,
+            "signed_error": 0.003225801095294911
+          }
+        },
+        "FreeLIFE": {
+          "centroid_y_m": {
+            "time_s": 3.0,
+            "expected": 1.125,
+            "measured": 1.1469371549302914,
+            "signed_error": 0.021937154930291358
+          },
+          "rise_velocity_m_s": {
+            "time_s": 2.999,
+            "expected": 0.205,
+            "measured": 0.2202258010952949,
+            "signed_error": 0.015225801095294922
+          }
+        },
+        "MooNMD": {
+          "centroid_y_m": {
+            "time_s": 3.0,
+            "expected": 1.138,
+            "measured": 1.1469371549302914,
+            "signed_error": 0.008937154930291458
+          },
+          "rise_velocity_m_s": {
+            "time_s": 2.999,
+            "expected": 0.213,
+            "measured": 0.2202258010952949,
+            "signed_error": 0.007225801095294915
+          }
+        }
       }
     },
     "32": {
       "dx_m": 0.015625,
       "dy_m": 0.015625,
       "late_curvature": "facet_normal",
+      "late_reconstruction": "youngs",
       "windows": [
         {
           "start_s": 2.5,
@@ -1502,6 +1548,50 @@
           },
           "band_overlap": 0.03427198937408127,
           "band_l1_m2": 0.001591947652831223
+        }
+      },
+      "terminal_trajectory_errors": {
+        "TP2D": {
+          "centroid_y_m": {
+            "time_s": 3.0,
+            "expected": 1.138,
+            "measured": 1.1454455714075789,
+            "signed_error": 0.007445571407578955
+          },
+          "rise_velocity_m_s": {
+            "time_s": 2.999,
+            "expected": 0.217,
+            "measured": 0.2200693851768254,
+            "signed_error": 0.0030693851768253955
+          }
+        },
+        "FreeLIFE": {
+          "centroid_y_m": {
+            "time_s": 3.0,
+            "expected": 1.125,
+            "measured": 1.1454455714075789,
+            "signed_error": 0.020445571407578855
+          },
+          "rise_velocity_m_s": {
+            "time_s": 2.999,
+            "expected": 0.205,
+            "measured": 0.2200693851768254,
+            "signed_error": 0.015069385176825406
+          }
+        },
+        "MooNMD": {
+          "centroid_y_m": {
+            "time_s": 3.0,
+            "expected": 1.138,
+            "measured": 1.1454455714075789,
+            "signed_error": 0.007445571407578955
+          },
+          "rise_velocity_m_s": {
+            "time_s": 2.999,
+            "expected": 0.213,
+            "measured": 0.2200693851768254,
+            "signed_error": 0.007069385176825399
+          }
         }
       }
     }

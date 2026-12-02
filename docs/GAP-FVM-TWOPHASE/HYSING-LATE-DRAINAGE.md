@@ -59,3 +59,15 @@ Reversing the order changes the nominal fine-grid satellite height by about 5 µ
 ```sh
 PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_hysing_velocity_replay.py /path/to/lethe
 ```
+
+## Restoring momentum feedback with the late ELVIRA reconstruction
+
+The third coupled branch uses the nominal solver through 2.5 s, then switches only the PLIC reconstruction to ELVIRA. The new phase fluxes transport mass and momentum, and the new fractions feed the material, capillary and projection updates. At 32 cells per diameter the TP2D skirt Jaccard falls from 0.06434 in the prescribed-velocity ELVIRA replay to 0.01810 with feedback. The corresponding references for FreeLIFE and MooNMD give 0.05619 and 0.16704 with feedback. At 16 cells these three coupled overlaps are 0.02922, 0.13185 and 0.21568.
+
+On the 32-cell coupled branch the two satellite loops each enclose 2.92×10⁻⁶ m² at 3 s, about 0.35% of the same-side TP2D reference on this mesh. Both centroids lie at y = 0.60165 m. Relative to TP2D the global centroid height error decreases from +0.00743 to +0.00728 m and the terminal rise-speed error decreases from +0.00329 to +0.00291 m/s. The centroid comparison uses the published value at 3.0 s. The speed comparison interpolates between the last two solver observations to the published 2.999 s sample. No detached 0.5 loop is visible at the 2.8 and 2.9 s observations on this branch. This intermittent loss of the resolved contour and the large area deficit motivate a 64-cell refinement with the same physical boxes, times, curvature and independent references. [Coupled ELVIRA results](artifacts/leg_hysing/late_drainage_elvira.json) · [Published observable samples](artifacts/leg_hysing/hysing_trajectory_reference.json)
+
+```sh
+export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_hysing_late_drainage.py /path/to/lethe --late-reconstruction elvira
+python scripts/verify_hysing_late_drainage.py /path/to/lethe --cpd 64
+```

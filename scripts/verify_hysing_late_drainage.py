@@ -35,6 +35,25 @@ def snapshot(solver):
                 gas_loops=interface_geometry(solver.alpha, solver.dx, solver.dy)["gas_loops"])
 
 
+def terminal_trajectory_errors(snapshots):
+    """Compare at each published curve's last sample using the enclosing observations."""
+    path = (Path(__file__).resolve().parents[1] / "docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing"
+            / "hysing_trajectory_reference.json")
+    curves = json.loads(path.read_text())["cases"]["2"]
+    times = [s["time_s"] for s in snapshots]
+    result = {}
+    for group, observables in curves.items():
+        result[group] = {}
+        for name, series in observables.items():
+            time, expected = max(series, key=lambda point: point[0])
+            if not times[0] <= time <= times[-1]:
+                raise ValueError("terminal reference outside the simulated window")
+            measured = float(np.interp(time, times, [s[name] for s in snapshots]))
+            result[group][name] = dict(time_s=time, expected=expected, measured=measured,
+                                       signed_error=measured - expected)
+    return result
+
+
 def drainage(solver, fields):
     area = solver.dx*solver.dy
     rows, left, right = donor_band_slices(solver.dx, solver.dy)
@@ -71,15 +90,18 @@ def drainage(solver, fields):
                                 band_overlap=float(torch.minimum(local, target).sum())/union if union else 1.,
                                 band_l1_m2=float((local-target).abs().sum())*area)
     return dict(dx_m=solver.dx, dy_m=solver.dy, late_curvature=solver.tp.csf_curvature,
-                windows=windows, snapshots=snapshots, references=references)
+                late_reconstruction=solver.tp.plic_reconstruction,
+                windows=windows, snapshots=snapshots, references=references,
+                terminal_trajectory_errors=terminal_trajectory_errors(snapshots))
 
 
-def run(n, checkout, late_curvature):
+def run(n, checkout, late_curvature, late_reconstruction="youngs"):
     solver = make_hysing_solver(2, n, "plic", mass_momentum=True, conservative_stress=True,
                                 harmonic_vertex=True, record_plic_fluxes=True)
     for end in (1., 1.5, 2., 2.5):
         window(solver, end)
     solver.tp.csf_curvature = late_curvature
+    solver.tp.plic_reconstruction = late_reconstruction
     return drainage(solver, reference_fields(checkout, n))
 
 
@@ -110,8 +132,9 @@ def report(runs):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("lethe_checkout", type=Path)
-    parser.add_argument("--cpd", nargs="+", type=int, choices=(8, 16, 32), default=[16, 32])
+    parser.add_argument("--cpd", nargs="+", type=int, choices=(8, 16, 32, 64), default=[16, 32])
     parser.add_argument("--late-curvature", choices=("divergence", "facet_normal"), default="divergence")
+    parser.add_argument("--late-reconstruction", choices=("youngs", "elvira"), default="youngs")
     args = parser.parse_args()
-    runs = {n: run(n, args.lethe_checkout, args.late_curvature) for n in args.cpd}
+    runs = {n: run(n, args.lethe_checkout, args.late_curvature, args.late_reconstruction) for n in args.cpd}
     print(json.dumps(report(runs), indent=2, allow_nan=False))

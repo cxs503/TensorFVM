@@ -571,3 +571,16 @@ def test_passive_replay_reproduces_coupled_phase_and_conserves_gas():
     assert result["max_control_fraction_error"] == 0.
     for variant in result["variants"].values():
         assert variant["gas_m2"] == pytest.approx(float(initial.sum())*solver.dx*solver.dy, abs=5.e-14)
+
+
+def test_terminal_observables_use_the_independent_sample_times():
+    from scripts.verify_hysing_late_drainage import terminal_trajectory_errors
+
+    snapshots = [dict(time_s=t, centroid_y_m=.5 + .2*t, rise_velocity_m_s=.1*t)
+                 for t in (2.5, 2.9, 3.)]
+    tp2d = terminal_trajectory_errors(snapshots)["TP2D"]
+    assert tp2d["centroid_y_m"]["signed_error"] == pytest.approx(1.1 - 1.138)
+    assert tp2d["rise_velocity_m_s"]["time_s"] == 2.999
+    assert tp2d["rise_velocity_m_s"]["signed_error"] == pytest.approx(.2999 - .217)
+    with pytest.raises(ValueError, match="outside"):
+        terminal_trajectory_errors(snapshots[:2])
