@@ -341,3 +341,26 @@ def test_interface_width_metric_sanity():
     assert interface_width_cells(one_step) == 0.0
     # the band test is strict, so cells sitting exactly on 0 or 1 never count
     assert interface_width_cells(step, lo=0.0, hi=1.0) == 0.0
+
+@pytest.mark.parametrize("ny_normal", [-1., 1.])
+def test_horizontal_plane_reconstruction(ny_normal):
+    fraction = torch.tensor([[.1, .4, .7, .9]], dtype=torch.float64)
+    normal = torch.zeros((*fraction.shape, 2), dtype=fraction.dtype)
+    normal[..., 1] = ny_normal
+    expected = fraction if ny_normal > 0 else fraction-1
+    torch.testing.assert_close(plane_constant(fraction, normal), expected, atol=1e-13, rtol=0.)
+
+
+@pytest.mark.parametrize("order", ["xy", "yx"])
+def test_divergent_split_sweeps_preserve_pure_liquid(order):
+    # A corner stream function gives zero net divergence but nonzero separate
+    # x and y divergence. The interface lies in a stationary part of the box.
+    n = 16
+    psi = torch.zeros((n+1, n+1), dtype=torch.float64)
+    psi[3:7, 3:7] = .25
+    u, v = psi.diff(dim=0), -psi.diff(dim=1)
+    alpha = torch.ones((n, n), dtype=u.dtype)
+    alpha[:, 10:] = .375
+    updated = advect_plic(alpha, u, v, .4, 1., 1., order=order,
+                          conservative_bounds=True, split_compression=True)
+    torch.testing.assert_close(updated, alpha, atol=1e-13, rtol=0.)

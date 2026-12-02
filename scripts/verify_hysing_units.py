@@ -33,6 +33,9 @@ def compare(case_number, cpd, duration, vof_scheme):
         solvers.append(solver)
     si, scaled = solvers
     errors = dict(alpha=0., velocity_m_s=0., pressure_Pa=0.)
+    gas_initial = (1.-si.alpha).sum().item()
+    max_gas_volume_drift = 0.
+    first_alpha_mismatch = None
     steps = 0
     while si.time < duration:
         stable = si.stable_time_step()
@@ -42,6 +45,8 @@ def compare(case_number, cpd, duration, vof_scheme):
         si.step(dt)
         scaled.step(dt/clock)
         for solver in solvers:
+            gas = (1.-solver.alpha).sum().item()
+            max_gas_volume_drift = max(max_gas_volume_drift, abs(gas/gas_initial-1.))
             if not solver.cg_diagnostics["converged"]:
                 raise AssertionError("projection did not converge")
             for normal in (solver.u[:, [0, -1]], solver.v[[0, -1], :]):
@@ -51,11 +56,19 @@ def compare(case_number, cpd, duration, vof_scheme):
             errors[key] = max(errors[key], difference.abs().max().item())
             if not torch.isfinite(difference).all():
                 raise AssertionError(f"nonfinite {key}")
+        alpha_error = (si.alpha-scaled.alpha).abs()
+        if first_alpha_mismatch is None and alpha_error.max().item() >= 1e-8:
+            row, col = divmod(alpha_error.argmax().item(), si.nx)
+            first_alpha_mismatch = dict(step=steps+1, time_s=si.time, row=row, column=col,
+                                        si_liquid_fraction=si.alpha[row, col].item(),
+                                        scaled_liquid_fraction=scaled.alpha[row, col].item())
         steps += 1
     passed = errors["alpha"] < 1e-8 and errors["velocity_m_s"] < 1e-7 and errors["pressure_Pa"] < 1e-3
+    if vof_scheme == "plic":
+        passed = passed and max_gas_volume_drift < 1e-9
     metrics = bubble_metrics(si.alpha, si.dx, si.dy, vertical_face_velocity=si.v)
     return dict(passed=passed, case=case_number, cells_per_diameter=cpd, time_s=si.time, time_bubble_units=scaled.time,
-                steps=steps, reynolds=viscosity_scale/liquid_viscosity,
+                steps=steps, max_relative_gas_volume_drift=max_gas_volume_drift, first_alpha_mismatch=first_alpha_mismatch, reynolds=viscosity_scale/liquid_viscosity,
                 eotvos=liquid_density*gravity*diameter**2/sigma, max_conversion_errors=errors,
                 final_gas_rise_velocity_m_s=metrics["rise_velocity"], final_centroid_y_m=metrics["yc"])
 

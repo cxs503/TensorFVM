@@ -333,7 +333,7 @@ def plane_constant(
     n2 = n[..., 1]
     zero = torch.zeros_like(a)
     # reference normal (1, 0) for degenerate cells → bracket [0, 1], c = alpha
-    n1 = torch.where(n1 == 0.0, torch.ones_like(n1), n1)
+    n1 = torch.where((n1 == 0.0) & (n2 == 0.0), torch.ones_like(n1), n1)
     c_min = n1.clamp_max(0.0) + n2.clamp_max(0.0)
     c_max = n1.clamp_min(0.0) + n2.clamp_min(0.0)
     c = torch.where(a <= eps, c_min, torch.where(a >= 1.0 - eps, c_max, zero))
@@ -514,6 +514,7 @@ def advect_plic(
     clip: bool = True,
     conservative_bounds: bool = False,
     diagnostics: dict | None = None,
+    split_compression: bool = False,
 ) -> torch.Tensor:
     """Advance ``alpha`` one step with PLIC geometric advection (dimensional split).
 
@@ -539,6 +540,10 @@ def advect_plic(
         required by the bubble-rise benchmark, whose mass-conservation criterion
         is ``1e-6`` over the whole run.  Default ``False`` reproduces the
         historical strict behaviour (used by the interface-transport tests).
+    split_compression : bool, optional
+        For solenoidal velocities with conservative bounds, include the
+        directional compression term with a phase indicator frozen for both
+        sweeps. This preserves a pure phase under directional divergence.
     diagnostics : dict, optional
         Filled with ``sweeps`` (per-sweep clipped volume, ``|ΔV|/Σα``) and
         ``final_imbalance`` when ``conservative_bounds`` is on.
@@ -558,13 +563,24 @@ def advect_plic(
     a = alpha.to(torch.float64)
     uu = u.to(torch.float64)
     vv = v.to(torch.float64)
+    if split_compression and not conservative_bounds:
+        raise ValueError("split compression requires conservative_bounds")
     if conservative_bounds:
+        compression = (a >= .5).to(a.dtype) if split_compression else None
         target = float(a.sum())
         moved = []
         for axis in (1, 0) if order == "xy" else (0, 1):
             swept = _sweep_unchecked(
                 a, uu if axis == 1 else vv, dt, dx if axis == 1 else dy, axis)
-            bounded = _repair_bounds(swept, target)
+            sweep_target = target
+            if compression is not None:
+                # Weymouth-Yue compression term with the same phase indicator
+                # in both sweeps. The terms cancel for solenoidal velocities.
+                faces, spacing = (uu, dx) if axis == 1 else (vv, dy)
+                change = compression * faces.diff(dim=axis) * (dt/spacing)
+                swept = swept + change
+                sweep_target = float(a.sum()) + float(change.sum())
+            bounded = _repair_bounds(swept, sweep_target)
             moved.append(abs(float(bounded.sum()) - float(swept.sum()))
                          / max(float(target), 1e-300))
             a = bounded

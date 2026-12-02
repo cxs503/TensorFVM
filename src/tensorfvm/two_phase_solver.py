@@ -1019,7 +1019,7 @@ class TwoPhaseSolver:
             self.plic_diagnostics = {}
             self.alpha = advect_plic(
                 self.alpha, u, v, dt, self.dx, self.dy, order=order,
-                conservative_bounds=True,
+                conservative_bounds=True, split_compression=self.tp.sealed_pressure_gauge,
                 diagnostics=self.plic_diagnostics)
         else:
             self.alpha = self.vof.advect(self.alpha, self.u, self.v, dt)
