@@ -271,8 +271,8 @@ class TwoPhaseConfig:
             raise ValueError("PLIC gravity potential requires sealed PLIC projection")
         if self.csf_right_angle_sidewalls and (self.csf_balance != "balanced" or self.side_outlet or self.domain_type != "closed"):
             raise ValueError("right-angle sidewalls require balanced CSF and closed sides")
-        if self.directional_plic_momentum and not ((self.plic_half_face_velocities or self.plic_linear_face_flux) and self.momentum_advection_scheme == "plic_mass"):
-            raise ValueError("directional PLIC momentum requires plic_mass and half-face velocities")
+        if self.directional_plic_momentum and not ((self.plic_half_face_velocities or self.plic_linear_face_flux) and self.uses_plic_momentum):
+            raise ValueError("directional PLIC momentum requires PLIC mass transport and resolved face velocities")
         if (self.plic_half_face_velocities or self.plic_linear_face_flux) and self.vof_scheme != "plic":
             raise ValueError("half-face velocities require PLIC transport")
         if self.plic_reconstruction not in ("youngs", "elvira", "lvira"):
@@ -308,7 +308,7 @@ class TwoPhaseConfig:
 
 
 
-def _limit_dual_momentum_flux(velocity, donor_velocity, mass, flux, axis):
+def _limit_dual_momentum_flux(velocity, donor_velocity, mass, flux, axis, exchange_delta=None):
     """Return a conservative FCT velocity correction on interior MAC dual faces.
 
     The candidate adds the Lax–Wendroff correction to the donor flux. At
@@ -333,8 +333,16 @@ def _limit_dual_momentum_flux(velocity, donor_velocity, mass, flux, axis):
     minimum = old.minimum(lower).minimum(upper)
     maximum = old.maximum(lower).maximum(upper)
     tiny = torch.finfo(old.dtype).tiny
-    accept = ((maximum-low).clamp_min(0.)*density/gain.clamp_min(tiny)).clamp(max=1.)
-    release = ((low-minimum).clamp_min(0.)*density/loss.clamp_min(tiny)).clamp(max=1.)
+    gain_margin, loss_margin = maximum - low, low - minimum
+    if exchange_delta is not None:
+        # The limiter for net transport must respect the same bounds before
+        # adding the symmetric exchange. Otherwise it can use that physical
+        # exchange as a new antidiffusive budget at a discontinuity.
+        exchange = exchange_delta.transpose(0, axis)
+        gain_margin = gain_margin + exchange.clamp_max(0.)
+        loss_margin = loss_margin - exchange.clamp_min(0.)
+    accept = (gain_margin.clamp_min(0.)*density/gain.clamp_min(tiny)).clamp(max=1.)
+    release = (loss_margin.clamp_min(0.)*density/loss.clamp_min(tiny)).clamp(max=1.)
     factor = torch.where(candidate >= 0., release[:-1].minimum(accept[1:]),
                          accept[:-1].minimum(release[1:]))
     shared = candidate*factor
@@ -1659,6 +1667,9 @@ class TwoPhaseSolver:
 
         alpha_mid = self.plic_flux_ledger["first_sweep_alpha"]
         mid = mixture_density(alpha_mid, liquid, gas)
+        # Resolve opposed donor transfers in the low-order update. The FCT
+        # candidate acts on the net mass flux; equal counterflows retain their
+        # physical exchange without an antidiffusive correction.
         forward = None
         if self.tp.directional_plic_momentum:
             ledger = self.plic_flux_ledger
@@ -1683,7 +1694,7 @@ class TwoPhaseSolver:
         def transport(field, component, fluxes, forward_fluxes, mass_mid, mass_final):
             interior = (slice(None), slice(1, -1)) if component == 1 else (slice(1, -1), slice(None))
 
-            def donor_influx(state, axis):
+            def donor_influx(state, axis, mass):
                 flux = fluxes[axis].transpose(0, axis)
                 centre = state[interior].transpose(0, axis)
                 if axis == component:
@@ -1692,17 +1703,24 @@ class TwoPhaseSolver:
                 else:
                     lower = torch.cat((centre[:1], centre[:-1]), dim=0)
                     upper = torch.cat((centre[1:], centre[-1:]), dim=0)
+                from_left, from_right = lower-centre, upper-centre
+                exchange_delta = None
                 if forward_fluxes is None:
                     positive, negative = flux.clamp_min(0.), flux.clamp_max(0.)
                 else:
                     positive = forward_fluxes[axis].transpose(0, axis)
                     negative = (flux-positive).clamp_max(0.)
-                return (positive[:-1]*(lower-centre) - negative[1:]*(upper-centre)).transpose(0, axis)
+                    if self.tp.momentum_advection_scheme == "plic_fct":
+                        opposed = torch.minimum(positive, -negative)
+                        exchange_delta = (opposed[:-1]*from_left + opposed[1:]*from_right).transpose(0, axis)/mass
+                influx = (positive[:-1]*from_left - negative[1:]*from_right).transpose(0, axis)
+                return influx, exchange_delta
 
-            delta = donor_influx(field, first) / mass_mid
+            influx, exchange = donor_influx(field, first, mass_mid)
+            delta = influx / mass_mid
             if self.tp.momentum_advection_scheme == "plic_fct":
                 old = field[interior]
-                delta += _limit_dual_momentum_flux(old, old+delta, mass_mid, fluxes[first], first)
+                delta += _limit_dual_momentum_flux(old, old+delta, mass_mid, fluxes[first], first, exchange)
             interim = field.clone()
             interim[interior] = field[interior] + delta
             second = 1-first
@@ -1711,10 +1729,11 @@ class TwoPhaseSolver:
             source = mass_final - mass_mid + fluxes[second].diff(dim=second)
             # Reconstruct the actual rounded intermediate velocity change.
             delta = interim[interior] - field[interior]
-            increment = delta + (donor_influx(interim, second) - source*delta)/mass_final
+            influx, exchange = donor_influx(interim, second, mass_final)
+            increment = delta + (influx - source*delta)/mass_final
             if self.tp.momentum_advection_scheme == "plic_fct":
                 increment += _limit_dual_momentum_flux(interim[interior], field[interior]+increment,
-                                                       mass_final, fluxes[second], second)
+                                                       mass_final, fluxes[second], second, exchange)
             return increment
 
         return (transport(u, 1, dual_u, forward_u, mid_u, rho_u),

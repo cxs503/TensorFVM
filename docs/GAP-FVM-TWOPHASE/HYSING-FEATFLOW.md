@@ -71,6 +71,7 @@ Start from the same initial disk and use divergence curvature through 1.5 s. Cha
 | 32 | component_facet | 0.04320 | 0.12000 | 0.21335 | 0.25730 | 0.32432 |
 | 64 | divergence | 0.04187 | 0.17312 | 0.25677 | 0.29396 | 0.38193 |
 | 64 | adaptive_height | 0.04251 | 0.16640 | 0.24873 | 0.28893 | 0.37387 |
+| 64 | facet_normal | 0.03796 | 0.16732 | 0.25172 | 0.29137 | 0.37716 |
 | 64 | oriented_facet | 0.03132 | 0.14912 | 0.18868 | 0.22609 | 0.31574 |
 | 64 | oriented_weighted | 0.03147 | 0.13224 | 0.20342 | 0.21622 | 0.30076 |
 | 64 | component_facet | 0.03132 | 0.14912 | 0.18640 | 0.22545 | 0.31569 |
@@ -85,6 +86,7 @@ Both arms use corrected PLIC momentum and implicit viscosity. The component fit 
 | 16 | component_facet | 0.03481 | 0.23756 | 0.14003 | 13.06 / 12.78 | 18.34 / 18.38 |
 | 32 | divergence | 0.00000 | 0.00868 | 0.05228 | 0.00 / 0.00 | 353.16 / 354.10 |
 | 32 | component_facet | 0.00000 | 0.02418 | 0.01294 | 0.00 / 0.00 | 25.97 / 25.08 |
+| 64 | divergence | 0.00000 | 0.00000 | 0.00000 | 0.00 / 0.00 | 329.33 / 329.37 |
 
 At 32 cells per diameter the two largest TP2D satellites have only roundoff-level numerical gas occupancy with either operator. Their mean distances to the numerical contour fall from 353.16 and 354.10 mm with divergence to 25.97 and 25.08 mm with the component fit. The numerical half-fraction contour count changes from one to three.
 

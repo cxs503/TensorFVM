@@ -1,6 +1,7 @@
 """One-step finite-volume reference for tangential momentum in opposed parallel streams."""
 import argparse
 import json
+import math
 
 import torch
 
@@ -8,16 +9,22 @@ from tensorfvm.two_phase_solver import GridConfig, TwoPhaseConfig, TwoPhaseSolve
 from tensorfvm.vof_plic import advect_plic
 
 
-def measure(ratio, axis, mixed_face):
-    n = 16
+def measure(ratio, axis, mixed_face, *, flux_corrected=False, linear_face_flux=False, smooth=False, n=16):
     config = TwoPhaseConfig(enabled=True, rho_liquid=ratio, rho_gas=1., top_atmosphere=False,
                             sealed_pressure_gauge=True, hysing_walls=True, vof_scheme="plic",
-                            momentum_advection=True, momentum_advection_scheme="plic_mass",
-                            plic_half_face_velocities=True, directional_plic_momentum=True)
+                            momentum_advection=True, momentum_advection_scheme="plic_fct" if flux_corrected else "plic_mass",
+                            plic_half_face_velocities=not linear_face_flux, plic_linear_face_flux=linear_face_flux,
+                            directional_plic_momentum=True)
     solver = TwoPhaseSolver(GridConfig(nx=n, ny=n, length=1., height=1.), config)
     alpha = torch.ones_like(solver.alpha)
     pulse = alpha.new_zeros(n)
-    pulse[5:10] = 1.
+    if smooth:
+        k = 2*math.pi
+        phase = (torch.arange(n, dtype=alpha.dtype) + .5)*(k/n)
+        amplitude = .4*math.sin(.5*k/n)/(.5*k/n)
+        pulse = .5 + amplitude*phase.sin()
+    else:
+        pulse[n//3:2*n//3] = 1.
     tangential = pulse[:, None].expand(n, n+1)
     across = tangential[..., None].expand(n, n+1, 2)
     normal = alpha.new_ones((n+1, n, 2))
@@ -38,23 +45,51 @@ def measure(ratio, axis, mixed_face):
     h = solver.dx
     dt = c*h
     moved = advect_plic(alpha, u, v, dt, h, h, order=order, conservative_bounds=True, split_compression=True,
-                        half_face_velocities=True, flux_ledger=solver.plic_flux_ledger)
+                        half_face_velocities=not linear_face_flux, linear_face_flux=linear_face_flux, flux_ledger=solver.plic_flux_ledger)
     density = 1.+(ratio-1.)*moved
     ru = .5*(density[:, :-1]+density[:, 1:])
     rv = .5*(density[:-1]+density[1:])
-    expected = pulse + c*(rho_plus*(pulse.roll(1)-pulse)+rho_minus*(pulse.roll(-1)-pulse))/(rho_plus+rho_minus)
+    # A linear profile from +1 to -1 has half the integrated absolute
+    # speed of two constant half-face streams at those same speeds.
+    exchange = .5*c if mixed_face and linear_face_flux else c
+    expected = pulse + exchange*(rho_plus*(pulse.roll(1)-pulse)+rho_minus*(pulse.roll(-1)-pulse))/(rho_plus+rho_minus)
+    if smooth:
+        shift = k*dt
+        if mixed_face and linear_face_flux:
+            # Average translated Fourier modes over a uniform distribution
+            # of speeds in [-1, 1] across the affine normal profile.
+            expected = .5 + amplitude * phase.sin() * (math.sin(shift)/shift)
+        else:
+            expected = .5 + amplitude*(rho_plus*(phase-shift).sin() +
+                                       rho_minus*(phase+shift).sin())/(rho_plus+rho_minus)
     result = {}
     for name, directional in (("net", False), ("directional", True)):
         solver.tp.directional_plic_momentum = directional
         du, dv = solver._plic_momentum_increment(u.mean(dim=-1), v.mean(dim=-1), dt, ru, rv)
         measured = pulse + (du[:, n//2] if axis == "y" else dv[n//2])
-        result[name] = dict(max_velocity_error_m_s=float((measured-expected).abs().max()),
-                            relative_momentum_drift=float(measured.sum()/pulse.sum()-1.),
+        # Interior dual cells have the analytic continuation of the sine on
+        # both sides throughout the stencil. The compact pulse is zero at the ends.
+        difference = measured - expected
+        if smooth:
+            difference = difference[2:-2]
+        result[name] = dict(max_velocity_error_m_s=float(difference.abs().max()),
+                            rms_velocity_error_m_s=float(difference.square().mean().sqrt()),
                             minimum_m_s=float(measured.min()), maximum_m_s=float(measured.max()))
-    return dict(axis=axis, within_face=mixed_face, density_ratio=ratio, courant=c, **result)
+        if not smooth:
+            result[name]["relative_momentum_drift"] = float(measured.sum()/pulse.sum()-1.)
+    return dict(cells=n, smooth=smooth, axis=axis, within_face=mixed_face, density_ratio=ratio, courant=c,
+                flux_corrected=flux_corrected, linear_face_flux=linear_face_flux, **result)
 
 
 if __name__ == "__main__":
-    argparse.ArgumentParser(description=__doc__).parse_args()
-    print(json.dumps([measure(ratio, axis, mixed) for mixed in (False, True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--linear-face-flux", action="store_true")
+    parser.add_argument("--flux-corrected", action="store_true")
+    parser.add_argument("--smooth", action="store_true", help="measure the first step of a cell-averaged sine wave")
+    parser.add_argument("--cells", type=int, nargs="+", default=[16])
+    args = parser.parse_args()
+    if min(args.cells) < 8:
+        parser.error("use at least eight cells")
+    print(json.dumps([measure(ratio, axis, mixed, flux_corrected=args.flux_corrected,
+                              linear_face_flux=args.linear_face_flux, smooth=args.smooth, n=n) for n in args.cells for mixed in (False, True)
                       for axis in ("x", "y") for ratio in (1., 10., 1000.)], indent=2, allow_nan=False))

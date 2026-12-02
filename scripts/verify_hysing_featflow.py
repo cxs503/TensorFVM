@@ -445,7 +445,11 @@ if __name__ == "__main__":
                         help="compare final breakup fields with the original polygons")
     parser.add_argument("--linear-face-flux", action="store_true",
                         help="integrate affine face velocity from the breakup switch time")
+    parser.add_argument("--directional-momentum", action="store_true",
+                        help="retain opposed face transfers in the affine PLIC momentum update")
     args = parser.parse_args()
+    if args.directional_momentum and not args.linear_face_flux:
+        parser.error("directional momentum in this comparison requires --linear-face-flux")
     if not args.breakup_history and (
         args.breakup_curvature != "divergence" or args.curvature_start != 1.5 or args.mixed_cell_weighting or args.terminal_shape or args.linear_face_flux
     ):
@@ -496,6 +500,7 @@ if __name__ == "__main__":
                 histories = {g: h for g, h, _, _ in records(args.directory, case)}
                 advance(solver, args.curvature_start)
                 solver.tp.plic_linear_face_flux = args.linear_face_flux
+                solver.tp.directional_plic_momentum = args.directional_momentum
                 solver.tp.csf_curvature = args.breakup_curvature
                 solver.tp.csf_mixed_cell_weighting = args.mixed_cell_weighting
                 result[n] = []

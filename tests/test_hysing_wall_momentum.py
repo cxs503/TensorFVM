@@ -417,15 +417,16 @@ def test_symmetric_donor_strips_account_for_both_orientations():
 @pytest.mark.parametrize("axis", ["x", "y"])
 @pytest.mark.parametrize("within_face", [False, True])
 @pytest.mark.parametrize("ratio", [1., 1000.])
-def test_directional_momentum_matches_analytic_counterflow(axis, within_face, ratio):
+@pytest.mark.parametrize("flux_corrected, linear_face_flux", [(False, False), (True, False), (True, True)])
+def test_directional_momentum_matches_analytic_counterflow(axis, within_face, ratio, flux_corrected, linear_face_flux):
     from scripts.verify_plic_counterflow_momentum import measure
 
-    result = measure(ratio, axis, within_face)
+    result = measure(ratio, axis, within_face, flux_corrected=flux_corrected, linear_face_flux=linear_face_flux)
     assert result["directional"]["max_velocity_error_m_s"] < 1.e-14
     assert abs(result["directional"]["relative_momentum_drift"]) < 1.e-14
     assert result["directional"]["minimum_m_s"] >= 0.
     assert result["directional"]["maximum_m_s"] <= 1.
-    expected_loss = .125 if within_face else .25/(ratio+1.)
+    expected_loss = (.0625 if linear_face_flux else .125) if within_face else .25/(ratio+1.)
     assert result["net"]["max_velocity_error_m_s"] == pytest.approx(expected_loss)
 
 

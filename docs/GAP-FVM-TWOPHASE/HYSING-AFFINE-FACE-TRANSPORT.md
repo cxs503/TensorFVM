@@ -30,6 +30,10 @@ Prescribe vertical shear v = 1.5(x−0.5) for one second, then reverse it for on
 | 32 | half | elvira | 35.685 | 45.797 | 83.009 |
 | 32 | affine | youngs | 34.868 | 49.423 | 85.424 |
 | 32 | affine | elvira | 35.873 | 45.839 | 83.137 |
+| 64 | centre | youngs | 5.974 | 21.999 | 59.521 |
+| 64 | centre | elvira | 4.298 | 22.663 | 55.626 |
+| 64 | half | youngs | 5.865 | 21.882 | 60.665 |
+| 64 | half | elvira | 4.120 | 22.598 | 55.275 |
 
 ## Coupled Hysing Case 2
 

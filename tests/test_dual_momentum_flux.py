@@ -45,3 +45,15 @@ def test_flux_corrected_capillary_wave_preserves_resolved_energy_and_frequency()
     assert .88 < energy[-1]["total_J_m"]/energy[0]["total_J_m"] < 1.02
     assert abs(wave["relative_frequency_error"]) < .05
     assert wave["max_sampled_relative_liquid_area_drift"] < 1.e-10
+
+
+def test_net_correction_preserves_an_opposed_exchange_at_a_jump():
+    old = torch.tensor([[0., 0., 1., 1., 0., 0.]], dtype=torch.float64)
+    # Mass 0.4 travels east and 0.1 west with equal cell densities.
+    left, right = old.roll(1, 1), old.roll(-1, 1)
+    donor = old + .4*(left-old) + .1*(right-old)
+    exchange = .1*(left + right - 2.*old)
+    net_flux = old.new_full((1, old.shape[1]+1), .3)
+    mass = torch.ones_like(old)
+    corrected = _limit_dual_momentum_flux(old, donor, mass, net_flux, 1, exchange)
+    torch.testing.assert_close(corrected, torch.zeros_like(old), atol=1.e-16, rtol=0.)
