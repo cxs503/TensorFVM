@@ -30,3 +30,5 @@ python scripts/verify_hysing_return_flow.py --cpd 32 --factors 1 --donor-band > 
 python scripts/summarize_hysing_return_flow.py donor16.json donor32.json
 python scripts/verify_hysing_reference_grid.py /path/to/lethe
 ```
+
+The follow-up resolves the late exports by time and face position and compares individual satellite centroids against the three independent endpoint outlines. [Late drainage and satellite locations](HYSING-LATE-DRAINAGE.md)

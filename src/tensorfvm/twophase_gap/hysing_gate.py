@@ -349,19 +349,29 @@ def interface_geometry(alpha: torch.Tensor, dx: float, dy: float) -> dict:
     bounds = dict(x_min=float(points[:, 0].min()), x_max=float(points[:, 0].max()),
                   y_min=float(points[:, 1].min()), y_max=float(points[:, 1].max()))
     areas = []
+    gas_loops = []
     for line in lines:
         if np.array_equal(line[0], line[-1]):
             # Shift to a local origin before the shoelace sum for small fragments.
-            xx, yy = (line - line[0]).T
+            local = line - line[0]
+            xx, yy = local.T
             # ContourPy keeps high alpha on the left. A clockwise loop
             # encloses gas, while a counterclockwise loop encloses liquid.
-            areas.append(float(0.5 * (xx[:-1] @ yy[1:] - yy[:-1] @ xx[1:])))
+            area = float(0.5 * (xx[:-1] @ yy[1:] - yy[:-1] @ xx[1:]))
+            areas.append(area)
+            if area < 0.:
+                cross = xx[:-1]*yy[1:] - xx[1:]*yy[:-1]
+                centroid = line[0] + ((local[:-1]+local[1:]).T @ cross)/(6.*area)
+                gas_loops.append(dict(area_m2=-area, centroid_x_m=float(centroid[0]),
+                                      centroid_y_m=float(centroid[1])))
+
     perimeter = sum(float(np.linalg.norm(np.diff(line, axis=0), axis=1).sum()) for line in lines)
     open_traces = len(lines) - len(areas)
     gas_area = float((1.-alpha).sum()) * dx * dy
     circularity = (2.*math.sqrt(math.pi*gas_area)/perimeter
                    if open_traces == 0 and perimeter > 0. else None)
-    return dict(bounds_m=bounds, closed_loop_areas_m2=sorted(map(abs, areas), reverse=True),
+    return dict(bounds_m=bounds, gas_loops=sorted(gas_loops, key=lambda loop: -loop["area_m2"]),
+                closed_loop_areas_m2=sorted(map(abs, areas), reverse=True),
                 gas_loop_areas_m2=sorted((-area for area in areas if area < 0.), reverse=True),
                 liquid_loop_areas_m2=sorted((area for area in areas if area > 0.), reverse=True),
                 contour_length_m=perimeter, gas_area_m2=gas_area, circularity=circularity,

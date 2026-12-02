@@ -510,3 +510,47 @@ def test_matched_grid_overlap_distinguishes_misplacement_and_net_inventory():
     assert r["full"]["l1_m2"] == 2.*.25*.0625
     empty = torch.zeros_like(gas)
     assert fraction_overlap(empty, empty, .25, .0625)["full"]["grid_jaccard"] == 1.
+
+
+def test_late_drainage_pairs_mirrored_faces_in_physical_order():
+    import torch
+    from scripts.verify_hysing_late_drainage import outward_faces
+
+    x = torch.arange(21., dtype=torch.float64).reshape(3,7)
+    y = torch.arange(24., dtype=torch.float64).reshape(4,6)
+    upper, centre = outward_faces(dict(gas_flux_x=x, gas_flux_y=y),
+                                  slice(0,2), slice(0,2), slice(4,6))
+    assert upper.tolist() == [[12.,13.],[17.,16.]]
+    assert centre.tolist() == [[2.,9.],[-4.,-11.]]
+
+
+def test_polygon_centroid_of_offcentre_asymmetric_gas_loop():
+    import torch
+    from tensorfvm.twophase_gap.hysing_gate import interface_geometry
+
+    # A horizontal three-cell strip plus a single cell immediately above its
+    # left end. Exact polygon moments from the half-cell marching-square edges.
+    alpha = torch.ones((6,8), dtype=torch.float64)
+    alpha[2,2:5] = alpha[3,2] = 0.
+    loop, = interface_geometry(alpha, .2, .125)["gas_loops"]
+    reflected, = interface_geometry(alpha.flip((1,)), .2, .125)["gas_loops"]
+    assert loop["area_m2"] == pytest.approx(3.5*.2*.125)
+    assert loop["centroid_x_m"] == pytest.approx((271./84.)*.2)
+    assert loop["centroid_y_m"] == pytest.approx((229./84.)*.125)
+    assert reflected["centroid_x_m"] == pytest.approx(1.6-loop["centroid_x_m"])
+    assert reflected["centroid_y_m"] == pytest.approx(loop["centroid_y_m"])
+
+
+def test_late_drainage_bins_compare_equal_physical_widths_on_both_grids():
+    from scripts.verify_hysing_late_drainage import report
+
+    def window(outgoing, incoming):
+        boundary = dict(outgoing_m2=[outgoing, outgoing], incoming_m2=[incoming, incoming])
+        return dict(upper=boundary, centre_side=boundary)
+
+    coarse = window([0., 1., 0., 2.], [1., 0., 0., 0.])
+    fine = window([0., 0., 1., 1., 0., 0., 0., 2.], [4., 0., 0., 0., 0., 0., 0., 0.])
+    data = report({16: dict(windows=[coarse]), 32: dict(windows=[fine])})
+    for face in data["fine_minus_coarse_net_export"].values():
+        assert face["per_spatial_segment_m2"] == [-6., 2., 0., 0.]
+        assert face["per_time_window_m2"] == [-4.]

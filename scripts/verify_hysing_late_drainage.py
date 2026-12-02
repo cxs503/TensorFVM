@@ -1,0 +1,117 @@
+"""Locate upward and inward gas export during the last half second of Hysing Case 2."""
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from tensorfvm.twophase_gap.hysing_gate import bubble_metrics, interface_geometry
+
+if __package__:
+    from .extract_hysing_shape_reference import donor_band_slices
+    from .verify_hysing_reference_grid import fraction_overlap, reference_fields
+    from .verify_hysing_return_flow import DonorBandBudget, window
+    from .verify_hysing_units import make_hysing_solver
+else:
+    from extract_hysing_shape_reference import donor_band_slices
+    from verify_hysing_reference_grid import fraction_overlap, reference_fields
+    from verify_hysing_return_flow import DonorBandBudget, window
+    from verify_hysing_units import make_hysing_solver
+
+
+def outward_faces(ledger, rows, left, right):
+    """Two mirroring boxes, both upper faces ordered from wall to centre."""
+    x, y = ledger["gas_flux_x"], ledger["gas_flux_y"]
+    upper = torch.stack((y[rows.stop, left], y[rows.stop, right].flip((0,))))
+    centre = torch.stack((x[rows, left.stop], -x[rows, right.start]))
+    return upper, centre
+
+
+def snapshot(solver):
+    metrics = bubble_metrics(solver.alpha, solver.dx, solver.dy, vertical_face_velocity=solver.v,
+                             compute_circularity=False)
+    return dict(time_s=solver.time, centroid_y_m=metrics["yc"], rise_velocity_m_s=metrics["rise_velocity"],
+                gas_loops=interface_geometry(solver.alpha, solver.dx, solver.dy)["gas_loops"])
+
+
+def drainage(solver, fields):
+    area = solver.dx*solver.dy
+    rows, left, right = donor_band_slices(solver.dx, solver.dy)
+    snapshots = [snapshot(solver)]
+    windows = []
+    for k in range(1, 6):
+        end = 2.5 + k / 10.
+        start = solver.time
+        totals = [solver.alpha.new_zeros(2, left.stop - left.start),
+                  solver.alpha.new_zeros(2, rows.stop - rows.start)]
+        incoming = [torch.zeros_like(t) for t in totals]
+        budget = DonorBandBudget(solver)
+        while solver.time < end:
+            # Preserve the baseline time integration. Report actual observation times.
+            solver.step(min(3. - solver.time, solver.stable_time_step()))
+            ledger = solver.plic_flux_ledger
+            budget.observe(ledger)
+            for out, into, flux in zip(totals, incoming, outward_faces(ledger, rows, left, right)):
+                out += flux.clamp_min(0.)*area
+                into += (-flux).clamp_min(0.)*area
+        rec = dict(start_s=start, end_s=solver.time, budget=budget.result(solver.alpha))
+        for label, out, into in zip(("upper", "centre_side"), totals, incoming):
+            rec[label] = dict(outgoing_m2=out.tolist(), incoming_m2=into.tolist())
+        windows.append(rec)
+        snapshots.append(snapshot(solver))
+    references = {}
+    simulated_gas = 1. - solver.alpha
+    local = torch.cat([simulated_gas[rows, sl] for sl in (left, right)], dim=1)
+    for name, gas in fields.items():
+        target = torch.cat([gas[rows, sl] for sl in (left, right)], dim=1)
+        union = float(torch.maximum(local, target).sum())
+        references[name] = dict(gas_loops=interface_geometry(1.-gas, solver.dx, solver.dy)["gas_loops"],
+                                skirt=fraction_overlap(simulated_gas, gas, solver.dx, solver.dy)["skirt"],
+                                band_overlap=float(torch.minimum(local, target).sum())/union if union else 1.,
+                                band_l1_m2=float((local-target).abs().sum())*area)
+    return dict(dx_m=solver.dx, dy_m=solver.dy, late_curvature=solver.tp.csf_curvature,
+                windows=windows, snapshots=snapshots, references=references)
+
+
+def run(n, checkout, late_curvature):
+    solver = make_hysing_solver(2, n, "plic", mass_momentum=True, conservative_stress=True,
+                                harmonic_vertex=True, record_plic_fluxes=True)
+    for end in (1., 1.5, 2., 2.5):
+        window(solver, end)
+    solver.tp.csf_curvature = late_curvature
+    return drainage(solver, reference_fields(checkout, n))
+
+
+def report(runs):
+    """Sum fine and coarse net exports on the same physical face intervals."""
+    result = dict(runs=runs)
+    if 16 not in runs or 32 not in runs:
+        return result
+    differences = {}
+    for face in ("upper", "centre_side"):
+        def net(n):
+            widths = []
+            for w in runs[n]["windows"]:
+                faces = w[face]
+                signed = np.subtract(faces["outgoing_m2"], faces["incoming_m2"])
+                # First sum both mirrored boxes, then combine fine-grid face pairs.
+                widths.append(signed.sum(axis=0).reshape(4, -1).sum(axis=1))
+            return np.stack(widths)
+
+        excess = net(32) - net(16)
+        differences[face] = dict(per_time_window_m2=excess.sum(axis=1).tolist(),
+                                 per_spatial_segment_m2=excess.sum(axis=0).tolist(),
+                                 time_by_segment_m2=excess.tolist())
+    result["fine_minus_coarse_net_export"] = differences
+    return result
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("lethe_checkout", type=Path)
+    parser.add_argument("--cpd", nargs="+", type=int, choices=(8, 16, 32), default=[16, 32])
+    parser.add_argument("--late-curvature", choices=("divergence", "facet_normal"), default="divergence")
+    args = parser.parse_args()
+    runs = {n: run(n, args.lethe_checkout, args.late_curvature) for n in args.cpd}
+    print(json.dumps(report(runs), indent=2, allow_nan=False))

@@ -1,0 +1,43 @@
+# Where the Case 2 skirt drains between 2.5 and 3 seconds
+
+With standard divergence curvature, the 32-cell grid exports an extra 0.004665 m² through the top of the two donor boxes and 0.001876 m² through their inward sides relative to the 16-cell grid. The largest upward differences occur between 2.6 and 2.8 s. The largest inward difference occurs earlier, between 2.5 and 2.6 s. The boxes span 0.125–0.25 m from either sidewall and y = 0.8125–0.9375 m. [Control-volume definition and independent endpoint inventories](HYSING-DONOR-BAND.md)
+
+| Nominal interval (s) | Additional upward export (10⁻³ m²) | Additional inward export (10⁻³ m²) |
+|---|---:|---:|
+| 2.5–2.6 | −0.189 | +1.484 |
+| 2.6–2.7 | +3.540 | +0.487 |
+| 2.7–2.8 | +2.907 | −0.096 |
+| 2.8–2.9 | −0.979 | <0.001 |
+| 2.9–3.0 | −0.614 | <0.001 |
+
+Summing mirror-image faces and comparing the same 0.03125 m wide segments on both grids gives the following net exports. The highest inward segment accounts for 93.2% of the total inward difference. Along the upper boundary the second and fourth segments contribute comparably, while segment three offsets much of their excess.
+
+| Distance from nearer wall (m) | Additional upward export (10⁻³ m²) | Height on inward side (m) | Additional inward export (10⁻³ m²) |
+|---|---:|---|---:|
+| 0.12500–0.15625 | <0.001 | 0.81250–0.84375 | <0.001 |
+| 0.15625–0.18750 | +3.625 | 0.84375–0.87500 | −0.056 |
+| 0.18750–0.21875 | −2.575 | 0.87500–0.90625 | +0.184 |
+| 0.21875–0.25000 | +3.615 | 0.90625–0.93750 | +1.748 |
+
+The solver lands exactly at 1, 1.5, 2, 2.5 and 3 s to reproduce the previous donor budget. Intermediate observations use the first accepted step at or after each requested time. Individual face totals reproduce the control-volume transfers within 4e−18 m². Summing the five windows recovers the earlier half-second transfers within 3e−17 m². Each window closes within 1e−17 m² across both grids and curvature choices. The Hysing reference data supply final contours and global trajectories. They supply no time-resolved fluxes across these particular faces. [Nominal per-face measurements, actual times and matched-grid references](artifacts/leg_hysing/late_drainage_divergence.json)
+
+## Satellite position and curvature sensitivity
+
+At 2.5 s the nominal 32-cell 0.5 contour is a single gas loop. By 2.6001 s two satellites appear. At 2.7000 s there are four, including a pair near y = 0.6168 m. At 3 s the surviving contours have centroids near (0.1798, 0.6645) and (0.8202, 0.6645) m. Their offsets from the same-side TP2D reference centroids, sampled on the identical grid, are 0.0555 and 0.0552 m. Their areas are only 0.16% of the corresponding reference loop areas. Observations count loops at specified times and do not establish material continuity between them.
+
+In a controlled branch only the numerical curvature estimator switches to facet normals at 2.5 s. Both variants start from identical fields and retain the specified physical surface tension of 1.96 N/m. By 3 s the left loop recovers 15.0% of the sampled TP2D area, the right loop 0.69%. Their centroid offsets grow to 0.0838 and 0.1039 m. The unequal sizes in a symmetric physical case also warrant testing sensitivity to perturbations. Earlier experiments applied facet curvature throughout the rise and used different forced observation times. These late-branch measurements isolate a different intervention. [Late-switch trajectories, individual loops and both sides of each face](artifacts/leg_hysing/late_drainage_facet_normal.json) · [Curvature throughout the rise](HYSING-FACET-NORMAL.md)
+
+| Endpoint, 32 cells per diameter | TP2D | FreeLIFE | MooNMD |
+|---|---:|---:|---:|
+| Donor-box Jaccard, nominal | 0.2747 | 0.0326 | 0.0260 |
+| Donor-box Jaccard, late facet | 0.2292 | 0.0911 | 0.0343 |
+| Gas below y = 0.8125 m, Jaccard, nominal | 0.000024 | 0.0438 | 0.1955 |
+| Gas below y = 0.8125 m, Jaccard, late facet | 0.00219 | 0.0346 | 0.1305 |
+
+Jaccard is the sum of the per-cell minimum gas fraction divided by the sum of the maxima, using independently integrated reference outlines. Even when the late change retains larger satellites, very little of the TP2D skirt coincides with the simulated gas. Across groups, the spatial ranking depends on the region and reference. No default curvature change follows from this comparison. [Independent contour provenance](artifacts/leg_hysing/hysing_shape_reference.json) · [Analytic control on transport through adjacent faces](HYSING-CORNER-TRANSPORT.md)
+
+```sh
+export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_hysing_late_drainage.py /path/to/lethe --late-curvature divergence
+python scripts/verify_hysing_late_drainage.py /path/to/lethe --late-curvature facet_normal
+```
