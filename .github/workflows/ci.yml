@@ -20,12 +20,16 @@ env:
 jobs:
   test:
     name: test (py311)
-    runs-on: ci-loong64
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - name: Install package with dev extras
         run: |
           python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install -e ".[dev]"
       - name: Install the optional gmsh mesh runtime
         # gmsh is an optional extra and needs libGLU.  The affected tests skip
@@ -49,7 +53,7 @@ jobs:
 
   lint:
     name: lint (advisory)
-    runs-on: ci-loong64
+    runs-on: ubuntu-24.04
     # The enforced rule set is declared in pyproject.toml ([tool.ruff.lint]):
     # E4 (import syntax) + E9 (syntax errors) + F (pyflakes correctness).  The
     # whole tree satisfies it since PR #109, so this job is expected to be green;
@@ -61,9 +65,13 @@ jobs:
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - name: Install package with dev extras
         run: |
           python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install -e ".[dev]"
       - name: Lint (ruff)
         run: ruff check src tests scripts
