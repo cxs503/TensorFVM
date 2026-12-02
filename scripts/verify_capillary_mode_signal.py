@@ -7,14 +7,15 @@ import math
 from tensorfvm.vof_free_surface_verification import CapillaryWaveConfig, run_capillary_wave
 
 
-def measure(nx, ny, gravity, sigma, periods, *, depth=.5, height=1.):
-    c = CapillaryWaveConfig(nx=nx, ny=ny, h=depth, H=height, n_periods=periods, g=gravity, sigma=sigma)
+def measure(nx, ny, gravity, sigma, periods, *, depth=.5, height=1., amplitude=.005, vof_scheme="upwind", atmospheric_plic_compression=False, curvature="adaptive_height", right_angle_sidewalls=False):
+    c = CapillaryWaveConfig(nx=nx, ny=ny, h=depth, H=height, amplitude=amplitude, vof_scheme=vof_scheme, atmospheric_plic_compression=atmospheric_plic_compression, n_periods=periods, g=gravity, sigma=sigma, curvature=curvature, right_angle_sidewalls=right_angle_sidewalls)
     row = run_capillary_wave(c)
     omega = row["frequency_analytical"]
     measured = row["frequency_measured"]
     mode = row["signed_mode_samples_s_m"]
     return dict(config=asdict(c), k_dy=math.tau/c.wavelength*c.H/c.ny,
                 initial_mode_m=mode[0][1], final_mode_m=mode[-1][1],
+                max_sampled_relative_liquid_area_drift=row["max_sampled_relative_liquid_area_drift"],
                 steps=row["n_steps"], final_time_s=row["final_time"], signed_mode_samples_s_m=mode,
                 crossings_s=row["zero_crossings_s"], measured_omega_rad_s=measured, analytic_omega_rad_s=omega,
                 relative_frequency_error=measured/omega-1. if measured is not None else None,
@@ -27,11 +28,21 @@ if __name__ == "__main__":
     parser.add_argument("--ny", nargs="+", type=int, default=[30, 120])
     parser.add_argument("--nx", type=int, default=20)
     parser.add_argument("--periods", type=float, default=3.)
+    parser.add_argument("--curvature", choices=("adaptive_height","height_fourth","graph_height"), default="adaptive_height")
+    parser.add_argument("--right-angle-sidewalls", action="store_true")
+    parser.add_argument("--pure-capillary", action="store_true", help="measure only the zero-gravity branch")
+    parser.add_argument("--amplitude", type=float, default=.005, help="initial cosine amplitude in metres")
+    parser.add_argument("--vof-scheme", choices=("upwind","donor_cell","plic"), default="upwind")
+    parser.add_argument("--atmospheric-plic-compression", action="store_true")
     args = parser.parse_args()
     if min(args.ny) < 2 or args.nx < 2 or not math.isfinite(args.periods) or args.periods <= 0.:
         parser.error("positive finite duration and at least two cells per axis are required")
-    result = dict(runs=[measure(args.nx, n, g, sigma, args.periods) for n in args.ny
-                        for g, sigma in ((9.81, .074), (9.81, 0.), (0., .074))])
-    result["five_period_depth_controls"] = [measure(20, 30, 9.81, .074, 5., depth=h, height=2.*h)
-                                            for h in (.5, .05)]
+    if not math.isfinite(args.amplitude) or args.amplitude <= 0.:
+        parser.error("use a positive finite amplitude")
+    options = dict(atmospheric_plic_compression=args.atmospheric_plic_compression, vof_scheme=args.vof_scheme, amplitude=args.amplitude, curvature=args.curvature, right_angle_sidewalls=args.right_angle_sidewalls)
+    forces = ((0., .074),) if args.pure_capillary else ((9.81, .074), (9.81, 0.), (0., .074))
+    result = dict(runs=[measure(args.nx, n, g, sigma, args.periods, **options) for n in args.ny for g, sigma in forces])
+    if not args.pure_capillary:
+        result["five_period_depth_controls"] = [measure(20, 30, 9.81, .074, 5., depth=h, height=2.*h, **options)
+                                                for h in (.5, .05)]
     print(json.dumps(result, indent=2, allow_nan=False))

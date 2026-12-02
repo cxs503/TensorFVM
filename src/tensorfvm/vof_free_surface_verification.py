@@ -363,11 +363,10 @@ def stokes_second_order_correction(h_over_lambda: float) -> float:
     return C2
 
 
-def _standing_wave(c, gravity, sigma, period, c_theory, curvature="divergence"):
-    """Integrate a cosine released from rest and observe its signed modal height."""
+def _standing_wave_initial_state(c, gravity, sigma, curvature, right_angle_sidewalls, vof_scheme="upwind", atmospheric_plic_compression=False):
+    """Initialize the atmospheric MAC solver and its cell-integrated surface wave."""
     dx, dy = c.L/c.nx, c.H/c.ny
     k = 2.*math.pi/c.wavelength
-    t_end = c.n_periods*period
     # Set up solver
     grid = GridConfig(
         nx=c.nx, ny=c.ny,
@@ -387,6 +386,9 @@ def _standing_wave(c, gravity, sigma, period, c_theory, curvature="divergence"):
         surface_tension=sigma > 0.,
         gravity=gravity,
         csf_curvature=curvature,
+        csf_right_angle_sidewalls=right_angle_sidewalls,
+        vof_scheme=vof_scheme,
+        atmospheric_plic_compression=atmospheric_plic_compression,
         atmospheric_tank_walls=True,
         top_atmosphere=True,
         bottom_wall=True,
@@ -407,6 +409,15 @@ def _standing_wave(c, gravity, sigma, period, c_theory, curvature="divergence"):
     alpha = ((surfaces[None, :, :] - bottom[:, :, None]) / dy).clamp(0., 1.).mean(-1)
     solver.set_alpha(alpha)
     solver.initialize_hydrostatic_pressure(discrete=True)
+    return solver, x
+
+
+def _standing_wave(c, gravity, sigma, period, c_theory, curvature="divergence", *, right_angle_sidewalls=False, vof_scheme="upwind", atmospheric_plic_compression=False):
+    """Integrate a cosine released from rest and observe its signed modal height."""
+    solver, x = _standing_wave_initial_state(c, gravity, sigma, curvature, right_angle_sidewalls, vof_scheme, atmospheric_plic_compression)
+    dx, dy = solver.dx, solver.dy
+    k = 2.*math.pi/c.wavelength
+    t_end = c.n_periods*period
     mode = torch.cos(k*x)
     mode = mode-mode.mean()
     norm = mode.square().sum()
@@ -514,6 +525,15 @@ class CapillaryWaveConfig:
         Number of wave periods to simulate.
     cfl : float
         CFL number.
+    curvature : str
+        Balanced surface-force curvature estimator. A single-valued wave can
+        use "graph_height" to differentiate the complete column volumes.
+    right_angle_sidewalls : bool
+        Evenly reflect the phase at the vertical walls for 90-degree contact.
+    vof_scheme : str
+        Phase transport scheme as in TwoPhaseConfig.
+    atmospheric_plic_compression : bool
+        Apply frozen-indicator split compression on PLIC cells below the top row.
     """
     h: float = 0.5
     amplitude: float = 0.005  # small amplitude
@@ -531,6 +551,11 @@ class CapillaryWaveConfig:
     rho_gas: float = 1.0
     mu_liquid: float | None = None  # rho * nu
     mu_gas: float = 1.0e-5
+
+    atmospheric_plic_compression: bool = False
+    vof_scheme: str = "upwind"
+    curvature: str = "adaptive_height"
+    right_angle_sidewalls: bool = False
 
     def __post_init__(self):
         if not math.isfinite(self.rho_liquid) or self.rho_liquid <= 0.:
@@ -641,11 +666,15 @@ def run_capillary_wave(
     # A zero-restoring-force control keeps the historical one-second
     # observation interval and has no theoretical oscillation frequency.
     period = math.tau/omega_theory if omega_theory > 0. else 1./c.n_periods
-    _, amplitudes, mode, crossings, steps, end = _standing_wave(
-        c, g_eff, sigma_eff, period, omega_theory/k, "adaptive_height")
+    history, amplitudes, mode, crossings, steps, end = _standing_wave(
+        c, g_eff, sigma_eff, period, omega_theory/k, c.curvature, right_angle_sidewalls=c.right_angle_sidewalls,
+        vof_scheme=c.vof_scheme, atmospheric_plic_compression=c.atmospheric_plic_compression)
     measured, damping, peaks = _capillary_mode_rates(mode, crossings, 1.e-12*c.h)
 
-    return dict(frequency_analytical=omega_theory, frequency_measured=measured,
+    initial_height_sum = float(history[0][2].sum())
+    drift = (max(abs(float(height.sum())/initial_height_sum-1.) for _, _, height in history)
+             if initial_height_sum > 0. else None)
+    return dict(max_sampled_relative_liquid_area_drift=drift, frequency_analytical=omega_theory, frequency_measured=measured,
                 frequency_error=abs(measured/omega_theory-1.) if measured is not None and omega_theory > 0. else None,
                 damping_rate_analytical=gamma_theory, damping_rate_measured=damping,
                 damping_error=abs(damping/gamma_theory-1.) if damping is not None and gamma_theory > 0. else None,

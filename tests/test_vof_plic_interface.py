@@ -894,3 +894,27 @@ def test_material_markers_resolve_concave_outlines_and_polygon_union():
     assert polygon_membership(probes,[l_shape]).tolist() == [True,False,False,True,False]
     assert polygon_membership(probes,[l_shape,triangle,triangle[::-1]]).tolist() == [True,False,True,True,False]
     assert polygon_membership(np.empty((0,2)),[triangle]).size == 0
+
+
+def test_masked_split_compression_conserves_mass_with_atmospheric_face_closure():
+    from tensorfvm.vof_plic import advect_plic
+
+    # This MAC curl has only its atmospheric boundary flux replaced. The
+    # resulting top row has equal and opposite nonzero cell divergences.
+    psi = torch.zeros((7,9),dtype=torch.float64)
+    psi[1:,1:-1] = (torch.arange(1,7,dtype=psi.dtype)[:,None]/6.
+                     * torch.tensor([.1,.2,.3,.4,.3,.2,.1]))
+    u, v = psi.diff(dim=0), -psi.diff(dim=1)
+    v[-1] = 0.
+    a = torch.full((6,8),.25,dtype=psi.dtype)
+    a[:,:4] = .75
+    mask = torch.ones_like(a,dtype=torch.bool)
+    mask[-1] = False
+    for order in ("xy","yx"):
+        ledger = {}
+        moved = advect_plic(a,u,v,.25,1.,1.,order=order,conservative_bounds=True,
+                            split_compression=mask,flux_ledger=ledger)
+        assert float(moved.sum()) == pytest.approx(float(a.sum()),abs=1.e-12)
+        assert torch.allclose(ledger["gas_compression"][-1], .25*(u[-1].diff()+v[-1]-v[-2]),atol=1.e-14)
+        with pytest.raises(ValueError,match="mask"):
+            advect_plic(a,u,v,.25,1.,1.,conservative_bounds=True,split_compression=mask[:-1])

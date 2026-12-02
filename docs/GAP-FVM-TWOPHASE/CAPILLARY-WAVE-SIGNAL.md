@@ -38,3 +38,5 @@ PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q -rx 
   tests/test_hysing_wall_momentum.py tests/test_two_phase*.py tests/test_twophase_vof_verification.py \
   tests/test_bubble_rise.py tests/test_hysing_gate.py tests/test_vof_*.py tests/test_height_function_curvature.py
 ```
+
+The pure-capillary release has also been tested with reflected contact angles, complete-column graph curvature and atmospheric geometric phase transport. [Impulse, frequency and damping by grid and wave amplitude](ATMOSPHERIC-CAPILLARY-GRAPH.md)

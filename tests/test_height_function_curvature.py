@@ -372,3 +372,33 @@ def test_viscous_mode_inversion_and_finite_volume_evolution():
     sample, = result["samples"]
     assert sample["exact_amplitude_ratio"] == pytest.approx(.993997, abs=1.e-6)
     assert abs(sample["signed_ratio_error"]) < .002
+
+
+def test_complete_column_curvature_converges_on_a_vertically_diffused_graph():
+    from tensorfvm.two_phase_curvature import graph_height_curvature
+
+    errors = []
+    for nx in (20,40,80):
+        dx, dy = 1./nx, .025
+        x = (torch.arange(nx,dtype=torch.float64)+.5)*dx
+        y = torch.arange(40,dtype=x.dtype)[:,None]*dy
+        k, amp = 2.*math.pi,.08
+        averaged = .5+amp*math.sin(.5*k*dx)/(.5*k*dx)*(k*x).cos()
+        alpha = ((averaged-y)/dy).clamp(0.,1.)
+        for _ in range(8):
+            alpha = (torch.cat((alpha[:1],alpha[:-1]))+2.*alpha+torch.cat((alpha[1:],alpha[-1:])))/4.
+        observed = graph_height_curvature(alpha,dx,dy)
+        exact = amp*k*k*(k*x).cos()/(1.+(amp*k*(k*x).sin()).square())**1.5
+        errors.append(float((observed[:,1:-1]-exact[None,1:-1]).abs().max()))
+        flipped = graph_height_curvature(1.-alpha,dx,dy)
+        assert torch.max((flipped[:,1:-1]+observed[:,1:-1]).abs()) < 1.e-10
+    assert errors[1] < .3*errors[0]
+    assert errors[2] < .3*errors[1]
+
+
+def test_complete_column_curvature_falls_back_at_overturning_interfaces():
+    from tensorfvm.two_phase_curvature import adaptive_height_curvature, graph_height_curvature
+    alpha = torch.zeros((28,19),dtype=torch.float64)
+    alpha[6:17,3:16] = 1.
+    alpha[6,4:15] = .7
+    assert torch.equal(graph_height_curvature(alpha,.1,.2), adaptive_height_curvature(alpha,.1,.2))

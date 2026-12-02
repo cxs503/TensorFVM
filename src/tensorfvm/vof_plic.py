@@ -892,7 +892,7 @@ def advect_plic(
     clip: bool = True,
     conservative_bounds: bool = False,
     diagnostics: dict | None = None,
-    split_compression: bool = False,
+    split_compression: bool | torch.Tensor = False,
     flux_ledger: dict | None = None,
     reconstruction: str = "youngs",
     *,
@@ -922,10 +922,11 @@ def advect_plic(
         required by the bubble-rise benchmark, whose mass-conservation criterion
         is ``1e-6`` over the whole run.  Default ``False`` reproduces the
         historical strict behaviour (used by the interface-transport tests).
-    split_compression : bool, optional
+    split_compression : bool or boolean cell mask, optional
         For solenoidal velocities with conservative bounds, include the
         directional compression term with a phase indicator frozen for both
-        sweeps. This preserves a pure phase under directional divergence.
+        sweeps. This preserves a pure phase under directional divergence. A
+        cell mask restricts this correction to cells with solenoidal face fluxes.
     reconstruction : {"youngs", "elvira"}, optional
         Select the interface normal estimator for each directional sweep.
     half_face_velocities : bool, optional
@@ -969,12 +970,20 @@ def advect_plic(
     a = alpha.to(torch.float64)
     uu = u.to(torch.float64)
     vv = v.to(torch.float64)
+    eligible = None
+    if isinstance(split_compression, torch.Tensor):
+        eligible = split_compression
+        if eligible.dtype != torch.bool or eligible.shape != a.shape or eligible.device != a.device:
+            raise ValueError("split compression mask must be boolean and match the phase grid and device")
+        split_compression = True
     if split_compression and not conservative_bounds:
         raise ValueError("split compression requires conservative_bounds")
     ledger = None
     if flux_ledger is not None:
         ledger = dict(gas_compression=torch.zeros_like(a), gas_bounds_change=torch.zeros_like(a))
     compression = (a >= .5).to(a.dtype) if split_compression else None
+    if eligible is not None:
+        compression = compression*eligible
     target = float(a.sum()) if conservative_bounds else None
     moved = []
     axes = (1, 0) if order == "xy" else (0, 1)

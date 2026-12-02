@@ -182,6 +182,7 @@ class TwoPhaseConfig:
     #: ``docs/height-function-curvature/report.md``).
     #: The adaptive_height option accepts monotone phase-spanning graph stencils.
     #: facet_normal fits curvature to the positions and normals of local PLIC facets.
+    #: graph_height differentiates the full liquid inventory on single-crossing columns.
     #: height_fourth differentiates five cell-average heights on valid graphs.
     #: height_facet uses that fit where the adaptive height graph is unavailable.
     csf_curvature: str = "divergence"
@@ -220,6 +221,8 @@ class TwoPhaseConfig:
     csf_right_angle_sidewalls: bool = False
     #: Evaluate the gravity jump at reconstructed facet elevations in a sealed PLIC projection.
     plic_gravity_potential: bool = False
+    #: Include frozen-indicator compression on projected atmospheric PLIC cells below the top row.
+    atmospheric_plic_compression: bool = False
 
     def __post_init__(self):
         if self.pressure_preconditioner not in ("jacobi", "amg"):
@@ -238,6 +241,8 @@ class TwoPhaseConfig:
             raise ValueError("stress_reconstruction must be youngs, elvira or None")
         if self.stress_reconstruction is not None and not (self.plic_vertex_fraction or self.plic_normal_viscosity):
             raise ValueError("stress_reconstruction requires geometric vertex or normal viscosity")
+        if self.atmospheric_plic_compression and not (self.atmospheric_tank_walls and self.vof_scheme == "plic"):
+            raise ValueError("atmospheric PLIC compression requires atmospheric tank walls and PLIC transport")
         if self.plic_gravity_potential and not (self.sealed_pressure_gauge and self.vof_scheme == "plic"):
             raise ValueError("PLIC gravity potential requires sealed PLIC projection")
         if self.csf_right_angle_sidewalls and (self.csf_balance != "balanced" or self.side_outlet or self.domain_type != "closed"):
@@ -1204,9 +1209,16 @@ class TwoPhaseSolver:
             self.plic_diagnostics = {}
             if self.tp.plic_half_face_velocities:
                 u, v = linear_half_face_velocities(u, v)
+            compression = self.tp.sealed_pressure_gauge
+            if self.tp.atmospheric_plic_compression:
+                # PLIC closes the upper phase flux while projection leaves the
+                # atmospheric normal velocity free. Only the top cell row
+                # loses the discrete divergence cancellation between sweeps.
+                compression = torch.ones_like(self.alpha, dtype=torch.bool)
+                compression[-1] = False
             self.alpha = advect_plic(
                 self.alpha, u, v, dt, self.dx, self.dy, order=order,
-                conservative_bounds=True, split_compression=self.tp.sealed_pressure_gauge,
+                conservative_bounds=True, split_compression=compression,
                 diagnostics=self.plic_diagnostics, flux_ledger=self.plic_flux_ledger,
                 reconstruction=self.tp.plic_reconstruction, half_face_velocities=self.tp.plic_half_face_velocities)
         else:

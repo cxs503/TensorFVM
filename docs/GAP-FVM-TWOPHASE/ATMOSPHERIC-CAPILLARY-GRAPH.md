@@ -1,0 +1,55 @@
+# Pure-capillary dispersion in the atmospheric tank
+
+In a 0.1 m wide, 1 m high tank, release a standing cosine of wavelength 0.1 m at a mean liquid depth of 0.5 m. Set gravity to zero and surface tension to 0.074 N/m. Liquid density is 1000 kg/m³ and liquid kinematic viscosity is 10⁻⁶ m²/s. The atmospheric pressure datum, no-slip floor and impermeable slip sides match the existing wave verification. The finite-depth small-amplitude frequency is 4.28436 rad/s from ω² = σk³ tanh(kh)/ρ. The weak-viscosity amplitude decay target is 0.007896 s⁻¹. The targets neglect the air inertia. The initial steepness kA is 0.314 for the original 5 mm release and 0.0314 for the 0.5 mm release. [Existing benchmark and controls](CAPILLARY-WAVE-SIGNAL.md)
+
+A vertical liquid inventory H gives signed graph curvature −H″/(1+H′²)³ᐟ². In the optional `graph_height` model a three-column centred stencil uses the complete column when each column has a single 0.5 crossing of the same orientation. For other stencils it retains the existing local adaptive height estimate. This allows a diffuse but single-valued wave to use its column inventory. An overturned or disconnected surface can violate the graph assumption before a second crossing is resolved. Even reflection at the sidewalls gives the horizontal tangent of this standing cosine.
+
+## Response on release
+
+A single projection from rest gives the vertical velocity at the flat equilibrium elevation. Project that velocity onto the initial cosine and divide by the time step and prescribed amplitude. Linear theory gives −18.36 s⁻² for this ratio. The archive contains two amplitudes, four vertical resolutions, two horizontal resolutions and the two wall treatments. For the 0.05 mm amplitude and 20 cells per wavelength, the two curvature models give the same errors to the precision shown. A half-time-step regression checks the acceleration at 120 rows. [Release coefficients and full wave histories](artifacts/atmospheric_capillary_graph.json)
+
+| Vertical cells | Release error, standard walls | Release error, reflected walls |
+|---:|---:|---:|
+| 30 | −42.62% | −32.02% |
+| 60 | −26.50% | −12.93% |
+| 120 | −19.78% | −4.99% |
+| 240 | −17.78% | −2.62% |
+
+## Frequency and damping through three theoretical periods
+
+All runs below use right-angle wall reflection. The solver's historical `upwind` selector uses blended phase transport. The separate PLIC option transports geometric liquid fractions. Its optional compression correction uses the same phase indicator in both split sweeps, excluding the atmospheric top row. The phase solver closes the upper normal phase flux, whereas pressure projection permits a normal velocity there. The two directional divergences still sum to zero in the interior up to the pressure residual. Masking the top row avoids an artificial mass source when that row contains liquid. This model retains the phase solver's closed upper transport boundary.
+
+| Mesh | Amplitude (mm) | Curvature | Phase transport | Crossings | Frequency error | Damping rate (s⁻¹) |
+|---:|---:|---|---|---:|---:|---:|
+| 20 × 30 | 5.0 | adaptive_height | upwind | 4 | -33.21% | 0.07626 |
+| 20 × 120 | 5.0 | adaptive_height | upwind | 5 | -21.93% | 0.26757 |
+| 20 × 30 | 5.0 | graph_height | upwind | 4 | -32.29% | 0.00335 |
+| 20 × 120 | 5.0 | graph_height | upwind | 5 | -14.34% | 0.04060 |
+| 20 × 30 | 5.0 | graph_height | plic | 5 | -24.90% | 0.16372 |
+| 20 × 120 | 5.0 | graph_height | plic | 5 | -10.04% | 0.24701 |
+| 20 × 30 | 5.0 | graph_height | plic + compression | 5 | -20.69% | 0.02821 |
+| 20 × 120 | 5.0 | graph_height | plic + compression | 6 | -5.21% | 0.20903 |
+| 20 × 30 | 0.5 | graph_height | upwind | 5 | -19.57% | 0.00244 |
+| 20 × 120 | 0.5 | graph_height | upwind | 6 | -5.18% | 0.00343 |
+| 20 × 240 | 0.5 | graph_height | upwind | 6 | -2.86% | 0.00550 |
+
+The original 20 × 120 calculation with adaptive heights and the historical wall treatment has a frequency error of −58.36%. Comparing at the same 5 mm amplitude separates wall treatment, curvature and transport. The reduced-amplitude rows test the linear reference closer to its regime of validity. Passing the frequency criterion at small amplitude leaves the original finite-amplitude case and damping criterion to be assessed separately.
+
+At 20 × 120 and 5 mm amplitude, adding atmospheric PLIC compression changes the frequency error from −10.04% to −5.21%. The fitted decay rate is 0.20903 s⁻¹, well above the 0.007896 s⁻¹ weak-viscosity reference. At 0.5 mm amplitude, blended transport with the graph estimator reaches a −2.86% frequency error on 20 × 240, with a fitted decay of 0.00550 s⁻¹. Neither pair meets both existing frequency and damping targets.
+
+## Reproduce
+
+```sh
+export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_capillary_release.py
+for c in adaptive_height graph_height; do
+  python scripts/verify_capillary_mode_signal.py --ny 30 120 --periods 3 --right-angle-sidewalls --curvature "$c" --pure-capillary
+done
+python scripts/verify_capillary_mode_signal.py --ny 30 120 --periods 3 --right-angle-sidewalls --curvature graph_height --vof-scheme plic --pure-capillary
+python scripts/verify_capillary_mode_signal.py --ny 30 120 240 --periods 3 --amplitude .0005 --right-angle-sidewalls --curvature graph_height --pure-capillary
+for a in .005 .0005; do
+  python scripts/verify_capillary_mode_signal.py --ny 30 120 240 --periods 3 --amplitude "$a" --right-angle-sidewalls --curvature graph_height --vof-scheme plic --atmospheric-plic-compression --pure-capillary
+  python scripts/verify_capillary_mode_signal.py --nx 40 --ny 240 --periods 3 --amplitude "$a" --right-angle-sidewalls --curvature graph_height --pure-capillary
+done
+python -m pytest -q tests/test_two_phase_curvature.py tests/test_height_function_curvature.py tests/test_vof_plic_interface.py tests/test_vof_free_surface_verification.py
+```

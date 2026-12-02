@@ -527,3 +527,29 @@ def test_no_restoring_force_keeps_a_stationary_surface_without_frequency():
     assert r["damping_rate_measured"] is None
     _, initial = r["signed_mode_samples_s_m"][0]
     assert all(value == initial for _, value in r["signed_mode_samples_s_m"])
+
+
+def test_atmospheric_capillary_graph_impulse_against_linear_dispersion():
+    from scripts.verify_capillary_release import release
+    full = release(20,120,.00005,"graph_height",True,1.e-5)
+    half = release(20,120,.00005,"graph_height",True,5.e-6)
+    assert abs(full["relative_error"]) < .06
+    assert half["measured_rate_s2"] == pytest.approx(full["measured_rate_s2"],rel=1.e-7)
+
+
+def test_atmospheric_plic_graph_wave_moves_under_surface_tension():
+    cfg = CapillaryWaveConfig(nx=20,ny=30,g=0.,n_periods=.06,vof_scheme="plic",
+                              curvature="graph_height",right_angle_sidewalls=True)
+    result = run_capillary_wave(cfg)
+    mode = result["signed_mode_samples_s_m"]
+    assert 0. < mode[-1][1] < mode[0][1]
+    assert result["frequency_measured"] is None
+
+
+def test_atmospheric_plic_compression_keeps_wave_volume():
+    cfg = CapillaryWaveConfig(nx=20,ny=30,g=0.,n_periods=.06,vof_scheme="plic",
+                              curvature="graph_height",right_angle_sidewalls=True,
+                              atmospheric_plic_compression=True)
+    result = run_capillary_wave(cfg)
+    assert result["max_sampled_relative_liquid_area_drift"] < 1.e-11
+    assert result["signed_mode_samples_s_m"][-1][1] < result["signed_mode_samples_s_m"][0][1]

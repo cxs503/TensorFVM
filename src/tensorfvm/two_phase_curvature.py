@@ -59,6 +59,7 @@ __all__ = [
     "HEIGHT_FUNCTION_STENCIL",
     "height_function",
     "height_function_curvature",
+    "graph_height_curvature",
     "adaptive_height_curvature",
     "facet_normal_curvature",
 ]
@@ -266,6 +267,28 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
     weight = wx+wy
     return torch.where(weight > 0., (wy*vertical + wx*horizontal.T)/weight.clamp_min(1.e-30),
                        fallback)
+
+
+def graph_height_curvature(alpha, dx, dy, *, smoothing=3):
+    """Curvature from liquid column depths on a single-valued horizontal interface.
+
+    A three-column stencil uses the complete phase inventory in each column.
+    Outside a single crossing with consistent orientation, use the local
+    adaptive height estimator. Wall stencils can be supplied by reflection.
+    """
+    if alpha.shape[0] < 2 or alpha.shape[1] < 3:
+        return adaptive_height_curvature(alpha, dx, dy, smoothing=smoothing)
+    phase = alpha >= .5
+    single = (phase[1:] != phase[:-1]).sum(dim=0) == 1
+    orientation = phase[0]
+    valid = single[:-2] & single[1:-1] & single[2:]
+    valid &= (orientation[:-2] == orientation[1:-1]) & (orientation[1:-1] == orientation[2:])
+    depth = alpha.sum(dim=0)*dy
+    slope = (depth[2:]-depth[:-2])/(2.*dx)
+    kappa = -(depth[2:]-2.*depth[1:-1]+depth[:-2])/(dx**2*(1.+slope.square())**1.5)
+    result = adaptive_height_curvature(alpha, dx, dy, smoothing=smoothing)
+    result[:,1:-1] = torch.where(valid, kappa, result[:,1:-1])
+    return result
 
 
 def facet_normal_curvature(alpha, dx, dy, *, smoothing=3):
