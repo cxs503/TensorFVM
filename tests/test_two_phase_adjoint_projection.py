@@ -62,3 +62,19 @@ def test_projected_buoyancy_recovers_two_fluid_impulse_at_release():
     assert abs(r["closure_m_s2"]) < 1.e-7
     assert r["projected_m_s2"]["advection"] == r["projected_m_s2"]["viscosity"] == 0.
     assert abs(r["gas_weight_change_m_s2"]) < 1.e-14
+
+
+def test_stress_transpose_closes_on_arbitrary_faces_including_the_lids():
+    from scripts.verify_hysing_force_balance import stress_contributions
+    from scripts.verify_hysing_units import make_hysing_solver
+
+    s = make_hysing_solver(2, 8, "plic", conservative_stress=True, harmonic_vertex=True)
+    rng = torch.Generator().manual_seed(904)
+    u, v, w, z = [torch.randn(f.shape, generator=rng, dtype=f.dtype) for f in
+                  (s.u, s.v, s.u[:, 1:-1], s.v[1:-1])]
+    u[:, [0,-1]], v[[0,-1]] = 0., 0.
+    rho = s.rho_field
+    ru, rv = .5*(rho[:, :-1]+rho[:, 1:]), .5*(rho[:-1]+rho[1:])
+    split = stress_contributions(s, u, v, w, z, ru, rv)
+    fu, fv = s._hysing_stress_forces(u, v)
+    assert sum(split.values()) == pytest.approx(float((w*fu/ru).sum()+(z*fv/rv).sum()), rel=1.e-12)

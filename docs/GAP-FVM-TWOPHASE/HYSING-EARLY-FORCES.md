@@ -27,3 +27,22 @@ python scripts/verify_hysing_force_balance.py --interval .245 .498
 python scripts/verify_hysing_force_balance.py --cpd 16 32 64 --interval .476 .498
 python -m pytest -q tests/test_two_phase_adjoint_projection.py
 ```
+
+## From rest to the first TP2D speed measurement
+
+The published speed at 0.245 s is 0.139 m/s. Integrating from zero initial velocity gives 0.136920, 0.136611 and 0.136257 m/s at 16, 32 and 64 cells per diameter. Over this interval the projected viscous contribution becomes more negative under both refinements. To locate this change, the calculation transposes the discrete stress divergence onto the projected gas-speed weights. It sums the resulting signed contributions at the native normal-stress cells and shear vertices. At vertices the arithmetic mean of the four adjoining fractions determines the phase label; the lid is extended by its adjacent fraction. Values within 10⁻¹² of a pure phase count as pure. Liquid-labelled locations can lie immediately next to the interface.
+
+| Impulse through 0.245 s (m/s) | 16 cells | 32 cells | 64 cells |
+|---|---:|---:|---:|
+| Projected gravity | +0.154745 | +0.156080 | +0.156480 |
+| All projected viscous stress | −0.016160 | −0.018374 | −0.019396 |
+| Viscous contribution at liquid locations | −0.014657 | −0.017406 | −0.018827 |
+| Viscous contribution at mixed locations | −0.001255 | −0.000757 | −0.000391 |
+| Viscous contribution at gas locations | −0.000248 | −0.000211 | −0.000178 |
+| Shear alone at liquid locations | −0.005435 | −0.007209 | −0.008165 |
+
+The liquid contribution increases in magnitude by 0.001421 m/s between 32 and 64 cells, including 0.000956 m/s from shear. The mixed contribution decreases in magnitude by 0.000366 m/s. These figures localize a refinement difference in the computed fields. The independent Hysing curves constrain the total speed but do not provide the individual stresses. [All nine stress contributions, projected forces and integral closure](artifacts/leg_hysing/projected_initial_stresses.json)
+
+```sh
+PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_hysing_force_balance.py --cpd 16 32 64 --interval 0 .245 --local-stress
+```

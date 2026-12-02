@@ -16,7 +16,31 @@ def gas_mean(alpha, vertical):
     return float((gas*(vertical[1:]+vertical[:-1])).sum()/(2.*gas.sum()))
 
 
-def decompose(solver, *, verify_faces=True):
+def stress_contributions(solver, u, v, weight_u, weight_v, ru, rv):
+    """Transpose the stress differences back to their cell or vertex locations."""
+    ax, ay = torch.zeros_like(u), torch.zeros_like(v)
+    ax[:, 1:-1] = weight_u/ru
+    ay[1:-1] = weight_v/rv
+    xx, yy, xy = solver._hysing_stresses(u, v)
+    shear_weight = torch.zeros_like(xy)
+    shear_weight[1:] += ax/solver.dy
+    shear_weight[:-1] -= ax/solver.dy
+    shear_weight[:, 1:] += ay/solver.dx
+    shear_weight[:, :-1] -= ay/solver.dx
+    a = solver.alpha
+    pad = torch.nn.functional.pad(a[None, None], (1, 1, 1, 1), mode="replicate")[0, 0]
+    vertex_fraction = .25*(pad[:-1, :-1]+pad[1:, :-1]+pad[:-1, 1:]+pad[1:, 1:])
+    result = {}
+    for label, value, fraction in (("normal_x", -xx*ax.diff(dim=1)/solver.dx, a),
+                                   ("normal_y", -yy*ay.diff(dim=0)/solver.dy, a),
+                                   ("shear", xy*shear_weight, vertex_fraction)):
+        gas, liquid = fraction <= 1.e-12, fraction >= 1.-1.e-12
+        for region, mask in (("gas", gas), ("liquid", liquid), ("mixed", ~(gas | liquid))):
+            result[f"{label}_{region}"] = float(value[mask].sum())
+    return result
+
+
+def decompose(solver, *, verify_faces=True, local_stress=False):
     """Advance once, then project each predictor increment on the same updated density."""
     start = solver.time
     dt = solver.stable_time_step()
@@ -52,6 +76,8 @@ def decompose(solver, *, verify_faces=True):
     result = dict(start_s=start, end_s=solver.time, dt_s=dt, projected_m_s2=projected,
                   gas_weight_change_m_s2=reweight, measured_m_s2=measured,
                   closure_m_s2=measured-sum(projected.values())-reweight)
+    if local_stress:
+        result["stress_m_s2"] = stress_contributions(solver, u, v, wu, wv, ru, rv)
     if verify_faces:
         projected_u, projected_v = torch.zeros_like(u), torch.zeros_like(v)
         raw, direct = {}, {}
@@ -80,40 +106,45 @@ def decompose(solver, *, verify_faces=True):
     return result
 
 
-def integrate(solver, start, end):
+def integrate(solver, start, end, *, local_stress=False):
     """Sum accepted increments, interpolating only the two window endpoints."""
     if not solver.time <= start < end:
         raise ValueError("interval must start at or after the supplied state")
-    totals = {}
+    totals, stress = {}, {}
     measured = reweight = elapsed = 0.
     steps = 0
     while solver.time < end:
         if solver.time + solver.stable_time_step() <= start:
             solver.step(solver.stable_time_step())
             continue
-        row = decompose(solver, verify_faces=False)
+        row = decompose(solver, verify_faces=False, local_stress=local_stress)
         duration = min(end, row["end_s"])-max(start, row["start_s"])
         for name, acceleration in row["projected_m_s2"].items():
             totals[name] = totals.get(name, 0.) + duration*acceleration
+        for name, acceleration in row.get("stress_m_s2", {}).items():
+            stress[name] = stress.get(name, 0.) + duration*acceleration
         measured += duration*row["measured_m_s2"]
         reweight += duration*row["gas_weight_change_m_s2"]
         elapsed += duration
         steps += 1
-    return dict(start_s=start, end_s=end, steps=steps, integrated_time_s=elapsed, projected_m_s=totals,
+    result = dict(start_s=start, end_s=end, steps=steps, integrated_time_s=elapsed, projected_m_s=totals,
                 gas_weight_change_m_s=reweight, measured_change_m_s=measured,
                 closure_m_s=measured-reweight-sum(totals.values()))
+    if local_stress:
+        result["stress_m_s"] = stress
+    return result
 
 
-def run(n, times, interval=None):
+def run(n, times, interval=None, local_stress=False):
     solver = make_hysing_solver(2, n, "plic", mass_momentum=True, conservative_stress=True,
                                 harmonic_vertex=True, record_plic_fluxes=True, pressure_preconditioner="amg")
     if interval is not None:
-        return integrate(solver, *interval)
+        return integrate(solver, *interval, local_stress=local_stress)
     rows = []
     for t in times:
         while solver.time < t:
             solver.step(solver.stable_time_step())
-        rows.append(decompose(solver))
+        rows.append(decompose(solver, local_stress=local_stress))
     return rows
 
 
@@ -122,9 +153,10 @@ if __name__ == "__main__":
     parser.add_argument("--cpd", nargs="+", type=int, default=[16, 32])
     parser.add_argument("--times", nargs="+", type=float, default=[.20, .25, .45, .475, .50, .70, .75])
     parser.add_argument("--interval", nargs=2, type=float, metavar=("START", "END"))
+    parser.add_argument("--local-stress", action="store_true", help="resolve viscous contributions by component and phase")
     args = parser.parse_args()
     if args.interval and not 0. <= args.interval[0] < args.interval[1] <= 1.:
         parser.error("use an interval within the first second")
     if args.times != sorted(set(args.times)) or not all(0 <= t < 1 for t in args.times):
         parser.error("use increasing distinct observation times in the first second")
-    print(json.dumps({n:run(n,args.times,args.interval) for n in args.cpd},indent=2,allow_nan=False))
+    print(json.dumps({n:run(n,args.times,args.interval,args.local_stress) for n in args.cpd},indent=2,allow_nan=False))
