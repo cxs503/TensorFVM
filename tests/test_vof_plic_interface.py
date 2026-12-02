@@ -814,3 +814,72 @@ def test_material_marker_step_converges_to_exact_extensional_trajectory():
     errs = [np.linalg.norm(transport(start,u,v,h,h,t,m)-exact) for m in (2,4,8)]
     assert 3.7 < errs[0]/errs[1] < 4.3
     assert 3.7 < errs[1]/errs[2] < 4.3
+
+
+def test_material_triangle_cut_integral_is_exact_under_affine_shear():
+    import numpy as np
+    from scripts.hysing_material_triangles import material_triangles, triangle_inventory
+
+    # The 4 by 2 rectangle maps to (x, y+x/2). The part below y'=1
+    # is a triangle with base 2 and height 1. This cut intersects the
+    # interior of multiple elements at every subdivision.
+    liquid = torch.ones(5,6,dtype=torch.float64)
+    liquid[:2,:4] = 0.
+    for m in (1,3):
+        points, indices, weights = material_triangles(liquid,1.,1.,m)
+        moved = points.copy()
+        moved[:,1] += .5*moved[:,0]
+        observed = triangle_inventory(moved,indices,weights,1.)
+        assert observed['gas_m2'] == pytest.approx(8.)
+        assert observed['skirt_m2'] == pytest.approx(1.)
+        assert observed['gas_centroid_y_m'] == pytest.approx(2.)
+        assert observed['relative_area_distortion'] < 1.e-14
+        assert observed['inverted_weight_share'] == 0.
+        flipped = triangle_inventory(moved*np.array([-1.,1.]),indices,weights,1.)
+        assert flipped['inverted_weight_share'] == pytest.approx(1.)
+
+
+def test_material_triangles_preserve_a_mixed_plic_patch_mass_and_first_moments():
+    from scripts.hysing_material_triangles import material_triangles, triangle_inventory
+    from scripts.verify_hysing_material_transport import gas_markers
+    from tensorfvm.vof_plic import cut_area
+    edges = torch.arange(9,dtype=torch.float64)
+    alpha = cut_area(-.4,1.,3.71+.4*edges[None,:]-edges[:,None])
+    particles, weights = gas_markers(alpha,.2,.3,1)
+    expected_y = float((particles[:,1]*weights).sum()/weights.sum())
+    for m in (1,2,4):
+        p, indices, w = material_triangles(alpha,.2,.3,m)
+        result = triangle_inventory(p,indices,w,.9)
+        assert result['gas_m2'] == pytest.approx(float(weights.sum()),abs=1.e-13)
+        assert result['gas_centroid_y_m'] == pytest.approx(expected_y,abs=1.e-13)
+        assert result['skirt_m2'] == pytest.approx(float((1.-alpha[:3]).sum())*.06,abs=1.e-13)
+
+
+def test_continuous_mac_interpolation_reproduces_face_flux_and_cell_divergence():
+    import numpy as np
+    from scripts.hysing_mac_streamfunction import MACStreamfunction
+    nx, ny = 14, 10
+    dx, dy = 1./nx, .7/ny
+    x = np.arange(nx+1)*dx
+    y = np.arange(ny+1)*dy
+    psi = np.sin(2.*np.pi*x)[None,:]*np.sin(np.pi*y/.7)[:,None]**2
+    u = np.diff(psi,axis=0)/dy
+    v = -np.diff(psi,axis=1)/dx
+    velocity = MACStreamfunction(u,v,dx,dy)
+    assert velocity.max_face_mismatch < 1.e-12
+    a, b = .5-.5/np.sqrt(3.), .5+.5/np.sqrt(3.)
+    for component, target, ex, ey in ((0,u,0.,dy),(1,v,dx,0.)):
+        yy, xx = np.indices(target.shape)
+        p = np.column_stack((xx.ravel()*dx,yy.ravel()*dy))
+        # Two-point Gauss integration is exact for the normal velocity
+        # polynomial along each face, including the edges of the tank.
+        average = .5*(velocity(p+a*np.array([ex,ey]))+velocity(p+b*np.array([ex,ey])))
+        assert np.max(np.abs(average[:,component].reshape(target.shape)-target)) < 1.e-12
+    p = np.array([[.37,.243],[.28,.169]])
+    h = 1.e-6
+    div = ((velocity(p+[h,0])-velocity(p-[h,0]))[:,0]+
+           (velocity(p+[0,h])-velocity(p-[0,h]))[:,1])/(2.*h)
+    assert np.max(np.abs(div)) < 1.e-7
+    for p in (np.array([[5*dx,.223]]),np.array([[.31,4*dy]])):
+        assert np.max(np.abs(velocity(p+1.e-11)-velocity(p-1.e-11))) < 1.e-8
+    assert np.max(np.abs(velocity(np.array([[.33,0.],[.42,.7]])))) < 1.e-12

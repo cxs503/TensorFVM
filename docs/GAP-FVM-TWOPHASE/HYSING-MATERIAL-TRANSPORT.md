@@ -16,6 +16,12 @@ Translate a circular disk with the TP2D satellite area through a horizontal cut 
 | 16 | 2.5000 | 0.0078437 | — | 0.0104663 | 0.0082683 |
 | 16 | 2.7502 | 0.0073792 | — | 0.0106596 | 0.0080538 |
 | 16 | 3.0000 | 0.0074862 | — | 0.0104040 | 0.0082181 |
+| 32 | 2.0000 | 0.0331908 | — | 0.0331908 | 0.0331908 |
+| 32 | 2.2501 | 0.0079515 | — | 0.0079538 | 0.0080681 |
+| 32 | 2.4001 | 0.0012258 | — | 0.0022510 | 0.0023529 |
+| 32 | 2.5000 | 0.0011542 | — | 0.0020169 | 0.0020867 |
+| 32 | 2.7502 | 0.0012061 | — | 0.0020444 | 0.0021271 |
+| 32 | 3.0000 | 0.0013650 | — | 0.0020444 | 0.0021531 |
 
 ## Coupled velocity history
 
@@ -25,13 +31,21 @@ The table gives gas area in m² below y = 0.8125 m. The marker columns use one m
 |---:|---:|---:|---:|---:|---:|
 PENDING
 
-At 16 cells and 3 s the 4 × 4 estimate is 0.000732 m² higher than PLIC. Refining from 2 × 2 to 4 × 4 changes the estimate by 0.002186 m². This spatial sensitivity exceeds the difference from PLIC and limits attribution of that difference to the transport scheme.
+At 16 cells and 3 s, the 8 × 8 and 16 × 16 normal-linear marker estimates are 0.0089730 and 0.0088576 m². Their difference of 0.0001155 m² is smaller than the 0.0013713 m² difference between the finer estimate and PLIC. Both use the same MAC face means. The difference therefore measures sensitivity to the within-cell velocity and transport choices. [Refined marker histories](artifacts/leg_hysing/refined_material_quadrature.json)
+
+With the same 16-cell face velocities, the bicubic streamfunction gives 0.0076063 and 0.0075987 m² for 8 × 8 and 16 × 16 markers. The finer estimate is 0.0001124 m² above PLIC. Smoothing the within-cell velocity changes this estimate by 0.001259 m² relative to the normal-linear result.
+
+At 32 cells the 4 × 4 normal-linear estimate retains 0.0021531 m², compared with 0.0013650 m² for PLIC. The reference TP2D skirt area is 0.0020864 m². Agreement in total area alone does not establish overlap with the reference satellites. [Geometric reference comparisons](HYSING-GEOMETRIC-OVERLAP.md)
+
+Material triangles provide a second measurement with exact integration of each affine image across the cut. [Triangle integrity, velocity interpolation and rigid-orbit controls](HYSING-MATERIAL-ELEMENTS.md)
 
 ## Reproduce
 
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_hysing_material_transport.py --inventory-control --cpd 16 32 64 --subdivisions 1 2 4 8
-python scripts/verify_hysing_material_transport.py --cpd 16 --subdivisions 2 4 --substeps 1 2
+python scripts/verify_hysing_material_transport.py --cpd 16 32 --subdivisions 2 4 --substeps 1 2
+python scripts/verify_hysing_material_transport.py --cpd 16 --subdivisions 8 16 --substeps 1
+python scripts/verify_hysing_material_transport.py --smooth-velocity --cpd 16 --subdivisions 4 8 16 --substeps 1
 python -m pytest -q tests/test_vof_plic_interface.py
 ```
