@@ -764,7 +764,7 @@ def common_gas_fraction(alpha, other, *, reconstruction="youngs", other_reconstr
     return torch.where(pure, upper, common)
 
 
-def _translation_gas_faces(nx, ny, offset, x_cells, y_cells):
+def _translation_gas_faces(nx, ny, offset, x_cells, y_cells, weight=None):
     """Integrate straight particle paths across physical periodic faces."""
     width, height = abs(x_cells), abs(y_cells)
     right, top = int(x_cells > 0.), int(y_cells > 0.)
@@ -774,6 +774,10 @@ def _translation_gas_faces(nx, ny, offset, x_cells, y_cells):
     bottom = top - height if top else 0.
     gas_x = width * (1. - cut_area(nx*width, ny, offset - nx*left))
     gas_y = height * (1. - cut_area(nx, ny*height, offset - ny*bottom))
+
+    if weight is not None:
+        gas_x = gas_x * weight
+        gas_y = gas_y * weight
 
     if width and height:
         # Particles in the downstream corner cross two faces. The diagonal of
@@ -785,6 +789,9 @@ def _translation_gas_faces(nx, ny, offset, x_cells, y_cells):
         half_area = .5 * width * height
         x_first = half_area * _triangle_gas_fraction(corner, inner_y, opposite, offset)
         y_first = half_area * _triangle_gas_fraction(corner, inner_x, opposite, offset)
+        if weight is not None:
+            x_first = x_first * weight
+            y_first = y_first * weight
         gas_x = gas_x - y_first + y_first.roll(sy, 0)
         gas_y = gas_y - x_first + x_first.roll(sx, 1)
 
@@ -886,7 +893,8 @@ def _translate_band_region(n, lower, upper, x_cells, y_cells, weight=None, cross
     return result, moments
 
 
-def translate_periodic_moments(fraction, moments, x_cells, y_cells, *, detect_bands=True, flux_ledger=None):
+def translate_periodic_moments(fraction, moments, x_cells, y_cells, *, detect_bands=True, flux_ledger=None,
+                               face_fluxes=False):
     """Conservatively translate arbitrary realizable cell area and vector moments.
 
     A moment-aligned half-plane and its reflection have the same area and
@@ -894,7 +902,9 @@ def translate_periodic_moments(fraction, moments, x_cells, y_cells, *, detect_ba
     radial line and has density between zero and one. When a straight band
     reproduces the measured moments, its two interfaces can be used instead.
     Each occupied part is remapped into the receiving cell frame. An optional
-    ledger records signed x and y periodic crossings in cell volumes.
+    ledger records signed x and y periodic crossings in cell volumes. Set
+    face_fluxes=True for the signed occupied-phase transfer on each staggered
+    face (gas_flux_x/y for a gas fraction) for displacements up to one cell.
     """
     validate_alpha(fraction)
     if fraction.ndim != 2 or moments.shape != (*fraction.shape,2) or not all(
@@ -905,15 +915,28 @@ def translate_periodic_moments(fraction, moments, x_cells, y_cells, *, detect_ba
     if not bool(torch.isfinite(m).all()):
         raise ValueError("first moments must be finite")
     regions = _moment_regions(f,m,detect_bands)
+    if face_fluxes and (flux_ledger is None or max(abs(x_cells),abs(y_cells)) > 1.):
+        raise ValueError("face fluxes require a ledger and displacement of at most one cell per axis")
     crossings = None if flux_ledger is None else f.new_zeros(2)
     area = torch.zeros_like(f)
     first = torch.zeros_like(m)
+    if face_fluxes:
+        rows, cols = f.shape
+        face_totals = dict(gas_flux_x=f.new_zeros((rows, cols+1)), gas_flux_y=f.new_zeros((rows+1, cols)))
     for normal,lower,upper,weight in regions:
         part,part_m = _translate_band_region(normal,lower,upper,x_cells,y_cells,weight,crossings)
         area += part
         first += part_m
+        if face_fluxes:
+            nx, ny = normal.unbind(-1)
+            lower_faces = _translation_gas_faces(nx, ny, lower, x_cells, y_cells, weight)
+            upper_faces = _translation_gas_faces(nx, ny, upper, x_cells, y_cells, weight)
+            for key in lower_faces:
+                face_totals[key] += lower_faces[key] - upper_faces[key]
     if flux_ledger is not None:
         flux_ledger["periodic_crossings"] = crossings
+        if face_fluxes:
+            flux_ledger.update(face_totals)
     return area.clamp(0.,1.),first
 
 

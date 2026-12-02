@@ -37,3 +37,15 @@ python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 16 --start 2 -
 ```
 
 On the 32-cell parent grid, the outbound/returned relative area errors are 17.88%/28.72% for the existing limited flux and 17.67%/28.58% with the donor centroid. Geometric moment remapping gives 8.64%/13.31% and geometric PLIC gives 22.89%/25.24%. The largest measured improvement on this grid comes from transporting the reconstructed material across both directions in one remap. Coupling that remap to momentum requires signed transfers on the actual staggered faces.
+
+## Physical faces crossed by the geometric remap
+
+For a uniform displacement of up to one cell in each direction, `translate_periodic_moments(..., flux_ledger=ledger, face_fluxes=True)` reports signed occupied volumes on each staggered face. The occupied phase is gas when the input is gas fraction. For each reconstructed band, integrate paths above its lower cut and subtract those above its upper cut. A trajectory crossing two faces contributes on the correct face of the neighbouring cell after the first crossing. Apply donor mixture weights before transferring those contributions. The resulting face difference reproduces the change in each cell and the repeated seam faces agree with the periodic crossing totals.
+
+Translate an equal-area disk through a square observation box at 45°. Its analytic split between the upper and inward faces is given by the area of a circular segment. At 32 cells per parent diameter with the disk shifted by R/√2 across the diagonal, maximum box inventory error is 0.92% of disk area with the geometric moment remap and 3.13% with geometric PLIC. The signed upper-face errors are respectively +0.596% and +0.236%. At 64 cells the moment remap has 0.301% maximum inventory error and +0.013% upper-face error. The test includes both offsets and three resolutions. [Analytic face splits and inventory measurements](artifacts/leg_hysing/moment_remap_face_fluxes.json)
+
+On the 16-cell parent Hysing mesh the optional donor-centroid limiter gives terminal moment-branch area errors of 232.10, 267.39 and 199.58 cm² against TP2D, FreeLIFE and MooNMD. The corresponding original errors are 248.13, 274.98 and 206.87 cm². The rise-speed RMS outside the published range increases from 5.754 to 5.798 mm/s. These measurements use the coupled variable-velocity phase solver. The physical-face geometric remap benchmark above uses prescribed uniform velocity.
+
+```sh
+python scripts/verify_hysing_corner_transport.py --native-directory "$FEATFLOW" --moments --cpd 16 32 64
+```

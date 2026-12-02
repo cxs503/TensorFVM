@@ -1208,3 +1208,41 @@ def test_closed_moment_direction_inversion_on_both_sides_of_cut_transition():
                 m=cut_centered_moments(f,normal)
                 result=moment_aligned_normal(f,m,torch.ones_like(normal))
                 torch.testing.assert_close(result,normal,rtol=2e-12,atol=2e-12)
+
+
+@pytest.mark.parametrize("x,y", [(.3,.8),(-.3,.8),(.3,-.8),(-1.,-1.),(1.,0.),(0.,0.)])
+def test_moment_remap_face_transfers_match_cell_change_and_periodic_wrap(x,y):
+    from tensorfvm.vof_plic import cut_centered_moments, translate_periodic_moments
+
+    rng = torch.Generator().manual_seed(522)
+    f = torch.rand((8,7),dtype=torch.float64,generator=rng)
+    normal = torch.randn((8,7,2),dtype=f.dtype,generator=rng)
+    # Vary the mixture from donor to donor so applying its weight after
+    # crediting the second face of a corner would violate local balance.
+    m = cut_centered_moments(f,normal)*torch.rand((8,7,1),dtype=f.dtype,generator=rng)
+    ledger = {}
+    gas,_ = translate_periodic_moments(f,m,x,y,flux_ledger=ledger,face_fluxes=True)
+    gx,gy = ledger["gas_flux_x"],ledger["gas_flux_y"]
+    torch.testing.assert_close(f-gas,gx.diff(dim=1)+gy.diff(dim=0),rtol=0.,atol=5.e-14)
+    torch.testing.assert_close(gx[:,0],gx[:,-1])
+    torch.testing.assert_close(gy[0],gy[-1])
+    torch.testing.assert_close(torch.stack((gx[:,0].sum(),gy[0].sum())), ledger["periodic_crossings"])
+    for flux,d in ((gx,x),(gy,y)):
+        assert flux.min() >= min(0.,d)-1.e-14 and flux.max() <= max(0.,d)+1.e-14
+
+
+def test_moment_remap_partitions_triangle_in_diagonal_crossing():
+    from tensorfvm.vof_plic import translate_periodic_moments
+
+    f = torch.zeros((6,6),dtype=torch.float64)
+    f[2,2] = .5
+    m = torch.zeros((*f.shape,2),dtype=f.dtype)
+    # The upper-left triangle y>x crosses the top face first everywhere.
+    m[2,2] = f.new_tensor([-1/12,1/12])
+    ledger={}
+    translate_periodic_moments(f,m,1.,1.,detect_bands=False,flux_ledger=ledger,face_fluxes=True)
+    gx,gy=ledger["gas_flux_x"],ledger["gas_flux_y"]
+    assert float(gy[3,2]) == pytest.approx(.5)
+    assert float(gx[3,3]) == pytest.approx(.5)
+    assert float(gx[2,3]) == pytest.approx(0.,abs=1.e-14)
+    assert float(gy[3,3]) == pytest.approx(0.,abs=1.e-14)
