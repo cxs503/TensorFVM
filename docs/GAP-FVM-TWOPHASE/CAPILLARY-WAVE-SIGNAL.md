@@ -11,21 +11,21 @@ The repaired public capillary benchmark uses the atmospheric standing-wave integ
 
 The analytical pure-capillary frequency is 4.28436 rad/s. Vertical refinement at fixed horizontal resolution increases the measured frequency from 1.42138 to 1.78415 rad/s. This dispersion gap remains open. The standard 10 cm wave in water is dominated by gravity when both restoring forces are present. Its combined frequency alone provides little information about pure-capillary accuracy. These comparisons use adaptive-height curvature and the existing blended volume-fraction transport. The damping estimate uses the log slope of absolute mode peaks from complete oscillation lobes. In the 120-row pure-capillary run the fitted rate is −0.07284 s⁻¹ against a theoretical decay rate of +0.007896 s⁻¹. The 30-row pure-capillary run has too few complete lobes for a decay estimate. A manufactured damped cosine independently checks the sign, units and fitting formula.
 
-On the original 20 × 30 grid over five theoretical periods, the measured frequency misses the reference by 38.07%. Keeping the same 1 m tank, horizontal resolution and five-period observation while refining to 240 vertical cells reduces the magnitude of that error to 10.37%, with nine measured crossings. The original 20 × 30 15% relaxed physical gate remains explicitly recorded as an expected test failure. Loss of signal and errors above 40% still fail the regression normally. A separate finite-depth tank with H = 0.10 m and h = 0.05 m has the same wavelength, amplitude, grid count and material properties. Its smaller vertical spacing resolves the velocity decay length. It has nine zero crossings and a 9.35% frequency discrepancy over five periods. The formal 5% frequency and 10% damping criteria remain unchanged. [Time series, zero crossings and physical inputs](artifacts/capillary_wave_signal.json) · [Independent liquid-drop oscillation](CAPILLARY-DROP-OSCILLATION.md)
+On the original 20 × 30 grid over five theoretical periods, the measured frequency misses the reference by 38.07%. Keeping the same 1 m tank, horizontal resolution and five-period observation while refining to 240 vertical cells reduces the magnitude of that error to 10.37%, with nine measured crossings. Further horizontal refinement to 40 × 240 gives nine crossings and an 11.72% discrepancy. The two refined results meet 15% and do not establish convergence to the 5% physical target. The original 20 × 30 15% relaxed physical gate remains explicitly recorded as an expected test failure. Loss of signal and errors above 40% still fail the regression normally. A separate finite-depth tank with H = 0.10 m and h = 0.05 m has the same wavelength, amplitude, grid count and material properties. Its smaller vertical spacing resolves the velocity decay length. It has nine zero crossings and a 9.35% frequency discrepancy over five periods. The formal 5% frequency and 10% damping criteria remain unchanged. [Time series, zero crossings and physical inputs](artifacts/capillary_wave_signal.json) · [Independent liquid-drop oscillation](CAPILLARY-DROP-OSCILLATION.md)
 
 ```sh
 PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_capillary_mode_signal.py
 ```
 
-The original deep-tank five-period comparison can be repeated at a fixed horizontal resolution with the public solver. The solver receives the requested mesh dimensions on each run.
+The original deep-tank five-period comparison can be repeated on each refinement mesh with the public solver. The solver receives the requested mesh dimensions on each run.
 
 ```sh
 PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python - <<'PYTHON'
 from tensorfvm.vof_free_surface_verification import CapillaryWaveConfig, run_capillary_wave
 
-for ny in (30, 240):
-    run = run_capillary_wave(CapillaryWaveConfig(nx=20, ny=ny, n_periods=5.))
-    print(ny, len(run["zero_crossings_s"]), run["frequency_error"])
+for nx, ny in ((20, 30), (20, 240), (40, 240)):
+    run = run_capillary_wave(CapillaryWaveConfig(nx=nx, ny=ny, n_periods=5.))
+    print(nx, ny, len(run["zero_crossings_s"]), run["frequency_error"])
 PYTHON
 ```
 
