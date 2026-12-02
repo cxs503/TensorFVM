@@ -123,14 +123,17 @@ At 32 cells the corrected flux reduces speed MAE in the first two windows but in
 
 ## Timing of the Hysing momentum change
 
-Run the original donor transport through 2.5 s and activate the flux correction during the final 0.5 s. Gas inventory in the donor boxes at the instant of the switch agrees with the independent donor run to within 10⁻¹⁰ m². The paired run uses the correction throughout. Entries give terminal skirt geometric Jaccard against independent contours. [Late-switch budgets and contours](artifacts/leg_hysing/late_flux_corrected_momentum.json)
+Run the original donor transport through 2.5 s and activate the flux correction during the final 0.5 s. Gas inventory in the donor boxes at the instant of the switch agrees with the independent donor run to within 10⁻¹⁰ m². Additional paired trajectories switch at intermediate times or use the correction throughout. Entries give terminal skirt geometric Jaccard against independent contours. [Late-switch budgets and contours](artifacts/leg_hysing/late_flux_corrected_momentum.json) · [Intermediate switches](artifacts/leg_hysing/intermediate_flux_corrected_momentum.json)
 
 | Cells per diameter | Activation time (s) | Gas in donor boxes at 2.5 s (m²) | TP2D | FreeLIFE | MooNMD |
 |---:|---:|---:|---:|---:|---:|
-| 16 | 2.5 | 0.0094078 | 0.00000 | 0.03556 | 0.19433 |
 | 16 | 0 | 0.0085460 | 0.11336 | 0.09148 | 0.02302 |
-| 32 | 2.5 | 0.0141679 | 0.00000 | 0.02314 | 0.14448 |
+| 16 | 1 | 0.0086416 | 0.15090 | 0.16871 | 0.05264 |
+| 16 | 1.5 | 0.0079717 | 0.06444 | 0.21643 | 0.07995 |
+| 16 | 2 | 0.0090651 | 0.00141 | 0.04207 | 0.14101 |
+| 16 | 2.5 | 0.0094078 | 0.00000 | 0.03556 | 0.19433 |
 | 32 | 0 | 0.0147161 | 0.01943 | 0.01301 | 0.00812 |
+| 32 | 2.5 | 0.0141679 | 0.00000 | 0.02314 | 0.14448 |
 | 64 | 2.5 | 0.0159500 | 0.00000 | 0.00009 | 0.00017 |
 
 ## Reproduce
@@ -163,6 +166,9 @@ python scripts/verify_hysing_subcell_observables.py --cpd 16 32 64 --end 1 --flu
 python scripts/verify_hysing_units.py --duration .1 --vof-scheme plic --conservative-stress --harmonic-vertex --pressure-preconditioner amg --flux-corrected-momentum
 python scripts/verify_hysing_late_drainage.py "$LETHE_CHECKOUT" --cpd 16 32 64 --geometric-overlap --pressure-preconditioner amg --flux-corrected-momentum
 python scripts/verify_hysing_late_drainage.py "$LETHE_CHECKOUT" --cpd 16 32 64 --geometric-overlap --pressure-preconditioner amg --flux-corrected-momentum --momentum-start 2.5
+for t in 1 1.5 2; do
+  python scripts/verify_hysing_late_drainage.py "$LETHE_CHECKOUT" --cpd 16 32 --geometric-overlap --pressure-preconditioner amg --flux-corrected-momentum --momentum-start "$t"
+done
 for scheme in plic_mass plic_fct; do
   python scripts/verify_capillary_mode_signal.py --ny 30 120 240 --periods 3 --right-angle-sidewalls --curvature graph_height --vof-scheme plic --pure-capillary --sealed-lid --pressure-preconditioner amg --momentum-transport "$scheme"
 done
