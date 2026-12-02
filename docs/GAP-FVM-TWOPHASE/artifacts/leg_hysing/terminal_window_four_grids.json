@@ -664,7 +664,23 @@
               }
             }
           },
-          "gas_area_delta_m2": 7.1018494904318e-15
+          "gas_area_delta_m2": 7.1018494904318e-15,
+          "terminal_area_envelope": {
+            "full": {
+              "unconstrained_floor_m2": 0.007566879438560836,
+              "below_all_m2": 6.235875729990794e-06,
+              "above_all_m2": 0.0018216856402283204,
+              "within_band_penalty_m2": 0.0012988312871565122,
+              "mean_l1_m2": 0.010693632241675658
+            },
+            "skirt": {
+              "unconstrained_floor_m2": 0.002747584730081995,
+              "below_all_m2": 0.0,
+              "above_all_m2": 0.0006344660594267605,
+              "within_band_penalty_m2": 0.00046067176155685264,
+              "mean_l1_m2": 0.003842722551065608
+            }
+          }
         },
         "moments": {
           "reference_envelope": {
@@ -754,7 +770,23 @@
               }
             }
           },
-          "gas_area_delta_m2": -8.383999874558845e-14
+          "gas_area_delta_m2": -8.383999874558845e-14,
+          "terminal_area_envelope": {
+            "full": {
+              "unconstrained_floor_m2": 0.007566879438560836,
+              "below_all_m2": 0.0005514597830895325,
+              "above_all_m2": 0.0008505972510015543,
+              "within_band_penalty_m2": 0.0017380346726852361,
+              "mean_l1_m2": 0.01070697114533716
+            },
+            "skirt": {
+              "unconstrained_floor_m2": 0.002747584730081995,
+              "below_all_m2": 0.0,
+              "above_all_m2": 0.00044935998651164395,
+              "within_band_penalty_m2": 0.0005672493432850083,
+              "mean_l1_m2": 0.003764194059878647
+            }
+          }
         }
       }
     }
