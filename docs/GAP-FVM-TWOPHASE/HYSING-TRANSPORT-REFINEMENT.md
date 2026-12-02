@@ -50,11 +50,13 @@ Two branches of the sampled disk switch the PLIC normal from Youngs to ELVIRA at
 | 16 | 2.0 | 1.145431 | 0.216352 | 4 | < 1e-12 | 0.03565 | 0.21019 |
 | 32 | 2.5 | 1.145276 | 0.219908 | 2 | 0.00018 | 0.02999 | 0.14801 |
 | 32 | 2.0 | 1.145398 | 0.220033 | 2 | 0.07585 | 0.01822 | 0.03152 |
+| 64 | 2.5 | 1.142112 | 0.219279 | 0 | < 1e-12 | < 1e-12 | 0.000467 |
+| 64 | 2.0 | 1.142200 | 0.219306 | 0 | < 1e-12 | < 1e-12 | < 1e-12 |
 
-At 16 cells the earlier change increases geometric agreement against FreeLIFE and MooNMD while TP2D continues to have negligible common skirt area. At 32 cells the trend changes. The earlier switch produces two satellites of 0.0000902 and 0.0000786 m² at heights 0.6267 and 0.6282 m. Their TP2D overlap improves while agreement with the other two outlines decreases. At 64 cells the 2.5 s switch gives zero detached contours at all six observation times, as did Youngs. Its cell-average skirt Jaccard is below 1e-12 against TP2D and FreeLIFE and 0.000467 against MooNMD. These cell-average indices bound the geometric values from above. The physical reference comparison remains open. [Coupled early switch](artifacts/leg_hysing/coupled_elvira_early_amg.json) · [Coupled late switch](artifacts/leg_hysing/coupled_elvira_late_amg.json)
+At 16 cells the earlier change increases geometric agreement against FreeLIFE and MooNMD while TP2D continues to have negligible common skirt area. At 32 cells the trend changes. The earlier switch produces two satellites of 0.0000902 and 0.0000786 m² at heights 0.6267 and 0.6282 m. Their TP2D overlap improves while agreement with the other two outlines decreases. At 64 cells both switches yield zero detached contours at 3 s. The TP2D improvement at 32 cells disappears on refinement. The physical reference comparison remains open. [Coupled early switch](artifacts/leg_hysing/coupled_elvira_early_amg.json) · [Coupled late switch](artifacts/leg_hysing/coupled_elvira_late_amg.json)
 
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 32 --pressure-preconditioner amg --late-reconstruction elvira --reconstruction-start 2 --geometric-overlap
+python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 32 64 --pressure-preconditioner amg --late-reconstruction elvira --reconstruction-start 2 --geometric-overlap
 python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 32 64 --pressure-preconditioner amg --late-reconstruction elvira --reconstruction-start 2.5 --geometric-overlap
 ```
