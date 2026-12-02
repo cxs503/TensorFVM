@@ -1221,12 +1221,18 @@ class TwoPhaseSolver:
         # CG solve (Jacobi preconditioned)
         norm = torch.linalg.vector_norm(b).item()
         if norm == 0:
+            self.cg_diagnostics = {"rhs_norm": 0., "iterations": 0, "residual": 0.,
+                                   "converged": True, "residual_history": []}
             self._last_dp = None
             return torch.zeros_like(b)
         if (self.tp.warm_start_pressure and self._last_dp is not None
                 and self._last_dp.shape == b.shape):
             q = self._last_dp.clone()
             r = b - matvec_proj(q)
+            if torch.count_nonzero(r).item() == 0:
+                self.cg_diagnostics = {"rhs_norm": norm, "iterations": 0, "residual": 0.,
+                                       "converged": True, "residual_history": []}
+                return q
         else:
             q = torch.zeros_like(b)
             r = b.clone()
@@ -1434,6 +1440,8 @@ class TwoPhaseSolver:
         u_star = self.u.clone()
         v_star = self.v.clone()
         dp = self._projection_pressure(u_star, v_star, dt)
+        if mass_transport and not self.cg_diagnostics["converged"]:
+            raise RuntimeError("pressure projection did not converge during PLIC momentum transport")
 
         # --- Step 3: Velocity correction ---
         self.u, self.v = self._velocity_correction(u_star, v_star, dp, dt)

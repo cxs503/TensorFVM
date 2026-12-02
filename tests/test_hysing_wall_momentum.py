@@ -235,3 +235,32 @@ def test_harmonic_shear_has_finite_inviscid_limit():
     vertex, _ = s._stress_viscosities()
     assert torch.all(vertex[:4] == 0.)
     assert torch.all(vertex[4:] == 1.)
+
+
+def test_mass_step_rejects_unconverged_pressure_and_accepts_rest(monkeypatch):
+    s = sealed_solver(8, vof_scheme="plic", momentum_advection=True,
+                      momentum_advection_scheme="plic_mass", gravity=0.)
+    dt = s.stable_time_step()
+    with monkeypatch.context() as context:
+        def unfinished(*args):
+            s.cg_diagnostics = {"converged": False}
+            return torch.zeros_like(s.p)
+        context.setattr(s, "_projection_pressure", unfinished)
+        with pytest.raises(RuntimeError, match="did not converge"):
+            s.step(dt)
+    assert s.time == 0. and s._plic_sweeps == 0 and not s.history
+    s.step(dt)
+    assert s.cg_diagnostics["converged"] and s.cg_diagnostics["iterations"] == 0
+    assert s.time == dt
+
+
+def test_exact_warm_pressure_correction_needs_no_iterations():
+    s = sealed_solver(8, warm_start_pressure=True)
+    exact = torch.ones_like(s.p)
+    exact[:, :s.nx//2] = -1.
+    s._last_dp = exact.clone()
+    s.u[:, 1:-1] = exact.diff(dim=1) / s.dx
+    correction = s._projection_pressure(s.u, s.v, 1.)
+    assert torch.equal(correction, exact)
+    assert s.cg_diagnostics["rhs_norm"] > 0.
+    assert s.cg_diagnostics["converged"] and s.cg_diagnostics["iterations"] == 0
