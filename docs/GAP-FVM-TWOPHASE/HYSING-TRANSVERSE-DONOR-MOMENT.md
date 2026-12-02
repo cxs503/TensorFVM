@@ -114,6 +114,8 @@ The coupled runs start from the common 2 s warm state with an exactly integrated
 | 8 | Transverse source only | 763.96 | 686.72 | 705.43 | 49.31 |
 | 8 | Affine | 752.99 | 681.07 | 694.92 | 51.43 |
 | 16 | Normal-linear | 220.76 | 269.48 | 168.80 | 6.59 |
+| 16 | Face profile only | 225.14 | 261.59 | 180.16 | 6.98 |
+| 16 | Transverse source only | 248.24 | 266.20 | 180.78 | 6.85 |
 | 16 | Affine | 242.49 | 270.70 | 181.74 | 7.03 |
 
 Both coupled grids give larger errors with affine transport. The option remains experimental. The [coupled record](artifacts/leg_hysing/coupled_affine_window_comparison.json) also contains the uniform-residual control, PLIC controls and all signed window transfers.

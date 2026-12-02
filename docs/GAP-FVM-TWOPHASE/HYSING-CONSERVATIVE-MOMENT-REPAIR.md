@@ -58,3 +58,27 @@ python scripts/verify_hysing_moment_step.py "$FEATFLOW" --cpd 16 32 64 --repair-
 python scripts/verify_hysing_moment_step.py "$FEATFLOW" --cpd 16 32 64 --closest-repair
 python scripts/verify_hysing_moment_subcycles.py "$FEATFLOW" --cpd 16 32 64 --subcycles 1 2 4
 ```
+
+## Coupled phase substeps with shared momentum flux
+
+The Hysing feedback driver can take several moment-transport substeps at frozen MAC velocity during one pressure and momentum step. Each substep reconstructs the current phase, limits its area flux and repairs its first moments. The momentum update uses the sum of the actual signed gas transfers on each face. Fixed-window storage diagnostics use the same sum. The native PLIC control keeps its usual phase step. The default is one substep.
+
+For a prescribed rotation of the original left TP2D satellite at 32 cells per parent diameter, one, two and four normal-linear substeps give area L1 errors of 1.8235%, 1.6662% and 1.6034% of satellite area. At the same grid size in simple shear, the corresponding errors rise from 0.6504% to 0.6599% and 0.6646%. Each comparison uses the same physical endpoint within the flow and grid. The exact endpoint comes from the matrix exponential applied to the original polygon. [Prescribed motion at three resolutions, including signed centroid offsets and cellwise flux closure](artifacts/leg_hysing/affine_repaired_phase_subcycles.json)
+
+The coupled Case 2 trials use a common warm state at 2 s, an integrated initial disc, material momentum, height/parabola curvature and the original three terminal contours at 3 s. The table gives the terminal area L1 in cm² and time RMS distance outside the rise-speed envelope in mm/s.
+
+| Cells per diameter | Phase substeps | Coupled steps | TP2D | FreeLIFE | MooNMD | Speed |
+|---:|---:|---:|---:|---:|---:|---:|
+| 8 | 1 | 22 | 701.36 | 623.11 | 653.73 | 42.761 |
+| 8 | 2 | 22 | 710.00 | 632.77 | 655.49 | 42.365 |
+| 8 | 4 | 22 | 709.20 | 631.96 | 655.83 | 41.945 |
+
+Additional phase substeps slightly reduce the coarse-grid speed error while increasing the terminal contour error against each group. [Controls, flux balances and reference hashes](artifacts/leg_hysing/coupled_phase_subcycles.json)
+
+```sh
+export PYTHONPATH=src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+for steps in 1 2 4; do
+    python scripts/verify_hysing_affine_moment_source.py "$FEATFLOW" --cpd 16 32 64 --subcycles "$steps"
+    python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 8 --start 2 --paired-phase --material-momentum --exact-disc --phase-curvature height_parabola --window-fluxes --phase-subcycles "$steps"
+done
+```

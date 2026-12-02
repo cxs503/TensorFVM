@@ -1298,13 +1298,15 @@ def test_unsplit_dual_momentum_matches_independent_donor_balance(component):
     torch.testing.assert_close(new*(interior+change),expected,atol=2e-15,rtol=2e-15)
 
 
-def test_coupled_moment_feedback_preserves_checkpoint_after_projection_failure(monkeypatch):
+@pytest.mark.parametrize("subcycles", [1, 3])
+def test_coupled_moment_feedback_preserves_checkpoint_after_projection_failure(monkeypatch, subcycles):
     import torch
     from tensorfvm.twophase_gap import make_hysing_solver
     from scripts.verify_hysing_moment_feedback import FeedbackSolver, plic_moments
 
     solver=make_hysing_solver(2,8,"plic",solver_type=FeedbackSolver,mass_momentum=True)
     solver.mode="moments"
+    solver.phase_subcycles=subcycles
     solver.moments=plic_moments(solver.alpha)
     psi=torch.zeros((solver.ny+1,solver.nx+1),dtype=solver.u.dtype)
     psi[solver.ny//4,solver.nx//4]=.01
@@ -1927,3 +1929,27 @@ def test_affine_source_transports_global_centroid_with_coupled_trapezoid(gradien
     expected=torch.linalg.solve(identity-.5*dt*g,(identity+.5*dt*g)@c0)
     torch.testing.assert_close(c1,expected,atol=1.e-13,rtol=0.)
     assert float(new.sum()-f.sum()) == pytest.approx(0.,abs=1.e-14)
+
+
+def test_subcycled_moment_flux_matches_individual_frozen_velocity_steps():
+    import torch
+    from tensorfvm.twophase_gap import make_hysing_solver
+    from scripts.verify_hysing_moment_feedback import FeedbackSolver, advance_phase_moments, plic_moments
+
+    solver = make_hysing_solver(2, 8, "plic", solver_type=FeedbackSolver, mass_momentum=True)
+    gas = 1. - solver.alpha
+    initial = plic_moments(solver.alpha)
+    psi = torch.zeros((solver.ny + 1, solver.nx + 1), dtype=solver.u.dtype)
+    psi[solver.ny // 4, solver.nx // 4] = .01
+    u, v = psi.diff(dim=0) / solver.dy, -psi.diff(dim=1) / solver.dx
+    dt = .003
+    expected, first = gas, initial
+    fx, fy = torch.zeros_like(u), torch.zeros_like(v)
+    for _ in range(3):
+        expected, first, faces = advance_phase_moments(expected, first, u, v, dt / 3, solver.dx, 1)
+        fx += faces[1]
+        fy += faces[0]
+    new, moments, total = advance_phase_moments(gas, initial, u, v, dt, solver.dx, 3)
+    for actual, reference in ((new, expected), (moments, first), (total[1], fx), (total[0], fy)):
+        torch.testing.assert_close(actual, reference, rtol=0., atol=0.)
+    torch.testing.assert_close(new - gas, -fx.diff(dim=1) - fy.diff(dim=0), rtol=0., atol=1.e-14)

@@ -10,16 +10,18 @@ from scipy.linalg import expm
 import torch
 
 if __package__:
+    from .verify_hysing_moment_feedback import advance_phase_moments
     from .verify_hysing_featflow import SOURCE, tp2d_left_satellite
     from .verify_hysing_moment_step import trial
     from .verify_hysing_reference_grid import polygon_cell_moments
 else:
+    from verify_hysing_moment_feedback import advance_phase_moments
     from verify_hysing_featflow import SOURCE, tp2d_left_satellite
     from verify_hysing_moment_step import trial
     from verify_hysing_reference_grid import polygon_cell_moments
 
 
-def measure(points, h, gradient):
+def measure(points, h, gradient, subcycles=None):
     """Use the matrix exponential for the exact isochoric map about the local grid centre."""
     half = math.ceil(abs(points).max() / h) + 5
     n = 2 * half
@@ -45,9 +47,14 @@ def measure(points, h, gradient):
     results = {}
     for name, faces, source in (("normal_linear", False, False), ("faces_only", True, False),
                                 ("source_only", False, True), ("affine", True, True)):
-        _, _, (new, first) = trial(
-            gas, m, u, v, dt, h, compare_limiter=True, affine_faces=faces, affine_source=source
-        )
+        if subcycles is None:
+            _, _, (new, first) = trial(
+                gas, m, u, v, dt, h, compare_limiter=True, affine_faces=faces, affine_source=source
+            )
+        else:
+            new, first, transfers = advance_phase_moments(
+                gas, m, u, v, dt, h, subcycles, affine_faces=faces, affine_source=source
+            )
         centroid_bias = torch.stack(
             [
                 (pos * (new - exact) + h * (first[..., i] - em[..., i])).sum()
@@ -61,6 +68,9 @@ def measure(points, h, gradient):
             centroid_bias_m=centroid_bias.tolist(),
             relative_mass_drift=float(new.sum() / gas.sum() - 1.0),
         )
+        if subcycles is not None:
+            balance = new - gas + transfers[1].diff(dim=1) + transfers[0].diff(dim=0)
+            results[name]["max_cell_flux_residual"] = float(balance.abs().max())
     return dict(h_m=h, dt_s=dt, gradient_per_s=gradient.tolist(), methods=results)
 
 
@@ -68,7 +78,10 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("directory", type=Path)
     p.add_argument("--cpd", type=int, nargs="+", default=[16, 32, 64])
+    p.add_argument("--subcycles", type=int, help="repair after each substep and measure integrated flux closure")
     a = p.parse_args()
+    if a.subcycles is not None and a.subcycles < 1:
+        p.error("use at least one phase substep")
     if any(n < 1 for n in a.cpd):
         p.error("use positive grid resolutions")
     poly, sat, hashes = tp2d_left_satellite(a.directory)
@@ -84,12 +97,12 @@ if __name__ == "__main__":
         "strain": [[0.5, 1.0], [0.25, -0.5]],
     }
     runs = {
-        n: {k: measure(pts, 0.5 / n, np.array(g)) for k, g in flows.items()}
+        n: {k: measure(pts, 0.5 / n, np.array(g), a.subcycles) for k, g in flows.items()}
         for n in a.cpd
     }
     print(
         json.dumps(
-            dict(source=SOURCE, files_sha256=hashes, satellite=sat, runs=runs),
+            dict(source=SOURCE, files_sha256=hashes, satellite=sat, runs=runs, **({"subcycles": a.subcycles} if a.subcycles else {})),
             indent=2,
             allow_nan=False,
         )

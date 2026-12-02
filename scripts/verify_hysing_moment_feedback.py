@@ -32,8 +32,30 @@ else:
     from verify_hysing_satellite_sampling import satellite_windows, window_inventory, window_step_fluxes, summarize_window_fluxes
 
 
+def advance_phase_moments(gas, moments, u, v, dt, h, subcycles, **transport_options):
+    """Advance at frozen MAC velocity and return the integrated signed gas transfer per face."""
+    total_flux = {}
+    for _ in range(subcycles):
+        fluxes = {}
+        _, _, (raw, target) = trial(
+            gas, moments, u, v, dt / subcycles, h,
+            limited_fluxes=fluxes, **transport_options,
+        )
+        gas = raw.clamp(0., 1.)
+        moments, _, pending = repair(gas, target, closest=True)
+        if pending:
+            raise ValueError(f"unresolved phase moment constraints in {pending} cells")
+        if total_flux:
+            for axis, flux in fluxes.items():
+                total_flux[axis] += flux
+        else:
+            total_flux = fluxes
+    return gas, moments, total_flux
+
+
 class FeedbackSolver(TwoPhaseSolver):
     affine_phase_velocity = False
+    phase_subcycles = 1
     affine_component = None
     uniform_residual = False
     transport_donor_moment = False
@@ -50,14 +72,13 @@ class FeedbackSolver(TwoPhaseSolver):
     def _advect_vof(self,dt):
         if self.mode!="moments":
             return super()._advect_vof(dt)
-        fluxes={}
-        _,_,(raw,target)=trial(1.-self.alpha,self.moments,self.u,self.v,dt,self.dx,limited_fluxes=fluxes,transport_donor_moment=self.transport_donor_moment,uniform_residual=self.uniform_residual,affine_velocity=self.affine_phase_velocity,
-                              affine_faces=self.affine_component=="faces",affine_source=self.affine_component=="source")
-        gas=raw.clamp(0.,1.)
-        moments,_,pending=repair(gas,target,closest=True)
-        if pending:
-            raise ValueError(f"unresolved phase moment constraints in {pending} cells")
-        self.plic_flux_ledger.update(gas_flux_x=fluxes[1],gas_flux_y=fluxes[0])
+        gas, moments, total_flux = advance_phase_moments(
+            1. - self.alpha, self.moments, self.u, self.v, dt, self.dx, self.phase_subcycles,
+            transport_donor_moment=self.transport_donor_moment, uniform_residual=self.uniform_residual,
+            affine_velocity=self.affine_phase_velocity, affine_faces=self.affine_component == "faces",
+            affine_source=self.affine_component == "source",
+        )
+        self.plic_flux_ledger.update(gas_flux_x=total_flux[1], gas_flux_y=total_flux[0])
         self.alpha=1.-gas
         self.moments=moments
         self._update_properties()
@@ -113,13 +134,17 @@ def fragment_areas(gas,h):
                  excluded_m2=row["excluded_gas_m2"]) for row in rows]
 
 
-def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2,surface_stress=False,match_work=False,paired_forces=False,sharp_jump=False,paired_momentum=False,multidimensional=False,throughflow=False,material_transport=False,paired_phase=False,exact_disc=False,exact_start_moments=False,checkpoint_dir=None,phase_curvature="height_facet",transport_donor_moment=False,window_fluxes=False,uniform_residual=False,affine_phase_velocity=False,affine_component=None):
+def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2,surface_stress=False,match_work=False,paired_forces=False,sharp_jump=False,paired_momentum=False,multidimensional=False,throughflow=False,material_transport=False,paired_phase=False,exact_disc=False,exact_start_moments=False,checkpoint_dir=None,phase_curvature="height_facet",transport_donor_moment=False,window_fluxes=False,uniform_residual=False,affine_phase_velocity=False,affine_component=None,phase_subcycles=1):
     import copy
     settings = dict(n=n,start=start,corrected=corrected,moment_curvature=moment_curvature,
                     align_moment_normals=align_moment_normals,facet_radius=facet_radius,surface_stress=surface_stress,
                     match_work=match_work,paired_forces=paired_forces,sharp_jump=sharp_jump,paired_momentum=paired_momentum,
                     multidimensional=multidimensional,throughflow=throughflow,material_transport=material_transport,
                     paired_phase=paired_phase,exact_disc=exact_disc,exact_start_moments=exact_start_moments)
+    if not isinstance(phase_subcycles, int) or phase_subcycles < 1:
+        raise ValueError("phase subcycles must be a positive integer")
+    if phase_subcycles != 1:
+        settings["phase_subcycles"] = phase_subcycles
     if affine_component is not None:
         if affine_phase_velocity or affine_component not in ("faces", "source"):
             raise ValueError("select one affine transport component or the full affine velocity")
@@ -167,6 +192,7 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
     for key,s in solvers.items():
         s.mode="moments" if key in ("balanced_moments","alternate_momentum") else key
         s.affine_phase_velocity = affine_phase_velocity
+        s.phase_subcycles = phase_subcycles
         s.affine_component = affine_component
         if (affine_phase_velocity or affine_component) and s.mode=="moments":
             s.tp.plic_linear_face_flux = True  # include the face endpoints in the CFL limit
@@ -279,7 +305,7 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
     for key,s in solvers.items():
         if s.match_work:
             output[key]["work_history"]=s.work_history
-    return dict(cpd=n,affine_component=affine_component,affine_phase_velocity=affine_phase_velocity,uniform_residual=uniform_residual,transport_donor_moment=transport_donor_moment,phase_curvature=phase_curvature if paired_phase else None,exact_start_moments=exact_start_moments,exact_disc=exact_disc,initial_gas_area_m2=initial_gas_area,paired_phase=paired_phase,reference_holdout=reference_holdout,material_transport=material_transport,throughflow=throughflow or material_transport,multidimensional=multidimensional or throughflow or material_transport,paired_momentum=paired_momentum,sharp_jump=sharp_jump,paired_history=snapshots,match_work=match_work,surface_stress=surface_stress,facet_radius=facet_radius,corrected_momentum=corrected,moment_curvature=moment_curvature or align_moment_normals,aligned_normals=align_moment_normals,start_s=start,end_s=solvers["baseline"].time,steps=steps,methods=output,
+    return dict(cpd=n,phase_subcycles=phase_subcycles,affine_component=affine_component,affine_phase_velocity=affine_phase_velocity,uniform_residual=uniform_residual,transport_donor_moment=transport_donor_moment,phase_curvature=phase_curvature if paired_phase else None,exact_start_moments=exact_start_moments,exact_disc=exact_disc,initial_gas_area_m2=initial_gas_area,paired_phase=paired_phase,reference_holdout=reference_holdout,material_transport=material_transport,throughflow=throughflow or material_transport,multidimensional=multidimensional or throughflow or material_transport,paired_momentum=paired_momentum,sharp_jump=sharp_jump,paired_history=snapshots,match_work=match_work,surface_stress=surface_stress,facet_radius=facet_radius,corrected_momentum=corrected,moment_curvature=moment_curvature or align_moment_normals,aligned_normals=align_moment_normals,start_s=start,end_s=solvers["baseline"].time,steps=steps,methods=output,
                 source=SOURCE,reference_fragments={g:fragment_areas(r[0][0],base.dx) for g,r in reference.items()},
                 files_sha256={g:r[1] for g,r in reference.items()})
 
@@ -289,6 +315,7 @@ if __name__=="__main__":
     parser.add_argument("directory",type=Path)
     parser.add_argument("--cpd",type=int,default=16)
     parser.add_argument("--start",type=float,default=2.95)
+    parser.add_argument("--phase-subcycles",type=int,default=1,help="moment-transport substeps per coupled pressure and momentum update")
     affine = parser.add_mutually_exclusive_group()
     affine.add_argument("--affine-component",choices=("faces","source"),help="isolate one affine term with the same endpoint CFL rule as the full model")
     affine.add_argument("--affine-phase-velocity",action="store_true",help="reconstruct transverse face speeds and couple the affine velocity sources in moment transport")
@@ -317,4 +344,4 @@ if __name__=="__main__":
     args=parser.parse_args()
     if args.cpd<8 or args.cpd%8 or not 0.<=args.start<3.:
         parser.error("use a multiple of eight cells per diameter and a start time in [0,3)")
-    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius,args.surface_stress,args.match_work,args.paired_forces,args.sharp_jump,args.paired_momentum,args.multidimensional_momentum,args.throughflow_momentum,args.material_momentum,args.paired_phase,args.exact_disc,args.exact_start_moments,args.checkpoint_dir,args.phase_curvature,args.donor_tangent,args.window_fluxes,args.uniform_residual,args.affine_phase_velocity,args.affine_component),indent=2,allow_nan=False))
+    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius,args.surface_stress,args.match_work,args.paired_forces,args.sharp_jump,args.paired_momentum,args.multidimensional_momentum,args.throughflow_momentum,args.material_momentum,args.paired_phase,args.exact_disc,args.exact_start_moments,args.checkpoint_dir,args.phase_curvature,args.donor_tangent,args.window_fluxes,args.uniform_residual,args.affine_phase_velocity,args.affine_component,args.phase_subcycles),indent=2,allow_nan=False))
