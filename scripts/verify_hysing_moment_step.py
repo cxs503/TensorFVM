@@ -69,21 +69,24 @@ def centre_affine_source(f, m, new, euler_m, u, v, cross, dt, h):
     return euler_m+increment
 
 
-def trial(f,m,u,v,dt,h, *, compare_limiter=False, limited_fluxes=None, transport_donor_moment=False, uniform_residual=False, affine_velocity=False):
+def trial(f,m,u,v,dt,h, *, compare_limiter=False, limited_fluxes=None, transport_donor_moment=False, uniform_residual=False, affine_velocity=False, affine_faces=False, affine_source=False):
     """Unsplit face balance with the phase velocity source evaluated at the start."""
     source = torch.zeros_like(m)
     faces = []
     low_tangents = {} if transport_donor_moment else None
-    endpoints = linear_half_face_velocities(u,v,endpoints=True) if affine_velocity else None
+    affine_faces = affine_faces or affine_velocity
+    affine_source = affine_source or affine_velocity
+    endpoints = linear_half_face_velocities(u,v,endpoints=True) if affine_faces or affine_source else None
     cross = {}
     for axis,speed in ((1,u),(0,v)):
-        if affine_velocity:
+        if affine_source:
             profile = endpoints[1-axis]
-            displacement = profile*(dt/h)
             transverse = profile[...,1]-profile[...,0]
             # Average opposing faces to obtain the transverse velocity gradient
             # at the cell centre. It is exact for every affine velocity field.
             cross[axis] = .5*(transverse.narrow(axis,0,f.shape[axis])+transverse.narrow(axis,1,f.shape[axis]))
+        if affine_faces:
+            displacement = endpoints[1-axis]*(dt/h)
         else:
             displacement = (speed*dt/h)[...,None].expand(*speed.shape,2)
         led = moment_face_transfers(f,m,displacement,axis=axis,uniform_residual=uniform_residual)
@@ -103,7 +106,7 @@ def trial(f,m,u,v,dt,h, *, compare_limiter=False, limited_fluxes=None, transport
             low_tangents[axis] = transfer
         velocity = .5*(speed.narrow(axis,0,f.shape[axis])+speed.narrow(axis,1,f.shape[axis]))*f
         source[...,1-axis] = dt/h*(velocity+speed.diff(dim=axis)*m[...,1-axis])
-        if affine_velocity:
+        if affine_source:
             source[...,1-axis] += (dt/h)*cross[axis]*m[...,axis]
         faces.append((axis,flux,tangent,low))
     def update(face_data):
@@ -121,7 +124,7 @@ def trial(f,m,u,v,dt,h, *, compare_limiter=False, limited_fluxes=None, transport
         limited_fluxes.update({axis:flux for axis,flux,_,_ in bounded_faces})
     limited = update(bounded_faces)
     new,euler_m = limited
-    if affine_velocity:
+    if affine_source:
         return high,limited,(new,centre_affine_source(f,m,new,euler_m,u,v,cross,dt,h))
     centred = euler_m.clone()
     for axis,speed in ((1,u),(0,v)):

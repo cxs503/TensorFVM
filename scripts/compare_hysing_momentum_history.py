@@ -88,6 +88,8 @@ def compare(donor, corrected=None):
     else:
         if donor["corrected_momentum"] or not corrected["corrected_momentum"]:
             raise ValueError("supply the donor run first and the corrected run second")
+        if donor.get("affine_component") != corrected.get("affine_component"):
+            raise ValueError("inconsistent affine transport component")
         for key in (
             "cpd",
             "exact_disc",
@@ -176,6 +178,8 @@ def compare(donor, corrected=None):
                 dict(time_s=f["time_s"], **f[difference]) for f in hist
             ],
         )
+    if donor.get("affine_component"):
+        result["affine_component"] = donor["affine_component"]
     if donor.get("affine_phase_velocity"):
         result["affine_phase_velocity"] = True
     if donor.get("uniform_residual"):

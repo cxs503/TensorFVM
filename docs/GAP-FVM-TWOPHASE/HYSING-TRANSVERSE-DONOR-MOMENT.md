@@ -97,6 +97,8 @@ python scripts/verify_hysing_satellite_rotation.py "$FEATFLOW" --uniform-residua
 python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 8 --start 2 --paired-phase --material-momentum --exact-disc --phase-curvature height_parabola --window-fluxes --uniform-residual
 ```
 
+At 32 cells per diameter with height/facet curvature and the same integrated initial disc, transporting the donor centroid reduces terminal L1 against TP2D from 169.27 to 150.37 cm², FreeLIFE from 224.04 to 220.62 cm², and MooNMD from 141.80 to 116.72 cm². Rise-speed RMS outside the reference envelope falls from 0.958 to 0.599 mm/s, although time spent inside also falls from 73.0% to 66.3%. Both runs take 121 accepted steps from 2 to 3 s. Use the paired-phase command above with `--cpd 32` and repeat without `--donor-tangent` for its control. [Matched inputs and endpoint errors](artifacts/leg_hysing/donor_transverse_moment_32.json)
+
 ## Transverse velocity gradients in phase transport
 
 The optional affine velocity model reconstructs the normal speed at both ends of each MAC face. It averages opposing face slopes to obtain the cell's two transverse derivatives and integrates the coupled first-moment velocity source by the trapezoidal rule. The average is exact for spatially affine velocities. The low-order bound uses the mean face velocity. The two phase branches share an adaptive time step within each run, so enabling endpoint-based CFL control can change the time grid between runs.
@@ -108,6 +110,8 @@ The coupled runs start from the common 2 s warm state with an exactly integrated
 | Cells per diameter | Moment transport | TP2D | FreeLIFE | MooNMD | Speed |
 |---:|---|---:|---:|---:|---:|
 | 8 | Normal-linear | 701.36 | 623.11 | 653.73 | 42.76 |
+| 8 | Face profile only | 711.54 | 617.63 | 666.17 | 46.03 |
+| 8 | Transverse source only | 763.96 | 686.72 | 705.43 | 49.31 |
 | 8 | Affine | 752.99 | 681.07 | 694.92 | 51.43 |
 | 16 | Normal-linear | 220.76 | 269.48 | 168.80 | 6.59 |
 | 16 | Affine | 242.49 | 270.70 | 181.74 | 7.03 |
@@ -123,3 +127,5 @@ for n in 8 16; do
     done
 done
 ```
+
+The component experiment applies the face profile and the transverse velocity source separately. For 32-cell shear, the face profile alone gives 0.247% area error but leaves the centroid error at 12.60 μm. The source alone reproduces the centroid to roundoff and leaves the area error at 0.650%. For 32-cell rotation, the source alone reduces centroid error from 11.97 to 0.133 μm. These one-step measurements use the same time step and exact initial moments for every model. The coupled driver accepts `--affine-component faces` or `--affine-component source` and uses the same endpoint CFL rule in both cases.

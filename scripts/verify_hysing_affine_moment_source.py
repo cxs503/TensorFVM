@@ -43,9 +43,10 @@ def measure(points, h, gradient):
         [points @ expm(dt * gradient).T + pivot], n, n, h, h
     )
     results = {}
-    for affine in (False, True):
+    for name, faces, source in (("normal_linear", False, False), ("faces_only", True, False),
+                                ("source_only", False, True), ("affine", True, True)):
         _, _, (new, first) = trial(
-            gas, m, u, v, dt, h, compare_limiter=True, affine_velocity=affine
+            gas, m, u, v, dt, h, compare_limiter=True, affine_faces=faces, affine_source=source
         )
         centroid_bias = torch.stack(
             [
@@ -54,7 +55,7 @@ def measure(points, h, gradient):
                 for i, pos in enumerate((x, y))
             ]
         )
-        results["affine" if affine else "normal_linear"] = dict(
+        results[name] = dict(
             relative_area_l1=float((new - exact).abs().sum() / gas.sum()),
             centred_moment_l1_cells=float((first - em).norm(dim=-1).sum() / gas.sum()),
             centroid_bias_m=centroid_bias.tolist(),

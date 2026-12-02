@@ -1900,7 +1900,8 @@ def test_window_flux_budget_tracks_all_four_faces_and_peak_storage():
 
 
 @pytest.mark.parametrize("gradient", [((0.,1.),(0.,0.)), ((0.,-1.),(1.,0.)), ((.5,1.),(.25,-.5))])
-def test_affine_source_transports_global_centroid_with_coupled_trapezoid(gradient):
+@pytest.mark.parametrize("use_face_slopes", [False, True])
+def test_affine_source_transports_global_centroid_with_coupled_trapezoid(gradient, use_face_slopes):
     import numpy as np
     import torch
     from scripts.verify_hysing_reference_grid import polygon_cell_moments
@@ -1916,7 +1917,9 @@ def test_affine_source_transports_global_centroid_with_coupled_trapezoid(gradien
     u=g[0,0]*edges[None,:]+g[0,1]*cell[:,None]
     v=g[1,0]*cell[None,:]+g[1,1]*edges[:,None]
     dt=.04
-    _,_,(new,first)=trial(f,m,u,v,dt,1.,compare_limiter=True,affine_velocity=True)
+    _,_,(new,first)=trial(f,m,u,v,dt,1.,compare_limiter=True,affine_faces=use_face_slopes,affine_source=True)
+    _,_,(face_only,_) = trial(f,m,u,v,dt,1.,compare_limiter=True,affine_faces=use_face_slopes)
+    torch.testing.assert_close(face_only, new, rtol=0., atol=0.)
     coords=torch.stack([x,y],dim=-1)
     c0=(coords*f[...,None]+m).sum((0,1))/f.sum()
     c1=(coords*new[...,None]+first).sum((0,1))/new.sum()
