@@ -43,7 +43,7 @@ from .two_phase_vof import (
     mixture_viscosity,
 )
 from .free_surface_bc import FreeSurfaceBC
-from .vof_plic import advect_plic, centreline_liquid_fractions, vertex_liquid_fraction
+from .vof_plic import advect_plic, centreline_liquid_fractions, planar_shear_fraction, vertex_liquid_fraction
 from .registry import capability
 
 
@@ -198,8 +198,11 @@ class TwoPhaseConfig:
     plic_vertex_fraction: bool = False
     # Evaluate normal stress using material lengths between MAC velocities.
     plic_normal_viscosity: bool = False
+    planar_shear_viscosity: bool = False
 
     def __post_init__(self):
+        if self.planar_shear_viscosity and not self.plic_vertex_fraction:
+            raise ValueError("planar_shear_viscosity requires plic_vertex_fraction")
         if self.plic_normal_viscosity and not self.conservative_viscous_stress:
             raise ValueError("plic_normal_viscosity requires conservative_viscous_stress")
         if self.plic_vertex_fraction and not self.harmonic_vertex_viscosity:
@@ -348,6 +351,8 @@ class TwoPhaseSolver:
         if self.tp.sealed_pressure_gauge and (c.cylinder_radius or c.inlet_velocity):
             raise ValueError("sealed projection requires a rectangular fluid domain with zero imposed inlet flow")
         self.dx, self.dy = c.length / c.nx, c.height / c.ny
+        if self.tp.planar_shear_viscosity and not math.isclose(self.dx, self.dy, rel_tol=1e-12):
+            raise ValueError("planar_shear_viscosity requires square cells")
         opts = {"dtype": torch.float64, "device": c.device}
 
         ny, nx = c.ny, c.nx
@@ -867,7 +872,8 @@ class TwoPhaseSolver:
         """Vertex viscosities inside the box and at its two no-slip lids."""
         mu = self.mu_field
         if self.tp.plic_vertex_fraction:
-            fraction = vertex_liquid_fraction(self.alpha, method=self.tp.plic_reconstruction)
+            estimator = planar_shear_fraction if self.tp.planar_shear_viscosity else vertex_liquid_fraction
+            fraction = estimator(self.alpha, method=self.tp.plic_reconstruction)
             vertex = mixture_viscosity(fraction, self.props.mu_liquid, self.props.mu_gas)
         elif self.tp.harmonic_vertex_viscosity:
             quadrants = torch.stack((mu[:-1, :-1], mu[1:, :-1], mu[:-1, 1:], mu[1:, 1:]))

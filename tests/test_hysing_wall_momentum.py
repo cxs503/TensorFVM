@@ -101,15 +101,16 @@ def test_variable_viscosity_shear_supplies_body_acceleration(monkeypatch):
     s.step(dt)
 
 
-@pytest.mark.parametrize(("harmonic", "plic_vertex", "plic_normal"), [
-    (False, False, False), (True, False, False), (True, True, False),
-    (False, False, True), (True, True, True),
+@pytest.mark.parametrize(("harmonic", "plic_vertex", "plic_normal", "planar_shear"), [
+    (False, False, False, False), (True, False, False, False), (True, True, False, False),
+    (False, False, True, False), (True, True, True, False), (True, True, True, True),
 ])
-def test_stress_work_and_stable_step_on_heterogeneous_rectangle(harmonic, plic_vertex, plic_normal):
+def test_stress_work_and_stable_step_on_heterogeneous_rectangle(harmonic, plic_vertex, plic_normal, planar_shear):
     cfg = TwoPhaseConfig(enabled=True, top_atmosphere=False, sealed_pressure_gauge=True,
                          hysing_walls=True, conservative_viscous_stress=True, harmonic_vertex_viscosity=harmonic,
-                         plic_vertex_fraction=plic_vertex, plic_normal_viscosity=plic_normal, mu_liquid=4., mu_gas=0.1, rho_liquid=100., rho_gas=1.)
-    s = TwoPhaseSolver(GridConfig(nx=5, ny=4, length=2., height=1.), cfg)
+                         plic_vertex_fraction=plic_vertex, plic_normal_viscosity=plic_normal,
+                         planar_shear_viscosity=planar_shear, mu_liquid=4., mu_gas=0.1, rho_liquid=100., rho_gas=1.)
+    s = TwoPhaseSolver(GridConfig(nx=5, ny=4, length=1.25 if planar_shear else 2., height=1.), cfg)
     s.set_alpha(torch.rand(s.alpha.shape, generator=torch.Generator().manual_seed(32),
                            dtype=s.alpha.dtype))
     rho = s.rho_field
@@ -300,3 +301,21 @@ def test_oblique_normal_tractions_with_exact_planar_reconstruction(angle):
     assert max(exact["xx"], exact["yy"]) < 5.e-12
     assert exact["xy"] == control["max_stress_error_over_traction"]["xy"]
     assert max(control["max_stress_error_over_traction"][k] for k in ("xx", "yy")) > .1
+
+
+@pytest.mark.parametrize("angle", [-75., -45., 15., 30., 44.99, 45., 45.01, 65., 105.])
+def test_complete_oblique_traction_on_square_cells(angle):
+    from scripts.verify_layered_shear import measure
+
+    result = measure(32, angle, 100., .25, True, True,
+                     plic_normal=True, reconstruction="elvira", planar_shear=True)
+    assert max(result["max_stress_error_over_traction"].values()) < 2.e-11
+    assert result["peak_force_times_h_over_traction"] < 2.e-11
+
+
+def test_planar_viscosity_requires_square_cells():
+    cfg = TwoPhaseConfig(enabled=True, top_atmosphere=False, sealed_pressure_gauge=True,
+                         hysing_walls=True, conservative_viscous_stress=True, harmonic_vertex_viscosity=True,
+                         plic_vertex_fraction=True, planar_shear_viscosity=True)
+    with pytest.raises(ValueError, match="square cells"):
+        TwoPhaseSolver(GridConfig(nx=8, ny=8, length=2., height=1.), cfg)

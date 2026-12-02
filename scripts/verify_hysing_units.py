@@ -9,7 +9,7 @@ from tensorfvm.two_phase_solver import GridConfig, TwoPhaseConfig, TwoPhaseSolve
 from tensorfvm.twophase_gap.hysing_gate import HysingCase, bubble_metrics
 
 
-def make_hysing_solver(case_number, cpd, vof_scheme, *, bubble_units=False, conservative_stress=False, harmonic_vertex=False, plic_vertex=False, plic_normal=False,
+def make_hysing_solver(case_number, cpd, vof_scheme, *, bubble_units=False, conservative_stress=False, harmonic_vertex=False, plic_vertex=False, plic_normal=False, planar_shear=False,
                        curvature="divergence", record_plic_fluxes=False, reconstruction="youngs", exact_disc=False,
                        mass_momentum=False, solver_type=TwoPhaseSolver):
     # Hysing et al. 2009, Table I, DOI 10.1002/fld.1934. The common scales
@@ -20,7 +20,8 @@ def make_hysing_solver(case_number, cpd, vof_scheme, *, bubble_units=False, cons
     length, density, velocity = (diameter, liquid_density, speed) if bubble_units else (1., 1., 1.)
     mesh = GridConfig(nx=2*cpd, ny=4*cpd, length=1/length, height=2/length)
     config = TwoPhaseConfig(enabled=True, top_atmosphere=False, sealed_pressure_gauge=True, hysing_walls=True,
-        conservative_viscous_stress=conservative_stress, harmonic_vertex_viscosity=harmonic_vertex or plic_vertex, plic_vertex_fraction=plic_vertex, plic_normal_viscosity=plic_normal, csf_curvature=curvature,
+        conservative_viscous_stress=conservative_stress, harmonic_vertex_viscosity=harmonic_vertex or plic_vertex or planar_shear,
+        plic_vertex_fraction=plic_vertex or planar_shear, planar_shear_viscosity=planar_shear, plic_normal_viscosity=plic_normal, csf_curvature=curvature,
         momentum_advection_scheme="plic_mass" if mass_momentum else "upwind",
         record_plic_fluxes=record_plic_fluxes, plic_reconstruction=reconstruction,
         rho_liquid=liquid_density/density, rho_gas=gas_density/density,
@@ -34,9 +35,9 @@ def make_hysing_solver(case_number, cpd, vof_scheme, *, bubble_units=False, cons
     return solver
 
 
-def compare(case_number, cpd, duration, vof_scheme, *, conservative_stress=False, harmonic_vertex=False, plic_vertex=False, plic_normal=False, curvature="divergence", reconstruction="youngs", exact_disc=False, mass_momentum=False):
+def compare(case_number, cpd, duration, vof_scheme, *, conservative_stress=False, harmonic_vertex=False, plic_vertex=False, plic_normal=False, planar_shear=False, curvature="divergence", reconstruction="youngs", exact_disc=False, mass_momentum=False):
     solvers = [make_hysing_solver(case_number, cpd, vof_scheme, bubble_units=scaled,
-                                  conservative_stress=conservative_stress, harmonic_vertex=harmonic_vertex, plic_vertex=plic_vertex, plic_normal=plic_normal, curvature=curvature, reconstruction=reconstruction, exact_disc=exact_disc, mass_momentum=mass_momentum)
+                                  conservative_stress=conservative_stress, harmonic_vertex=harmonic_vertex, plic_vertex=plic_vertex, plic_normal=plic_normal, planar_shear=planar_shear, curvature=curvature, reconstruction=reconstruction, exact_disc=exact_disc, mass_momentum=mass_momentum)
                for scaled in (False, True)]
     si, scaled = solvers
     diameter = 0.5
@@ -103,7 +104,10 @@ if __name__ == "__main__":
     parser.add_argument("--harmonic-vertex", action="store_true", help="use harmonic viscosity at interior shear vertices")
     parser.add_argument("--plic-vertex", action="store_true", help="use the reconstructed vertex phase fraction for harmonic shear viscosity")
     parser.add_argument("--plic-normal", action="store_true", help="use PLIC centreline viscosities for normal stresses")
+    parser.add_argument("--planar-shear", action="store_true", help="use the square-grid planar shear viscosity")
     args = parser.parse_args()
+    if args.planar_shear and not args.conservative_stress:
+        parser.error("--planar-shear requires --conservative-stress")
     if args.plic_normal and not args.conservative_stress:
         parser.error("--plic-normal requires --conservative-stress")
     if (args.harmonic_vertex or args.plic_vertex) and not args.conservative_stress:
@@ -112,10 +116,10 @@ if __name__ == "__main__":
         parser.error("--mass-momentum requires --vof-scheme plic")
     if not math.isfinite(args.duration) or args.duration <= 0:
         parser.error("duration must be finite and positive")
-    runs = [compare(case, n, args.duration, args.vof_scheme, conservative_stress=args.conservative_stress, harmonic_vertex=args.harmonic_vertex or args.plic_vertex, plic_vertex=args.plic_vertex, plic_normal=args.plic_normal,
+    runs = [compare(case, n, args.duration, args.vof_scheme, conservative_stress=args.conservative_stress, harmonic_vertex=args.harmonic_vertex or args.plic_vertex or args.planar_shear, plic_vertex=args.plic_vertex or args.planar_shear, plic_normal=args.plic_normal, planar_shear=args.planar_shear,
                     curvature=args.curvature, reconstruction=args.reconstruction, exact_disc=args.exact_disc, mass_momentum=args.mass_momentum) for case in (1, 2) for n in (8, 16)]
     passed = all(row["passed"] for row in runs)
     report = dict(vof_scheme=args.vof_scheme, curvature=args.curvature,
-                  conservative_stress=args.conservative_stress, harmonic_vertex=args.harmonic_vertex or args.plic_vertex, plic_vertex=args.plic_vertex, plic_normal=args.plic_normal, reconstruction=args.reconstruction, exact_disc=args.exact_disc, mass_momentum=args.mass_momentum, runs=runs, passed=passed)
+                  conservative_stress=args.conservative_stress, harmonic_vertex=args.harmonic_vertex or args.plic_vertex or args.planar_shear, plic_vertex=args.plic_vertex or args.planar_shear, plic_normal=args.plic_normal, planar_shear=args.planar_shear, reconstruction=args.reconstruction, exact_disc=args.exact_disc, mass_momentum=args.mass_momentum, runs=runs, passed=passed)
     print(json.dumps(report, indent=2, allow_nan=False))
     raise SystemExit(0 if passed else 1)

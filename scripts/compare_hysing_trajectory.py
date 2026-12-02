@@ -42,9 +42,9 @@ class VolumeFluxControl(TwoPhaseSolver):
                                           self.alpha.new_ones(self.alpha.shape), 1., 1.)
 
 
-def compare(case, cpd, references, shape_reference=None, *, conservative_stress=False, harmonic_vertex=False, plic_vertex=False, plic_normal=False, curvature="divergence",
+def compare(case, cpd, references, shape_reference=None, *, conservative_stress=False, harmonic_vertex=False, plic_vertex=False, plic_normal=False, planar_shear=False, curvature="divergence",
             exact_disc=False, reconstruction="youngs", mass_momentum=False, volume_flux_control=False):
-    solver = make_hysing_solver(case, cpd, 'plic', conservative_stress=conservative_stress, harmonic_vertex=harmonic_vertex, plic_vertex=plic_vertex, plic_normal=plic_normal, curvature=curvature,
+    solver = make_hysing_solver(case, cpd, 'plic', conservative_stress=conservative_stress, harmonic_vertex=harmonic_vertex, plic_vertex=plic_vertex, plic_normal=plic_normal, planar_shear=planar_shear, curvature=curvature,
                                 exact_disc=exact_disc, reconstruction=reconstruction,
                                 mass_momentum=mass_momentum or volume_flux_control,
                                 solver_type=VolumeFluxControl if volume_flux_control else TwoPhaseSolver)
@@ -89,7 +89,10 @@ if __name__ == "__main__":
     parser.add_argument("--harmonic-vertex", action="store_true", help="use harmonic viscosity at interior shear vertices")
     parser.add_argument("--plic-vertex", action="store_true", help="use the reconstructed vertex phase fraction for harmonic shear viscosity")
     parser.add_argument("--plic-normal", action="store_true", help="use PLIC centreline viscosities for normal stresses")
+    parser.add_argument("--planar-shear", action="store_true", help="use the square-grid planar shear viscosity")
     args = parser.parse_args()
+    if args.planar_shear and not args.conservative_stress:
+        parser.error("--planar-shear requires --conservative-stress")
     if args.plic_normal and not args.conservative_stress:
         parser.error("--plic-normal requires --conservative-stress")
     if (args.harmonic_vertex or args.plic_vertex) and not args.conservative_stress:
@@ -99,12 +102,12 @@ if __name__ == "__main__":
     reference = json.loads(REFERENCE.read_text())
     shapes = json.loads(REFERENCE.with_name("hysing_shape_reference.json").read_text())["cases"] if args.shape else {}
     runs = [compare(case, n, reference["cases"][str(case)], shapes.get(str(case)),
-                    conservative_stress=args.conservative_stress, harmonic_vertex=args.harmonic_vertex or args.plic_vertex, plic_vertex=args.plic_vertex, plic_normal=args.plic_normal, curvature=args.curvature,
+                    conservative_stress=args.conservative_stress, harmonic_vertex=args.harmonic_vertex or args.plic_vertex or args.planar_shear, plic_vertex=args.plic_vertex or args.planar_shear, plic_normal=args.plic_normal, planar_shear=args.planar_shear, curvature=args.curvature,
                     exact_disc=args.exact_disc, reconstruction=args.reconstruction, mass_momentum=args.mass_momentum,
                     volume_flux_control=args.volume_flux_control)
             for case in args.cases for n in args.cpd]
     report = dict(source=reference['source'], curvature=args.curvature,
-                  conservative_stress=args.conservative_stress, harmonic_vertex=args.harmonic_vertex or args.plic_vertex, plic_vertex=args.plic_vertex, plic_normal=args.plic_normal, exact_disc=args.exact_disc,
+                  conservative_stress=args.conservative_stress, harmonic_vertex=args.harmonic_vertex or args.plic_vertex or args.planar_shear, plic_vertex=args.plic_vertex or args.planar_shear, plic_normal=args.plic_normal, planar_shear=args.planar_shear, exact_disc=args.exact_disc,
                   reconstruction=args.reconstruction, mass_momentum=args.mass_momentum,
                   volume_flux_control=args.volume_flux_control, runs=runs)
     print(json.dumps(report, indent=2, allow_nan=False))

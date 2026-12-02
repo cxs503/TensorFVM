@@ -408,6 +408,46 @@ def centreline_liquid_fractions(alpha, *, method="youngs"):
     return length(nx, ny), length(ny, nx)
 
 
+def planar_shear_fraction(alpha, *, method="youngs"):
+    """Effective phase fraction for a constant-traction planar shear on a square mesh.
+
+    The two MAC derivatives span differently projected segments. For a plane
+    with a=max(|nx|,|ny|), b=min(|nx|,|ny|), their combined strain samples
+    the central interval with weight b/(a+b) and each wing with a/(2*(a+b)).
+    This positive form also has a finite limit for a diagonal plane.
+    """
+    normal, offset = reconstruct(alpha, method=method)
+    nx, ny = normal.unbind(dim=-1)
+    a = nx.abs().maximum(ny.abs())
+    b = nx.abs().minimum(ny.abs())
+
+    def occupied(cut, lo, hi):
+        width = hi-lo
+        length = ((cut-lo) / torch.where(width > 0., width, 1.)).clamp(0., 1.)
+        point = torch.where(cut == lo, .5, (cut > lo).to(cut.dtype))
+        return torch.where(width > 0., length, point)
+
+    # Extrapolate each neighbouring mixed cell's plane to the vertex.
+    # Their contributions agree for an exact plane. For a curved interface
+    # average with alpha*(1-alpha) so vanishing slivers lose influence.
+    weights = alpha*(1.-alpha)
+    total = torch.zeros_like(alpha[:-1, :-1])
+    numerator = torch.zeros_like(total)
+    for x, y in ((0, 0), (1, 0), (0, 1), (1, 1)):
+        col = slice(None, -1) if x else slice(1, None)
+        row = slice(None, -1) if y else slice(1, None)
+        cut = offset[row, col] - x*nx[row, col] - y*ny[row, col]
+        major, minor = a[row, col], b[row, col]
+        middle = occupied(cut, -.5*minor, .5*minor)
+        wings = occupied(cut, -.5*major, -.5*minor) + occupied(cut, .5*minor, .5*major)
+        fraction = (minor*middle + .5*major*wings)/(major+minor)
+        w = weights[row, col]
+        numerator += fraction*w
+        total += w
+    pure = .25*(alpha[:-1, :-1]+alpha[:-1, 1:]+alpha[1:, :-1]+alpha[1:, 1:])
+    return torch.where(total > 0., numerator/torch.where(total > 0., total, 1.), pure).clamp(0., 1.)
+
+
 def vertex_liquid_fraction(alpha, *, method="youngs"):
     """Mean liquid fraction in each interior vertex-centred dual rectangle."""
     # The plane coefficients and integration bounds both use unit-cell
