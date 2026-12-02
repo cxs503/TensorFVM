@@ -107,6 +107,10 @@ CG solves, summed over both stages for SDIRK2.
 | 2 | 8 | SDIRK2 | 72 | 2391 | 7.480 | 15.881 |
 | 2 | 16 | Backward Euler | 147 | 6685 | 2.729 | 5.699 |
 | 2 | 16 | SDIRK2 | 146 | 9118 | 3.440 | 5.998 |
+| 1 | 32 | Backward Euler | 1206 | 20425 | 1.077 | 0.583 |
+| 1 | 32 | SDIRK2 | 1206 | 24114 | 1.173 | 0.579 |
+| 2 | 32 | Backward Euler | 350 | 25511 | 4.947 | 3.618 |
+| 2 | 32 | SDIRK2 | 351 | 30791 | 5.305 | 3.735 |
 
 On the 16-cell grid SDIRK2 costs 29% more viscous CG iterations in Case 1
 and 36% more in Case 2. Both height and speed errors increase. In the
@@ -116,11 +120,17 @@ from 6.580 to 6.568 mm/s for carried moments. All six terminal contour
 comparisons worsen. The breakup experiment uses a different curvature
 model and initialization from the full trajectories.
 
+At 32 cells per diameter, Case 2 requires 20.7% more viscous CG iterations
+with SDIRK2. Height MAE rises by 0.358 mm and speed MAE by 0.117 mm/s.
+For Case 1 the speed MAE falls by only 0.004 mm/s while the height error
+increases. The three-grid measurements support keeping backward Euler
+as the standard implicit stress setting for these trajectories.
+
 ~~~sh
 ref=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/featflow_trajectory_reference.json
 for c in 1 2; do
   for integrator in --implicit-viscosity --sdirk2; do
-    python -m tensorfvm.twophase_gap.hysing_trajectory "$ref" --case "$c" --cpd 8 16 --momentum plic_fct --pressure amg "$integrator"
+    python -m tensorfvm.twophase_gap.hysing_trajectory "$ref" --case "$c" --cpd 8 16 32 --momentum plic_fct --pressure amg "$integrator"
   done
 done
 ~~~
