@@ -370,3 +370,13 @@ parabola is the reference, bulk velocity and wall shear are outputs. Kernel
 artifacts `docs/case-channel-periodic/` (benchmark.json, metrics.csv, profiles.csv,
 figures/, manifest.json, REPORT.md). Verdict: PASS, tolerance 2 %, reproduced by
 `PYTHONPATH=src python -m tensorfvm.benchmark_channel_periodic --out docs/case-channel-periodic`.
+
+## McWhorter–Sunada 多孔介质毛细反向吸渗
+
+[案例与复现命令](verification-mcwhorter/README.rst)：新增 PyTorch 守恒有限体积饱和度求解器和独立半解析积分参考。
+2 m、3,000,000 s、100/200/400 单元的 L1 误差为 0.051424% / 0.021681% / 0.012618%；
+400 单元时间步减半的场差为 0.0033282%，两相质量账分别通过。
+[紧凑历史证据](../benchmarks/mcwhorter/README.md)保存配置、源码 hash、四组最终场和门限。
+属于不可压缩、水平、均质、零总通量特例的方程/离散验证，不计作可压缩水气土柱实验验证，
+也不修改本页既有流动 benchmark 的历史计数。
+

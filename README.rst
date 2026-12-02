@@ -546,3 +546,13 @@ Tensor 生态项目协同
 本文档说明本求解器与共享平台及其他 Tensor 项目的职责边界、数据交换约定和推荐集成路径。
 
 详见 `生态集成说明 <docs/ecosystem-integration.rst>`_。
+
+多孔介质两相毛细反向吸渗
+========================
+
+`McWhorter--Sunada 验证 <docs/verification-mcwhorter/README.rst>`_ 新增实际
+PyTorch 有限体积求解与独立积分参考。100/200/400 单元的饱和度 L1 误差为
+0.051424% / 0.021681% / 0.012618%，附时间步减半、两相质量账与可再生证据。
+运行 ``python -m tensorfvm.verification.mcwhorter --output results/mcwhorter-new-run``。
+该结果仅验证均质水平、不可压缩、总 Darcy 通量为零的特例，尚未验证可压缩空气或土柱实验。
+
