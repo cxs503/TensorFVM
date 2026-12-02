@@ -17,7 +17,7 @@ def make_hysing_solver(case_number, cpd, vof_scheme, *, bubble_units=False):
     speed = math.sqrt(gravity*diameter)
     length, density, velocity = (diameter, liquid_density, speed) if bubble_units else (1., 1., 1.)
     mesh = GridConfig(nx=2*cpd, ny=4*cpd, length=1/length, height=2/length)
-    config = TwoPhaseConfig(enabled=True, top_atmosphere=False, sealed_pressure_gauge=True,
+    config = TwoPhaseConfig(enabled=True, top_atmosphere=False, sealed_pressure_gauge=True, hysing_walls=True,
         rho_liquid=liquid_density/density, rho_gas=gas_density/density,
         mu_liquid=liquid_viscosity/(density*velocity*length),
         mu_gas=gas_viscosity/(density*velocity*length), sigma=sigma/(density*velocity**2*length),

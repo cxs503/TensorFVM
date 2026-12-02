@@ -183,8 +183,12 @@ class TwoPhaseConfig:
     # For a sealed rectangular transient domain use a zero-mean pressure
     # correction. Leave False to retain the requirement for an open datum.
     sealed_pressure_gauge: bool = False
+    # Hysing rectangle: impermeable free-slip sides and stationary no-slip lids.
+    hysing_walls: bool = False
 
     def __post_init__(self):
+        if self.hysing_walls and not self.sealed_pressure_gauge:
+            raise ValueError("hysing_walls requires sealed_pressure_gauge")
         if self.sealed_pressure_gauge and (not self.enabled or self.top_atmosphere or self.side_outlet
                                            or not self.bottom_wall or self.domain_type != "closed"):
             raise ValueError("sealed_pressure_gauge requires a closed two-phase box with impermeable walls")
@@ -1224,90 +1228,59 @@ class TwoPhaseSolver:
         """
         self._boundaries(projection=True)
 
-        rho = self.rho_field      # (ny, nx)
-        mu = self.mu_field        # (ny, nx)
-
-        u_old = self.u.clone()
-        v_old = self.v.clone()
-        # Advective acceleration is evaluated once, from the step-start velocity
-        # field, so the u- and v-predictors see the same convection operator.
-        adv_u, adv_v = (
-            self._advective_accel(
-                order=2 if getattr(self.tp, "momentum_advection_scheme", "upwind")
-                == "limited2" else 1)
-            if getattr(self.tp, "momentum_advection", False) else (None, None))
-
-        # --- Step 1: Predict velocity (explicit Euler, diffusion + gravity) ---
-        # We update interior faces only; boundaries handled by _boundaries().
-        #
-        # u: shape (ny, nx+1). Interior u-faces: rows 1..ny-2, cols 1..nx-1
-        #   i.e. u[1:-1, 1:-1] has shape (ny-2, nx-1)
-        #   d2u/dx2: (u[j,i-1] - 2*u[j,i] + u[j,i+1]) / dx² → cols [0:-2],[1:-1],[2:]
-        #   d2u/dy2: (u[j-1,i] - 2*u[j,i] + u[j+1,i]) / dy² → rows [0:-2],[1:-1],[2:]
-        #   mu/rho at u-faces: average of left/right cell → mu[:, :-1] etc.
-        d2udx2 = (self.u[:, :-2] - 2 * self.u[:, 1:-1] + self.u[:, 2:]) / self.dx**2
-        d2udy2_full = (self.u[:-2, :] - 2 * self.u[1:-1, :] + self.u[2:, :]) / self.dy**2
-        # Interior: rows 1..ny-2 of d2udy2, cols 1..nx-1 → [:-1, 1:-1]? No.
-        # d2udy2_full is (ny-2, nx+1). We need [all, 1:-1] for interior cols.
-        # But we update u[1:-1, 1:-1] which is (ny-2, nx-1).
-        # d2udx2 is (ny, nx-1). For interior rows: d2udx2[1:-1, :] is (ny-2, nx-1). ✓
-        # d2udy2_full[:, 1:-1] is (ny-2, nx-1). ✓
-        mu_u_face = 0.5 * (mu[:, :-1] + mu[:, 1:])       # (ny, nx-1) at all u-faces
-        rho_u_face = 0.5 * (rho[:, :-1] + rho[:, 1:])   # (ny, nx-1)
-        # Pressure gradient at the *current* level plus the surface-tension
-        # source.  The scheme is incremental (p <- p + phi), so the predictor
-        # must carry -grad(p^n)/rho: without it the hydrostatic head is not
-        # balanced and the projection manufactures a pressure impulse every
-        # step.  The CSF term is likewise absent from the SIMPLE-only path.
-        dpdx_old = (self.p[:, 1:] - self.p[:, :-1]) / self.dx   # (ny, nx-1)
-        dpdy_old = (self.p[1:, :] - self.p[:-1, :]) / self.dy   # (ny-1, nx)
-        f_u, f_v = self._csf_face_forces()
-        du_dt = (mu_u_face[1:-1, :] * (d2udx2[1:-1, :] + d2udy2_full[:, 1:-1])
-                 - dpdx_old[1:-1, :]) / rho_u_face[1:-1, :]
-        if f_u is not None:
-            du_dt = du_dt + f_u[1:-1, :] / rho_u_face[1:-1, :]
-        if adv_u is not None:
-            du_dt = du_dt - adv_u
-        self.u[1:-1, 1:-1] = u_old[1:-1, 1:-1] + dt * du_dt
-
-        # v: shape (ny+1, nx). Interior v-faces: rows 1..ny-1, cols 1..nx-2
-        #   i.e. v[1:-1, 1:-1] has shape (ny-1, nx-2)
-        #   d2v/dx2: (v[j,i-1] - 2*v[j,i] + v[j,i+1]) / dx² → cols [0:-2],[1:-1],[2:]
-        #   d2v/dy2: (v[j-1,i] - 2*v[j,i] + v[j+1,i]) / dy² → rows [0:-2],[1:-1],[2:]
-        #   d2vdx2_full = (ny+1, nx-2); d2vdy2_full = (ny-1, nx)
-        d2vdx2_full = (self.v[:, :-2] - 2 * self.v[:, 1:-1] + self.v[:, 2:]) / self.dx**2
-        d2vdy2_full = (self.v[:-2, :] - 2 * self.v[1:-1, :] + self.v[2:, :]) / self.dy**2
-        # Interior: v[1:-1, 1:-1] is (ny-1, nx-2)
-        # d2vdy2_full[1:-1, 1:-1] is (ny-1, nx-2). But d2vdy2_full is (ny-1, nx),
-        # so [1:-1, 1:-1] would be (ny-2, nx-2). That's wrong.
-        # We need d2vdy2 for rows 1..ny-1, which is d2vdy2_full[0:ny-1, :] = d2vdy2_full[0:ny-1, :].
-        # Wait: d2vdy2_full[j-1] corresponds to v[j]. For v[1:-1] (rows 1..ny-1),
-        # d2vdy2_full for row j is: (v[j-1] - 2*v[j] + v[j+1])/dy².
-        # d2vdy2_full has shape (ny-1, nx) where row k corresponds to v[k+1].
-        # For interior v (rows 1..ny-1): d2vdy2_full[0:ny-1, :] = d2vdy2_full[:].
-        # But we only need cols 1..nx-2: d2vdy2_full[:, 1:-1] → (ny-1, nx-2). ✓
-        # d2vdx2_full for rows 1..ny-1: d2vdx2_full[1:ny, :] → (ny-1, nx-2). Hmm.
-        # d2vdx2_full is (ny+1, nx-2). Rows 1..ny-1: [1:-1] → (ny-1, nx-2). ✓
-        mu_v_face = 0.5 * (mu[:-1, :] + mu[1:, :])       # (ny-1, nx) at all v-faces
-        rho_v_face = 0.5 * (rho[:-1, :] + rho[1:, :])   # (ny-1, nx)
-        dv_dt = (mu_v_face[:, 1:-1]
-                 * (d2vdx2_full[1:-1, :] + d2vdy2_full[:, 1:-1])
-                 - dpdy_old[:, 1:-1]) / rho_v_face[:, 1:-1]
-        # Body force.  With the reduced pressure the gravitational head is not
-        # in the pressure any more, so what remains is the buoyancy
-        # acceleration (rho - rho_ref)/rho * g on the v-faces; for a uniform
-        # liquid that term vanishes and a pool at rest is an exact solution.
-        rho_v_cell = rho_v_face[:, 1:-1]
-        if self.tp.pressure_form == "reduced" and self.props is not None:
-            buoy = ((rho_v_cell - self.props.rho_liquid) / rho_v_cell) * (-self.tp.gravity)
-            dv_dt = dv_dt + buoy
+        rho, mu = self.rho_field, self.mu_field
+        u_old, v_old = self.u.clone(), self.v.clone()
+        # The normal boundary faces are prescribed. Tangential faces lie half
+        # a cell inside the wall, so the mixed-wall box evolves those as well.
+        span = slice(None) if self.tp.hysing_walls else slice(1, -1)
+        u = u_old[span, 1:-1]
+        v = v_old[1:-1, span]
+        if self.tp.hysing_walls:
+            # Odd reflection enforces zero wall velocity. Even reflection gives
+            # zero tangential derivative at the impermeable vertical sides.
+            u_rows = torch.cat((-u_old[:1], u_old, -u_old[-1:]), dim=0)
+            v_cols = torch.cat((v_old[:, :1], v_old, v_old[:, -1:]), dim=1)
         else:
-            dv_dt = dv_dt - self.tp.gravity
-        if f_v is not None:
-            dv_dt = dv_dt + f_v[:, 1:-1] / rho_v_face[:, 1:-1]
-        if adv_v is not None:
-            dv_dt = dv_dt - adv_v
-        self.v[1:-1, 1:-1] = v_old[1:-1, 1:-1] + dt * dv_dt
+            u_rows, v_cols = u_old, v_old
+        us, un = u_rows[:-2, 1:-1], u_rows[2:, 1:-1]
+        vw, ve = v_cols[1:-1, :-2], v_cols[1:-1, 2:]
+        uw, ue = u_old[span, :-2], u_old[span, 2:]
+        vs, vn = v_old[:-2, span], v_old[2:, span]
+        lap_u = (uw - 2*u + ue) / self.dx**2 + (us - 2*u + un) / self.dy**2
+        lap_v = (vw - 2*v + ve) / self.dx**2 + (vs - 2*v + vn) / self.dy**2
+        rho_u = 0.5 * (rho[span, :-1] + rho[span, 1:])
+        rho_v = 0.5 * (rho[:-1, span] + rho[1:, span])
+        mu_u = 0.5 * (mu[span, :-1] + mu[span, 1:])
+        mu_v = 0.5 * (mu[:-1, span] + mu[1:, span])
+        grad_u = (self.p[span, 1:] - self.p[span, :-1]) / self.dx
+        grad_v = (self.p[1:, span] - self.p[:-1, span]) / self.dy
+        du_dt = (mu_u * lap_u - grad_u) / rho_u
+        dv_dt = (mu_v * lap_v - grad_v) / rho_v
+        if self.tp.pressure_form == "reduced" and self.props is not None:
+            dv_dt -= (rho_v - self.props.rho_liquid) / rho_v * self.tp.gravity
+        else:
+            dv_dt -= self.tp.gravity
+        f_u, f_v = self._csf_face_forces()
+        if f_u is not None:
+            du_dt += f_u[span, :] / rho_u
+            dv_dt += f_v[:, span] / rho_v
+        if self.tp.momentum_advection:
+            order = 2 if self.tp.momentum_advection_scheme == "limited2" else 1
+            if self.tp.hysing_walls:
+                v_at_u = 0.25 * (v_old[:-1, :-1] + v_old[:-1, 1:] + v_old[1:, :-1] + v_old[1:, 1:])
+                u_at_v = 0.25 * (u_old[:-1, :-1] + u_old[:-1, 1:] + u_old[1:, :-1] + u_old[1:, 1:])
+                adv_u = (u * torch.where(u >= 0, u - uw, ue - u) / self.dx
+                         + v_at_u * torch.where(v_at_u >= 0, u - us, un - u) / self.dy)
+                adv_v = (u_at_v * torch.where(u_at_v >= 0, v - vw, ve - v) / self.dx
+                         + v * torch.where(v >= 0, v - vs, vn - v) / self.dy)
+                if order == 2:
+                    adv_u[1:-1], adv_v[:, 1:-1] = self._advective_accel(order)
+            else:
+                adv_u, adv_v = self._advective_accel(order)
+            du_dt -= adv_u
+            dv_dt -= adv_v
+        self.u[span, 1:-1] = u + dt * du_dt
+        self.v[1:-1, span] = v + dt * dv_dt
 
         self._boundaries(projection=True)
 
