@@ -69,3 +69,12 @@ The donor and axis-corrected branches also ran independently with their own acce
 | 32 | Axis-corrected | 118 | 130.98 | 16.60 | +17.68 |
 
 The axis correction lowered the full-field error against all three references on each mesh. On the 32-cell mesh it moved the satellite centroid closer vertically while reducing its half-fraction area farther below the reference. The earlier TP2D sampling control retained 88.79% of the true left satellite at the same 32-cell threshold. The observed numerical area remains substantially smaller after matching the observation grid.
+
+### Unsplit correction on 32 cells per diameter
+
+On 118 identical steps from 2 to 3 s, the two momentum treatments first differ by at least one cell area between 2.1675 and 2.1754 s. The unsplit treatment reduces full and skirt L1 against all three groups. At half fraction the unsplit left satellite has 28.66% of the native TP2D area with a vertical offset of +17.98 mm. The right one has 16.03% and +17.56 mm. On the corresponding 16-cell paired run the two satellites exceeded the native reference areas by about 39%. [Paired 32-cell histories and reference digests](artifacts/leg_hysing/unsplit_momentum_history_32.json)
+
+| Momentum | TP2D L1 (cm²) | FreeLIFE L1 (cm²) | MooNMD L1 (cm²) | TP2D skirt L1 (cm²) |
+|---|---:|---:|---:|---:|
+| Axis-corrected | 131.85 | 190.32 | 122.49 | 30.67 |
+| Unsplit | 127.71 | 184.37 | 122.47 | 29.11 |

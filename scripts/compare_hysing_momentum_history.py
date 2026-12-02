@@ -1,4 +1,4 @@
-"""Compare detached-gas histories for Hysing Case 2 under two momentum discretizations."""
+"""Compare detached-gas histories for Hysing Case 2 under paired transport discretizations."""
 
 import argparse
 import json
@@ -68,10 +68,13 @@ def compare(donor, corrected=None):
         donor.get("multidimensional") or corrected.get("multidimensional")
     ):
         raise ValueError("expected donor and axis-corrected momentum comparisons")
+    phase = donor.get("paired_phase", False)
+    if corrected and (phase or corrected.get("paired_phase")):
+        raise ValueError("phase transport comparisons require common observation times")
     together = corrected is None
     if together:
-        if not donor.get("paired_momentum"):
-            raise ValueError("a single run must include paired momentum histories")
+        if not (phase or donor.get("paired_momentum")):
+            raise ValueError("a single run must include paired transport histories")
         corrected = donor
         donor_key, corr_key = (
             ("alternate_momentum", "moments")
@@ -80,11 +83,14 @@ def compare(donor, corrected=None):
         )
         if donor.get("multidimensional"):
             donor_key, corr_key = "alternate_momentum", "moments"
+        if phase:
+            donor_key, corr_key = "plic_donor", "moments"
     else:
         if donor["corrected_momentum"] or not corrected["corrected_momentum"]:
             raise ValueError("supply the donor run first and the corrected run second")
         for key in (
             "cpd",
+            "exact_disc",
             "start_s",
             "end_s",
             "source",
@@ -109,7 +115,11 @@ def compare(donor, corrected=None):
         donor=branch(donor, donor_key),
         corrected=branch(corrected, corr_key),
     )
+    if "initial_gas_area_m2" in donor:
+        result["initial_gas_area_m2"] = donor["initial_gas_area_m2"]
+        result["exact_disc"] = donor.get("exact_disc",False)
     if together:
+        difference = "phase_difference" if phase else "momentum_difference"
         hist = donor["paired_history"]
         times = [f["time_s"] for f in hist]
         h = 0.5 / donor["cpd"]
@@ -156,13 +166,26 @@ def compare(donor, corrected=None):
         result.update(
             events=events,
             first_full_area_difference_one_cell_s=first(
-                f["momentum_difference"]["area_l1_m2"] >= h * h for f in hist
+                f[difference]["area_l1_m2"] >= h * h for f in hist
             ),
             field_history=[
-                dict(time_s=f["time_s"], **f["momentum_difference"]) for f in hist
+                dict(time_s=f["time_s"], **f[difference]) for f in hist
             ],
         )
-    if donor.get("material_transport"):
+    if phase:
+        if donor.get("reference_holdout") is not None:
+            result["reference_holdout"] = donor["reference_holdout"]
+        result["native_plic"] = result.pop("donor")
+        result["phase_moments"] = result.pop("corrected")
+        if "trajectory_errors" in donor["methods"][donor_key]:
+            result["native_plic"]["trajectory_errors"] = donor["methods"][donor_key]["trajectory_errors"]
+            result["phase_moments"]["trajectory_errors"] = donor["methods"][corr_key]["trajectory_errors"]
+        if "reference_envelope" in donor["methods"][donor_key]:
+            result["native_plic"]["reference_envelope"] = donor["methods"][donor_key]["reference_envelope"]
+            result["phase_moments"]["reference_envelope"] = donor["methods"][corr_key]["reference_envelope"]
+        result["material_transport"] = donor.get("material_transport", False)
+        result["throughflow"] = donor.get("throughflow", False)
+    elif donor.get("material_transport"):
         result["material_fct"] = result.pop("corrected")
         result["bounded_fct"] = result.pop("donor")
     elif donor.get("throughflow"):
@@ -181,7 +204,20 @@ if __name__ == "__main__":
     parser.add_argument(
         "corrected", nargs="?", type=Path, help="independent corrected run"
     )
+    parser.add_argument("--reference-directory",type=Path,help="recalculate phase trajectory errors from recorded observations and matching source files")
     args = parser.parse_args()
     data = json.loads(args.run.read_text())
     other = json.loads(args.corrected.read_text()) if args.corrected else None
+    if args.reference_directory:
+        if not data.get("paired_phase") or other is not None:
+            parser.error("--reference-directory requires one paired phase run")
+        if __package__:
+            from .verify_hysing_featflow import records, summarize_phase_trajectories
+        else:
+            from verify_hysing_featflow import records, summarize_phase_trajectories
+        original = list(records(args.reference_directory, 2))
+        if {g:hashes for g,_,_,hashes in original} != data["files_sha256"]:
+            parser.error("trajectory reference digests differ from the archived run")
+        histories = {g:history for g,history,_,_ in original}
+        data["reference_holdout"] = summarize_phase_trajectories(data["methods"],data["paired_history"],histories)
     print(json.dumps(compare(data, other), indent=2, allow_nan=False))

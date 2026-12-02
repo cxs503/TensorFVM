@@ -1662,3 +1662,66 @@ def test_capillary_mode_projection_recovers_rate_and_orthogonal_kinetic_energy()
     assert result["residual_over_initial_excess"] == pytest.approx(.5*.02**2)
     assert result["kinetic_over_initial_excess"] == pytest.approx(
         result["mode_over_initial_excess"] + result["residual_over_initial_excess"])
+
+
+def test_reference_trajectory_rms_integrates_both_sets_of_knots():
+    from scripts.verify_hysing_featflow import integrated_history_errors
+    import numpy as np
+
+    # A triangular reference peak occurs entirely between numerical observations.
+    times = [2., 2.25, 3.]
+    fields = ("area_m2", "circularity", "centroid_y_m", "rise_velocity_m_s")
+    observations = [dict.fromkeys(fields, 1.) for t in times]
+    reference = np.array([[2., 1., 1., 1., 1.],
+                          [2.5, 1., 1., 1.2, 1.],
+                          [3., 1., 1., 1., 1.]])
+    result = integrated_history_errors(times, observations, {"control": reference})["control"]
+    y = result["centroid_y_m"]
+    assert y["rms"] == pytest.approx(.2/math.sqrt(3))
+    assert y["signed_mean"] == pytest.approx(-.1)
+    assert y["peak_time_s"] == 2.5
+    assert y["terminal_signed"] == 0.
+    assert result["rise_velocity_m_s"]["rms"] == 0.
+    with pytest.raises(ValueError, match="reference interval"):
+        integrated_history_errors([1., 2., 3.], observations, {"control": reference})
+
+
+def test_reference_envelope_resolves_interior_crossings():
+    import numpy as np
+    from scripts.verify_hysing_featflow import (
+        HISTORY_FIELDS, reference_envelope_errors, reference_trajectory_spread
+    )
+
+    t = [2., 3.]
+    def table(values):
+        return np.column_stack((t, *([values]*4)))
+    refs = dict(rising=table([0.,1.]), falling=table([1.,0.]), constant=table([.5,.5]))
+    obs = [dict.fromkeys(HISTORY_FIELDS,.75) for _ in t]
+    result = reference_envelope_errors(t,obs,refs)["circularity"]
+    assert result["within_reference_fraction"] == pytest.approx(.5)
+    assert result["outside_rms"] == pytest.approx(math.sqrt(2.*.25**3/3.))
+    assert result["peak_distance"] == pytest.approx(.25)
+    assert result["peak_time_s"] == 2.5
+    held_out = reference_trajectory_spread(refs, 2., 3.)
+    assert held_out["constant"]["circularity"]["within_reference_fraction"] == pytest.approx(1.)
+
+
+
+def test_published_zero_area_column_is_excluded_from_trajectory_reference():
+    import numpy as np
+    from scripts.verify_hysing_featflow import (
+        HISTORY_FIELDS, integrated_history_errors, reference_envelope_errors, reference_trajectory_spread
+    )
+
+    times = [2., 3.]
+    complete = np.ones((2,5))
+    complete[:,0] = times
+    missing = complete.copy()
+    missing[:,1] = 0.
+    refs = dict(TP2D=complete, MooNMD=missing)
+    observed = [dict.fromkeys(HISTORY_FIELDS,1.) for _ in times]
+    rows = integrated_history_errors(times, observed, refs)
+    assert "area_m2" not in rows["MooNMD"]
+    assert rows["MooNMD"]["centroid_y_m"]["rms"] == 0.
+    assert reference_envelope_errors(times,observed,refs)["area_m2"]["reference_groups"] == ["TP2D"]
+    assert "area_m2" not in reference_trajectory_spread(refs,2.,3.)["MooNMD"]

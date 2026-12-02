@@ -12,7 +12,7 @@ if __package__:
     from .verify_hysing_component_mass import component_inventory
     from .hysing_capillary_work import matched_forces
     from .hysing_moment_repair import repair
-    from .verify_hysing_featflow import records, SOURCE, polygon_gas_loop, satellite_offsets
+    from .verify_hysing_featflow import records, SOURCE, polygon_gas_loop, satellite_offsets, summarize_phase_trajectories, observe as observe_bubble
     from .verify_hysing_geometric_overlap import advance
     from .verify_hysing_moment_history import plic_moments
     from .verify_hysing_moment_step import trial
@@ -21,7 +21,7 @@ else:
     from verify_hysing_component_mass import component_inventory
     from hysing_capillary_work import matched_forces
     from hysing_moment_repair import repair
-    from verify_hysing_featflow import records, SOURCE, polygon_gas_loop, satellite_offsets
+    from verify_hysing_featflow import records, SOURCE, polygon_gas_loop, satellite_offsets, summarize_phase_trajectories, observe as observe_bubble
     from verify_hysing_geometric_overlap import advance
     from verify_hysing_moment_history import plic_moments
     from verify_hysing_moment_step import trial
@@ -104,11 +104,15 @@ def fragment_areas(gas,h):
                  excluded_m2=row["excluded_gas_m2"]) for row in rows]
 
 
-def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2,surface_stress=False,match_work=False,paired_forces=False,sharp_jump=False,paired_momentum=False,multidimensional=False,throughflow=False,material_transport=False):
+def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2,surface_stress=False,match_work=False,paired_forces=False,sharp_jump=False,paired_momentum=False,multidimensional=False,throughflow=False,material_transport=False,paired_phase=False,exact_disc=False):
     import copy
-    base=make_hysing_solver(2,n,"plic",solver_type=FeedbackSolver,mass_momentum=True,conservative_stress=True,
+    if paired_phase and any((paired_momentum, paired_forces, match_work, sharp_jump, surface_stress,
+                             moment_curvature, align_moment_normals)):
+        raise ValueError("paired phase transport uses common height/facet curvature and momentum")
+    base=make_hysing_solver(2,n,"plic",solver_type=FeedbackSolver,mass_momentum=True,exact_disc=exact_disc,conservative_stress=True,
                             harmonic_vertex=True,flux_corrected_momentum=True,implicit_viscous_stress=True,
                             pressure_preconditioner="amg")
+    initial_gas_area = float((1.-base.alpha).sum())*base.dx*base.dy
     for boundary in (1.5,2.,2.5):
         if boundary<=start:
             advance(base,boundary)
@@ -125,7 +129,10 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
     for key,s in solvers.items():
         s.mode="moments" if key in ("balanced_moments","alternate_momentum") else key
         s.corrected=(not corrected if key=="alternate_momentum" and not multidimensional else corrected)
-        s.material_transport=material_transport and key in ("moments","balanced_moments")
+        s.material_transport=material_transport and (key in ("moments","balanced_moments") or
+                                                    (paired_phase and key=="plic_donor"))
+        if paired_phase and key in ("moments", "plic_donor"):
+            s.tp.csf_curvature = "height_facet"
         if s.material_transport:
             s.tp.momentum_advection_scheme = "plic_material_fct"
         s.multidimensional=material_transport or throughflow or (multidimensional and key!="alternate_momentum")
@@ -142,12 +149,13 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
                 s.tp.csf_balance="sharp_facet"
             if surface_stress and key!="balanced_moments":
                 s.tp.csf_balance="facet_stress"
+    native_records = list(records(directory,2))
     reference={g:(polygon_cell_moments(traces,base.nx,base.ny,base.dx,base.dy),hashes)
-               for g,_,traces,hashes in records(directory,2)}
+               for g,_,traces,hashes in native_records}
     snapshots=[]
-    record_history=paired_forces or paired_momentum
+    record_history=paired_forces or paired_momentum or paired_phase
     if record_history:
-        native_tp=next(traces for group,_,traces,_ in records(directory,2) if group=="TP2D")
+        native_tp=next(traces for group,_,traces,_ in native_records if group=="TP2D")
         native=[polygon_gas_loop(points) for points in native_tp]
     def observe():
         state={}
@@ -158,10 +166,14 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
                              detached_m2=sum(c["area_m2"] for c in row["components"][1:]),
                              satellites=satellite_offsets(native,row["components"])) for row in inventory]
         frame=dict(time_s=solvers["baseline"].time,methods=state)
-        if paired_momentum:
-            a,b=solvers["moments"],solvers["alternate_momentum"]
+        if paired_phase:
+            frame["bubble"] = {key:observe_bubble(s.alpha,s.dx,s.dy,s.v) for key,s in solvers.items()}
+        if paired_momentum or paired_phase:
+            alternate = "plic_donor" if paired_phase else "alternate_momentum"
+            difference = "phase_difference" if paired_phase else "momentum_difference"
+            a,b=solvers["moments"],solvers[alternate]
             dp=a.p-b.p
-            frame["momentum_difference"]=dict(area_l1_m2=float((a.alpha-b.alpha).abs().sum())*a.dx*a.dy,
+            frame[difference]=dict(area_l1_m2=float((a.alpha-b.alpha).abs().sum())*a.dx*a.dy,
                 pressure_rms_pa=float((dp-dp.mean()).square().mean().sqrt()),
                 peak_face_velocity_m_s=max(float((getattr(a,k)-getattr(b,k)).abs().max()) for k in ("u","v")))
         snapshots.append(frame)
@@ -187,10 +199,14 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
         output[key]=dict(errors=errors,fragments=fragment_areas(f,s.dx),peak_divergence_per_s=peak_divergence[key],
                          gas_area_delta_m2=float((base.alpha-s.alpha).sum())*s.dx**2,
                          max_velocity_difference_from_baseline_m_s=max(float((getattr(s,k)-getattr(solvers["baseline"],k)).abs().max()) for k in ("u","v")))
+    reference_holdout = None
+    if paired_phase:
+        histories = {g:history for g,history,_,_ in native_records}
+        reference_holdout = summarize_phase_trajectories(output, snapshots, histories)
     for key,s in solvers.items():
         if s.match_work:
             output[key]["work_history"]=s.work_history
-    return dict(cpd=n,material_transport=material_transport,throughflow=throughflow or material_transport,multidimensional=multidimensional or throughflow or material_transport,paired_momentum=paired_momentum,sharp_jump=sharp_jump,paired_history=snapshots,match_work=match_work,surface_stress=surface_stress,facet_radius=facet_radius,corrected_momentum=corrected,moment_curvature=moment_curvature or align_moment_normals,aligned_normals=align_moment_normals,start_s=start,end_s=solvers["baseline"].time,steps=steps,methods=output,
+    return dict(cpd=n,exact_disc=exact_disc,initial_gas_area_m2=initial_gas_area,paired_phase=paired_phase,reference_holdout=reference_holdout,material_transport=material_transport,throughflow=throughflow or material_transport,multidimensional=multidimensional or throughflow or material_transport,paired_momentum=paired_momentum,sharp_jump=sharp_jump,paired_history=snapshots,match_work=match_work,surface_stress=surface_stress,facet_radius=facet_radius,corrected_momentum=corrected,moment_curvature=moment_curvature or align_moment_normals,aligned_normals=align_moment_normals,start_s=start,end_s=solvers["baseline"].time,steps=steps,methods=output,
                 source=SOURCE,reference_fragments={g:fragment_areas(r[0][0],base.dx) for g,r in reference.items()},
                 files_sha256={g:r[1] for g,r in reference.items()})
 
@@ -209,6 +225,8 @@ if __name__=="__main__":
     force.add_argument("--sharp-jump",action="store_true",help="apply a sharp capillary pressure jump between unlike phase centres")
     force.add_argument("--surface-stress",action="store_true",help="use the conservative facet stress in the phase-moment branch")
     parser.add_argument("--paired-forces",action="store_true",help="include a balanced moment branch on the same steps and record detached gas at each endpoint")
+    parser.add_argument("--exact-disc",action="store_true",help="initialize the gas area by disk/cell intersection in the common warm start")
+    parser.add_argument("--paired-phase",action="store_true",help="compare native PLIC and moment transport with common height/facet curvature and momentum")
     parser.add_argument("--paired-momentum",action="store_true",help="compare corrected and donor momentum with identical phase and force schemes on common steps")
     parser.add_argument("--material-momentum",action="store_true",help="transport fitted gas and liquid velocities separately against bounded mixture FCT")
     parser.add_argument("--throughflow-momentum",action="store_true",help="mix overdrawn donor transfers, optionally paired against the unsplit FCT control")
@@ -216,4 +234,4 @@ if __name__=="__main__":
     args=parser.parse_args()
     if args.cpd<8 or args.cpd%8 or not 1.5<=args.start<3.:
         parser.error("use a multiple of eight cells per diameter and a start time in [1.5,3)")
-    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius,args.surface_stress,args.match_work,args.paired_forces,args.sharp_jump,args.paired_momentum,args.multidimensional_momentum,args.throughflow_momentum,args.material_momentum),indent=2,allow_nan=False))
+    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius,args.surface_stress,args.match_work,args.paired_forces,args.sharp_jump,args.paired_momentum,args.multidimensional_momentum,args.throughflow_momentum,args.material_momentum,args.paired_phase,args.exact_disc),indent=2,allow_nan=False))

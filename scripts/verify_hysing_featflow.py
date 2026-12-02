@@ -176,6 +176,144 @@ def snapshot_errors(observed, time, histories):
     return dict(time_s=time, observed=observed, groups=result)
 
 
+HISTORY_FIELDS = ("area_m2", "circularity", "centroid_y_m", "rise_velocity_m_s")
+
+
+def reference_envelope_errors(times, observations, histories):
+    """Time-integrate distance to the range of independent, interpolated reference histories."""
+    from itertools import combinations
+
+    times = np.asarray(times, dtype=float)
+    if (
+        len(times) < 2
+        or len(times) != len(observations)
+        or not np.all(np.diff(times) > 0.0)
+    ):
+        raise ValueError("expected observations at strictly increasing times")
+    start, end = times[0], times[-1]
+    if not histories or any(
+        start < table[0, 0] or end > table[-1, 0] for table in histories.values()
+    ):
+        raise ValueError("trajectory extends beyond the common reference interval")
+    knots = times
+    for table in histories.values():
+        t = table[:, 0]
+        knots = np.union1d(knots, t[(t > start) & (t < end)])
+    result = {}
+    for col, field in enumerate(HISTORY_FIELDS, 1):
+        measured = np.interp(knots, times, [row[field] for row in observations])
+        # The MooNMD files fill the area column with zeros despite the finite bubble.
+        groups = [g for g,table in histories.items() if field != "area_m2" or np.any(table[:,col])]
+        if not groups:
+            continue
+        curves = [np.interp(knots,histories[g][:,0],histories[g][:,col]) for g in groups]
+        # Order can change inside an interval. Split both reference/reference
+        # and measured/reference crossings before integrating the envelope.
+        crossings = [knots]
+        for a, b in combinations([measured] + curves, 2):
+            difference = a - b
+            left, right = difference[:-1], difference[1:]
+            flip = ((left < 0.0) & (right > 0.0)) | ((left > 0.0) & (right < 0.0))
+            crossings.append(
+                knots[:-1][flip]
+                + np.diff(knots)[flip] * left[flip] / (left[flip] - right[flip])
+            )
+        nodes = np.unique(np.concatenate(crossings))
+        observed = np.interp(nodes, knots, measured)
+        references = np.stack([np.interp(nodes, knots, r) for r in curves])
+        lower, upper = references.min(axis=0), references.max(axis=0)
+        distance = np.maximum(np.maximum(lower - observed, observed - upper), 0.0)
+        # Interior midpoints classify open intervals even when an endpoint is a crossing.
+        mid = 0.5 * (observed[:-1] + observed[1:])
+        inside = (mid >= 0.5 * (lower[:-1] + lower[1:])) & (
+            mid <= 0.5 * (upper[:-1] + upper[1:])
+        )
+        dt = np.diff(nodes)
+        a, b = distance[:-1], distance[1:]
+        peak = int(np.argmax(distance))
+        result[field] = dict(
+            reference_groups=groups,
+            within_reference_fraction=float(dt[inside].sum() / (end - start)),
+            outside_rms=float(
+                np.sqrt(np.sum(dt * (a * a + a * b + b * b)) / (3.0 * (end - start)))
+            ),
+            peak_distance=float(distance[peak]),
+            peak_time_s=float(nodes[peak]),
+            terminal_distance=float(distance[-1]),
+        )
+    return result
+
+
+def reference_trajectory_spread(histories, start, end):
+    """Hold out each published group and compare it with the range of the others."""
+    result = {}
+    for group, table in histories.items():
+        if not table[0,0] <= start < end <= table[-1,0]:
+            raise ValueError("holdout interval extends beyond the published history")
+        times = np.r_[start, table[(table[:,0]>start) & (table[:,0]<end),0], end]
+        values = np.column_stack([np.interp(times, table[:,0], table[:,col]) for col in range(1,5)])
+        observed = [dict(zip(HISTORY_FIELDS,row)) for row in values]
+        others = {name:curve for name,curve in histories.items() if name!=group}
+        result[group] = reference_envelope_errors(times,observed,others)
+        if not np.any(table[:,1]):
+            result[group].pop("area_m2",None)
+    return result
+
+
+def integrated_history_errors(times, observations, histories):
+    """Integrate errors between piecewise-linear numerical and published trajectories."""
+    times = np.asarray(times, dtype=float)
+    if (
+        times.ndim != 1
+        or len(times) < 2
+        or len(observations) != len(times)
+        or not np.all(np.diff(times) > 0.0)
+    ):
+        raise ValueError("expected observations at strictly increasing times")
+    start, end = times[0], times[-1]
+    result = {}
+    for group, table in histories.items():
+        reference_times = table[:, 0]
+        if start < reference_times[0] or end > reference_times[-1]:
+            raise ValueError("trajectory extends beyond the reference interval")
+        knots = np.union1d(
+            times, reference_times[(reference_times > start) & (reference_times < end)]
+        )
+        dt = np.diff(knots)
+        errors = {}
+        for col, field in enumerate(HISTORY_FIELDS, 1):
+            if field == "area_m2" and not np.any(table[:,col]):
+                continue
+            actual = np.interp(knots, times, [value[field] for value in observations])
+            reference = np.interp(knots, reference_times, table[:, col])
+            difference = actual - reference
+            left, right = difference[:-1], difference[1:]
+            squared = np.sum(dt * (left**2 + left * right + right**2) / 3.0)
+            peak = np.argmax(np.abs(difference))
+            errors[field] = dict(
+                rms=float(np.sqrt(squared / (end - start))),
+                signed_mean=float(np.sum(dt * (left + right) / 2.0) / (end - start)),
+                peak_signed=float(difference[peak]),
+                peak_time_s=float(knots[peak]),
+                terminal_signed=float(difference[-1]),
+                terminal_reference=float(reference[-1]),
+            )
+        result[group] = errors
+    return result
+
+
+def summarize_phase_trajectories(methods, frames, histories):
+    """Summarize archived physical observations without advancing the coupled solvers."""
+    if not frames or any("bubble" not in frame for frame in frames):
+        raise ValueError("phase history does not contain whole-bubble observations")
+    times = [frame["time_s"] for frame in frames]
+    for key, method in methods.items():
+        observations = [frame["bubble"][key] for frame in frames]
+        method["trajectory_errors"] = integrated_history_errors(times, observations, histories)
+        method["reference_envelope"] = reference_envelope_errors(times, observations, histories)
+    return reference_trajectory_spread(histories, times[0], times[-1])
+
+
 def solver_extrema(solver, case, dt_factor):
     rows = []
     while True:

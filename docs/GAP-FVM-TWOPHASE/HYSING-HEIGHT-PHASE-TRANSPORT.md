@@ -1,0 +1,44 @@
+# Case 2 phase transport with common height/facet curvature and material momentum
+
+Advance the same warm-start state from 2 to 3 s on common adaptive steps. Use height/facet curvature and separate material momentum transfers on both branches. One branch transports gas by native split PLIC. The other also advects cell first moments and uses them in the geometric phase fluxes. Its capillary force uses the volume fraction, just as in the native branch. The kinetic-energy comparison on the oscillating drop motivated this control. [Capillary mode energies](HYSING-CAPILLARY-MODE-ENERGY.md) · [Measurements, time brackets and source digests](artifacts/leg_hysing/height_phase_transport.json)
+
+Compare the full gas field with the three original polygons. Use four-neighbour connectivity at half gas fraction for the left satellite. Its centroid uses the transported moments when available and reconstructed moments in native PLIC. A dash indicates an absent component. The areas are relative to the original TP2D satellite.
+
+| Cells per diameter | Phase transport | Steps | TP2D L1 (cm²) | FreeLIFE L1 (cm²) | MooNMD L1 (cm²) | Left area (%) | Left Δy (mm) |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 16 | native_plic | 60 | 237.88 | 271.18 | 184.49 | 233.81 | +49.22 |
+| 16 | phase_moments | 60 | 253.97 | 286.34 | 221.78 | 123.10 | +37.73 |
+
+## Error over the trajectory
+
+Observe centroid and rise speed with the same gas-volume-weighted cell-centre rule on both branches. Circularity uses the half-fraction contour perimeter. The MooNMD file supplies zeros throughout its area column. Area comparisons use TP2D and FreeLIFE. The geometric MooNMD errors above use the independently supplied polygon. Compute RMS using the union of actual solver endpoints and the corresponding group's original observation times. On each interval integrate the square of the linearly interpolated error exactly. The archive includes the signed mean, largest signed discrepancy and its time, and terminal signed error.
+
+| Cells per diameter | Phase transport | Group | Area RMS (cm²) | Circularity RMS | Height RMS (mm) | Rise-speed RMS (mm/s) |
+|---:|---|---|---:|---:|---:|---:|
+| 16 | native_plic | TP2D | 6.7348 | 0.0445 | 2.7129 | 10.4477 |
+| 16 | native_plic | FreeLIFE | 6.8070 | 0.1366 | 5.8503 | 6.4556 |
+| 16 | native_plic | MooNMD | — | 0.0982 | 2.1869 | 7.5536 |
+| 16 | phase_moments | TP2D | 6.7348 | 0.0527 | 3.6228 | 8.5123 |
+| 16 | phase_moments | FreeLIFE | 6.8070 | 0.1411 | 4.9448 | 8.1258 |
+| 16 | phase_moments | MooNMD | — | 0.1012 | 3.1238 | 6.2401 |
+
+The range spanned by the three reference groups varies with time. Insert all crossings of the measured and reference segments before integrating the time spent inside the range and the RMS distance outside it. This range describes inter-code spread. The archive also holds out each published group and compares it with the other two on the same interval. The last column uses cm² for area, millimetres for height, mm/s for speed and unitless circularity.
+
+| Cells per diameter | Phase transport | Observable | Time inside range (%) | RMS outside |
+|---:|---|---|---:|---:|
+| 16 | native_plic | area_m2 | 0.00 | 6.7320 |
+| 16 | native_plic | circularity | 50.14 | 0.0369 |
+| 16 | native_plic | centroid_y_m | 100.00 | 0.0000 |
+| 16 | native_plic | rise_velocity_m_s | 61.16 | 5.4715 |
+| 16 | phase_moments | area_m2 | 0.00 | 6.7320 |
+| 16 | phase_moments | circularity | 40.04 | 0.0439 |
+| 16 | phase_moments | centroid_y_m | 100.00 | 0.0000 |
+| 16 | phase_moments | rise_velocity_m_s | 67.62 | 5.1202 |
+
+```sh
+export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 16 --start 2 --paired-phase --material-momentum > phase.json
+python scripts/compare_hysing_momentum_history.py phase.json
+```
+
+At 16 cells per diameter the centroid lies within the reference range throughout the final second on both branches. The rise speed lies inside it for 61.16% of the interval with native PLIC and 67.62% with transported moments. Both branches begin this interval with 0.19702148 m² of gas. The analytic initial disk has area π(0.25 m)² = 0.19634954 m², a difference of 6.72 cm². The factory's four-by-four subcell initialization is shared by the two branches. The `--exact-disc` option repeats the entire warm start with disk/cell intersection areas.
