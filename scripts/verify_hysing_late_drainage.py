@@ -104,9 +104,11 @@ def drainage(solver, fields, dt_factor=1.):
 
 
 def run(n, checkout, late_curvature, late_reconstruction="youngs", pressure_preconditioner="jacobi",
-        exact_disc=False, late_dt_factor=1., measure_overlap=False, reconstruction_start_s=2.5, half_face_velocities=False, directional_momentum=False, plic_gravity=False):
+        exact_disc=False, late_dt_factor=1., measure_overlap=False, reconstruction_start_s=2.5, half_face_velocities=False, directional_momentum=False, plic_gravity=False, curvature_start_s=2.5):
     if reconstruction_start_s not in (1., 1.5, 2., 2.5):
         raise ValueError("switch reconstruction at an existing observation time")
+    if curvature_start_s not in (1., 1.5, 2., 2.5):
+        raise ValueError("switch curvature at an existing observation time")
     solver = make_hysing_solver(2, n, "plic", mass_momentum=True, conservative_stress=True,
                                 harmonic_vertex=True, record_plic_fluxes=True, pressure_preconditioner=pressure_preconditioner,
                                 exact_disc=exact_disc, half_face_velocities=half_face_velocities, directional_momentum=directional_momentum, plic_gravity=plic_gravity)
@@ -115,11 +117,13 @@ def run(n, checkout, late_curvature, late_reconstruction="youngs", pressure_prec
         window(solver, end)
         if end == reconstruction_start_s:
             solver.tp.plic_reconstruction = late_reconstruction
-    solver.tp.csf_curvature = late_curvature
+        if end == curvature_start_s:
+            solver.tp.csf_curvature = late_curvature
     result = drainage(solver, reference_fields(checkout, n), late_dt_factor)
     if measure_overlap:
         result["geometric_overlap"] = geometric_overlap(solver.alpha, solver.dx, solver.dy, checkout, late_reconstruction)
     result["pressure_preconditioner"] = pressure_preconditioner
+    result["curvature_start_s"] = curvature_start_s
     result["plic_gravity"] = plic_gravity
     result["directional_momentum"] = directional_momentum
     result["half_face_velocities"] = half_face_velocities
@@ -162,6 +166,8 @@ if __name__ == "__main__":
     parser.add_argument("--geometric-overlap", action="store_true", help="intersect the final PLIC field with the reference polygons")
     parser.add_argument("--late-dt-factor", type=float, default=1., help="fraction of the stable time step after 2.5 s")
     parser.add_argument("--late-curvature", choices=("divergence", "facet_normal", "adaptive_height", "height_fourth"), default="divergence")
+    parser.add_argument("--curvature-start", choices=(1., 1.5, 2., 2.5), type=float, default=2.5,
+                        help="switch curvature after this existing observation time (seconds)")
     parser.add_argument("--reconstruction-start", choices=(1., 1.5, 2., 2.5), type=float, default=2.5,
                         help="time of the PLIC change on the existing integration schedule (seconds)")
     parser.add_argument("--late-reconstruction", choices=("youngs", "elvira"), default="youngs")
@@ -175,5 +181,5 @@ if __name__ == "__main__":
         parser.error("late dt factor must lie in (0, 1]")
     runs = {n: run(n, args.lethe_checkout, args.late_curvature, args.late_reconstruction,
                    args.pressure_preconditioner, args.exact_disc, args.late_dt_factor, args.geometric_overlap,
-                   args.reconstruction_start, args.half_face_velocities, args.directional_momentum, args.plic_gravity_potential) for n in args.cpd}
+                   args.reconstruction_start, args.half_face_velocities, args.directional_momentum, args.plic_gravity_potential, args.curvature_start) for n in args.cpd}
     print(json.dumps(report(runs), indent=2, allow_nan=False))

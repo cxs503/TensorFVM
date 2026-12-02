@@ -760,7 +760,8 @@ def test_late_drainage_time_refinement_rejects_invalid_factors():
     (2., ["youngs", "youngs", "youngs", "elvira"]),
     (2.5, ["youngs", "youngs", "youngs", "youngs"]),
 ])
-def test_late_reconstruction_switch_keeps_the_existing_integration_times(monkeypatch, switch, expected_methods):
+@pytest.mark.parametrize("curvature_start", [1.5, 2.5])
+def test_late_reconstruction_switch_keeps_the_existing_integration_times(monkeypatch, switch, expected_methods, curvature_start):
     from scripts import verify_hysing_late_drainage as benchmark
 
     visits = []
@@ -769,14 +770,17 @@ def test_late_reconstruction_switch_keeps_the_existing_integration_times(monkeyp
     monkeypatch.setattr(benchmark, "reference_fields", lambda checkout, n: {})
     monkeypatch.setattr(benchmark, "drainage", lambda solver, fields, dt:
                         dict(reconstruction=solver.tp.plic_reconstruction, curvature=solver.tp.csf_curvature))
-    result = benchmark.run(8, None, "facet_normal", "elvira", reconstruction_start_s=switch)
-    assert visits == list(zip((1., 1.5, 2., 2.5), expected_methods, ["divergence"]*4))
+    result = benchmark.run(8, None, "facet_normal", "elvira", reconstruction_start_s=switch, curvature_start_s=curvature_start)
+    ends = (1., 1.5, 2., 2.5)
+    expected_curvatures = ["divergence" if t <= curvature_start else "facet_normal" for t in ends]
+    assert visits == list(zip(ends, expected_methods, expected_curvatures))
+    assert result["curvature_start_s"] == curvature_start
     assert result["reconstruction"] == "elvira"
     assert result["curvature"] == "facet_normal"
     assert result["reconstruction_start_s"] == switch
 
 
-@pytest.mark.parametrize(("key", "changed"), [("late_dt_factor", .5), ("reconstruction_start_s", 2.), ("directional_momentum", True), ("plic_gravity", True)])
+@pytest.mark.parametrize(("key", "changed"), [("late_dt_factor", .5), ("curvature_start_s", 2.), ("reconstruction_start_s", 2.), ("directional_momentum", True), ("plic_gravity", True)])
 def test_paired_initialization_rejects_different_late_transport_settings(key, changed):
     from scripts.compare_hysing_initialization import compare
 

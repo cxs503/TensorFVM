@@ -59,6 +59,17 @@ Switch from divergence curvature to the three- or five-column estimator at the s
 
 At 16 cells both branches retain four detached contours. At 32 cells both give a single main contour, with slightly larger FreeLIFE and MooNMD overlap for the five-column stencil. At 64 cells both give one main contour and geometric skirt Jaccard below 10⁻¹² against all three references. Switching curvature at 2.5 s therefore fails to recover the fine-grid skirt. At this switch time the baseline already contains less than two full cells of gas below the skirt cut. [Coupled endpoints, flux budgets and reference contours](artifacts/leg_hysing/coupled_height_curvature.json)
 
+## Curvature during skirt retreat
+
+Switch from divergence to five-column height curvature at 2.0 s, when the reference baseline still holds over 550 equivalent full cells of gas below the skirt cut on the 64-cell mesh. Both switch times keep the same integration schedule. The donor area measures gas in the paired boxes above the skirt cut at 2.5 s. The last three columns give terminal geometric skirt Jaccard. [Earlier switch and gas budgets](artifacts/leg_hysing/coupled_early_height_curvature.json) · [Baseline skirt retreat](HYSING-GEOMETRIC-OVERLAP.md)
+
+| Cells per diameter | Switch (s) | Donor gas at 2.5 s (m²) | Terminal height (m) | Detached contours | TP2D | FreeLIFE | MooNMD |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 16 | 2.0 | 0.0094216 | 1.146900 | 4 | < 1e-12 | 0.00888 | 0.12090 |
+| 16 | 2.5 | 0.0094078 | 1.147163 | 4 | < 1e-12 | 0.00198 | 0.05289 |
+
+At 16 cells the earlier switch increases overlap with FreeLIFE and MooNMD. TP2D remains below 10⁻¹², and both runs produce four detached contours.
+
 ## Reproduce
 
 ```sh
@@ -72,6 +83,7 @@ python scripts/verify_hysing_fragment_equilibrium.py --cpd 16 32 64 --curvature 
 # LETHE contains the reference contour revision 156cc051038a296fb16897f1a942c54d6b3b44ba.
 python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 32 64 --pressure-preconditioner amg --late-curvature adaptive_height --geometric-overlap
 python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 32 64 --pressure-preconditioner amg --late-curvature height_fourth --geometric-overlap
+python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 --pressure-preconditioner amg --late-curvature height_fourth --curvature-start 2 --geometric-overlap
 python scripts/verify_hysing_units.py --duration .1 --vof-scheme plic --mass-momentum --conservative-stress --harmonic-vertex --pressure-preconditioner amg --curvature height_fourth
 ```
 
