@@ -12,9 +12,9 @@ import torch
 from tensorfvm.twophase_gap.hysing_gate import interface_geometry, gas_inventory_below
 
 if __package__:
-    from .extract_hysing_shape_reference import read_traces, SKIRT_CUT_M
+    from .extract_hysing_shape_reference import read_traces, SKIRT_CUT_M, donor_band_slices
 else:
-    from extract_hysing_shape_reference import read_traces, SKIRT_CUT_M
+    from extract_hysing_shape_reference import read_traces, SKIRT_CUT_M, donor_band_slices
 
 
 def cell_fractions(traces, nx, ny, dx, dy):
@@ -104,7 +104,10 @@ def sample(traces, n, reference):
     geom = interface_geometry(alpha, h, h)
     inventory = gas_inventory_below(alpha, h, h, SKIRT_CUT_M)
     expected = reference["digitized_traces"]
+    rows, left, right = donor_band_slices(h, h)
+    donor_area = [float(gas[rows, side].sum())*h*h for side in (left, right)]
     return dict(cells_per_diameter=n, **inventory, contour=geom,
+                donor_band_left_m2=donor_area[0], donor_band_right_m2=donor_area[1],
                 total_area_residual_m2=inventory["total_gas_m2"]-sum(t["chord_closed_area_m2"] for t in expected),
                 cut_area_residual_m2=inventory["gas_below_cut_m2"]-sum(t["area_below_cut_m2"] for t in expected))
 

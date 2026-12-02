@@ -19,6 +19,8 @@ The finer boxes receive more rising gas through the lower face. Most of that ext
 
 From 2 to 2.5 s the finer boxes receive 0.004690 m² more upward gas through the lower face and accumulate an extra 0.004216 m². In the following half second they lose this excess: their inventory falls to 0.000104 m², compared with 0.002452 m² on the coarse mesh. Fine-minus-coarse net export through the upper face in that last half second is +0.004665 m² and through the centre side is +0.001876 m². The next fragment-formation comparison should resolve the interface as it crosses the upper and centre boundaries during this drainage interval. [Raw directional transfers through all four faces](artifacts/leg_hysing/donor_band_budget.json)
 
+The independent final contours also constrain storage inside these two boxes. They contain 0.0001510 m² (TP2D), 0.0025304 m² (FreeLIFE) and 0.0014465 m² (MooNMD). Exact integration at 8, 16, 32 and 64 cells per diameter agrees to within 2e-15 m² for each group. The nominal 32-cell inventory is closest to TP2D (−31.2%), while the 16-cell inventory is closest to FreeLIFE (−3.1%). This local spatial disagreement matters when ranking the same two implementations by their final skirts. [Pinned reference geometry and separate left/right integrals](artifacts/leg_hysing/donor_band_budget.json)
+
 ## Reproduction
 
 ```sh
@@ -26,4 +28,5 @@ export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_hysing_return_flow.py --cpd 16 --factors 1 --donor-band > donor16.json
 python scripts/verify_hysing_return_flow.py --cpd 32 --factors 1 --donor-band > donor32.json
 python scripts/summarize_hysing_return_flow.py donor16.json donor32.json
+python scripts/verify_hysing_reference_grid.py /path/to/lethe
 ```

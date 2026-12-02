@@ -12,6 +12,20 @@ import subprocess
 SKIRT_CUT_M = 13 / 16
 
 
+def donor_band_slices(dx, dy):
+    """Return the two mirror-image boxes on a grid aligned with their boundaries."""
+    def face(x, h):
+        index = round(x / h)
+        if not math.isclose(index*h, x, abs_tol=1.e-14, rel_tol=0.):
+            raise ValueError("donor band edges must coincide with mesh faces")
+        return index
+
+    left = slice(face(.125, dx), face(.25, dx))
+    right = slice(face(.75, dx), face(.875, dx))
+    rows = slice(face(SKIRT_CUT_M, dy), face(SKIRT_CUT_M+.125, dy))
+    return rows, left, right
+
+
 def polygon_area(points):
     return 0.5 * abs(sum(x0*y1 - y0*x1 for (x0, y0), (x1, y1)
                          in zip(points, points[1:] + points[:1])))

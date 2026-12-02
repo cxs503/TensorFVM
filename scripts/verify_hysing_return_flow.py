@@ -9,10 +9,10 @@ import torch
 from tensorfvm.twophase_gap.hysing_gate import gas_inventory_below
 
 if __package__:
-    from .extract_hysing_shape_reference import SKIRT_CUT_M
+    from .extract_hysing_shape_reference import SKIRT_CUT_M, donor_band_slices
     from .verify_hysing_units import make_hysing_solver
 else:
-    from extract_hysing_shape_reference import SKIRT_CUT_M
+    from extract_hysing_shape_reference import SKIRT_CUT_M, donor_band_slices
     from verify_hysing_units import make_hysing_solver
 
 
@@ -38,16 +38,7 @@ class DonorBandBudget:
 
     def __init__(self, solver):
         dx, dy = solver.dx, solver.dy
-
-        def face(x, h):
-            index = round(x / h)
-            if not math.isclose(index*h, x, abs_tol=1.e-14, rel_tol=0.):
-                raise ValueError("donor band edges must coincide with mesh faces")
-            return index
-
-        self.left = slice(face(.125, dx), face(.25, dx))
-        self.right = slice(face(.75, dx), face(.875, dx))
-        self.rows = slice(face(SKIRT_CUT_M, dy), face(SKIRT_CUT_M+.125, dy))
+        self.rows, self.left, self.right = donor_band_slices(dx, dy)
         self.area = dx*dy
         self.initial = self.inventory(1.-solver.alpha)
         self.incoming = solver.alpha.new_zeros(4)

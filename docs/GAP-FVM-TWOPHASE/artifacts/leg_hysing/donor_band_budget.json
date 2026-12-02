@@ -275,5 +275,82 @@
       "downward_gas_m2": 0.010502046263141437,
       "residual_m2": 5.204170427930421e-18
     }
+  },
+  "reference_at_3s": {
+    "TP2D": {
+      "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_TP2D.csv",
+      "runs": [
+        {
+          "cells_per_diameter": 8,
+          "donor_band_left_m2": 7.394035204401185e-05,
+          "donor_band_right_m2": 7.705341021245662e-05
+        },
+        {
+          "cells_per_diameter": 16,
+          "donor_band_left_m2": 7.39403520440118e-05,
+          "donor_band_right_m2": 7.705341021245654e-05
+        },
+        {
+          "cells_per_diameter": 32,
+          "donor_band_left_m2": 7.394035204401197e-05,
+          "donor_band_right_m2": 7.705341021245707e-05
+        },
+        {
+          "cells_per_diameter": 64,
+          "donor_band_left_m2": 7.394035204401136e-05,
+          "donor_band_right_m2": 7.705341021245809e-05
+        }
+      ]
+    },
+    "FreeLIFE": {
+      "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_FreeLIFE.csv",
+      "runs": [
+        {
+          "cells_per_diameter": 8,
+          "donor_band_left_m2": 0.0013327799489746086,
+          "donor_band_right_m2": 0.0011976538968896107
+        },
+        {
+          "cells_per_diameter": 16,
+          "donor_band_left_m2": 0.0013327799489746086,
+          "donor_band_right_m2": 0.0011976538968896107
+        },
+        {
+          "cells_per_diameter": 32,
+          "donor_band_left_m2": 0.0013327799489746088,
+          "donor_band_right_m2": 0.0011976538968896105
+        },
+        {
+          "cells_per_diameter": 64,
+          "donor_band_left_m2": 0.0013327799489746088,
+          "donor_band_right_m2": 0.001197653896889611
+        }
+      ]
+    },
+    "MooNMD": {
+      "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_MooNMD.csv",
+      "runs": [
+        {
+          "cells_per_diameter": 8,
+          "donor_band_left_m2": 0.0006575501621338342,
+          "donor_band_right_m2": 0.0007889715593437218
+        },
+        {
+          "cells_per_diameter": 16,
+          "donor_band_left_m2": 0.0006575501621338342,
+          "donor_band_right_m2": 0.0007889715593437227
+        },
+        {
+          "cells_per_diameter": 32,
+          "donor_band_left_m2": 0.0006575501621338344,
+          "donor_band_right_m2": 0.0007889715593437222
+        },
+        {
+          "cells_per_diameter": 64,
+          "donor_band_left_m2": 0.0006575501621338343,
+          "donor_band_right_m2": 0.0007889715593437222
+        }
+      ]
+    }
   }
 }
