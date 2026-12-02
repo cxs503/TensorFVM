@@ -40,6 +40,7 @@ from .two_phase_vof import (
     VOFTransport,
     TwoPhaseProperties,
     balanced_csf_face_forces,
+    facet_surface_stress_forces,
     mixture_density,
     mixture_viscosity,
 )
@@ -171,6 +172,7 @@ class TwoPhaseConfig:
     # pressure gradient uses (Francois et al. 2006); ``"legacy"`` averages the
     # cell-centred force, which leaves a residual curl that drives spurious
     # currents growing with resolution (see docs/two-phase-csf-balance/).
+    # "facet_stress" takes the MAC divergence of shared interfacial stresses.
     csf_balance: str = "balanced"
     #: Brackbill--Kothe--Zemach smoothing passes applied to alpha before the
     #: normals/curvature are differentiated (0 = legacy, unsmoothed).
@@ -922,6 +924,8 @@ class TwoPhaseSolver:
         if (self.props is None or not self.props.surface_tension
                 or self.props.sigma == 0.0):
             return None, None
+        if self.tp.csf_balance == "facet_stress":
+            return facet_surface_stress_forces(self.alpha, self.props.sigma, self.dx, self.dy)
         if getattr(self.tp, 'csf_balance', 'balanced') == 'balanced':
             return balanced_csf_face_forces(
                 self.alpha, self.props.sigma, self.dx, self.dy,

@@ -32,7 +32,7 @@ def run(n,vertices,aspect):
                 relative_polygon_area_error=abs(float(gas.sum())*dx*dy/(np.pi*radius**2)-1.),methods=result)
 
 
-def pressure_step(n,vertices,steps=1,*,end_time=None):
+def pressure_step(n,vertices,steps=1,*,end_time=None,surface_stress=False):
     from dataclasses import replace
     from tensorfvm.two_phase_solver import GridConfig
     from tensorfvm.twophase_gap import make_hysing_solver
@@ -48,9 +48,14 @@ def pressure_step(n,vertices,steps=1,*,end_time=None):
                                 harmonic_vertex=True,implicit_viscous_stress=True,pressure_preconditioner="amg")
     output={}
     solvers={}
-    for name in ("known","elvira","moments","aligned"):
+    methods=["known","elvira","moments","aligned"]
+    if surface_stress:
+        methods.append("surface_stress")
+    for name in methods:
         cls=KnownCurvature if name=="known" else FeedbackSolver
         config=replace(template.tp,gravity=0.,csf_curvature="component_facet")
+        if name=="surface_stress":
+            config.csf_balance="facet_stress"
         solver=cls(GridConfig(nx=n,ny=n,length=1.,height=1.),config)
         solver.radius=radius
         solver.set_alpha(1.-gas)
@@ -58,7 +63,7 @@ def pressure_step(n,vertices,steps=1,*,end_time=None):
             solver.mode="moments"
             solver.moments=gas_m.clone()
             solver.moment_curvature=name!="elvira"
-            solver.align_moment_normals=name=="aligned"
+            solver.align_moment_normals=name in ("aligned","surface_stress")
         jump=config.sigma/radius
         centred=gas-gas.mean()
         solver.p=jump*centred
@@ -88,6 +93,7 @@ if __name__=="__main__":
     p.add_argument("--vertices",nargs="+",type=int,default=[2048,4096])
     p.add_argument("--aspect",nargs="+",type=float,default=[1.,1.5])
     p.add_argument("--pressure-step",action="store_true",help="advance one static Young-Laplace step on square grids")
+    p.add_argument("--surface-stress",action="store_true",help="include conservative facet stresses in the pressure comparison")
     duration=p.add_mutually_exclusive_group()
     duration.add_argument("--end-time",type=float,help="common physical endpoint in seconds for the static comparison")
     duration.add_argument("--steps",type=int,default=1,help="matched stable projection steps in the static pressure comparison")
@@ -96,6 +102,6 @@ if __name__=="__main__":
         p.error("supply a positive finite physical endpoint")
     if args.steps<1 or min(args.cells)<8 or min(args.vertices)<8 or not all(0.<v<=2. for v in args.aspect):
         p.error("use at least eight cells and vertices and aspect ratios in (0,2]")
-    results=([pressure_step(n,v,args.steps,end_time=args.end_time) for n in args.cells for v in args.vertices] if args.pressure_step else
+    results=([pressure_step(n,v,args.steps,end_time=args.end_time,surface_stress=args.surface_stress) for n in args.cells for v in args.vertices] if args.pressure_step else
              [run(n,v,a) for n in args.cells for v in args.vertices for a in args.aspect])
     print(json.dumps(results,indent=2,allow_nan=False))

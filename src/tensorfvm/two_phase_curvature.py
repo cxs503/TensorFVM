@@ -314,28 +314,10 @@ def _enclosed_interface(alpha, radius):
     return liquid | gas
 
 
-def facet_normal_curvature(alpha, dx, dy, *, smoothing=3, oriented=False, preserve_enclosed=False, phase_moments=None,
-                           align_moment_normals=False, facet_radius=2):
-    """Fit the variation of PLIC unit normals on a 3×3 or 5×5 patch.
-
-    On a circle the difference of two outward unit normals is exactly the
-    signed curvature times the displacement between their points. Subtracting
-    local weighted means removes the circle centre from the fit. On a line
-    all normals agree. Use smoothed divergence when the patch has insufficient
-    interfacial extent for the slope to be determined. With oriented=True,
-    weight neighbours by their positive normal alignment with the nearest
-    facet midpoint to avoid fitting across opposing sides of a thin layer.
-    With preserve_enclosed, use all facet orientations for a small component
-    surrounded by a single pure phase on the rim of a 13 × 13 neighbourhood.
-    Optional phase_moments are the integrals of (x-.5,y-.5) over the alpha
-    phase in unit-cell coordinates. They orient the facets where identifiable.
-    align_moment_normals weights their direction by squared positive alignment
-    with the ELVIRA normal before fitting the surface curvature.
-    """
+def _facet_geometry(alpha, dx, dy, phase_moments, align_moment_normals):
+    """Return length, centred midpoint and unit normal in coordinates scaled by min(dx,dy)."""
     from .vof_plic import moment_aligned_normal, plane_constant, reconstruct
 
-    if type(facet_radius) is not int or facet_radius not in (1, 2):
-        raise ValueError("facet_radius must be one or two cells")
     if align_moment_normals and phase_moments is None:
         raise ValueError("moment-normal alignment requires phase moments")
     normal, cut = reconstruct(alpha, method="elvira")
@@ -373,7 +355,32 @@ def facet_normal_curvature(alpha, dx, dy, *, smoothing=3, oriented=False, preser
     weight = (hi - lo).clamp_min(0.) * torch.hypot(ny * sx, nx * sy)
     weight = torch.where((alpha > 1.e-12) & (alpha < 1. - 1.e-12), weight, 0.)
     norm = torch.hypot(nx / sx, ny / sy)
-    fields = torch.stack((weight, mx, my, nx / (norm * sx), ny / (norm * sy)))
+    return weight, mx, my, nx / (norm * sx), ny / (norm * sy)
+
+
+def facet_normal_curvature(alpha, dx, dy, *, smoothing=3, oriented=False, preserve_enclosed=False, phase_moments=None,
+                           align_moment_normals=False, facet_radius=2):
+    """Fit the variation of PLIC unit normals on a 3×3 or 5×5 patch.
+
+    On a circle the difference of two outward unit normals is exactly the
+    signed curvature times the displacement between their points. Subtracting
+    local weighted means removes the circle centre from the fit. On a line
+    all normals agree. Use smoothed divergence when the patch has insufficient
+    interfacial extent for the slope to be determined. With oriented=True,
+    weight neighbours by their positive normal alignment with the nearest
+    facet midpoint to avoid fitting across opposing sides of a thin layer.
+    With preserve_enclosed, use all facet orientations for a small component
+    surrounded by a single pure phase on the rim of a 13 × 13 neighbourhood.
+    Optional phase_moments are the integrals of (x-.5,y-.5) over the alpha
+    phase in unit-cell coordinates. They orient the facets where identifiable.
+    align_moment_normals weights their direction by squared positive alignment
+    with the ELVIRA normal before fitting the surface curvature.
+    """
+    if type(facet_radius) is not int or facet_radius not in (1, 2):
+        raise ValueError("facet_radius must be one or two cells")
+    h = min(dx, dy)
+    sx, sy = dx / h, dy / h
+    fields = torch.stack(_facet_geometry(alpha, dx, dy, phase_moments, align_moment_normals))
     width = 2 * facet_radius + 1
     padded = torch.nn.functional.pad(fields, (facet_radius,) * 4)
     w, x, y, u, v = padded.unfold(1, width, 1).unfold(2, width, 1).unbind(0)

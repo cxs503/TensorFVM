@@ -5,7 +5,7 @@ from pathlib import Path
 
 import torch
 from tensorfvm.two_phase_solver import TwoPhaseSolver, _limit_dual_momentum_flux
-from tensorfvm.two_phase_vof import balanced_csf_face_forces
+from tensorfvm.two_phase_vof import balanced_csf_face_forces,facet_surface_stress_forces
 from tensorfvm.twophase_gap import make_hysing_solver
 
 if __package__:
@@ -83,6 +83,9 @@ class FeedbackSolver(TwoPhaseSolver):
     def _csf_face_forces(self):
         if self.mode!="moments" or not self.moment_curvature:
             return super()._csf_face_forces()
+        if self.tp.csf_balance=="facet_stress":
+            return facet_surface_stress_forces(self.alpha,self.props.sigma,self.dx,self.dy,
+                    phase_moments=-self.moments,align_moment_normals=self.align_moment_normals)
         return balanced_csf_face_forces(self.alpha,self.props.sigma,self.dx,self.dy,
             smoothing=self.tp.csf_smoothing,curvature=self.tp.csf_curvature,
             right_angle_sidewalls=self.tp.csf_right_angle_sidewalls,
@@ -116,7 +119,7 @@ def fragment_areas(gas,h):
                  excluded_m2=row["excluded_gas_m2"]) for row in rows]
 
 
-def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2):
+def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2,surface_stress=False):
     import copy
     base=make_hysing_solver(2,n,"plic",solver_type=FeedbackSolver,mass_momentum=True,conservative_stress=True,
                             harmonic_vertex=True,flux_corrected_momentum=True,implicit_viscous_stress=True,
@@ -136,6 +139,8 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
         s.align_moment_normals=align_moment_normals
         if key=="moments":
             s.tp.csf_facet_radius=facet_radius
+            if surface_stress:
+                s.tp.csf_balance="facet_stress"
     solvers["moments"].moments=plic_moments(base.alpha)
     reference={g:(polygon_cell_moments(traces,base.nx,base.ny,base.dx,base.dy),hashes)
                for g,_,traces,hashes in records(directory,2)}
@@ -157,7 +162,7 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
         output[key]=dict(errors=errors,fragments=fragment_areas(f,s.dx),peak_divergence_per_s=peak_divergence[key],
                          gas_area_delta_m2=float((base.alpha-s.alpha).sum())*s.dx**2,
                          max_velocity_difference_from_baseline_m_s=max(float((getattr(s,k)-getattr(solvers["baseline"],k)).abs().max()) for k in ("u","v")))
-    return dict(cpd=n,facet_radius=facet_radius,corrected_momentum=corrected,moment_curvature=moment_curvature or align_moment_normals,aligned_normals=align_moment_normals,start_s=start,end_s=solvers["baseline"].time,steps=steps,methods=output,
+    return dict(cpd=n,surface_stress=surface_stress,facet_radius=facet_radius,corrected_momentum=corrected,moment_curvature=moment_curvature or align_moment_normals,aligned_normals=align_moment_normals,start_s=start,end_s=solvers["baseline"].time,steps=steps,methods=output,
                 source=SOURCE,reference_fragments={g:fragment_areas(r[0][0],base.dx) for g,r in reference.items()},
                 files_sha256={g:r[1] for g,r in reference.items()})
 
@@ -171,7 +176,8 @@ if __name__=="__main__":
     parser.add_argument("--moment-curvature",action="store_true",help="orient surface tension facets with the transported phase moments")
     parser.add_argument("--aligned-moment-curvature",action="store_true",help="weight the moment orientation by its alignment with ELVIRA")
     parser.add_argument("--facet-radius",type=int,choices=(1,2),default=2,help="curvature fit radius in the phase-moment branch")
+    parser.add_argument("--surface-stress",action="store_true",help="use the conservative facet stress in the phase-moment branch")
     args=parser.parse_args()
     if args.cpd<8 or args.cpd%8 or not 1.5<=args.start<3.:
         parser.error("use a multiple of eight cells per diameter and a start time in [1.5,3)")
-    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius),indent=2,allow_nan=False))
+    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius,args.surface_stress),indent=2,allow_nan=False))

@@ -1458,3 +1458,16 @@ def test_analytic_ellipse_reference_and_compact_curvature_fit():
     report=run(64,4.,31.,2048)
     assert abs(report["integrated_turn_rad"]-2.*np.pi)<1.e-12
     assert report["methods"]["aligned_local"]["relative_l1"]<.6*report["methods"]["aligned"]["relative_l1"]
+
+
+def test_facet_stresses_have_zero_resultant_and_correct_affine_work():
+    import numpy as np
+    from scripts.verify_ellipse_capillary_work import analytic_work,run
+
+    np.testing.assert_allclose(analytic_work((.28,.28),.63,16),-np.pi*.28*np.eye(2),atol=1e-14)
+    report=run(64,4.,31.)
+    stress=report["methods"]["stress_aligned"]
+    np.testing.assert_allclose(stress["net_force_per_sigma"],[0.,0.],atol=3e-14)
+    assert abs(stress["torque_per_sigma_m"])<3e-14
+    assert stress["relative_work_error"]<.01
+    assert report["quadrature_change_m"]<1.e-10

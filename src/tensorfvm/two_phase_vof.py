@@ -184,6 +184,27 @@ def smooth_alpha(alpha: torch.Tensor, iterations: int = 3) -> torch.Tensor:
     return out
 
 
+def facet_surface_stress_forces(alpha, sigma, dx, dy, *, phase_moments=None, align_moment_normals=False):
+    """MAC divergence of the reconstructed interfacial stress σ t⊗t per cell area.
+
+    Normal stresses live at cell centres and shear stress is shared at vertices.
+    Boundary vertices carry zero tangential traction. An isolated closed interface
+    therefore exchanges no total linear or angular momentum with the domain.
+    """
+    from .two_phase_curvature import _facet_geometry
+
+    length, _, _, nx, ny = _facet_geometry(alpha, dx, dy, phase_moments, align_moment_normals)
+    density = sigma * min(dx, dy) / (dx * dy) * length
+    xx = density * ny.square()
+    yy = density * nx.square()
+    xy = -density * nx * ny
+    vertex = alpha.new_zeros((alpha.shape[0] + 1, alpha.shape[1] + 1), dtype=xy.dtype)
+    vertex[1:-1, 1:-1] = .25 * (xy[:-1, :-1] + xy[:-1, 1:] + xy[1:, :-1] + xy[1:, 1:])
+    fx = xx.diff(dim=1) / dx + vertex[:, 1:-1].diff(dim=0) / dy
+    fy = yy.diff(dim=0) / dy + vertex[1:-1, :].diff(dim=1) / dx
+    return fx, fy
+
+
 def balanced_csf_face_forces(
     alpha: torch.Tensor,
     sigma: float,
