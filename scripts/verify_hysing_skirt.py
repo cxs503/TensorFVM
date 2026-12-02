@@ -16,10 +16,10 @@ def shape_and_inventory(alpha, dx, dy, geom=None):
                 **gas_inventory_below(alpha, dx, dy, SKIRT_CUT_M))
 
 
-def measure(cpd, *, curvature="divergence", stress=False, harmonic_vertex=False, reconstruction="youngs",
+def measure(cpd, *, curvature="divergence", stress=False, harmonic_vertex=False, plic_vertex=False, reconstruction="youngs",
             passive_reconstruction=None, exact_disc=False, mass_momentum=False, track_breakup=False):
     s = make_hysing_solver(2, cpd, "plic", curvature=curvature, conservative_stress=stress,
-                           harmonic_vertex=harmonic_vertex, record_plic_fluxes=True, reconstruction=reconstruction,
+                           harmonic_vertex=harmonic_vertex, plic_vertex=plic_vertex, record_plic_fluxes=True, reconstruction=reconstruction,
                            exact_disc=exact_disc, mass_momentum=mass_momentum)
     passive = s.alpha.clone() if passive_reconstruction is not None else None
     row = round(SKIRT_CUT_M / s.dy)
@@ -98,10 +98,12 @@ if __name__ == "__main__":
     parser.add_argument("--harmonic-vertex", action="store_true")
     parser.add_argument("--track-breakup", action="store_true",
                         help="inspect closed gas cores at every solver step")
+    parser.add_argument("--plic-vertex", action="store_true", help="reconstruct the phase fraction on shear vertices")
     args = parser.parse_args()
-    if args.harmonic_vertex and not args.conservative_stress:
-        parser.error("--harmonic-vertex requires --conservative-stress")
-    runs = [measure(n, curvature=args.curvature, stress=args.conservative_stress, harmonic_vertex=args.harmonic_vertex,
+    if (args.harmonic_vertex or args.plic_vertex) and not args.conservative_stress:
+        parser.error("vertex viscosity options require --conservative-stress")
+    runs = [measure(n, curvature=args.curvature, stress=args.conservative_stress, harmonic_vertex=args.harmonic_vertex or args.plic_vertex,
+                    plic_vertex=args.plic_vertex,
                     track_breakup=args.track_breakup, reconstruction=args.reconstruction,
                     passive_reconstruction=args.passive_reconstruction, exact_disc=args.exact_disc,
                     mass_momentum=args.mass_momentum) for n in args.cpd]
@@ -115,7 +117,8 @@ if __name__ == "__main__":
         area = run["samples"][-1]["gas_below_cut_m2"]
         run["final_signed_area_error_m2"] = {group: area - expected for group, expected in areas.items()}
     report = dict(cut_m=SKIRT_CUT_M, reference_areas_m2=areas, curvature=args.curvature,
-                  conservative_stress=args.conservative_stress, harmonic_vertex=args.harmonic_vertex,
+                  conservative_stress=args.conservative_stress, harmonic_vertex=args.harmonic_vertex or args.plic_vertex,
+                  plic_vertex=args.plic_vertex,
                   track_breakup=args.track_breakup, reconstruction=args.reconstruction,
                   passive_reconstruction=args.passive_reconstruction, exact_disc=args.exact_disc,
                   mass_momentum=args.mass_momentum, runs=runs)
