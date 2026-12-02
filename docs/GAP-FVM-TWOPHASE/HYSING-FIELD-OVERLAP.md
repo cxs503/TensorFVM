@@ -38,3 +38,5 @@ for model in divergence facet_normal height_facet; do
   python scripts/compare_hysing_trajectory.py --cpd 16 --cases 2 --shape --mass-momentum --conservative-stress --harmonic-vertex --curvature "$model" --reference-checkout /path/to/lethe
 done
 ```
+
+The [geometric overlap comparison](HYSING-GEOMETRIC-OVERLAP.md) resolves gas position within each cell and quantifies the overestimate in these cell-average indices.

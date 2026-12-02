@@ -693,3 +693,29 @@ def test_initial_buoyancy_against_box_potential_and_pressure_gauge():
     assert a["max_fraction_change"] == b["max_fraction_change"] == 0.
     neutral = impulse(8, 2, gas_density=1000.)
     assert abs(neutral["gas_acceleration_m_s2"]["cell_centre"]) < 1.e-8
+
+
+def test_reference_intersection_resolves_opposite_and_oblique_subcell_gas():
+    import torch
+    from scripts.verify_hysing_geometric_overlap import common_with_reference
+
+    # Gas occupies x>1.5 in the middle cell. The triangular target there
+    # has vertices (1,1), (2,1), (1,2), so the shared corner area is 1/8.
+    alpha = torch.tensor([[1., .5, 0.]]*3, dtype=torch.float64)
+    triangle = [[(1.,1.),(2.,1.),(1.,2.)]]
+    common = common_with_reference(alpha,1.,1.,triangle)
+    assert float(common.sum()) == pytest.approx(.125, abs=1.e-15)
+    left = [[(1.,1.),(1.5,1.),(1.5,2.),(1.,2.)]]
+    assert float(common_with_reference(alpha,1.,1.,left).sum()) == 0.
+    assert float(common_with_reference(alpha,1.,1.,left+triangle).sum()) == pytest.approx(.125)
+
+
+def test_reference_intersection_preserves_even_odd_fill_on_rectangular_cells():
+    import torch
+    from scripts.verify_hysing_geometric_overlap import common_with_reference
+    from scripts.verify_hysing_reference_grid import cell_fractions
+
+    traces = [[(.21,.05),(1.61,.91),(.21,.91),(1.61,.05)]]
+    alpha = torch.zeros((5, 7), dtype=torch.float64)
+    result = common_with_reference(alpha,.3,.2,traces)
+    torch.testing.assert_close(result,cell_fractions(traces,7,5,.3,.2),rtol=0.,atol=2.e-14)

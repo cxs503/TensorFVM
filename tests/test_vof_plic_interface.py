@@ -569,3 +569,28 @@ def test_cut_moments_for_triangles_trapezoids_and_complements(fraction, normal, 
     n = torch.tensor([[normal]], dtype=torch.float64)
     torch.testing.assert_close(cut_centered_moments(alpha, n)[0, 0],
                                torch.tensor(moments, dtype=torch.float64), atol=2.e-16, rtol=0.)
+
+
+def test_plic_common_gas_resolves_parallel_opposed_and_perpendicular_cuts():
+    from tensorfvm.vof_plic import common_gas_fraction
+
+    left = torch.tensor([[0., .5, 1.]]*3, dtype=torch.float64)
+    assert common_gas_fraction(left, left)[1, 1] == pytest.approx(.5)
+    assert common_gas_fraction(left, 1.-left)[1, 1] == pytest.approx(0.)
+    assert common_gas_fraction(left, left.T)[1, 1] == pytest.approx(.25)
+    assert common_gas_fraction(left.T, left)[1, 1] == pytest.approx(.25)
+
+
+@pytest.mark.parametrize("method", ["youngs", "elvira"])
+def test_common_gas_is_symmetric_bounded_and_volume_consistent(method):
+    from tensorfvm.vof_plic import common_gas_fraction
+
+    rng = torch.Generator().manual_seed(478)
+    a, b = [torch.rand((8,11), dtype=torch.float64, generator=rng) for _ in range(2)]
+    a[:2] = 0.
+    b[2:4] = 1.
+    common = common_gas_fraction(a, b, reconstruction=method)
+    torch.testing.assert_close(common, common_gas_fraction(b, a, reconstruction=method), atol=2.e-14, rtol=0.)
+    torch.testing.assert_close(common_gas_fraction(a, a, reconstruction=method), 1.-a, atol=2.e-14, rtol=0.)
+    assert (common >= (1.-a-b).clamp_min(0.)-2.e-14).all()
+    assert (common <= (1.-a).minimum(1.-b)+2.e-14).all()

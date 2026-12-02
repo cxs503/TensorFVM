@@ -81,6 +81,8 @@ __all__ = [
     "validate_directional_speed",
     "cut_area",
     "cut_centered_moments",
+    "gas_area_in_trapezoid",
+    "common_gas_fraction",
     "youngs_normal",
     "plane_constant",
     "reconstruct",
@@ -452,6 +454,55 @@ def _triangle_gas_fraction(a, b, c, offset):
     below = ratio(offset - low, span) * ratio(offset - low, middle - low)
     fraction = torch.where(offset < middle, 1. - below, above)
     return torch.where(offset < low, 1., torch.where(offset >= high, 0., fraction))
+
+
+def gas_area_in_trapezoid(bottom_left, bottom_right, top_left, top_right, bottom, top,
+                          nx, ny, offset):
+    """Area above the PLIC cut in a horizontal-sided trapezoid in unit-cell coordinates.
+
+    The first four arguments are x coordinates. Triangulate along the diagonal
+    from bottom left to top right, and integrate the linear cut on each triangle.
+    """
+    a = nx*bottom_left + ny*bottom
+    b = nx*bottom_right + ny*bottom
+    c = nx*top_right + ny*top
+    d = nx*top_left + ny*top
+    lower = (bottom_right-bottom_left)*_triangle_gas_fraction(a, b, c, offset)
+    upper = (top_right-top_left)*_triangle_gas_fraction(a, c, d, offset)
+    return .5*(top-bottom)*(lower+upper)
+
+
+def common_gas_fraction(alpha, other, *, reconstruction="youngs", other_reconstruction=None):
+    """Intersection of two reconstructed gas regions per cell on the same grid."""
+    if alpha.shape != other.shape or alpha.device != other.device:
+        raise ValueError("both liquid fractions must be on the same grid and device")
+    normal, offset = reconstruct(alpha, method=reconstruction, plane_tolerance=0.)
+    other_normal, other_cut = reconstruct(other, method=other_reconstruction or reconstruction,
+                                          plane_tolerance=0.)
+    ax, ay = normal.unbind(dim=-1)
+    bx, by = other_normal.unbind(dim=-1)
+    zero, one = torch.zeros_like(offset), torch.ones_like(offset)
+    # Where the first plane meets the vertical cell sides, its occupied x
+    # interval changes slope. Between two such levels it forms a trapezoid.
+    safe_y = torch.where(ay != 0., ay, one)
+    levels = torch.stack((zero, (offset/safe_y).clamp(0., 1.),
+                          ((offset-ax)/safe_y).clamp(0., 1.), one)).sort(dim=0).values
+    safe_x = torch.where(ax != 0., ax, one)
+    common = zero
+    for bottom, top in zip(levels[:-1], levels[1:]):
+        xb = ((offset-ay*bottom)/safe_x).clamp(0., 1.)
+        xt = ((offset-ay*top)/safe_x).clamp(0., 1.)
+        # For a horizontal cut the whole band is either occupied or empty.
+        horizontal = (ay*(.5*(bottom+top)) > offset).to(offset.dtype)
+        lb = torch.where(ax > 0., xb, zero)
+        lt = torch.where(ax > 0., xt, zero)
+        rb = torch.where(ax < 0., xb, torch.where(ax > 0., one, horizontal))
+        rt = torch.where(ax < 0., xt, torch.where(ax > 0., one, horizontal))
+        common = common + gas_area_in_trapezoid(lb, rb, lt, rt, bottom, top, bx, by, other_cut)
+    # Pure-cell endpoints have an exact known area and need no geometry.
+    upper = torch.minimum(1.-alpha.to(torch.float64), 1.-other.to(torch.float64))
+    pure = (alpha == 0.) | (other == 0.) | (alpha == 1.) | (other == 1.)
+    return torch.where(pure, upper, common)
 
 
 def _translation_gas_faces(nx, ny, offset, x_cells, y_cells):

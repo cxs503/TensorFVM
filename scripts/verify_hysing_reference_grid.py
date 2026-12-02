@@ -17,10 +17,8 @@ else:
     from extract_hysing_shape_reference import read_traces, SKIRT_CUT_M, donor_band_slices
 
 
-def cell_fractions(traces, nx, ny, dx, dy):
-    """Integrate the union of even-odd filled traces, including self-crossings."""
-    x0 = np.arange(nx)*dx
-    x1 = x0+dx
+def reference_slabs(traces, ny, dx, dy):
+    """Yield disjoint reference intervals with affine left and right edges in each y slab."""
     edges = []
     cuts = set(np.arange(ny+1)*dy)
     for group, trace in enumerate(traces):
@@ -42,7 +40,6 @@ def cell_fractions(traces, nx, ny, dx, dy):
                     if max(lo, elo) < crossing < min(hi, ehi):
                         cuts.add(crossing)
             edges.append((group, lo, hi, slope, intercept))
-    gas = np.zeros((ny, nx))
     levels = sorted(y for y in cuts if 0. <= y <= ny*dy)
     for lower, upper in zip(levels, levels[1:]):
         y = .5*(lower+upper)
@@ -51,20 +48,31 @@ def cell_fractions(traces, nx, ny, dx, dy):
         hits = [[] for _ in traces]
         for group, lo, hi, m, c in edges:
             if lo < y < hi:
-                hits[group].append(m*y+c)
+                hits[group].append((m*y+c, m))
         intervals = []
         for crossings in hits:
             crossings.sort()
             if len(crossings) % 2:
                 raise ValueError("unpaired polygon edges at integration height")
             intervals.extend(zip(crossings[::2], crossings[1::2]))
-        last = -math.inf
+        last = (-math.inf, 0.)
         for left, right in sorted(intervals):
-            # Union overlapping traces. Width in each cell varies linearly
-            # between cuts, so the midpoint rule is exact within a band.
-            width = np.maximum(0., np.minimum(right, x1)-np.maximum(max(last, left), x0))
-            gas[min(int(y/dy), ny-1)] += (upper-lower)*width
+            begin = max(last, left)
+            if right[0] > begin[0]:
+                yield min(int(y/dy), ny-1), lower, upper, begin, right
             last = max(last, right)
+
+
+def cell_fractions(traces, nx, ny, dx, dy):
+    """Integrate the union of even-odd filled traces, including self-crossings."""
+    x0 = np.arange(nx)*dx
+    x1 = x0+dx
+    gas = np.zeros((ny, nx))
+    for j, lower, upper, left, right in reference_slabs(traces, ny, dx, dy):
+        # The levels include vertex, edge and grid-face crossings; within a
+        # slab the occupied width in a cell is affine in y.
+        width = np.maximum(0., np.minimum(right[0], x1)-np.maximum(left[0], x0))
+        gas[j] += (upper-lower)*width
     gas /= dx*dy
     if gas.max() > 1.+1.e-10:
         raise ValueError("integrated gas exceeds cell capacity")
