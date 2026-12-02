@@ -17,6 +17,19 @@ At 64 cells per diameter the Case 2 TP2D reference retains three of six loops af
 
 The 64-cell Case 2 donor solution has circularity 0.84409 and one measured contour at 3 s. Comparing that value with the original shapes observed on the identical grid leaves signed differences of +0.11032 (TP2D), +0.34450 (FreeLIFE) and +0.24538 (MooNMD). Thus a substantial terminal deformation error remains after applying the same observation procedure. Only the terminal shapes are available for this control. [Solver snapshots and reference histories](artifacts/leg_hysing/featflow_validation.json)
 
+## Reference-grid refinement
+
+At 512 cells per diameter, exact cell averaging and half-fraction extraction recover five of the six original TP2D loops in Case 2. The FreeLIFE and MooNMD contour counts agree with the original shapes at 256 and 512. Their circularity biases at 512 are +0.00148 and −0.00077, respectively.
+
+| Case | Group | Bias at 256 | Grid / original loops | Bias at 512 | Grid / original loops |
+|---:|---|---:|---:|---:|---:|
+| 1 | TP2D | -0.00222 | 1 / 1 | -0.00215 | 1 / 1 |
+| 1 | FreeLIFE | -0.00214 | 1 / 1 | -0.00223 | 1 / 1 |
+| 1 | MooNMD | -0.00210 | 1 / 1 | -0.00219 | 1 / 1 |
+| 2 | TP2D | +0.00934 | 4 / 6 | +0.00419 | 5 / 6 |
+| 2 | FreeLIFE | +0.00419 | 4 / 4 | +0.00148 | 4 / 4 |
+| 2 | MooNMD | -0.00064 | 1 / 1 | -0.00077 | 1 / 1 |
+
 ## Reproduction
 
 Use the pinned source directory in the [original data comparison](HYSING-FEATFLOW.md).
@@ -24,6 +37,6 @@ Use the pinned source directory in the [original data comparison](HYSING-FEATFLO
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 for c in 1 2; do
-  python scripts/verify_hysing_featflow.py "$FEATFLOW" --reference-grid-case "$c" --cpd 16 32 64 128
+  python scripts/verify_hysing_featflow.py "$FEATFLOW" --reference-grid-case "$c" --cpd 16 32 64 128 256 512
 done
 ```

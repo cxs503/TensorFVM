@@ -70,6 +70,18 @@ Start from the same initial disk and use divergence curvature through 1.5 s. Cha
 | 32 | oriented_weighted | 0.04340 | 0.12008 | 0.21482 | 0.28565 | 0.31404 |
 | 32 | component_facet | 0.04320 | 0.12000 | 0.21335 | 0.25730 | 0.32432 |
 | 64 | divergence | 0.04187 | 0.17312 | 0.25677 | 0.29396 | 0.38193 |
+| 64 | adaptive_height | 0.04251 | 0.16640 | 0.24873 | 0.28893 | 0.37387 |
+| 64 | oriented_facet | 0.03132 | 0.14912 | 0.18868 | 0.22609 | 0.31574 |
+
+## Terminal skirt geometry after the curvature switch
+
+Both arms use corrected PLIC momentum and implicit viscosity. The component fit starts at 1.5 s from the same solver history as the divergence run. Jaccard is the exact area of intersection divided by the area of union below the common skirt cut. For the two largest original TP2D satellites, the final two columns give the fraction of each polygon occupied by numerical gas and the mean distance from its boundary to the numerical half-fraction contour.
+
+| Cells per diameter | Curvature | TP2D Jaccard | FreeLIFE Jaccard | MooNMD Jaccard | TP2D satellite area occupied (%) | Mean boundary distance (mm) |
+|---:|---|---:|---:|---:|---:|---:|
+| 16 | divergence | 0.05356 | 0.11102 | 0.11945 | 21.70 / 21.49 | 17.11 / 17.11 |
+| 16 | component_facet | 0.03481 | 0.23756 | 0.14003 | 13.06 / 12.78 | 18.34 / 18.38 |
+| 32 | divergence | 0.00000 | 0.00868 | 0.05228 | 0.00 / 0.00 | 353.16 / 354.10 |
 
 ## Solver trajectories and extrema
 
@@ -96,6 +108,7 @@ The trajectory comparison samples all three original histories on the same 60 ti
 | 2 | 32 | explicit | 5.512 | 3.228 |
 | 2 | 32 | implicit | 4.947 | 3.618 |
 | 2 | 32 | oriented | 5.985 | 4.084 |
+| 2 | 64 | implicit | 4.351 | 3.530 |
 
 The following independent run records quantities at every accepted solver step with backward-Euler stress. Circularity is 2√(πA)/P, using the integrated gas area and the total unsmoothed half-fraction contour length. The extrema are sampled values. Finite time and space resolution affect their values and locations.
 
@@ -125,6 +138,9 @@ for curvature in divergence adaptive_height facet_normal oriented_facet componen
   python scripts/verify_hysing_featflow.py "$FEATFLOW" --breakup-history --cpd 16 32 64 --implicit-viscosity --flux-corrected-momentum --breakup-curvature "$curvature" --curvature-start 1.5
 done
 python scripts/verify_hysing_featflow.py "$FEATFLOW" --breakup-history --cpd 16 32 64 --implicit-viscosity --flux-corrected-momentum --breakup-curvature oriented_facet --mixed-cell-weighting --curvature-start 1.5
+for m in divergence component_facet; do
+  python scripts/verify_hysing_featflow.py "$FEATFLOW" --breakup-history --terminal-shape --cpd 16 32 64 --implicit-viscosity --flux-corrected-momentum --breakup-curvature "$m"
+done
 for c in 1 2; do
   python scripts/verify_hysing_featflow.py "$FEATFLOW" --extrema-case "$c" --cpd 8 16 32 64 --implicit-viscosity --flux-corrected-momentum
   python -m tensorfvm.twophase_gap.hysing_trajectory /tmp/featflow-reference.json --case "$c" --cpd 8 16 32 64 --pressure amg --momentum plic_fct

@@ -32,23 +32,36 @@ def reference_slabs(traces, ny, dx, dy):
             if slope:
                 for i in range(math.floor(min(xa, xb)/dx)+1, math.ceil(max(xa, xb)/dx)):
                     cuts.add((i*dx-intercept)/slope)
-            # Split at edge crossings so the ordering of all filled intervals
-            # is constant throughout each integration band.
-            for _, elo, ehi, m, c in edges:
-                if m != slope:
-                    crossing = (c-intercept)/(slope-m)
-                    if max(lo, elo) < crossing < min(hi, ehi):
-                        cuts.add(crossing)
             edges.append((group, lo, hi, slope, intercept))
+
+    # Only segments with overlapping vertical extents can cross. Retire an
+    # edge when its upper endpoint is reached in each of the two sweeps.
+    edges.sort(key=lambda edge: edge[1])
+    active = []
+    for edge in edges:
+        _, lo, hi, slope, intercept = edge
+        active = [other for other in active if other[2] > lo]
+        for _, _, ehi, m, c in active:
+            if m != slope:
+                crossing = (c-intercept)/(slope-m)
+                if lo < crossing < min(hi, ehi):
+                    cuts.add(crossing)
+        active.append(edge)
+
+    active = []
+    next_edge = 0
     levels = sorted(y for y in cuts if 0. <= y <= ny*dy)
     for lower, upper in zip(levels, levels[1:]):
         y = .5*(lower+upper)
         if not lower < y < upper:
             continue
         hits = [[] for _ in traces]
-        for group, lo, hi, m, c in edges:
-            if lo < y < hi:
-                hits[group].append((m*y+c, m))
+        while next_edge < len(edges) and edges[next_edge][1] < y:
+            active.append(edges[next_edge])
+            next_edge += 1
+        active = [edge for edge in active if edge[2] > y]
+        for group, _, _, m, c in active:
+            hits[group].append((m*y+c, m))
         intervals = []
         for crossings in hits:
             crossings.sort()
