@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import torch
-from tensorfvm.two_phase_solver import TwoPhaseSolver
+from tensorfvm.two_phase_solver import TwoPhaseSolver, _limit_dual_momentum_flux
 from tensorfvm.twophase_gap import make_hysing_solver
 
 if __package__:
@@ -25,7 +25,7 @@ else:
     from verify_hysing_reference_grid import fraction_overlap, polygon_cell_moments
 
 
-def dual_donor_increment(field,component,mass_x,mass_y,new_density):
+def dual_donor_increment(field,component,mass_x,mass_y,new_density,*,corrected=False):
     """Transport momentum with the same integrated mass transfers as dual density."""
     if component==1:
         centre=field[:,1:-1]
@@ -43,12 +43,25 @@ def dual_donor_increment(field,component,mass_x,mass_y,new_density):
         qy=.5*(mass_y[:-1,:]+mass_y[1:,:])
     incoming=(qx[:,:-1].clamp_min(0.)*(west-centre)-qx[:,1:].clamp_max(0.)*(east-centre)
               +qy[:-1,:].clamp_min(0.)*(south-centre)-qy[1:,:].clamp_max(0.)*(north-centre))
-    return incoming/new_density
+    increment=incoming/new_density
+    if corrected:
+        donor=centre+increment
+        fluxes=(qy,qx)
+        # Both orders start from the same unsplit donor balance. Averaging
+        # their bounded, conservative corrections preserves both properties.
+        correction=torch.zeros_like(donor)
+        for first,second in ((0,1),(1,0)):
+            delta=_limit_dual_momentum_flux(centre,donor,new_density,fluxes[first],first)
+            delta+=_limit_dual_momentum_flux(centre,donor+delta,new_density,fluxes[second],second)
+            correction+=.5*delta
+        increment+=correction
+    return increment
 
 
 class FeedbackSolver(TwoPhaseSolver):
     mode = "baseline"
     moments = None
+    corrected = False
 
     def _advect_vof(self,dt):
         if self.mode!="moments":
@@ -79,7 +92,8 @@ class FeedbackSolver(TwoPhaseSolver):
         gx,gy=(self.plic_flux_ledger[k] for k in ("gas_flux_x","gas_flux_y"))
         mx=liquid*(u*(dt/self.dx)-gx)+gas*gx
         my=liquid*(v*(dt/self.dy)-gy)+gas*gy
-        return dual_donor_increment(u,1,mx,my,rho_u),dual_donor_increment(v,0,mx,my,rho_v)
+        return (dual_donor_increment(u,1,mx,my,rho_u,corrected=self.corrected),
+                dual_donor_increment(v,0,mx,my,rho_v,corrected=self.corrected))
 
 
 def fragment_areas(gas,h):
@@ -90,7 +104,7 @@ def fragment_areas(gas,h):
                  excluded_m2=row["excluded_gas_m2"]) for row in rows]
 
 
-def run(directory,n,start):
+def run(directory,n,start,corrected=False):
     import copy
     base=make_hysing_solver(2,n,"plic",solver_type=FeedbackSolver,mass_momentum=True,conservative_stress=True,
                             harmonic_vertex=True,flux_corrected_momentum=True,implicit_viscous_stress=True,
@@ -105,6 +119,7 @@ def run(directory,n,start):
     solvers={key:copy.deepcopy(base) for key in ("baseline","plic_donor","moments")}
     for key,s in solvers.items():
         s.mode=key
+        s.corrected=corrected
     solvers["moments"].moments=plic_moments(base.alpha)
     reference={g:(polygon_cell_moments(traces,base.nx,base.ny,base.dx,base.dy),hashes)
                for g,_,traces,hashes in records(directory,2)}
@@ -126,7 +141,7 @@ def run(directory,n,start):
         output[key]=dict(errors=errors,fragments=fragment_areas(f,s.dx),peak_divergence_per_s=peak_divergence[key],
                          gas_area_delta_m2=float((base.alpha-s.alpha).sum())*s.dx**2,
                          max_velocity_difference_from_baseline_m_s=max(float((getattr(s,k)-getattr(solvers["baseline"],k)).abs().max()) for k in ("u","v")))
-    return dict(cpd=n,start_s=start,end_s=solvers["baseline"].time,steps=steps,methods=output,
+    return dict(cpd=n,corrected_momentum=corrected,start_s=start,end_s=solvers["baseline"].time,steps=steps,methods=output,
                 source=SOURCE,reference_fragments={g:fragment_areas(r[0][0],base.dx) for g,r in reference.items()},
                 files_sha256={g:r[1] for g,r in reference.items()})
 
@@ -136,7 +151,8 @@ if __name__=="__main__":
     parser.add_argument("directory",type=Path)
     parser.add_argument("--cpd",type=int,default=16)
     parser.add_argument("--start",type=float,default=2.95)
+    parser.add_argument("--corrected-momentum",action="store_true",help="apply bounded dual flux correction in both experimental branches")
     args=parser.parse_args()
     if args.cpd<8 or args.cpd%8 or not 1.5<=args.start<3.:
         parser.error("use a multiple of eight cells per diameter and a start time in [1.5,3)")
-    print(json.dumps(run(args.directory,args.cpd,args.start),indent=2,allow_nan=False))
+    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum),indent=2,allow_nan=False))

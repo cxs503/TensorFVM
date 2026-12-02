@@ -1322,3 +1322,25 @@ def test_coupled_moment_feedback_preserves_checkpoint_after_projection_failure(m
         solver.step(.001)
     assert solver.moments is before[0] and solver.alpha is before[1] and solver.plic_flux_ledger is before[2]
     assert solver.time==0.
+
+
+def test_corrected_dual_momentum_translates_smooth_profile_with_bounded_conservative_flux():
+    import torch
+    from scripts.verify_hysing_moment_feedback import dual_donor_increment
+
+    ny,nx=24,32
+    y,x=torch.meshgrid(torch.arange(ny+1,dtype=torch.float64),torch.arange(nx,dtype=torch.float64),indexing="ij")
+    def bump(x,y):
+        radius=((x-16.)/6.)**2+((y-12.)/5.)**2
+        return (1.-radius).clamp_min(0.)**3
+    v=bump(x,y)
+    centre=v[1:-1]
+    density=torch.ones_like(centre)
+    mx=v.new_full((ny,nx+1),.22)
+    my=v.new_full((ny+1,nx),-.15)
+    donor=centre+dual_donor_increment(v,0,mx,my,density)
+    corrected=centre+dual_donor_increment(v,0,mx,my,density,corrected=True)
+    exact=bump(x-.22,y+.15)[1:-1]
+    assert (corrected-exact).abs().sum() < (donor-exact).abs().sum()
+    assert corrected.min()>=centre.min()-1.e-15 and corrected.max()<=centre.max()+1.e-15
+    torch.testing.assert_close(corrected.sum(),centre.sum(),atol=1.e-14,rtol=1.e-15)

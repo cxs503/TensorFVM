@@ -9,6 +9,9 @@ The baseline uses the original split PLIC and flux-corrected momentum transport.
 | 16 | 3 | TP2D | 231.76 | 231.70 | 233.33 | 0.0002231 | 0.000223 | 0.0002242 |
 | 16 | 3 | FreeLIFE | 257.86 | 257.71 | 260.77 | 0.0002954 | 0.0002954 | 0.0002882 |
 | 16 | 3 | MooNMD | 183.88 | 184.04 | 188.50 | 0.000209 | 0.0002089 | 0.0002107 |
+| 32 | 6 | TP2D | 87.81 | 87.49 | 86.14 | 3.936e-05 | 3.945e-05 | 4.023e-05 |
+| 32 | 6 | FreeLIFE | 181.55 | 181.24 | 179.93 | 7.601e-05 | 7.612e-05 | 7.648e-05 |
+| 32 | 6 | MooNMD | 90.74 | 90.50 | 90.30 | 4.504e-05 | 4.51e-05 | 4.342e-05 |
 
 At 16 cells per diameter the coupled moment branch increases the terminal area error against all three reference contours relative to the matched donor control. Only FreeLIFE has a lower moment error on this mesh. The measured projected velocities differ between the three branches. The diagnostic remains experimental.
 
