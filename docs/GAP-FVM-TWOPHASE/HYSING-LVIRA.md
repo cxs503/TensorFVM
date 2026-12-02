@@ -52,6 +52,10 @@ The four trajectories share the same Youngs donor history through 2.5 s. The tab
 | 16 | Youngs | FCT | 0.00000 | 0.03556 | 0.19433 |
 | 16 | LVIRA | donor | 0.00000 | 0.04833 | 0.07997 |
 | 16 | LVIRA | FCT | 0.00000 | 0.03850 | 0.19897 |
+| 32 | Youngs | donor | 0.00000 | 0.01961 | 0.13734 |
+| 32 | Youngs | FCT | 0.00000 | 0.02314 | 0.14448 |
+| 32 | LVIRA | donor | 0.00000 | 0.02534 | 0.10276 |
+| 32 | LVIRA | FCT | 0.00000 | 0.01999 | 0.12136 |
 
 ## Reproduce
 
