@@ -139,13 +139,17 @@ def fragment_areas(gas,h):
                  excluded_m2=row["excluded_gas_m2"]) for row in rows]
 
 
-def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2,surface_stress=False,match_work=False,paired_forces=False,sharp_jump=False,paired_momentum=False,multidimensional=False,throughflow=False,material_transport=False,paired_phase=False,exact_disc=False,exact_start_moments=False,checkpoint_dir=None,phase_curvature="height_facet",transport_donor_moment=False,window_fluxes=False,uniform_residual=False,affine_phase_velocity=False,affine_component=None,phase_subcycles=1,trajectory_start=None,compare_reconstructed_transport=False,donor_volume_fit=None):
+def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2,surface_stress=False,match_work=False,paired_forces=False,sharp_jump=False,paired_momentum=False,multidimensional=False,throughflow=False,material_transport=False,paired_phase=False,exact_disc=False,exact_start_moments=False,checkpoint_dir=None,phase_curvature="height_facet",transport_donor_moment=False,window_fluxes=False,uniform_residual=False,affine_phase_velocity=False,affine_component=None,phase_subcycles=1,trajectory_start=None,compare_reconstructed_transport=False,donor_volume_fit=None,feedback_dt_factor=1.):
     import copy
     settings = dict(n=n,start=start,corrected=corrected,moment_curvature=moment_curvature,
                     align_moment_normals=align_moment_normals,facet_radius=facet_radius,surface_stress=surface_stress,
                     match_work=match_work,paired_forces=paired_forces,sharp_jump=sharp_jump,paired_momentum=paired_momentum,
                     multidimensional=multidimensional,throughflow=throughflow,material_transport=material_transport,
                     paired_phase=paired_phase,exact_disc=exact_disc,exact_start_moments=exact_start_moments)
+    if not 0. < feedback_dt_factor <= 1.:
+        raise ValueError("feedback time-step factor must be in (0, 1]")
+    if feedback_dt_factor != 1.:
+        settings["feedback_dt_factor"] = feedback_dt_factor
     if trajectory_start is not None and (not paired_phase or not start <= trajectory_start < 3.):
         raise ValueError("trajectory interval requires a paired phase run covering the requested start")
     if not isinstance(phase_subcycles, int) or phase_subcycles < 1:
@@ -296,7 +300,11 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
         elif record_history:
             observe()
         while solvers["baseline"].time<3.:
-            dt=min(3.-solvers["baseline"].time,*(s.stable_time_step() for s in solvers.values()))
+            time = solvers["baseline"].time
+            stable = min(s.stable_time_step() for s in solvers.values())
+            dt = min(3. - time, feedback_dt_factor * stable)
+            if time + dt == time:
+                raise ValueError("feedback time step cannot advance the solver clock")
             for key,s in solvers.items():
                 step=s.step(dt)
                 peak_divergence[key]=max(peak_divergence[key],step["continuity"])
@@ -333,7 +341,7 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
     for key,s in solvers.items():
         if s.match_work:
             output[key]["work_history"]=s.work_history
-    return dict(cpd=n,donor_volume_fit=donor_volume_fit,compare_reconstructed_transport=compare_reconstructed_transport,phase_subcycles=phase_subcycles,affine_component=affine_component,affine_phase_velocity=affine_phase_velocity,uniform_residual=uniform_residual,transport_donor_moment=transport_donor_moment,phase_curvature=phase_curvature if paired_phase else None,exact_start_moments=exact_start_moments,exact_disc=exact_disc,initial_gas_area_m2=initial_gas_area,paired_phase=paired_phase,reference_holdout=reference_holdout,material_transport=material_transport,throughflow=throughflow or material_transport,multidimensional=multidimensional or throughflow or material_transport,paired_momentum=paired_momentum,sharp_jump=sharp_jump,paired_history=snapshots,match_work=match_work,surface_stress=surface_stress,facet_radius=facet_radius,corrected_momentum=corrected,moment_curvature=moment_curvature or align_moment_normals,aligned_normals=align_moment_normals,start_s=start,end_s=solvers["baseline"].time,steps=steps,methods=output,
+    return dict(cpd=n,feedback_dt_factor=feedback_dt_factor,donor_volume_fit=donor_volume_fit,compare_reconstructed_transport=compare_reconstructed_transport,phase_subcycles=phase_subcycles,affine_component=affine_component,affine_phase_velocity=affine_phase_velocity,uniform_residual=uniform_residual,transport_donor_moment=transport_donor_moment,phase_curvature=phase_curvature if paired_phase else None,exact_start_moments=exact_start_moments,exact_disc=exact_disc,initial_gas_area_m2=initial_gas_area,paired_phase=paired_phase,reference_holdout=reference_holdout,material_transport=material_transport,throughflow=throughflow or material_transport,multidimensional=multidimensional or throughflow or material_transport,paired_momentum=paired_momentum,sharp_jump=sharp_jump,paired_history=snapshots,match_work=match_work,surface_stress=surface_stress,facet_radius=facet_radius,corrected_momentum=corrected,moment_curvature=moment_curvature or align_moment_normals,aligned_normals=align_moment_normals,start_s=start,end_s=solvers["baseline"].time,steps=steps,methods=output,
                 source=SOURCE,reference_fragments={g:fragment_areas(r[0][0],base.dx) for g,r in reference.items()},
                 files_sha256={g:r[1] for g,r in reference.items()})
 
@@ -344,6 +352,7 @@ if __name__=="__main__":
     parser.add_argument("--cpd",type=int,default=16)
     parser.add_argument("--start",type=float,default=2.95)
     parser.add_argument("--trajectory-start", type=float, help="first time for paired trajectory error integration (s)")
+    parser.add_argument("--feedback-dt-factor",type=float,default=1.,help="fraction of the common stable time step after the warm start")
     parser.add_argument("--donor-volume-fit",choices=("elvira","lvira","height_quadratic","height_clipped"),help="compare fitted donor moments with Youngs and transported moments on common steps")
     parser.add_argument("--compare-reconstructed-transport",action="store_true",help="add a matched branch that rebuilds donor moments from current native PLIC fractions")
     parser.add_argument("--phase-subcycles",type=int,default=1,help="moment-transport substeps per coupled pressure and momentum update")
@@ -375,4 +384,4 @@ if __name__=="__main__":
     args=parser.parse_args()
     if args.cpd<8 or args.cpd%8 or not 0.<=args.start<3.:
         parser.error("use a multiple of eight cells per diameter and a start time in [0,3)")
-    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius,args.surface_stress,args.match_work,args.paired_forces,args.sharp_jump,args.paired_momentum,args.multidimensional_momentum,args.throughflow_momentum,args.material_momentum,args.paired_phase,args.exact_disc,args.exact_start_moments,args.checkpoint_dir,args.phase_curvature,args.donor_tangent,args.window_fluxes,args.uniform_residual,args.affine_phase_velocity,args.affine_component,args.phase_subcycles,args.trajectory_start,args.compare_reconstructed_transport,args.donor_volume_fit),indent=2,allow_nan=False))
+    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius,args.surface_stress,args.match_work,args.paired_forces,args.sharp_jump,args.paired_momentum,args.multidimensional_momentum,args.throughflow_momentum,args.material_momentum,args.paired_phase,args.exact_disc,args.exact_start_moments,args.checkpoint_dir,args.phase_curvature,args.donor_tangent,args.window_fluxes,args.uniform_residual,args.affine_phase_velocity,args.affine_component,args.phase_subcycles,args.trajectory_start,args.compare_reconstructed_transport,args.donor_volume_fit,args.feedback_dt_factor),indent=2,allow_nan=False))

@@ -90,6 +90,8 @@ def compare(donor, corrected=None):
             raise ValueError("supply the donor run first and the corrected run second")
         if donor.get("phase_subcycles", 1) != corrected.get("phase_subcycles", 1):
             raise ValueError("inconsistent number of phase subcycles")
+        if donor.get("feedback_dt_factor", 1.) != corrected.get("feedback_dt_factor", 1.):
+            raise ValueError("inconsistent feedback time-step factor")
         if donor.get("donor_volume_fit") != corrected.get("donor_volume_fit"):
             raise ValueError("inconsistent donor volume fit")
         if donor.get("affine_component") != corrected.get("affine_component"):
@@ -118,6 +120,7 @@ def compare(donor, corrected=None):
         donor_key = corr_key = "moments"
     result = dict(
         cpd=donor["cpd"],
+        feedback_dt_factor=donor.get("feedback_dt_factor", 1.),
         start_s=donor["start_s"],
         end_s=donor["end_s"],
         common_steps=together,
@@ -212,6 +215,8 @@ def compare(donor, corrected=None):
         extra_methods = []
         if donor.get("compare_reconstructed_transport"):
             extra_methods.append("reconstructed_moments")
+        if donor.get("feedback_dt_factor", 1.) != corrected.get("feedback_dt_factor", 1.):
+            raise ValueError("inconsistent feedback time-step factor")
         if donor.get("donor_volume_fit"):
             extra_methods.append("volume_fit_moments")
             result["donor_volume_fit"] = donor["donor_volume_fit"]

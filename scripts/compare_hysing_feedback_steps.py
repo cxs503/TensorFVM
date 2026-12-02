@@ -1,0 +1,49 @@
+"""Compare feedback time refinement from matching Case 2 warm starts at one resolution."""
+import argparse
+import json
+from pathlib import Path
+
+
+def compare(runs):
+    if len(runs) < 2:
+        raise ValueError("supply at least two time-step factors")
+    first = runs[0]
+    branches = ("plic_donor", "moments", "reconstructed_moments")
+    outputs = {"steps", "feedback_dt_factor", "methods", "paired_history", "reference_holdout",
+               "reference_fragments"}
+    def settings(run):
+        values = {key: value for key, value in run.items() if key not in outputs}
+        values.setdefault("donor_volume_fit", None)
+        return values
+
+    controls = settings(first)
+    result = {"controls": controls, "runs": []}
+    seen = set()
+    for run in runs:
+        if settings(run) != controls:
+            raise ValueError("time refinement requires the same grid, source and physical settings")
+        factor = run.get("feedback_dt_factor", 1.)
+        if not 0. < factor <= 1.:
+            raise ValueError("feedback time-step factor must be in (0, 1]")
+        if factor in seen:
+            raise ValueError("duplicate time-step factor")
+        seen.add(factor)
+        history = run["paired_history"]
+        times = [row["time_s"] for row in history]
+        if (len(times) != run["steps"] + 1 or times[0] != run["start_s"] or times[-1] != run["end_s"]
+                or any(b <= a for a, b in zip(times, times[1:]))):
+            raise ValueError("incomplete time history")
+        if history[0] != first["paired_history"][0]:
+            raise ValueError("time refinement requires matching warm-start observations")
+        fields = ("errors", "reference_envelope", "gas_area_delta_m2", "peak_divergence_per_s")
+        methods = {k: {f: run["methods"][k][f] for f in fields} for k in branches}
+        result["runs"].append(dict(feedback_dt_factor=factor, time_s=times, methods=methods))
+    result["runs"].sort(key=lambda row: row["feedback_dt_factor"], reverse=True)
+    return result
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("runs", type=Path, nargs="+")
+    args = parser.parse_args()
+    print(json.dumps(compare([json.loads(path.read_text()) for path in args.runs]), indent=2, allow_nan=False))

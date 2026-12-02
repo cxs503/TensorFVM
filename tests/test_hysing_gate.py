@@ -780,7 +780,7 @@ def test_late_reconstruction_switch_keeps_the_existing_integration_times(monkeyp
     assert result["reconstruction_start_s"] == switch
 
 
-@pytest.mark.parametrize(("key", "changed"), [("viscous_theta", .5), ("implicit_viscous_stress", True), ("flux_corrected_momentum", True), ("momentum_start_s", 2.), ("dt_factor", .5), ("late_dt_factor", .5), ("curvature_start_s", 2.), ("reconstruction_start_s", 2.), ("directional_momentum", True), ("plic_gravity", True)])
+@pytest.mark.parametrize(("key", "changed"), [("viscous_theta", .5), ("implicit_viscous_stress", True), ("flux_corrected_momentum", True), ("momentum_start_s", 2.), ("dt_factor", .5), ("late_dt_factor", .5), ("feedback_dt_factor", .5), ("curvature_start_s", 2.), ("reconstruction_start_s", 2.), ("directional_momentum", True), ("plic_gravity", True)])
 def test_paired_initialization_rejects_different_late_transport_settings(key, changed):
     from scripts.compare_hysing_initialization import compare
 
@@ -2077,3 +2077,27 @@ def test_fraction_reconstructed_transport_uses_current_alpha_and_shared_face_flu
     torch.testing.assert_close(solver.plic_flux_ledger["gas_flux_x"], flux[1])
     torch.testing.assert_close(solver.plic_flux_ledger["gas_flux_y"], flux[0])
     torch.testing.assert_close(expected.sum(), gas.sum())
+
+
+@pytest.mark.parametrize("factor", [0., -1., 1.1, float("nan")])
+def test_feedback_step_factor_rejects_invalid_values_before_warm_start(factor):
+    from scripts.verify_hysing_moment_feedback import run
+
+    with pytest.raises(ValueError, match="time-step factor"):
+        run(None, 8, 2., feedback_dt_factor=factor)
+
+
+def test_feedback_time_refinement_keeps_physical_controls_and_warm_start():
+    from scripts.compare_hysing_feedback_steps import compare
+
+    method = dict(errors={}, reference_envelope={}, gas_area_delta_m2=0., peak_divergence_per_s=0.)
+    times = [{"time_s": 2., "bubble": {"area_m2": .2}}, {"time_s": 3.}]
+    old = dict(cpd=8, start_s=2., end_s=3., steps=1, paired_history=times,
+               methods=dict.fromkeys(("plic_donor", "moments", "reconstructed_moments"), method))
+    new = dict(old, steps=2, feedback_dt_factor=.5, donor_volume_fit=None,
+               paired_history=[times[0], {"time_s": 2.5}, times[1]])
+    assert [r["feedback_dt_factor"] for r in compare([new, old])["runs"]] == [1., .5]
+    with pytest.raises(ValueError, match="physical settings"):
+        compare([old, dict(new, cpd=16)])
+    with pytest.raises(ValueError, match="warm-start"):
+        compare([old, dict(new, paired_history=[{"time_s": 2.}, *new["paired_history"][1:]])])

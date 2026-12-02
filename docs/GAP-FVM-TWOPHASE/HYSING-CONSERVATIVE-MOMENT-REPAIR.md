@@ -188,3 +188,18 @@ The `height_clipped` donor also accepts a height graph that crosses a cell face.
 Allowing face crossings raises the number of fitted TP2D cells from 150 to 248 on the 64-cell grid. All twelve static comparisons improve over Youngs. Reproduce the feedback case with `--donor-volume-fit height_clipped`. [Integrated polygon moments and fit counts](artifacts/leg_hysing/donor_volume_fit_geometry.json)
 
 At 8 cells per diameter, the clipped donor takes the same 22 coupled steps as Youngs over 2–3 s. Terminal TP2D, FreeLIFE and MooNMD contour errors increase by 0.79, 0.99 and 0.77 cm². Rise-speed RMS increases from 40.394 to 40.437 mm/s. The improved static moment fit alone does not close the dynamical gap. [Coupled histories and error budgets](artifacts/leg_hysing/clipped_height_feedback.json)
+
+### Coupled time-step sensitivity on a fixed grid
+
+The `--feedback-dt-factor` switch scales the common stable time step of all coupled branches after the warm start. It also refines the momentum and pressure updates. The 8-cell runs use the same 2 s state, reference digests, curvature and phase subcycling. Each reaches 3 s. A factor of 1 takes 22 steps and 0.5 takes 44.
+
+| Donor | Factor | TP2D contour (cm²) | FreeLIFE (cm²) | MooNMD (cm²) | Speed RMS (mm/s) |
+|---|---:|---:|---:|---:|---:|
+| Native PLIC | 1 | 631.23 | 573.31 | 550.71 | 38.037 |
+| Native PLIC | 0.5 | 671.60 | 594.53 | 593.69 | 40.057 |
+| Transported moments | 1 | 699.85 | 620.83 | 652.60 | 42.690 |
+| Transported moments | 0.5 | 717.05 | 639.81 | 663.90 | 43.638 |
+| Youngs moments | 1 | 643.76 | 593.74 | 575.53 | 40.394 |
+| Youngs moments | 0.5 | 644.63 | 591.88 | 566.08 | 40.997 |
+
+Halving the step on this coarse grid increases native PLIC's TP2D contour error by 40.37 cm². Youngs moments have a much smaller change against TP2D and improve against MooNMD by 9.45 cm². All three rise-speed RMS errors increase. Reproduce the paired runs with `--compare-reconstructed-transport --feedback-dt-factor 1` and `--compare-reconstructed-transport --feedback-dt-factor 0.5` using the same warm-start options. Run `python scripts/compare_hysing_feedback_steps.py RUN1.json RUN2.json` to check controls, initial observations, accepted times and error budgets. [Two time-step factors at eight cells](artifacts/leg_hysing/feedback_dt_8.json)
