@@ -746,6 +746,28 @@
           "rise_velocity_m_s": 0.0012081763089728315
         }
       }
+    },
+    {
+      "case": 2,
+      "cells_per_diameter": 64,
+      "stress": "implicit",
+      "step_factor": 0.5,
+      "steps": 1929,
+      "end_s": 3.0,
+      "mae": {
+        "TP2D": {
+          "centroid_y_m": 0.0009138111697132472,
+          "rise_velocity_m_s": 0.0021912887798439785
+        },
+        "FreeLIFE": {
+          "centroid_y_m": 0.004687651790302633,
+          "rise_velocity_m_s": 0.004214753168836624
+        },
+        "MooNMD": {
+          "centroid_y_m": 0.0009138111697132472,
+          "rise_velocity_m_s": 0.0011181745838413247
+        }
+      }
     }
   ],
   "terminal_shapes": [

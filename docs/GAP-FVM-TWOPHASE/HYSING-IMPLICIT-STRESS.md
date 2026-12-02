@@ -33,6 +33,7 @@ All runs use flux-corrected PLIC momentum, Youngs reconstruction and AMG pressur
 | 2 | 32 | implicit | 1 | 350 | 5.219 | 3.848 |
 | 2 | 32 | implicit | 0.5 | 697 | 5.456 | 3.617 |
 | 2 | 64 | implicit | 1 | 965 | 4.632 | 4.144 |
+| 2 | 64 | implicit | 0.5 | 1929 | 4.688 | 4.215 |
 
 ## CPU cost to 0.5 s in Case 2
 

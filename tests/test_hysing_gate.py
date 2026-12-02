@@ -895,3 +895,20 @@ def test_featflow_extrema_use_the_three_second_horizon():
     assert result["sampled_minimum_time_s"] == 3.
     assert result["sampled_speed_peaks"][0]["time_s"] == 1.
     assert result["sampled_speed_peaks"][1]["rise_velocity_m_s"] == pytest.approx(.22)
+
+
+def test_material_marker_mass_inside_a_reference_polygon_and_skirt_cut():
+    import numpy as np
+    from scripts.verify_hysing_material_transport import marker_region_overlaps
+
+    # The upper marker lies in the polygon above the skirt cut.
+    points = np.array([[.3,.65], [.1,.6], [.3,.9]])
+    weights = np.array([.005, .02, .006])
+    meshes = {(2,1): (points, weights, None)}
+    rectangle = [[(.25,.5),(.5,.5),(.5,1.),(.25,1.)]]
+    r = marker_region_overlaps(meshes, [("analytic", {"source":"rectangle"}, rectangle)])["analytic"]
+    assert r["reference_skirt_m2"] == pytest.approx(.25*(.8125-.5))
+    row, = r["runs"]
+    assert row["material_skirt_m2"] == pytest.approx(.025)
+    assert row["material_inside_reference_m2"] == pytest.approx(.005)
+    assert row["fraction_of_material_skirt_inside"] == pytest.approx(.2)

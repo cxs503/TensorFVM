@@ -67,12 +67,26 @@ At 3 s, sum the gas area weights of all markers below the cut whose positions fa
 | 32 | smooth | 4 | 0.0019648 | 0.0001987 | 0.0004632 | 0.0004570 |
 | 32 | smooth | 8 | 0.0020264 | 0.0001783 | 0.0004536 | 0.0004925 |
 | 32 | smooth | 16 | 0.0020470 | 0.0002030 | 0.0004683 | 0.0004872 |
+| 64 | normal | 2 | 0.0004309 | 0.0002008 | 0.0000848 | 0.0000039 |
+| 64 | normal | 4 | 0.0005183 | 0.0001410 | 0.0001001 | 0.0000417 |
 
 At 16 cells, all six spatial quadrature and interpolation combinations place zero sampled material inside the two TP2D satellites. For the smooth interpolant at 16 × 16, 0.0004617 m² lands in the FreeLIFE skirt and 0.0009037 m² in the MooNMD skirt. A small unresolved intersection could still fall between material samples.
 
 At 32 cells the normal interpolant puts material inside both the TP2D polygon union and the other two reference unions at each sampling density. With 16 × 16 markers per cell, the captured area is 0.0002292 m² for TP2D, about 11% of the published TP2D skirt area. The spread across the three marker densities is 0.0001627–0.0002693 m² for TP2D. This sensitivity limits the precision of its captured area.
 
 The 32-cell smooth velocity gives 0.0002030 m² inside TP2D at the finest marker sampling, about 9.7% of the reference skirt. All six 32-cell combinations intersect all three reference polygon unions. The total smooth-marker skirt is 0.0020470 m² at that sampling, leaving most material outside the TP2D satellites despite the similar total area.
+
+At 64 cells the normal velocity carries 0.0002008 and 0.0001410 m² of material into the digitized TP2D skirts for 2 and 4 subdivisions per axis. This is 9.6% and 6.8% of their area. The Eulerian PLIC field at the same time has no overlap with either TP2D satellite. The material tracking uses the computed velocity field from 2 to 3 s. Marker quadrature changes the captured mass. [Original segment comparison](HYSING-FEATFLOW.md)
+
+## Original FeatFlow material locations
+
+The same terminal markers were scored against both the [original segment files](HYSING-FEATFLOW.md) and the digitized Lethe contours. Each entry is the area of advected material in m² below the cut and inside the stated contour. At 16 cells per diameter, TP2D captures only roundoff at all three quadrature densities. At the finest sampling on that mesh, the original MooNMD contour captures 0.0004255 m² and the digitized contour captures 0.0007390 m². The [paired measurements](artifacts/leg_hysing/featflow_marker_locations.json) include both sources for every group.
+
+| Cells per diameter | Subdivisions per axis | Original TP2D | Original FreeLIFE | Original MooNMD | Digitized MooNMD |
+|---:|---:|---:|---:|---:|---:|
+| 16 | 4 | 0.0000000 | 0.0002580 | 0.0002859 | 0.0005732 |
+| 16 | 8 | 0.0000000 | 0.0002604 | 0.0004642 | 0.0007154 |
+| 16 | 16 | 0.0000000 | 0.0002868 | 0.0004255 | 0.0007390 |
 
 ## Reproduce
 
@@ -85,5 +99,8 @@ python scripts/verify_hysing_material_transport.py --cpd 16 --subdivisions 8 16 
 python scripts/verify_hysing_material_transport.py --smooth-velocity --cpd 16 --subdivisions 4 8 16 --substeps 1
 python scripts/verify_hysing_material_transport.py --reference-checkout "$LETHE_CHECKOUT" --cpd 16 32 --subdivisions 4 8 16 --substeps 1
 python scripts/verify_hysing_material_transport.py --reference-checkout "$LETHE_CHECKOUT" --smooth-velocity --cpd 16 32 --subdivisions 4 8 16 --substeps 1
+python scripts/verify_hysing_material_transport.py --reference-checkout "$LETHE_CHECKOUT" --cpd 64 --subdivisions 2 4 --substeps 1
+python scripts/verify_hysing_material_transport.py --reference-checkout "$LETHE_CHECKOUT" --featflow-directory "$FEATFLOW" --cpd 16 32 --subdivisions 4 8 16 --substeps 1
+python scripts/verify_hysing_material_transport.py --reference-checkout "$LETHE_CHECKOUT" --featflow-directory "$FEATFLOW" --cpd 64 --subdivisions 2 4 --substeps 1
 python -m pytest -q tests/test_vof_plic_interface.py
 ```

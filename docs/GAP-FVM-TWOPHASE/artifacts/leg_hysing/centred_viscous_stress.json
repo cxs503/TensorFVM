@@ -655,6 +655,43 @@
         697,
         697
       ]
+    },
+    {
+      "case": 2,
+      "cpd": 64,
+      "step_factor": 1.0,
+      "backward_euler_group_mae": {
+        "FreeLIFE": {
+          "centroid_y_m": 0.004631819305622415,
+          "rise_velocity_m_s": 0.004143583928493017
+        },
+        "MooNMD": {
+          "centroid_y_m": 0.0009232276094966591,
+          "rise_velocity_m_s": 0.0012081763089728315
+        },
+        "TP2D": {
+          "centroid_y_m": 0.0009232276094966591,
+          "rise_velocity_m_s": 0.0021030055731578604
+        }
+      },
+      "centred_group_mae": {
+        "FreeLIFE": {
+          "centroid_y_m": 0.004746630689799414,
+          "rise_velocity_m_s": 0.004126815953759615
+        },
+        "MooNMD": {
+          "centroid_y_m": 0.000990160378272777,
+          "rise_velocity_m_s": 0.0012442015012525134
+        },
+        "TP2D": {
+          "centroid_y_m": 0.000990160378272777,
+          "rise_velocity_m_s": 0.0020817700376352453
+        }
+      },
+      "steps": [
+        965,
+        965
+      ]
     }
   ],
   "terminal_shapes": [

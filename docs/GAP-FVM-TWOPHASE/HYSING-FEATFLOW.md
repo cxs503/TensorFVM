@@ -49,6 +49,19 @@ The 64-cell donor solution uses full explicit viscous stress and standard diverg
 | 2.50000 | 0.83034 | 0.62386 | 0.53916 | 0.59067 |
 | 3.00000 | 0.84409 | 0.71462 | 0.46471 | 0.51437 |
 
+## Curvature control from 1.5 s
+
+Start from the same initial disk and use divergence curvature through 1.5 s. Change only the curvature operator for the rest of the run. All three arms use backward-Euler stress and corrected PLIC momentum. Each entry is the maximum absolute circularity error against the three original curves at that arm's actual sampling time. The time headings are nominal seconds.
+
+| Cells per diameter | Curvature from 1.5 s | 2.00 | 2.25 | 2.40 | 2.50 | 3.00 |
+|---:|---|---:|---:|---:|---:|---:|
+| 16 | divergence | 0.01054 | 0.03939 | 0.14502 | 0.13837 | 0.14844 |
+| 16 | adaptive_height | 0.01385 | 0.05029 | 0.13958 | 0.16489 | 0.23062 |
+| 16 | facet_normal | 0.01349 | 0.02912 | 0.14795 | 0.12096 | 0.17158 |
+| 32 | divergence | 0.05786 | 0.19223 | 0.27761 | 0.31057 | 0.39855 |
+| 32 | adaptive_height | 0.05849 | 0.18065 | 0.26996 | 0.30741 | 0.39231 |
+| 32 | facet_normal | 0.05403 | 0.17621 | 0.25302 | 0.30761 | 0.38701 |
+
 ## Solver trajectories and extrema
 
 The trajectory comparison samples all three original histories on the same 60 times from 0.05 to 3.00 s, spaced by 0.05 s. Each run checks 360 values. Use the cell-centred gas first moment and volume-weighted rise speed. The table reports the largest of the three group-specific mean absolute errors per observable. All runs use corrected PLIC momentum, harmonic vertex viscosity and the AMG pressure projection. [Interpolated SI reference for the installed command](artifacts/leg_hysing/featflow_trajectory_reference.json)
@@ -90,6 +103,9 @@ python scripts/verify_hysing_featflow.py "$FEATFLOW" --compare-digitization "$LE
 python scripts/verify_hysing_featflow.py "$FEATFLOW" --shape-case 2 --cpd 16 32 64
 python scripts/verify_hysing_featflow.py "$FEATFLOW" --breakup-history --cpd 64
 python scripts/verify_hysing_featflow.py "$FEATFLOW" --breakup-history --cpd 64 --exact-disc
+for curvature in divergence adaptive_height facet_normal; do
+  python scripts/verify_hysing_featflow.py "$FEATFLOW" --breakup-history --cpd 16 32 64 --implicit-viscosity --flux-corrected-momentum --breakup-curvature "$curvature" --curvature-start 1.5
+done
 for c in 1 2; do
   python scripts/verify_hysing_featflow.py "$FEATFLOW" --extrema-case "$c" --cpd 8 16 32 64 --implicit-viscosity --flux-corrected-momentum
   python -m tensorfvm.twophase_gap.hysing_trajectory /tmp/featflow-reference.json --case "$c" --cpd 8 16 32 64 --pressure amg --momentum plic_fct

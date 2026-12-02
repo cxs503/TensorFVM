@@ -22,6 +22,7 @@ Both schemes compare with the same Lethe trajectory samples in SI units. Each en
 | 2 | 32 | 1 | 5.219 / 5.569 | 3.848 / 3.845 |
 | 1 | 32 | 0.5 | 0.651 / 0.657 | 0.872 / 0.889 |
 | 2 | 32 | 0.5 | 5.456 / 5.641 | 3.617 / 3.592 |
+| 2 | 64 | 1 | 4.632 / 4.747 | 4.144 / 4.127 |
 
 The centred runs below use the original drainage schedule and compare the physical gas region at 3 s with the three digitized reference skirts. [Backward-Euler geometry controls](HYSING-IMPLICIT-STRESS.md#terminal-gas-distribution-in-case-2)
 

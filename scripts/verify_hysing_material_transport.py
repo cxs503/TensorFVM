@@ -15,6 +15,7 @@ if __package__:
     from .verify_hysing_reference_grid import cell_fractions, reference_traces
     from .verify_hysing_geometric_overlap import advance
     from .verify_hysing_units import make_hysing_solver
+    from .verify_hysing_featflow import records as featflow_records, SOURCE as FEATFLOW_SOURCE
 else:
     from hysing_mac_streamfunction import MACStreamfunction
     from hysing_material_triangles import material_triangles, triangle_inventory
@@ -22,6 +23,7 @@ else:
     from verify_hysing_reference_grid import cell_fractions, reference_traces
     from verify_hysing_geometric_overlap import advance
     from verify_hysing_units import make_hysing_solver
+    from verify_hysing_featflow import records as featflow_records, SOURCE as FEATFLOW_SOURCE
 
 
 def gas_markers(alpha, dx, dy, subdivisions):
@@ -121,8 +123,12 @@ def polygon_membership(points, traces):
 
 def terminal_marker_overlap(meshes, checkout):
     """Sum marker mass below the cut that lands within each independent outline."""
+    return marker_region_overlaps(meshes, reference_traces(checkout))
+
+
+def marker_region_overlaps(meshes, references):
     output = {}
-    for group, ref, traces in reference_traces(checkout):
+    for group, ref, traces in references:
         # Cell faces subdivide the exact polygon area integral. The cut is a
         # cell face on this integration mesh.
         h = .0625
@@ -138,11 +144,13 @@ def terminal_marker_overlap(meshes, checkout):
                              material_inside_reference_m2=captured,
                              fraction_of_material_skirt_inside=captured/total if total else None))
         output[group] = dict(source=ref["source"],reference_skirt_m2=reference_area, runs=runs)
+        if "files_sha256" in ref:
+            output[group]["files_sha256"] = ref["files_sha256"]
     return output
 
 
-def trace(solver, subdivisions=(2,4), substeps=(1,), triangles=False, smooth=False, checkout=None):
-    if checkout is not None and triangles:
+def trace(solver, subdivisions=(2,4), substeps=(1,), triangles=False, smooth=False, checkout=None, featflow_directory=None):
+    if (checkout is not None or featflow_directory is not None) and triangles:
         raise ValueError("terminal marker membership requires point markers")
     meshes = {}
     max_mismatch = 0.
@@ -189,14 +197,18 @@ def trace(solver, subdivisions=(2,4), substeps=(1,), triangles=False, smooth=Fal
         rows.append(snapshot())
     if checkout is not None:
         rows[-1]["reference_overlap"] = terminal_marker_overlap(meshes,checkout)
+    if featflow_directory is not None:
+        references = ((group, {"source":FEATFLOW_SOURCE,"files_sha256":hashes}, lines)
+                      for group, _, lines, hashes in featflow_records(featflow_directory,2))
+        rows[-1]["featflow_overlap"] = marker_region_overlaps(meshes,references)
     return rows
 
 
-def run(n, subdivisions, substeps, triangles=False, smooth=False, checkout=None):
+def run(n, subdivisions, substeps, triangles=False, smooth=False, checkout=None, featflow_directory=None):
     solver = make_hysing_solver(2, n, "plic", mass_momentum=True, conservative_stress=True,
                                 harmonic_vertex=True, pressure_preconditioner="amg")
     advance(solver,2.)
-    return trace(solver,subdivisions,substeps,triangles,smooth,checkout)
+    return trace(solver,subdivisions,substeps,triangles,smooth,checkout,featflow_directory)
 
 
 if __name__ == "__main__":
@@ -208,8 +220,9 @@ if __name__ == "__main__":
     parser.add_argument("--triangles", action="store_true", help="advect material triangle vertices and integrate cut areas")
     parser.add_argument("--smooth-velocity", action="store_true", help="use the curl of a bicubic MAC streamfunction")
     parser.add_argument("--reference-checkout", type=Path, help="measure terminal point markers against pinned Lethe reference outlines")
+    parser.add_argument("--featflow-directory", type=Path, help="measure terminal markers against original FeatFlow segments")
     args = parser.parse_args()
-    if args.reference_checkout and (args.inventory_control or args.triangles):
+    if (args.reference_checkout or args.featflow_directory) and (args.inventory_control or args.triangles):
         parser.error("reference outlines apply to the coupled point-marker run")
     if args.smooth_velocity and args.inventory_control:
         parser.error("the inventory control uses prescribed uniform velocity")
@@ -220,4 +233,4 @@ if __name__ == "__main__":
         runs = [inventory_control(n, radius, m, args.triangles) for n in args.cpd for m in args.subdivisions]
         print(json.dumps(dict(source=ref["source"], runs=runs), indent=2, allow_nan=False))
         raise SystemExit
-    print(json.dumps({n:run(n,args.subdivisions,args.substeps,args.triangles,args.smooth_velocity,args.reference_checkout) for n in args.cpd},indent=2,allow_nan=False))
+    print(json.dumps({n:run(n,args.subdivisions,args.substeps,args.triangles,args.smooth_velocity,args.reference_checkout,args.featflow_directory) for n in args.cpd},indent=2,allow_nan=False))

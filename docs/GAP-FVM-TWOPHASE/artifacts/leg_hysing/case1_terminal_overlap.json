@@ -276,6 +276,25 @@
         }
       }
     },
+    "donor": {
+      "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case1_contour_ZKR.csv",
+      "full": {
+        "common_m2": 0.1953048999619412,
+        "union_m2": 0.1985816284478096,
+        "symmetric_difference_m2": 0.0032767284858684076,
+        "geometric_jaccard": 0.9834993372172413,
+        "grid_jaccard": 0.9835352527113299,
+        "unshared_within_cell_m2": 3.5956796295422144e-06
+      },
+      "skirt": {
+        "common_m2": 0.0,
+        "union_m2": 3.632334775842405e-15,
+        "symmetric_difference_m2": 3.632334775842405e-15,
+        "geometric_jaccard": 0.0,
+        "grid_jaccard": 0.0,
+        "unshared_within_cell_m2": 0.0
+      }
+    },
     "fct": {
       "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case1_contour_ZKR.csv",
       "full": {
