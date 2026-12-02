@@ -41,3 +41,21 @@ export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_hysing_late_drainage.py /path/to/lethe --late-curvature divergence
 python scripts/verify_hysing_late_drainage.py /path/to/lethe --late-curvature facet_normal
 ```
+
+## Replaying transport on the coupled velocities
+
+The passive fields start from the coupled liquid fraction at 2.5 s. Before each update they receive the step-start projected MAC velocity and the accepted time step from the nominal run. Repeating the coupled reconstruction and sweep order reproduces every cell exactly on all 501 coarse and 1994 fine steps. Two other fields evolve on the same velocity history. One reverses which axis goes first in each alternating sweep. The other uses ELVIRA normal reconstruction in the usual sweep order. Neither passive field feeds its density or capillary force back to the velocity.
+
+| Grid and quantity at 3 s | Coupled control | Reversed sweep order | ELVIRA, prescribed velocity |
+|---|---:|---:|---:|
+| 16-cell TP2D skirt Jaccard | 0.023641 | 0.023640 | 0.028465 |
+| 32-cell TP2D skirt Jaccard | 0.0000243 | 0.0000243 | 0.064342 |
+| 32-cell TP2D skirt L1 (m²) | 0.003451 | 0.003451 | 0.003036 |
+| 32-cell FreeLIFE skirt Jaccard | 0.043816 | 0.043801 | 0.019012 |
+| 32-cell MooNMD skirt Jaccard | 0.195478 | 0.195508 | 0.141125 |
+
+Reversing the order changes the nominal fine-grid satellite height by about 5 µm. ELVIRA increases each detached loop from 1.36×10⁻⁶ to 2.81×10⁻⁵ m² and raises its centroid from 0.6645 to 0.6954 m. The matched-grid TP2D satellite centroids are near 0.6146 m. Gas-fraction overlap with TP2D increases even as the detached contour locations move farther away. On the finer grid, the three passive variants conserve the same total gas area to within 2×10⁻¹⁶ m² of one another. [Passive comparisons against all three independent outlines](artifacts/leg_hysing/late_velocity_replay.json)
+
+```sh
+PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_hysing_velocity_replay.py /path/to/lethe
+```

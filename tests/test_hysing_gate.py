@@ -554,3 +554,20 @@ def test_late_drainage_bins_compare_equal_physical_widths_on_both_grids():
     for face in data["fine_minus_coarse_net_export"].values():
         assert face["per_spatial_segment_m2"] == [-6., 2., 0., 0.]
         assert face["per_time_window_m2"] == [-4.]
+
+
+def test_passive_replay_reproduces_coupled_phase_and_conserves_gas():
+    from scripts.verify_hysing_velocity_replay import replay
+    from scripts.verify_hysing_units import make_hysing_solver
+
+    solver = make_hysing_solver(2, 8, "plic", mass_momentum=True, conservative_stress=True,
+                                harmonic_vertex=True, record_plic_fluxes=True)
+    solver.step(solver.stable_time_step())
+    start = solver.time
+    initial = 1. - solver.alpha
+    result = replay(solver, {"initial": initial}, end_s=start + 3.*solver.stable_time_step())
+    assert result["steps"] >= 3
+    assert result["start_s"] == start
+    assert result["max_control_fraction_error"] == 0.
+    for variant in result["variants"].values():
+        assert variant["gas_m2"] == pytest.approx(float(initial.sum())*solver.dx*solver.dy, abs=5.e-14)
