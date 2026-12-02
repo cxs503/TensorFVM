@@ -117,13 +117,16 @@ The coupled runs start from the common 2 s warm state with an exactly integrated
 | 16 | Face profile only | 225.14 | 261.59 | 180.16 | 6.98 |
 | 16 | Transverse source only | 248.24 | 266.20 | 180.78 | 6.85 |
 | 16 | Affine | 242.49 | 270.70 | 181.74 | 7.03 |
+| 32 | Normal-linear | 129.58 | 206.42 | 101.64 | 0.83 |
+| 32 | Uniform residual | 130.29 | 206.07 | 103.45 | 0.76 |
+| 32 | Affine | 127.16 | 204.17 | 99.40 | 0.67 |
 
-Both coupled grids give larger errors with affine transport. The option remains experimental. The [coupled record](artifacts/leg_hysing/coupled_affine_window_comparison.json) also contains the uniform-residual control, PLIC controls and all signed window transfers.
+The 8- and 16-cell coupled grids give larger errors with affine transport. At 32 cells the affine model reduces all three full-field errors and the speed RMS, yet the left satellite window (two-radius margin) retains only 7.33 cm² against 8.57 cm² for normal-linear transport and 11.05 cm² in TP2D. The two runs start this window at 19.09 cm² and lose 11.07 and 10.03 cm² respectively through its upper boundary over 2 to 3 s. The option remains experimental. The [coupled record](artifacts/leg_hysing/coupled_affine_window_comparison.json) also contains the uniform-residual control, PLIC controls and all signed window transfers.
 
 ```sh
 export PYTHONPATH=src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python scripts/verify_hysing_affine_moment_source.py "$FEATFLOW" --cpd 16 32 64
-for n in 8 16; do
+for n in 8 16 32; do
     for variant in '' --affine-phase-velocity --uniform-residual; do
         python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd "$n" --start 2 --paired-phase --material-momentum --exact-disc --phase-curvature height_parabola --window-fluxes $variant
     done
