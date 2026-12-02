@@ -2091,12 +2091,21 @@ def test_feedback_time_refinement_keeps_physical_controls_and_warm_start():
     from scripts.compare_hysing_feedback_steps import compare
 
     method = dict(errors={}, reference_envelope={}, gas_area_delta_m2=0., peak_divergence_per_s=0.)
-    times = [{"time_s": 2., "bubble": {"area_m2": .2}}, {"time_s": 3.}]
+    branches = ("plic_donor", "moments", "reconstructed_moments")
+    def frame(time, speed):
+        observation = dict(area_m2=.2, circularity=.9, centroid_y_m=1., rise_velocity_m_s=speed)
+        return {"time_s": time, "bubble": dict.fromkeys(branches, observation)}
+    times = [frame(2., 0.), frame(3., 0.)]
     old = dict(cpd=8, start_s=2., end_s=3., steps=1, paired_history=times,
                methods=dict.fromkeys(("plic_donor", "moments", "reconstructed_moments"), method))
     new = dict(old, steps=2, feedback_dt_factor=.5, donor_volume_fit=None,
-               paired_history=[times[0], {"time_s": 2.5}, times[1]])
-    assert [r["feedback_dt_factor"] for r in compare([new, old])["runs"]] == [1., .5]
+               paired_history=[times[0], frame(2.5, 1.), times[1]])
+    result = compare([new, old])
+    assert [r["feedback_dt_factor"] for r in result["runs"]] == [1., .5]
+    speed = result["successive_trajectory_differences"][0]["methods"]["moments"]["rise_velocity_m_s"]
+    assert speed["rms"] == pytest.approx(3**-.5)
+    assert speed["signed_mean"] == -.5
+    assert speed["peak_time_s"] == 2.5
     with pytest.raises(ValueError, match="physical settings"):
         compare([old, dict(new, cpd=16)])
     with pytest.raises(ValueError, match="warm-start"):

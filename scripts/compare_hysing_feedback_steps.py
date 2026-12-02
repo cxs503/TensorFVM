@@ -3,12 +3,21 @@ import argparse
 import json
 from pathlib import Path
 
+import numpy as np
+
+if __package__:
+    from .verify_hysing_featflow import HISTORY_FIELDS, integrated_history_errors
+else:
+    from verify_hysing_featflow import HISTORY_FIELDS, integrated_history_errors
+
 
 def compare(runs):
     if len(runs) < 2:
         raise ValueError("supply at least two time-step factors")
     first = runs[0]
     branches = ("plic_donor", "moments", "reconstructed_moments")
+    if first.get("donor_volume_fit"):
+        branches += ("volume_fit_moments",)
     outputs = {"steps", "feedback_dt_factor", "methods", "paired_history", "reference_holdout",
                "reference_fragments"}
     def settings(run):
@@ -39,6 +48,20 @@ def compare(runs):
         methods = {k: {f: run["methods"][k][f] for f in fields} for k in branches}
         result["runs"].append(dict(feedback_dt_factor=factor, time_s=times, methods=methods))
     result["runs"].sort(key=lambda row: row["feedback_dt_factor"], reverse=True)
+    ordered = sorted(runs, key=lambda row: row.get("feedback_dt_factor", 1.), reverse=True)
+    differences = []
+    for coarse, fine in zip(ordered, ordered[1:]):
+        a, b = coarse["paired_history"], fine["paired_history"]
+        times = [row["time_s"] for row in a]
+        errors = {}
+        for method in branches:
+            observations = [row["bubble"][method] for row in a]
+            table = np.asarray([[row["time_s"], *(row["bubble"][method][field] for field in HISTORY_FIELDS)]
+                                for row in b])
+            errors[method] = integrated_history_errors(times, observations, {"fine": table})["fine"]
+        differences.append(dict(coarse_factor=coarse.get("feedback_dt_factor", 1.),
+                                fine_factor=fine["feedback_dt_factor"], methods=errors))
+    result["successive_trajectory_differences"] = differences
     return result
 
 
