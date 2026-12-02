@@ -352,5 +352,145 @@
         }
       }
     }
+  },
+  "64": {
+    "initial": {
+      "analytic_area_m2": 0.19634954084936207,
+      "sampled_area_m2": 0.1963348388671875,
+      "integrated_area_m2": 0.19634954084936207,
+      "l1_difference_m2": 0.0003614708688601261,
+      "max_cell_fraction_difference": 0.09167923848102943
+    },
+    "pressure_preconditioner": "amg",
+    "late_reconstruction": "youngs",
+    "late_curvature": "divergence",
+    "sampled": {
+      "centroid_y_m": 1.14210778131697,
+      "rise_velocity_m_s": 0.2191372349227195,
+      "detached_loops": [],
+      "references": {
+        "TP2D": {
+          "skirt_jaccard": 9.137491777905083e-15,
+          "skirt_l1_m2": 0.0021580240498559238,
+          "band_jaccard": 0.025691327695116253,
+          "terminal_errors": {
+            "centroid_y_m": {
+              "time_s": 3.0,
+              "expected": 1.138,
+              "measured": 1.14210778131697,
+              "signed_error": 0.004107781316970094
+            },
+            "rise_velocity_m_s": {
+              "time_s": 2.999,
+              "expected": 0.217,
+              "measured": 0.21913736373124532,
+              "signed_error": 0.0021373637312453175
+            }
+          }
+        },
+        "FreeLIFE": {
+          "skirt_jaccard": 9.896445347042532e-05,
+          "skirt_l1_m2": 0.005381303130950749,
+          "band_jaccard": 0.0032510948414674412,
+          "terminal_errors": {
+            "centroid_y_m": {
+              "time_s": 3.0,
+              "expected": 1.125,
+              "measured": 1.14210778131697,
+              "signed_error": 0.017107781316969994
+            },
+            "rise_velocity_m_s": {
+              "time_s": 2.999,
+              "expected": 0.205,
+              "measured": 0.21913736373124532,
+              "signed_error": 0.014137363731245328
+            }
+          }
+        },
+        "MooNMD": {
+          "skirt_jaccard": 0.00018981166958151907,
+          "skirt_l1_m2": 0.002805461530771912,
+          "band_jaccard": 0.0008050918271531005,
+          "terminal_errors": {
+            "centroid_y_m": {
+              "time_s": 3.0,
+              "expected": 1.138,
+              "measured": 1.14210778131697,
+              "signed_error": 0.004107781316970094
+            },
+            "rise_velocity_m_s": {
+              "time_s": 2.999,
+              "expected": 0.213,
+              "measured": 0.21913736373124532,
+              "signed_error": 0.006137363731245321
+            }
+          }
+        }
+      }
+    },
+    "integrated": {
+      "centroid_y_m": 1.141889740051807,
+      "rise_velocity_m_s": 0.2191102826328086,
+      "detached_loops": [],
+      "references": {
+        "TP2D": {
+          "skirt_jaccard": 1.1765942308809025e-14,
+          "skirt_l1_m2": 0.002158555194636462,
+          "band_jaccard": 0.028856327641000667,
+          "terminal_errors": {
+            "centroid_y_m": {
+              "time_s": 3.0,
+              "expected": 1.138,
+              "measured": 1.141889740051807,
+              "signed_error": 0.0038897400518072
+            },
+            "rise_velocity_m_s": {
+              "time_s": 2.999,
+              "expected": 0.217,
+              "measured": 0.2191106157572834,
+              "signed_error": 0.0021106157572834128
+            }
+          }
+        },
+        "FreeLIFE": {
+          "skirt_jaccard": 9.450481910065554e-05,
+          "skirt_l1_m2": 0.005381882172852596,
+          "band_jaccard": 0.003235645044192119,
+          "terminal_errors": {
+            "centroid_y_m": {
+              "time_s": 3.0,
+              "expected": 1.125,
+              "measured": 1.141889740051807,
+              "signed_error": 0.0168897400518071
+            },
+            "rise_velocity_m_s": {
+              "time_s": 2.999,
+              "expected": 0.205,
+              "measured": 0.2191106157572834,
+              "signed_error": 0.014110615757283423
+            }
+          }
+        },
+        "MooNMD": {
+          "skirt_jaccard": 0.00018124102932799357,
+          "skirt_l1_m2": 0.00280604057267376,
+          "band_jaccard": 0.0007834478607986096,
+          "terminal_errors": {
+            "centroid_y_m": {
+              "time_s": 3.0,
+              "expected": 1.138,
+              "measured": 1.141889740051807,
+              "signed_error": 0.0038897400518072
+            },
+            "rise_velocity_m_s": {
+              "time_s": 2.999,
+              "expected": 0.213,
+              "measured": 0.2191106157572834,
+              "signed_error": 0.006110615757283416
+            }
+          }
+        }
+      }
+    }
   }
 }

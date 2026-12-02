@@ -291,6 +291,79 @@
           "gas_share_in_majority_cells": 0.0
         }
       }
+    },
+    {
+      "nominal_time_s": 3.0,
+      "overlap": {
+        "full": {
+          "common_m2": 0.196108513309667,
+          "union_m2": 0.1965758664069457,
+          "symmetric_difference_m2": 0.0004673530972786888,
+          "geometric_jaccard": 0.9976225306502723,
+          "grid_jaccard": 0.9979744790544999,
+          "unshared_within_cell_m2": 3.462735045761667e-05
+        },
+        "skirt": {
+          "common_m2": 7.0924023853653835e-06,
+          "union_m2": 0.00013674264210710886,
+          "symmetric_difference_m2": 0.00012965023972174347,
+          "geometric_jaccard": 0.05186679353328562,
+          "grid_jaccard": 0.3832183344110933,
+          "unshared_within_cell_m2": 3.2756856989741855e-05
+        }
+      },
+      "sampled": {
+        "time_s": 3.0,
+        "gas_loops": [
+          {
+            "area_m2": 0.1960759714288507,
+            "centroid_x_m": 0.49999958946949236,
+            "centroid_y_m": 1.1424529122171285
+          }
+        ],
+        "bounds_m": {
+          "x_min": 0.16773610635512323,
+          "x_max": 0.8322357942095455,
+          "y_min": 0.9417231835437055,
+          "y_max": 1.3595418434794388
+        },
+        "contour_length_m": 1.8608546749842572,
+        "gas_area_m2": 0.1963348388672189,
+        "skirt_area_m2": 7.165194985596238e-05,
+        "skirt_occupancy": {
+          "equivalent_full_cells": 1.1739455464400876,
+          "effective_occupied_cells": 3.6112679279074587,
+          "peak_gas_fraction": 0.4320165189635575,
+          "majority_gas_cells": 0,
+          "gas_share_in_majority_cells": 0.0
+        }
+      },
+      "integrated": {
+        "time_s": 3.0,
+        "gas_loops": [
+          {
+            "area_m2": 0.19608223310756223,
+            "centroid_x_m": 0.4999986970340288,
+            "centroid_y_m": 1.142242688117802
+          }
+        ],
+        "bounds_m": {
+          "x_min": 0.16777705876390342,
+          "x_max": 0.8322304922950574,
+          "y_min": 0.9412580911517556,
+          "y_max": 1.3594281376713604
+        },
+        "contour_length_m": 1.861370696569223,
+        "gas_area_m2": 0.1963495408493938,
+        "skirt_area_m2": 7.218309463651187e-05,
+        "skirt_occupancy": {
+          "equivalent_full_cells": 1.1826478225246104,
+          "effective_occupied_cells": 6.1313835728828705,
+          "peak_gas_fraction": 0.3008058507417898,
+          "majority_gas_cells": 0,
+          "gas_share_in_majority_cells": 0.0
+        }
+      }
     }
   ]
 }

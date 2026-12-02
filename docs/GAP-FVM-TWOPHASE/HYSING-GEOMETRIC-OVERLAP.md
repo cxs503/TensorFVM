@@ -50,8 +50,11 @@ The table follows the retreat of gas through the fixed skirt cut. Paired values 
 | 2.25 | 0.99843 / 0.98968 | 0.00008886 | 140.06 / 140.69 | 151.58 / 152.18 | 1 / 1 |
 | 2.40 | 0.99841 / 0.92740 | 0.00006384 | 13.78 / 13.99 | 18.56 / 18.79 | 1 / 1 |
 | 2.50 | 0.99832 / 0.48871 | 0.00006035 | 1.43 / 1.45 | 9.39 / 8.24 | 0.234 / 0.285 |
+| 3.00 | 0.99762 / 0.05187 | 0.00012965 | 1.17 / 1.18 | 3.61 / 6.13 | 0.432 / 0.301 |
 
 At 2.50 s both observed main contours lie entirely above the fixed cut. Neither run has a majority-gas cell below it. The skirt Jaccard falls as the remaining area shrinks, while the absolute symmetric difference also decreases. This distinction matters when using an overlap ratio to evaluate the onset of breakup.
+
+At 3 s the two initializers retain similar total skirt areas, 0.00007165 and 0.00007218 m². Only 0.00000709 m² is shared geometrically. Neither initializer produces a detached half-fraction contour. The three independent terminal comparisons and the 32-to-64 flux budgets are in the [fine-grid drainage report](HYSING-LATE-DRAINAGE.md).
 
 ## Reproduce
 
@@ -62,5 +65,5 @@ export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_hysing_geometric_overlap.py "$LETHE" --cpd 16 32 --pressure-preconditioner jacobi
 python scripts/verify_hysing_geometric_overlap.py "$LETHE" --reference-pairs
 python scripts/verify_hysing_geometric_overlap.py "$LETHE" --reference-control --cpd 16 32 64 128
-python scripts/verify_hysing_geometric_overlap.py "$LETHE" --compare-initializations --cpd 64 --times 2 2.25 2.4 2.5
+python scripts/verify_hysing_geometric_overlap.py "$LETHE" --compare-initializations --cpd 64 --times 2 2.25 2.4 2.5 3
 ```
