@@ -10,6 +10,16 @@ Translate a circular disk with the TP2D satellite area through a horizontal cut 
 
 | Parent diameter (cells) | 1 × 1 | 2 × 2 | 4 × 4 | 8 × 8 |
 |---:|---:|---:|---:|---:|
+| 16 | 45.20% | 24.80% | 13.03% | 8.38% |
+| 32 | 21.65% | 11.24% | 6.53% | 3.97% |
+| 64 | 12.59% | 6.05% | 3.30% | 1.72% |
+
+## Coupled velocity history
+
+The table gives gas area in m² below y = 0.8125 m. The marker columns use one midpoint step per solver step. The gas-weighted centroid and total gas area are retained in the archive. A thresholded marker count is sensitive to the spatial quadrature as discrete marker centroids cross the cut. [Coupled PLIC and marker inventories](artifacts/leg_hysing/passive_material_skirt.json)
+
+| Cells per initial diameter | Time (s) | PLIC | 1 × 1 markers | 2 × 2 markers | 4 × 4 markers |
+|---:|---:|---:|---:|---:|---:|
 | 16 | 2.0000 | 0.0319717 | — | 0.0319717 | 0.0319717 |
 | 16 | 2.2509 | 0.0087135 | — | 0.0117915 | 0.0105431 |
 | 16 | 2.4001 | 0.0082642 | — | 0.0100477 | 0.0094836 |
@@ -22,20 +32,20 @@ Translate a circular disk with the TP2D satellite area through a horizontal cut 
 | 32 | 2.5000 | 0.0011542 | — | 0.0020169 | 0.0020867 |
 | 32 | 2.7502 | 0.0012061 | — | 0.0020444 | 0.0021271 |
 | 32 | 3.0000 | 0.0013650 | — | 0.0020444 | 0.0021531 |
-
-## Coupled velocity history
-
-The table gives gas area in m² below y = 0.8125 m. The marker columns use one midpoint step per solver step. The gas-weighted centroid and total gas area are retained in the archive. A thresholded marker count is sensitive to the spatial quadrature as discrete marker centroids cross the cut. [Coupled PLIC and marker inventories](artifacts/leg_hysing/passive_material_skirt.json)
-
-| Cells per initial diameter | Time (s) | PLIC | 1 × 1 markers | 2 × 2 markers | 4 × 4 markers |
-|---:|---:|---:|---:|---:|---:|
-PENDING
+| 64 | 2.0000 | 0.0338487 | 0.0338487 | 0.0338487 | — |
+| 64 | 2.2500 | 0.0085489 | 0.0087637 | 0.0084801 | — |
+| 64 | 2.4000 | 0.0008413 | 0.0007036 | 0.0009784 | — |
+| 64 | 2.5000 | 0.0000870 | 0.0002512 | 0.0004273 | — |
+| 64 | 2.7500 | 0.0000950 | 0.0002512 | 0.0004289 | — |
+| 64 | 3.0000 | 0.0000717 | 0.0002512 | 0.0004309 | — |
 
 At 16 cells and 3 s, the 8 × 8 and 16 × 16 normal-linear marker estimates are 0.0089730 and 0.0088576 m². Their difference of 0.0001155 m² is smaller than the 0.0013713 m² difference between the finer estimate and PLIC. Both use the same MAC face means. The difference therefore measures sensitivity to the within-cell velocity and transport choices. [Refined marker histories](artifacts/leg_hysing/refined_material_quadrature.json)
 
 With the same 16-cell face velocities, the bicubic streamfunction gives 0.0076063 and 0.0075987 m² for 8 × 8 and 16 × 16 markers. The finer estimate is 0.0001124 m² above PLIC. Smoothing the within-cell velocity changes this estimate by 0.001259 m² relative to the normal-linear result.
 
 At 32 cells the 4 × 4 normal-linear estimate retains 0.0021531 m², compared with 0.0013650 m² for PLIC. The reference TP2D skirt area is 0.0020864 m². Agreement in total area alone does not establish overlap with the reference satellites. [Geometric reference comparisons](HYSING-GEOMETRIC-OVERLAP.md)
+
+At 64 cells the terminal PLIC skirt contains 0.00007165 m². The 1 × 1 and 2 × 2 marker estimates are 0.00025123 and 0.00043094 m². Even the larger estimate is only 20.7% of the TP2D skirt area. The spread between marker quadratures is about 42% of the larger estimate.
 
 Material triangles provide a second measurement with exact integration of each affine image across the cut. [Triangle integrity, velocity interpolation and rigid-orbit controls](HYSING-MATERIAL-ELEMENTS.md)
 
@@ -65,6 +75,7 @@ At 32 cells the normal interpolant puts material inside both the TP2D polygon un
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_hysing_material_transport.py --inventory-control --cpd 16 32 64 --subdivisions 1 2 4 8
 python scripts/verify_hysing_material_transport.py --cpd 16 32 --subdivisions 2 4 --substeps 1 2
+python scripts/verify_hysing_material_transport.py --cpd 64 --subdivisions 1 2 --substeps 1
 python scripts/verify_hysing_material_transport.py --cpd 16 --subdivisions 8 16 --substeps 1
 python scripts/verify_hysing_material_transport.py --smooth-velocity --cpd 16 --subdivisions 4 8 16 --substeps 1
 python scripts/verify_hysing_material_transport.py --reference-checkout "$LETHE_CHECKOUT" --cpd 16 32 --subdivisions 4 8 16 --substeps 1
