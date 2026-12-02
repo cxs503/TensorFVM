@@ -464,3 +464,19 @@ def test_bidirectional_cut_transport_with_partial_gas_on_rectangular_cells():
     result = directional_cut_transport(gas, v, .5, .125, .25)
     assert result == pytest.approx(dict(upward_gas_m2=.0625, downward_gas_m2=.09375,
                                         upward_mixture_m2=.25, downward_mixture_m2=.125))
+
+
+@pytest.mark.parametrize("reconstruction", ["youngs", "elvira"])
+def test_exact_integer_step_fragment_translation_and_return(reconstruction):
+    from scripts.verify_hysing_fragment_translation import translate
+    import torch
+
+    # Detached components include mixed cells above and below the fixed cut.
+    gas = torch.zeros((64, 32), dtype=torch.float64)
+    gas[32:36, 10:16] = 1.
+    gas[20:22, 21:24] = .75
+    result = translate(gas, 1./32, reconstruction, 1.)
+    for leg in ("outbound", "returned"):
+        assert result[leg]["global_relative_l1"] < 1.e-12
+        assert result[leg]["skirt_relative_l1"] < 1.e-12
+        assert len(result[leg]["gas_loop_areas_m2"]) == 2
