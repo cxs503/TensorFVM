@@ -667,3 +667,29 @@ def test_subcell_trajectory_comparison_uses_reference_times_without_clipping_sol
     assert row["bracket_s"][0] < row["time_s"] <= row["bracket_s"][1]
     with pytest.raises(ValueError, match="dt_factor"):
         compare_window(b, curves, dt, dt_factor=0.)
+
+
+def test_two_fluid_box_potential_recovers_unbounded_circle_and_neutral_buoyancy():
+    from scripts.hysing_initial_potential import acceleration
+
+    for ratio in (.001, .1, 2.):
+        result = acceleration(5000, ratio, .98, modes=4, layers=2)
+        assert result["acceleration_m_s2"] == pytest.approx(.98*(1.-ratio)/(1.+ratio), rel=1.e-7)
+    assert acceleration(2, 1., .98, modes=4, layers=2)["acceleration_m_s2"] == 0.
+    box = acceleration(2, .001, .98, modes=12, layers=8)
+    assert max(box[k] for k in ("max_interface_normal_residual", "max_interface_pressure_residual",
+                                "max_wall_normal_residual")) < 1.e-4
+
+
+def test_initial_buoyancy_against_box_potential_and_pressure_gauge():
+    pytest.importorskip("pyamg")
+    from scripts.verify_hysing_initial_buoyancy import acceleration, impulse
+
+    target = acceleration(2, .001, .98, modes=12, layers=8)["acceleration_m_s2"]
+    a = impulse(16, 2)
+    b = impulse(16, 2, dt=.0005, pressure_form="reduced")
+    assert a["gas_acceleration_m_s2"]["cell_centre"] == pytest.approx(target, rel=.01)
+    assert a["gas_acceleration_m_s2"]["cell_centre"] == pytest.approx(b["gas_acceleration_m_s2"]["cell_centre"], abs=1.e-7)
+    assert a["max_fraction_change"] == b["max_fraction_change"] == 0.
+    neutral = impulse(8, 2, gas_density=1000.)
+    assert abs(neutral["gas_acceleration_m_s2"]["cell_centre"]) < 1.e-8
