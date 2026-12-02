@@ -732,3 +732,17 @@ def test_reference_pair_overlap_clips_to_the_physical_skirt(monkeypatch):
     assert row["full"]["common_m2"] == pytest.approx(.05)
     assert row["skirt"]["common_m2"] == pytest.approx(.2*(.8125-.75))
     assert row["full"]["geometric_jaccard"] == pytest.approx(.05/(.2+.1-.05))
+
+
+def test_gas_occupancy_distinguishes_same_area_distributed_across_cells():
+    import torch
+    from scripts.verify_hysing_geometric_overlap import gas_occupancy
+
+    pure = gas_occupancy(torch.tensor([[1., 0., 0., 0.]]))
+    spread = gas_occupancy(torch.full((1, 4), .25))
+    assert pure["equivalent_full_cells"] == spread["equivalent_full_cells"] == 1.
+    assert pure["effective_occupied_cells"] == 1.
+    assert spread["effective_occupied_cells"] == 4.
+    assert pure["gas_share_in_majority_cells"] == 1.
+    assert spread["gas_share_in_majority_cells"] == 0.
+    assert gas_occupancy(torch.zeros((1, 4)))["gas_share_in_majority_cells"] is None

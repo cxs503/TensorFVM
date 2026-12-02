@@ -42,6 +42,17 @@ At 32 cells all three Youngs self-comparisons exceed 0.71. On this mesh the repr
 
 At 64 cells per diameter and 2.00 s, the sampled and analytically integrated disks each have one observed gas loop. Intersecting their PLIC gas regions gives whole-domain Jaccard 0.99877 and skirt Jaccard 0.99717. The whole-domain symmetric difference is 0.00024086 m². At nominal 2.25 s each initializer still gives a single loop. Whole-domain Jaccard is 0.99843 and skirt Jaccard is 0.98968. The accepted step times differ by 0.00000212 s. These paired states test initialization sensitivity before breakup. The independent contour comparisons above are at 3.00 s. [Paired states](artifacts/leg_hysing/geometric_initialization_64.json)
 
+The table follows the retreat of gas through the fixed skirt cut. Paired values give sampled / integrated initialization. The equivalent number of full cells is the gas area divided by cell area. For gas fractions g, the effective number of occupied cells is (Σg)²/Σg². It equals the actual number for equal nonzero fractions and weights concentrated gas more strongly.
+
+| Nominal time (s) | Whole / skirt Jaccard | Skirt symmetric difference (m²) | Equivalent full cells | Effective occupied cells | Maximum gas fraction |
+|---:|---:|---:|---:|---:|---:|
+| 2.00 | 0.99877 / 0.99717 | 0.00009605 | 554.58 / 556.09 | 578.21 / 579.82 | 1 / 1 |
+| 2.25 | 0.99843 / 0.98968 | 0.00008886 | 140.06 / 140.69 | 151.58 / 152.18 | 1 / 1 |
+| 2.40 | 0.99841 / 0.92740 | 0.00006384 | 13.78 / 13.99 | 18.56 / 18.79 | 1 / 1 |
+| 2.50 | 0.99832 / 0.48871 | 0.00006035 | 1.43 / 1.45 | 9.39 / 8.24 | 0.234 / 0.285 |
+
+At 2.50 s both observed main contours lie entirely above the fixed cut. Neither run has a majority-gas cell below it. The skirt Jaccard falls as the remaining area shrinks, while the absolute symmetric difference also decreases. This distinction matters when using an overlap ratio to evaluate the onset of breakup.
+
 ## Reproduce
 
 Use the Lethe checkout at revision `156cc051038a296fb16897f1a942c54d6b3b44ba`. Set LETHE to its root. Run from TensorFVM with PyTorch, NumPy, SciPy and PyAMG installed.
@@ -51,5 +62,5 @@ export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_hysing_geometric_overlap.py "$LETHE" --cpd 16 32 --pressure-preconditioner jacobi
 python scripts/verify_hysing_geometric_overlap.py "$LETHE" --reference-pairs
 python scripts/verify_hysing_geometric_overlap.py "$LETHE" --reference-control --cpd 16 32 64 128
-python scripts/verify_hysing_geometric_overlap.py "$LETHE" --compare-initializations --cpd 64 --times 2 2.25
+python scripts/verify_hysing_geometric_overlap.py "$LETHE" --compare-initializations --cpd 64 --times 2 2.25 2.4 2.5
 ```

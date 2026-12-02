@@ -95,6 +95,18 @@ def reference_pair_overlaps(checkout):
     return results
 
 
+def gas_occupancy(gas):
+    """Summarize gas concentration in a region of equal-area finite volumes."""
+    total = float(gas.sum())
+    squared = float(gas.square().sum())
+    majority = gas >= .5
+    return dict(equivalent_full_cells=total,
+                effective_occupied_cells=total**2/squared if squared else 0.,
+                peak_gas_fraction=float(gas.max()),
+                majority_gas_cells=int(majority.sum()),
+                gas_share_in_majority_cells=float(gas[majority].sum())/total if total else None)
+
+
 def paired_state(a, b, nominal_time):
     common = common_gas_fraction(a.alpha, b.alpha, reconstruction=a.tp.plic_reconstruction,
                                  other_reconstruction=b.tp.plic_reconstruction)
@@ -105,7 +117,8 @@ def paired_state(a, b, nominal_time):
         row = round(SKIRT_CUT_M/solver.dy)
         result[key] = dict(time_s=solver.time, gas_loops=geom["gas_loops"], bounds_m=geom["bounds_m"],
                            contour_length_m=geom["contour_length_m"], gas_area_m2=geom["gas_area_m2"],
-                           skirt_area_m2=float((1.-solver.alpha[:row]).sum())*solver.dx*solver.dy)
+                           skirt_area_m2=float((1.-solver.alpha[:row]).sum())*solver.dx*solver.dy,
+                           skirt_occupancy=gas_occupancy(1.-solver.alpha[:row]))
     return result
 
 
