@@ -763,6 +763,20 @@ def reconstruct(
     return n, plane_constant(alpha, n, eps=plane_tolerance)
 
 
+def reconstruct_gas_moments(alpha: torch.Tensor, *, method: str = "youngs") -> torch.Tensor:
+    """Integrate centered (x, y) over gas in each unit cell given liquid fractions.
+
+    The height methods fit a local parabola. Cells without a valid height
+    stencil use Youngs PLIC. Pure cells have zero centered first moment.
+    """
+    if method in ("height_quadratic", "height_clipped"):
+        fitted, valid = parabolic_height_moments(1. - alpha, clip_faces=method == "height_clipped")
+        return torch.where(valid[..., None], fitted, reconstruct_gas_moments(alpha))
+    normal, _ = reconstruct(alpha, method=method, plane_tolerance=0.)
+    # Integrating centered coordinates over both phases gives zero.
+    return -cut_centered_moments(alpha, normal)
+
+
 def shared_gas_apertures(alpha, normal, cut):
     """Common gas length on each interior x and y face, divided by face length.
 

@@ -600,7 +600,7 @@ def test_initial_disk_control_distinguishes_net_area_from_local_cell_error():
     assert r["l1_difference_m2"] > abs(r["sampled_area_m2"] - r["integrated_area_m2"])
 
 
-@pytest.mark.parametrize("method", ["youngs", "elvira", "supplied"])
+@pytest.mark.parametrize("method", ["youngs", "elvira", "lvira", "height_quadratic", "height_clipped", "supplied"])
 def test_subcell_centroid_and_linear_rise_speed_for_gas_layer(method):
     import torch
     from tensorfvm.twophase_gap.hysing_gate import bubble_metrics
@@ -623,6 +623,30 @@ def test_subcell_centroid_and_linear_rise_speed_for_gas_layer(method):
     assert r["xc"] == pytest.approx(.8)
     assert r["yc"] == pytest.approx(.125)
     assert r["rise_velocity"] == pytest.approx(1.-3.*.125)
+
+
+@pytest.mark.parametrize("method", ["height_quadratic", "height_clipped"])
+def test_affine_mac_velocity_integrated_under_curved_gas_surface(method):
+    import numpy as np
+    import torch
+    from tensorfvm.twophase_gap.hysing_gate import bubble_metrics
+
+    # Localize the face velocity to the interior column with a complete stencil.
+    dx, dy = .3, .17
+    xi, weights = np.polynomial.legendre.leggauss(3)
+    xi, weights = xi/2, weights/2
+    gas = torch.zeros((7, 5), dtype=torch.float64)
+    gas[:3] = 1.
+    for column in range(5):
+        x = xi + column - 2
+        gas[3, column] = float(weights @ (.42 + .03*x + .04*x*x))
+    velocity = torch.zeros((8, 5), dtype=gas.dtype)
+    velocity[:, 2] = 2. * dy * torch.arange(8, dtype=gas.dtype)
+    metrics = bubble_metrics(1. - gas, dx, dy, vertical_face_velocity=velocity,
+                             compute_circularity=False, subcell_reconstruction=method)
+    height = dy*(3.42 + .03*xi + .04*xi*xi)
+    expected_flux = dx * (weights @ (height**2))
+    assert metrics["rise_velocity"] * metrics["volume"] == pytest.approx(expected_flux, abs=1.e-14)
 
 
 def test_vertical_moment_closure_and_rise_for_translating_planar_gas_layer():

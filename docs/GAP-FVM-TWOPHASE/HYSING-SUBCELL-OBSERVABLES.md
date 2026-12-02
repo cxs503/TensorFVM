@@ -116,3 +116,5 @@ The published terminal velocities of TP2D, FreeLIFE and MooNMD are 216.815, 205.
 | 32 | Transported moments | 216.625 | 216.713 |
 
 At 16 cells the native result changes from just below the lowest published value to just inside the range. At 32 cells native PLIC remains above all three references and the transported-moment branch remains inside. Run the paired feedback driver with the controls recorded in the artifact and inspect `methods.*.terminal_rise_observations`. [Velocities, centroid heights and reference digests](artifacts/leg_hysing/accepted_subcell_observations.json)
+
+For a liquid fraction field, `tensorfvm.vof_plic.reconstruct_gas_moments(alpha, method="height_clipped")` returns centered gas first moments in dimensionless cell coordinates, ordered x then y. The Hysing measurement API accepts the same method through `bubble_metrics(..., subcell_reconstruction="height_clipped")`. Both height methods fall back to Youngs PLIC in cells without a valid height stencil. A rectangular-grid regression integrates a linear MAC velocity beneath a parabolic gas surface and compares the reported volume times rise speed with independent Gauss quadrature.

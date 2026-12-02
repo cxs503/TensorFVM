@@ -396,8 +396,8 @@ def bubble_metrics(alpha: torch.Tensor, dx: float, dy: float, *, vertical_face_v
     The solver stores ``alpha = liquid fraction``, so the bubble is ``1 - alpha``.
     Optionally supply the staggered y-face velocity (ny+1, nx) to measure
     the gas-volume-weighted rise velocity. Empty gas has no mean velocity.
-    With subcell_reconstruction="youngs" or "elvira", integrate position and
-    linearly interpolated MAC vertical velocity over the reconstructed gas.
+    Set subcell_reconstruction to youngs, elvira, lvira, height_quadratic or
+    height_clipped to integrate position and affine MAC velocity over the gas.
     Alternatively supply dimensionless centered gas first moments (ny, nx, 2)
     from phase transport to integrate the same affine fields directly.
     Set compute_circularity=False to omit contour extraction and its result.
@@ -421,11 +421,9 @@ def bubble_metrics(alpha: torch.Tensor, dx: float, dy: float, *, vertical_face_v
             raise ValueError("centered gas moments must be finite with shape (ny, nx, 2)")
         gas_moments = centered_gas_moments.detach().cpu().numpy()
     if subcell_reconstruction is not None:
-        from tensorfvm.vof_plic import cut_centered_moments, reconstruct
+        from tensorfvm.vof_plic import reconstruct_gas_moments
 
-        normal, _ = reconstruct(alpha, method=subcell_reconstruction, plane_tolerance=0.)
-        # The complete cell has zero centred moments, so gas is minus liquid.
-        gas_moments = -cut_centered_moments(alpha, normal).detach().cpu().numpy()
+        gas_moments = reconstruct_gas_moments(alpha, method=subcell_reconstruction).detach().cpu().numpy()
     if compute_circularity:
         metrics["circularity"] = 0.0
     if vertical_face_velocity is not None:

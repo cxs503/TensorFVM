@@ -4,9 +4,8 @@ import json
 from pathlib import Path
 
 import numpy as np
-import torch
 from tensorfvm.twophase_gap import make_hysing_solver
-from tensorfvm.vof_plic import cut_centered_moments, parabolic_height_moments, reconstruct
+from tensorfvm.vof_plic import reconstruct_gas_moments as plic_moments
 
 if __package__:
     from .hysing_moment_repair import repair
@@ -24,14 +23,6 @@ else:
     from verify_hysing_material_transport import gas_markers
     from verify_hysing_moment_step import trial
     from verify_hysing_reference_grid import polygon_cell_moments
-
-
-def plic_moments(alpha, *, method="youngs"):
-    if method in ("height_quadratic", "height_clipped"):
-        fitted, valid = parabolic_height_moments(1. - alpha, clip_faces=method == "height_clipped")
-        return torch.where(valid[..., None], fitted, plic_moments(alpha))
-    normal,_ = reconstruct(alpha,method=method,plane_tolerance=0.)
-    return -cut_centered_moments(alpha,normal)
 
 
 def run(directory,n,start,subdivisions):
