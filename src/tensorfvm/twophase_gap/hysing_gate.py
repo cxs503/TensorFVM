@@ -308,12 +308,14 @@ def _segment_lengths(x1, y1, x2, y2) -> float:
     return float(np.hypot(x2 - x1, y2 - y1).sum())
 
 
-def bubble_metrics(alpha: torch.Tensor, dx: float, dy: float, *, vertical_face_velocity=None) -> dict:
+def bubble_metrics(alpha: torch.Tensor, dx: float, dy: float, *, vertical_face_velocity=None,
+                   compute_circularity: bool = True) -> dict:
     """Compute bubble shape and position metrics from the liquid fraction field.
 
     The solver stores ``alpha = liquid fraction``, so the bubble is ``1 - alpha``.
     Optionally supply the staggered y-face velocity (ny+1, nx) to measure
     the gas-volume-weighted rise velocity. Empty gas has no mean velocity.
+    Set compute_circularity=False to omit contour extraction and its result.
     """
     bubble = 1.0 - alpha
     bubble_np = bubble.detach().cpu().numpy()
@@ -325,7 +327,9 @@ def bubble_metrics(alpha: torch.Tensor, dx: float, dy: float, *, vertical_face_v
     xs = (np.arange(bubble_np.shape[1]) + 0.5) * dx
     ys = (np.arange(bubble_np.shape[0]) + 0.5) * dy
     total = bubble_np.sum()
-    metrics = {"volume": volume, "xc": 0.0, "yc": 0.0, "circularity": 0.0}
+    metrics = {"volume": volume, "xc": 0.0, "yc": 0.0}
+    if compute_circularity:
+        metrics["circularity"] = 0.0
     if vertical_face_velocity is not None:
         ny, nx = bubble_np.shape
         if vertical_face_velocity.shape != (ny+1, nx):
@@ -343,6 +347,8 @@ def bubble_metrics(alpha: torch.Tensor, dx: float, dy: float, *, vertical_face_v
 
     # Hysing circularity is the equal-area circle perimeter divided by the
     # measured bubble perimeter (Hysing et al., doi:10.1002/fld.1934).
+    if not compute_circularity:
+        return metrics
     if (bubble_np > 0.5).sum() < 4:
         return metrics
     area = volume

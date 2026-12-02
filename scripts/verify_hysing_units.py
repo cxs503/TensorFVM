@@ -9,29 +9,35 @@ from tensorfvm.two_phase_solver import GridConfig, TwoPhaseConfig, TwoPhaseSolve
 from tensorfvm.twophase_gap.hysing_gate import HysingCase, bubble_metrics
 
 
-def compare(case_number, cpd, duration, vof_scheme):
+def make_hysing_solver(case_number, cpd, vof_scheme, *, bubble_units=False):
     # Hysing et al. 2009, Table I, DOI 10.1002/fld.1934. The common scales
     # are bubble diameter, liquid density, and the gravity velocity sqrt(gD).
     diameter, gravity, liquid_density, liquid_viscosity = .5, .98, 1000., 10.
     gas_density, gas_viscosity, sigma = (100., 1., 24.5) if case_number == 1 else (1., .1, 1.96)
     speed = math.sqrt(gravity*diameter)
-    clock = diameter/speed
-    viscosity_scale = liquid_density*speed*diameter
-    pressure_scale = liquid_density*speed**2
-    solvers = []
-    for length, density, velocity in ((1., 1., 1.), (diameter, liquid_density, speed)):
-        mesh = GridConfig(nx=2*cpd, ny=4*cpd, length=1/length, height=2/length)
-        config = TwoPhaseConfig(enabled=True, top_atmosphere=False, sealed_pressure_gauge=True,
-            rho_liquid=liquid_density/density, rho_gas=gas_density/density,
-            mu_liquid=liquid_viscosity/(density*velocity*length),
-            mu_gas=gas_viscosity/(density*velocity*length), sigma=sigma/(density*velocity**2*length),
-            gravity=gravity*length/velocity**2, surface_tension=True, momentum_advection=True, vof_scheme=vof_scheme)
-        solver = TwoPhaseSolver(mesh, config)
-        geometry = HysingCase(domain_width=mesh.length, domain_height=mesh.height,
-                              diameter=diameter/length, start_y=.5/length)
-        solver.set_alpha(geometry.initial_alpha(mesh.nx, mesh.ny, solver.dx, solver.dy))
-        solvers.append(solver)
+    length, density, velocity = (diameter, liquid_density, speed) if bubble_units else (1., 1., 1.)
+    mesh = GridConfig(nx=2*cpd, ny=4*cpd, length=1/length, height=2/length)
+    config = TwoPhaseConfig(enabled=True, top_atmosphere=False, sealed_pressure_gauge=True,
+        rho_liquid=liquid_density/density, rho_gas=gas_density/density,
+        mu_liquid=liquid_viscosity/(density*velocity*length),
+        mu_gas=gas_viscosity/(density*velocity*length), sigma=sigma/(density*velocity**2*length),
+        gravity=gravity*length/velocity**2, surface_tension=True, momentum_advection=True, vof_scheme=vof_scheme)
+    solver = TwoPhaseSolver(mesh, config)
+    geometry = HysingCase(domain_width=mesh.length, domain_height=mesh.height,
+                          diameter=diameter/length, start_y=.5/length)
+    solver.set_alpha(geometry.initial_alpha(mesh.nx, mesh.ny, solver.dx, solver.dy))
+    return solver
+
+
+def compare(case_number, cpd, duration, vof_scheme):
+    solvers = [make_hysing_solver(case_number, cpd, vof_scheme, bubble_units=scaled)
+               for scaled in (False, True)]
     si, scaled = solvers
+    diameter = 0.5
+    speed = math.sqrt(si.tp.gravity * diameter)
+    clock = diameter / speed
+    pressure_scale = si.tp.rho_liquid * speed**2
+    viscosity_scale = si.tp.rho_liquid * speed * diameter
     errors = dict(alpha=0., velocity_m_s=0., pressure_Pa=0.)
     gas_initial = (1.-si.alpha).sum().item()
     max_gas_volume_drift = 0.
@@ -68,8 +74,8 @@ def compare(case_number, cpd, duration, vof_scheme):
         passed = passed and max_gas_volume_drift < 1e-9
     metrics = bubble_metrics(si.alpha, si.dx, si.dy, vertical_face_velocity=si.v)
     return dict(passed=passed, case=case_number, cells_per_diameter=cpd, time_s=si.time, time_bubble_units=scaled.time,
-                steps=steps, max_relative_gas_volume_drift=max_gas_volume_drift, first_alpha_mismatch=first_alpha_mismatch, reynolds=viscosity_scale/liquid_viscosity,
-                eotvos=liquid_density*gravity*diameter**2/sigma, max_conversion_errors=errors,
+                steps=steps, max_relative_gas_volume_drift=max_gas_volume_drift, first_alpha_mismatch=first_alpha_mismatch, reynolds=viscosity_scale/si.tp.mu_liquid,
+                eotvos=si.tp.rho_liquid*si.tp.gravity*diameter**2/si.tp.sigma, max_conversion_errors=errors,
                 final_gas_rise_velocity_m_s=metrics["rise_velocity"], final_centroid_y_m=metrics["yc"])
 
 

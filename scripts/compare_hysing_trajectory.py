@@ -1,0 +1,45 @@
+"""Compare the sealed SI PLIC trajectory to the digitized Hysing curves."""
+import json
+from pathlib import Path
+
+import numpy as np
+
+from tensorfvm.twophase_gap.hysing_gate import bubble_metrics
+from verify_hysing_units import make_hysing_solver
+
+REFERENCE = (Path(__file__).resolve().parents[1] / "docs/GAP-FVM-TWOPHASE"
+             / "artifacts/leg_hysing/hysing_trajectory_reference.json")
+
+
+def observables(solver):
+    values = bubble_metrics(solver.alpha, solver.dx, solver.dy, vertical_face_velocity=solver.v,
+                            compute_circularity=False)
+    return solver.time, values["yc"], values["rise_velocity"]
+
+
+def compare(case, cpd, references):
+    solver = make_hysing_solver(case, cpd, 'plic')
+    history = [observables(solver)]
+    while solver.time < 3.0:
+        solver.step(min(3.0 - solver.time, solver.stable_time_step()))
+        history.append(observables(solver))
+    times, heights, speeds = np.asarray(history).T
+    results = {}
+    for group, curves in references.items():
+        results[group] = {}
+        for name, series in [('centroid_y_m', heights), ('rise_velocity_m_s', speeds)]:
+            sample_time, expected = np.asarray(curves[name]).T
+            if sample_time.min() < times[0] or sample_time.max() > times[-1]:
+                raise ValueError("reference sample outside the simulated time interval")
+            error = np.interp(sample_time, times, series) - expected
+            worst = np.abs(error).argmax()
+            results[group][name] = dict(samples=len(error), max_abs=float(abs(error[worst])),
+                                        worst_time_s=float(sample_time[worst]),
+                                        worst_signed=float(error[worst]), rms=float(np.sqrt(np.mean(error**2))))
+    return dict(case=case, cells_per_diameter=cpd, steps=len(history)-1, errors=results)
+
+
+if __name__ == "__main__":
+    reference = json.loads(REFERENCE.read_text())
+    runs = [compare(case, n, reference['cases'][str(case)]) for case in (1, 2) for n in (8, 16)]
+    print(json.dumps(dict(source=reference['source'], runs=runs), indent=2, allow_nan=False))
