@@ -23,6 +23,7 @@ All runs use flux-corrected PLIC momentum, Youngs reconstruction and AMG pressur
 | 1 | 32 | explicit | 1 | 1338 | 0.707 | 0.935 |
 | 1 | 32 | implicit | 1 | 1197 | 0.695 | 0.865 |
 | 1 | 32 | implicit | 0.5 | 2394 | 0.651 | 0.872 |
+| 1 | 64 | implicit | 1 | 3386 | 1.005 | 1.115 |
 | 2 | 8 | explicit | 1 | 776 | 8.949 | 21.376 |
 | 2 | 8 | implicit | 1 | 71 | 8.260 | 14.754 |
 | 2 | 8 | implicit | 0.5 | 140 | 8.234 | 17.446 |

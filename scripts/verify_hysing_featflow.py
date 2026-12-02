@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from tensorfvm.twophase_gap import make_hysing_solver
-from tensorfvm.twophase_gap.hysing_gate import bubble_metrics, interface_contours
+from tensorfvm.twophase_gap.hysing_gate import bubble_metrics, interface_contours, interface_geometry
 
 if __package__:
     from .verify_hysing_contour_distance import directed_distance
@@ -384,7 +384,7 @@ if __name__ == "__main__":
         help="curvature operator to use from the breakup switch time",
     )
     parser.add_argument(
-        "--curvature-start", choices=(1.0, 1.5, 2.0), type=float, default=1.5
+        "--curvature-start", choices=(0.0, 1.0, 1.5, 2.0), type=float, default=1.5
     )
     parser.add_argument("--mixed-cell-weighting", action="store_true",
                         help="weight face curvature from the breakup switch time")
@@ -446,6 +446,8 @@ if __name__ == "__main__":
                     m = observe(solver.alpha, solver.dx, solver.dy, solver.v)
                     result[n].append(snapshot_errors(m, solver.time, histories))
                 if args.terminal_shape:
+                    geometry = interface_geometry(solver.alpha, solver.dx, solver.dy)
+                    result[n][-1]["numerical_gas_loops"] = geometry["gas_loops"]
                     result[n][-1]["terminal_shape"] = shape_comparison(
                         args.directory, case, solver.alpha, solver.dx, solver.dy
                     )

@@ -82,6 +82,21 @@ Both arms use corrected PLIC momentum and implicit viscosity. The component fit 
 | 16 | divergence | 0.05356 | 0.11102 | 0.11945 | 21.70 / 21.49 | 17.11 / 17.11 |
 | 16 | component_facet | 0.03481 | 0.23756 | 0.14003 | 13.06 / 12.78 | 18.34 / 18.38 |
 | 32 | divergence | 0.00000 | 0.00868 | 0.05228 | 0.00 / 0.00 | 353.16 / 354.10 |
+| 32 | component_facet | 0.00000 | 0.02418 | 0.01294 | 0.00 / 0.00 | 25.97 / 25.08 |
+
+At 32 cells per diameter the two largest TP2D satellites have only roundoff-level numerical gas occupancy with either operator. Their mean distances to the numerical contour fall from 353.16 and 354.10 mm with divergence to 25.97 and 25.08 mm with the component fit. The numerical half-fraction contour count changes from one to three.
+
+## Starting time for the component fit
+
+Advance from the initial disk with divergence curvature until the indicated time. The zero-time row uses the component fit for the entire simulation. All rows end at 3 s and use the same momentum transport and implicit stress. The circularity column is the maximum absolute error against the three native histories.
+
+| Cells per diameter | Switch time (s) | Circularity error | Numerical contours | TP2D skirt Jaccard | FreeLIFE skirt Jaccard | MooNMD skirt Jaccard |
+|---:|---:|---:|---:|---:|---:|---:|
+| 16 | 0 | 0.23448 | 3 | 0.21063 | 0.09969 | 0.01393 |
+| 16 | 1 | 0.22102 | 3 | 0.20432 | 0.22283 | 0.02580 |
+| 16 | 1.5 | 0.22063 | 3 | 0.03481 | 0.23756 | 0.14003 |
+| 16 | 2 | 0.18383 | 3 | 0.05886 | 0.26033 | 0.16125 |
+| 32 | 1.5 | 0.32432 | 3 | 0.00000 | 0.02418 | 0.01294 |
 
 ## Solver trajectories and extrema
 
@@ -138,6 +153,9 @@ for curvature in divergence adaptive_height facet_normal oriented_facet componen
   python scripts/verify_hysing_featflow.py "$FEATFLOW" --breakup-history --cpd 16 32 64 --implicit-viscosity --flux-corrected-momentum --breakup-curvature "$curvature" --curvature-start 1.5
 done
 python scripts/verify_hysing_featflow.py "$FEATFLOW" --breakup-history --cpd 16 32 64 --implicit-viscosity --flux-corrected-momentum --breakup-curvature oriented_facet --mixed-cell-weighting --curvature-start 1.5
+for start in 0 1 1.5 2; do
+  python scripts/verify_hysing_featflow.py "$FEATFLOW" --breakup-history --terminal-shape --cpd 16 32 64 --implicit-viscosity --flux-corrected-momentum --breakup-curvature component_facet --curvature-start "$start"
+done
 for m in divergence component_facet; do
   python scripts/verify_hysing_featflow.py "$FEATFLOW" --breakup-history --terminal-shape --cpd 16 32 64 --implicit-viscosity --flux-corrected-momentum --breakup-curvature "$m"
 done

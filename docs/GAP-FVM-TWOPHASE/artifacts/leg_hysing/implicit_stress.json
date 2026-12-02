@@ -528,6 +528,24 @@
       }
     },
     {
+      "case": 1,
+      "cells_per_diameter": 64,
+      "stress": "implicit",
+      "step_factor": 1,
+      "steps": 3386,
+      "end_s": 2.9796758927039404,
+      "mae": {
+        "H": {
+          "centroid_y_m": 0.0008040467326133112,
+          "rise_velocity_m_s": 0.00103385821116913
+        },
+        "ZKR": {
+          "centroid_y_m": 0.0010051163820844848,
+          "rise_velocity_m_s": 0.001115006793949263
+        }
+      }
+    },
+    {
       "case": 2,
       "cells_per_diameter": 8,
       "stress": "explicit",
