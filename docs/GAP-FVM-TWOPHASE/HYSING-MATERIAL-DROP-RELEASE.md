@@ -48,6 +48,18 @@ Both moment branches start at 2.95 s and take identical steps to 3 s with the sa
 | 32 | FreeLIFE | 179.8490 | 179.9106 | 64.3276 | 64.3499 |
 | 32 | MooNMD | 90.2161 | 90.1810 | 34.1437 | 34.1447 |
 
+## Full-cycle response
+
+Start from the same ellipse in a four-diameter box at ε = 0.04, evolve each selected numerical model through one theoretical period, and compare the normalized gas quadrupole against cos(ωt) at 24 times. The reported period is twice the interval between zero crossings when there are exactly two crossings. Each branch takes its stable steps and lands on identical sample times.
+
+| Cells per diameter | Model | Steps | Crossings | Period error (%) | Waveform RMS |
+|---:|---|---:|---:|---:|---:|
+| 8 | aligned | 168 | 2 | +0.80 | 0.7304 |
+| 8 | compact | 168 | 1 | — | 3.2712 |
+| 8 | sharp | 168 | 1 | — | 1.0217 |
+| 8 | matched | 168 | 2 | -53.74 | 4.4180 |
+| 8 | height_facet | 168 | 2 | +27.44 | 0.4205 |
+
 ```sh
 export PYTHONPATH=src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_moment_drop_release.py

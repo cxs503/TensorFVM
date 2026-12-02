@@ -61,5 +61,8 @@ Apply the same directional weighting to the Case 2 moment feedback branch from 2
 | 32 | TP2D | 86.0964 | 38.2808 | 4.0268e-05 |
 | 32 | FreeLIFE | 179.8514 | 64.3318 | 7.636e-05 |
 | 32 | MooNMD | 90.1681 | 34.1381 | 4.3232e-05 |
+| 64 | TP2D | 52.1530 | 29.1182 | 7.6593e-06 |
+| 64 | FreeLIFE | 158.6249 | 58.6956 | 2.4036e-05 |
+| 64 | MooNMD | 99.1661 | 28.7515 | 1.459e-05 |
 
 [Measurements](artifacts/leg_hysing/aligned_capillary_hysing.json)
