@@ -14,6 +14,9 @@ The area limiter starts from a bounded donor-cell update. It applies one correct
 | 32 | TP2D | 1.557 | 1.464 | 0.0000 | 3.67e-06 | 2.69e-06 | 210 / 127 |
 | 32 | FreeLIFE | 2.804 | 2.692 | 0.0908 | 5e-06 | 4.02e-06 | 227 / 122 |
 | 32 | MooNMD | 1.981 | 1.884 | 0.0639 | 4.24e-06 | 2.95e-06 | 228 / 140 |
+| 64 | TP2D | 0.382 | 0.356 | 0.0026 | 4.45e-07 | 3.06e-07 | 375 / 232 |
+| 64 | FreeLIFE | 0.769 | 0.747 | 0.0372 | 6.83e-07 | 5.25e-07 | 482 / 235 |
+| 64 | MooNMD | 0.633 | 0.619 | 0.0185 | 5.92e-07 | 4.51e-07 | 446 / 289 |
 
 At 16 cells on TP2D, the shared limiter removes 0.249 cm² of negative or over-capacity area to displayed precision. With the same bounded area, centring the source reduces the number of cells with infeasible phase moments from 128 to 64. A multistep solver needs an update that preserves both area and moment feasibility. The current comparison advances a single frozen step.
 

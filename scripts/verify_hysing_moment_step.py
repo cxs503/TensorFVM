@@ -7,11 +7,13 @@ import numpy as np
 import torch
 from tensorfvm.vof_plic import cut_centered_moments, moment_aligned_normal, moment_face_transfers, reconstruct
 if __package__:
+    from .hysing_moment_repair import repair
     from .verify_hysing_featflow import records,SOURCE
     from .verify_hysing_reference_grid import polygon_cell_moments
     from .verify_hysing_native_moment_flux import terminal_solver
     from .verify_hysing_mac_characteristics import characteristic_step
 else:
+    from hysing_moment_repair import repair
     from verify_hysing_featflow import records,SOURCE
     from verify_hysing_reference_grid import polygon_cell_moments
     from verify_hysing_native_moment_flux import terminal_solver
@@ -99,7 +101,7 @@ def moved_traces(traces,u,v,h,dt,spacing):
     return output
 
 
-def run(directory,n):
+def run(directory,n,repair_moments=False,closest=False):
     solver=terminal_solver(n)
     h=solver.dx
     u,v=solver.u,solver.v
@@ -120,7 +122,17 @@ def run(directory,n):
             methods={}
             for label,initial_m in (("youngs",single),("native_moments",m)):
                 unlimited,limited,centred=trial(f,initial_m,u,v,dt,h,compare_limiter=True)
-                for method,(new,updated) in ((label,unlimited),(label+"_limited",limited),(label+"_centred",centred)):
+                variants=[(label,unlimited),(label+"_limited",limited),(label+"_centred",centred)]
+                if repair_moments and label=="native_moments" and factor==1.:
+                    phase,before=centred
+                    corrected,levels,pending=repair(phase.clamp(0.,1.),before,closest=closest)
+                    diff=corrected-before
+                    correction=dict(closest=closest,levels=levels,pending_cells=pending,
+                                    changed_cells=int((diff.abs().amax(-1)>1e-12).sum()),
+                                    aggregate_correction_m3=(diff.sum((0,1))*h**3).tolist(),
+                                    total_abs_correction_m3=float(diff.abs().sum())*h**3)
+                    variants.append((label+"_repaired",(phase,corrected)))
+                for method,(new,updated) in variants:
                     bounded=new.clamp(0.,1.)
                     direction=moment_aligned_normal(bounded,updated,normal)
                     extreme=cut_centered_moments(bounded,direction).norm(dim=-1)
@@ -132,6 +144,8 @@ def run(directory,n):
                                     area_drift_m2=float((new-f).sum())*h*h,
                                     below_zero_m2=float((-new).clamp_min(0.).sum())*h*h,
                                     above_capacity_m2=float((new-1.).clamp_min(0.).sum())*h*h)
+            if repair_moments and factor==1.:
+                methods["native_moments_repaired"]["repair"]=correction
             rows.append(dict(dt_s=dt,polygon_refinement_area_l1_m2=float(abs(ex-coarse).sum())*h*h,
                              polygon_refinement_moment_l1_m3=float(abs(em-cm).sum())*h**3,
                              traced_polygon_area_drift_m2=float((ex-f).sum())*h*h,methods=methods))
@@ -143,7 +157,9 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory",type=Path)
     parser.add_argument("--cpd",type=int,nargs="+",default=[16,32])
+    parser.add_argument("--repair-moments",action="store_true",help="test conservative block repair at the full trial step")
+    parser.add_argument("--closest-repair",action="store_true",help="minimize squared moment changes within feasible repair blocks")
     args=parser.parse_args()
     if any(n<8 or n%8 for n in args.cpd):
         parser.error("use positive multiples of eight cells per diameter")
-    print(json.dumps([run(args.directory,n) for n in args.cpd],indent=2,allow_nan=False))
+    print(json.dumps([run(args.directory,n,args.repair_moments or args.closest_repair,args.closest_repair) for n in args.cpd],indent=2,allow_nan=False))

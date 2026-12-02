@@ -1197,3 +1197,52 @@ def test_time_centred_phase_velocity_source_translates_a_boundary_strip():
     torch.testing.assert_close(new,f.new_tensor([[0.,.3,.2,0.]]),atol=2e-15,rtol=0.)
     torch.testing.assert_close(centred[...,0],f.new_tensor([[0.,.105,-.08,0.]]),atol=2e-15,rtol=0.)
     assert float(centred[...,1].abs().max()) < 2.e-15
+
+
+def test_fixed_area_moment_projection_and_conservative_block_repair():
+    import numpy as np
+    import torch
+    from scripts.hysing_moment_repair import aggregate_state, project_moments, repair
+    from tensorfvm.vof_plic import cut_centered_moments, moment_aligned_normal
+
+    f=torch.tensor([.1,.4,.8],dtype=torch.float64)
+    normal=torch.tensor([[-.3,-.7],[.8,-.2],[.5,.5]],dtype=f.dtype)
+    boundary=cut_centered_moments(f,normal)
+    outside=boundary-.03*normal
+    np.testing.assert_allclose(project_moments(f.numpy(),outside.numpy()),boundary.numpy(),atol=3e-15)
+    f=f.new_tensor([[.5,.5]])
+    m=f.new_tensor([[[.14,.025],[-.02,.01]]])
+    base,_,_=repair(f,m)
+    fixed,_,pending=repair(f,m,closest=True)
+    assert pending==0
+    torch.testing.assert_close(fixed.sum((0,1)),m.sum((0,1)),atol=2e-14,rtol=0.)
+    direction=moment_aligned_normal(f,fixed,torch.ones_like(m))
+    assert torch.all(fixed.norm(dim=-1)<=cut_centered_moments(f,direction).norm(dim=-1)+2e-14)
+    assert (fixed-m).square().sum() <= (base-m).square().sum()+1e-15
+    _,feasible=aggregate_state(f.ravel(),f.new_tensor([.26,0.]))
+    assert not feasible
+
+
+def test_moment_repair_reports_impossible_pure_cell_sum():
+    import torch
+    from scripts.hysing_moment_repair import repair
+    f=torch.tensor([[0.,1.]],dtype=torch.float64)
+    m=f.new_tensor([[[.01,0.],[0.,0.]]])
+    values,_,pending=repair(f,m,closest=True)
+    assert pending==1
+    torch.testing.assert_close(values,m)
+
+
+def test_repaired_roundoff_boundary_can_be_reused_for_moment_flux():
+    import torch
+    from scripts.hysing_moment_repair import repair
+    from tensorfvm.vof_plic import moment_face_transfers
+
+    f=torch.full((1,2),.5,dtype=torch.float64)
+    m=f.new_tensor([[[.125+1.8e-14,0.],[0.,0.]]])
+    updated,_,pending=repair(f,m,closest=True)
+    assert pending==0
+    face=torch.full((1,3,2),.2,dtype=f.dtype)
+    flux=moment_face_transfers(f,updated,face,axis=1,detect_bands=False)
+    assert float(flux["positive"].max())>0.
+    torch.testing.assert_close(updated.sum((0,1)),m.sum((0,1)),atol=2e-14,rtol=0.)
