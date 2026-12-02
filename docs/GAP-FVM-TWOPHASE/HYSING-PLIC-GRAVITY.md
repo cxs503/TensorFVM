@@ -71,8 +71,11 @@ The solver records velocity and centroid at the independent TP2D, FreeLIFE and M
 | 32 | 0.50 | 0.00116 / 0.00111 | 0.00124 / 0.00130 |
 | 32 | 0.75 | 0.00193 / 0.00185 | 0.00052 / 0.00053 |
 | 32 | 1.00 | 0.00129 / 0.00127 | 0.00102 / 0.00099 |
+| 64 | 0.50 | 0.00161 / 0.00159 | 0.00112 / 0.00112 |
+| 64 | 0.75 | 0.00174 / 0.00173 | 0.00056 / 0.00056 |
+| 64 | 1.00 | 0.00156 / 0.00154 | 0.00107 / 0.00106 |
 
-At 32 cells the speed MAE decreases by 0.00002–0.00008 m/s across the three windows. The reference speeds were digitized to three decimal places, so these differences describe sensitivity of the solver to the force discretization. Height errors increase in the first two windows.
+At 32 cells the speed MAE decreases by 0.00002–0.00008 m/s across the three windows. At 64 cells the decrease narrows to 0.00001–0.00002 m/s. The references give speed to three decimal places. These changes quantify sensitivity to the force discretization. At 1 s the 64-cell centroid MAE changes from 0.00107 to 0.00106 m.
 
 ## Reproduce
 
@@ -86,8 +89,8 @@ done
 python scripts/verify_interfacial_mode_history.py --right-angle-sidewalls --plic-gravity-potential
 python scripts/verify_interfacial_mode_history.py --cells 32 64 128 --modes 8 --curvature height_fourth --right-angle-sidewalls --period-fractions .25 .5 .75 1
 python scripts/verify_interfacial_mode_history.py --cells 32 64 128 --modes 8 --curvature height_fourth --right-angle-sidewalls --period-fractions .25 .5 .75 1 --plic-gravity-potential
-python scripts/verify_hysing_subcell_observables.py --cpd 16 32 --end 1
-python scripts/verify_hysing_subcell_observables.py --cpd 16 32 --end 1 --plic-gravity-potential
+python scripts/verify_hysing_subcell_observables.py --cpd 16 32 64 --end 1
+python scripts/verify_hysing_subcell_observables.py --cpd 16 32 64 --end 1 --plic-gravity-potential
 python scripts/verify_hysing_initial_buoyancy.py --width 2 --plic-gravity-potential
 python scripts/verify_hysing_units.py --duration .1 --vof-scheme plic --mass-momentum --conservative-stress --harmonic-vertex --pressure-preconditioner amg --plic-gravity-potential
 python scripts/verify_hysing_late_drainage.py "$LETHE_CHECKOUT" --cpd 16 32 --pressure-preconditioner amg --geometric-overlap --plic-gravity-potential
