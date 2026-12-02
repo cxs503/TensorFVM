@@ -156,3 +156,51 @@ def test_bounded_plic_momentum_steps_in_sealed_solver(directional):
     assert solver.time == pytest.approx(.003)
     torch.testing.assert_close(mass, solver.alpha.sum())
     assert torch.isfinite(solver.u).all() and torch.isfinite(solver.v).all()
+
+
+def test_fitted_phase_velocities_retain_momentum_and_observed_bounds():
+    from tensorfvm.material_momentum import phase_velocities
+
+    fractions = torch.tensor([[.0, .1, .35, .65, 1.],
+                              [.0, .15, .47, .79, 1.]], dtype=torch.float64)
+    for gas, liquid in ((-.6, .9), (.75, -.3)):
+        mixed = fractions*gas + (1.-fractions)*liquid
+        g, l = phase_velocities(mixed, fractions)
+        torch.testing.assert_close(g*fractions + l*(1.-fractions), mixed)
+        torch.testing.assert_close(g[fractions>0.], torch.full_like(g[fractions>0.], gas))
+        torch.testing.assert_close(l[fractions<1.], torch.full_like(l[fractions<1.], liquid))
+    values = fractions.sin() + fractions.roll(1, dims=1)
+    g, l = phase_velocities(values, fractions)
+    for material in (g, l):
+        assert material.min() >= values.min()-1.e-14
+        assert material.max() <= values.max()+1.e-14
+    torch.testing.assert_close(g*fractions + l*(1.-fractions), values)
+
+
+@pytest.mark.parametrize("component,angle", [(0, -42.), (1, 31.)])
+def test_fitted_material_momentum_advects_jump_and_within_phase_gradient(component, angle):
+    from scripts.verify_dual_moving_contact import run
+
+    jump = run(24, angle, 1000., component)["methods"]["material"]
+    assert jump["relative_momentum_l1"] < 1.e-10
+    coarse = run(24, angle, 1000., component, linear=True)["methods"]
+    fine = run(48, angle, 1000., component, linear=True)["methods"]
+    assert fine["material"]["relative_momentum_l1"] < coarse["material"]["relative_momentum_l1"]
+    assert fine["material"]["relative_momentum_l1"] < .2 * fine["bounded_fct"]["relative_momentum_l1"]
+
+
+@pytest.mark.parametrize("directional", [False, True])
+def test_material_momentum_steps_through_plic_solver(directional):
+    from tensorfvm.twophase_gap import make_hysing_solver
+
+    solver = make_hysing_solver(2, 8, "plic", material_momentum=True,
+                                half_face_velocities=directional, directional_momentum=directional)
+    alpha = solver.alpha.clone()
+    psi = torch.zeros((solver.ny+1,solver.nx+1), dtype=solver.u.dtype)
+    psi[solver.ny//4,solver.nx//4]=.005
+    solver.u = psi.diff(dim=0)/solver.dy
+    solver.v = -psi.diff(dim=1)/solver.dx
+    solver.step(.001)
+    torch.testing.assert_close(solver.plic_flux_ledger["old_gas_fraction"], 1.-alpha)
+    torch.testing.assert_close(solver.alpha.sum(), alpha.sum())
+    assert torch.isfinite(solver.u).all() and torch.isfinite(solver.v).all()

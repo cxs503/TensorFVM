@@ -162,7 +162,10 @@ def compare(donor, corrected=None):
                 dict(time_s=f["time_s"], **f["momentum_difference"]) for f in hist
             ],
         )
-    if donor.get("throughflow"):
+    if donor.get("material_transport"):
+        result["material_fct"] = result.pop("corrected")
+        result["bounded_fct"] = result.pop("donor")
+    elif donor.get("throughflow"):
         result["bounded_fct"] = result.pop("corrected")
         result["unsplit_fct"] = result.pop("donor")
     elif donor.get("multidimensional"):

@@ -9,6 +9,8 @@ import torch
 
 from tensorfvm.two_phase_solver import dual_donor_increment
 
+from tensorfvm.material_momentum import phase_increment
+
 
 def interval_overlap(coords, h, left, right):
     return (np.minimum(coords + h, right) - np.maximum(coords, left)).clip(0.0, h)
@@ -50,7 +52,7 @@ def swept_faces(edges, h, normal, tangent, speed, cross_speed, dt):
     )
 
 
-def run(n, angle, ratio, component):
+def run(n, angle, ratio, component, linear=False):
     h = 1.0 / n
     ux, uy = math.cos(math.radians(angle)), math.sin(math.radians(angle))
     duration = 0.13
@@ -75,22 +77,35 @@ def run(n, angle, ratio, component):
     def density(fraction):
         return fraction + ratio * (1.0 - fraction)
 
-    def exact(fraction):
-        # Light material carries a unit marker, dense material carries zero.
-        # The observed velocity is momentum divided by the MAC dual mass.
-        return average(fraction) / average(density(fraction))
+    def exact_momentum(fraction, t):
+        if not linear:
+            return average(fraction)
+        # Integrate the affine marker at each gas rectangle/cell intersection's centroid.
+        x, y, _ = geometry(t)
+        centres = [
+            0.5 * (np.maximum(edges[:-1], lo) + np.minimum(edges[1:], hi))
+            for lo, hi in (x, y)
+        ]
+        light_velocity = (
+            0.6
+            + 1.7 * (centres[0][None, :] - sum(x) / 2)
+            - 1.3 * (centres[1][:, None] - sum(y) / 2)
+        )
+        return average(fraction * torch.from_numpy(light_velocity))
 
     _, _, gas = geometry(0.0)
     interior = (
         (slice(None), slice(1, -1)) if component == 1 else (slice(1, -1), slice(None))
     )
     shape = (n, n + 1) if component == 1 else (n + 1, n)
-    modes = ("donor", "axis_corrected", "unsplit_fct", "bounded_fct")
+    modes = ("donor", "axis_corrected", "unsplit_fct", "bounded_fct", "material")
     fields = {mode: torch.zeros(shape, dtype=torch.float64) for mode in modes}
     for field in fields.values():
-        field[interior] = exact(gas)
+        field[interior] = exact_momentum(gas, 0.0) / average(density(gas))
     peak_residual = 0.0
-    extrema = {mode: [0.0, 1.0] for mode in modes}
+    extrema = {
+        mode: [float(field.min()), float(field.max())] for mode, field in fields.items()
+    }
     for step in range(steps):
         x, y, _ = geometry(step * dt)
         gas_x = torch.from_numpy(swept_faces(edges, h, x, y, ux, uy, dt)) * (
@@ -108,21 +123,33 @@ def run(n, angle, ratio, component):
         )
         rho = average(density(new_gas))
         for mode, field in fields.items():
-            field[interior] += dual_donor_increment(
-                field,
-                component,
-                mx,
-                my,
-                rho,
-                corrected=mode == "axis_corrected",
-                multidimensional=mode in ("unsplit_fct", "bounded_fct"),
-                throughflow=mode == "bounded_fct",
-            )
+            if mode == "material":
+                field[interior] += phase_increment(
+                    field,
+                    component,
+                    gas,
+                    new_gas,
+                    (gas_x, gas_y),
+                    (ux * dt / h - gas_x, uy * dt / h - gas_y),
+                    1.0,
+                    ratio,
+                )
+            else:
+                field[interior] += dual_donor_increment(
+                    field,
+                    component,
+                    mx,
+                    my,
+                    rho,
+                    corrected=mode == "axis_corrected",
+                    multidimensional=mode in ("unsplit_fct", "bounded_fct"),
+                    throughflow=mode == "bounded_fct",
+                )
             extrema[mode][0] = min(extrema[mode][0], float(field.min()))
             extrema[mode][1] = max(extrema[mode][1], float(field.max()))
         gas = new_gas
-    target = exact(gas)
-    momentum = average(gas)
+    momentum = exact_momentum(gas, duration)
+    target = momentum / rho
     methods = {}
     for mode, field in fields.items():
         diff = field[interior] * rho - momentum
@@ -134,6 +161,7 @@ def run(n, angle, ratio, component):
             maximum_over_run=extrema[mode][1],
         )
     return dict(
+        linear_marker=linear,
         cells=n,
         angle_deg=angle,
         density_ratio=ratio,
@@ -149,6 +177,11 @@ if __name__ == "__main__":
     p.add_argument("--cells", type=int, nargs="+", default=[24, 48, 96])
     p.add_argument("--angles", type=float, nargs="+", default=[0.0, 31.0, -42.0])
     p.add_argument("--ratios", type=float, nargs="+", default=[1.0, 1000.0])
+    p.add_argument(
+        "--linear",
+        action="store_true",
+        help="use an affine within-phase marker carried by the rectangle",
+    )
     args = p.parse_args()
     if (
         min(args.cells) < 8
@@ -159,7 +192,7 @@ if __name__ == "__main__":
     print(
         json.dumps(
             [
-                run(n, a, r, c)
+                run(n, a, r, c, args.linear)
                 for n in args.cells
                 for a in args.angles
                 for r in args.ratios

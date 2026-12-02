@@ -138,6 +138,7 @@ class TwoPhaseConfig:
     #: * "plic_fct" adds bounded shared antidiffusive momentum fluxes to the donor sweeps.
     #: * "plic_unsplit_fct" applies transverse prediction and a shared two-axis limiter.
     #: * "plic_bounded_fct" also mixes incoming momentum into transfers that exceed donor mass.
+    #: * "plic_material_fct" fits gas/liquid velocities and transports their momenta separately.
     momentum_advection_scheme: str = "upwind"
     #: How the body force and the pressure are split.
     #:
@@ -252,7 +253,7 @@ class TwoPhaseConfig:
 
     @property
     def uses_plic_momentum(self):
-        return self.momentum_advection_scheme in ("plic_mass", "plic_fct", "plic_unsplit_fct", "plic_bounded_fct")
+        return self.momentum_advection_scheme in ("plic_mass", "plic_fct", "plic_unsplit_fct", "plic_bounded_fct", "plic_material_fct")
 
     def __post_init__(self):
         if type(self.csf_facet_radius) is not int or self.csf_facet_radius not in (1, 2):
@@ -309,9 +310,9 @@ class TwoPhaseConfig:
         if self.uses_plic_momentum and not (
                 self.momentum_advection and self.hysing_walls and self.vof_scheme == "plic"):
             raise ValueError(f"{self.momentum_advection_scheme} requires momentum_advection, hysing_walls and PLIC transport")
-        if self.momentum_advection_scheme not in ("upwind", "limited2", "plic_mass", "plic_fct", "plic_unsplit_fct", "plic_bounded_fct"):
+        if self.momentum_advection_scheme not in ("upwind", "limited2", "plic_mass", "plic_fct", "plic_unsplit_fct", "plic_bounded_fct", "plic_material_fct"):
             raise ValueError(
-                "momentum_advection_scheme must be 'upwind', 'limited2', 'plic_mass', 'plic_fct', 'plic_unsplit_fct' or 'plic_bounded_fct', got "
+                "momentum_advection_scheme must be 'upwind', 'limited2', 'plic_mass', 'plic_fct', 'plic_unsplit_fct', 'plic_bounded_fct' or 'plic_material_fct', got "
                 f"{self.momentum_advection_scheme!r}")
         if self.vof_scheme not in ("upwind", "donor_cell", "plic"):
             raise ValueError(
@@ -1891,6 +1892,17 @@ class TwoPhaseSolver:
         """
         liquid, gas = self.tp.rho_liquid, self.tp.rho_gas
         gx, gy = self.plic_flux_ledger["gas_flux_x"], self.plic_flux_ledger["gas_flux_y"]
+        if self.tp.momentum_advection_scheme == "plic_material_fct":
+            from .material_momentum import phase_increment
+            ledger = self.plic_flux_ledger
+            forward = (None, None)
+            if self.tp.directional_plic_momentum:
+                forward = ((ledger["gas_positive_x"], ledger["gas_positive_y"]),
+                           (ledger["liquid_positive_x"], ledger["liquid_positive_y"]))
+            args = (ledger["old_gas_fraction"], 1.-self.alpha, (gx, gy),
+                    (u*(dt/self.dx)-gx, v*(dt/self.dy)-gy), gas, liquid)
+            return (phase_increment(u, 1, *args, forward=forward),
+                    phase_increment(v, 0, *args, forward=forward))
         mx = liquid * (u * (dt/self.dx) - gx) + gas * gx
         my = liquid * (v * (dt/self.dy) - gy) + gas * gy
 
@@ -2015,7 +2027,11 @@ class TwoPhaseSolver:
         if mass_transport:
             # Advect the phase once with the step-start projected velocity.
             # Use its new face masses for the momentum update and projection.
+            material = self.tp.momentum_advection_scheme == "plic_material_fct"
+            old_gas = 1.-self.alpha if material else None
             self._advect_vof(dt)
+            if material:
+                self.plic_flux_ledger["old_gas_fraction"] = old_gas
         rho, mu = self.rho_field, self.mu_field
         u_old, v_old = self.u.clone(), self.v.clone()
         # The normal boundary faces are prescribed. Tangential faces lie half

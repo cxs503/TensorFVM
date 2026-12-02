@@ -9,7 +9,7 @@ import torch
 from tensorfvm.two_phase_solver import dual_donor_increment
 
 
-def run(n, angle, ratio, component=1):
+def run(n, angle, ratio, component=1, material=False):
     h = 1.0 / n
     theta = math.radians(angle)
     ux, uy = math.cos(theta), math.sin(theta)
@@ -63,19 +63,39 @@ def run(n, angle, ratio, component=1):
         (slice(None), slice(1, -1)) if component == 1 else (slice(1, -1), slice(None))
     )
     rows = {}
-    for mode in ("donor", "axis_corrected", "unsplit_fct"):
+    modes = ["donor", "axis_corrected", "unsplit_fct"]
+    if material:
+        from tensorfvm.material_momentum import phase_increment
+
+        if ratio == 1.0:
+            gas = torch.full_like(torch.from_numpy(primal), 0.5)
+            gas_fluxes = 0.5 * mx, 0.5 * my
+        else:
+            gas = (ratio - torch.from_numpy(primal)) / (ratio - 1.0)
+            gas_fluxes = (
+                (ratio * ux * dt / h - mx) / (ratio - 1.0),
+                (ratio * uy * dt / h - my) / (ratio - 1.0),
+            )
+        liquid_fluxes = ux * dt / h - gas_fluxes[0], uy * dt / h - gas_fluxes[1]
+        modes.append("material")
+    for mode in modes:
         field = torch.zeros_like(mx if component == 1 else my)
         field[interior] = initial
         for _ in range(steps):
-            field[interior] += dual_donor_increment(
-                field,
-                component,
-                mx,
-                my,
-                rho,
-                corrected=mode == "axis_corrected",
-                multidimensional=mode == "unsplit_fct",
-            )
+            if mode == "material":
+                field[interior] += phase_increment(
+                    field, component, gas, gas, gas_fluxes, liquid_fluxes, 1.0, ratio
+                )
+            else:
+                field[interior] += dual_donor_increment(
+                    field,
+                    component,
+                    mx,
+                    my,
+                    rho,
+                    corrected=mode == "axis_corrected",
+                    multidimensional=mode == "unsplit_fct",
+                )
         observed = field[interior]
         rows[mode] = dict(
             relative_mass_weighted_l1=float(
@@ -106,6 +126,11 @@ if __name__ == "__main__":
     p.add_argument("--cells", type=int, nargs="+", default=[24, 48, 96])
     p.add_argument("--angles", type=float, nargs="+", default=[0.0, 31.0, -42.0])
     p.add_argument("--density-ratios", type=float, nargs="+", default=[1.0, 1000.0])
+    p.add_argument(
+        "--material",
+        action="store_true",
+        help="also transport locally reconstructed material velocities",
+    )
     args = p.parse_args()
     if (
         min(args.cells) < 8
@@ -118,7 +143,7 @@ if __name__ == "__main__":
     print(
         json.dumps(
             [
-                run(n, a, r, c)
+                run(n, a, r, c, args.material)
                 for n in args.cells
                 for a in args.angles
                 for r in args.density_ratios
