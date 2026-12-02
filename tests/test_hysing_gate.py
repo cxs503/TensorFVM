@@ -1525,15 +1525,18 @@ def test_block_moment_newton_projection_recovers_known_support_points_across_oct
 def test_material_quadrupole_acceleration_matches_area_preserving_linear_strain():
     from types import SimpleNamespace
     import torch
-    from scripts.verify_moment_drop_release import shape_acceleration
+    from scripts.verify_moment_drop_release import shape_acceleration, normal_acceleration_spectrum
 
     n,h,dt,rate=24,.05,.013,2.7
     u=dt*rate*((torch.arange(n+1,dtype=torch.float64)-.5*n)*h).expand(n,-1)
     v=-dt*rate*((torch.arange(n+1,dtype=torch.float64)-.5*n)*h)[:,None].expand(-1,n)
-    solver=SimpleNamespace(nx=n,dx=h,dy=h,u=u,v=v)
+    solver=SimpleNamespace(nx=n,ny=n,dx=h,dy=h,u=u,v=v)
     a,b=.23,.17
     q=(a*a-b*b)/(a*a+b*b)
     assert abs(shape_acceleration(solver,a,b,dt,2048)-2.*rate*(1.-q*q))<2e-13
+    spectrum = normal_acceleration_spectrum(solver, a, a, dt, rate*a, 2048)
+    assert spectrum["modes"][1]["cosine"] == pytest.approx(1.)
+    assert spectrum["nonquadrupole_rms"] < 1.e-14
 
 
 def test_constant_sharp_jump_equals_discrete_pressure_gradient_at_half_fraction(monkeypatch):
@@ -1633,3 +1636,29 @@ def test_native_satellite_sampling_tracks_gas_through_an_unresolved_gap():
     assert fine["selected"]["native_purity"] == pytest.approx(1.)
     assert fine["selected"]["area_m2"] == pytest.approx(.125 * .25)
     assert fine["selected"]["centroid_x_m"] == pytest.approx(.28125)
+
+
+def test_capillary_mode_projection_recovers_rate_and_orthogonal_kinetic_energy():
+    from types import SimpleNamespace
+    import torch
+    from scripts.verify_moment_drop_release import mode_energy, quadrupole_velocity
+    from tensorfvm.vof_free_surface_verification import _mac_kinetic_energy
+
+    n, radius = 96, .125
+    s = SimpleNamespace(nx=n, ny=n, dx=1./n, dy=1./n, time=0.,
+                        alpha=torch.zeros((n,n), dtype=torch.float64))
+    s.rho_field = torch.ones_like(s.alpha)
+    basis = quadrupole_velocity(s, radius)
+    u, v = basis
+    assert float((u.diff(dim=1)/s.dx + v.diff(dim=0)/s.dy).abs().max()) < 1.e-13
+    # At unit deformation rate the unbounded equal-density kinetic
+    # energy is pi*R^4/2. The finite box omits part of the exterior mode.
+    norm = float(_mac_kinetic_energy(s, u, v))
+    assert norm == pytest.approx(math.pi*radius**4/2., rel=.08)
+    s.u, s.v = -.7*u + .02, -.7*v
+    result = mode_energy(s, basis, 1.)
+    assert result["deformation_rate_per_s"] == pytest.approx(-.7, abs=1.e-13)
+    assert result["mode_over_initial_excess"] == pytest.approx(.7**2*norm)
+    assert result["residual_over_initial_excess"] == pytest.approx(.5*.02**2)
+    assert result["kinetic_over_initial_excess"] == pytest.approx(
+        result["mode_over_initial_excess"] + result["residual_over_initial_excess"])

@@ -7,6 +7,7 @@ import math
 import numpy as np
 import torch
 from tensorfvm.two_phase_solver import GridConfig, TwoPhaseConfig
+from tensorfvm.vof_free_surface_verification import _mac_kinetic_energy
 if __package__:
     from .verify_capillary_drop_oscillation import quadrupole
     from .verify_hysing_material_transport import mac_velocity
@@ -34,6 +35,26 @@ def shape_acceleration(solver,a,b,dt,vertices):
     q=(a*a-b*b)/(a*a+b*b)
     weight=(x*x-y*y)-q*(x*x+y*y)
     return float(2.*np.pi*(weight*normal_flux).mean()/inertia)
+
+
+def normal_acceleration_spectrum(solver, a, b, dt, scale, vertices=4096):
+    """Resolve the initial interface acceleration in the ellipse parameter angle."""
+    angle = (np.arange(vertices)+.5)*(2.*np.pi/vertices)
+    c, s = np.cos(angle), np.sin(angle)
+    x = .5*solver.nx*solver.dx+a*c
+    y = .5*solver.ny*solver.dy+b*s
+    velocity = mac_velocity(np.column_stack((x,y)), solver.u.numpy(), solver.v.numpy(),
+                            solver.dx, solver.dy)
+    normal_speed = (velocity[:,0]*b*c+velocity[:,1]*a*s)/np.hypot(b*c,a*s)
+    signal = normal_speed/(dt*scale)
+    terms = []
+    for mode in range(1, 13):
+        terms.append(dict(mode=mode, cosine=float(2.*np.mean(signal*np.cos(mode*angle))),
+                          sine=float(2.*np.mean(signal*np.sin(mode*angle)))))
+    m2 = terms[1]
+    residual = signal - m2["cosine"]*np.cos(2.*angle) - m2["sine"]*np.sin(2.*angle)
+    return dict(scale_m_s2=scale, samples=vertices, mean=float(signal.mean()), modes=terms,
+                nonquadrupole_rms=float(np.sqrt(np.mean(residual**2))))
 
 
 class AnalyticEllipseForce(FeedbackSolver):
@@ -72,12 +93,54 @@ class AnalyticEllipseForce(FeedbackSolver):
         return tuple(output)
 
 
-def oscillation(solver,omega):
+def quadrupole_velocity(solver, radius):
+    """Exact face averages of the unbounded circular mode at unit deformation rate."""
+    x = (torch.arange(solver.nx+1, dtype=solver.alpha.dtype)-.5*solver.nx)*solver.dx
+    y = (torch.arange(solver.ny+1, dtype=solver.alpha.dtype)-.5*solver.ny)*solver.dy
+    yy, xx = torch.meshgrid(y, x, indexing="ij")
+    r2 = xx.square()+yy.square()
+    # The two potential flows have a continuous streamfunction on the circle.
+    stream = xx*yy*(radius**2/r2.clamp_min(radius**2)).square()
+    return stream.diff(dim=0)/solver.dy, -stream.diff(dim=1)/solver.dx
+
+
+def square_mode_kinetic_norm(radius, length, inner_density, outer_density):
+    """Integrate the unit-rate circular mode over the centred containing square."""
+    if length < 2*radius:
+        raise ValueError("the square must contain the reference circle")
+    plane = math.pi*radius**4*(inner_density+outer_density)/4
+    # Outside the circle |v|^2 = R^8/r^6. Integrating beyond the square
+    # introduces the angular integral of max(|cos|,|sin|)^4 = 2+3*pi/4.
+    exterior = outer_density*radius**8*(2/length)**4*(2.+3.*math.pi/4.)/8.
+    return plane-exterior
+
+
+def mode_energy(solver, basis, scale):
+    """Project the velocity in the MAC kinetic-energy inner product."""
+    u, v = basis
+    energy = _mac_kinetic_energy(solver, solver.u, solver.v)
+    norm = _mac_kinetic_energy(solver, u, v)
+    # Polarization yields the cross term with the same face masses and wall weights.
+    cross = (_mac_kinetic_energy(solver, solver.u+u, solver.v+v)
+             - _mac_kinetic_energy(solver, solver.u-u, solver.v-v))*.25
+    rate = cross/norm
+    residual = _mac_kinetic_energy(solver, solver.u-rate*u, solver.v-rate*v)
+    return dict(time_s=solver.time, deformation_rate_per_s=float(rate),
+                kinetic_over_initial_excess=float(energy/scale),
+                mode_over_initial_excess=float(rate.square()*norm/scale),
+                residual_over_initial_excess=float(residual/scale))
+
+
+def oscillation(solver,omega,energy_reference=None):
     period=2.*math.pi/omega
     centres=(torch.arange(solver.nx,dtype=solver.alpha.dtype)+.5)*solver.dx
     initial=previous=quadrupole(1.-solver.alpha,centres)
     crossings=[]
     samples=[]
+    energy_samples=[]
+    if energy_reference is not None:
+        radius, scale = energy_reference
+        basis = quadrupole_velocity(solver, radius)
     gas0=float((1.-solver.alpha).sum())
     steps=0
     for i in range(1,25):
@@ -91,15 +154,23 @@ def oscillation(solver,omega):
             previous=current
             steps+=1
         samples.append(previous/initial)
+        if energy_reference is not None:
+            energy_samples.append(mode_energy(solver, basis, scale))
     exact=np.cos(2.*np.pi*np.arange(1,25)/24.)
     measured=2.*(crossings[1]-crossings[0]) if len(crossings)==2 else None
-    return dict(steps=steps,analytic_period_s=period,crossings_s=crossings,period_s=measured,
+    result = dict(steps=steps,analytic_period_s=period,crossings_s=crossings,period_s=measured,
                 period_relative_error=None if measured is None else measured/period-1.,
                 quadrupole_rms=float(np.sqrt(np.mean((samples-exact)**2))),quadrupole_samples=samples,
                 relative_gas_area_drift=float((1.-solver.alpha).sum())/gas0-1.)
+    if energy_reference is not None:
+        result.update(initial_linear_surface_excess_J_m=scale,energy_samples=energy_samples,
+                      analytic_square_unit_rate_kinetic_J_m=square_mode_kinetic_norm(
+                          radius, solver.nx*solver.dx, solver.tp.rho_gas, solver.tp.rho_liquid),
+                      discrete_unit_rate_kinetic_J_m=float(_mac_kinetic_energy(solver,*basis)))
+    return result
 
 
-def run(cpd,box,epsilon,*,full_cycle=False,models=None):
+def run(cpd,box,epsilon,*,full_cycle=False,models=None,measure_energy=False,release_spectrum=False):
     radius=.125
     a,b=radius*math.exp(epsilon),radius*math.exp(-epsilon)
     n=cpd*box
@@ -123,27 +194,32 @@ def run(cpd,box,epsilon,*,full_cycle=False,models=None):
     for name in models:
         config=replace(cfg,csf_facet_radius=1 if name=="compact" else 2,
                        csf_balance={"stress":"facet_stress","sharp":"sharp_facet"}.get(name,"balanced"),
-                       csf_curvature="height_facet" if name=="height_facet" else "component_facet")
+                       csf_curvature="height_facet" if name in ("height_facet","plic_height") else "component_facet")
         solver=(AnalyticEllipseForce if name in ("analytic","sharp_analytic") else FeedbackSolver)(grid,config)
         solver.axes=(a,b)
         solver.sharp=name=="sharp_analytic"
         solver.set_alpha(1.-gas)
-        solver.mode="moments"
+        solver.mode="plic_donor" if name in ("plic_height","plic_component") else "moments"
         solver.moments=m.clone()
-        solver.moment_curvature=name not in ("elvira","height_facet")
+        solver.moment_curvature=name not in ("elvira","height_facet","plic_height","plic_component")
         solver.align_moment_normals=solver.moment_curvature
         solver.match_work=name=="matched"
         solver.p=cfg.sigma/radius*(gas-gas.mean())
         if full_cycle:
             if name in ("analytic","sharp_analytic"):
                 raise ValueError("the prescribed initial ellipse only applies at release")
-            samples[name]=oscillation(solver,math.sqrt(reference_omega2))
+            excess = 1.5*math.pi*radius*cfg.sigma*epsilon**2
+            reference = (radius, excess) if measure_energy else None
+            samples[name]=oscillation(solver,math.sqrt(reference_omega2),reference)
             continue
         dt=solver.stable_time_step()
         solver.step(dt)
         lo,hi=[shape_acceleration(solver,a,b,dt,k) for k in (4096,8192)]
         samples[name]=dict(acceleration_per_s2=hi,relative_signed_error=(hi-reference_accel)/abs(reference_accel),
                            quadrature_change_per_s2=abs(hi-lo),dt_s=dt)
+        if release_spectrum:
+            samples[name]["normal_spectrum"] = normal_acceleration_spectrum(
+                solver,a,b,dt,radius*epsilon*reference_omega2)
     return dict(cpd=cpd,full_cycle=full_cycle,box_diameters=box,log_axis_stretch=epsilon,radius_m=radius,
                 reference_omega_per_s=math.sqrt(reference_omega2),reference_acceleration_per_s2=reference_accel,methods=samples)
 
@@ -154,8 +230,14 @@ if __name__=="__main__":
     p.add_argument("--box",type=int,nargs="+",default=[4,6])
     p.add_argument("--deformation",type=float,nargs="+",default=[.02,.04])
     p.add_argument("--full-cycle",action="store_true",help="track the material quadrupole over a theoretical period")
-    p.add_argument("--models",nargs="+",choices=("analytic","sharp_analytic","elvira","aligned","compact","stress","matched","sharp","height_facet"))
+    p.add_argument("--release-spectrum",action="store_true",help="resolve angular harmonics of the initial normal acceleration")
+    p.add_argument("--mode-energy",action="store_true",help="project the full-cycle velocities on the analytic circular mode")
+    p.add_argument("--models",nargs="+",choices=("analytic","sharp_analytic","elvira","aligned","compact","stress","matched","sharp","height_facet","plic_height","plic_component"))
     args=p.parse_args()
+    if args.release_spectrum and args.full_cycle:
+        p.error("--release-spectrum requires the initial release")
+    if args.mode_energy and not args.full_cycle:
+        p.error("--mode-energy requires --full-cycle")
     if min(args.cpd)<4 or min(args.box)<2 or not all(0.<e<.2 for e in args.deformation):
         p.error("use at least four cells per diameter, box widths of two diameters or more, and 0 < deformation < .2")
-    print(json.dumps([run(n,box,e,full_cycle=args.full_cycle,models=args.models) for n in args.cpd for box in args.box for e in args.deformation],indent=2,allow_nan=False))
+    print(json.dumps([run(n,box,e,full_cycle=args.full_cycle,models=args.models,measure_energy=args.mode_energy,release_spectrum=args.release_spectrum) for n in args.cpd for box in args.box for e in args.deformation],indent=2,allow_nan=False))

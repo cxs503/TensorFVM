@@ -47,6 +47,9 @@ Both moment branches start at 2.95 s and take identical steps to 3 s with the sa
 | 32 | TP2D | 86.0899 | 86.0775 | 38.2787 | 38.2828 |
 | 32 | FreeLIFE | 179.8490 | 179.9106 | 64.3276 | 64.3499 |
 | 32 | MooNMD | 90.2161 | 90.1810 | 34.1437 | 34.1447 |
+| 64 | TP2D | 52.1623 | 52.0560 | 29.1183 | 29.1185 |
+| 64 | FreeLIFE | 158.6176 | 158.5444 | 58.6954 | 58.6846 |
+| 64 | MooNMD | 99.1608 | 99.1350 | 28.7514 | 28.7502 |
 
 ## Full-cycle response
 
