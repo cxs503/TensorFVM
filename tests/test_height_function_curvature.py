@@ -10,9 +10,8 @@ Evidence grading (platform bar: an analytic reference missed by >3% is a FAIL):
   ``TwoPhaseConfig.csf_curvature``; the default stays ``"divergence"`` so every
   pre-existing two-phase regression is bit-for-bit unchanged, and the static
   drop still satisfies the Young-Laplace gate with the new estimator.
-* Falsified -- the naive per-cell branch sign (no smoothing) destroys the
-  second difference of the height function; the negative control below keeps
-  that failure reproducible.
+* An oblique plane has zero curvature even when neighbouring columns contain
+  pure cells with an undefined raw normal.
 """
 
 import math
@@ -130,19 +129,16 @@ def test_stencil_configuration_is_honoured():
 # --------------------------------------------------------------------------- #
 # falsified hypothesis / negative control
 # --------------------------------------------------------------------------- #
-def test_branch_sign_must_come_from_smoothed_field():
-    """Naive per-cell branch signs are catastrophic -- the ported bug.
-
-    ``sign(-0.0) = -0.0`` in torch, so pure-phase cells (where the normal is
-    ``0/0``) pick the wrong height branch and corrupt ``h''`` of neighbouring
-    interface cells.  Measured while porting: band-mean error goes from a few
-    percent to ~-70% at n=32 (the two branches cancel), so the smoothing that
-    only fixes the *sign* is load-bearing.
-    """
-    alpha, dx = drop(32)
-    good = abs(band_mean(height_function_curvature(alpha, dx, dx, smoothing=2), alpha) - 5.0)
-    bad = abs(band_mean(height_function_curvature(alpha, dx, dx, smoothing=0), alpha) - 5.0)
-    assert good < bad / 5.0, (good, bad)
+def test_oblique_graph_keeps_one_orientation_across_pure_neighbours():
+    n = 32
+    h = 1.0 / n
+    x = (torch.arange(n, dtype=torch.float64) + 0.5) * h
+    height = x[16] + 0.7 * (x - x[16])
+    a = ((height[None, :] - x[:, None])/h + 0.5).clamp(0., 1.)
+    for field in (a, 1. - a, a.T, 1. - a.T):
+        for smoothing in (0, 2):
+            kappa = height_function_curvature(field, h, h, smoothing=smoothing)
+            assert abs(kappa[15, 15].item()) < 1e-12
 
 
 # --------------------------------------------------------------------------- #

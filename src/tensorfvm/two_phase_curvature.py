@@ -30,13 +30,10 @@ and Popinet (2009):
 * differentiate the height function twice with the central stencil and use the
   graph formula ``kappa = ± h'' / (1 + h'^2)^{3/2}``.
 
-The sign of the normal is taken from a *smoothed* colour field: for pure-phase
-cells (``|grad(alpha)| = 0``) the raw normal is undefined and a naive
-per-cell sign test flips the branch, which destroys the second difference of
-the height function (this was the first bug found while porting the method --
-see ``docs/height-function-curvature/report.md`` §5).  Smoothing only selects
-the *branch*; the heights themselves are summed from the raw volume fraction,
-so the reconstruction order of the interface position is preserved.
+A smoothed normal selects the graph axis. All neighbouring column sums in
+one derivative stencil use a common orientation. Reversing the phase side
+reverses both the signed graph height and the normal factor in the curvature,
+so the formula can be evaluated directly from the liquid-column sums.
 
 Conventions match :func:`tensorfvm.two_phase_vof.interface_curvature`: the
 normal points from liquid (``alpha ~ 1``) to gas (``alpha ~ 0``) and
@@ -172,9 +169,8 @@ def height_function_curvature(
     set to zero, matching :func:`tensorfvm.two_phase_vof.interface_curvature`.
 
     ``smoothing`` is the number of ``[1/4, 1/2, 1/4]`` passes applied to a copy
-    of the colour field *only* to obtain reliable normal signs in pure-phase
-    cells (see module docstring).  ``smoothing=0`` reproduces the naive
-    per-cell sign test and is kept only for the falsification test.
+    of the colour field used to choose the scan axis. A value of zero
+    selects the axis from the unsmoothed field.
     """
     ny, nx = alpha.shape
     half = int(max(1, min(half, (min(ny, nx) - 1) // 2)))
@@ -184,20 +180,22 @@ def height_function_curvature(
     nx_c = n[..., 0]
     ny_c = n[..., 1]
 
-    hv = height_function(alpha, dy, 0, half=half, normal=n)
+    # The graph is either the lower boundary plus the liquid column or the
+    # upper boundary minus it. With a common orientation the corresponding
+    # normal factor cancels this sign throughout the derivative stencil.
+    hv = _window_sum(alpha, half, 0) * dy
     hv1 = _central(hv, 1, dx)
     hv2 = _central(hv1, 1, dx)
-    k_v = -torch.sign(ny_c) * hv2 / (1.0 + hv1 * hv1) ** 1.5
+    k_v = -hv2 / (1.0 + hv1 * hv1) ** 1.5
 
-    hh = height_function(alpha, dx, 1, half=half, normal=n)
+    hh = _window_sum(alpha, half, 1) * dx
     hh1 = _central(hh, 0, dy)
     hh2 = _central(hh1, 0, dy)
-    k_h = -torch.sign(nx_c) * hh2 / (1.0 + hh1 * hh1) ** 1.5
+    k_h = -hh2 / (1.0 + hh1 * hh1) ** 1.5
 
     kappa = torch.where(ny_c.abs() >= nx_c.abs(), k_v, k_h)
 
-    raw = _normal(alpha, dx, dy)
-    mag = torch.sqrt(raw[..., 0] ** 2 + raw[..., 1] ** 2)
+    mag = torch.hypot(_central(alpha, 1, dx), _central(alpha, 0, dy))
     scale = float(mag.max())
     if scale > 0.0:
         kappa = torch.where(mag > 1e-8 * scale, kappa, torch.zeros_like(kappa))
