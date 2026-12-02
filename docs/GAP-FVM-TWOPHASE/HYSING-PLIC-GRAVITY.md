@@ -38,6 +38,21 @@ Both columns use the sampled initial disk, Youngs reconstruction, mass-consisten
 
 The 16-cell run has four detached contours with either gravity treatment. Facet gravity reduces FreeLIFE and MooNMD skirt overlap on this mesh. The complete rising-bubble results therefore warrant retaining the new force as an opt-in control.
 
+## Rising-bubble trajectory
+
+The solver records velocity and centroid at the independent TP2D, FreeLIFE and MooNMD sample times, interpolating between the enclosing steps. Each row gives the mean absolute error of the three cell-centre measurements at the nearest digitized times within 0.025 s. Each reference contributes one observation to each mean. The archive also gives the signed error against each individual reference. [All reference samples, brackets and reconstruction choices](artifacts/leg_hysing/plic_gravity_trajectory.json)
+
+| Cells per initial diameter | Time window centre (s) | Speed MAE, standard / facet (m/s) | Height MAE, standard / facet (m) |
+|---:|---:|---:|---:|
+| 16 | 0.50 | 0.00070 / 0.00060 | 0.00128 / 0.00144 |
+| 16 | 0.75 | 0.00245 / 0.00186 | 0.00055 / 0.00083 |
+| 16 | 1.00 | 0.00111 / 0.00114 | 0.00103 / 0.00115 |
+| 32 | 0.50 | 0.00116 / 0.00111 | 0.00124 / 0.00130 |
+| 32 | 0.75 | 0.00193 / 0.00185 | 0.00052 / 0.00053 |
+| 32 | 1.00 | 0.00129 / 0.00127 | 0.00102 / 0.00099 |
+
+At 32 cells the speed MAE decreases by 0.00002–0.00008 m/s across the three windows. The reference speeds were digitized to three decimal places, so these differences describe sensitivity of the solver to the force discretization. Height errors increase in the first two windows.
+
 ## Reproduce
 
 Run from the repository root using the benchmark Python dependencies. The terminal comparison reads the independent contours from a Lethe checkout.
@@ -48,6 +63,8 @@ for ratio in 2 1000; do
   python scripts/verify_hysing_interfacial_mode.py --modes 6 8 --right-angle-sidewalls --matched-density-ratio "$ratio" --plic-gravity-potential
 done
 python scripts/verify_interfacial_mode_history.py --right-angle-sidewalls --plic-gravity-potential
+python scripts/verify_hysing_subcell_observables.py --cpd 16 32 --end 1
+python scripts/verify_hysing_subcell_observables.py --cpd 16 32 --end 1 --plic-gravity-potential
 python scripts/verify_hysing_initial_buoyancy.py --width 2 --plic-gravity-potential
 python scripts/verify_hysing_units.py --duration .1 --vof-scheme plic --mass-momentum --conservative-stress --harmonic-vertex --pressure-preconditioner amg --plic-gravity-potential
 python scripts/verify_hysing_late_drainage.py "$LETHE_CHECKOUT" --cpd 16 32 --pressure-preconditioner amg --geometric-overlap --plic-gravity-potential
