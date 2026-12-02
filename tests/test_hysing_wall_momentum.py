@@ -506,3 +506,33 @@ def test_viscous_stress_rejects_incompatible_time_weight(weight, implicit):
     with pytest.raises(ValueError, match="viscous_theta"):
         sealed_solver(8, conservative_viscous_stress=True, implicit_viscous_stress=implicit,
                       viscous_theta=weight)
+
+
+def test_sdirk2_stress_temporal_order_and_stiff_mode():
+    from scripts.verify_hysing_implicit_stress import decay
+
+    coarse, fine = [decay(16, steps, sdirk2=True) for steps in (4, 8)]
+    ratio = coarse["semidiscrete_relative_error"] / fine["semidiscrete_relative_error"]
+    assert 3.95 < ratio < 4.1
+    stiff = decay(32, 1, mode=8, sdirk2=True)
+    for result in (coarse, fine, stiff):
+        assert result["discrete_field_max_error"] < 1.e-8
+        assert result["maximum_divergence_s_inv"] < 1.e-9
+    assert -0.15 < stiff["measured_amplitude"] < -0.13
+
+
+def test_sdirk2_preserves_vortex_balanced_by_steady_body_force(monkeypatch):
+    import math
+    from scripts.verify_hysing_implicit_stress import decay
+
+    n = 16
+    rate = 0.2 * (2 * n * math.sin(math.pi / (2 * n)))**2
+
+    def manufactured_load(solver):
+        # During this single step the imposed solenoidal force exactly balances
+        # the discrete viscous force on the initial MAC vortex at unit density.
+        return rate * solver.u[:, 1:-1], rate * solver.v[1:-1, :]
+
+    monkeypatch.setattr(TwoPhaseSolver, "_csf_face_forces", manufactured_load)
+    result = decay(n, 1, sdirk2=True)
+    assert abs(result["measured_amplitude"] - 1.) < 1.e-9

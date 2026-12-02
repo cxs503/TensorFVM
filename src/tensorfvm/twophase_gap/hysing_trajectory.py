@@ -45,11 +45,14 @@ def main(argv=None):
         default=1.0,
         help="implicit stress weight (0.5 for Crank–Nicolson)",
     )
+    parser.add_argument("--sdirk2", action="store_true", help="use two-stage L-stable implicit stress")
     parser.add_argument("--linear-face-flux", action="store_true", help="integrate affine face velocity profiles")
     parser.add_argument("--directional-momentum", action="store_true", help="retain opposed affine face transfers")
     parser.add_argument("--reconstruct-counterflow", action="store_true", help="use slope-limited opposed momentum transfers")
     parser.add_argument("--swept-mass-centroids", action="store_true", help="integrate phase-weighted donor positions")
     args = parser.parse_args(argv)
+    if args.sdirk2 and args.viscous_theta != 1.0:
+        parser.error("--sdirk2 requires the default viscous-theta")
     if args.swept_mass_centroids and not (args.reconstruct_counterflow and args.linear_face_flux):
         parser.error("swept mass centroids require affine faces and counterflow reconstruction")
     if args.reconstruct_counterflow and not (args.directional_momentum and args.momentum == "plic_fct"):
@@ -81,7 +84,8 @@ def main(argv=None):
             reconstruct_counterflow=args.reconstruct_counterflow,
             swept_mass_centroids=args.swept_mass_centroids,
             mixed_cell_weighting=args.mixed_cell_weighting,
-            implicit_viscous_stress=args.implicit_viscosity,
+            implicit_viscous_stress=args.implicit_viscosity or args.sdirk2,
+            viscous_sdirk2=args.sdirk2,
             viscous_theta=args.viscous_theta,
             mass_momentum=True,
             harmonic_vertex=True,
@@ -114,7 +118,8 @@ def main(argv=None):
                 swept_mass_centroids=args.swept_mass_centroids,
                 mixed_cell_weighting=args.mixed_cell_weighting,
                 pressure=args.pressure,
-                implicit_viscosity=args.implicit_viscosity,
+                implicit_viscosity=args.implicit_viscosity or args.sdirk2,
+                viscous_sdirk2=args.sdirk2,
                 viscous_theta=args.viscous_theta,
                 dt_factor=args.dt_factor,
                 requested_end_s=args.end,

@@ -52,3 +52,39 @@ for factor in 1 .5; do
   python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 32 64 --pressure-preconditioner amg --geometric-overlap --flux-corrected-momentum --implicit-viscosity --viscous-theta .5 --dt-factor "$factor"
 done
 ~~~
+
+### Two-stage implicit stress
+
+The optional `--sdirk2` trajectory setting uses two implicit solves per
+predictor with diagonal coefficient γ = 1 − 1/√2. Density, viscosity and
+the nonviscous acceleration are frozen across the stages. The temporal
+order measured here applies to the viscous predictor.
+
+On a 16-cell MAC vortex the smooth-mode relative temporal error against
+the semidiscrete exponential falls from 0.01555% to 0.00387% when the
+step is halved from 0.05 to 0.025 s. For mode eight on 32 cells, a single
+0.2 s step gives signed amplification −0.13870545 and maximum field error
+below 4e−9 against the discrete stability function. The sign change limits
+the accuracy of an underresolved stiff transient. Both Hysing cases pass
+the SI versus bubble-unit comparison at 8 and 16 cells per diameter over
+the initial 0.1 s.
+
+In the Case 2 breakup comparison at 8 cells per diameter, all four branches
+start at the same 2 s state and take 22 common steps to 3 s. The RMS rise
+speed outside the three-code envelope falls from 37.850 to 36.912 mm/s
+with native PLIC and from 43.302 to 41.773 mm/s with carried moments.
+Terminal shape errors against the three reference codes increase for
+native PLIC and decrease for carried moments. This coarse mesh alone
+does not establish a preferred production integrator.
+
+Reproduce the manufactured, units and breakup records with:
+
+~~~sh
+python scripts/verify_hysing_implicit_stress.py --cells 16 32 --steps 1 2 4 8 16 --sdirk2
+python scripts/verify_hysing_implicit_stress.py --cells 16 32 --steps 1 2 4 8 16 --mode 8 --sdirk2
+python scripts/verify_hysing_units.py --duration .1 --vof-scheme plic --conservative-stress --harmonic-vertex --pressure-preconditioner amg --flux-corrected-momentum --sdirk2
+python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 8 --start 2 --paired-phase --material-momentum --exact-disc --phase-curvature height_parabola --window-fluxes --compare-viscous-sdirk2
+~~~
+
+[Manufactured decay and unit checks](artifacts/leg_hysing/sdirk2_viscous_stress.json) ·
+[Matched breakup histories and contour errors](artifacts/leg_hysing/breakup_sdirk2.json)

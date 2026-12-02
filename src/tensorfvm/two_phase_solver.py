@@ -251,6 +251,8 @@ class TwoPhaseConfig:
     swept_mass_centroids: bool = False
     #: Radius in cells of the local facet curvature fit (one or two).
     csf_facet_radius: int = 2
+    #: Two-stage L-stable SDIRK integration of frozen viscous stress.
+    viscous_sdirk2: bool = False
 
     @property
     def uses_plic_momentum(self):
@@ -261,6 +263,8 @@ class TwoPhaseConfig:
             raise ValueError("csf_facet_radius must be one or two cells")
         if not .5 <= self.viscous_theta <= 1. or (self.viscous_theta != 1. and not self.implicit_viscous_stress):
             raise ValueError("viscous_theta must be in [0.5, 1] and requires implicit stress when below 1")
+        if self.viscous_sdirk2 and (not self.implicit_viscous_stress or self.viscous_theta != 1.):
+            raise ValueError("viscous_sdirk2 requires implicit stress and is an alternative to theta weighting")
         if self.implicit_viscous_stress and not self.conservative_viscous_stress:
             raise ValueError("implicit_viscous_stress requires conservative_viscous_stress")
         if self.free_slip_lids and not self.hysing_walls:
@@ -2110,7 +2114,19 @@ class TwoPhaseSolver:
         self.u[span, 1:-1] = u + dt * du_dt
         self.v[1:-1, span] = v + dt * dv_dt
 
-        if self.tp.implicit_viscous_stress:
+        if self.tp.viscous_sdirk2:
+            gamma = 1. - 1. / math.sqrt(2.)
+            # The nonviscous acceleration is frozen over this predictor.
+            stage_rhs_u = torch.lerp(u_old, self.u, gamma)
+            stage_rhs_v = torch.lerp(v_old, self.v, gamma)
+            stage_u, stage_v, first_iterations = self._implicit_stress_predictor(
+                stage_rhs_u, stage_rhs_v, rho_u, rho_v, gamma*dt)
+            weight = (1. - gamma) / gamma
+            self.u, self.v, last_iterations = self._implicit_stress_predictor(
+                self.u + weight*(stage_u-stage_rhs_u), self.v + weight*(stage_v-stage_rhs_v),
+                rho_u, rho_v, gamma*dt)
+            stress_iterations = first_iterations + last_iterations
+        elif self.tp.implicit_viscous_stress:
             self.u, self.v, stress_iterations = self._implicit_stress_predictor(
                 self.u, self.v, rho_u, rho_v, self.tp.viscous_theta*dt)
         self._boundaries(projection=True)

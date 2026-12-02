@@ -18,6 +18,8 @@ def compare(runs):
     branches = ("plic_donor", "moments")
     if "reconstructed_moments" in first["methods"]:
         branches += ("reconstructed_moments",)
+    if first.get("compare_viscous_sdirk2"):
+        branches += ("plic_donor_sdirk2", "moments_sdirk2")
     if first.get("compare_facet_gravity"):
         branches += ("plic_donor_facet_gravity", "moments_facet_gravity")
         if first["compare_facet_gravity"] == "length_weighted":
@@ -31,6 +33,7 @@ def compare(runs):
     def settings(run):
         values = {key: value for key, value in run.items() if key not in outputs}
         values.setdefault("compare_facet_gravity", False)
+        values.setdefault("compare_viscous_sdirk2", False)
         values.setdefault("donor_volume_fit", None)
         values.setdefault("reconstruction_weight", None)
         values.setdefault("donor_relaxation_time_s", None)

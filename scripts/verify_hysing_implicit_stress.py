@@ -11,7 +11,7 @@ from tensorfvm.twophase_gap import make_hysing_solver
 from tensorfvm.two_phase_solver import GridConfig, TwoPhaseConfig, TwoPhaseSolver
 
 
-def decay(n, steps, end=0.2, theta=1.0, mode=1):
+def decay(n, steps, end=0.2, theta=1.0, mode=1, sdirk2=False):
     if not 1 <= mode < n:
         raise ValueError(
             "vortex mode must lie between one and the cell count minus one"
@@ -28,6 +28,7 @@ def decay(n, steps, end=0.2, theta=1.0, mode=1):
         conservative_viscous_stress=True,
         implicit_viscous_stress=True,
         viscous_theta=theta,
+        viscous_sdirk2=sdirk2,
         rho_liquid=1.0,
         rho_gas=1.0,
         mu_liquid=viscosity,
@@ -57,6 +58,10 @@ def decay(n, steps, end=0.2, theta=1.0, mode=1):
     discrete_amplitude = (
         (1.0 - (1.0 - theta) * dt * discrete_rate) / (1.0 + theta * dt * discrete_rate)
     ) ** steps
+    if sdirk2:
+        gamma = 1 - 1 / math.sqrt(2)
+        z = discrete_rate * dt
+        discrete_amplitude = ((1 - (1 - 2 * gamma) * z) / (1 + gamma * z)**2)**steps
     semidiscrete = math.exp(-discrete_rate * end)
     exact = math.exp(-2.0 * viscosity * wave**2 * end)
     amplitude = float(
@@ -64,6 +69,7 @@ def decay(n, steps, end=0.2, theta=1.0, mode=1):
     ) / float(initial_u.square().sum() + initial_v.square().sum())
     return dict(
         cells_x=n,
+        viscous_sdirk2=sdirk2,
         mode=mode,
         viscous_theta=theta,
         semidiscrete_relative_error=amplitude / semidiscrete - 1.0
@@ -131,8 +137,9 @@ if __name__ == "__main__":
         default=1,
         help="vortex wavenumber as a multiple of pi per metre",
     )
+    parser.add_argument("--sdirk2", action="store_true")
     args = parser.parse_args()
-    if args.timing and (args.viscous_theta != 1.0 or args.mode != 1):
+    if args.timing and (args.viscous_theta != 1.0 or args.mode != 1 or args.sdirk2):
         parser.error("the timing comparison uses backward Euler")
     if min(args.cells) < 4 or min(args.steps) < 1:
         parser.error("use at least four cells and positive step counts")
@@ -146,7 +153,7 @@ if __name__ == "__main__":
         ]
     else:
         result = [
-            decay(n, steps, theta=args.viscous_theta, mode=args.mode)
+            decay(n, steps, theta=args.viscous_theta, mode=args.mode, sdirk2=args.sdirk2)
             for n in args.cells
             for steps in args.steps
         ]
