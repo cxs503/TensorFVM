@@ -28,6 +28,8 @@ Branch the sampled-disk solver at exactly 2.5 s. In each branch keep the grid, i
 
 The half-step branches take 1002 and 3987 steps. Terminal detached-contour counts agree on each mesh. The change in 32-cell skirt Jaccard is −0.00181 against FreeLIFE and +0.00614 against MooNMD. Halving the late step does not recover TP2D skirt overlap. The test covers the last half second and cannot establish time-step independence earlier in breakup. [Half-step physical flux budgets, contours and errors](artifacts/leg_hysing/late_drainage_half_step.json) · [Standard-step geometric comparisons](artifacts/leg_hysing/geometric_reference_overlap.json)
 
+An iterative least-squares PLIC variant has also been tested against independent disk geometry, translated digitized fragments and coupled endpoints. [LVIRA reconstruction and transport](HYSING-LVIRA.md)
+
 ## Reproduce
 
 Set LETHE to a checkout containing revision `156cc051038a296fb16897f1a942c54d6b3b44ba`.

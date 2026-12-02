@@ -247,8 +247,8 @@ class TwoPhaseConfig:
             raise ValueError("plic_vertex_fraction requires harmonic_vertex_viscosity")
         if self.harmonic_vertex_viscosity and not self.conservative_viscous_stress:
             raise ValueError("harmonic_vertex_viscosity requires conservative_viscous_stress")
-        if self.stress_reconstruction not in (None, "youngs", "elvira"):
-            raise ValueError("stress_reconstruction must be youngs, elvira or None")
+        if self.stress_reconstruction not in (None, "youngs", "elvira", "lvira"):
+            raise ValueError("stress_reconstruction must be youngs, elvira, lvira or None")
         if self.stress_reconstruction is not None and not (self.plic_vertex_fraction or self.plic_normal_viscosity):
             raise ValueError("stress_reconstruction requires geometric vertex or normal viscosity")
         if self.atmospheric_plic_compression and not (self.atmospheric_tank_walls and self.vof_scheme == "plic"):
@@ -261,8 +261,8 @@ class TwoPhaseConfig:
             raise ValueError("directional PLIC momentum requires plic_mass and half-face velocities")
         if self.plic_half_face_velocities and self.vof_scheme != "plic":
             raise ValueError("half-face velocities require PLIC transport")
-        if self.plic_reconstruction not in ("youngs", "elvira"):
-            raise ValueError("plic_reconstruction must be youngs or elvira")
+        if self.plic_reconstruction not in ("youngs", "elvira", "lvira"):
+            raise ValueError("plic_reconstruction must be youngs, elvira or lvira")
         if self.conservative_viscous_stress and not self.hysing_walls:
             raise ValueError("conservative_viscous_stress requires hysing_walls")
         if self.atmospheric_tank_walls and not (

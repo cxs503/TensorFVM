@@ -28,29 +28,32 @@ def clipped_plane(nx, ny, c):
 
 
 @pytest.mark.parametrize("angle", [3, 17, 33, 41, 45, 56, 84, 112, 148, 181, 213, 247, 308, 358])
-def test_elvira_recovers_oblique_normal(angle):
+@pytest.mark.parametrize("method", ["elvira", "lvira"])
+def test_volume_fit_recovers_oblique_normal(angle, method):
     nx, ny = math.cos(math.radians(angle)), math.sin(math.radians(angle))
     for shift in (-0.15, 0.11, 0.30):
         field = clipped_plane(nx, ny, 4.5*(nx + ny) + shift)
-        normals, _ = reconstruct(field, method="elvira")
+        normals, _ = reconstruct(field, method=method)
         x, y = normals[4, 4].tolist()
         angle_error = abs(math.atan2(x*ny - y*nx, x*nx + y*ny))
         assert angle_error < 2e-14
 
 
 @pytest.mark.parametrize("order", ["xy", "yx"])
-def test_elvira_transports_a_plane_at_noninteger_courant_numbers(order):
+@pytest.mark.parametrize("method", ["elvira", "lvira"])
+def test_volume_fit_transports_a_plane_at_noninteger_courant_numbers(order, method):
     nx, ny = 0.6, -0.8
     c = 4.5*(nx + ny) + 0.17
     initial = clipped_plane(nx, ny, c)
     u = torch.full((9, 10), 0.31, dtype=initial.dtype)
     v = torch.full((10, 9), -0.27, dtype=initial.dtype)
-    moved = advect_plic(initial, u, v, 1., 1., 1., order=order, reconstruction="elvira")
+    moved = advect_plic(initial, u, v, 1., 1., 1., order=order, reconstruction=method)
     exact = clipped_plane(nx, ny, c + nx*0.31 - ny*0.27)
     torch.testing.assert_close(moved[3:-3, 3:-3], exact[3:-3, 3:-3], rtol=0., atol=3e-14)
 
 
-def test_mirrored_equal_residual_slopes_preserve_reflection():
+@pytest.mark.parametrize("method", ["elvira", "lvira"])
+def test_mirrored_equal_residual_slopes_preserve_reflection(method):
     from tensorfvm.vof_plic import reconstruct
 
     # At this unresolved tip the best left and right ELVIRA slopes are
@@ -59,5 +62,13 @@ def test_mirrored_equal_residual_slopes_preserve_reflection():
     alpha[3, 3], alpha[4, 3] = .99896580290765, .97399557834785
     alpha[3, 2] -= 1.5e-15
     for field in (alpha, alpha.flip(1)):
-        normal, _ = reconstruct(field, method="elvira")
+        normal, _ = reconstruct(field, method=method)
         torch.testing.assert_close(normal[3, 3], alpha.new_tensor([0., 1.]), rtol=0., atol=1.e-12)
+
+
+def test_iterative_fit_reduces_volume_residual_for_an_independent_disk():
+    from scripts.verify_plic_disk_geometry import measure
+
+    runs = [measure(32, .25, (.487,.513), method) for method in ("elvira", "lvira")]
+    assert runs[1]["stencil_rms_fraction"] < runs[0]["stencil_rms_fraction"]
+    assert runs[1]["symmetric_difference_over_disk"] < .002

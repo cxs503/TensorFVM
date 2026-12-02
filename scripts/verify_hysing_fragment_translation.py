@@ -62,6 +62,7 @@ if __name__ == "__main__":
     parser.add_argument("--cpd", nargs="+", type=int, default=[16, 32, 64])
     parser.add_argument("--courant", type=float, choices=[.25, 1.], default=.25)
     parser.add_argument("--unsplit", action="store_true", help="remap each PLIC polygon in a single translation")
+    parser.add_argument("--reconstruction", choices=("youngs", "elvira", "lvira"), nargs="+", default=("youngs", "elvira"))
     args = parser.parse_args()
     if any(n < 8 or n % 8 != 0 for n in args.cpd):
         parser.error("--cpd must be a positive multiple of eight")
@@ -71,7 +72,7 @@ if __name__ == "__main__":
         for n in args.cpd:
             h = .5/n
             gas = cell_fractions(traces, 2*n, 4*n, h, h)
-            for reconstruction in ("youngs", "elvira"):
+            for reconstruction in args.reconstruction:
                 runs.append(dict(cells_per_diameter=n, **translate(gas, h, reconstruction, args.courant, args.unsplit)))
         report[group] = dict(source=ref["source"], runs=runs)
     print(json.dumps(report, indent=2, allow_nan=False))

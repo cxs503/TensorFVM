@@ -178,7 +178,7 @@ if __name__ == "__main__":
                         help="switch curvature after this existing observation time (seconds)")
     parser.add_argument("--reconstruction-start", choices=(1., 1.5, 2., 2.5), type=float, default=2.5,
                         help="time of the PLIC change on the existing integration schedule (seconds)")
-    parser.add_argument("--late-reconstruction", choices=("youngs", "elvira"), default="youngs")
+    parser.add_argument("--late-reconstruction", choices=("youngs", "elvira", "lvira"), default="youngs")
     parser.add_argument("--pressure-preconditioner", choices=("jacobi", "amg"), default="jacobi")
     parser.add_argument("--exact-disc", action="store_true", help="integrate the initial disk over each cell")
     parser.add_argument("--half-face-velocities", action="store_true", help="linearly reconstruct PLIC half-face speeds throughout")

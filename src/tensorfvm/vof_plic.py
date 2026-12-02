@@ -369,7 +369,38 @@ def plane_constant(
     return torch.where(a <= 0.5, lower + depth, upper - depth)
 
 
-def _elvira_normal(alpha):
+def _stencil_residual(fractions, patches, candidates):
+    offset = plane_constant(fractions[:, None], candidates)
+    nx, ny = candidates.unbind(dim=2)
+    shifts = torch.arange(-1, 2, dtype=fractions.dtype, device=fractions.device)
+    local = offset[..., None, None] - nx[..., None, None]*shifts - ny[..., None, None]*shifts[:, None]
+    return cut_area(nx[..., None, None], ny[..., None, None], local) - patches[:, None]
+
+
+def _refine_volume_fit(fractions, patches, normal):
+    """Minimize the 3x3 volume residual locally in the plane-normal angle."""
+    angle = torch.atan2(normal[:, 1], normal[:, 0])
+    probe = fractions.new_tensor([-1.e-5, 1.e-5])
+    scales = fractions.new_tensor([0., .5, 1.])
+    for _ in range(4):
+        neighbours = angle[:, None] + probe
+        sampled = torch.stack((neighbours.cos(), neighbours.sin()), dim=-1)
+        residual = _stencil_residual(fractions, patches, normal[:, None])[:, 0]
+        plus_minus = _stencil_residual(fractions, patches, sampled)
+        derivative = (plus_minus[:, 1] - plus_minus[:, 0])/(probe[1]-probe[0])
+        curvature = derivative.square().sum(dim=(-1, -2))
+        direction = -(residual*derivative).sum(dim=(-1, -2))/curvature.clamp_min(1.e-20)
+        trials = angle[:, None] + direction.clamp(-.4, .4)[:, None]*scales
+        candidates = torch.stack((trials.cos(), trials.sin()), dim=-1)
+        candidates[:, 0] = normal
+        error = _stencil_residual(fractions, patches, candidates).square().sum(dim=(-1, -2))
+        best = error.argmin(dim=1)
+        index = torch.arange(len(best), device=fractions.device)
+        angle, normal = trials[index, best], candidates[index, best]
+    return normal
+
+
+def _elvira_normal(alpha, refine=False):
     """Fit line cuts to a 3x3 stencil in unit-cell coordinates.
 
     Column and row sums supply forward, backward and centred slope candidates
@@ -394,13 +425,8 @@ def _elvira_normal(alpha):
     candidates = torch.cat((initial[:, None, :], torch.stack((-col_slope, sign_y), dim=2),
                             torch.stack((sign_x, -row_slope), dim=2)), dim=1)
     candidates = candidates / candidates.norm(dim=2, keepdim=True)
-    offset = plane_constant(alpha[active][:, None], candidates)
-    nx, ny = candidates.unbind(dim=2)
-    shifts = torch.arange(-1, 2, dtype=alpha.dtype, device=alpha.device)
-    local = (offset[..., None, None] - nx[..., None, None]*shifts
-             - ny[..., None, None]*shifts[:, None])
-    area = cut_area(nx[..., None, None], ny[..., None, None], local)
-    error = (area - patches[:, None]).square().sum(dim=(-1, -2))
+    fractions = alpha[active]
+    error = _stencil_residual(fractions, patches, candidates).square().sum(dim=(-1, -2))
     # At a reflection-symmetric unresolved interface two distinct slopes
     # may have indistinguishable 3x3 residuals. Preserve that symmetry when
     # roundoff perturbs the squared residual instead of switching slopes.
@@ -413,7 +439,8 @@ def _elvira_normal(alpha):
     best = error.argmin(dim=1)
     selected = candidates[torch.arange(len(best), device=alpha.device), best]
     result = youngs.clone()
-    result[active] = torch.where((tied.sum(dim=1) > 1)[:, None], fitted, selected)
+    normal = torch.where((tied.sum(dim=1) > 1)[:, None], fitted, selected)
+    result[active] = _refine_volume_fit(fractions, patches, normal) if refine else normal
     return result
 
 
@@ -434,10 +461,10 @@ def reconstruct(
     alpha: torch.Tensor, dx: float = 1.0, dy: float = 1.0, *, method: str = "youngs",
     plane_tolerance: float = _EPS,
 ) -> tuple[torch.Tensor, torch.Tensor]:
-    """Return normals and offsets. ELVIRA fits the geometry in unit-cell coordinates."""
+    """Return normals and offsets. ELVIRA and its iterative LVIRA refinement fit cut volumes in unit-cell coordinates."""
     validate_alpha(alpha, "alpha")
-    if method == "elvira":
-        n = _elvira_normal(alpha.to(torch.float64))
+    if method in ("elvira", "lvira"):
+        n = _elvira_normal(alpha.to(torch.float64), refine=method == "lvira")
     elif method == "youngs":
         n = youngs_normal(alpha, dx, dy)
     else:
@@ -550,7 +577,7 @@ def translate_periodic_plic(alpha, x_cells, y_cells, *, reconstruction="youngs",
     validate_alpha(alpha)
     if alpha.ndim != 2 or not alpha.is_floating_point():
         raise ValueError("alpha must be a two-dimensional floating-point field")
-    if reconstruction not in ("youngs", "elvira"):
+    if reconstruction not in ("youngs", "elvira", "lvira"):
         raise ValueError(f"unknown PLIC reconstruction {reconstruction!r}")
     if not math.isfinite(x_cells) or not math.isfinite(y_cells):
         raise ValueError("translation must be finite")
@@ -927,7 +954,7 @@ def advect_plic(
         directional compression term with a phase indicator frozen for both
         sweeps. This preserves a pure phase under directional divergence. A
         cell mask restricts this correction to cells with solenoidal face fluxes.
-    reconstruction : {"youngs", "elvira"}, optional
+    reconstruction : {"youngs", "elvira", "lvira"}, optional
         Select the interface normal estimator for each directional sweep.
     half_face_velocities : bool, optional
         Supply two signed normal speeds per face as a final axis of length two,
