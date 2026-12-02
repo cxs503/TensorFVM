@@ -91,3 +91,21 @@ python scripts/verify_hysing_late_drainage.py /path/to/lethe --pressure-precondi
 python scripts/verify_hysing_late_drainage.py /path/to/lethe --pressure-preconditioner amg --exact-disc > integrated.json
 python scripts/compare_hysing_initialization.py sampled.json integrated.json
 ```
+
+## Refinement to 64 cells per initial diameter
+
+With sampled initialization and AMG, the 128 × 256 mesh reaches 3 s at centroid height 1.142108 m, with rise velocity 0.219137 m/s. Relative to TP2D, the height discrepancy falls from +0.00743 m at 32 cells to +0.00411 m at 64. The rise-speed discrepancy falls from +0.00329 to +0.00214 m/s at the independent 2.999 s sample. The 64-cell solution has one main gas contour at each of the six observations from 2.5 s to 3 s. The 32-cell solution retains two satellites at 3 s. On the 64-cell grid the TP2D outline resolves two satellites of approximately 0.000975 m² each. Whole-domain gas drift at 64 cells is +3.14 × 10⁻¹⁴ m². The largest absolute residual of the five donor-band budgets is 1.90 × 10⁻¹⁷ m².
+
+| 64-cell sampled disk versus | Whole geometric Jaccard | Skirt geometric Jaccard |
+|---|---:|---:|
+| TP2D | 0.97133 | < 1e-12 |
+| FreeLIFE | 0.92041 | < 1e-12 |
+| MooNMD | 0.93886 | 0.000190 |
+
+The endpoint phase field was replayed independently from the 2.5 s checkpoint. Its cell-average centroid and all three cell-average skirt overlaps reproduce the recorded coupled diagnostics to within 1e-10 m and 1e-9 respectively. The reconstructed-field comparisons intersect the final PLIC gas directly with the published polygons. The resolved breakup remains an open benchmark gap. [64-cell polygon intersections](artifacts/leg_hysing/geometric_terminal_64_sampled.json) · [16-, 32- and 64-cell donor budgets and matched-space flux differences](artifacts/leg_hysing/late_drainage_amg.json)
+
+```sh
+export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_hysing_late_drainage.py /path/to/lethe --cpd 16 32 64 --pressure-preconditioner amg
+python scripts/verify_hysing_geometric_overlap.py /path/to/lethe --cpd 64 --pressure-preconditioner amg
+```
