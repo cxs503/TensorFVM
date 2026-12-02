@@ -49,7 +49,7 @@ def limit_fluxes(f,face_data):
     return limited
 
 
-def trial(f,m,u,v,dt,h, *, compare_limiter=False):
+def trial(f,m,u,v,dt,h, *, compare_limiter=False, limited_fluxes=None):
     """Unsplit face balance with the phase velocity source evaluated at the start."""
     source = torch.zeros_like(m)
     faces = []
@@ -73,9 +73,12 @@ def trial(f,m,u,v,dt,h, *, compare_limiter=False):
             updated[...,axis] -= tangent.diff(dim=axis)
         return new,updated
     high = update(faces)
-    if not compare_limiter:
+    if not compare_limiter and limited_fluxes is None:
         return high
-    limited = update(limit_fluxes(f,faces))
+    bounded_faces = limit_fluxes(f,faces)
+    if limited_fluxes is not None:
+        limited_fluxes.update({axis:flux for axis,flux,_,_ in bounded_faces})
+    limited = update(bounded_faces)
     new,euler_m = limited
     centred = euler_m.clone()
     for axis,speed in ((1,u),(0,v)):

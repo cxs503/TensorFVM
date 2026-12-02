@@ -1261,3 +1261,64 @@ def test_weighted_marker_field_recovers_total_area_and_physical_first_moment():
     np.testing.assert_allclose(gas.sum()*spacing**2,weights.sum())
     physical = ((centres*gas[...,None]+moments)*spacing**3).sum(axis=(0,1))
     np.testing.assert_allclose(physical,(points*weights[:,None]).sum(axis=0))
+
+
+@pytest.mark.parametrize("component",[0,1])
+def test_unsplit_dual_momentum_matches_independent_donor_balance(component):
+    from scripts.verify_hysing_moment_feedback import dual_donor_increment
+    import torch
+
+    random=torch.Generator().manual_seed(191)
+    def sample(shape):
+        return torch.randn(shape,generator=random,dtype=torch.float64)
+    ny,nx=4,6
+    mx,my=.03*sample((ny,nx+1)),.03*sample((ny+1,nx))
+    mx[:,[0,-1]]=0.
+    my[[0,-1],:]=0.
+    old_mass=2.+sample((ny,nx)).abs()
+    new_mass=old_mass-mx.diff(dim=1)-my.diff(dim=0)
+    field=sample(mx.shape if component==1 else my.shape)
+    def dual(a):
+        return .5*(a[:,:-1]+a[:,1:]) if component==1 else .5*(a[:-1]+a[1:])
+    old,new=dual(old_mass),dual(new_mass)
+    interior=field[:,1:-1] if component==1 else field[1:-1]
+    change=dual_donor_increment(field,component,mx,my,new)
+    expected=old*interior
+    for j in range(old.shape[0]):
+        for i in range(old.shape[1]):
+            y,x=j+(component==0),i+(component==1)
+            for axis,mass in enumerate((my,mx)):
+                for side in (0,1):
+                    fj,fi=j+side*(axis==0),i+side*(axis==1)
+                    q=.5*(mass[fj,fi]+mass[fj+(component==0),fi+(component==1)])
+                    offset=(side-1) if q>=0 else side
+                    donor=field[min(max(y+offset*(axis==0),0),field.shape[0]-1),
+                                min(max(x+offset*(axis==1),0),field.shape[1]-1)]
+                    expected[j,i]+=(1-2*side)*q*donor
+    torch.testing.assert_close(new*(interior+change),expected,atol=2e-15,rtol=2e-15)
+
+
+def test_coupled_moment_feedback_preserves_checkpoint_after_projection_failure(monkeypatch):
+    import torch
+    from tensorfvm.twophase_gap import make_hysing_solver
+    from scripts.verify_hysing_moment_feedback import FeedbackSolver, plic_moments
+
+    solver=make_hysing_solver(2,8,"plic",solver_type=FeedbackSolver,mass_momentum=True)
+    solver.mode="moments"
+    solver.moments=plic_moments(solver.alpha)
+    psi=torch.zeros((solver.ny+1,solver.nx+1),dtype=solver.u.dtype)
+    psi[solver.ny//4,solver.nx//4]=.01
+    solver.u=psi.diff(dim=0)/solver.dy
+    solver.v=-psi.diff(dim=1)/solver.dx
+    before=solver.moments,solver.alpha,solver.plic_flux_ledger
+    def fail_projection(*args):
+        assert solver.moments is not before[0]
+        divergence=solver.plic_flux_ledger["gas_flux_x"].diff(dim=1)+solver.plic_flux_ledger["gas_flux_y"].diff(dim=0)
+        assert divergence.abs().max()>0.
+        torch.testing.assert_close(solver.alpha-before[1],divergence)
+        raise RuntimeError("stopped at projection")
+    monkeypatch.setattr(solver,"_projection_pressure",fail_projection)
+    with pytest.raises(RuntimeError,match="stopped at projection"):
+        solver.step(.001)
+    assert solver.moments is before[0] and solver.alpha is before[1] and solver.plic_flux_ledger is before[2]
+    assert solver.time==0.
