@@ -32,3 +32,14 @@ The optional adaptive height function requires each of three neighbouring column
 The static circle test isolates capillarity at a physically relevant length scale. The full rising flow also creates, stretches and exchanges gas through the skirt cut. The independent circle, the prescribed deformations and the coupled comparisons address distinct sources of error. [Measurements, sampled pressures, unit comparisons and commands](artifacts/leg_hysing/fragment_capillary_equilibrium.json) · [Divergence-curvature baseline](HYSING-VERTEX-SHEAR.md) · [Prescribed deformation measurements](HYSING-FRAGMENT-TRANSPORT.md)
 
 On a sinusoidal material graph with exactly integrated cell fractions, the adaptive estimator's weighted RMS curvature error at phase 0.137 falls from 0.02247 m⁻¹ at 16 cells to 0.00565 at 32, 0.00165 at 64 and 0.000406 at 128. The original height function gives 0.07931, 0.02003, 0.00571 and 0.00143 m⁻¹. All four adaptive-height SI and bubble-unit runs reach 3 s. At 16 parent-bubble cells the coupled skirt error remains above all three reference areas, and the adaptive option gives a larger speed discrepancy than the original height function. It remains opt-in.
+
+The corresponding 16-to-32 refinement separates gas and carrier fluxes for the rising and descending streams. [Directional skirt transport](HYSING-DIRECTIONAL-SKIRT-FLUX.md)
+
+The combined regression at code revision c4c22b70 passed 380 tests with five warnings. Reproduce from the repository root with the verification dependencies installed.
+
+```sh
+PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q \
+    tests/test_hysing_wall_momentum.py tests/test_two_phase*.py tests/test_bubble_rise.py \
+    tests/test_hysing_gate.py tests/test_vof_plic_interface.py tests/test_vof_elvira.py \
+    tests/test_vof_interface_tracking.py tests/test_height_function_curvature.py
+```
