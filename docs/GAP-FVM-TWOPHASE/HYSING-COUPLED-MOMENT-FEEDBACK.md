@@ -29,6 +29,9 @@ The skirt occupies the part of the domain below 0.8125 m. For cell averages the 
 | 16 | TP2D | 22.052 | 71.805 | 71.758 | 71.584 | 0.082 | 0.083 | 0.084 |
 | 16 | FreeLIFE | 51.906 | 59.155 | 59.021 | 58.718 | 0.319 | 0.320 | 0.322 |
 | 16 | MooNMD | 22.031 | 58.089 | 58.255 | 58.287 | 0.186 | 0.185 | 0.185 |
+| 32 | TP2D | 22.052 | 38.298 | 38.299 | 38.288 | 0.001 | 0.001 | 0.001 |
+| 32 | FreeLIFE | 51.906 | 64.135 | 64.158 | 64.361 | 0.031 | 0.031 | 0.029 |
+| 32 | MooNMD | 22.031 | 34.502 | 34.452 | 34.137 | 0.053 | 0.053 | 0.058 |
 
 For each field and gas fraction threshold, count face-connected components and integrate gas in every component except the largest. Each entry gives the total component count followed by detached area in cm². Subthreshold gas is tracked in the JSON archive. The same observation is applied to the published outlines after projecting them onto the solver grid.
 
@@ -40,3 +43,9 @@ For each field and gas fraction threshold, count face-connected components and i
 | 16 | baseline | 3 / 62.45 | 3 / 62.45 | 3 / 41.28 |
 | 16 | plic_donor | 3 / 62.45 | 3 / 62.45 | 3 / 41.31 |
 | 16 | moments | 3 / 62.42 | 3 / 62.42 | 3 / 41.14 |
+| 32 | TP2D | 4 / 22.03 | 3 / 21.38 | 3 / 19.60 |
+| 32 | FreeLIFE | 3 / 46.53 | 3 / 45.59 | 3 / 31.20 |
+| 32 | MooNMD | 1 / 0.00 | 3 / 18.81 | 3 / 8.64 |
+| 32 | baseline | 8 / 17.26 | 8 / 14.96 | 3 / 7.32 |
+| 32 | plic_donor | 8 / 17.26 | 8 / 14.95 | 3 / 7.32 |
+| 32 | moments | 8 / 17.27 | 10 / 15.61 | 3 / 7.46 |

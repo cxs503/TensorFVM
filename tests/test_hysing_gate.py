@@ -1344,3 +1344,15 @@ def test_corrected_dual_momentum_translates_smooth_profile_with_bounded_conserva
     assert (corrected-exact).abs().sum() < (donor-exact).abs().sum()
     assert corrected.min()>=centre.min()-1.e-15 and corrected.max()<=centre.max()+1.e-15
     torch.testing.assert_close(corrected.sum(),centre.sum(),atol=1.e-14,rtol=1.e-15)
+
+
+def test_reference_error_floor_uses_coordinate_median_and_half_diameter():
+    import torch
+    from scripts.verify_hysing_reference_spread import spread
+
+    fields={g:torch.tensor(x,dtype=torch.float64) for g,x in
+            (("A",[0.,4.]),("B",[1.,1.]),("C",[3.,2.]))}
+    result=spread(fields,.5)
+    assert result["mean_l1_floor"]==1.
+    assert result["worst_l1_lower_bound"]==1.25
+    assert result["errors_to_coordinate_median"]=={"A":1.5,"B":.5,"C":1.}
