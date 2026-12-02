@@ -12,12 +12,14 @@ if __package__:
     from .hysing_mac_streamfunction import MACStreamfunction
     from .hysing_material_triangles import material_triangles, triangle_inventory
     from .extract_hysing_shape_reference import SKIRT_CUT_M
+    from .verify_hysing_reference_grid import cell_fractions, reference_traces
     from .verify_hysing_geometric_overlap import advance
     from .verify_hysing_units import make_hysing_solver
 else:
     from hysing_mac_streamfunction import MACStreamfunction
     from hysing_material_triangles import material_triangles, triangle_inventory
     from extract_hysing_shape_reference import SKIRT_CUT_M
+    from verify_hysing_reference_grid import cell_fractions, reference_traces
     from verify_hysing_geometric_overlap import advance
     from verify_hysing_units import make_hysing_solver
 
@@ -102,7 +104,46 @@ def inventory_control(cpd, radius, subdivisions, triangles=False):
                 max_error_per_disk=max(abs(obs["error_per_disk"]) for obs in rows), observations=rows)
 
 
-def trace(solver, subdivisions=(2,4), substeps=(1,), triangles=False, smooth=False):
+def polygon_membership(points, traces):
+    """Union membership with closed trace chords and half-open ray intersections."""
+    matched = np.zeros(len(points), dtype=bool)
+    for trace in traces:
+        polygon = np.asarray(trace)
+        inside = np.zeros(len(points), dtype=bool)
+        for a, b in zip(polygon, np.roll(polygon,-1,axis=0)):
+            crossed = (points[:,1] >= min(a[1],b[1])) & (points[:,1] < max(a[1],b[1]))
+            if np.any(crossed):
+                x_edge = a[0]+(points[crossed,1]-a[1])*(b[0]-a[0])/(b[1]-a[1])
+                inside[crossed] ^= points[crossed,0] < x_edge
+        matched |= inside
+    return matched
+
+
+def terminal_marker_overlap(meshes, checkout):
+    """Sum marker mass below the cut that lands within each independent outline."""
+    output = {}
+    for group, ref, traces in reference_traces(checkout):
+        # Cell faces subdivide the exact polygon area integral. The cut is a
+        # cell face on this integration mesh.
+        h = .0625
+        gas = cell_fractions(traces,16,32,h,h)
+        reference_area = float(gas[:round(SKIRT_CUT_M/h)].sum())*h*h
+        runs = []
+        for (m, steps), (points, weights, _) in meshes.items():
+            skirt = points[:,1] < SKIRT_CUT_M
+            in_outline = polygon_membership(points[skirt], traces)
+            captured = float(weights[skirt][in_outline].sum())
+            total = float(weights[skirt].sum())
+            runs.append(dict(subdivisions=m, substeps=steps, material_skirt_m2=total,
+                             material_inside_reference_m2=captured,
+                             fraction_of_material_skirt_inside=captured/total if total else None))
+        output[group] = dict(source=ref["source"],reference_skirt_m2=reference_area, runs=runs)
+    return output
+
+
+def trace(solver, subdivisions=(2,4), substeps=(1,), triangles=False, smooth=False, checkout=None):
+    if checkout is not None and triangles:
+        raise ValueError("terminal marker membership requires point markers")
     meshes = {}
     max_mismatch = 0.
     if not subdivisions or not substeps or min(substeps) < 1 or min(subdivisions) < 1:
@@ -146,14 +187,16 @@ def trace(solver, subdivisions=(2,4), substeps=(1,), triangles=False, smooth=Fal
                 state[0] = transport(state[0],u,v,solver.dx,solver.dy,dt,steps,velocity)
             solver.step(dt)
         rows.append(snapshot())
+    if checkout is not None:
+        rows[-1]["reference_overlap"] = terminal_marker_overlap(meshes,checkout)
     return rows
 
 
-def run(n, subdivisions, substeps, triangles=False, smooth=False):
+def run(n, subdivisions, substeps, triangles=False, smooth=False, checkout=None):
     solver = make_hysing_solver(2, n, "plic", mass_momentum=True, conservative_stress=True,
                                 harmonic_vertex=True, pressure_preconditioner="amg")
     advance(solver,2.)
-    return trace(solver,subdivisions,substeps,triangles,smooth)
+    return trace(solver,subdivisions,substeps,triangles,smooth,checkout)
 
 
 if __name__ == "__main__":
@@ -164,7 +207,10 @@ if __name__ == "__main__":
     parser.add_argument("--inventory-control", action="store_true", help="translate a TP2D-area disk across a cut")
     parser.add_argument("--triangles", action="store_true", help="advect material triangle vertices and integrate cut areas")
     parser.add_argument("--smooth-velocity", action="store_true", help="use the curl of a bicubic MAC streamfunction")
+    parser.add_argument("--reference-checkout", type=Path, help="measure terminal point markers against pinned Lethe reference outlines")
     args = parser.parse_args()
+    if args.reference_checkout and (args.inventory_control or args.triangles):
+        parser.error("reference outlines apply to the coupled point-marker run")
     if args.smooth_velocity and args.inventory_control:
         parser.error("the inventory control uses prescribed uniform velocity")
     if args.inventory_control:
@@ -174,4 +220,4 @@ if __name__ == "__main__":
         runs = [inventory_control(n, radius, m, args.triangles) for n in args.cpd for m in args.subdivisions]
         print(json.dumps(dict(source=ref["source"], runs=runs), indent=2, allow_nan=False))
         raise SystemExit
-    print(json.dumps({n:run(n,args.subdivisions,args.substeps,args.triangles,args.smooth_velocity) for n in args.cpd},indent=2,allow_nan=False))
+    print(json.dumps({n:run(n,args.subdivisions,args.substeps,args.triangles,args.smooth_velocity,args.reference_checkout) for n in args.cpd},indent=2,allow_nan=False))

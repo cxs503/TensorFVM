@@ -883,3 +883,14 @@ def test_continuous_mac_interpolation_reproduces_face_flux_and_cell_divergence()
     for p in (np.array([[5*dx,.223]]),np.array([[.31,4*dy]])):
         assert np.max(np.abs(velocity(p+1.e-11)-velocity(p-1.e-11))) < 1.e-8
     assert np.max(np.abs(velocity(np.array([[.33,0.],[.42,.7]])))) < 1.e-12
+
+
+def test_material_markers_resolve_concave_outlines_and_polygon_union():
+    import numpy as np
+    from scripts.verify_hysing_material_transport import polygon_membership
+    l_shape = [(0.,0.),(2.,0.),(2.,1.),(1.,1.),(1.,2.),(0.,2.)]
+    triangle = [(1.,1.),(3.,1.),(2.,3.)]
+    probes = np.array([[.5,1.5],[1.2,1.8],[2.,1.8],[1.5,.5],[3.1,1.1]])
+    assert polygon_membership(probes,[l_shape]).tolist() == [True,False,False,True,False]
+    assert polygon_membership(probes,[l_shape,triangle,triangle[::-1]]).tolist() == [True,False,True,True,False]
+    assert polygon_membership(np.empty((0,2)),[triangle]).size == 0

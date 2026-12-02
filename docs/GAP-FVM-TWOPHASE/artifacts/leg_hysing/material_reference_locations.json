@@ -1,0 +1,230 @@
+{
+  "16": {
+    "normal": {
+      "time_s": 3.0,
+      "gas_m2": 0.19702148437500747,
+      "plic_skirt_m2": 0.007486238365876084,
+      "material": [
+        {
+          "subdivisions": 4,
+          "substeps": 1,
+          "gas_m2": 0.1970214843750058,
+          "skirt_m2": 0.00821808032269793,
+          "gas_centroid_y_m": 1.1437438148079055
+        },
+        {
+          "subdivisions": 8,
+          "substeps": 1,
+          "gas_m2": 0.19702148437500583,
+          "skirt_m2": 0.008973041055109768,
+          "gas_centroid_y_m": 1.1425643585985792
+        },
+        {
+          "subdivisions": 16,
+          "substeps": 1,
+          "gas_m2": 0.19702148437500577,
+          "skirt_m2": 0.00885756964734945,
+          "gas_centroid_y_m": 1.1427377461866302
+        }
+      ],
+      "velocity_interpolation": "normal_linear",
+      "max_reconstructed_face_mismatch_m_s": null,
+      "reference_overlap": {
+        "TP2D": {
+          "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_TP2D.csv",
+          "reference_skirt_m2": 0.0020863720999999983,
+          "runs": [
+            {
+              "subdivisions": 4,
+              "substeps": 1,
+              "material_skirt_m2": 0.00821808032269793,
+              "material_inside_reference_m2": 2.6020852187293562e-18,
+              "fraction_of_material_skirt_inside": 3.16629324191749e-16
+            },
+            {
+              "subdivisions": 8,
+              "substeps": 1,
+              "material_skirt_m2": 0.008973041055109768,
+              "material_inside_reference_m2": 2.6020852173220884e-18,
+              "fraction_of_material_skirt_inside": 2.899892245383532e-16
+            },
+            {
+              "subdivisions": 16,
+              "substeps": 1,
+              "material_skirt_m2": 0.00885756964734945,
+              "material_inside_reference_m2": 2.6020852166184545e-18,
+              "fraction_of_material_skirt_inside": 2.9376965919732915e-16
+            }
+          ]
+        },
+        "FreeLIFE": {
+          "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_FreeLIFE.csv",
+          "reference_skirt_m2": 0.005310716401960416,
+          "runs": [
+            {
+              "subdivisions": 4,
+              "substeps": 1,
+              "material_skirt_m2": 0.00821808032269793,
+              "material_inside_reference_m2": 0.0002489510145171518,
+              "fraction_of_material_skirt_inside": 0.030293086066530826
+            },
+            {
+              "subdivisions": 8,
+              "substeps": 1,
+              "material_skirt_m2": 0.008973041055109768,
+              "material_inside_reference_m2": 0.00023684714986720398,
+              "fraction_of_material_skirt_inside": 0.026395415825310364
+            },
+            {
+              "subdivisions": 16,
+              "substeps": 1,
+              "material_skirt_m2": 0.00885756964734945,
+              "material_inside_reference_m2": 0.00028608886773140446,
+              "fraction_of_material_skirt_inside": 0.03229879968451776
+            }
+          ]
+        },
+        "MooNMD": {
+          "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_MooNMD.csv",
+          "reference_skirt_m2": 0.002734874801781506,
+          "runs": [
+            {
+              "subdivisions": 4,
+              "substeps": 1,
+              "material_skirt_m2": 0.00821808032269793,
+              "material_inside_reference_m2": 0.0005731719835755574,
+              "fraction_of_material_skirt_inside": 0.06974523989410092
+            },
+            {
+              "subdivisions": 8,
+              "substeps": 1,
+              "material_skirt_m2": 0.008973041055109768,
+              "material_inside_reference_m2": 0.000715389189021104,
+              "fraction_of_material_skirt_inside": 0.07972650349278408
+            },
+            {
+              "subdivisions": 16,
+              "substeps": 1,
+              "material_skirt_m2": 0.00885756964734945,
+              "material_inside_reference_m2": 0.0007389667239188786,
+              "fraction_of_material_skirt_inside": 0.08342770684733006
+            }
+          ]
+        }
+      }
+    },
+    "smooth": {
+      "time_s": 3.0,
+      "gas_m2": 0.19702148437500747,
+      "plic_skirt_m2": 0.007486238365876084,
+      "material": [
+        {
+          "subdivisions": 4,
+          "substeps": 1,
+          "gas_m2": 0.1970214843750058,
+          "skirt_m2": 0.007998538909476344,
+          "gas_centroid_y_m": 1.1432916128326085
+        },
+        {
+          "subdivisions": 8,
+          "substeps": 1,
+          "gas_m2": 0.19702148437500583,
+          "skirt_m2": 0.0076062519559299095,
+          "gas_centroid_y_m": 1.1432481635783578
+        },
+        {
+          "subdivisions": 16,
+          "substeps": 1,
+          "gas_m2": 0.19702148437500577,
+          "skirt_m2": 0.007598682915509178,
+          "gas_centroid_y_m": 1.1433175725481242
+        }
+      ],
+      "velocity_interpolation": "bicubic_streamfunction",
+      "max_reconstructed_face_mismatch_m_s": 4.2509606945628775e-12,
+      "reference_overlap": {
+        "TP2D": {
+          "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_TP2D.csv",
+          "reference_skirt_m2": 0.0020863720999999983,
+          "runs": [
+            {
+              "subdivisions": 4,
+              "substeps": 1,
+              "material_skirt_m2": 0.007998538909476344,
+              "material_inside_reference_m2": 2.6020852187293562e-18,
+              "fraction_of_material_skirt_inside": 3.253200675996601e-16
+            },
+            {
+              "subdivisions": 8,
+              "substeps": 1,
+              "material_skirt_m2": 0.0076062519559299095,
+              "material_inside_reference_m2": 2.6020852173220884e-18,
+              "fraction_of_material_skirt_inside": 3.4209821504709387e-16
+            },
+            {
+              "subdivisions": 16,
+              "substeps": 1,
+              "material_skirt_m2": 0.007598682915509178,
+              "material_inside_reference_m2": 2.6020852166184545e-18,
+              "fraction_of_material_skirt_inside": 3.4243897864293135e-16
+            }
+          ]
+        },
+        "FreeLIFE": {
+          "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_FreeLIFE.csv",
+          "reference_skirt_m2": 0.005310716401960416,
+          "runs": [
+            {
+              "subdivisions": 4,
+              "substeps": 1,
+              "material_skirt_m2": 0.007998538909476344,
+              "material_inside_reference_m2": 0.0007017153161724224,
+              "fraction_of_material_skirt_inside": 0.08773043728537203
+            },
+            {
+              "subdivisions": 8,
+              "substeps": 1,
+              "material_skirt_m2": 0.0076062519559299095,
+              "material_inside_reference_m2": 0.00048674422292003215,
+              "fraction_of_material_skirt_inside": 0.06399265048544198
+            },
+            {
+              "subdivisions": 16,
+              "substeps": 1,
+              "material_skirt_m2": 0.007598682915509178,
+              "material_inside_reference_m2": 0.00046173477452219507,
+              "fraction_of_material_skirt_inside": 0.060765106223840216
+            }
+          ]
+        },
+        "MooNMD": {
+          "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_MooNMD.csv",
+          "reference_skirt_m2": 0.002734874801781506,
+          "runs": [
+            {
+              "subdivisions": 4,
+              "substeps": 1,
+              "material_skirt_m2": 0.007998538909476344,
+              "material_inside_reference_m2": 0.0008377338771430237,
+              "fraction_of_material_skirt_inside": 0.10473586321503175
+            },
+            {
+              "subdivisions": 8,
+              "substeps": 1,
+              "material_skirt_m2": 0.0076062519559299095,
+              "material_inside_reference_m2": 0.0010594439686536074,
+              "fraction_of_material_skirt_inside": 0.13928594198456104
+            },
+            {
+              "subdivisions": 16,
+              "substeps": 1,
+              "material_skirt_m2": 0.007598682915509178,
+              "material_inside_reference_m2": 0.000903652528701182,
+              "fraction_of_material_skirt_inside": 0.11892225781086294
+            }
+          ]
+        }
+      }
+    }
+  }
+}
