@@ -155,3 +155,36 @@ def test_density_contact_flux_control_matches_translated_momentum(courant):
     # term in each of the two cut cells for the component upwind predictor.
     loss = 2*abs(courant)*(1.-abs(courant))*(1000.-1.)/(8.*1000.)
     assert result["native_relative_total_momentum_error"] == pytest.approx(-loss)
+
+
+@pytest.mark.parametrize("axis", ["x", "y"])
+@pytest.mark.parametrize("courant", [-0.25, 0.25])
+def test_mass_transport_predictor_preserves_contact_momentum(axis, courant):
+    from scripts.verify_density_contact import coupled_predictor
+
+    result = coupled_predictor(1000., courant, axis)
+    assert abs(result["relative_total_error"]) < 1e-14
+    assert result["max_local_error_over_liquid_momentum"] < 1e-14
+
+
+def test_failed_mass_projection_can_be_retried(monkeypatch):
+    s = sealed_solver(8, vof_scheme="plic", momentum_advection=True,
+                      momentum_advection_scheme="plic_mass", gravity=0.98)
+    s.alpha.fill_(1.)
+    s.alpha[3:6, 3:5] = 0.
+    s.set_alpha(s.alpha)
+    s.u[:, 1:-1] = 0.05
+    old_alpha, old_u = s.alpha.clone(), s.u.clone()
+    dt = s.stable_time_step()
+    def fail(*args):
+        assert not torch.equal(old_alpha, s.alpha)
+        raise RuntimeError("injected projection failure")
+    with monkeypatch.context() as context:
+        context.setattr(s, "_projection_pressure", fail)
+        with pytest.raises(RuntimeError, match="injected"):
+            s.step(dt)
+    assert torch.equal(s.alpha, old_alpha) and torch.equal(s.u, old_u)
+    assert s.time == 0. and not s.history and s._plic_sweeps == 0
+    assert s.plic_flux_ledger == {}
+    s.step(dt)
+    assert s.time == dt and s._plic_sweeps == 1

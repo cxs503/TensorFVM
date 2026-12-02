@@ -129,6 +129,8 @@ class TwoPhaseConfig:
     #:   linearly varying face velocity, degrades to ``"upwind"`` at extrema and
     #:   across a sign change, so it cannot create a new extremum next to the
     #:   density jump.  See :meth:`TwoPhaseSolver._advective_accel`.
+    #: * ``"plic_mass"``: use the same integrated geometric phase mass fluxes
+    #:   for phase transport and donor momentum on the mixed-wall MAC grid.
     momentum_advection_scheme: str = "upwind"
     #: How the body force and the pressure are split.
     #:
@@ -200,9 +202,12 @@ class TwoPhaseConfig:
         if self.sealed_pressure_gauge and (not self.enabled or self.top_atmosphere or self.side_outlet
                                            or not self.bottom_wall or self.domain_type != "closed"):
             raise ValueError("sealed_pressure_gauge requires a closed two-phase box with impermeable walls")
-        if self.momentum_advection_scheme not in ("upwind", "limited2"):
+        if self.momentum_advection_scheme == "plic_mass" and not (
+                self.momentum_advection and self.hysing_walls and self.vof_scheme == "plic"):
+            raise ValueError("plic_mass requires momentum_advection, hysing_walls and PLIC transport")
+        if self.momentum_advection_scheme not in ("upwind", "limited2", "plic_mass"):
             raise ValueError(
-                "momentum_advection_scheme must be 'upwind' or 'limited2', got "
+                "momentum_advection_scheme must be 'upwind', 'limited2' or 'plic_mass', got "
                 f"{self.momentum_advection_scheme!r}")
         if self.vof_scheme not in ("upwind", "donor_cell", "plic"):
             raise ValueError(
@@ -399,7 +404,7 @@ class TwoPhaseSolver:
         self.time = 0.0
         self._plic_sweeps = 0
         self.plic_diagnostics: dict = {}
-        self.plic_flux_ledger = {} if self.tp.record_plic_fluxes else None
+        self.plic_flux_ledger = {} if (self.tp.record_plic_fluxes or self.tp.momentum_advection_scheme == "plic_mass") else None
         self.cg_diagnostics: dict = {}
         self._last_dp = None
         self._current_dt = c.time_step  # may be None
@@ -1275,6 +1280,44 @@ class TwoPhaseSolver:
             v[-1, :] = v_star[-1, :] + dt * inv_rho_top * dp[-1, :] / (0.5 * self.dy)
         return u, v
 
+    def _plic_momentum_increment(self, u, v, dt, rho_u, rho_v):
+        """Transport tangential and normal velocities on their MAC dual cells.
+
+        Averaging adjacent primal mass fluxes gives a shared dual-face flux.
+        Subtracting the local velocity from each donor value cancels outgoing
+        terms and assigns any PLIC density correction the local velocity.
+        All fluxes are integrated over the step per unit cell volume.
+        """
+        liquid, gas = self.tp.rho_liquid, self.tp.rho_gas
+        gx, gy = self.plic_flux_ledger["gas_flux_x"], self.plic_flux_ledger["gas_flux_y"]
+        mx = liquid * (u * (dt/self.dx) - gx) + gas * gx
+        my = liquid * (v * (dt/self.dy) - gy) + gas * gy
+
+        return self._dual_upwind_increment(u, v, mx, my, rho_u, rho_v)
+
+    @staticmethod
+    def _dual_upwind_increment(u, v, mx, my, rho_u, rho_v):
+        """Convert integrated primal fluxes to donor increments on both dual grids."""
+        def influx(left, right, west, centre, east):
+            return left.clamp_min(0.)*(west-centre) - right.clamp_max(0.)*(east-centre)
+
+        # u volumes join two x-adjacent half cells, v volumes two y-adjacent
+        # halves. The normal mass flux vanishes along each impermeable wall.
+        ux = 0.5 * (mx[:, :-1] + mx[:, 1:])
+        uy = 0.5 * (my[:, :-1] + my[:, 1:])
+        vx = 0.5 * (mx[:-1] + mx[1:])
+        vy = 0.5 * (my[:-1] + my[1:])
+        uc, vc = u[:, 1:-1], v[1:-1]
+        us = torch.cat((uc[:1], uc[:-1]), dim=0)
+        un = torch.cat((uc[1:], uc[-1:]), dim=0)
+        vw = torch.cat((vc[:, :1], vc[:, :-1]), dim=1)
+        ve = torch.cat((vc[:, 1:], vc[:, -1:]), dim=1)
+        du = influx(ux[:, :-1], ux[:, 1:], u[:, :-2], uc, u[:, 2:])
+        du += influx(uy[:-1], uy[1:], us, uc, un)
+        dv = influx(vx[:, :-1], vx[:, 1:], vw, vc, ve)
+        dv += influx(vy[:-1], vy[1:], v[:-2], vc, v[2:])
+        return du / rho_u, dv / rho_v
+
     def _projection_step(self, dt: float) -> dict:
         """Chorin projection step for two-phase flow on staggered MAC grid.
 
@@ -1289,6 +1332,11 @@ class TwoPhaseSolver:
         """
         self._boundaries(projection=True)
 
+        mass_transport = self.tp.momentum_advection_scheme == "plic_mass"
+        if mass_transport:
+            # Advect the phase once with the step-start projected velocity.
+            # Use its new face masses for the momentum update and projection.
+            self._advect_vof(dt)
         rho, mu = self.rho_field, self.mu_field
         u_old, v_old = self.u.clone(), self.v.clone()
         # The normal boundary faces are prescribed. Tangential faces lie half
@@ -1328,7 +1376,11 @@ class TwoPhaseSolver:
         if f_u is not None:
             du_dt += f_u[span, :] / rho_u
             dv_dt += f_v[:, span] / rho_v
-        if self.tp.momentum_advection:
+        if mass_transport:
+            inc_u, inc_v = self._plic_momentum_increment(u_old, v_old, dt, rho_u, rho_v)
+            u = u + inc_u
+            v = v + inc_v
+        elif self.tp.momentum_advection:
             order = 2 if self.tp.momentum_advection_scheme == "limited2" else 1
             if self.tp.hysing_walls:
                 v_at_u = 0.25 * (v_old[:-1, :-1] + v_old[:-1, 1:] + v_old[1:, :-1] + v_old[1:, 1:])
@@ -1360,7 +1412,8 @@ class TwoPhaseSolver:
 
         # --- Step 4: VOF transport ---
         if dt > 0:
-            self._advect_vof(dt)
+            if not mass_transport:
+                self._advect_vof(dt)
             self.time += dt
 
         # Metrics
@@ -1381,11 +1434,28 @@ class TwoPhaseSolver:
             "velocity_change": vel_change,
             "volume_drift": v_drift,
         }
-        self.history.append(item)
-
         if not torch.isfinite(self.u).all() or not torch.isfinite(self.v).all():
             raise RuntimeError("non-finite iterate")
+        self.history.append(item)
         return item
+
+    def _mass_transport_step(self, dt):
+        """Commit the phase-first step only after the momentum projection succeeds."""
+        # The sealed projection replaces the pressure and material fields.
+        # Its boundary/predictor updates write velocity and the ledger in place.
+        previous = (self.u, self.v, self.alpha, self.p, self.rho_field, self.mu_field,
+                    self.plic_flux_ledger, self.plic_diagnostics, self._plic_sweeps,
+                    self.cg_diagnostics, self._last_dp, self.time, self._current_dt)
+        self.u, self.v = self.u.clone(), self.v.clone()
+        self.plic_flux_ledger = {}
+        self._current_dt = dt
+        try:
+            return self._projection_step(dt)
+        except Exception:
+            (self.u, self.v, self.alpha, self.p, self.rho_field, self.mu_field,
+             self.plic_flux_ledger, self.plic_diagnostics, self._plic_sweeps,
+             self.cg_diagnostics, self._last_dp, self.time, self._current_dt) = previous
+            raise
 
     @torch.no_grad()
     def step(self, dt: float | None = None) -> dict:
@@ -1397,6 +1467,8 @@ class TwoPhaseSolver:
         """
         c = self.config
         dt_eff = dt if dt is not None else (c.time_step if c.time_step else 0.0)
+        if dt_eff > 0 and self.tp.momentum_advection_scheme == "plic_mass":
+            return self._mass_transport_step(dt_eff)
         self._current_dt = dt_eff if dt_eff > 0 else None
 
         if self.tp.enabled and dt_eff > 0:

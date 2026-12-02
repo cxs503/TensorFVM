@@ -49,8 +49,50 @@ def measure(ratio, courant, order):
                 flux_control_max_local_error_over_liquid_momentum=float((conserved-expected).abs().max()/ratio))
 
 
+def coupled_predictor(ratio, courant, axis):
+    """Sample the actual pre-projection momentum in an interior slab cross-section."""
+    n = 16
+    class Probe(TwoPhaseSolver):
+        def _projection_pressure(self, u_star, v_star, dt):
+            if axis == "x":
+                self.sample = (0.5*(self.rho_field[n//2-1] + self.rho_field[n//2]) * v_star[n//2]).clone()
+            else:
+                self.sample = (0.5*(self.rho_field[:, n//2-1] + self.rho_field[:, n//2]) * u_star[:, n//2]).clone()
+            return super()._projection_pressure(u_star, v_star, dt)
+
+    config = TwoPhaseConfig(enabled=True, rho_liquid=ratio, rho_gas=1., mu_liquid=0., mu_gas=0.,
+                            sealed_pressure_gauge=True, top_atmosphere=False, hysing_walls=True,
+                            vof_scheme="plic", momentum_advection=True, momentum_advection_scheme="plic_mass")
+    solver = Probe(GridConfig(nx=n, ny=n, length=1., height=2.), config)
+    i = torch.arange(n, dtype=solver.alpha.dtype)
+    slab = ((i >= 4) & (i < 12)).to(i.dtype)
+    normal_speed = 1. if courant > 0 else -1.
+    if axis == "x":
+        solver.set_alpha(slab.expand(n, n).clone())
+        solver.u.fill_(normal_speed)
+        solver.v[:] = slab
+        h = solver.dx
+    else:
+        solver.set_alpha(slab[:, None].expand(n, n).clone())
+        solver.v.fill_(normal_speed)
+        solver.u[:] = slab[:, None]
+        h = solver.dy
+    solver.step(abs(courant)*h)
+    width = (torch.minimum(i+1., i.new_tensor(12.+courant))
+             - torch.maximum(i, i.new_tensor(4.+courant))).clamp(0., 1.)
+    # The wall-normal velocities at the outer faces are prescribed. Compare
+    # the buffered interior containing both material interfaces.
+    expected = ratio*width[2:-2]
+    error = solver.sample[2:-2] - expected
+    return dict(density_ratio=ratio, signed_courant=courant, axis=axis,
+                relative_total_error=float(error.sum()/expected.sum()),
+                max_local_error_over_liquid_momentum=float(error.abs().max()/ratio))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.parse_args()
     runs = [measure(r, c, order) for r in (1., 10., 1000.) for c in (-0.25, 0.25) for order in (1, 2)]
-    print(json.dumps(dict(runs=runs), indent=2, allow_nan=False))
+    coupled = [coupled_predictor(r, c, axis) for r in (1., 10., 1000.)
+               for c in (-0.25, 0.25) for axis in ("x", "y")]
+    print(json.dumps(dict(runs=runs, plic_mass_predictor=coupled), indent=2, allow_nan=False))
