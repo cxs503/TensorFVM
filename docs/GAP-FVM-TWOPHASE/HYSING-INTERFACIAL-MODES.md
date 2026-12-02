@@ -44,6 +44,17 @@ The optional `csf_curvature="height_fourth"` uses five adjacent columns if each 
 
 For a sinusoid at phase 0.137 rad the weighted interior RMS curvature error is 0.0004821, 0.00003076, 0.000002267 and 0.0000001382 m⁻¹ on 16, 32, 64 and 128 cells. The three-column values on the same meshes are 0.02247, 0.005649, 0.001646 and 0.000406 m⁻¹. A circular satellite of diameter 1.17–4.67 cells provides a separate resolution check. For the quarter-cell offset the two estimators have identical pressure jumps and peak speeds on all three meshes. At diameter 4.67 cells the pressure error is still +15.89%. Four 0.1 s SI and bubble-unit controls pass with maximum relative area drift below 6.0e-15. [Geometry, satellite and units controls](artifacts/leg_hysing/height_fourth_controls.json)
 
+## Coupled Hysing release
+
+Switch from divergence curvature to the three- or five-column estimator at the same 2.5 s checkpoint. The pressure solve uses AMG and the sampled initial disk, Youngs phase transport and PLIC mass momentum match the baseline. Columns give geometric skirt Jaccard at 3 s against the independent digitized shapes.
+
+| Cells per initial diameter | Curvature | Height (m) | Rise speed (m/s) | Detached contours | TP2D | FreeLIFE | MooNMD |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 16 | adaptive_height | 1.147188 | 0.220768 | 4 | < 1e-12 | 0.00194 | 0.05244 |
+| 16 | height_fourth | 1.147163 | 0.220690 | 4 | < 1e-12 | 0.00198 | 0.05289 |
+
+At 16 cells both branches retain four detached contours and negligible geometric overlap with the TP2D skirt. The improvement on smooth graph modes does not establish physical breakup accuracy. [Coupled endpoints, flux budgets and reference contours](artifacts/leg_hysing/coupled_height_curvature.json)
+
 ## Reproduce
 
 ```sh
@@ -54,5 +65,8 @@ python scripts/verify_interfacial_mode_history.py --cells 64 --modes 8 --max-ste
 python scripts/verify_hysing_interfacial_mode.py --cells 64 128 --modes 8 --steepness .02
 python scripts/verify_capillary_wave_geometry.py
 python scripts/verify_hysing_fragment_equilibrium.py --cpd 16 32 64 --curvature adaptive_height height_fourth
+# LETHE contains the reference contour revision 156cc051038a296fb16897f1a942c54d6b3b44ba.
+python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 --pressure-preconditioner amg --late-curvature adaptive_height --geometric-overlap
+python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 --pressure-preconditioner amg --late-curvature height_fourth --geometric-overlap
 python scripts/verify_hysing_units.py --duration .1 --vof-scheme plic --mass-momentum --conservative-stress --harmonic-vertex --pressure-preconditioner amg --curvature height_fourth
 ```
