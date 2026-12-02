@@ -264,3 +264,15 @@ def test_exact_warm_pressure_correction_needs_no_iterations():
     assert torch.equal(correction, exact)
     assert s.cg_diagnostics["rhs_norm"] > 0.
     assert s.cg_diagnostics["converged"] and s.cg_diagnostics["iterations"] == 0
+
+
+def test_rotated_layered_shear_controls():
+    from scripts.verify_layered_shear import measure
+
+    def peak(angle, ratio, offset, harmonic):
+        return measure(32, angle, ratio, offset, harmonic)["peak_force_times_h_over_traction"]
+
+    for harmonic in (False, True):
+        assert peak(30., 1., .25, harmonic) < 1e-12
+    assert peak(0., 100., 0., False) == pytest.approx(24.5025)
+    assert peak(0., 100., 0., True) < 1e-12

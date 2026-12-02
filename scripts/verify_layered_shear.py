@@ -1,0 +1,54 @@
+"""Measure the MAC stress residual for an exact two-fluid planar shear."""
+import argparse
+import json
+import math
+
+import torch
+
+from tensorfvm.two_phase_solver import GridConfig, TwoPhaseConfig, TwoPhaseSolver
+from tensorfvm.vof_plic import cut_area
+
+
+def measure(cells, angle, ratio, offset, harmonic):
+    cfg = TwoPhaseConfig(enabled=True, sealed_pressure_gauge=True, top_atmosphere=False,
+                         hysing_walls=True, conservative_viscous_stress=True,
+                         harmonic_vertex_viscosity=harmonic, mu_liquid=ratio, mu_gas=1.)
+    s = TwoPhaseSolver(GridConfig(nx=cells, ny=cells, height=1., length=1.), cfg)
+    nx, ny = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+    h = s.dx
+    nodes = torch.arange(cells+1, dtype=s.u.dtype) * h - .5
+    centres = nodes[:-1] + .5*h
+
+    def distance(x, y):
+        return nx*x[None, :] + ny*y[:, None] - offset*h
+
+    # Liquid occupies the positive half-plane. Cell integrals are exact.
+    threshold = -distance(nodes[:-1], nodes[:-1])
+    s.set_alpha(1.-cut_area(nx*h, ny*h, threshold))
+
+    def speed(x, y):
+        d = distance(x, y)
+        return torch.where(d > 0., d/ratio, d)
+
+    # u = tangent * U(distance). Since mu*dU/dd = 1 in both layers,
+    # the whole tensor mu*(grad u + grad u.T) is spatially constant.
+    s.u[:] = -ny * speed(nodes, centres)
+    s.v[:] = nx * speed(centres, nodes)
+    fu, fv = s._hysing_stress_forces(s.u, s.v)
+    # Exclude the mixed-wall closure: the infinite-layer solution supplies
+    # boundary data different from the bubble problem. Force times h divided
+    # by the imposed unit traction measures the local flux imbalance.
+    defect = max(fu[2:-2, 2:-2].abs().max(), fv[2:-2, 2:-2].abs().max()).item()*h
+    return dict(cells=cells, angle_degrees=angle, viscosity_ratio=ratio,
+                offset_cells=offset, harmonic_vertex=harmonic, peak_force_times_h_over_traction=defect)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cells", type=int, nargs="+", default=[16, 32, 64])
+    args = parser.parse_args()
+    if min(args.cells) < 8:
+        parser.error("--cells must be at least 8 for the interior stencil")
+    rows = [measure(n, a, r, offset, harmonic) for n in args.cells for r in (1., 10., 100.)
+            for a in (0., 15., 30., 45.) for offset in (0., .25) for harmonic in (False, True)]
+    print(json.dumps(rows, indent=2, allow_nan=False))
