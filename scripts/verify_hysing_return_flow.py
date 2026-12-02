@@ -24,6 +24,13 @@ def face_transfers(velocity, gas_flux, gas_donor, dt, dx, dy):
     return torch.stack((mixture, mixture*gas_donor, gas))
 
 
+def downward_donor(gas_before, ledger, row):
+    """Return northern donor fractions at the instant the y sweep begins."""
+    if ledger["first_axis"] == 1:
+        return 1. - ledger["first_sweep_alpha"][row]
+    return gas_before
+
+
 def window(solver, end):
     start = solver.time
     row = round(SKIRT_CUT_M/solver.dy)
@@ -42,7 +49,7 @@ def window(solver, end):
         ledger = solver.plic_flux_ledger
         flux = ledger["gas_flux_y"][row]
         # On a negative-y face the donor is the adjacent northern cell.
-        gas_donor = 1.-ledger["first_sweep_alpha"][row] if ledger["first_axis"] == 1 else gas_before
+        gas_donor = downward_donor(gas_before, ledger, row)
         totals += face_transfers(velocity, flux, gas_donor, dt, solver.dx, solver.dy)
         cell_area = solver.dx*solver.dy
         net += float(flux.sum())*cell_area

@@ -361,3 +361,29 @@ def test_return_flow_symmetric_decomposition_and_empty_band():
     empty = contributions([0., 0., 0.], [.25, .08, .07])
     assert "carrier_m2" not in empty
     assert empty["gas_difference_m2"] == .07
+
+
+@pytest.mark.parametrize("order", ["xy", "yx"])
+def test_oblique_gas_return_matches_integrated_swept_strip(order):
+    from scripts.verify_hysing_return_flow import downward_donor, face_transfers
+    from tensorfvm.vof_plic import advect_plic, cut_area
+
+    # At the observation face, gas fills the interval 0 < x < a + slope*y
+    # in donor-cell coordinates. Translating to the right before the y sweep
+    # increases a by the horizontal Courant displacement.
+    n, row, col = 20, 10, 10
+    i = torch.arange(n, dtype=torch.float64)
+    a, slope = .3, .25
+    gas = cut_area(1., -slope, a - (i[None, :] - col) + slope*(i[:, None] - row))
+    dx, dy, dt = .5, .25, .1
+    cx, cy = .2, .4
+    u = torch.full((n, n+1), cx*dx/dt, dtype=gas.dtype)
+    v = torch.full((n+1, n), -cy*dy/dt, dtype=gas.dtype)
+    ledger = {}
+    advect_plic(1.-gas, u, v, dt, dx, dy, order=order, flux_ledger=ledger, reconstruction="elvira")
+    donor = downward_donor(gas[row], ledger, row)
+    values = face_transfers(v[row], ledger["gas_flux_y"][row], donor, dt, dx, dy)[:, col]
+    start = a + (cx if order == "xy" else 0.)
+    swept = cy * dx * dy
+    expected = [swept, swept*(start + .5*slope), swept*(start + .5*slope*cy)]
+    torch.testing.assert_close(values, gas.new_tensor(expected), atol=1.e-13, rtol=0.)
