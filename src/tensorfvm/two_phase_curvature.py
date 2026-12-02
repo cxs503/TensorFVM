@@ -204,12 +204,14 @@ def height_function_curvature(
     return kappa
 
 
-def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=False):
+def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=False, fourth_order=False):
     """Use three neighbouring, single-interface heights where a monotone graph exists.
 
     Try the shortest complete, monotone column shared by all three heights.
     An interface crossing a column twice cannot define a graph in that window.
-    Elsewhere use smoothed divergence or, when requested, a local facet fit.
+    With fourth_order, use five consistent columns to differentiate cell-average
+    heights to fourth order where available. Elsewhere retain the three-column
+    estimator, smoothed divergence or, when requested, a local facet fit.
     """
     guide = smooth_alpha(alpha, smoothing)
     normal = _normal(guide, dx, dy)
@@ -220,6 +222,7 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
         rows, cols = field.shape
         valid = torch.zeros_like(field, dtype=torch.bool)
         kappa = torch.zeros_like(field)
+        fitted_five = torch.zeros_like(valid) if fourth_order and cols >= 5 else None
         if cols < 3:
             return kappa, valid
         for half in range(1, min(HEIGHT_FUNCTION_STENCIL, (rows-1)//2)+1):
@@ -238,6 +241,20 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
             curvature = -(right-2.*centre+left)/(across**2 * (1.+slope.square())**1.5)
             kappa[slot] = torch.where(use, curvature, kappa[slot])
             valid[slot] |= consistent
+            if fitted_five is not None:
+                five = rising.unfold(1, 5, 1).all(-1) | falling.unfold(1, 5, 1).all(-1)
+                far_left, left, centre, right, far_right = heights.unfold(1, 5, 1).unbind(-1)
+                # Remove the leading truncation errors of the centred
+                # differences, including the contribution from cell averaging.
+                span = right-left
+                slope5 = (.5*span - (5./48.)*(far_right-far_left-2.*span))/across
+                inner_diff = (right-centre)+(left-centre)
+                outer_diff = (far_left-centre)+(far_right-centre)
+                second = (inner_diff - (outer_diff-4.*inner_diff)/8.)/across**2
+                value = -second/(1.+slope5.square())**1.5
+                inner = (slice(half, -half), slice(2, -2))
+                kappa[inner] = torch.where(five & ~fitted_five[inner], value, kappa[inner])
+                fitted_five[inner] |= five
         return kappa, valid
 
     vertical, ok_y = graph(alpha, dy, dx)

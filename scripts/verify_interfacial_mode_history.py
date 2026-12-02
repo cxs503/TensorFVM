@@ -1,0 +1,55 @@
+"""Track the signed phase-height mode of an inviscid sealed two-layer release."""
+import argparse
+import json
+import math
+
+import torch
+
+if __package__:
+    from .verify_hysing_interfacial_mode import mode_solver, potential_rate
+else:
+    from verify_hysing_interfacial_mode import mode_solver, potential_rate
+
+
+def history(n, mode, curvature, steepness=.04, max_dt=.001, times=(.025, .05, .10, .15)):
+    times = tuple(times)
+    if (not math.isfinite(max_dt) or max_dt <= 0. or not times or times != tuple(sorted(set(times)))
+            or not all(math.isfinite(t) and t > 0. for t in times)):
+        raise ValueError("use a positive finite step and increasing positive observation times")
+    s, _, _ = mode_solver(n, mode, steepness, True, curvature, True, True, inviscid=True)
+    k = mode*math.pi
+    rate = potential_rate(k, s.tp.rho_liquid, s.tp.rho_gas, s.tp.gravity, s.tp.sigma, .5, .5)
+    x = (torch.arange(n, dtype=s.alpha.dtype)+.5)*s.dx
+    basis = torch.cos(k*x)
+    initial_gas = float((1.-s.alpha).sum())*s.dx*s.dy
+    def amplitude():
+        column = (1.-s.alpha).sum(dim=0)*s.dy
+        return float(2.*(basis*(column-.5)).mean())
+
+    initial = amplitude()
+    rows = []
+    steps = 0
+    for end in times:
+        while s.time < end:
+            s.step(min(end-s.time, max_dt, s.stable_time_step()))
+            steps += 1
+        exact = (math.cosh if rate > 0. else math.cos)(math.sqrt(abs(rate))*end)
+        observed = amplitude()/initial
+        rows.append(dict(time_s=end, steps=steps, exact_amplitude_ratio=exact, measured_amplitude_ratio=observed,
+                         signed_ratio_error=observed-exact,
+                         gas_area_change_m2=float((1.-s.alpha).sum())*s.dx*s.dy-initial_gas))
+    return dict(cells=n, mode=mode, steepness=steepness, curvature=curvature, max_step_s=max_dt,
+                viscosity_pa_s=0., initial_mode_m=initial, linear_rate_s2=rate, samples=rows)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--cells", nargs="+", type=int, default=[32,64,128])
+    p.add_argument("--modes", nargs="+", type=int, default=[6,8])
+    p.add_argument("--curvature", nargs="+", choices=("divergence","adaptive_height","height_fourth"),
+                   default=["divergence","adaptive_height","height_fourth"])
+    p.add_argument("--steepness", type=float, default=.04)
+    p.add_argument("--max-step", type=float, default=.001)
+    args = p.parse_args()
+    print(json.dumps([history(n,m,c,args.steepness,args.max_step) for n in args.cells for m in args.modes
+                      for c in args.curvature],indent=2,allow_nan=False))

@@ -9,9 +9,9 @@ from tensorfvm.two_phase_curvature import adaptive_height_curvature, facet_norma
 from tensorfvm.two_phase_vof import interface_curvature, smooth_alpha
 
 
-def measure(n, phase):
+def cosine_fractions(n, amplitude, k, phase=0.):
+    """Integrate liquid below a cosine graph in the unit square."""
     h = 1./n
-    amplitude, k = .07, 2.*math.pi
 
     def surface(x):
         return .5 + amplitude*math.cos(k*x+phase)
@@ -27,8 +27,8 @@ def measure(n, phase):
                 if abs(value) < 1.:
                     root = math.acos(value)
                     for angle in (root, -root):
-                        shift = math.ceil((k*left+phase-angle)/k)
-                        x = (angle+shift*k-phase)/k
+                        shift = math.ceil((k*left+phase-angle)/(2.*math.pi))
+                        x = (angle+shift*2.*math.pi-phase)/k
                         if left < x < right:
                             cuts.append(x)
             cuts.sort()
@@ -40,6 +40,13 @@ def measure(n, phase):
                 elif z > bottom:
                     total += (.5-bottom)*(b-a) + amplitude/k*(math.sin(k*b+phase)-math.sin(k*a+phase))
             alpha[j, i] = min(1., max(0., total/(h*h)))
+    return alpha
+
+
+def measure(n, phase):
+    h = 1./n
+    amplitude, k = .07, 2.*math.pi
+    alpha = cosine_fractions(n, amplitude, k, phase)
     x = (torch.arange(n, dtype=alpha.dtype)+.5)*h
     theta = k*x+phase
     exact = amplitude*k*k*theta.cos()/(1.+(amplitude*k*theta.sin()).square())**1.5
@@ -47,7 +54,8 @@ def measure(n, phase):
     mask[:, :4] = mask[:, -4:] = False  # exclude boundary closures
     weights = alpha[mask]*(1.-alpha[mask])
     errors = {}
-    for name, field in (("height_facet", adaptive_height_curvature(alpha, h, h, facet_fallback=True)),
+    for name, field in (("height_fourth", adaptive_height_curvature(alpha, h, h, fourth_order=True)),
+                        ("height_facet", adaptive_height_curvature(alpha, h, h, facet_fallback=True)),
                         ("facet_normal", facet_normal_curvature(alpha, h, h)),
                         ("adaptive_height", adaptive_height_curvature(alpha, h, h)),
                         ("height_function", height_function_curvature(alpha, h, h)),

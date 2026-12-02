@@ -160,7 +160,7 @@ if __name__ == "__main__":
     parser.add_argument("--cpd", nargs="+", type=int, choices=(8, 16, 32, 64), default=[16, 32])
     parser.add_argument("--geometric-overlap", action="store_true", help="intersect the final PLIC field with the reference polygons")
     parser.add_argument("--late-dt-factor", type=float, default=1., help="fraction of the stable time step after 2.5 s")
-    parser.add_argument("--late-curvature", choices=("divergence", "facet_normal"), default="divergence")
+    parser.add_argument("--late-curvature", choices=("divergence", "facet_normal", "adaptive_height", "height_fourth"), default="divergence")
     parser.add_argument("--reconstruction-start", choices=(1., 1.5, 2., 2.5), type=float, default=2.5,
                         help="time of the PLIC change on the existing integration schedule (seconds)")
     parser.add_argument("--late-reconstruction", choices=("youngs", "elvira"), default="youngs")

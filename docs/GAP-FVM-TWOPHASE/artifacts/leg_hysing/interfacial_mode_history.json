@@ -1,0 +1,930 @@
+{
+  "standard": [
+    {
+      "cells": 32,
+      "mode": 6,
+      "steepness": 0.04,
+      "curvature": "divergence",
+      "max_step_s": 0.001,
+      "viscosity_pa_s": 0.0,
+      "initial_mode_m": 0.0020915190821444215,
+      "linear_rate_s2": 5.321952920625698,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "steps": 25,
+          "exact_amplitude_ratio": 1.0016635713281152,
+          "measured_amplitude_ratio": 1.0026114968754272,
+          "signed_ratio_error": 0.0009479255473119341,
+          "gas_area_change_m2": 1.1102230246251565e-16
+        },
+        {
+          "time_s": 0.05,
+          "steps": 50,
+          "exact_amplitude_ratio": 1.006659820251588,
+          "measured_amplitude_ratio": 1.0106695362425715,
+          "signed_ratio_error": 0.004009715990983542,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.1,
+          "steps": 100,
+          "exact_amplitude_ratio": 1.0267279874179192,
+          "measured_amplitude_ratio": 1.0432056721141574,
+          "signed_ratio_error": 0.016477684696238226,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.15,
+          "steps": 150,
+          "exact_amplitude_ratio": 1.060471802271206,
+          "measured_amplitude_ratio": 1.0978583171965866,
+          "signed_ratio_error": 0.037386514925380476,
+          "gas_area_change_m2": 4.440892098500626e-16
+        }
+      ]
+    },
+    {
+      "cells": 32,
+      "mode": 6,
+      "steepness": 0.04,
+      "curvature": "adaptive_height",
+      "max_step_s": 0.001,
+      "viscosity_pa_s": 0.0,
+      "initial_mode_m": 0.0020915190821444215,
+      "linear_rate_s2": 5.321952920625698,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "steps": 25,
+          "exact_amplitude_ratio": 1.0016635713281152,
+          "measured_amplitude_ratio": 1.0015770105513544,
+          "signed_ratio_error": -8.656077676083562e-05,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.05,
+          "steps": 50,
+          "exact_amplitude_ratio": 1.006659820251588,
+          "measured_amplitude_ratio": 1.0064548889804534,
+          "signed_ratio_error": -0.00020493127113452303,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.1,
+          "steps": 100,
+          "exact_amplitude_ratio": 1.0267279874179192,
+          "measured_amplitude_ratio": 1.0263323860042848,
+          "signed_ratio_error": -0.0003956014136343722,
+          "gas_area_change_m2": 4.440892098500626e-16
+        },
+        {
+          "time_s": 0.15,
+          "steps": 150,
+          "exact_amplitude_ratio": 1.060471802271206,
+          "measured_amplitude_ratio": 1.0603914124923723,
+          "signed_ratio_error": -8.038977883373377e-05,
+          "gas_area_change_m2": 4.440892098500626e-16
+        }
+      ]
+    },
+    {
+      "cells": 32,
+      "mode": 6,
+      "steepness": 0.04,
+      "curvature": "height_fourth",
+      "max_step_s": 0.001,
+      "viscosity_pa_s": 0.0,
+      "initial_mode_m": 0.0020915190821444215,
+      "linear_rate_s2": 5.321952920625698,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "steps": 25,
+          "exact_amplitude_ratio": 1.0016635713281152,
+          "measured_amplitude_ratio": 1.001451585822236,
+          "signed_ratio_error": -0.00021198550587930853,
+          "gas_area_change_m2": 1.1102230246251565e-16
+        },
+        {
+          "time_s": 0.05,
+          "steps": 50,
+          "exact_amplitude_ratio": 1.006659820251588,
+          "measured_amplitude_ratio": 1.005941792512525,
+          "signed_ratio_error": -0.000718027739063043,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.1,
+          "steps": 100,
+          "exact_amplitude_ratio": 1.0267279874179192,
+          "measured_amplitude_ratio": 1.024247369349682,
+          "signed_ratio_error": -0.0024806180682370726,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.15,
+          "steps": 150,
+          "exact_amplitude_ratio": 1.060471802271206,
+          "measured_amplitude_ratio": 1.0556696227262317,
+          "signed_ratio_error": -0.0048021795449744165,
+          "gas_area_change_m2": 4.440892098500626e-16
+        }
+      ]
+    },
+    {
+      "cells": 32,
+      "mode": 8,
+      "steepness": 0.04,
+      "curvature": "divergence",
+      "max_step_s": 0.001,
+      "viscosity_pa_s": 0.0,
+      "initial_mode_m": 0.001550957533101712,
+      "linear_rate_s2": -6.503458997318976,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "steps": 25,
+          "exact_amplitude_ratio": 0.9979683573649142,
+          "measured_amplitude_ratio": 1.0020113416146468,
+          "signed_ratio_error": 0.004042984249732595,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.05,
+          "steps": 50,
+          "exact_amplitude_ratio": 0.9918816846032502,
+          "measured_amplitude_ratio": 1.008216422261822,
+          "signed_ratio_error": 0.01633473765857174,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.1,
+          "steps": 100,
+          "exact_amplitude_ratio": 0.967658552502763,
+          "measured_amplitude_ratio": 1.0332522887229492,
+          "signed_ratio_error": 0.06559373622018616,
+          "gas_area_change_m2": 3.3306690738754696e-16
+        },
+        {
+          "time_s": 0.15,
+          "steps": 150,
+          "exact_amplitude_ratio": 0.9277239057511162,
+          "measured_amplitude_ratio": 1.075230069001797,
+          "signed_ratio_error": 0.1475061632506809,
+          "gas_area_change_m2": 4.440892098500626e-16
+        }
+      ]
+    },
+    {
+      "cells": 32,
+      "mode": 8,
+      "steepness": 0.04,
+      "curvature": "adaptive_height",
+      "max_step_s": 0.001,
+      "viscosity_pa_s": 0.0,
+      "initial_mode_m": 0.001550957533101712,
+      "linear_rate_s2": -6.503458997318976,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "steps": 25,
+          "exact_amplitude_ratio": 0.9979683573649142,
+          "measured_amplitude_ratio": 0.9986660047828734,
+          "signed_ratio_error": 0.0006976474179591907,
+          "gas_area_change_m2": 1.1102230246251565e-16
+        },
+        {
+          "time_s": 0.05,
+          "steps": 50,
+          "exact_amplitude_ratio": 0.9918816846032502,
+          "measured_amplitude_ratio": 0.9945955164007203,
+          "signed_ratio_error": 0.00271383179747009,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.1,
+          "steps": 100,
+          "exact_amplitude_ratio": 0.967658552502763,
+          "measured_amplitude_ratio": 0.9788415132842783,
+          "signed_ratio_error": 0.011182960781515261,
+          "gas_area_change_m2": 3.3306690738754696e-16
+        },
+        {
+          "time_s": 0.15,
+          "steps": 150,
+          "exact_amplitude_ratio": 0.9277239057511162,
+          "measured_amplitude_ratio": 0.9547907940538525,
+          "signed_ratio_error": 0.02706688830273629,
+          "gas_area_change_m2": 4.440892098500626e-16
+        }
+      ]
+    },
+    {
+      "cells": 32,
+      "mode": 8,
+      "steepness": 0.04,
+      "curvature": "height_fourth",
+      "max_step_s": 0.001,
+      "viscosity_pa_s": 0.0,
+      "initial_mode_m": 0.001550957533101712,
+      "linear_rate_s2": -6.503458997318976,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "steps": 25,
+          "exact_amplitude_ratio": 0.9979683573649142,
+          "measured_amplitude_ratio": 0.9981584371297835,
+          "signed_ratio_error": 0.00019007976486928868,
+          "gas_area_change_m2": 1.1102230246251565e-16
+        },
+        {
+          "time_s": 0.05,
+          "steps": 50,
+          "exact_amplitude_ratio": 0.9918816846032502,
+          "measured_amplitude_ratio": 0.9925319036717869,
+          "signed_ratio_error": 0.0006502190685366838,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.1,
+          "steps": 100,
+          "exact_amplitude_ratio": 0.967658552502763,
+          "measured_amplitude_ratio": 0.9706488469482314,
+          "signed_ratio_error": 0.002990294445468389,
+          "gas_area_change_m2": 3.3306690738754696e-16
+        },
+        {
+          "time_s": 0.15,
+          "steps": 150,
+          "exact_amplitude_ratio": 0.9277239057511162,
+          "measured_amplitude_ratio": 0.93685465741792,
+          "signed_ratio_error": 0.009130751666803771,
+          "gas_area_change_m2": 4.440892098500626e-16
+        }
+      ]
+    },
+    {
+      "cells": 64,
+      "mode": 6,
+      "steepness": 0.04,
+      "curvature": "divergence",
+      "max_step_s": 0.001,
+      "viscosity_pa_s": 0.0,
+      "initial_mode_m": 0.0021144043161911556,
+      "linear_rate_s2": 5.321952920625698,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "steps": 25,
+          "exact_amplitude_ratio": 1.0016635713281152,
+          "measured_amplitude_ratio": 1.0020358872990776,
+          "signed_ratio_error": 0.0003723159709623225,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "time_s": 0.05,
+          "steps": 50,
+          "exact_amplitude_ratio": 1.006659820251588,
+          "measured_amplitude_ratio": 1.008330182156467,
+          "signed_ratio_error": 0.0016703619048790141,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.1,
+          "steps": 100,
+          "exact_amplitude_ratio": 1.0267279874179192,
+          "measured_amplitude_ratio": 1.0339333365984442,
+          "signed_ratio_error": 0.007205349180525067,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.15,
+          "steps": 150,
+          "exact_amplitude_ratio": 1.060471802271206,
+          "measured_amplitude_ratio": 1.0776205374133911,
+          "signed_ratio_error": 0.017148735142185068,
+          "gas_area_change_m2": 3.3306690738754696e-16
+        }
+      ]
+    },
+    {
+      "cells": 64,
+      "mode": 6,
+      "steepness": 0.04,
+      "curvature": "adaptive_height",
+      "max_step_s": 0.001,
+      "viscosity_pa_s": 0.0,
+      "initial_mode_m": 0.0021144043161911556,
+      "linear_rate_s2": 5.321952920625698,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "steps": 25,
+          "exact_amplitude_ratio": 1.0016635713281152,
+          "measured_amplitude_ratio": 1.0016574320383744,
+          "signed_ratio_error": -6.139289740803022e-06,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "time_s": 0.05,
+          "steps": 50,
+          "exact_amplitude_ratio": 1.006659820251588,
+          "measured_amplitude_ratio": 1.0068358771370611,
+          "signed_ratio_error": 0.00017605688547317477,
+          "gas_area_change_m2": 1.1102230246251565e-16
+        },
+        {
+          "time_s": 0.1,
+          "steps": 100,
+          "exact_amplitude_ratio": 1.0267279874179192,
+          "measured_amplitude_ratio": 1.0285730288190904,
+          "signed_ratio_error": 0.0018450414011712546,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.15,
+          "steps": 150,
+          "exact_amplitude_ratio": 1.060471802271206,
+          "measured_amplitude_ratio": 1.0673172502179082,
+          "signed_ratio_error": 0.006845447946702166,
+          "gas_area_change_m2": 4.440892098500626e-16
+        }
+      ]
+    },
+    {
+      "cells": 64,
+      "mode": 6,
+      "steepness": 0.04,
+      "curvature": "height_fourth",
+      "max_step_s": 0.001,
+      "viscosity_pa_s": 0.0,
+      "initial_mode_m": 0.0021144043161911556,
+      "linear_rate_s2": 5.321952920625698,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "steps": 25,
+          "exact_amplitude_ratio": 1.0016635713281152,
+          "measured_amplitude_ratio": 1.0016204250192378,
+          "signed_ratio_error": -4.314630887747306e-05,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "time_s": 0.05,
+          "steps": 50,
+          "exact_amplitude_ratio": 1.006659820251588,
+          "measured_amplitude_ratio": 1.006678555177167,
+          "signed_ratio_error": 1.8734925579133588e-05,
+          "gas_area_change_m2": 1.1102230246251565e-16
+        },
+        {
+          "time_s": 0.1,
+          "steps": 100,
+          "exact_amplitude_ratio": 1.0267279874179192,
+          "measured_amplitude_ratio": 1.0278923060415899,
+          "signed_ratio_error": 0.0011643186236707237,
+          "gas_area_change_m2": 3.3306690738754696e-16
+        },
+        {
+          "time_s": 0.15,
+          "steps": 150,
+          "exact_amplitude_ratio": 1.060471802271206,
+          "measured_amplitude_ratio": 1.0658004379205877,
+          "signed_ratio_error": 0.0053286356493815745,
+          "gas_area_change_m2": 4.440892098500626e-16
+        }
+      ]
+    },
+    {
+      "cells": 64,
+      "mode": 8,
+      "steepness": 0.04,
+      "curvature": "divergence",
+      "max_step_s": 0.001,
+      "viscosity_pa_s": 0.0,
+      "initial_mode_m": 0.0015813425875071195,
+      "linear_rate_s2": -6.503458997318976,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "steps": 25,
+          "exact_amplitude_ratio": 0.9979683573649142,
+          "measured_amplitude_ratio": 0.9997626123667136,
+          "signed_ratio_error": 0.0017942550017994163,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "time_s": 0.05,
+          "steps": 50,
+          "exact_amplitude_ratio": 0.9918816846032502,
+          "measured_amplitude_ratio": 0.9990546649689639,
+          "signed_ratio_error": 0.007172980365713677,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.1,
+          "steps": 100,
+          "exact_amplitude_ratio": 0.967658552502763,
+          "measured_amplitude_ratio": 0.9965661870625702,
+          "signed_ratio_error": 0.02890763455980716,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.15,
+          "steps": 150,
+          "exact_amplitude_ratio": 0.9277239057511162,
+          "measured_amplitude_ratio": 0.9936507134826225,
+          "signed_ratio_error": 0.06592680773150628,
+          "gas_area_change_m2": 3.3306690738754696e-16
+        }
+      ]
+    },
+    {
+      "cells": 64,
+      "mode": 8,
+      "steepness": 0.04,
+      "curvature": "adaptive_height",
+      "max_step_s": 0.001,
+      "viscosity_pa_s": 0.0,
+      "initial_mode_m": 0.0015813425875071195,
+      "linear_rate_s2": -6.503458997318976,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "steps": 25,
+          "exact_amplitude_ratio": 0.9979683573649142,
+          "measured_amplitude_ratio": 0.9983934462594211,
+          "signed_ratio_error": 0.00042508889450687537,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "time_s": 0.05,
+          "steps": 50,
+          "exact_amplitude_ratio": 0.9918816846032502,
+          "measured_amplitude_ratio": 0.993609502803316,
+          "signed_ratio_error": 0.0017278182000657338,
+          "gas_area_change_m2": 1.1102230246251565e-16
+        },
+        {
+          "time_s": 0.1,
+          "steps": 100,
+          "exact_amplitude_ratio": 0.967658552502763,
+          "measured_amplitude_ratio": 0.9765046867339384,
+          "signed_ratio_error": 0.008846134231175418,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.15,
+          "steps": 150,
+          "exact_amplitude_ratio": 0.9277239057511162,
+          "measured_amplitude_ratio": 0.9535941577716303,
+          "signed_ratio_error": 0.025870252020514073,
+          "gas_area_change_m2": 3.3306690738754696e-16
+        }
+      ]
+    },
+    {
+      "cells": 64,
+      "mode": 8,
+      "steepness": 0.04,
+      "curvature": "height_fourth",
+      "max_step_s": 0.001,
+      "viscosity_pa_s": 0.0,
+      "initial_mode_m": 0.0015813425875071195,
+      "linear_rate_s2": -6.503458997318976,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "steps": 25,
+          "exact_amplitude_ratio": 0.9979683573649142,
+          "measured_amplitude_ratio": 0.9982412016810723,
+          "signed_ratio_error": 0.0002728443161581495,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "time_s": 0.05,
+          "steps": 50,
+          "exact_amplitude_ratio": 0.9918816846032502,
+          "measured_amplitude_ratio": 0.9929788189845645,
+          "signed_ratio_error": 0.001097134381314313,
+          "gas_area_change_m2": 1.1102230246251565e-16
+        },
+        {
+          "time_s": 0.1,
+          "steps": 100,
+          "exact_amplitude_ratio": 0.967658552502763,
+          "measured_amplitude_ratio": 0.9739269785772744,
+          "signed_ratio_error": 0.006268426074511391,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.15,
+          "steps": 150,
+          "exact_amplitude_ratio": 0.9277239057511162,
+          "measured_amplitude_ratio": 0.9480266556145815,
+          "signed_ratio_error": 0.020302749863465364,
+          "gas_area_change_m2": 4.440892098500626e-16
+        }
+      ]
+    },
+    {
+      "cells": 128,
+      "mode": 6,
+      "steepness": 0.04,
+      "curvature": "divergence",
+      "max_step_s": 0.001,
+      "viscosity_pa_s": 0.0,
+      "initial_mode_m": 0.0021201489516232052,
+      "linear_rate_s2": 5.321952920625698,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "steps": 25,
+          "exact_amplitude_ratio": 1.0016635713281152,
+          "measured_amplitude_ratio": 1.0016858979701262,
+          "signed_ratio_error": 2.232664201096135e-05,
+          "gas_area_change_m2": 1.1102230246251565e-16
+        },
+        {
+          "time_s": 0.05,
+          "steps": 50,
+          "exact_amplitude_ratio": 1.006659820251588,
+          "measured_amplitude_ratio": 1.0069454440205714,
+          "signed_ratio_error": 0.0002856237689834451,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.1,
+          "steps": 100,
+          "exact_amplitude_ratio": 1.0267279874179192,
+          "measured_amplitude_ratio": 1.0289953705026413,
+          "signed_ratio_error": 0.0022673830847221854,
+          "gas_area_change_m2": 3.3306690738754696e-16
+        },
+        {
+          "time_s": 0.15,
+          "steps": 150,
+          "exact_amplitude_ratio": 1.060471802271206,
+          "measured_amplitude_ratio": 1.0685805440372902,
+          "signed_ratio_error": 0.008108741766084115,
+          "gas_area_change_m2": 4.440892098500626e-16
+        }
+      ]
+    },
+    {
+      "cells": 128,
+      "mode": 6,
+      "steepness": 0.04,
+      "curvature": "adaptive_height",
+      "max_step_s": 0.001,
+      "viscosity_pa_s": 0.0,
+      "initial_mode_m": 0.0021201489516232052,
+      "linear_rate_s2": 5.321952920625698,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "steps": 25,
+          "exact_amplitude_ratio": 1.0016635713281152,
+          "measured_amplitude_ratio": 1.0016682338800418,
+          "signed_ratio_error": 4.66255192654863e-06,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.05,
+          "steps": 50,
+          "exact_amplitude_ratio": 1.006659820251588,
+          "measured_amplitude_ratio": 1.0069827368730808,
+          "signed_ratio_error": 0.0003229166214928636,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.1,
+          "steps": 100,
+          "exact_amplitude_ratio": 1.0267279874179192,
+          "measured_amplitude_ratio": 1.0298044905473935,
+          "signed_ratio_error": 0.003076503129474384,
+          "gas_area_change_m2": 3.3306690738754696e-16
+        },
+        {
+          "time_s": 0.15,
+          "steps": 150,
+          "exact_amplitude_ratio": 1.060471802271206,
+          "measured_amplitude_ratio": 1.0711521080960438,
+          "signed_ratio_error": 0.0106803058248377,
+          "gas_area_change_m2": 4.440892098500626e-16
+        }
+      ]
+    },
+    {
+      "cells": 128,
+      "mode": 6,
+      "steepness": 0.04,
+      "curvature": "height_fourth",
+      "max_step_s": 0.001,
+      "viscosity_pa_s": 0.0,
+      "initial_mode_m": 0.0021201489516232052,
+      "linear_rate_s2": 5.321952920625698,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "steps": 25,
+          "exact_amplitude_ratio": 1.0016635713281152,
+          "measured_amplitude_ratio": 1.0016563941613348,
+          "signed_ratio_error": -7.1771667804476635e-06,
+          "gas_area_change_m2": 1.1102230246251565e-16
+        },
+        {
+          "time_s": 0.05,
+          "steps": 50,
+          "exact_amplitude_ratio": 1.006659820251588,
+          "measured_amplitude_ratio": 1.0069286334005572,
+          "signed_ratio_error": 0.0002688131489692047,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.1,
+          "steps": 100,
+          "exact_amplitude_ratio": 1.0267279874179192,
+          "measured_amplitude_ratio": 1.0296140680389723,
+          "signed_ratio_error": 0.002886080621053111,
+          "gas_area_change_m2": 3.3306690738754696e-16
+        },
+        {
+          "time_s": 0.15,
+          "steps": 150,
+          "exact_amplitude_ratio": 1.060471802271206,
+          "measured_amplitude_ratio": 1.0707660092259885,
+          "signed_ratio_error": 0.010294206954782448,
+          "gas_area_change_m2": 4.440892098500626e-16
+        }
+      ]
+    },
+    {
+      "cells": 128,
+      "mode": 8,
+      "steepness": 0.04,
+      "curvature": "divergence",
+      "max_step_s": 0.001,
+      "viscosity_pa_s": 0.0,
+      "initial_mode_m": 0.0015889940280685035,
+      "linear_rate_s2": -6.503458997318976,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "steps": 25,
+          "exact_amplitude_ratio": 0.9979683573649142,
+          "measured_amplitude_ratio": 0.9985340860955484,
+          "signed_ratio_error": 0.0005657287306342074,
+          "gas_area_change_m2": 1.1102230246251565e-16
+        },
+        {
+          "time_s": 0.05,
+          "steps": 50,
+          "exact_amplitude_ratio": 0.9918816846032502,
+          "measured_amplitude_ratio": 0.9941484151583263,
+          "signed_ratio_error": 0.0022667305550760908,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.1,
+          "steps": 100,
+          "exact_amplitude_ratio": 0.967658552502763,
+          "measured_amplitude_ratio": 0.978350242856652,
+          "signed_ratio_error": 0.01069169035388895,
+          "gas_area_change_m2": 3.3306690738754696e-16
+        },
+        {
+          "time_s": 0.15,
+          "steps": 150,
+          "exact_amplitude_ratio": 0.9277239057511162,
+          "measured_amplitude_ratio": 0.9574978991346573,
+          "signed_ratio_error": 0.029773993383541142,
+          "gas_area_change_m2": 4.440892098500626e-16
+        }
+      ]
+    },
+    {
+      "cells": 128,
+      "mode": 8,
+      "steepness": 0.04,
+      "curvature": "adaptive_height",
+      "max_step_s": 0.001,
+      "viscosity_pa_s": 0.0,
+      "initial_mode_m": 0.0015889940280685035,
+      "linear_rate_s2": -6.503458997318976,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "steps": 25,
+          "exact_amplitude_ratio": 0.9979683573649142,
+          "measured_amplitude_ratio": 0.9982820193390614,
+          "signed_ratio_error": 0.00031366197414717245,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.05,
+          "steps": 50,
+          "exact_amplitude_ratio": 0.9918816846032502,
+          "measured_amplitude_ratio": 0.9933977869118369,
+          "signed_ratio_error": 0.0015161023085866754,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.1,
+          "steps": 100,
+          "exact_amplitude_ratio": 0.967658552502763,
+          "measured_amplitude_ratio": 0.9770602622473277,
+          "signed_ratio_error": 0.009401709744564668,
+          "gas_area_change_m2": 3.3306690738754696e-16
+        },
+        {
+          "time_s": 0.15,
+          "steps": 150,
+          "exact_amplitude_ratio": 0.9277239057511162,
+          "measured_amplitude_ratio": 0.9569498020479875,
+          "signed_ratio_error": 0.029225896296871334,
+          "gas_area_change_m2": 4.440892098500626e-16
+        }
+      ]
+    },
+    {
+      "cells": 128,
+      "mode": 8,
+      "steepness": 0.04,
+      "curvature": "height_fourth",
+      "max_step_s": 0.001,
+      "viscosity_pa_s": 0.0,
+      "initial_mode_m": 0.0015889940280685035,
+      "linear_rate_s2": -6.503458997318976,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "steps": 25,
+          "exact_amplitude_ratio": 0.9979683573649142,
+          "measured_amplitude_ratio": 0.9982360901268765,
+          "signed_ratio_error": 0.0002677327619623471,
+          "gas_area_change_m2": 1.1102230246251565e-16
+        },
+        {
+          "time_s": 0.05,
+          "steps": 50,
+          "exact_amplitude_ratio": 0.9918816846032502,
+          "measured_amplitude_ratio": 0.9931993143928582,
+          "signed_ratio_error": 0.0013176297896080325,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.1,
+          "steps": 100,
+          "exact_amplitude_ratio": 0.967658552502763,
+          "measured_amplitude_ratio": 0.9763535719092638,
+          "signed_ratio_error": 0.008695019406500748,
+          "gas_area_change_m2": 3.3306690738754696e-16
+        },
+        {
+          "time_s": 0.15,
+          "steps": 150,
+          "exact_amplitude_ratio": 0.9277239057511162,
+          "measured_amplitude_ratio": 0.9555198445705279,
+          "signed_ratio_error": 0.02779593881941167,
+          "gas_area_change_m2": 4.440892098500626e-16
+        }
+      ]
+    }
+  ],
+  "half_step": [
+    {
+      "cells": 64,
+      "mode": 8,
+      "steepness": 0.04,
+      "curvature": "divergence",
+      "max_step_s": 0.0005,
+      "viscosity_pa_s": 0.0,
+      "initial_mode_m": 0.0015813425875071195,
+      "linear_rate_s2": -6.503458997318976,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "steps": 50,
+          "exact_amplitude_ratio": 0.9979683573649142,
+          "measured_amplitude_ratio": 0.9997577395870171,
+          "signed_ratio_error": 0.0017893822221028977,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.05,
+          "steps": 100,
+          "exact_amplitude_ratio": 0.9918816846032502,
+          "measured_amplitude_ratio": 0.9990455974043393,
+          "signed_ratio_error": 0.0071639128010890785,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.1,
+          "steps": 200,
+          "exact_amplitude_ratio": 0.967658552502763,
+          "measured_amplitude_ratio": 0.9965532788912069,
+          "signed_ratio_error": 0.028894726388443925,
+          "gas_area_change_m2": 4.440892098500626e-16
+        },
+        {
+          "time_s": 0.15,
+          "steps": 300,
+          "exact_amplitude_ratio": 0.9277239057511162,
+          "measured_amplitude_ratio": 0.9936431871636136,
+          "signed_ratio_error": 0.06591928141249737,
+          "gas_area_change_m2": 6.661338147750939e-16
+        }
+      ]
+    },
+    {
+      "cells": 64,
+      "mode": 8,
+      "steepness": 0.04,
+      "curvature": "adaptive_height",
+      "max_step_s": 0.0005,
+      "viscosity_pa_s": 0.0,
+      "initial_mode_m": 0.0015813425875071195,
+      "linear_rate_s2": -6.503458997318976,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "steps": 50,
+          "exact_amplitude_ratio": 0.9979683573649142,
+          "measured_amplitude_ratio": 0.9983603536590338,
+          "signed_ratio_error": 0.0003919962941195676,
+          "gas_area_change_m2": 1.1102230246251565e-16
+        },
+        {
+          "time_s": 0.05,
+          "steps": 100,
+          "exact_amplitude_ratio": 0.9918816846032502,
+          "measured_amplitude_ratio": 0.9935469948127299,
+          "signed_ratio_error": 0.0016653102094796868,
+          "gas_area_change_m2": 3.3306690738754696e-16
+        },
+        {
+          "time_s": 0.1,
+          "steps": 200,
+          "exact_amplitude_ratio": 0.967658552502763,
+          "measured_amplitude_ratio": 0.9764024540077837,
+          "signed_ratio_error": 0.00874390150502069,
+          "gas_area_change_m2": 4.440892098500626e-16
+        },
+        {
+          "time_s": 0.15,
+          "steps": 300,
+          "exact_amplitude_ratio": 0.9277239057511162,
+          "measured_amplitude_ratio": 0.9534800941028828,
+          "signed_ratio_error": 0.02575618835176663,
+          "gas_area_change_m2": 6.661338147750939e-16
+        }
+      ]
+    },
+    {
+      "cells": 64,
+      "mode": 8,
+      "steepness": 0.04,
+      "curvature": "height_fourth",
+      "max_step_s": 0.0005,
+      "viscosity_pa_s": 0.0,
+      "initial_mode_m": 0.0015813425875071195,
+      "linear_rate_s2": -6.503458997318976,
+      "samples": [
+        {
+          "time_s": 0.025,
+          "steps": 50,
+          "exact_amplitude_ratio": 0.9979683573649142,
+          "measured_amplitude_ratio": 0.998204917523431,
+          "signed_ratio_error": 0.00023656015851680756,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.05,
+          "steps": 100,
+          "exact_amplitude_ratio": 0.9918816846032502,
+          "measured_amplitude_ratio": 0.9929097796502547,
+          "signed_ratio_error": 0.001028095047004518,
+          "gas_area_change_m2": 2.220446049250313e-16
+        },
+        {
+          "time_s": 0.1,
+          "steps": 200,
+          "exact_amplitude_ratio": 0.967658552502763,
+          "measured_amplitude_ratio": 0.9738119923088879,
+          "signed_ratio_error": 0.006153439806124927,
+          "gas_area_change_m2": 4.440892098500626e-16
+        },
+        {
+          "time_s": 0.15,
+          "steps": 300,
+          "exact_amplitude_ratio": 0.9277239057511162,
+          "measured_amplitude_ratio": 0.9478958559452701,
+          "signed_ratio_error": 0.020171950194153965,
+          "gas_area_change_m2": 6.661338147750939e-16
+        }
+      ]
+    }
+  ]
+}

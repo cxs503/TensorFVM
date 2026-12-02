@@ -212,10 +212,10 @@ def balanced_csf_face_forces(
     if curvature == "facet_normal":
         from .two_phase_curvature import facet_normal_curvature
         kappa = facet_normal_curvature(alpha, dx, dy, smoothing=smoothing)
-    elif curvature in ("adaptive_height", "height_facet"):
+    elif curvature in ("adaptive_height", "height_facet", "height_fourth"):
         from .two_phase_curvature import adaptive_height_curvature
         kappa = adaptive_height_curvature(alpha, dx, dy, smoothing=smoothing,
-                                          facet_fallback=curvature == "height_facet")
+                                          facet_fallback=curvature == "height_facet", fourth_order=curvature == "height_fourth")
     elif curvature in ("height_function", "hf"):
         from .two_phase_curvature import height_function_curvature
         kappa = height_function_curvature(alpha, dx, dy)
@@ -224,7 +224,7 @@ def balanced_csf_face_forces(
     else:
         raise ValueError(
             f"unknown curvature model {curvature!r}; "
-            "expected 'divergence', 'height_function', 'adaptive_height', 'facet_normal' or 'height_facet'")
+            "expected 'divergence', 'height_function', 'adaptive_height', 'facet_normal', 'height_fourth' or 'height_facet'")
     f_u = sigma * 0.5 * (kappa[:, :-1] + kappa[:, 1:]) * (alpha[:, 1:] - alpha[:, :-1]) / dx
     f_v = sigma * 0.5 * (kappa[:-1, :] + kappa[1:, :]) * (alpha[1:, :] - alpha[:-1, :]) / dy
     return f_u, f_v

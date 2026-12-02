@@ -61,7 +61,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cpd", type=int, nargs="+", default=[16, 32, 64])
     parser.add_argument("--periods", type=float, default=1.)
-    parser.add_argument("--curvature", nargs="+", choices=("known", "divergence", "height_function", "adaptive_height", "facet_normal", "height_facet"),
+    parser.add_argument("--curvature", nargs="+", choices=("known", "divergence", "height_function", "adaptive_height", "facet_normal", "height_facet", "height_fourth"),
                         default=["known", "divergence", "height_function", "adaptive_height"])
     args = parser.parse_args()
     if any(n < 16 or n % 2 for n in args.cpd) or not math.isfinite(args.periods) or args.periods <= 0.:

@@ -45,3 +45,5 @@ PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q \
 ```
 
 The facet-normal estimator also tests the same six static equilibria, smooth waves and coupled rise. [Facet curvature and measured errors](HYSING-FACET-NORMAL.md)
+
+A [two-layer stability comparison](HYSING-INTERFACIAL-MODES.md) measures capillary and gravity response on both sides of the short-wave cutoff and tests five-column curvature against known graph geometry.

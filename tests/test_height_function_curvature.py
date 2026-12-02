@@ -16,6 +16,7 @@ Evidence grading (platform bar: an analytic reference missed by >3% is a FAIL):
 
 import math
 
+import pytest
 import torch
 
 torch.set_default_dtype(torch.float64)
@@ -235,3 +236,64 @@ def test_capillary_drop_mode_two_compared_with_inviscid_period():
     assert abs(row["period_relative_error"]) < .05
     assert abs(row["relative_mass_drift"]) < 1.e-10
     assert abs(row["initial_quadrupole"] - math.tanh(.08)) < .002
+
+
+def test_five_column_curvature_converges_on_exact_cell_average_graphs():
+    from scripts.verify_capillary_wave_geometry import measure
+
+    errors = [measure(n, .137)["errors"]["height_fourth"]["weighted_rms_per_m"] for n in (16,32,64)]
+    assert errors[0]/errors[1] > 12.
+    assert errors[1]/errors[2] > 12.
+
+
+def test_five_column_curvature_uses_the_available_graph_on_narrow_grids():
+    from tensorfvm.two_phase_curvature import adaptive_height_curvature
+
+    field = torch.zeros((12, 4), dtype=torch.float64)
+    field[:5] = 1.
+    field[5] = torch.tensor([.2,.35,.55,.8])
+    low = adaptive_height_curvature(field,.2,.1)
+    high = adaptive_height_curvature(field,.2,.1,fourth_order=True)
+    torch.testing.assert_close(high, low)
+
+
+def test_interfacial_mode_cell_areas_and_critical_wavenumber():
+    import math
+    from scripts.verify_capillary_wave_geometry import cosine_fractions
+    from scripts.verify_hysing_interfacial_mode import potential_rate
+
+    n, k, phase, amplitude = 64, 8.*math.pi, .2, .04
+    x = torch.arange(n+1, dtype=torch.float64)/n
+    expected_height = .5+amplitude*((k*x+phase).sin().diff())/(k/n)
+    torch.testing.assert_close(cosine_fractions(n,amplitude,k,phase).mean(dim=0),expected_height,atol=1.e-14,rtol=0.)
+    critical = math.sqrt(999.*.98/1.96)
+    assert abs(potential_rate(critical,1000.,1.,.98,1.96,.3,.7)) < 1.e-13
+    assert potential_rate(.99*critical,1000.,1.,.98,1.96,.3,.7) > 0.
+    assert potential_rate(1.01*critical,1000.,1.,.98,1.96,.3,.7) < 0.
+
+
+def test_sealed_mode_impulse_recovers_buoyancy_and_capillary_stability():
+    pytest.importorskip("pyamg")
+    from scripts.verify_hysing_interfacial_mode import impulse
+
+    for inverted in (True, False):
+        r = impulse(32, 2, inverted=inverted, capillarity=False)
+        assert r["measured_rate_s2"] == pytest.approx(r["exact_rate_s2"], rel=.02)
+        assert r["transported_height_rate_s2"] == pytest.approx(r["exact_rate_s2"], rel=.12)
+        assert r["max_phase_change"] == 0.
+    r = impulse(32, 8, inverted=True, curvature="height_fourth")
+    assert r["transported_height_rate_s2"] == pytest.approx(r["exact_rate_s2"], rel=.1)
+    half = impulse(32, 8, inverted=True, curvature="height_fourth", dt=.00005)
+    assert half["measured_rate_s2"] == pytest.approx(r["measured_rate_s2"], abs=1.e-6)
+
+
+def test_evolved_phase_distinguishes_growing_and_restoring_modes():
+    pytest.importorskip("pyamg")
+    from scripts.verify_interfacial_mode_history import history
+
+    for mode in (6, 8):
+        result = history(32, mode, "height_fourth", times=(.05,))
+        last, = result["samples"]
+        assert (last["measured_amplitude_ratio"] > 1.) == (mode == 6)
+        assert last["measured_amplitude_ratio"] == pytest.approx(last["exact_amplitude_ratio"], abs=.003)
+        assert abs(last["gas_area_change_m2"]) < 1.e-12
