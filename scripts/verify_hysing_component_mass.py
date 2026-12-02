@@ -18,10 +18,14 @@ else:
     from verify_hysing_reference_grid import cell_fractions
 
 
-def component_inventory(alpha, dx, dy, thresholds, neighbours):
+def component_inventory(alpha, dx, dy, thresholds, neighbours, *, gas_moments=None):
     gas = (1.-alpha).detach().cpu().numpy()
-    normal, _ = reconstruct(alpha, plane_tolerance=0.)
-    moments = -cut_centered_moments(alpha, normal).detach().cpu().numpy()
+    if gas_moments is None:
+        normal, _ = reconstruct(alpha, plane_tolerance=0.)
+        gas_moments = -cut_centered_moments(alpha, normal)
+    if gas_moments.shape != (*alpha.shape, 2):
+        raise ValueError("supply two centred gas moments per cell")
+    moments = gas_moments.detach().cpu().numpy()
     ny, nx = gas.shape
     # The moments are relative to cell centres in unit-cell coordinates.
     xmass = dx*(gas*(np.arange(nx)[None, :]+.5) + moments[..., 0])

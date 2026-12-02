@@ -44,6 +44,9 @@ Compare the aligned-moment branch under both force discretizations, from 2.95 to
 | 16 | TP2D | 233.358 | 232.230 | 71.592 | 71.812 |
 | 16 | FreeLIFE | 260.738 | 260.022 | 58.694 | 59.427 |
 | 16 | MooNMD | 188.588 | 188.461 | 58.391 | 59.325 |
+| 32 | TP2D | 86.096 | 85.730 | 38.281 | 38.240 |
+| 32 | FreeLIFE | 179.851 | 179.656 | 64.332 | 64.565 |
+| 32 | MooNMD | 90.168 | 93.536 | 34.138 | 34.156 |
 
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1

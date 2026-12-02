@@ -10,16 +10,18 @@ from tensorfvm.twophase_gap import make_hysing_solver
 
 if __package__:
     from .verify_hysing_component_mass import component_inventory
+    from .hysing_capillary_work import matched_forces
     from .hysing_moment_repair import repair
-    from .verify_hysing_featflow import records, SOURCE
+    from .verify_hysing_featflow import records, SOURCE, polygon_gas_loop, satellite_offsets
     from .verify_hysing_geometric_overlap import advance
     from .verify_hysing_moment_history import plic_moments
     from .verify_hysing_moment_step import trial
     from .verify_hysing_reference_grid import fraction_overlap, polygon_cell_moments
 else:
     from verify_hysing_component_mass import component_inventory
+    from hysing_capillary_work import matched_forces
     from hysing_moment_repair import repair
-    from verify_hysing_featflow import records, SOURCE
+    from verify_hysing_featflow import records, SOURCE, polygon_gas_loop, satellite_offsets
     from verify_hysing_geometric_overlap import advance
     from verify_hysing_moment_history import plic_moments
     from verify_hysing_moment_step import trial
@@ -65,6 +67,7 @@ class FeedbackSolver(TwoPhaseSolver):
     corrected = False
     moment_curvature = False
     align_moment_normals = False
+    match_work = False
 
     def _advect_vof(self,dt):
         if self.mode!="moments":
@@ -86,11 +89,20 @@ class FeedbackSolver(TwoPhaseSolver):
         if self.tp.csf_balance=="facet_stress":
             return facet_surface_stress_forces(self.alpha,self.props.sigma,self.dx,self.dy,
                     phase_moments=-self.moments,align_moment_normals=self.align_moment_normals)
-        return balanced_csf_face_forces(self.alpha,self.props.sigma,self.dx,self.dy,
+        balanced=balanced_csf_face_forces(self.alpha,self.props.sigma,self.dx,self.dy,
             smoothing=self.tp.csf_smoothing,curvature=self.tp.csf_curvature,
             right_angle_sidewalls=self.tp.csf_right_angle_sidewalls,
             mixed_cell_weighting=self.tp.csf_mixed_cell_weighting,phase_moments=-self.moments,
             align_moment_normals=self.align_moment_normals,facet_radius=self.tp.csf_facet_radius)
+        if self.match_work:
+            stress=facet_surface_stress_forces(self.alpha,self.props.sigma,self.dx,self.dy,
+                    phase_moments=-self.moments,align_moment_normals=self.align_moment_normals)
+            budget={}
+            forces=matched_forces(self.alpha,balanced,stress,self.dx,self.dy,diagnostics=budget)
+            if hasattr(self,"work_history"):
+                self.work_history.append(dict(start_s=self.time,**budget))
+            return forces
+        return balanced
 
     def _mass_transport_step(self,dt):
         previous=self.moments
@@ -119,7 +131,7 @@ def fragment_areas(gas,h):
                  excluded_m2=row["excluded_gas_m2"]) for row in rows]
 
 
-def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2,surface_stress=False):
+def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2,surface_stress=False,match_work=False,paired_forces=False):
     import copy
     base=make_hysing_solver(2,n,"plic",solver_type=FeedbackSolver,mass_momentum=True,conservative_stress=True,
                             harmonic_vertex=True,flux_corrected_momentum=True,implicit_viscous_stress=True,
@@ -131,19 +143,40 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
                 base.tp.csf_curvature="component_facet"
     while base.time<start:
         base.step(min(start-base.time,base.stable_time_step()))
-    solvers={key:copy.deepcopy(base) for key in ("baseline","plic_donor","moments")}
+    keys=["baseline","plic_donor","moments"]
+    if paired_forces:
+        keys.append("balanced_moments")
+    solvers={key:copy.deepcopy(base) for key in keys}
     for key,s in solvers.items():
-        s.mode=key
+        s.mode="moments" if key=="balanced_moments" else key
         s.corrected=corrected
-        s.moment_curvature=moment_curvature or align_moment_normals
+        s.match_work=match_work and key=="moments"
+        if match_work:
+            s.work_history=[]
+        s.moment_curvature=moment_curvature or align_moment_normals or match_work
         s.align_moment_normals=align_moment_normals
-        if key=="moments":
+        if s.mode=="moments":
+            s.moments=plic_moments(base.alpha)
             s.tp.csf_facet_radius=facet_radius
-            if surface_stress:
+            if surface_stress and key=="moments":
                 s.tp.csf_balance="facet_stress"
-    solvers["moments"].moments=plic_moments(base.alpha)
     reference={g:(polygon_cell_moments(traces,base.nx,base.ny,base.dx,base.dy),hashes)
                for g,_,traces,hashes in records(directory,2)}
+    snapshots=[]
+    if paired_forces:
+        native_tp=next(traces for group,_,traces,_ in records(directory,2) if group=="TP2D")
+        native=[polygon_gas_loop(points) for points in native_tp]
+    def observe():
+        state={}
+        for key,s in solvers.items():
+            inventory=component_inventory(s.alpha,s.dx,s.dy,(.1,.5),4,
+                                          gas_moments=s.moments if s.mode=="moments" else None)
+            state[key]=[dict(threshold=row["threshold"],count=len(row["components"]),
+                             detached_m2=sum(c["area_m2"] for c in row["components"][1:]),
+                             satellites=satellite_offsets(native,row["components"])) for row in inventory]
+        snapshots.append(dict(time_s=solvers["baseline"].time,methods=state))
+    if paired_forces:
+        observe()
     steps=0
     peak_divergence=dict.fromkeys(solvers,0.)
     while solvers["baseline"].time<3.:
@@ -152,17 +185,21 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
             step=s.step(dt)
             peak_divergence[key]=max(peak_divergence[key],step["continuity"])
         steps+=1
+        if paired_forces:
+            observe()
     output={}
     for key,s in solvers.items():
         f=1.-s.alpha
-        m=s.moments if key=="moments" else plic_moments(s.alpha)
+        m=s.moments if s.mode=="moments" else plic_moments(s.alpha)
         errors={g:dict(area_l1_m2=float((f-a).abs().sum())*s.dx**2,
                        moment_l1_m3=float((m-b).abs().sum())*s.dx**3,
                        skirt=fraction_overlap(f,a,s.dx,s.dy)["skirt"]) for g,((a,b),_) in reference.items()}
         output[key]=dict(errors=errors,fragments=fragment_areas(f,s.dx),peak_divergence_per_s=peak_divergence[key],
                          gas_area_delta_m2=float((base.alpha-s.alpha).sum())*s.dx**2,
                          max_velocity_difference_from_baseline_m_s=max(float((getattr(s,k)-getattr(solvers["baseline"],k)).abs().max()) for k in ("u","v")))
-    return dict(cpd=n,surface_stress=surface_stress,facet_radius=facet_radius,corrected_momentum=corrected,moment_curvature=moment_curvature or align_moment_normals,aligned_normals=align_moment_normals,start_s=start,end_s=solvers["baseline"].time,steps=steps,methods=output,
+    if match_work:
+        output["moments"]["work_history"]=solvers["moments"].work_history
+    return dict(cpd=n,paired_history=snapshots,match_work=match_work,surface_stress=surface_stress,facet_radius=facet_radius,corrected_momentum=corrected,moment_curvature=moment_curvature or align_moment_normals,aligned_normals=align_moment_normals,start_s=start,end_s=solvers["baseline"].time,steps=steps,methods=output,
                 source=SOURCE,reference_fragments={g:fragment_areas(r[0][0],base.dx) for g,r in reference.items()},
                 files_sha256={g:r[1] for g,r in reference.items()})
 
@@ -176,8 +213,11 @@ if __name__=="__main__":
     parser.add_argument("--moment-curvature",action="store_true",help="orient surface tension facets with the transported phase moments")
     parser.add_argument("--aligned-moment-curvature",action="store_true",help="weight the moment orientation by its alignment with ELVIRA")
     parser.add_argument("--facet-radius",type=int,choices=(1,2),default=2,help="curvature fit radius in the phase-moment branch")
-    parser.add_argument("--surface-stress",action="store_true",help="use the conservative facet stress in the phase-moment branch")
+    force=parser.add_mutually_exclusive_group()
+    force.add_argument("--match-work",action="store_true",help="match affine facet-stress work on interior interface bands")
+    force.add_argument("--surface-stress",action="store_true",help="use the conservative facet stress in the phase-moment branch")
+    parser.add_argument("--paired-forces",action="store_true",help="include a balanced moment branch on the same steps and record detached gas at each endpoint")
     args=parser.parse_args()
     if args.cpd<8 or args.cpd%8 or not 1.5<=args.start<3.:
         parser.error("use a multiple of eight cells per diameter and a start time in [1.5,3)")
-    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius,args.surface_stress),indent=2,allow_nan=False))
+    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius,args.surface_stress,args.match_work,args.paired_forces),indent=2,allow_nan=False))

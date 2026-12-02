@@ -6,9 +6,11 @@ import numpy as np
 from tensorfvm.two_phase_vof import balanced_csf_face_forces,facet_surface_stress_forces
 
 if __package__:
+    from .hysing_capillary_work import matched_forces
     from .verify_ellipse_facet_curvature import ellipse_arcs
     from .verify_hysing_reference_grid import polygon_cell_moments
 else:
+    from hysing_capillary_work import matched_forces
     from verify_ellipse_facet_curvature import ellipse_arcs
     from verify_hysing_reference_grid import polygon_cell_moments
 
@@ -48,6 +50,8 @@ def run(n,ratio,angle_deg):
         for weighted in (False,True):
             fx,fy=balanced_csf_face_forces(1.-gas,1.,h,h,curvature="component_facet",phase_moments=-m,
                        align_moment_normals=True,facet_radius=radius,mixed_cell_weighting=weighted)
+            if radius==2 and not weighted:
+                base=(fx,fy)
             net,observed=mac_work(fx.numpy(),fy.numpy(),h)
             arms[f"radius{radius}_{'mixed' if weighted else 'mean'}"]=dict(net_force_per_sigma=net.tolist(),
                        torque_per_sigma_m=float(observed[0,1]-observed[1,0]),work_per_sigma_m=observed.tolist(),
@@ -55,8 +59,15 @@ def run(n,ratio,angle_deg):
     for name,moments in (("stress_elvira",None),("stress_aligned",-m)):
         fx,fy=facet_surface_stress_forces(1.-gas,1.,h,h,phase_moments=moments,align_moment_normals=moments is not None)
         net,observed=mac_work(fx.numpy(),fy.numpy(),h)
+        if name=="stress_aligned":
+            target=(fx,fy)
         arms[name]=dict(net_force_per_sigma=net.tolist(),torque_per_sigma_m=float(observed[0,1]-observed[1,0]),
                         work_per_sigma_m=observed.tolist(),relative_work_error=float(np.linalg.norm(observed-exact)/np.linalg.norm(exact)))
+    corrected=matched_forces(1.-gas,base,target,h,h)
+    net,observed=mac_work(*(f.numpy() for f in corrected),h)
+    arms["matched_work"]=dict(net_force_per_sigma=net.tolist(),torque_per_sigma_m=float(observed[0,1]-observed[1,0]),
+                               work_per_sigma_m=observed.tolist(),relative_work_error=float(np.linalg.norm(observed-exact)/np.linalg.norm(exact)),
+                               relative_correction_l1=float(sum((a-b).abs().sum() for a,b in zip(corrected,base))/sum(f.abs().sum() for f in base)))
     return dict(cells=n,axis_ratio=ratio,angle_deg=angle_deg,analytic_work_per_sigma_m=exact.tolist(),
                 quadrature_change_m=float(np.max(abs(exact-analytic_work(radii,angle,16)))),methods=arms)
 

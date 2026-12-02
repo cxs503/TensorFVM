@@ -1471,3 +1471,32 @@ def test_facet_stresses_have_zero_resultant_and_correct_affine_work():
     assert abs(stress["torque_per_sigma_m"])<3e-14
     assert stress["relative_work_error"]<.01
     assert report["quadrature_change_m"]<1.e-10
+
+
+def test_capillary_work_matching_keeps_separate_interfaces_and_skips_wall_contact():
+    import numpy as np
+    import torch
+    from scripts.hysing_capillary_work import matched_forces
+    from scripts.verify_ellipse_capillary_work import mac_work
+    from tensorfvm.two_phase_vof import balanced_csf_face_forces,facet_surface_stress_forces
+    from scripts.verify_hysing_reference_grid import polygon_cell_moments
+
+    h=.025
+    angle=np.arange(512)*2*np.pi/512
+    boundary=np.stack((.095*np.cos(angle),.06*np.sin(angle)),axis=1)
+    loops=[(boundary+centre).tolist() for centre in ((.29,.37),(.70,.61))]
+    gas,m=polygon_cell_moments(loops,40,40,h,h)
+    alpha=1.-gas
+    base=balanced_csf_face_forces(alpha,1.,h,h,curvature="component_facet",phase_moments=-m,align_moment_normals=True)
+    target=facet_surface_stress_forces(alpha,1.,h,h,phase_moments=-m,align_moment_normals=True)
+    result=matched_forces(alpha,base,target,h,h)
+    for region in (slice(None,20),slice(20,None)):
+        measured=mac_work(*(f[:,region].numpy() for f in result),h)
+        expected=mac_work(*(f[:,region].numpy() for f in target),h)
+        for a,b in zip(measured,expected):
+            np.testing.assert_allclose(a,b,atol=2.e-13,rtol=0.)
+    # Move the first interface within the wall band and keep the second separate.
+    alpha[:,:13]=alpha[:,12:13].clone()
+    fixed=matched_forces(alpha,base,target,h,h)
+    for before,after in zip(base,fixed):
+        torch.testing.assert_close(after[:,:19],before[:,:19])
