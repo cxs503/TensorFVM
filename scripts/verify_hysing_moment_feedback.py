@@ -3,10 +3,12 @@ import argparse
 import json
 from pathlib import Path
 
+import numpy as np
 import torch
 from tensorfvm.two_phase_solver import TwoPhaseSolver, dual_donor_increment
 from tensorfvm.two_phase_vof import balanced_csf_face_forces,facet_surface_stress_forces,sharp_facet_pressure_forces
 from tensorfvm.twophase_gap import make_hysing_solver
+from tensorfvm.twophase_gap.hysing_gate import bubble_metrics
 
 if __package__:
     from .verify_hysing_reference_spread import area_envelope_budget, SKIRT_CUT_M
@@ -32,6 +34,23 @@ else:
     from verify_hysing_moment_step import trial
     from verify_hysing_reference_grid import fraction_overlap, polygon_cell_moments
     from verify_hysing_satellite_sampling import satellite_windows, window_inventory, window_step_fluxes, summarize_window_fluxes
+
+
+def terminal_rise_observations(alpha, velocity, moments, dx, dy, time, histories):
+    """Compare cell-average and subcell observations on one accepted state."""
+    result = {}
+    for label, supplied in (("cell_centre", None), ("subcell", moments)):
+        row = bubble_metrics(alpha, dx, dy, vertical_face_velocity=velocity,
+                             centered_gas_moments=supplied, compute_circularity=False)
+        result[label] = {"centroid_y_m": row["yc"], "rise_velocity_m_s": row["rise_velocity"]}
+    published = {}
+    for group, table in histories.items():
+        if not table[0, 0] <= time <= table[-1, 0]:
+            raise ValueError("published data must cover the observation time")
+        published[group] = {"centroid_y_m": float(np.interp(time, table[:, 0], table[:, 3])),
+                            "rise_velocity_m_s": float(np.interp(time, table[:, 0], table[:, 4]))}
+    result["published"] = published
+    return result
 
 
 def advance_phase_moments(gas, moments, u, v, dt, h, subcycles, **transport_options):
@@ -253,6 +272,7 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
     native_records = list(records(directory,2))
     reference={g:(polygon_cell_moments(traces,base.nx,base.ny,base.dx,base.dy),hashes)
                for g,_,traces,hashes in native_records}
+    histories = {group: history for group, history, _, _ in native_records}
     snapshots=[]
     record_history=paired_forces or paired_momentum or paired_phase
     if record_history:
@@ -331,12 +351,13 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
             "skirt": area_envelope_budget(f[:skirt_rows], ordered[:, :skirt_rows], s.dx*s.dy),
         }
         if paired_phase:
+            output[key]["terminal_rise_observations"] = terminal_rise_observations(
+                s.alpha, s.v, m, s.dx, s.dy, s.time, histories)
             output[key]["satellite_windows"] = window_inventory(f,windows,s.dx,m)
             if window_fluxes and key in ("plic_donor","moments","reconstructed_moments","volume_fit_moments"):
                 output[key]["window_flux_budget"] = summarize_window_fluxes(snapshots,key)
     reference_holdout = None
     if paired_phase:
-        histories = {g:history for g,history,_,_ in native_records}
         reference_holdout = summarize_phase_trajectories(output, snapshots, histories, trajectory_start=trajectory_start)
     for key,s in solvers.items():
         if s.match_work:

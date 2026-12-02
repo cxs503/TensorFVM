@@ -99,3 +99,20 @@ tensorfvm-hysing-trajectory docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/hysing_tr
 ~~~
 
 A clean wheel installation reproduced all 25 archived Case 1 samples through 0.5 s at 8 cells per diameter, including their integration brackets and signed errors. Substituting Case 2 in the same command produced 18 samples. The Jacobi pressure option runs with the standard solver dependencies. AMG uses the optional `tensorfvm[amg]` dependencies.
+
+### Terminal rise velocity from accepted phase moments
+
+At 3 s, measure the same accepted velocity field twice. The cell-centred average weights the mean of the two vertical face velocities by the gas fraction. The subcell integral adds each centered vertical gas moment times the top-minus-bottom face velocity, then divides by total gas fraction. For the moment solvers the input is the transported, repaired gas moment at the accepted step. Native PLIC uses its reconstructed cut. An analytic horizontal gas layer in an affine velocity field checks the weighting and its sign.
+
+The published terminal velocities of TP2D, FreeLIFE and MooNMD are 216.815, 205.356 and 213.172 mm/s. The 8- and 16-cell runs use the paired LVIRA comparison and the 32-cell run uses the native PLIC/moment comparison. Each pair of measurements below comes from the same state.
+
+| Cells per diameter | Transport | Cell-centred (mm/s) | Subcell (mm/s) |
+|---:|---|---:|---:|
+| 8 | Native PLIC | 184.916 | 185.715 |
+| 8 | Transported moments | 167.128 | 167.451 |
+| 16 | Native PLIC | 205.333 | 205.535 |
+| 16 | Transported moments | 212.110 | 212.254 |
+| 32 | Native PLIC | 219.686 | 219.754 |
+| 32 | Transported moments | 216.625 | 216.713 |
+
+At 16 cells the native result changes from just below the lowest published value to just inside the range. At 32 cells native PLIC remains above all three references and the transported-moment branch remains inside. Run the paired feedback driver with the controls recorded in the artifact and inspect `methods.*.terminal_rise_observations`. [Velocities, centroid heights and reference digests](artifacts/leg_hysing/accepted_subcell_observations.json)

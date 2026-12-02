@@ -389,7 +389,8 @@ def interface_bounds(alpha: torch.Tensor, dx: float, dy: float) -> dict:
 
 
 def bubble_metrics(alpha: torch.Tensor, dx: float, dy: float, *, vertical_face_velocity=None,
-                   compute_circularity: bool = True, subcell_reconstruction: str | None = None) -> dict:
+                   compute_circularity: bool = True, subcell_reconstruction: str | None = None,
+                   centered_gas_moments: torch.Tensor | None = None) -> dict:
     """Compute bubble shape and position metrics from the liquid fraction field.
 
     The solver stores ``alpha = liquid fraction``, so the bubble is ``1 - alpha``.
@@ -397,6 +398,8 @@ def bubble_metrics(alpha: torch.Tensor, dx: float, dy: float, *, vertical_face_v
     the gas-volume-weighted rise velocity. Empty gas has no mean velocity.
     With subcell_reconstruction="youngs" or "elvira", integrate position and
     linearly interpolated MAC vertical velocity over the reconstructed gas.
+    Alternatively supply dimensionless centered gas first moments (ny, nx, 2)
+    from phase transport to integrate the same affine fields directly.
     Set compute_circularity=False to omit contour extraction and its result.
     """
     bubble = 1.0 - alpha
@@ -411,6 +414,12 @@ def bubble_metrics(alpha: torch.Tensor, dx: float, dy: float, *, vertical_face_v
     total = bubble_np.sum()
     metrics = {"volume": volume, "xc": 0.0, "yc": 0.0}
     gas_moments = None
+    if centered_gas_moments is not None:
+        if subcell_reconstruction is not None:
+            raise ValueError("select reconstruction or supplied gas moments")
+        if centered_gas_moments.shape != (*alpha.shape, 2) or not torch.isfinite(centered_gas_moments).all():
+            raise ValueError("centered gas moments must be finite with shape (ny, nx, 2)")
+        gas_moments = centered_gas_moments.detach().cpu().numpy()
     if subcell_reconstruction is not None:
         from tensorfvm.vof_plic import cut_centered_moments, reconstruct
 
