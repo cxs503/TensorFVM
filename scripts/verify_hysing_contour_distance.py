@@ -72,16 +72,44 @@ def compare(alpha, dx, dy, checkout, spacing=.0005):
     return out
 
 
+def plot_satellites(interfaces, checkout, output):
+    """Overlay the numerical contours on the same two TP2D satellites at each resolution."""
+    import matplotlib.pyplot as plt
+
+    traces = next(lines for name, _, lines in reference_traces(checkout) if name == "TP2D")
+    fig, axes = plt.subplots(1, len(interfaces), figsize=(3.3*len(interfaces), 3.8),
+                             sharex=True, sharey=True, squeeze=False, layout="constrained")
+    for axis, (n, numerical) in zip(axes[0], interfaces.items()):
+        for j, line in enumerate(traces):
+            points = np.asarray(line + line[:1])
+            axis.plot(*points.T, color="#ad3c1e", linestyle="--", linewidth=1.5,
+                      label="TP2D" if j == 0 else None)
+        for j, line in enumerate(numerical):
+            axis.plot(*line.T, color="#195a83", linewidth=1.4, label="TensorFVM" if j == 0 else None)
+        axis.axhline(.8125, color="0.55", linestyle=":", linewidth=1.)
+        axis.set(xlim=(.10,.90), ylim=(.50,1.10), aspect="equal", xlabel="x (m)",
+                 title=f"{n} cells per diameter")
+    axes[0, 0].set_ylabel("y (m)")
+    axes[0, 0].legend(frameon=False, loc="lower center", ncol=2, fontsize=8)
+    fig.savefig(output, dpi=160)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("checkout", type=Path)
     parser.add_argument("--cpd", nargs="+", type=int, default=[16, 32, 64])
     parser.add_argument("--spacing", type=float, default=.0005)
+    parser.add_argument("--plot", type=Path, help="save the TP2D satellite contour comparison")
     args = parser.parse_args()
-    runs = {}
+    runs, interfaces = {}, {}
     for n in args.cpd:
         solver = make_hysing_solver(2, n, "plic", mass_momentum=True, harmonic_vertex=True,
                                     conservative_stress=True, pressure_preconditioner="amg")
         advance(solver, 3.)
         runs[n] = compare(solver.alpha, solver.dx, solver.dy, args.checkout, args.spacing)
+        if args.plot:
+            interfaces[n] = interface_contours(solver.alpha, solver.dx, solver.dy)
+    if args.plot:
+        plot_satellites(interfaces, args.checkout, args.plot)
     print(json.dumps(dict(spacing_m=args.spacing, runs=runs), indent=2, allow_nan=False))

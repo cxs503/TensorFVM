@@ -35,6 +35,10 @@ The last column puts the reference itself through exact cell averaging on the so
 
 At 64 cells, the two TP2D satellite boundaries are on average 327.88 and 327.29 mm from the closest numerical interface. The corresponding means for their own grid-sampled contours are 0.64 and 0.68 mm. The main TP2D boundary has a mean distance of only 3.50 mm to the numerical interface. The reverse maximum, 6.92 mm over the entire numerical contour, illustrates why checking only the computed interface can miss the absent satellites.
 
+The dotted line marks the 0.8125 m skirt cut in the overlay. Each panel shows the same physical coordinates.
+
+![TP2D satellite locations and computed contours at 3 s](artifacts/leg_hysing/tp2d_satellite_distances.png)
+
 ## Disagreement between the independent contours
 
 For each pair, integrate the union of both sets of digitized polygons and recover the common area by inclusion-exclusion. Grid faces split the integration intervals without approximating the polygon boundaries.
@@ -84,7 +88,7 @@ Use the Lethe checkout at revision `156cc051038a296fb16897f1a942c54d6b3b44ba`. S
 
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-python scripts/verify_hysing_contour_distance.py "$LETHE" --cpd 16 32 64
+python scripts/verify_hysing_contour_distance.py "$LETHE" --cpd 16 32 64 --plot /tmp/tp2d-satellites.png
 python scripts/verify_hysing_geometric_overlap.py "$LETHE" --cpd 16 32 --pressure-preconditioner jacobi
 python scripts/verify_hysing_geometric_overlap.py "$LETHE" --reference-pairs
 python scripts/verify_hysing_geometric_overlap.py "$LETHE" --reference-control --cpd 16 32 64 128
