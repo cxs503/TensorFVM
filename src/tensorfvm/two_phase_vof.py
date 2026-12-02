@@ -221,9 +221,10 @@ def balanced_csf_face_forces(
         nx = alpha.shape[1]
         columns = torch.arange(-width, nx+width, device=alpha.device).remainder(2*nx)
         alpha = alpha.index_select(1, torch.minimum(columns, 2*nx-1-columns))
-    if curvature == "graph_height":
+    if curvature in ("graph_height", "graph_variational"):
         from .two_phase_curvature import graph_height_curvature
-        kappa = graph_height_curvature(alpha, dx, dy, smoothing=smoothing)
+        kappa = graph_height_curvature(alpha, dx, dy, smoothing=smoothing,
+                                      variational=curvature == "graph_variational")
     elif curvature == "facet_normal":
         from .two_phase_curvature import facet_normal_curvature
         kappa = facet_normal_curvature(alpha, dx, dy, smoothing=smoothing)
@@ -239,7 +240,7 @@ def balanced_csf_face_forces(
     else:
         raise ValueError(
             f"unknown curvature model {curvature!r}; "
-            "expected 'divergence', 'height_function', 'adaptive_height', 'facet_normal', 'height_fourth', 'graph_height' or 'height_facet'")
+            "expected 'divergence', 'height_function', 'adaptive_height', 'facet_normal', 'height_fourth', 'graph_height', 'graph_variational' or 'height_facet'")
     if right_angle_sidewalls:
         kappa = kappa[:, width:width+nx]
         alpha = physical_alpha

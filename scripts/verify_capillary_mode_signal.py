@@ -30,7 +30,7 @@ if __name__ == "__main__":
     parser.add_argument("--ny", nargs="+", type=int, default=[30, 120])
     parser.add_argument("--nx", type=int, default=20)
     parser.add_argument("--periods", type=float, default=3.)
-    parser.add_argument("--curvature", choices=("adaptive_height","height_fourth","graph_height"), default="adaptive_height")
+    parser.add_argument("--curvature", choices=("adaptive_height","height_fourth","graph_height","graph_variational"), default="adaptive_height")
     parser.add_argument("--right-angle-sidewalls", action="store_true")
     parser.add_argument("--pure-capillary", action="store_true", help="measure only the zero-gravity branch")
     parser.add_argument("--amplitude", type=float, default=.005, help="initial cosine amplitude in metres")

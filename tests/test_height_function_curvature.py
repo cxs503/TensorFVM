@@ -402,3 +402,21 @@ def test_complete_column_curvature_falls_back_at_overturning_interfaces():
     alpha[6:17,3:16] = 1.
     alpha[6,4:15] = .7
     assert torch.equal(graph_height_curvature(alpha,.1,.2), adaptive_height_curvature(alpha,.1,.2))
+
+
+def test_variational_graph_curvature_is_derivative_of_polygonal_length():
+    from tensorfvm.two_phase_curvature import graph_height_curvature
+
+    nx, ny = 24, 40
+    dx, dy = .01, .013
+    x = (torch.arange(nx, dtype=torch.float64)+.5)*dx
+    h = .25 + .04*torch.cos(2.*math.pi*x/(nx*dx))
+    bottom = dy*torch.arange(ny, dtype=x.dtype)[:, None]
+    alpha = ((h-bottom)/dy).clamp(0., 1.)
+    # Reflect the endpoint columns for a zero wall slope.
+    padded = torch.cat((alpha[:, :1], alpha, alpha[:, -1:]), dim=1)
+    kappa = graph_height_curvature(padded, dx, dy, variational=True)[ny//2, 1:-1]
+    trial = h.clone().requires_grad_()
+    length = torch.sqrt(dx*dx + trial.diff().square()).sum()
+    expected, = torch.autograd.grad(length, trial)
+    torch.testing.assert_close(kappa*dx, expected, rtol=1.e-12, atol=1.e-12)

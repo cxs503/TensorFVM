@@ -269,7 +269,7 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
                        fallback)
 
 
-def graph_height_curvature(alpha, dx, dy, *, smoothing=3):
+def graph_height_curvature(alpha, dx, dy, *, smoothing=3, variational=False):
     """Curvature from liquid column depths on a single-valued horizontal interface.
 
     A three-column stencil uses the complete phase inventory in each column.
@@ -284,8 +284,14 @@ def graph_height_curvature(alpha, dx, dy, *, smoothing=3):
     valid = single[:-2] & single[1:-1] & single[2:]
     valid &= (orientation[:-2] == orientation[1:-1]) & (orientation[1:-1] == orientation[2:])
     depth = alpha.sum(dim=0)*dy
-    slope = (depth[2:]-depth[:-2])/(2.*dx)
-    kappa = -(depth[2:]-2.*depth[1:-1]+depth[:-2])/(dx**2*(1.+slope.square())**1.5)
+    if variational:
+        # Derivative of the resolved graph length with respect to column volume.
+        dh = depth.diff()
+        vertical_tangent = dh/torch.sqrt(dx*dx + dh.square())
+        kappa = -vertical_tangent.diff()/dx
+    else:
+        slope = (depth[2:]-depth[:-2])/(2.*dx)
+        kappa = -(depth[2:]-2.*depth[1:-1]+depth[:-2])/(dx**2*(1.+slope.square())**1.5)
     result = adaptive_height_curvature(alpha, dx, dy, smoothing=smoothing)
     result[:,1:-1] = torch.where(valid, kappa, result[:,1:-1])
     return result

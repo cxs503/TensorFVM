@@ -56,6 +56,7 @@ Set both phase viscosities to zero and retain the original 5 mm release, geometr
 | 20 × 30 | 0.2 | 541 | 0.02981 | +0.00086 |
 | 20 × 120 | 0.2 | 541 | 0.26280 | -0.00021 |
 | 20 × 240 | 0.2 | 721 | 0.37049 | +0.00017 |
+| 20 × 240 | 0.1 | 1520 | 0.37047 | +0.00015 |
 
 On the 20 × 240 mesh with physical viscosities, the exact sampled oscillator biases the fitted rate by +0.00119 s⁻¹. The measured excess over theory is 0.21333 s⁻¹. Removing both viscosities yields 0.37049 s⁻¹ at the original Courant limit. On 40 × 240 with physical viscosities, Jacobi and AMG both give 0.23262 s⁻¹ over 1,561 steps. Horizontal refinement from 20 to 40 columns leaves the damping discrepancy open.
 
@@ -65,8 +66,20 @@ At each observation, integrate kinetic energy over staggered face volumes with p
 
 | Mesh | Liquid ν (m²/s) | Initial energy (J/m) | Initial reference (J/m) | Final kinetic fraction | Final surface fraction | Final total fraction |
 |---|---:|---:|---:|---:|---:|---:|
+| 20 × 120 | 0.0e+00 | 0.00017647 | 0.00017934 | 0.2644 | 0.0386 | 0.3030 |
 | 20 × 30 | 0.0e+00 | 0.00017647 | 0.00017934 | 0.4101 | 0.4415 | 0.8516 |
+| 20 × 120 | 1.0e-06 | 0.00017647 | 0.00017934 | 0.2168 | 0.0586 | 0.2754 |
+| 20 × 240 | 1.0e-06 | 0.00017647 | 0.00017934 | 0.1206 | 0.1114 | 0.2321 |
 | 20 × 30 | 1.0e-06 | 0.00017647 | 0.00017934 | 0.4041 | 0.4453 | 0.8494 |
+
+## Variational curvature
+
+The optional `graph_variational` curvature differentiates the length of the piecewise linear surface with respect to liquid column volume. Each column receives the difference of the vertical unit tangents of the two adjacent segments, divided by the column width. A regression independently differentiates the polygon length using automatic differentiation, including the two reflected endpoints. Columns with multiple phase crossings retain the adaptive height fallback. The table pairs conventional graph curvature with the variational option under otherwise identical settings. [Variational curvature wave histories](artifacts/atmospheric_variational_curvature.json)
+
+| Mesh | Viscosity | Modal decay, original / variational (s⁻¹) | Final energy fraction, original / variational |
+|---|---|---:|---:|
+| 20 × 30 | viscous | 0.02821 / 0.02835 | 0.8494 / 0.8488 |
+| 20 × 30 | inviscid | 0.02981 / 0.02996 | 0.8516 / 0.8510 |
 
 ## Atmospheric pressure projection
 
@@ -87,6 +100,13 @@ export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_capillary_mode_signal.py --nx 40 --ny 240 --periods 3 --right-angle-sidewalls --curvature graph_height --vof-scheme plic --pure-capillary --atmospheric-plic-compression --pressure-preconditioner amg
 python scripts/verify_capillary_mode_signal.py --ny 30 120 240 --periods 3 --right-angle-sidewalls --curvature graph_height --vof-scheme plic --pure-capillary --atmospheric-plic-compression --pressure-preconditioner amg --inviscid
 python scripts/verify_capillary_envelope_sampling.py docs/GAP-FVM-TWOPHASE/artifacts/atmospheric_capillary_inviscid.json
+for curvature in graph_height graph_variational; do
+  python scripts/verify_capillary_mode_signal.py --ny 30 120 240 --periods 3 --right-angle-sidewalls --curvature "$curvature" --vof-scheme plic --pure-capillary --atmospheric-plic-compression --pressure-preconditioner amg
+  python scripts/verify_capillary_mode_signal.py --ny 30 120 240 --periods 3 --right-angle-sidewalls --curvature "$curvature" --vof-scheme plic --pure-capillary --atmospheric-plic-compression --pressure-preconditioner amg --inviscid
+done
+for cfl in .1 .05; do
+  python scripts/verify_capillary_mode_signal.py --ny 240 --periods 3 --right-angle-sidewalls --curvature graph_height --vof-scheme plic --pure-capillary --atmospheric-plic-compression --pressure-preconditioner amg --inviscid --cfl "$cfl"
+done
 python scripts/verify_atmospheric_pressure_amg.py  # requires tensorfvm[amg]
 python scripts/verify_capillary_release.py
 for c in adaptive_height graph_height; do
