@@ -99,6 +99,8 @@ def compare_phase_runs(sampled, integrated, directory):
         "phase_curvature", "height_facet"
     ):
         raise ValueError("inconsistent phase curvature")
+    if sampled.get("affine_phase_velocity",False) != integrated.get("affine_phase_velocity",False):
+        raise ValueError("inconsistent phase velocity reconstruction")
     if sampled.get("uniform_residual",False) != integrated.get("uniform_residual",False):
         raise ValueError("inconsistent residual density")
     if sampled.get("transport_donor_moment", False) != integrated.get("transport_donor_moment", False):

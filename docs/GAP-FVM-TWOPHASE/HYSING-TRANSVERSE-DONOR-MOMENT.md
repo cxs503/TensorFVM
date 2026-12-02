@@ -96,3 +96,30 @@ With `--window-fluxes` the paired phase driver records gas storage and the inwar
 python scripts/verify_hysing_satellite_rotation.py "$FEATFLOW" --uniform-residual --cpd 16 32 64
 python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 8 --start 2 --paired-phase --material-momentum --exact-disc --phase-curvature height_parabola --window-fluxes --uniform-residual
 ```
+
+## Transverse velocity gradients in phase transport
+
+The optional affine velocity model reconstructs the normal speed at both ends of each MAC face. It averages opposing face slopes to obtain the cell's two transverse derivatives and integrates the coupled first-moment velocity source by the trapezoidal rule. The average is exact for spatially affine velocities. The low-order bound uses the mean face velocity. The two phase branches share an adaptive time step within each run, so enabling endpoint-based CFL control can change the time grid between runs.
+
+The analytic test transports the original left TP2D satellite in a prescribed trace-free linear velocity field. A matrix exponential maps the original vertices to an independent end contour. Polygon intersections give the target cell fractions and first moments. At 32 cells per initial bubble diameter the shear area error falls from 0.650% to 0.247% of the satellite area and the centroid error from 12.60 μm to roundoff. For rotation the area error falls from 1.824% to 1.524% at 32 cells but rises from 2.863% to 3.242% at 16. All gradients, time steps, signed centroid offsets and input hashes are in [the analytic record](artifacts/leg_hysing/affine_phase_moment_source.json).
+
+The coupled runs start from the common 2 s warm state with an exactly integrated initial disc and use material momentum and height/parabola curvature. The three area columns are terminal gas-area L1 errors in cm². The final column is the time RMS distance outside the three-code rise-speed envelope in mm/s.
+
+| Cells per diameter | Moment transport | TP2D | FreeLIFE | MooNMD | Speed |
+|---:|---|---:|---:|---:|---:|
+| 8 | Normal-linear | 701.36 | 623.11 | 653.73 | 42.76 |
+| 8 | Affine | 752.99 | 681.07 | 694.92 | 51.43 |
+| 16 | Normal-linear | 220.76 | 269.48 | 168.80 | 6.59 |
+| 16 | Affine | 242.49 | 270.70 | 181.74 | 7.03 |
+
+Both coupled grids give larger errors with affine transport. The option remains experimental. The [coupled record](artifacts/leg_hysing/coupled_affine_window_comparison.json) also contains the uniform-residual control, PLIC controls and all signed window transfers.
+
+```sh
+export PYTHONPATH=src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python scripts/verify_hysing_affine_moment_source.py "$FEATFLOW" --cpd 16 32 64
+for n in 8 16; do
+    for variant in '' --affine-phase-velocity --uniform-residual; do
+        python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd "$n" --start 2 --paired-phase --material-momentum --exact-disc --phase-curvature height_parabola --window-fluxes $variant
+    done
+done
+```

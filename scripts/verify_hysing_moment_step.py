@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from tensorfvm.vof_plic import cut_centered_moments, moment_aligned_normal, moment_face_transfers, reconstruct
+from tensorfvm.vof_plic import cut_centered_moments, moment_aligned_normal, moment_face_transfers, reconstruct, linear_half_face_velocities
 if __package__:
     from .hysing_moment_repair import repair
     from .verify_hysing_featflow import records,SOURCE
@@ -52,13 +52,40 @@ def limit_fluxes(f,face_data,low_tangents=None):
     return limited
 
 
-def trial(f,m,u,v,dt,h, *, compare_limiter=False, limited_fluxes=None, transport_donor_moment=False, uniform_residual=False):
+def centre_affine_source(f, m, new, euler_m, u, v, cross, dt, h):
+    """Crank-Nicolson update of the two coupled affine velocity sources."""
+    scale = .5*dt/h
+    xx,yy = scale*u.diff(dim=1),scale*v.diff(dim=0)
+    xy,yx = scale*cross[1],scale*cross[0]
+    dx,dy = (euler_m-m).unbind(-1)
+    mass = .5*scale*(new-f)
+    rx = mass*(u[:,:-1]+u[:,1:])+xx*dx+xy*dy
+    ry = mass*(v[:-1]+v[1:])+yx*dx+yy*dy
+    determinant = (1.-xx)*(1.-yy)-xy*yx
+    if bool((determinant.abs()<1.e-12).any()):
+        raise ValueError("singular affine phase velocity source at this time step")
+    increment = torch.stack((((1.-yy)*rx+xy*ry)/determinant,
+                             (yx*rx+(1.-xx)*ry)/determinant),dim=-1)
+    return euler_m+increment
+
+
+def trial(f,m,u,v,dt,h, *, compare_limiter=False, limited_fluxes=None, transport_donor_moment=False, uniform_residual=False, affine_velocity=False):
     """Unsplit face balance with the phase velocity source evaluated at the start."""
     source = torch.zeros_like(m)
     faces = []
     low_tangents = {} if transport_donor_moment else None
+    endpoints = linear_half_face_velocities(u,v,endpoints=True) if affine_velocity else None
+    cross = {}
     for axis,speed in ((1,u),(0,v)):
-        displacement = (speed*dt/h)[...,None].expand(*speed.shape,2)
+        if affine_velocity:
+            profile = endpoints[1-axis]
+            displacement = profile*(dt/h)
+            transverse = profile[...,1]-profile[...,0]
+            # Average opposing faces to obtain the transverse velocity gradient
+            # at the cell centre. It is exact for every affine velocity field.
+            cross[axis] = .5*(transverse.narrow(axis,0,f.shape[axis])+transverse.narrow(axis,1,f.shape[axis]))
+        else:
+            displacement = (speed*dt/h)[...,None].expand(*speed.shape,2)
         led = moment_face_transfers(f,m,displacement,axis=axis,uniform_residual=uniform_residual)
         interior = (slice(None),slice(1,-1)) if axis==1 else (slice(1,-1),slice(None))
         flux,tangent,low = (torch.zeros_like(speed) for _ in range(3))
@@ -76,6 +103,8 @@ def trial(f,m,u,v,dt,h, *, compare_limiter=False, limited_fluxes=None, transport
             low_tangents[axis] = transfer
         velocity = .5*(speed.narrow(axis,0,f.shape[axis])+speed.narrow(axis,1,f.shape[axis]))*f
         source[...,1-axis] = dt/h*(velocity+speed.diff(dim=axis)*m[...,1-axis])
+        if affine_velocity:
+            source[...,1-axis] += (dt/h)*cross[axis]*m[...,axis]
         faces.append((axis,flux,tangent,low))
     def update(face_data):
         new,updated = f.clone(),m+source
@@ -92,6 +121,8 @@ def trial(f,m,u,v,dt,h, *, compare_limiter=False, limited_fluxes=None, transport
         limited_fluxes.update({axis:flux for axis,flux,_,_ in bounded_faces})
     limited = update(bounded_faces)
     new,euler_m = limited
+    if affine_velocity:
+        return high,limited,(new,centre_affine_source(f,m,new,euler_m,u,v,cross,dt,h))
     centred = euler_m.clone()
     for axis,speed in ((1,u),(0,v)):
         # Trapezoidal velocity source on a linear MAC cell, solved implicitly

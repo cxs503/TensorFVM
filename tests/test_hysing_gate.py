@@ -1897,3 +1897,30 @@ def test_window_flux_budget_tracks_all_four_faces_and_peak_storage():
     assert summary["peak_gas_m2"] == pytest.approx(.038)
     assert max(abs(x) for x in summary["inward_m2"].values()) == 0.
     assert summary["max_step_residual_m2"] < 1.e-15
+
+
+@pytest.mark.parametrize("gradient", [((0.,1.),(0.,0.)), ((0.,-1.),(1.,0.)), ((.5,1.),(.25,-.5))])
+def test_affine_source_transports_global_centroid_with_coupled_trapezoid(gradient):
+    import numpy as np
+    import torch
+    from scripts.verify_hysing_reference_grid import polygon_cell_moments
+    from scripts.verify_hysing_moment_step import trial
+
+    n=12
+    points=np.array([[5.1,4.4],[7.5,5.2],[6.2,7.3]])
+    f,m=polygon_cell_moments([points],n,n,1.,1.)
+    edges=torch.arange(n+1,dtype=f.dtype)-6
+    cell=.5*(edges[1:]+edges[:-1])
+    x,y=torch.meshgrid(cell,cell,indexing="xy")
+    g=torch.tensor(gradient,dtype=f.dtype)
+    u=g[0,0]*edges[None,:]+g[0,1]*cell[:,None]
+    v=g[1,0]*cell[None,:]+g[1,1]*edges[:,None]
+    dt=.04
+    _,_,(new,first)=trial(f,m,u,v,dt,1.,compare_limiter=True,affine_velocity=True)
+    coords=torch.stack([x,y],dim=-1)
+    c0=(coords*f[...,None]+m).sum((0,1))/f.sum()
+    c1=(coords*new[...,None]+first).sum((0,1))/new.sum()
+    identity=torch.eye(2,dtype=f.dtype)
+    expected=torch.linalg.solve(identity-.5*dt*g,(identity+.5*dt*g)@c0)
+    torch.testing.assert_close(c1,expected,atol=1.e-13,rtol=0.)
+    assert float(new.sum()-f.sum()) == pytest.approx(0.,abs=1.e-14)
