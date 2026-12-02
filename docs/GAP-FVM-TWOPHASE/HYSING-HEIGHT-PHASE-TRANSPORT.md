@@ -8,6 +8,8 @@ Compare the full gas field with the three original polygons. Use four-neighbour 
 |---:|---|---:|---:|---:|---:|---:|---:|
 | 16 | native_plic | 60 | 237.88 | 271.18 | 184.49 | 233.81 | +49.22 |
 | 16 | phase_moments | 60 | 253.97 | 286.34 | 221.78 | 123.10 | +37.73 |
+| 32 | native_plic | 121 | 80.26 | 177.56 | 94.05 | 15.97 | -14.79 |
+| 32 | phase_moments | 121 | 166.80 | 212.41 | 149.92 | 14.81 | +17.25 |
 
 ## Error over the trajectory
 
@@ -21,6 +23,12 @@ Observe centroid and rise speed with the same gas-volume-weighted cell-centre ru
 | 16 | phase_moments | TP2D | 6.7348 | 0.0527 | 3.6228 | 8.5123 |
 | 16 | phase_moments | FreeLIFE | 6.8070 | 0.1411 | 4.9448 | 8.1258 |
 | 16 | phase_moments | MooNMD | — | 0.1012 | 3.1238 | 6.2401 |
+| 32 | native_plic | TP2D | 3.6831 | 0.1391 | 2.0287 | 2.3833 |
+| 32 | native_plic | FreeLIFE | 3.7554 | 0.2511 | 10.3648 | 9.2816 |
+| 32 | native_plic | MooNMD | — | 0.2086 | 2.4194 | 3.7619 |
+| 32 | phase_moments | TP2D | 3.6831 | 0.1604 | 0.0948 | 3.5254 |
+| 32 | phase_moments | FreeLIFE | 3.7554 | 0.2663 | 8.4040 | 5.9251 |
+| 32 | phase_moments | MooNMD | — | 0.2233 | 0.7686 | 1.7615 |
 
 The range spanned by the three reference groups varies with time. Insert all crossings of the measured and reference segments before integrating the time spent inside the range and the RMS distance outside it. This range describes inter-code spread. The archive also holds out each published group and compares it with the other two on the same interval. The last column uses cm² for area, millimetres for height, mm/s for speed and unitless circularity.
 
@@ -34,6 +42,14 @@ The range spanned by the three reference groups varies with time. Insert all cro
 | 16 | phase_moments | circularity | 40.04 | 0.0439 |
 | 16 | phase_moments | centroid_y_m | 100.00 | 0.0000 |
 | 16 | phase_moments | rise_velocity_m_s | 67.62 | 5.1202 |
+| 32 | native_plic | area_m2 | 0.00 | 3.6803 |
+| 32 | native_plic | circularity | 0.00 | 0.1328 |
+| 32 | native_plic | centroid_y_m | 0.00 | 2.0287 |
+| 32 | native_plic | rise_velocity_m_s | 46.66 | 1.7800 |
+| 32 | phase_moments | area_m2 | 0.00 | 3.6803 |
+| 32 | phase_moments | circularity | 0.00 | 0.1538 |
+| 32 | phase_moments | centroid_y_m | 72.30 | 0.0600 |
+| 32 | phase_moments | rise_velocity_m_s | 98.00 | 0.0400 |
 
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
@@ -42,3 +58,5 @@ python scripts/compare_hysing_momentum_history.py phase.json
 ```
 
 At 16 cells per diameter the centroid lies within the reference range throughout the final second on both branches. The rise speed lies inside it for 61.16% of the interval with native PLIC and 67.62% with transported moments. Both branches begin this interval with 0.19702148 m² of gas. The analytic initial disk has area π(0.25 m)² = 0.19634954 m², a difference of 6.72 cm². The factory's four-by-four subcell initialization is shared by the two branches. The `--exact-disc` option repeats the entire warm start with disk/cell intersection areas.
+
+On refinement from 16 to 32 cells per diameter, full-field area errors decrease against all three sources. At 32 cells the left component at half fraction contains only 15.97% of the original TP2D satellite area with PLIC and 14.81% with transported moments. The improved bulk rise speed and reduced terminal field error coexist with substantial missing detached gas at this threshold.
