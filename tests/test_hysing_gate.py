@@ -1373,3 +1373,48 @@ def test_terminal_contour_backtrace_reverses_noncommuting_velocity_steps():
     start,backflags=follow(end,history,1.,backward=True)
     np.testing.assert_allclose(start,points,atol=2e-15,rtol=0.)
     assert not flags.any() and not backflags.any()
+
+
+def test_facet_csf_even_wall_reflects_normal_moment_and_preserves_input():
+    import torch
+    from tensorfvm.vof_plic import cut_centered_moments,reconstruct
+    from tensorfvm.two_phase_vof import balanced_csf_face_forces
+
+    row,col=torch.meshgrid(torch.arange(14,dtype=torch.float64),torch.arange(9,dtype=torch.float64),indexing="ij")
+    alpha=(.5+.55*torch.sin(.43*col+.28*row)).clamp(0.,1.)
+    normal,_=reconstruct(alpha)
+    m=cut_centered_moments(alpha,normal)
+    original=m.clone()
+    mirrors=m.flip(1)*m.new_tensor([-1.,1.])
+    wide=torch.cat((alpha.flip(1),alpha,alpha.flip(1)),dim=1)
+    full=balanced_csf_face_forces(wide,.7,.04,.03,curvature="component_facet",
+                                  phase_moments=torch.cat((mirrors,m,mirrors),dim=1))
+    actual=balanced_csf_face_forces(alpha,.7,.04,.03,curvature="component_facet",
+                                    right_angle_sidewalls=True,phase_moments=m)
+    nx=alpha.shape[1]
+    torch.testing.assert_close(actual[0],full[0][:,nx:2*nx-1])
+    torch.testing.assert_close(actual[1],full[1][:,nx:2*nx])
+    torch.testing.assert_close(original,m)
+
+
+def test_moment_oriented_facet_curvature_resolves_off_grid_circle():
+    from scripts.verify_facet_moment_curvature import run
+
+    for aspect in (1.,1.5):
+        data=run(32,1024,aspect)
+        measures=data["methods"]
+        assert data["relative_polygon_area_error"]<1.e-5
+        assert measures["moments"]["weighted_relative_mae"]<.01
+        assert measures["moments"]["weighted_relative_mae"]<measures["elvira"]["weighted_relative_mae"]
+
+
+def test_moment_curvature_reduces_static_pressure_and_velocity_error():
+    pytest.importorskip("pyamg")
+    from scripts.verify_facet_moment_curvature import pressure_step
+
+    measures=pressure_step(32,1024)["methods"]
+    known,base,trial=(measures[name] for name in ("known","elvira","moments"))
+    assert known["spurious_speed_m_s"]<1e-12
+    assert trial["dt_s"]==base["dt_s"]
+    assert trial["relative_jump_error"]<.2*base["relative_jump_error"]
+    assert trial["spurious_speed_m_s"]<.1*base["spurious_speed_m_s"]

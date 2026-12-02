@@ -194,6 +194,7 @@ def balanced_csf_face_forces(
     curvature: str = "divergence",
     right_angle_sidewalls: bool = False,
     mixed_cell_weighting: bool = False,
+    phase_moments: torch.Tensor | None = None,
 ) -> tuple:
     """Balanced-force (Francois et al. 2006) CSF force sampled on MAC faces.
 
@@ -215,15 +216,26 @@ def balanced_csf_face_forces(
     The force is still applied on the original interior MAC faces.
     With mixed_cell_weighting, interpolate curvature with cell weights
     alpha*(1-alpha). If both cells are pure, use their arithmetic mean.
+    Facet models optionally use phase_moments[..., 0:2], the centred unit-cell
+    first moments of the alpha phase, to orient the reconstructed facets.
     """
     physical_alpha = alpha
+    if phase_moments is not None:
+        if curvature not in ("facet_normal", "oriented_facet", "component_facet"):
+            raise ValueError("phase moments require a facet curvature model")
+        if phase_moments.shape != (*alpha.shape, 2):
+            raise ValueError("supply two centred phase moments per cell")
     if right_angle_sidewalls:
         # Repeat the cell-centred even reflection for domains narrower than
         # the stencil. Include smoothing and the following normal derivatives.
         width = max(6 if curvature == "component_facet" else 5, smoothing+3)
         nx = alpha.shape[1]
         columns = torch.arange(-width, nx+width, device=alpha.device).remainder(2*nx)
-        alpha = alpha.index_select(1, torch.minimum(columns, 2*nx-1-columns))
+        source = torch.minimum(columns, 2 * nx - 1 - columns)
+        alpha = alpha.index_select(1, source)
+        if phase_moments is not None:
+            phase_moments = phase_moments.to(device=alpha.device).index_select(1, source)
+            phase_moments[..., 0] *= torch.where(columns < nx, 1., -1.)
     if curvature in ("graph_height", "graph_variational"):
         from .two_phase_curvature import graph_height_curvature
         kappa = graph_height_curvature(alpha, dx, dy, smoothing=smoothing,
@@ -232,7 +244,7 @@ def balanced_csf_face_forces(
         from .two_phase_curvature import facet_normal_curvature
         kappa = facet_normal_curvature(alpha, dx, dy, smoothing=smoothing,
                                       oriented=curvature == "oriented_facet",
-                                      preserve_enclosed=curvature == "component_facet")
+                                      preserve_enclosed=curvature == "component_facet", phase_moments=phase_moments)
     elif curvature in ("adaptive_height", "height_facet", "height_fourth"):
         from .two_phase_curvature import adaptive_height_curvature
         kappa = adaptive_height_curvature(alpha, dx, dy, smoothing=smoothing,

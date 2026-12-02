@@ -314,7 +314,7 @@ def _enclosed_interface(alpha, radius):
     return liquid | gas
 
 
-def facet_normal_curvature(alpha, dx, dy, *, smoothing=3, oriented=False, preserve_enclosed=False):
+def facet_normal_curvature(alpha, dx, dy, *, smoothing=3, oriented=False, preserve_enclosed=False, phase_moments=None):
     """Fit the variation of PLIC unit normals with position on a local 5×5 patch.
 
     On a circle the difference of two outward unit normals is exactly the
@@ -326,10 +326,15 @@ def facet_normal_curvature(alpha, dx, dy, *, smoothing=3, oriented=False, preser
     facet midpoint to avoid fitting across opposing sides of a thin layer.
     With preserve_enclosed, use all facet orientations for a small component
     surrounded by a single pure phase on the rim of a 13 × 13 neighbourhood.
+    Optional phase_moments are the integrals of (x-.5,y-.5) over the alpha
+    phase in unit-cell coordinates. They orient the facets where identifiable.
     """
-    from .vof_plic import reconstruct
+    from .vof_plic import moment_aligned_normal, plane_constant, reconstruct
 
     normal, cut = reconstruct(alpha, method="elvira")
+    if phase_moments is not None:
+        normal = moment_aligned_normal(alpha, phase_moments, normal)
+        cut = plane_constant(alpha, normal)
     nx, ny = normal.unbind(-1)
     # Clip p + t*(-ny,nx) against both coordinate slabs of the unit cell.
     px, py = cut * nx, cut * ny
