@@ -116,8 +116,11 @@ In the Case 2 feedback driver `--compare-reconstructed-transport` adds a copy of
 | 8 | 22 | Reconstructed moments | 643.76 | 593.74 | 575.53 | 40.394 |
 | 16 | 57 | Transported moments | 220.04 | 268.76 | 170.32 | 6.577 |
 | 16 | 57 | Reconstructed moments | 169.91 | 232.15 | 162.76 | 6.986 |
+| 32 | 120 | Transported moments | 128.57 | 205.10 | 100.82 | 0.765 |
+| 32 | 120 | Reconstructed moments | 92.17 | 183.58 | 96.66 | 2.081 |
+| 32 | 120 | Native PLIC | 88.29 | 182.11 | 96.15 | 1.961 |
 
-Reconstruction improves every terminal contour error on both grids. At 16 cells its speed RMS increases by 0.409 mm/s. The option remains a benchmark comparison while its effect on finer-grid dynamics is evaluated. Reproduce with `python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 16 --start 2 --paired-phase --material-momentum --exact-disc --phase-curvature height_parabola --window-fluxes --compare-reconstructed-transport`. [Common times, shared controls, reference hashes and per-branch flux and error budgets](artifacts/leg_hysing/paired_reconstructed_transport.json)
+Reconstruction improves every terminal contour error on all three grids. At 16 cells its speed RMS increases by 0.409 mm/s. At 32 cells the mean of the three terminal errors falls from 144.83 to 124.14 cm² while the lower skirt contribution rises from 42.02 to 42.16 cm². The net contour improvement is above the skirt. The rise-speed RMS increases by 1.316 mm/s. At this resolution native PLIC has the smallest terminal contour error against each reference, while transported moments give the lowest speed RMS. Reproduce with `python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 16 --start 2 --paired-phase --material-momentum --exact-disc --phase-curvature height_parabola --window-fluxes --compare-reconstructed-transport`. [Common times, shared controls, reference hashes and per-branch flux and error budgets](artifacts/leg_hysing/paired_reconstructed_transport.json)
 
 ## Fitting donor normals to neighbouring volume fractions
 
