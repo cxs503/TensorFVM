@@ -9,7 +9,7 @@ from tensorfvm.two_phase_solver import GridConfig, TwoPhaseConfig, TwoPhaseSolve
 from tensorfvm.twophase_gap.hysing_gate import HysingCase, bubble_metrics
 
 
-def make_hysing_solver(case_number, cpd, vof_scheme, *, bubble_units=False):
+def make_hysing_solver(case_number, cpd, vof_scheme, *, bubble_units=False, conservative_stress=False):
     # Hysing et al. 2009, Table I, DOI 10.1002/fld.1934. The common scales
     # are bubble diameter, liquid density, and the gravity velocity sqrt(gD).
     diameter, gravity, liquid_density, liquid_viscosity = .5, .98, 1000., 10.
@@ -18,6 +18,7 @@ def make_hysing_solver(case_number, cpd, vof_scheme, *, bubble_units=False):
     length, density, velocity = (diameter, liquid_density, speed) if bubble_units else (1., 1., 1.)
     mesh = GridConfig(nx=2*cpd, ny=4*cpd, length=1/length, height=2/length)
     config = TwoPhaseConfig(enabled=True, top_atmosphere=False, sealed_pressure_gauge=True, hysing_walls=True,
+        conservative_viscous_stress=conservative_stress,
         rho_liquid=liquid_density/density, rho_gas=gas_density/density,
         mu_liquid=liquid_viscosity/(density*velocity*length),
         mu_gas=gas_viscosity/(density*velocity*length), sigma=sigma/(density*velocity**2*length),
@@ -29,8 +30,9 @@ def make_hysing_solver(case_number, cpd, vof_scheme, *, bubble_units=False):
     return solver
 
 
-def compare(case_number, cpd, duration, vof_scheme):
-    solvers = [make_hysing_solver(case_number, cpd, vof_scheme, bubble_units=scaled)
+def compare(case_number, cpd, duration, vof_scheme, *, conservative_stress=False):
+    solvers = [make_hysing_solver(case_number, cpd, vof_scheme, bubble_units=scaled,
+                                  conservative_stress=conservative_stress)
                for scaled in (False, True)]
     si, scaled = solvers
     diameter = 0.5
@@ -83,10 +85,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--duration", type=float, default=.1, help="end time in seconds")
     parser.add_argument("--vof-scheme", choices=("donor_cell", "upwind", "plic"), default="donor_cell")
+    parser.add_argument("--conservative-stress", action="store_true")
     args = parser.parse_args()
     if not math.isfinite(args.duration) or args.duration <= 0:
         parser.error("duration must be finite and positive")
-    runs = [compare(case, n, args.duration, args.vof_scheme) for case in (1, 2) for n in (8, 16)]
+    runs = [compare(case, n, args.duration, args.vof_scheme, conservative_stress=args.conservative_stress) for case in (1, 2) for n in (8, 16)]
     passed = all(row["passed"] for row in runs)
-    print(json.dumps(dict(vof_scheme=args.vof_scheme, runs=runs, passed=passed), indent=2, allow_nan=False))
+    print(json.dumps(dict(vof_scheme=args.vof_scheme, conservative_stress=args.conservative_stress, runs=runs, passed=passed), indent=2, allow_nan=False))
     raise SystemExit(0 if passed else 1)

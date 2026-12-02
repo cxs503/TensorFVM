@@ -185,8 +185,12 @@ class TwoPhaseConfig:
     sealed_pressure_gauge: bool = False
     # Hysing rectangle: impermeable free-slip sides and stationary no-slip lids.
     hysing_walls: bool = False
+    # Full symmetric viscous stress, including wall tractions in the mixed-wall box.
+    conservative_viscous_stress: bool = False
 
     def __post_init__(self):
+        if self.conservative_viscous_stress and not self.hysing_walls:
+            raise ValueError("conservative_viscous_stress requires hysing_walls")
         if self.hysing_walls and not self.sealed_pressure_gauge:
             raise ValueError("hysing_walls requires sealed_pressure_gauge")
         if self.sealed_pressure_gauge and (not self.enabled or self.top_atmosphere or self.side_outlet
@@ -836,6 +840,49 @@ class TwoPhaseSolver:
         self.u.masked_fill_(~self._u_active, 0)
         self.v.masked_fill_(~self._v_active, 0)
 
+    def _stress_viscosities(self):
+        """Vertex viscosities inside the box and at its two no-slip lids."""
+        mu = self.mu_field
+        vertex = 0.25 * (mu[:-1, :-1] + mu[1:, :-1] + mu[:-1, 1:] + mu[1:, 1:])
+        lids = 0.5 * (mu[[0, -1], :-1] + mu[[0, -1], 1:])
+        return vertex, lids
+
+    def _stress_viscous_rate(self):
+        """Maximum absolute row sum bound for the density-scaled stress operator."""
+        mu, rho = self.mu_field, self.rho_field
+        vertex, lids = self._stress_viscosities()
+        shear_mu = torch.zeros((self.ny+1, self.nx+1), dtype=mu.dtype, device=mu.device)
+        shear_mu[1:-1, 1:-1] = vertex
+        shear_mu[[0, -1], 1:-1] = lids
+        # Each normal stress difference couples two same-component faces per
+        # cell. Each shear stress also couples two transverse faces per vertex.
+        mu_x = mu[:, :-1] + mu[:, 1:]
+        mu_y = mu[:-1] + mu[1:]
+        adjacent_y = shear_mu[1:, 1:-1] + shear_mu[:-1, 1:-1]
+        adjacent_x = shear_mu[1:-1, 1:] + shear_mu[1:-1, :-1]
+        row_u = (4*mu_x/self.dx**2 + 2*adjacent_y*(1/self.dy**2 + 1/(self.dx*self.dy)))
+        row_v = (4*mu_y/self.dy**2 + 2*adjacent_x*(1/self.dx**2 + 1/(self.dx*self.dy)))
+        return max((2*row_u/(rho[:, :-1] + rho[:, 1:])).max().item(),
+                   (2*row_v/(rho[:-1] + rho[1:])).max().item())
+
+    def _hysing_stress_forces(self, u, v):
+        """Full Newtonian stress on all evolved faces of the mixed-wall box."""
+        mu = self.mu_field
+        normal_x = 2.0 * mu * (u[:, 1:] - u[:, :-1]) / self.dx
+        normal_y = 2.0 * mu * (v[1:] - v[:-1]) / self.dy
+        shear = mu.new_zeros((self.ny+1, self.nx+1))
+        vertex_mu, lids = self._stress_viscosities()
+        shear[1:-1, 1:-1] = vertex_mu * ((u[1:, 1:-1] - u[:-1, 1:-1]) / self.dy
+                                        + (v[1:-1, 1:] - v[1:-1, :-1]) / self.dx)
+        # Vertical walls carry no shear. At the lids the half-cell gradient
+        # supplies tangential traction and v vanishes along the whole wall.
+        shear[0, 1:-1] = 2*lids[0] * u[0, 1:-1] / self.dy
+        shear[-1, 1:-1] = -2*lids[1] * u[-1, 1:-1] / self.dy
+        return ((normal_x[:, 1:] - normal_x[:, :-1]) / self.dx
+                + (shear[1:, 1:-1] - shear[:-1, 1:-1]) / self.dy,
+                (normal_y[1:] - normal_y[:-1]) / self.dy
+                + (shear[1:-1, 1:] - shear[1:-1, :-1]) / self.dx)
+
     def _advective_accel(self, order: int = 1):
         """Advective acceleration ``u·∇u`` on the interior MAC faces.
 
@@ -980,7 +1027,9 @@ class TwoPhaseSolver:
         * capillary wave: ``dt ≤ c·sqrt(ρ_l h³/(2πσ))`` (Brackbill et al. 1992).
 
         When convection is included in the momentum predictor, the advective
-        and diffusive rates share its explicit step budget.
+        and diffusive rates share its explicit step budget. The full-stress
+        option bounds the density-scaled viscous matrix using its row sums,
+        including lid traction and the coupling between velocity components.
 
         ``h = min(dx, dy)``.  Returns a positive finite float; callers that step
         manually must respect it or the interface transport raises (PLIC
@@ -990,7 +1039,13 @@ class TwoPhaseSolver:
         umax = max(float(self.u.abs().max()), float(self.v.abs().max()))
         dt_cfl = cfl * h / umax if umax > 0.0 else math.inf
         dt_visc = math.inf
-        if self.props is not None and self.mu_field is not None:
+        if self.tp.conservative_viscous_stress:
+            # The negative stress operator is self-adjoint in the face mass
+            # inner product. Forward Euler's negative-real limit is 2/rate.
+            rate = self._stress_viscous_rate()
+            if rate > 0:
+                dt_visc = 8.0 * viscous_safety / rate
+        elif self.props is not None and self.mu_field is not None:
             nu_max = float((self.mu_field / self.rho_field.clamp_min(1e-12)).max())
             if nu_max > 0.0:
                 dt_visc = viscous_safety * h * h / nu_max
@@ -1246,16 +1301,19 @@ class TwoPhaseSolver:
         vw, ve = v_cols[1:-1, :-2], v_cols[1:-1, 2:]
         uw, ue = u_old[span, :-2], u_old[span, 2:]
         vs, vn = v_old[:-2, span], v_old[2:, span]
-        lap_u = (uw - 2*u + ue) / self.dx**2 + (us - 2*u + un) / self.dy**2
-        lap_v = (vw - 2*v + ve) / self.dx**2 + (vs - 2*v + vn) / self.dy**2
         rho_u = 0.5 * (rho[span, :-1] + rho[span, 1:])
         rho_v = 0.5 * (rho[:-1, span] + rho[1:, span])
-        mu_u = 0.5 * (mu[span, :-1] + mu[span, 1:])
-        mu_v = 0.5 * (mu[:-1, span] + mu[1:, span])
+        if self.tp.conservative_viscous_stress:
+            visc_u, visc_v = self._hysing_stress_forces(u_old, v_old)
+        else:
+            lap_u = (uw - 2*u + ue) / self.dx**2 + (us - 2*u + un) / self.dy**2
+            lap_v = (vw - 2*v + ve) / self.dx**2 + (vs - 2*v + vn) / self.dy**2
+            visc_u = 0.5 * (mu[span, :-1] + mu[span, 1:]) * lap_u
+            visc_v = 0.5 * (mu[:-1, span] + mu[1:, span]) * lap_v
         grad_u = (self.p[span, 1:] - self.p[span, :-1]) / self.dx
         grad_v = (self.p[1:, span] - self.p[:-1, span]) / self.dy
-        du_dt = (mu_u * lap_u - grad_u) / rho_u
-        dv_dt = (mu_v * lap_v - grad_v) / rho_v
+        du_dt = (visc_u - grad_u) / rho_u
+        dv_dt = (visc_v - grad_v) / rho_v
         if self.tp.pressure_form == "reduced" and self.props is not None:
             dv_dt -= (rho_v - self.props.rho_liquid) / rho_v * self.tp.gravity
         else:

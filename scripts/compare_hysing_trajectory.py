@@ -25,8 +25,8 @@ def compare_shape(solver, reference):
         for group, data in reference.items()})
 
 
-def compare(case, cpd, references, shape_reference=None):
-    solver = make_hysing_solver(case, cpd, 'plic')
+def compare(case, cpd, references, shape_reference=None, *, conservative_stress=False):
+    solver = make_hysing_solver(case, cpd, 'plic', conservative_stress=conservative_stress)
     history = [observables(solver)]
     while solver.time < 3.0:
         solver.step(min(3.0 - solver.time, solver.stable_time_step()))
@@ -55,11 +55,13 @@ if __name__ == "__main__":
     parser.add_argument("--cases", nargs="+", type=int, choices=(1, 2), default=[1, 2])
     parser.add_argument("--cpd", nargs="+", type=int, default=[8, 16], help="cells per bubble diameter")
     parser.add_argument("--shape", action="store_true", help="compare the final 0.5 contour extents")
+    parser.add_argument("--conservative-stress", action="store_true")
     args = parser.parse_args()
     if min(args.cpd) < 1:
         parser.error("--cpd must be positive")
     reference = json.loads(REFERENCE.read_text())
     shapes = json.loads(REFERENCE.with_name("hysing_shape_reference.json").read_text())["cases"] if args.shape else {}
-    runs = [compare(case, n, reference["cases"][str(case)], shapes.get(str(case)))
+    runs = [compare(case, n, reference["cases"][str(case)], shapes.get(str(case)),
+                    conservative_stress=args.conservative_stress)
             for case in args.cases for n in args.cpd]
-    print(json.dumps(dict(source=reference['source'], runs=runs), indent=2, allow_nan=False))
+    print(json.dumps(dict(source=reference['source'], conservative_stress=args.conservative_stress, runs=runs), indent=2, allow_nan=False))

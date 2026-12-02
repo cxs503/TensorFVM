@@ -75,3 +75,70 @@ def test_side_column_predicts_vertical_acceleration(scheme, monkeypatch):
 
     monkeypatch.setattr(s, "_projection_pressure", inspect_predictor)
     s.step(dt)
+
+
+def test_variable_viscosity_shear_supplies_body_acceleration(monkeypatch):
+    grid = GridConfig(nx=16, ny=32, length=1., height=2.)
+    cfg = TwoPhaseConfig(enabled=True, top_atmosphere=False, sealed_pressure_gauge=True,
+                         hysing_walls=True, conservative_viscous_stress=True,
+                         mu_liquid=3., mu_gas=1., rho_liquid=1., rho_gas=1.)
+    s = TwoPhaseSolver(grid, cfg)
+    y = (torch.arange(s.ny, dtype=s.u.dtype) + 0.5) * s.dy
+    # Choose the fraction yielding mu=1+y under harmonic viscosity mixing.
+    alpha = (1. - 1. / (1. + y)) / (1. - 1./3.)
+    s.set_alpha(alpha[:, None].expand_as(s.alpha))
+    s.u[:, 1:-1] = y[:, None]
+    dt = s.stable_time_step()
+    projection = s._projection_pressure
+
+    def inspect_predictor(u, v, dt):
+        # div(tau)_x = d(mu * du/dy)/dy = 1 away from wall closures.
+        measured = (u[1:-1, 2:-2] - y[1:-1, None]) / dt
+        torch.testing.assert_close(measured, torch.ones_like(measured), atol=3e-12, rtol=0.)
+        return projection(u, v, dt)
+
+    monkeypatch.setattr(s, "_projection_pressure", inspect_predictor)
+    s.step(dt)
+
+
+def test_stress_work_and_stable_step_on_heterogeneous_rectangle():
+    cfg = TwoPhaseConfig(enabled=True, top_atmosphere=False, sealed_pressure_gauge=True,
+                         hysing_walls=True, conservative_viscous_stress=True,
+                         mu_liquid=4., mu_gas=0.1, rho_liquid=100., rho_gas=1.)
+    s = TwoPhaseSolver(GridConfig(nx=5, ny=4, length=2., height=1.), cfg)
+    s.set_alpha(torch.rand(s.alpha.shape, generator=torch.Generator().manual_seed(32),
+                           dtype=s.alpha.dtype))
+    rho = s.rho_field
+    mass = torch.cat(((0.5*(rho[:, :-1] + rho[:, 1:])).flatten(),
+                      (0.5*(rho[:-1] + rho[1:])).flatten()))
+    n_u = s.ny * (s.nx-1)
+    columns = []
+    for basis in torch.eye(len(mass), dtype=s.alpha.dtype):
+        u, v = torch.zeros_like(s.u), torch.zeros_like(s.v)
+        u[:, 1:-1] = basis[:n_u].reshape_as(u[:, 1:-1])
+        v[1:-1] = basis[n_u:].reshape_as(v[1:-1])
+        fu, fv = s._hysing_stress_forces(u, v)
+        columns.append(torch.cat((fu.flatten(), fv.flatten())))
+    stiffness = torch.stack(columns, dim=1)
+    torch.testing.assert_close(stiffness, stiffness.T, atol=1e-12, rtol=0.)
+    # In the mass inner product the full-stress diffusion step dissipates
+    # kinetic energy for every mode of this independently assembled matrix.
+    diffusion = stiffness / (mass.sqrt()[:, None] * mass.sqrt()[None, :])
+    eigenvalues = torch.linalg.eigvalsh(diffusion)
+    assert eigenvalues.max().item() < 0.
+    assert s._stress_viscous_rate() >= -eigenvalues.min().item()
+    assert (1. + s.stable_time_step() * eigenvalues).abs().max().item() <= 1.
+
+
+
+def test_stress_work_equals_interior_and_wall_dissipation():
+    s = sealed_solver(8, conservative_viscous_stress=True)
+    gen = torch.Generator().manual_seed(41)
+    s.u[:, 1:-1] = torch.randn(s.u[:, 1:-1].shape, dtype=s.u.dtype, generator=gen)
+    s.v[1:-1] = torch.randn(s.v[1:-1].shape, dtype=s.v.dtype, generator=gen)
+    fu, fv = s._hysing_stress_forces(s.u, s.v)
+    work = (s.u[:, 1:-1] * fu).sum() + (s.v[1:-1] * fv).sum()
+    normal = 2*((s.u.diff(dim=1)/s.dx).square().sum() + (s.v.diff(dim=0)/s.dy).square().sum())
+    shear = s.u[:, 1:-1].diff(dim=0)/s.dy + s.v[1:-1].diff(dim=1)/s.dx
+    wall = 2*(s.u[[0, -1], 1:-1]/s.dy).square().sum()
+    torch.testing.assert_close(-work, normal + shear.square().sum() + wall, atol=1e-10, rtol=1e-14)
