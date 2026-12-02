@@ -18,6 +18,8 @@ The quarter-cell offset divergence pressure errors were −17.21%, +20.10% and +
 
 At 16 cells per initial bubble diameter the gas remaining below y = 0.8125 m at 3 s changes from 0.007486 m² with divergence to 0.004732 m² with facet curvature. The independent areas are 0.002086, 0.005311 and 0.002735 m² for TP2D, FreeLIFE and MooNMD respectively. The maximum centroid deviation against TP2D grows from 0.00939 to 0.01333 m, while the maximum speed deviation changes from 0.00774 to 0.00695 m/s. The contour detector measures two satellite pairs on this coarse grid. The four paired runs in SI and bubble units (both cases, 8 and 16 cells per diameter) reach 3 s with maximum liquid-fraction difference below 2.4e-12 and maximum converted pressure difference below 1.4e-7 Pa. [Measurements and independent trajectory source](artifacts/leg_hysing/facet_normal_verification.json)
 
+At 32 cells per parent bubble diameter, the two detached facet-curvature contours enclose 0.0002481 m² each. Sampling the independent TP2D contour onto the identical grid gives 0.000839 and 0.000833 m². The computed satellites recover about 30% of those areas, up from 0.04% with divergence. The total skirt area rises from 0.001365 to 0.001641 m², still 21% below TP2D. The centroid and rise-speed maxima against TP2D increase from 0.00743 to 0.01043 m and 0.00347 to 0.00455 m/s respectively. Shape and trajectory therefore give different rankings. [Matched-grid satellite reference](HYSING-SAMPLED-CONTOURS.md)
+
 Reproduce each measurement from the repository root.
 
 ```sh
@@ -25,7 +27,7 @@ export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_hysing_fragment_equilibrium.py --curvature facet_normal
 python scripts/verify_capillary_wave_geometry.py
 python scripts/verify_hysing_units.py --duration 3 --vof-scheme plic --mass-momentum --conservative-stress --harmonic-vertex --curvature facet_normal
-python scripts/compare_hysing_trajectory.py --cpd 8 16 --cases 2 --shape --mass-momentum --conservative-stress --harmonic-vertex --curvature facet_normal
+python scripts/compare_hysing_trajectory.py --cpd 8 16 32 --cases 2 --shape --mass-momentum --conservative-stress --harmonic-vertex --curvature facet_normal
 ```
 
 An oscillating liquid drop exposes extra zero crossings with the pure facet estimator. [Independent mode-two period, graph fallback and sensitivity controls](CAPILLARY-DROP-OSCILLATION.md)
