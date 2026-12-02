@@ -47,6 +47,11 @@ Compare the aligned-moment branch under both force discretizations, from 2.95 to
 | 32 | TP2D | 86.096 | 85.730 | 38.281 | 38.240 |
 | 32 | FreeLIFE | 179.851 | 179.656 | 64.332 | 64.565 |
 | 32 | MooNMD | 90.168 | 93.536 | 34.138 | 34.156 |
+| 64 | TP2D | 52.153 | 53.847 | 29.118 | 29.120 |
+| 64 | FreeLIFE | 158.610 | 160.125 | 58.695 | 58.308 |
+| 64 | MooNMD | 99.160 | 99.993 | 28.751 | 28.742 |
+
+At 64 cells per diameter the balanced run used 17 steps and the direct stress run used 87. Both start at 2.95 s. Reproduce with the final command below at `--cpd 64`, then repeat without `--surface-stress`. [64-cell controls, original contour digests and errors](artifacts/leg_hysing/surface_stress_terminal_64.json)
 
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
