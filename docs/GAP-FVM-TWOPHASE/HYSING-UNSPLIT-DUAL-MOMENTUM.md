@@ -56,3 +56,16 @@ python scripts/compare_hysing_momentum_history.py unsplit.json
 ```
 
 Set `FEATFLOW` to the benchmark checkout accepted by the feedback driver. Each comparison records the source revision and SHA-256 digests of the reference files. [Pinned FeatFlow Case 2 data](https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2)
+
+## Adaptive-step refinement from 2 s
+
+The donor and axis-corrected branches also ran independently with their own accepted timesteps, each sharing steps with its force controls. The 16-cell runs straddled a phase-moment repair implementation update. The common-step 16-cell controls above test the same trend in one execution. Areas below use native TP2D polygons. [16-cell histories](artifacts/leg_hysing/separate_momentum_history_16.json) · [32-cell histories](artifacts/leg_hysing/separate_momentum_history_32.json)
+
+| Cells per diameter | Momentum | Steps | TP2D full L1 (cm²) | Left satellite area (% of TP2D) | Left vertical offset (mm) |
+|---:|---|---:|---:|---:|---:|
+| 16 | Donor | 52 | 317.84 | 178.83 | +56.84 |
+| 16 | Axis-corrected | 57 | 242.44 | 135.49 | +41.19 |
+| 32 | Donor | 121 | 164.06 | 45.99 | +27.12 |
+| 32 | Axis-corrected | 118 | 130.98 | 16.60 | +17.68 |
+
+The axis correction lowered the full-field error against all three references on each mesh. On the 32-cell mesh it moved the satellite centroid closer vertically while reducing its half-fraction area farther below the reference. The earlier TP2D sampling control retained 88.79% of the true left satellite at the same 32-cell threshold. The observed numerical area remains substantially smaller after matching the observation grid.
