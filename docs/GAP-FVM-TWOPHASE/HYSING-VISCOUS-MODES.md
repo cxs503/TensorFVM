@@ -20,8 +20,12 @@ The table reports signed amplitude divided by initial amplitude. The inviscid re
 | 32 | 8 | 0.963515 | 0.937299 | 0.951164 | -0.012351 |
 | 64 | 6 | 1.038331 | 1.037686 | 1.039679 | +0.001348 |
 | 64 | 8 | 0.963515 | 0.955589 | 0.959343 | -0.004173 |
+| 128 | 6 | 1.038331 | 1.038630 | 1.039069 | +0.000738 |
+| 128 | 8 | 0.963515 | 0.961272 | 0.962099 | -0.001417 |
 
 The 64-cell facet-gravity run predicts 0.959343 for the restoring mode. This is 0.004173 below the viscous reference. Substitution of the inviscid reference would reverse the sign of the apparent error. For mode 6 on this mesh, the standard gravity error is smaller in magnitude than the facet gravity error.
+
+At 128 cells the mode 8 amplitude error with facet gravity reaches −0.001417. Its magnitude decreases by about a factor of three per refinement from 32 to 64 and 64 to 128 cells. For mode 6 the standard treatment gives the closer amplitude on the finest mesh.
 
 ## Viscous stress reconstruction
 

@@ -26,8 +26,10 @@ Mode 8 has a linear period of 2.46381 s. Its first zero is at 0.61595 s and its 
 | 32 | facet | 0.59066 | -5.86% | -0.95999 | 0.88675 |
 | 64 | standard | 0.58174 | -7.26% | -0.94649 | 0.86919 |
 | 64 | facet | 0.61477 | -0.98% | -0.98883 | 0.97881 |
+| 128 | standard | 0.60769 | -2.50% | -0.99273 | 1.00372 |
+| 128 | facet | 0.61798 | +0.07% | -0.99489 | 0.99014 |
 
-At 32 and 64 cells, facet gravity reduces both the measured period error and the amplitude deficit at one theoretical period. On 64 cells the first zero occurs 0.00118 s before the analytical crossing.
+At 128 cells the period error with facet gravity falls to +0.07%, versus −2.50% for standard gravity. Its full-period amplitude is 0.99014. The standard force gives 1.00372, which is closer to unity at this particular observation time despite the larger measured phase error.
 
 ## Circular release and unit conversion
 
@@ -82,8 +84,8 @@ for ratio in 2 1000; do
   python scripts/verify_hysing_interfacial_mode.py --modes 6 8 --right-angle-sidewalls --matched-density-ratio "$ratio" --plic-gravity-potential
 done
 python scripts/verify_interfacial_mode_history.py --right-angle-sidewalls --plic-gravity-potential
-python scripts/verify_interfacial_mode_history.py --cells 32 64 --modes 8 --curvature height_fourth --right-angle-sidewalls --period-fractions .25 .5 .75 1
-python scripts/verify_interfacial_mode_history.py --cells 32 64 --modes 8 --curvature height_fourth --right-angle-sidewalls --period-fractions .25 .5 .75 1 --plic-gravity-potential
+python scripts/verify_interfacial_mode_history.py --cells 32 64 128 --modes 8 --curvature height_fourth --right-angle-sidewalls --period-fractions .25 .5 .75 1
+python scripts/verify_interfacial_mode_history.py --cells 32 64 128 --modes 8 --curvature height_fourth --right-angle-sidewalls --period-fractions .25 .5 .75 1 --plic-gravity-potential
 python scripts/verify_hysing_subcell_observables.py --cpd 16 32 --end 1
 python scripts/verify_hysing_subcell_observables.py --cpd 16 32 --end 1 --plic-gravity-potential
 python scripts/verify_hysing_initial_buoyancy.py --width 2 --plic-gravity-potential
