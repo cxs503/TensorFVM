@@ -480,3 +480,16 @@ def test_exact_integer_step_fragment_translation_and_return(reconstruction):
         assert result[leg]["global_relative_l1"] < 1.e-12
         assert result[leg]["skirt_relative_l1"] < 1.e-12
         assert len(result[leg]["gas_loop_areas_m2"]) == 2
+
+
+def test_vertical_shear_against_exact_rectangle_cut_area():
+    from scripts.verify_hysing_fragment_shear import run
+
+    # The rectangle straddles x=.5 symmetrically. Under finite shear its
+    # upper and lower edges still straddle the cut throughout its width, so
+    # the positive and negative changes in the below-cut area cancel.
+    trace = [(0.375, .625), (.625, .625), (.625, 1.), (.375, 1.)]
+    r = run([trace], 8, .5, "youngs")
+    for leg in ("stretched", "returned"):
+        assert r[leg]["exact_skirt_m2"] == pytest.approx(.25*(.8125-.625))
+        assert abs(r[leg]["total_gas_error_m2"]) < 1.e-13
