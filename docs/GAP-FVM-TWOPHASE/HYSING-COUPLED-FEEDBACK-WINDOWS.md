@@ -9,6 +9,9 @@ Each row subtracts the matched PLIC error from the moment-transport error. Negat
 | 16 | 2.95 | 3 | corrected | TP2D | +1.640 | -0.173 | +1.63e-06 |
 | 16 | 2.95 | 3 | corrected | FreeLIFE | +3.146 | -0.302 | -6.56e-06 |
 | 16 | 2.95 | 3 | corrected | MooNMD | +4.591 | +0.029 | +2.26e-06 |
+| 32 | 2.95 | 6 | corrected | TP2D | -1.486 | -0.015 | +8.75e-07 |
+| 32 | 2.95 | 6 | corrected | FreeLIFE | -1.585 | +0.201 | +3.77e-07 |
+| 32 | 2.95 | 6 | corrected | MooNMD | -0.220 | -0.335 | -1.54e-06 |
 | 16 | 2.50 | 23 | donor | TP2D | +26.982 | +3.549 | +1.5e-05 |
 | 16 | 2.50 | 23 | donor | FreeLIFE | +23.801 | +1.628 | +1.65e-05 |
 | 16 | 2.50 | 23 | donor | MooNMD | +10.578 | -9.734 | +1.78e-05 |

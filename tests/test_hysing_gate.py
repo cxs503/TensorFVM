@@ -1356,3 +1356,20 @@ def test_reference_error_floor_uses_coordinate_median_and_half_diameter():
     assert result["mean_l1_floor"]==1.
     assert result["worst_l1_lower_bound"]==1.25
     assert result["errors_to_coordinate_median"]=={"A":1.5,"B":.5,"C":1.}
+
+
+def test_terminal_contour_backtrace_reverses_noncommuting_velocity_steps():
+    import numpy as np
+    from scripts.verify_hysing_reference_backtrace import follow
+
+    u=np.zeros((3,5))
+    v=np.zeros((4,4))
+    shear=u.copy()
+    shear[1]=.4
+    history=[(u,v+.3,1.),(shear,v,1.)]
+    points=np.array([[1.2,.9],[1.4,.4]])
+    end,flags=follow(points,history,1.)
+    np.testing.assert_allclose(end,[[1.6,1.2],[1.4,.7]])
+    start,backflags=follow(end,history,1.,backward=True)
+    np.testing.assert_allclose(start,points,atol=2e-15,rtol=0.)
+    assert not flags.any() and not backflags.any()

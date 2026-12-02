@@ -91,17 +91,20 @@ def trial(f,m,u,v,dt,h, *, compare_limiter=False, limited_fluxes=None):
     return high,limited,(new,centred)
 
 
-def moved_traces(traces,u,v,h,dt,spacing):
+def refined_traces(traces,spacing,*,multiple=1):
     output=[]
     for trace in traces:
         vertices=np.asarray(trace)
         parts=[]
         for start,end in zip(vertices,np.roll(vertices,-1,axis=0)):
-            k=max(1,int(np.ceil(np.linalg.norm(end-start)/spacing)))
+            k=multiple*max(1,int(np.ceil(np.linalg.norm(end-start)/spacing)))
             parts.append(start+np.arange(k)[:,None]/k*(end-start))
-        p=np.concatenate(parts)
-        output.append(characteristic_step(p,u,v,h,h,dt).tolist())
+        output.append(np.concatenate(parts))
     return output
+
+
+def moved_traces(traces,u,v,h,dt,spacing):
+    return [characteristic_step(p,u,v,h,h,dt).tolist() for p in refined_traces(traces,spacing)]
 
 
 def run(directory,n,repair_moments=False,closest=False):

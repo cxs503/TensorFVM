@@ -1,0 +1,332 @@
+[
+  {
+    "cpd": 16,
+    "start_s": 2.5,
+    "end_s": 3.0,
+    "steps": 23,
+    "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+    "groups": {
+      "TP2D": {
+        "files_sha256": {
+          "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+          "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+        },
+        "end_overlap": {
+          "full": {
+            "excess_m2": 0.01192788813869567,
+            "missing_m2": 0.011254661076358322,
+            "l1_m2": 0.023182549215053992,
+            "common_m2": 0.18509359623631608,
+            "union_m2": 0.20827614545137008,
+            "grid_jaccard": 0.8886932098497721
+          },
+          "skirt": {
+            "excess_m2": 0.0056184647136039365,
+            "missing_m2": 0.00155980749877557,
+            "l1_m2": 0.007178272212379507,
+            "common_m2": 0.0006454421186810284,
+            "union_m2": 0.007823714331060534,
+            "grid_jaccard": 0.08249817048132639
+          }
+        },
+        "backtraces": [
+          {
+            "subdivisions": 4,
+            "vertices": 4316,
+            "corner_flags": 0,
+            "roundtrip_flags": 0,
+            "max_roundtrip_m": 7.250529895255517e-15,
+            "pulled_gas_area_change_m2": -4.766874349328371e-05,
+            "previous_refinement_l1_m2": null,
+            "start_overlap": {
+              "full": {
+                "excess_m2": 0.011921856288060178,
+                "missing_m2": 0.011200960482232777,
+                "l1_m2": 0.023122816770292955,
+                "common_m2": 0.18509962808694835,
+                "union_m2": 0.20822244485724128,
+                "grid_jaccard": 0.8889513722396926
+              },
+              "skirt": {
+                "excess_m2": 0.004896822966966726,
+                "missing_m2": 0.00036112113745048535,
+                "l1_m2": 0.0052579441044172115,
+                "common_m2": 0.0018983349196955107,
+                "union_m2": 0.007156279024112722,
+                "grid_jaccard": 0.2652684325609953
+              }
+            }
+          },
+          {
+            "subdivisions": 8,
+            "vertices": 8632,
+            "corner_flags": 0,
+            "roundtrip_flags": 0,
+            "max_roundtrip_m": 7.93561952978933e-15,
+            "pulled_gas_area_change_m2": 2.373922228062885e-05,
+            "previous_refinement_l1_m2": 0.00012501202783248735,
+            "start_overlap": {
+              "full": {
+                "excess_m2": 0.01185978194499285,
+                "missing_m2": 0.011210294104939362,
+                "l1_m2": 0.023070076049932213,
+                "common_m2": 0.18516170243001565,
+                "union_m2": 0.20823177847994787,
+                "grid_jaccard": 0.8892096287207488
+              },
+              "skirt": {
+                "excess_m2": 0.004910034398650478,
+                "missing_m2": 0.000354196100819594,
+                "l1_m2": 0.005264230499470072,
+                "common_m2": 0.0018851234880117576,
+                "union_m2": 0.00714935398748183,
+                "grid_jaccard": 0.2636774583147676
+              }
+            }
+          },
+          {
+            "subdivisions": 16,
+            "vertices": 17264,
+            "corner_flags": 0,
+            "roundtrip_flags": 0,
+            "max_roundtrip_m": 1.9656611522815943e-14,
+            "pulled_gas_area_change_m2": 1.2240980964005072e-05,
+            "previous_refinement_l1_m2": 4.154314072344801e-05,
+            "start_overlap": {
+              "full": {
+                "excess_m2": 0.011872603588298159,
+                "missing_m2": 0.011211617506928048,
+                "l1_m2": 0.023084221095226207,
+                "common_m2": 0.18514888078671035,
+                "union_m2": 0.20823310188193656,
+                "grid_jaccard": 0.8891424039377062
+              },
+              "skirt": {
+                "excess_m2": 0.004922712772964594,
+                "missing_m2": 0.0003505168994874496,
+                "l1_m2": 0.005273229672452044,
+                "common_m2": 0.0018724451136976415,
+                "union_m2": 0.007145674786149686,
+                "grid_jaccard": 0.2620389493973282
+              }
+            }
+          }
+        ]
+      },
+      "FreeLIFE": {
+        "files_sha256": {
+          "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+          "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+        },
+        "end_overlap": {
+          "full": {
+            "excess_m2": 0.01323564487637779,
+            "missing_m2": 0.012568068841376932,
+            "l1_m2": 0.025803713717754723,
+            "common_m2": 0.18378583949863395,
+            "union_m2": 0.20958955321638867,
+            "grid_jaccard": 0.8768845425653733
+          },
+          "skirt": {
+            "excess_m2": 0.0034930661397253315,
+            "missing_m2": 0.0024198086902980608,
+            "l1_m2": 0.005912874830023392,
+            "common_m2": 0.002770840692559633,
+            "union_m2": 0.008683715522583025,
+            "grid_jaccard": 0.3190846919563101
+          }
+        },
+        "backtraces": [
+          {
+            "subdivisions": 4,
+            "vertices": 1211,
+            "corner_flags": 0,
+            "roundtrip_flags": 0,
+            "max_roundtrip_m": 1.544499899733685e-13,
+            "pulled_gas_area_change_m2": -0.0009074680729110493,
+            "previous_refinement_l1_m2": null,
+            "start_overlap": {
+              "full": {
+                "excess_m2": 0.014814037234715107,
+                "missing_m2": 0.01323899312680643,
+                "l1_m2": 0.028053030361521535,
+                "common_m2": 0.1822074471402934,
+                "union_m2": 0.21026047750181495,
+                "grid_jaccard": 0.8665796316320103
+              },
+              "skirt": {
+                "excess_m2": 0.004315150378361904,
+                "missing_m2": 0.0033156619681413524,
+                "l1_m2": 0.007630812346503256,
+                "common_m2": 0.002480007508300332,
+                "union_m2": 0.010110819854803589,
+                "grid_jaccard": 0.24528253335678765
+              }
+            }
+          },
+          {
+            "subdivisions": 8,
+            "vertices": 2422,
+            "corner_flags": 0,
+            "roundtrip_flags": 0,
+            "max_roundtrip_m": 1.544499899733685e-13,
+            "pulled_gas_area_change_m2": -0.0003676021978259495,
+            "previous_refinement_l1_m2": 0.0015384318245110524,
+            "start_overlap": {
+              "full": {
+                "excess_m2": 0.014953848524635724,
+                "missing_m2": 0.013918670291812152,
+                "l1_m2": 0.028872518816447874,
+                "common_m2": 0.1820676358503728,
+                "union_m2": 0.21094015466682067,
+                "grid_jaccard": 0.8631245963479456
+              },
+              "skirt": {
+                "excess_m2": 0.00425793865256617,
+                "missing_m2": 0.0033959485790385113,
+                "l1_m2": 0.0076538872316046815,
+                "common_m2": 0.0025372192340960657,
+                "union_m2": 0.010191106465700747,
+                "grid_jaccard": 0.24896405926435436
+              }
+            }
+          },
+          {
+            "subdivisions": 16,
+            "vertices": 4844,
+            "corner_flags": 0,
+            "roundtrip_flags": 0,
+            "max_roundtrip_m": 1.544499899733685e-13,
+            "pulled_gas_area_change_m2": -0.00031857552282949344,
+            "previous_refinement_l1_m2": 0.0004584999472011333,
+            "start_overlap": {
+              "full": {
+                "excess_m2": 0.01500339204156206,
+                "missing_m2": 0.014017240483734941,
+                "l1_m2": 0.029020632525297,
+                "common_m2": 0.18201809233344646,
+                "union_m2": 0.21103872485874348,
+                "grid_jaccard": 0.8624866950616685
+              },
+              "skirt": {
+                "excess_m2": 0.004246097611156436,
+                "missing_m2": 0.003366070377533188,
+                "l1_m2": 0.0076121679886896245,
+                "common_m2": 0.002549060275505799,
+                "union_m2": 0.010161228264195422,
+                "grid_jaccard": 0.2508614322234829
+              }
+            }
+          }
+        ]
+      },
+      "MooNMD": {
+        "files_sha256": {
+          "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+          "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+        },
+        "end_overlap": {
+          "full": {
+            "excess_m2": 0.009637876937109687,
+            "missing_m2": 0.008798848332597954,
+            "l1_m2": 0.01843672526970764,
+            "common_m2": 0.18738360743790206,
+            "union_m2": 0.2058203327076097,
+            "grid_jaccard": 0.9104232073324893
+          },
+          "skirt": {
+            "excess_m2": 0.004936131988004186,
+            "missing_m2": 0.0008752972244301568,
+            "l1_m2": 0.005811429212434343,
+            "common_m2": 0.0013277748442807789,
+            "union_m2": 0.007139204056715121,
+            "grid_jaccard": 0.18598359617300425
+          }
+        },
+        "backtraces": [
+          {
+            "subdivisions": 4,
+            "vertices": 775,
+            "corner_flags": 0,
+            "roundtrip_flags": 0,
+            "max_roundtrip_m": 4.674816816191929e-15,
+            "pulled_gas_area_change_m2": -0.0019693846200515785,
+            "previous_refinement_l1_m2": null,
+            "start_overlap": {
+              "full": {
+                "excess_m2": 0.013184916775619832,
+                "missing_m2": 0.010376503551059756,
+                "l1_m2": 0.023561420326679586,
+                "common_m2": 0.18383656759938868,
+                "union_m2": 0.20739798792606828,
+                "grid_jaccard": 0.8863951354480902
+              },
+              "skirt": {
+                "excess_m2": 0.0056405334793861155,
+                "missing_m2": 0.0014392155801402902,
+                "l1_m2": 0.007079749059526406,
+                "common_m2": 0.0011546244072761203,
+                "union_m2": 0.008234373466802527,
+                "grid_jaccard": 0.14022006797858663
+              }
+            }
+          },
+          {
+            "subdivisions": 8,
+            "vertices": 1550,
+            "corner_flags": 0,
+            "roundtrip_flags": 0,
+            "max_roundtrip_m": 4.674816816191929e-15,
+            "pulled_gas_area_change_m2": -0.0006023232159962637,
+            "previous_refinement_l1_m2": 0.001696223366010374,
+            "start_overlap": {
+              "full": {
+                "excess_m2": 0.012178071101169608,
+                "missing_m2": 0.010736719280664848,
+                "l1_m2": 0.022914790381834457,
+                "common_m2": 0.1848434132738389,
+                "union_m2": 0.20775820365567338,
+                "grid_jaccard": 0.8897045219941729
+              },
+              "skirt": {
+                "excess_m2": 0.0056621508679643015,
+                "missing_m2": 0.0013320970943274935,
+                "l1_m2": 0.006994247962291795,
+                "common_m2": 0.0011330070186979344,
+                "union_m2": 0.008127254980989729,
+                "grid_jaccard": 0.13940832683952017
+              }
+            }
+          },
+          {
+            "subdivisions": 16,
+            "vertices": 3100,
+            "corner_flags": 0,
+            "roundtrip_flags": 0,
+            "max_roundtrip_m": 4.674816816191929e-15,
+            "pulled_gas_area_change_m2": 1.4975411083839032e-05,
+            "previous_refinement_l1_m2": 0.0007343967621217413,
+            "start_overlap": {
+              "full": {
+                "excess_m2": 0.011772401124853307,
+                "missing_m2": 0.01094834793142865,
+                "l1_m2": 0.022720749056281957,
+                "common_m2": 0.1852490832501552,
+                "union_m2": 0.20796983230643717,
+                "grid_jaccard": 0.8907497842148392
+              },
+              "skirt": {
+                "excess_m2": 0.005678207005350316,
+                "missing_m2": 0.0013115581852039177,
+                "l1_m2": 0.006989765190554234,
+                "common_m2": 0.0011169508813119204,
+                "union_m2": 0.008106716071866154,
+                "grid_jaccard": 0.13778093020776044
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+]
