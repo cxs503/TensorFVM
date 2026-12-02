@@ -197,10 +197,11 @@ def test_failed_mass_projection_can_be_retried(monkeypatch):
 
 @pytest.mark.parametrize("order", ["xy", "yx"])
 @pytest.mark.parametrize("flow", ["diagonal", "vortex"])
-def test_split_dual_packet_preserves_momentum_and_extrema(order, flow):
+@pytest.mark.parametrize("scheme", ["plic_mass", "plic_fct"])
+def test_split_dual_packet_preserves_momentum_and_extrema(order, flow, scheme):
     from scripts.verify_density_contact import transported_packet
 
-    packet = transported_packet(order, flow)
+    packet = transported_packet(order, flow, scheme)
     for component in packet["components"].values():
         assert abs(component["relative_momentum_change"]) < 1e-14
         assert component["minimum"] >= -1e-14

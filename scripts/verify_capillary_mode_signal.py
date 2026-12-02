@@ -40,7 +40,7 @@ if __name__ == "__main__":
     parser.add_argument("--inviscid", action="store_true", help="set both phase viscosities to zero for a decay control")
     parser.add_argument("--cfl", type=float, default=.2, help="wave and advective time-step Courant limit")
     parser.add_argument("--sealed-lid", action="store_true", help="use the closed rectangular tank with a zero-mean pressure correction")
-    parser.add_argument("--momentum-transport", choices=("none", "upwind", "limited2", "plic_mass"), default="none")
+    parser.add_argument("--momentum-transport", choices=("none", "upwind", "limited2", "plic_mass", "plic_fct"), default="none")
     args = parser.parse_args()
     if min(args.ny) < 2 or args.nx < 2 or not math.isfinite(args.periods) or args.periods <= 0.:
         parser.error("positive finite duration and at least two cells per axis are required")

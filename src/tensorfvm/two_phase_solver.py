@@ -133,6 +133,7 @@ class TwoPhaseConfig:
     #:   density jump.  See :meth:`TwoPhaseSolver._advective_accel`.
     #: * ``"plic_mass"``: use the same integrated geometric phase mass fluxes
     #:   for phase transport and donor momentum on the mixed-wall MAC grid.
+    #: * "plic_fct" adds bounded shared antidiffusive momentum fluxes to the donor sweeps.
     momentum_advection_scheme: str = "upwind"
     #: How the body force and the pressure are split.
     #:
@@ -225,6 +226,10 @@ class TwoPhaseConfig:
     #: Include frozen-indicator compression on projected atmospheric PLIC cells below the top row.
     atmospheric_plic_compression: bool = False
 
+    @property
+    def uses_plic_momentum(self):
+        return self.momentum_advection_scheme in ("plic_mass", "plic_fct")
+
     def __post_init__(self):
         if self.pressure_preconditioner not in ("jacobi", "amg"):
             raise ValueError("pressure_preconditioner must be jacobi or amg")
@@ -265,12 +270,12 @@ class TwoPhaseConfig:
         if self.sealed_pressure_gauge and (not self.enabled or self.top_atmosphere or self.side_outlet
                                            or not self.bottom_wall or self.domain_type != "closed"):
             raise ValueError("sealed_pressure_gauge requires a closed two-phase box with impermeable walls")
-        if self.momentum_advection_scheme == "plic_mass" and not (
+        if self.uses_plic_momentum and not (
                 self.momentum_advection and self.hysing_walls and self.vof_scheme == "plic"):
-            raise ValueError("plic_mass requires momentum_advection, hysing_walls and PLIC transport")
-        if self.momentum_advection_scheme not in ("upwind", "limited2", "plic_mass"):
+            raise ValueError(f"{self.momentum_advection_scheme} requires momentum_advection, hysing_walls and PLIC transport")
+        if self.momentum_advection_scheme not in ("upwind", "limited2", "plic_mass", "plic_fct"):
             raise ValueError(
-                "momentum_advection_scheme must be 'upwind', 'limited2' or 'plic_mass', got "
+                "momentum_advection_scheme must be 'upwind', 'limited2', 'plic_mass' or 'plic_fct', got "
                 f"{self.momentum_advection_scheme!r}")
         if self.vof_scheme not in ("upwind", "donor_cell", "plic"):
             raise ValueError(
@@ -283,6 +288,39 @@ class TwoPhaseConfig:
             raise ValueError(
                 f"pressure_form must be 'total' or 'reduced', got {self.pressure_form!r}")
 
+
+
+def _limit_dual_momentum_flux(velocity, donor_velocity, mass, flux, axis):
+    """Return a conservative FCT velocity correction on interior MAC dual faces.
+
+    The candidate adds the Lax–Wendroff correction to the donor flux. At
+    variable density the receiving mass sets a local velocity budget. Each
+    shared face uses the smaller admissible factor of its two neighbours.
+    Boundary momentum fluxes retain the donor treatment.
+    """
+    old = velocity.transpose(0, axis)
+    low = donor_velocity.transpose(0, axis)
+    density = mass.transpose(0, axis)
+    interior = flux.transpose(0, axis)[1:-1]
+    donor_mass = torch.where(interior >= 0., density[:-1], density[1:])
+    courant = (interior.abs()/donor_mass).clamp(max=1.)
+    candidate = .5*interior.abs()*(1.-courant)*old.diff(dim=0)
+    zero = torch.zeros_like(old[:1])
+    left = torch.cat((zero, candidate))
+    right = torch.cat((candidate, zero))
+    gain = left.clamp_min(0.) - right.clamp_max(0.)
+    loss = right.clamp_min(0.) - left.clamp_max(0.)
+    lower = torch.cat((old[:1], old[:-1]))
+    upper = torch.cat((old[1:], old[-1:]))
+    minimum = old.minimum(lower).minimum(upper)
+    maximum = old.maximum(lower).maximum(upper)
+    tiny = torch.finfo(old.dtype).tiny
+    accept = ((maximum-low).clamp_min(0.)*density/gain.clamp_min(tiny)).clamp(max=1.)
+    release = ((low-minimum).clamp_min(0.)*density/loss.clamp_min(tiny)).clamp(max=1.)
+    factor = torch.where(candidate >= 0., release[:-1].minimum(accept[1:]),
+                         accept[:-1].minimum(release[1:]))
+    shared = candidate*factor
+    return ((torch.cat((zero, shared))-torch.cat((shared, zero)))/density).transpose(0, axis)
 
 
 def _interior_mask(length: int, lo: int, hi: int):
@@ -471,7 +509,7 @@ class TwoPhaseSolver:
         self.time = 0.0
         self._plic_sweeps = 0
         self.plic_diagnostics: dict = {}
-        self.plic_flux_ledger = {} if (self.tp.record_plic_fluxes or self.tp.momentum_advection_scheme == "plic_mass") else None
+        self.plic_flux_ledger = {} if (self.tp.record_plic_fluxes or self.tp.uses_plic_momentum) else None
         self.cg_diagnostics: dict = {}
         self._last_dp = None
         self._current_dt = c.time_step  # may be None
@@ -1542,6 +1580,9 @@ class TwoPhaseSolver:
                 return (positive[:-1]*(lower-centre) - negative[1:]*(upper-centre)).transpose(0, axis)
 
             delta = donor_influx(field, first) / mass_mid
+            if self.tp.momentum_advection_scheme == "plic_fct":
+                old = field[interior]
+                delta += _limit_dual_momentum_flux(old, old+delta, mass_mid, fluxes[first], first)
             interim = field.clone()
             interim[interior] = field[interior] + delta
             second = 1-first
@@ -1550,7 +1591,11 @@ class TwoPhaseSolver:
             source = mass_final - mass_mid + fluxes[second].diff(dim=second)
             # Reconstruct the actual rounded intermediate velocity change.
             delta = interim[interior] - field[interior]
-            return delta + (donor_influx(interim, second) - source*delta)/mass_final
+            increment = delta + (donor_influx(interim, second) - source*delta)/mass_final
+            if self.tp.momentum_advection_scheme == "plic_fct":
+                increment += _limit_dual_momentum_flux(interim[interior], field[interior]+increment,
+                                                       mass_final, fluxes[second], second)
+            return increment
 
         return (transport(u, 1, dual_u, forward_u, mid_u, rho_u),
                 transport(v, 0, dual_v, forward_v, mid_v, rho_v))
@@ -1569,7 +1614,7 @@ class TwoPhaseSolver:
         """
         self._boundaries(projection=True)
 
-        mass_transport = self.tp.momentum_advection_scheme == "plic_mass"
+        mass_transport = self.tp.uses_plic_momentum
         if mass_transport:
             # Advect the phase once with the step-start projected velocity.
             # Use its new face masses for the momentum update and projection.
@@ -1714,7 +1759,7 @@ class TwoPhaseSolver:
         dt_eff = dt if dt is not None else (c.time_step if c.time_step else 0.0)
         if self.tp.plic_gravity_potential and dt_eff <= 0.:
             raise ValueError("PLIC gravity potential requires a positive projection time step")
-        if dt_eff > 0 and self.tp.momentum_advection_scheme == "plic_mass":
+        if dt_eff > 0 and self.tp.uses_plic_momentum:
             return self._mass_transport_step(dt_eff)
         self._current_dt = dt_eff if dt_eff > 0 else None
 

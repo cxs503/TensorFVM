@@ -89,12 +89,12 @@ def coupled_predictor(ratio, courant, axis):
                 max_local_error_over_liquid_momentum=float(error.abs().max()/ratio))
 
 
-def transported_packet(order, flow):
+def transported_packet(order, flow, scheme="plic_mass"):
     """Test the dual transport operator with prescribed divergence-free phase fluxes."""
     n = 20
     config = TwoPhaseConfig(enabled=True, rho_liquid=1000., rho_gas=1., top_atmosphere=False,
                             sealed_pressure_gauge=True, hysing_walls=True, vof_scheme="plic",
-                            momentum_advection=True, momentum_advection_scheme="plic_mass")
+                            momentum_advection=True, momentum_advection_scheme=scheme)
     solver = TwoPhaseSolver(GridConfig(nx=n, ny=n), config)
     a = torch.zeros_like(solver.alpha)
     a[6:14, 6:14] = 1.
@@ -128,7 +128,7 @@ def transported_packet(order, flow):
         before = (old_mass*old).sum()
         rows[name] = dict(minimum=float(new.min()), maximum=float(new.max()),
                           relative_momentum_change=float((mass*new).sum()/before - 1.))
-    return dict(order=order, flow=flow, components=rows)
+    return dict(order=order, flow=flow, scheme=scheme, components=rows)
 
 
 if __name__ == "__main__":

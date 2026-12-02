@@ -1,0 +1,47 @@
+import pytest
+import torch
+
+from tensorfvm.two_phase_solver import _limit_dual_momentum_flux
+
+
+@pytest.mark.parametrize("speed", [-1., 1.])
+def test_flux_corrected_dual_advection_converges_to_translated_pulse(speed):
+    from scripts.verify_dual_momentum_advection import translate
+
+    coarse, fine = (translate(n, speed, True) for n in (40, 80))
+    assert fine["l1"] < .4*coarse["l1"]
+    assert fine["l1"] < .2*translate(80, speed, False)["l1"]
+    assert fine["min_velocity"] >= -1.e-14
+    assert fine["max_velocity"] <= fine["initial_max_velocity"] + 1.e-14
+    assert abs(fine["momentum_drift"]) < 1.e-14
+
+
+@pytest.mark.parametrize("axis", [0, 1])
+def test_shared_correction_respects_mass_weighted_bounds(axis):
+    generator = torch.Generator().manual_seed(72)
+    velocity = torch.randn((17, 23), dtype=torch.float64, generator=generator)
+    mass = torch.linspace(1., 1000., velocity.numel(), dtype=velocity.dtype).reshape_as(velocity)
+    left = velocity.roll(1, axis)
+    right = velocity.roll(-1, axis)
+    donor = .5*velocity + .25*(left+right)
+    shape = list(mass.shape)
+    shape[axis] += 1
+    flux = 250.*torch.randn(shape, dtype=mass.dtype, generator=generator)
+    correction = _limit_dual_momentum_flux(velocity, donor, mass, flux, axis)
+    updated = donor + correction
+    assert abs(float((mass*correction).sum())) < 1.e-11
+    assert torch.all(updated >= velocity.minimum(left).minimum(right)-1.e-13)
+    assert torch.all(updated <= velocity.maximum(left).maximum(right)+1.e-13)
+
+
+def test_flux_corrected_capillary_wave_preserves_resolved_energy_and_frequency():
+    pytest.importorskip("pyamg")
+    from scripts.verify_capillary_mode_signal import measure
+
+    wave = measure(20, 240, 0., .074, 3., inviscid=True, sealed_lid=True, vof_scheme="plic",
+                   momentum_transport="plic_fct", pressure_preconditioner="amg",
+                   curvature="graph_height", right_angle_sidewalls=True)
+    energy = wave["energy_history"]
+    assert .88 < energy[-1]["total_J_m"]/energy[0]["total_J_m"] < 1.02
+    assert abs(wave["relative_frequency_error"]) < .05
+    assert wave["max_sampled_relative_liquid_area_drift"] < 1.e-10
