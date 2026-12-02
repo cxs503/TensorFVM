@@ -22,10 +22,13 @@ concurrency:
 jobs:
   guard:
     name: repo size gate
-    runs-on: ci-loong64
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - name: Repo guard (blob gate + pack drift gate + live volume gate)
         run: python3 scripts/guard/repo_guard.py ci
