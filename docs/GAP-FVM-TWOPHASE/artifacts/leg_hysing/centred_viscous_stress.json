@@ -1014,6 +1014,70 @@
           }
         }
       }
+    },
+    {
+      "cpd": 64,
+      "step_factor": 0.5,
+      "steps": 1931,
+      "geometric_overlap": {
+        "TP2D": {
+          "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_TP2D.csv",
+          "full": {
+            "common_m2": 0.19264151630302112,
+            "union_m2": 0.20049272081417197,
+            "symmetric_difference_m2": 0.007851204511150844,
+            "geometric_jaccard": 0.9608404510684067,
+            "grid_jaccard": 0.9609026691333437,
+            "unshared_within_cell_m2": 6.361493264994689e-06
+          },
+          "skirt": {
+            "common_m2": 3.093400235237408e-18,
+            "union_m2": 0.0021467671223702766,
+            "symmetric_difference_m2": 0.0021467671223702736,
+            "geometric_jaccard": 1.440957523060042e-15,
+            "grid_jaccard": 2.49047598472909e-15,
+            "unshared_within_cell_m2": 2.253071727831736e-18
+          }
+        },
+        "FreeLIFE": {
+          "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_FreeLIFE.csv",
+          "full": {
+            "common_m2": 0.18808936798104667,
+            "union_m2": 0.20429501852157558,
+            "symmetric_difference_m2": 0.016205650540528915,
+            "geometric_jaccard": 0.9206752535729723,
+            "grid_jaccard": 0.9207711925740378,
+            "unshared_within_cell_m2": 1.0204161784294064e-05
+          },
+          "skirt": {
+            "common_m2": 8.091247322269901e-18,
+            "union_m2": 0.005371111424330685,
+            "symmetric_difference_m2": 0.005371111424330676,
+            "geometric_jaccard": 1.5064381806747163e-15,
+            "grid_jaccard": 2.962267140679825e-15,
+            "unshared_within_cell_m2": 7.819419558954876e-18
+          }
+        },
+        "MooNMD": {
+          "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_MooNMD.csv",
+          "full": {
+            "common_m2": 0.1898944086865077,
+            "union_m2": 0.20327523331771663,
+            "symmetric_difference_m2": 0.013380824631208932,
+            "geometric_jaccard": 0.9341738567319962,
+            "grid_jaccard": 0.934427100249596,
+            "unshared_within_cell_m2": 2.661156634936601e-05
+          },
+          "skirt": {
+            "common_m2": 3.735240147822882e-18,
+            "union_m2": 0.00279526982415178,
+            "symmetric_difference_m2": 0.0027952698241517767,
+            "geometric_jaccard": 1.3362717672367583e-15,
+            "grid_jaccard": 2.431462004148715e-15,
+            "unshared_within_cell_m2": 3.0613522209456238e-18
+          }
+        }
+      }
     }
   ]
 }

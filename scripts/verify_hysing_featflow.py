@@ -379,7 +379,7 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--breakup-curvature",
-        choices=("divergence", "adaptive_height", "facet_normal"),
+        choices=("divergence", "adaptive_height", "facet_normal", "oriented_facet"),
         default="divergence",
         help="curvature operator to use from the breakup switch time",
     )

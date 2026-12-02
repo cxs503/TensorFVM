@@ -225,9 +225,10 @@ def balanced_csf_face_forces(
         from .two_phase_curvature import graph_height_curvature
         kappa = graph_height_curvature(alpha, dx, dy, smoothing=smoothing,
                                       variational=curvature == "graph_variational")
-    elif curvature == "facet_normal":
+    elif curvature in ("facet_normal", "oriented_facet"):
         from .two_phase_curvature import facet_normal_curvature
-        kappa = facet_normal_curvature(alpha, dx, dy, smoothing=smoothing)
+        kappa = facet_normal_curvature(alpha, dx, dy, smoothing=smoothing,
+                                      oriented=curvature == "oriented_facet")
     elif curvature in ("adaptive_height", "height_facet", "height_fourth"):
         from .two_phase_curvature import adaptive_height_curvature
         kappa = adaptive_height_curvature(alpha, dx, dy, smoothing=smoothing,
@@ -240,7 +241,7 @@ def balanced_csf_face_forces(
     else:
         raise ValueError(
             f"unknown curvature model {curvature!r}; "
-            "expected 'divergence', 'height_function', 'adaptive_height', 'facet_normal', 'height_fourth', 'graph_height', 'graph_variational' or 'height_facet'")
+            "expected 'divergence', 'height_function', 'adaptive_height', 'facet_normal', 'oriented_facet', 'height_fourth', 'graph_height', 'graph_variational' or 'height_facet'")
     if right_angle_sidewalls:
         kappa = kappa[:, width:width+nx]
         alpha = physical_alpha

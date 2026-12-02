@@ -18,6 +18,13 @@ def main(argv=None):
     parser.add_argument(
         "--end", type=float, default=3.0, help="last reference time to include (s)"
     )
+    parser.add_argument(
+        "--curvature",
+        choices=("divergence", "height_function", "adaptive_height", "height_fourth",
+                 "height_facet", "facet_normal", "oriented_facet", "graph_height", "graph_variational"),
+        default="divergence",
+        help="curvature used in the balanced surface-tension force",
+    )
     parser.add_argument("--pressure", choices=("jacobi", "amg"), default="jacobi")
     parser.add_argument(
         "--momentum", choices=("plic_mass", "plic_fct"), default="plic_mass"
@@ -56,6 +63,7 @@ def main(argv=None):
             args.case,
             cpd,
             "plic",
+            curvature=args.curvature,
             implicit_viscous_stress=args.implicit_viscosity,
             viscous_theta=args.viscous_theta,
             mass_momentum=True,
@@ -82,6 +90,7 @@ def main(argv=None):
                 source=reference["source"],
                 reference_sha256=hashlib.sha256(reference_bytes).hexdigest(),
                 momentum=args.momentum,
+                curvature=args.curvature,
                 pressure=args.pressure,
                 implicit_viscosity=args.implicit_viscosity,
                 viscous_theta=args.viscous_theta,

@@ -200,13 +200,14 @@ def test_height_coordinates_follow_double_precision_field():
         torch.set_default_dtype(previous)
 
 
-def test_facet_curvature_on_oblique_plane_and_anisotropic_mesh():
+@pytest.mark.parametrize("oriented", [False, True])
+def test_facet_curvature_on_oblique_plane_and_anisotropic_mesh(oriented):
     from tensorfvm.two_phase_curvature import facet_normal_curvature
     from tensorfvm.vof_plic import cut_area
 
     i = torch.arange(32, dtype=torch.float64)
     alpha = cut_area(.375, 1., 20.1-.375*i[None, :]-i[:, None])
-    kappa = facet_normal_curvature(alpha, .03, .02)
+    kappa = facet_normal_curvature(alpha, .03, .02, oriented=oriented)
     mixed = (alpha > 0.) & (alpha < 1.)
     mixed[:, :4] = mixed[:, -4:] = False
     assert mixed.any()
@@ -214,17 +215,18 @@ def test_facet_curvature_on_oblique_plane_and_anisotropic_mesh():
     assert kappa[mixed].abs().max() < 1.e-11
 
 
-def test_facet_curvature_scales_with_length_and_sign():
+@pytest.mark.parametrize("oriented", [False, True])
+def test_facet_curvature_scales_with_length_and_sign(oriented):
     from tensorfvm.two_phase_curvature import facet_normal_curvature
     from tensorfvm.vof_verification.geometry import circle_alpha
 
     alpha = circle_alpha(20, 16, 1., 1., (.51, .49), .19)
-    kappa = facet_normal_curvature(alpha, .05, .0625)
+    kappa = facet_normal_curvature(alpha, .05, .0625, oriented=oriented)
     mixed = (alpha > .001) & (alpha < .999)
     assert kappa[mixed].min() > 0.
-    scaled = facet_normal_curvature(alpha, .15, .1875)
+    scaled = facet_normal_curvature(alpha, .15, .1875, oriented=oriented)
     torch.testing.assert_close(3.*scaled, kappa)
-    reflected = facet_normal_curvature(1.-alpha, .05, .0625)
+    reflected = facet_normal_curvature(1.-alpha, .05, .0625, oriented=oriented)
     torch.testing.assert_close(reflected[mixed], -kappa[mixed], atol=1.e-9, rtol=1.e-9)
 
 
@@ -420,3 +422,13 @@ def test_variational_graph_curvature_is_derivative_of_polygonal_length():
     length = torch.sqrt(dx*dx + trial.diff().square()).sum()
     expected, = torch.autograd.grad(length, trial)
     torch.testing.assert_close(kappa*dx, expected, rtol=1.e-12, atol=1.e-12)
+
+
+def test_oriented_facets_resolve_opposite_curvatures_of_a_thin_annulus():
+    from scripts.verify_facet_layer_curvature import annulus_errors
+
+    result = annulus_errors(64, 2.)
+    for side in ("inner", "outer"):
+        assert result["oriented_facet"][side]["wrong_sign_cells"] == 0
+        assert result["oriented_facet"][side]["relative_rms"] < .06
+        assert result["facet_normal"][side]["relative_rms"] > 1.

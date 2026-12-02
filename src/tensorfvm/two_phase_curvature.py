@@ -297,14 +297,16 @@ def graph_height_curvature(alpha, dx, dy, *, smoothing=3, variational=False):
     return result
 
 
-def facet_normal_curvature(alpha, dx, dy, *, smoothing=3):
+def facet_normal_curvature(alpha, dx, dy, *, smoothing=3, oriented=False):
     """Fit the variation of PLIC unit normals with position on a local 5×5 patch.
 
     On a circle the difference of two outward unit normals is exactly the
     signed curvature times the displacement between their points. Subtracting
     local weighted means removes the circle centre from the fit. On a line
     all normals agree. Use smoothed divergence when the patch has insufficient
-    interfacial extent for the slope to be determined.
+    interfacial extent for the slope to be determined. With oriented=True,
+    weight neighbours by their positive normal alignment with the nearest
+    facet to avoid fitting across opposing sides of a thin layer.
     """
     from .vof_plic import reconstruct
 
@@ -338,6 +340,13 @@ def facet_normal_curvature(alpha, dx, dy, *, smoothing=3):
     shifts = torch.arange(-2, 3, dtype=x.dtype, device=x.device)
     x = x + sx * shifts
     y = y + sy * shifts[:, None]
+    if oriented:
+        distance2 = (x.square() + y.square()).masked_fill(w <= 0., torch.inf)
+        index = distance2.flatten(-2).argmin(-1, keepdim=True)
+        ref_u = u.flatten(-2).gather(-1, index).unsqueeze(-1)
+        ref_v = v.flatten(-2).gather(-1, index).unsqueeze(-1)
+        alignment = (ref_u * u + ref_v * v).clamp_min(0.)
+        w = w * alignment.square()
     dims = (-2, -1)
     total = w.sum(dim=dims, keepdim=True)
 

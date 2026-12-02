@@ -33,6 +33,7 @@ The centred runs below use the original drainage schedule and compare the physic
 | 32 | 1 | 351 | 0.00000 | 0.00708 | 0.04778 |
 | 32 | 0.5 | 700 | 0.00000 | 0.01185 | 0.01978 |
 | 64 | 1 | 966 | 0.00000 | 0.00170 | 0.00000 |
+| 64 | 0.5 | 1931 | 0.00000 | 0.00000 | 0.00000 |
 
 ## Reproduce
 

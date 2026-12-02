@@ -183,6 +183,7 @@ class TwoPhaseConfig:
     #: ``docs/height-function-curvature/report.md``).
     #: The adaptive_height option accepts monotone phase-spanning graph stencils.
     #: facet_normal fits curvature to the positions and normals of local PLIC facets.
+    #: oriented_facet downweights neighbours with differing normals in thin layers.
     #: graph_height differentiates the full liquid inventory on single-crossing columns.
     #: graph_variational takes the column-volume derivative of polygonal interface length.
     #: height_fourth differentiates five cell-average heights on valid graphs.

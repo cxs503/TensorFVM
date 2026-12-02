@@ -53,18 +53,23 @@ The 64-cell donor solution uses full explicit viscous stress and standard diverg
 
 ## Curvature control from 1.5 s
 
-Start from the same initial disk and use divergence curvature through 1.5 s. Change only the curvature operator for the rest of the run. All three arms use backward-Euler stress and corrected PLIC momentum. Each entry is the maximum absolute circularity error against the three original curves at that arm's actual sampling time. The time headings are nominal seconds.
+Start from the same initial disk and use divergence curvature through 1.5 s. Change only the curvature operator for the rest of the run. All arms use backward-Euler stress and corrected PLIC momentum. The [thin-layer curvature control](HYSING-FACET-LAYERS.md) describes the oriented facet fit and its analytic annulus errors. Each entry is the maximum absolute circularity error against the three original curves at that arm's actual sampling time. The time headings are nominal seconds.
 
 | Cells per diameter | Curvature from 1.5 s | 2.00 | 2.25 | 2.40 | 2.50 | 3.00 |
 |---:|---|---:|---:|---:|---:|---:|
 | 16 | divergence | 0.01054 | 0.03939 | 0.14502 | 0.13837 | 0.14844 |
 | 16 | adaptive_height | 0.01385 | 0.05029 | 0.13958 | 0.16489 | 0.23062 |
 | 16 | facet_normal | 0.01349 | 0.02912 | 0.14795 | 0.12096 | 0.17158 |
+| 16 | oriented_facet | 0.02349 | 0.01925 | 0.12198 | 0.16794 | 0.22040 |
 | 32 | divergence | 0.05786 | 0.19223 | 0.27761 | 0.31057 | 0.39855 |
 | 32 | adaptive_height | 0.05849 | 0.18065 | 0.26996 | 0.30741 | 0.39231 |
 | 32 | facet_normal | 0.05403 | 0.17621 | 0.25302 | 0.30761 | 0.38701 |
+| 32 | oriented_facet | 0.04320 | 0.12000 | 0.21326 | 0.27699 | 0.31784 |
+| 64 | divergence | 0.04187 | 0.17312 | 0.25677 | 0.29396 | 0.38193 |
 
 ## Solver trajectories and extrema
+
+The oriented trajectory uses oriented facets from the initial disk with implicit viscosity.
 
 The trajectory comparison samples all three original histories on the same 60 times from 0.05 to 3.00 s, spaced by 0.05 s. Each run checks 360 values. Use the cell-centred gas first moment and volume-weighted rise speed. The table reports the largest of the three group-specific mean absolute errors per observable. All runs use corrected PLIC momentum, harmonic vertex viscosity and the AMG pressure projection. [Interpolated SI reference for the installed command](artifacts/leg_hysing/featflow_trajectory_reference.json)
 
@@ -74,13 +79,17 @@ The trajectory comparison samples all three original histories on the same 60 ti
 | 1 | 8 | implicit | 6.107 | 5.858 |
 | 1 | 16 | explicit | 3.407 | 3.002 |
 | 1 | 16 | implicit | 2.937 | 2.799 |
+| 1 | 16 | oriented | 2.415 | 1.936 |
 | 1 | 32 | explicit | 1.260 | 0.610 |
 | 1 | 32 | implicit | 1.077 | 0.583 |
+| 1 | 64 | implicit | 0.570 | 1.390 |
 | 2 | 8 | explicit | 9.087 | 21.432 |
 | 2 | 8 | implicit | 8.597 | 15.241 |
 | 2 | 16 | explicit | 4.369 | 5.279 |
 | 2 | 16 | implicit | 2.729 | 5.699 |
+| 2 | 16 | oriented | 3.850 | 4.783 |
 | 2 | 32 | implicit | 4.947 | 3.618 |
+| 2 | 32 | oriented | 5.985 | 4.084 |
 
 The following independent run records quantities at every accepted solver step with backward-Euler stress. Circularity is 2√(πA)/P, using the integrated gas area and the total unsmoothed half-fraction contour length. The extrema are sampled values. Finite time and space resolution affect their values and locations.
 
@@ -106,12 +115,13 @@ python scripts/verify_hysing_featflow.py "$FEATFLOW" --compare-digitization "$LE
 python scripts/verify_hysing_featflow.py "$FEATFLOW" --shape-case 2 --cpd 16 32 64
 python scripts/verify_hysing_featflow.py "$FEATFLOW" --breakup-history --cpd 64
 python scripts/verify_hysing_featflow.py "$FEATFLOW" --breakup-history --cpd 64 --exact-disc
-for curvature in divergence adaptive_height facet_normal; do
+for curvature in divergence adaptive_height facet_normal oriented_facet; do
   python scripts/verify_hysing_featflow.py "$FEATFLOW" --breakup-history --cpd 16 32 64 --implicit-viscosity --flux-corrected-momentum --breakup-curvature "$curvature" --curvature-start 1.5
 done
 for c in 1 2; do
   python scripts/verify_hysing_featflow.py "$FEATFLOW" --extrema-case "$c" --cpd 8 16 32 64 --implicit-viscosity --flux-corrected-momentum
   python -m tensorfvm.twophase_gap.hysing_trajectory /tmp/featflow-reference.json --case "$c" --cpd 8 16 32 64 --pressure amg --momentum plic_fct
   python -m tensorfvm.twophase_gap.hysing_trajectory /tmp/featflow-reference.json --case "$c" --cpd 8 16 32 64 --pressure amg --momentum plic_fct --implicit-viscosity
+  python -m tensorfvm.twophase_gap.hysing_trajectory /tmp/featflow-reference.json --case "$c" --cpd 16 32 64 --pressure amg --momentum plic_fct --implicit-viscosity --curvature oriented_facet
 done
 ~~~

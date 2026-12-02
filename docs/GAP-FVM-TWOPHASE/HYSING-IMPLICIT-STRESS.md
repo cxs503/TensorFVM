@@ -60,6 +60,7 @@ Skirt Jaccard is the common gas area divided by the union area below y = 0.8125 
 | 32 | 0.25 | 0.00000 | 0.01199 | 0.02125 |
 | 64 | 1 | 0.00000 | 0.00000 | 0.00000 |
 | 64 | 0.5 | 0.00000 | 0.00000 | 0.00000 |
+| 64 | 0.25 | 0.00021 | 0.00043 | 0.00022 |
 
 ## Reproduce
 
