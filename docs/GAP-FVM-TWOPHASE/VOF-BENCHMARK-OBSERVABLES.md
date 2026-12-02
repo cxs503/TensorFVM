@@ -23,3 +23,5 @@ Run the three cases and their grid comparisons from the repository root.
 ```sh
 PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_vof_benchmark_observables.py
 ```
+
+A shorter horizontal wave on anisotropic meshes isolates gravity and surface tension independently. [Signed-mode capillary frequency and zero-signal audit](CAPILLARY-WAVE-SIGNAL.md)

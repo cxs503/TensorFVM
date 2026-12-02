@@ -363,34 +363,11 @@ def stokes_second_order_correction(h_over_lambda: float) -> float:
     return C2
 
 
-def run_stokes_wave(
-    config: StokesWaveConfig | None = None,
-) -> Dict:
-    """Run Stokes wave simulation and return verification data.
-
-    Returns
-    -------
-    dict with keys:
-        'wave_speed_measured': measured phase speed
-        'wave_speed_analytical': linear theory phase speed
-        'wave_speed_error': relative error
-        'surface_history': list of (x, eta) at various times
-        'phase_error_deg': phase error after n_periods (degrees)
-    """
-    if config is None:
-        config = StokesWaveConfig()
-
-    c = config
-    if not all(math.isfinite(v) and v > 0 for v in (c.cfl, c.n_periods, c.g, c.wavelength, c.h)):
-        raise ValueError("CFL, periods, gravity, wavelength and water depth must be positive and finite")
-    dx = c.L / c.nx
-    dy = c.H / c.ny
-    k = 2.0 * math.pi / c.wavelength
-    omega = linear_wave_frequency(c.g, c.wavelength, c.h)
-    period = 2.0 * math.pi / omega
-    c_theory = linear_wave_speed(c.g, c.wavelength, c.h)
-    t_end = c.n_periods * period
-
+def _standing_wave(c, gravity, sigma, period, c_theory, curvature="divergence"):
+    """Integrate a cosine released from rest and observe its signed modal height."""
+    dx, dy = c.L/c.nx, c.H/c.ny
+    k = 2.*math.pi/c.wavelength
+    t_end = c.n_periods*period
     # Set up solver
     grid = GridConfig(
         nx=c.nx, ny=c.ny,
@@ -406,9 +383,10 @@ def run_stokes_wave(
         rho_gas=c.rho_gas,
         mu_liquid=c.mu_liquid,
         mu_gas=c.mu_gas,
-        sigma=0.0,
-        surface_tension=False,
-        gravity=c.g,
+        sigma=sigma,
+        surface_tension=sigma > 0.,
+        gravity=gravity,
+        csf_curvature=curvature,
         atmospheric_tank_walls=True,
         top_atmosphere=True,
         bottom_wall=True,
@@ -443,6 +421,7 @@ def run_stokes_wave(
     history = [(0., x, height)]
     amplitudes = [(0., .5*float(height.max()-height.min()))]
     crossings = []
+    mode_history = [(0., previous)]
     next_sample = period/20.
     steps = 0
     while solver.time < t_end:
@@ -456,10 +435,40 @@ def run_stokes_wave(
             crossings.append(start + dt * previous/(previous-coefficient))
         previous = coefficient
         if solver.time >= next_sample or solver.time == t_end:
+            mode_history.append((solver.time, coefficient))
             history.append((solver.time, x, height))
             amplitudes.append((solver.time, .5*float(height.max()-height.min())))
             next_sample += period/20.
 
+    return history, amplitudes, mode_history, crossings, steps, solver.time
+
+
+def run_stokes_wave(
+    config: StokesWaveConfig | None = None,
+) -> Dict:
+    """Run Stokes wave simulation and return verification data.
+
+    Returns
+    -------
+    dict with keys:
+        'wave_speed_measured': measured phase speed
+        'wave_speed_analytical': linear theory phase speed
+        'wave_speed_error': relative error
+        'surface_history': list of (x, eta) at various times
+        'phase_error_deg': phase error after n_periods (degrees)
+    """
+    if config is None:
+        config = StokesWaveConfig()
+
+    c = config
+    if not all(math.isfinite(v) and v > 0 for v in (c.cfl, c.n_periods, c.g, c.wavelength, c.h)):
+        raise ValueError("CFL, periods, gravity, wavelength and water depth must be positive and finite")
+    omega = linear_wave_frequency(c.g, c.wavelength, c.h)
+    period = 2.0 * math.pi / omega
+    c_theory = linear_wave_speed(c.g, c.wavelength, c.h)
+    t_end = c.n_periods * period
+
+    history, amplitudes, _, crossings, steps, final_time = _standing_wave(c, c.g, 0., period, c_theory)
     measured_period = (2.*(crossings[-1]-crossings[0])/(len(crossings)-1)
                        if len(crossings) >= 2 else None)
     speed = c.wavelength / measured_period if measured_period else None
@@ -468,7 +477,7 @@ def run_stokes_wave(
                 surface_history=history, amplitude_history=amplitudes, period_analytical=period,
                 period_measured=measured_period, zero_crossings_s=crossings,
                 phase_error_deg=360.*t_end*abs(1./measured_period-1./period) if measured_period else None,
-                final_time=solver.time, n_steps=steps)
+                final_time=final_time, n_steps=steps)
 
 
 # ============================================================================
@@ -504,7 +513,7 @@ class CapillaryWaveConfig:
     amplitude: float = 0.005  # small amplitude
     wavelength: float = 0.1   # short wave → capillary dominated
     sigma: float = 0.074      # water-air surface tension
-    nu: float = 1.0e-6        # water kinematic viscosity
+    nu: float | None = None   # paired with mu_liquid below
     L: float = 0.1            # = wavelength
     H: float = 1.0            # depth + air
     nx: int = 40
@@ -514,8 +523,19 @@ class CapillaryWaveConfig:
     cfl: float = 0.2
     rho_liquid: float = 1000.0
     rho_gas: float = 1.0
-    mu_liquid: float = 1.0e-3  # rho * nu
+    mu_liquid: float | None = None  # rho * nu
     mu_gas: float = 1.0e-5
+
+    def __post_init__(self):
+        if not math.isfinite(self.rho_liquid) or self.rho_liquid <= 0.:
+            raise ValueError("liquid density must be finite and positive")
+        if self.nu is None:
+            self.nu = 1.e-6 if self.mu_liquid is None else self.mu_liquid/self.rho_liquid
+        if self.mu_liquid is None:
+            self.mu_liquid = self.rho_liquid*self.nu
+        if (not math.isfinite(self.nu) or self.nu < 0. or
+                not math.isclose(self.mu_liquid, self.rho_liquid*self.nu, rel_tol=1.e-12)):
+            raise ValueError("liquid viscosities must be finite, nonnegative and satisfy mu = rho*nu")
 
 
 def capillary_wave_frequency(
@@ -538,6 +558,35 @@ def capillary_damping_rate(nu: float, k: float) -> float:
     return 2.0 * nu * k**2
 
 
+def _capillary_mode_rates(mode, crossings, amplitude_floor):
+    """Estimate angular frequency and log-envelope decay from the measured surface."""
+    measured = (math.pi*(len(crossings)-1)/(crossings[-1]-crossings[0])
+                if len(crossings) >= 2 else None)
+
+    # Fit the exponential envelope to the largest signed-mode magnitude in
+    # each complete lobe. Including all samples of |cos(omega*t)| in the
+    # regression would mix oscillation phase into the damping estimate.
+    peaks = [(0., abs(mode[0][1]))] if abs(mode[0][1]) > amplitude_floor else []
+    index = 0
+    for left, right in zip(crossings, crossings[1:]):
+        while index < len(mode) and mode[index][0] < left:
+            index += 1
+        start = index
+        while index < len(mode) and mode[index][0] < right:
+            index += 1
+        if start < index:
+            t, value = max(mode[start:index], key=lambda item: abs(item[1]))
+            if abs(value) > amplitude_floor:
+                peaks.append((t, abs(value)))
+    damping = None
+    if len(peaks) >= 3:
+        mean_t = sum(t for t, _ in peaks)/len(peaks)
+        slope = sum((t-mean_t)*math.log(v) for t, v in peaks)
+        damping = -slope/sum((t-mean_t)**2 for t, _ in peaks)
+
+    return measured, damping, peaks
+
+
 def run_capillary_wave(
     config: CapillaryWaveConfig | None = None,
     negative_control: str | None = None,
@@ -555,22 +604,22 @@ def run_capillary_wave(
     Returns
     -------
     dict with keys:
-        'damping_rate_measured': measured exponential decay rate
+        'damping_rate_measured': fitted decay rate, or None for insufficient peaks
         'damping_rate_analytical': 2·ν·k²
         'damping_error': relative error
         'frequency_measured': measured angular frequency
         'frequency_analytical': theoretical ω
-        'frequency_error': relative error
+        'frequency_error': relative error, or None when no period was measured
         'amplitude_history': list of (time, amplitude)
     """
     if config is None:
         config = CapillaryWaveConfig()
 
     c = config
-    dx = c.L / c.nx
-    dy = c.H / c.ny
     k = 2.0 * math.pi / c.wavelength
 
+    if negative_control not in (None, "no_sigma", "no_gravity"):
+        raise ValueError("negative_control must be no_sigma, no_gravity or None")
     # Apply negative controls
     g_eff = c.g
     sigma_eff = c.sigma
@@ -582,136 +631,20 @@ def run_capillary_wave(
     omega_theory = capillary_wave_frequency(g_eff, k, c.h, sigma_eff, c.rho_liquid)
     gamma_theory = capillary_damping_rate(c.nu, k)
     period = 2.0 * math.pi / omega_theory if omega_theory > 0 else float('inf')
-    t_end = c.n_periods * period if period < float('inf') else 1.0
 
-    # Set up solver
-    grid = GridConfig(
-        nx=c.nx, ny=c.ny,
-        length=c.L, height=c.H,
-        velocity_relaxation=0.5,
-        pressure_relaxation=0.3,
-        max_iterations=1,
-        inlet_velocity=0.0,
-    )
-    tp = TwoPhaseConfig(
-        enabled=True,
-        rho_liquid=c.rho_liquid,
-        rho_gas=c.rho_gas,
-        mu_liquid=c.mu_liquid,
-        mu_gas=c.mu_gas,
-        sigma=sigma_eff,
-        surface_tension=(sigma_eff > 0),
-        gravity=g_eff,
-        top_atmosphere=True,
-        bottom_wall=True,
-        side_outlet=False,
-        domain_type="closed",
-        vof_cfl_limit=c.cfl,
-    )
+    if not math.isfinite(period) or not all(math.isfinite(v) and v > 0 for v in (c.cfl, c.n_periods)):
+        raise ValueError("capillary-wave verification requires positive duration, CFL and a restoring force")
+    _, amplitudes, mode, crossings, steps, end = _standing_wave(
+        c, g_eff, sigma_eff, period, omega_theory/k, "adaptive_height")
+    measured, damping, peaks = _capillary_mode_rates(mode, crossings, 1.e-12*c.h)
 
-    solver = TwoPhaseSolver(grid, tp)
-
-    # Initial condition: sinusoidal perturbation
-    x = (torch.arange(c.nx, dtype=torch.float64) + 0.5) * dx
-    y = (torch.arange(c.ny, dtype=torch.float64) + 0.5) * dy
-    X, Y = torch.meshgrid(y, x, indexing='ij')
-
-    interface_y = c.h + c.amplitude * torch.cos(k * X)
-    alpha0 = (Y < interface_y).double()
-    solver.set_alpha(alpha0)
-
-    # Time stepping
-    c_phase = omega_theory / k if omega_theory > 0 else math.sqrt(g_eff * c.h)
-    dt = c.cfl * min(dx, dy) / max(c_phase, 0.1)
-
-    results = {
-        'damping_rate_measured': 0.0,
-        'damping_rate_analytical': gamma_theory,
-        'damping_error': 0.0,
-        'frequency_measured': 0.0,
-        'frequency_analytical': omega_theory,
-        'frequency_error': 0.0,
-        'amplitude_history': [],
-        'negative_control': negative_control,
-    }
-
-    t = 0.0
-    step_count = 0
-    snapshot_interval = max(1, int(period / (20 * dt))) if period < float('inf') else 50
-
-    while t < t_end:
-        try:
-            info = solver.step(dt)
-        except RuntimeError:
-            break
-
-        t = solver.time
-        step_count += 1
-
-        if step_count % snapshot_interval == 0:
-            alpha = solver.alpha
-            eta = alpha.sum(dim=0) * dy  # surface elevation
-            # Amplitude = (max - min) / 2
-            amp = float(eta.max() - eta.min()) / 2.0
-            results['amplitude_history'].append((t, amp))
-
-        # Adaptive time step
-        u_max = max(
-            float(solver.u.abs().max()),
-            float(solver.v.abs().max()),
-            0.01
-        )
-        dt = min(dx, dy) * c.cfl / u_max
-        dt = min(dt, 0.0005)  # smaller cap for capillary waves
-
-    # Analyze damping rate from amplitude history
-    if len(results['amplitude_history']) > 5:
-        times = [a[0] for a in results['amplitude_history']]
-        amps = [a[1] for a in results['amplitude_history']]
-
-        # Fit exponential decay: ln(amp) = ln(amp0) - gamma * t
-        # Use least squares on log(amplitude)
-        valid = [(t, a) for t, a in zip(times, amps) if a > 1e-10]
-        if len(valid) > 3:
-            log_times = [v[0] for v in valid]
-            log_amps = [math.log(v[1]) for v in valid]
-
-            # Linear fit: log_amp = a + b*t, where b = -gamma
-            n = len(log_times)
-            sum_t = sum(log_times)
-            sum_t2 = sum(t**2 for t in log_times)
-            sum_a = sum(log_amps)
-            sum_ta = sum(t * a for t, a in zip(log_times, log_amps))
-
-            denom = n * sum_t2 - sum_t**2
-            if abs(denom) > 1e-30:
-                b = (n * sum_ta - sum_t * sum_a) / denom
-                gamma_measured = -b
-                results['damping_rate_measured'] = gamma_measured
-                if gamma_theory > 0:
-                    results['damping_error'] = abs(gamma_measured - gamma_theory) / gamma_theory
-
-        # Measure frequency from zero crossings
-        amps_tensor = torch.tensor(amps)
-        amps_centered = amps_tensor - amps_tensor.mean()
-        zero_crossings = []
-        for i in range(1, len(amps_centered)):
-            if amps_centered[i - 1] * amps_centered[i] < 0:
-                frac = -amps_centered[i - 1] / (amps_centered[i] - amps_centered[i - 1])
-                t_cross = times[i - 1] + frac * (times[i] - times[i - 1])
-                zero_crossings.append(t_cross)
-
-        if len(zero_crossings) >= 3:
-            half_periods = [zero_crossings[i + 1] - zero_crossings[i]
-                          for i in range(len(zero_crossings) - 1)]
-            measured_period = 2.0 * sum(half_periods) / len(half_periods)
-            omega_measured = 2.0 * math.pi / measured_period
-            results['frequency_measured'] = omega_measured
-            if omega_theory > 0:
-                results['frequency_error'] = abs(omega_measured - omega_theory) / omega_theory
-
-    results['n_steps'] = step_count
-    return results
+    return dict(frequency_analytical=omega_theory, frequency_measured=measured,
+                frequency_error=abs(measured/omega_theory-1.) if measured is not None else None,
+                damping_rate_analytical=gamma_theory, damping_rate_measured=damping,
+                damping_error=abs(damping/gamma_theory-1.) if damping is not None and gamma_theory > 0. else None,
+                initial_amplitude_m=amplitudes[0][1], amplitude_history=amplitudes,
+                signed_mode_samples_s_m=mode, zero_crossings_s=crossings, envelope_peaks_s_m=peaks,
+                negative_control=negative_control, n_steps=steps, final_time=end)
 
 
 # ============================================================================
@@ -775,25 +708,25 @@ def verification_summary(results: Dict) -> Dict:
                  and L2['phase_error_deg'] is not None and L2['phase_error_deg'] < 5.0),
     }
 
-    # L3
+    # A short or unexcited observation may lack crossings or envelope peaks.
     L3 = results['L3']
+    damping_ok = L3['damping_error'] is not None and L3['damping_error'] < 0.10
+    frequency_ok = L3['frequency_error'] is not None and L3['frequency_error'] < 0.05
     summary['L3'] = {
-        'damping_error': L3['damping_error'],
-        'frequency_error': L3['frequency_error'],
-        'damping_pass': L3['damping_error'] < 0.10,
-        'frequency_pass': L3['frequency_error'] < 0.05,
-        'pass': L3['damping_error'] < 0.10 and L3['frequency_error'] < 0.05,
+        'damping_error': L3['damping_error'], 'frequency_error': L3['frequency_error'],
+        'damping_pass': damping_ok, 'frequency_pass': frequency_ok, 'pass': damping_ok and frequency_ok,
     }
 
     # Negative controls
     nc = results['negative_controls']
     # no_sigma: frequency should be close to gravity wave freq (no capillary contribution)
-    k = 2 * math.pi / 0.1  # wavelength = 0.1
-    omega_gravity = math.sqrt(9.81 * k * math.tanh(k * 0.5))
+    omega_gravity = nc['no_sigma']['frequency_analytical']
     omega_no_sigma = nc['no_sigma']['frequency_measured']
     summary['negative_controls'] = {
-        'no_sigma_freq_ratio': omega_no_sigma / omega_gravity if omega_gravity > 0 else 0,
+        'no_sigma_freq_ratio': omega_no_sigma / omega_gravity if omega_no_sigma is not None and omega_gravity > 0 else None,
         'no_gravity_is_capillary': nc['no_gravity']['frequency_analytical'] > 0,
+        'no_gravity_frequency_measured': nc['no_gravity']['frequency_measured'] is not None,
+        'no_sigma_frequency_measured': omega_no_sigma is not None,
     }
 
     return summary
