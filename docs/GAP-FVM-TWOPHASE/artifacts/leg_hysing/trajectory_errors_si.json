@@ -156,9 +156,34 @@
           }
         }
       }
+    },
+    {
+      "case": 1,
+      "cells_per_diameter": 32,
+      "steps": 1206,
+      "errors": {
+        "H": {
+          "centroid_y_m": {
+            "samples": 11,
+            "max_abs": 0.08347620947287415,
+            "worst_time_s": 2.74912,
+            "worst_signed": -0.08347620947287415,
+            "rms": 0.050206604291101166
+          },
+          "rise_velocity_m_s": {
+            "samples": 11,
+            "max_abs": 0.03868138634427798,
+            "worst_time_s": 1.2424,
+            "worst_signed": -0.03868138634427798,
+            "rms": 0.03318904369469053
+          }
+        }
+      }
     }
   ],
   "source_commit": "45445087",
   "command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/compare_hysing_trajectory.py",
-  "comparison": "Linear interpolation of simulated SI observables to the tabulated reference times; error is simulation minus reference. The curves are digitized secondary-source data. All walls are impermeable; the sealed predictor currently omits evolution of tangential wall-adjacent face rows/columns in its predictor. Wall shear and boundary-order equivalence remain to be verified."
+  "comparison": "Linear interpolation of simulated SI observables to the tabulated reference times; error is simulation minus reference. The curves are digitized secondary-source data. All walls are impermeable; the sealed predictor currently omits evolution of tangential wall-adjacent face rows/columns in its predictor. Wall shear and boundary-order equivalence remain to be verified.",
+  "refinement_command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/compare_hysing_trajectory.py --cases 1 --cpd 32",
+  "refinement_source_commit": "aa67b66a"
 }
