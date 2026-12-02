@@ -36,3 +36,5 @@ Start at 2 s, use the matched capillary work and aligned moment curvature on bot
 |---|---:|---:|---:|---:|
 | Bounded mixture | 237.07 | 285.05 | 201.67 | 69.56 |
 | Material | 239.22 | 283.34 | 201.16 | 69.35 |
+
+At 32 cells per diameter, repeat the paired command above with `--cpd 32`. Both branches take 118 common steps from 2 to 3 s. The first full-field area difference of one cell occurs between 2.2171 and 2.2258 s. Switching from bounded mixture to material momentum changes terminal area L1 from 128.89 to 126.54 cm² against TP2D, 185.93 to 181.77 cm² against FreeLIFE and 121.80 to 124.89 cm² against MooNMD. At half fraction, the left satellite occupies 16.28% and 15.83% of the original TP2D polygon area respectively. Thus both methods overpredict its area at 16 cells and underpredict at 32. The independent moving-contact improvement does not establish converged satellite capture. [32-cell common-step histories and source digests](artifacts/leg_hysing/material_momentum_history_32.json)
