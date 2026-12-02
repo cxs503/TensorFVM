@@ -259,3 +259,20 @@ Halving the time step at the same 0.025 s relaxation time gives 44 accepted step
 At 16 cells per diameter and 57 common steps the same physical relaxation gives terminal errors of 183.58, 254.36 and 180.72 cm². Full Youngs reconstruction on those steps yields 169.91, 232.15 and 162.76 cm². Relaxation lowers speed RMS from 6.986 to 6.935 mm/s while increasing all three contour errors. [Per-grid flux and reference comparisons](artifacts/leg_hysing/relaxed_donor_feedback.json)
 
 At quarter step on the 16-cell grid the solver takes 231 accepted steps. From half to quarter step the rise-speed trajectories differ by 0.999 mm/s RMS for native PLIC, 0.210 mm/s for carried moments and 0.420 mm/s for reconstructed Youngs moments. Their RMS distances outside the independent envelope remain 6.668, 6.511 and 6.680 mm/s. For Youngs donors the terminal area error against all three contours increases on this last refinement, to 171.93, 239.49 and 171.54 cm². [Three step sizes and exact trajectory comparisons](artifacts/leg_hysing/feedback_dt_16.json)
+
+### Four-grid breakup window through 3 s
+
+The 64-cell run reached 3 s after 322 coupled steps from the 2 s warm state. Each pair below used the same accepted times on its own grid. Rise-speed and height errors are RMS distances outside the envelope of the three independent histories, integrated in physical time over 2–3 s. The three area columns are terminal contour L1 differences on the indicated grid in cm².
+
+| Cells per diameter | Gas transport | Speed (mm/s) | Height (mm) | TP2D | FreeLIFE | MooNMD |
+|---:|---|---:|---:|---:|---:|---:|
+| 8 | Native PLIC | 37.908 | 24.159 | 629.33 | 567.60 | 554.04 |
+| 16 | Native PLIC | 6.814 | 0.000 | 185.96 | 216.86 | 168.26 |
+| 32 | Native PLIC | 1.909 | 2.279 | 83.13 | 180.77 | 99.23 |
+| 64 | Native PLIC | 0.829 | 0.697 | 56.80 | 156.04 | 107.97 |
+| 8 | Carried moments | 42.761 | 29.416 | 701.36 | 623.11 | 653.73 |
+| 16 | Carried moments | 6.588 | 0.000 | 220.76 | 269.48 | 168.80 |
+| 32 | Carried moments | 0.828 | 1.449 | 129.58 | 206.42 | 101.64 |
+| 64 | Carried moments | 0.854 | 0.332 | 67.36 | 164.39 | 89.46 |
+
+Holding TP2D, FreeLIFE and MooNMD out in turn gives speed RMS distances of 2.818, 5.582 and 0.901 mm/s against the two remaining solvers. The 32-to-64 speed trajectories differ by 1.301 mm/s for native PLIC and 1.004 mm/s for carried moments. All three carried-moment terminal contour errors fall on this refinement. For native PLIC the MooNMD error rises by 8.74 cm². FreeLIFE gives the largest terminal discrepancy for both schemes at 64 cells. Gas area changes over the 64-cell window are +7.10 × 10⁻¹⁵ and −8.38 × 10⁻¹⁴ m² respectively. [Source hashes, full envelope and contour comparisons, and differences between grids](artifacts/leg_hysing/terminal_window_four_grids.json)
