@@ -292,3 +292,16 @@ At the same 0.025 s relaxation time on the 16-cell grid, halving the time step i
 ### LVIRA donor fitting at 32 cells per diameter
 
 On 120 matched steps from 2 to 3 s, replacing Youngs donor reconstruction with LVIRA reduces the TP2D and FreeLIFE terminal area errors from 86.84 to 78.93 and from 181.11 to 180.60 cm². The MooNMD error increases from 96.41 to 98.49 cm². Speed RMS outside the independent envelope increases from 2.095 to 2.748 mm/s. Thus the improved static cell-moment fits at this resolution give mixed results once coupled to the moving phase and momentum. [Common time steps, contour comparisons and speed envelope](artifacts/leg_hysing/donor_volume_fit_feedback.json)
+
+### Four-grid Youngs donor test over 2.0–2.1 s
+
+| Cells per diameter | Native PLIC | Carried moments | Reconstructed Youngs moments |
+|---:|---:|---:|---:|
+| 8 | 31.558 | 31.300 | 30.722 |
+| 16 | 15.305 | 15.527 | 15.361 |
+| 32 | 0.252 | 0.649 | 0.260 |
+| 64 | 0.900 | 1.567 | 0.870 |
+
+Entries are rise-speed RMS distances in mm/s from the envelope of the three published trajectories. At 64 cells reconstructing donor moments reduces this early speed error by 0.697 mm/s relative to carrying them. All three centroid heights remain inside the published envelope during this interval. From 32 to 64 cells the speed error increases with all three transports. These measurements cover the first tenth of a second after the common warm start. The 64-cell Youngs terminal contour requires the full 3 s result.
+
+Reproduce the runs with `verify_hysing_moment_feedback.py` using `--start 2 --paired-phase --material-momentum --exact-disc --phase-curvature height_parabola --window-fluxes --compare-reconstructed-transport`. Run `python scripts/compare_hysing_momentum_history.py RUN.json --reference-directory "$FEATFLOW" --trajectory-start 2 --trajectory-end 2.1`. The stored samples include the first step bracketing 2.1 s and the reference checksums used to identify each run. [Bracketing samples, reference holdouts and integrated errors](artifacts/leg_hysing/early_reconstructed_four_grids.json)
