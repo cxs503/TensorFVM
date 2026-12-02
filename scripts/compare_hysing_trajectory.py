@@ -1,4 +1,5 @@
 """Compare the sealed SI PLIC trajectory to the digitized Hysing curves."""
+import argparse
 import json
 from pathlib import Path
 
@@ -40,6 +41,12 @@ def compare(case, cpd, references):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cases", nargs="+", type=int, choices=(1, 2), default=[1, 2])
+    parser.add_argument("--cpd", nargs="+", type=int, default=[8, 16], help="cells per bubble diameter")
+    args = parser.parse_args()
+    if min(args.cpd) < 1:
+        parser.error("--cpd must be positive")
     reference = json.loads(REFERENCE.read_text())
-    runs = [compare(case, n, reference['cases'][str(case)]) for case in (1, 2) for n in (8, 16)]
+    runs = [compare(case, n, reference['cases'][str(case)]) for case in args.cases for n in args.cpd]
     print(json.dumps(dict(source=reference['source'], runs=runs), indent=2, allow_nan=False))
