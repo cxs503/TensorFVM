@@ -3464,6 +3464,81 @@
           "speed_at_3s_m_s": 0.21317245656305683
         }
       }
+    },
+    {
+      "case": 2,
+      "cells_per_diameter": 64,
+      "dt_factor": 1.0,
+      "implicit_viscosity": true,
+      "flux_corrected_momentum": true,
+      "measurements": {
+        "minimum_circularity": 0.7134309006296664,
+        "sampled_minimum_time_s": 1.9725423577721624,
+        "sampled_speed_peaks": [
+          {
+            "time_s": 0.7218136072604674,
+            "rise_velocity_m_s": 0.2507764565054197
+          },
+          {
+            "time_s": 2.0378789342914305,
+            "rise_velocity_m_s": 0.2400600437042678
+          }
+        ],
+        "centroid_at_3s_m": 1.1402905172222688,
+        "speed_at_3s_m_s": 0.2180088444224485,
+        "steps": 965,
+        "maximum_relative_area_drift": 2.708944180085382e-14
+      },
+      "references": {
+        "TP2D": {
+          "minimum_circularity": 0.586868,
+          "sampled_minimum_time_s": 2.40039,
+          "sampled_speed_peaks": [
+            {
+              "time_s": 0.733203,
+              "rise_velocity_m_s": 0.252397
+            },
+            {
+              "time_s": 2.07051,
+              "rise_velocity_m_s": 0.243411
+            }
+          ],
+          "centroid_at_3s_m": 1.13803,
+          "speed_at_3s_m_s": 0.216815
+        },
+        "FreeLIFE": {
+          "minimum_circularity": 0.46470793,
+          "sampled_minimum_time_s": 3.0,
+          "sampled_speed_peaks": [
+            {
+              "time_s": 0.728125,
+              "rise_velocity_m_s": 0.25142701
+            },
+            {
+              "time_s": 1.984375,
+              "rise_velocity_m_s": 0.2440192
+            }
+          ],
+          "centroid_at_3s_m": 1.12492366,
+          "speed_at_3s_m_s": 0.20535565
+        },
+        "MooNMD": {
+          "minimum_circularity": 0.514369906968917,
+          "sampled_minimum_time_s": 3.0,
+          "sampled_speed_peaks": [
+            {
+              "time_s": 0.7316463,
+              "rise_velocity_m_s": 0.2502181
+            },
+            {
+              "time_s": 2.059997,
+              "rise_velocity_m_s": 0.2393332
+            }
+          ],
+          "centroid_at_3s_m": 1.1376996192833102,
+          "speed_at_3s_m_s": 0.21317245656305683
+        }
+      }
     }
   ]
 }
