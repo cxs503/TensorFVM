@@ -135,6 +135,28 @@ def observe(alpha, dx, dy, velocity=None):
     return result
 
 
+def reference_grid_observations(outlines, cells_per_diameter):
+    """Measure the terminal polygons before and after exact cell averaging."""
+    area = sum(contour_area(line) for line in outlines)
+    perimeter = sum(
+        np.linalg.norm(np.roll(line, -1, axis=0) - line, axis=1).sum()
+        for line in map(np.asarray, outlines)
+    )
+    h = 0.5 / cells_per_diameter
+    nx = 2 * cells_per_diameter
+    gas = cell_fractions(outlines, nx, 2 * nx, h, h)
+    measured = observe(1.0 - gas, h, h)
+    circularity = float(2.0 * np.sqrt(np.pi * area) / perimeter)
+    return dict(
+        polygon_area_m2=area,
+        polygon_perimeter_m=float(perimeter),
+        polygon_contours=len(outlines),
+        polygon_circularity=circularity,
+        grid_observation=measured,
+        circularity_bias=measured["circularity"] - circularity,
+    )
+
+
 def snapshot_errors(observed, time, histories):
     result = {}
     for group, table in histories.items():
@@ -325,6 +347,10 @@ if __name__ == "__main__":
     mode.add_argument(
         "--shape-case", type=int, choices=(1, 2), help="run a full 3 s shape comparison"
     )
+    mode.add_argument(
+        "--reference-grid-case", type=int, choices=(1, 2),
+        help="measure original terminal contours after exact cell averaging",
+    )
     parser.add_argument("--cpd", type=int, nargs="+", default=[16])
     parser.add_argument("--flux-corrected-momentum", action="store_true")
     parser.add_argument(
@@ -375,6 +401,16 @@ if __name__ == "__main__":
         result = compare_digitization(args.directory, args.compare_digitization)
         if args.plot:
             plot_digitization(args.directory, args.compare_digitization, args.plot)
+    elif args.reference_grid_case:
+        if any(n <= 0 for n in args.cpd):
+            parser.error("cells per diameter must be positive")
+        result = {}
+        for group, history, lines, hashes in records(args.directory, args.reference_grid_case):
+            result[group] = dict(
+                files_sha256=hashes,
+                published_circularity_at_3s=float(np.interp(3.0, history[:, 0], history[:, 2])),
+                grids={n: reference_grid_observations(lines, n) for n in args.cpd},
+            )
     elif args.shape_case or args.extrema_case or args.breakup_history:
         if any(n <= 0 or n % 8 for n in args.cpd):
             parser.error(

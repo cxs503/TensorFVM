@@ -2,6 +2,8 @@
 
 For each case use the finest file supplied by each research group. TP2D uses levels 7 and 8 in Cases 1 and 2, FreeLIFE level 3 and MooNMD level 4. The 12 history and shape files are byte-identical in the pinned FeatFlow benchmark site and the TU Darmstadt BoSSS example. Their SHA-256 digests are archived with the results. The files carry the original groups' numerical reference solutions in SI units. The two repositories distribute the same data. [Benchmark file formats](https://github.com/rmuenste/ff-angular/blob/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/app/components/benchmark-2d-rising-bubble/benchmark-2d-rising-bubble.component.html) · [FeatFlow files](https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2) · [BoSSS copy](https://github.com/FDYdarmstadt/BoSSS/tree/e08bdef0f8ca325840579141d017488f1de6c155/examples/RisingBubble/Featflow_referenceData) · [Benchmark paper](https://doi.org/10.1002/fld.1934)
 
+The [terminal grid observation control](HYSING-FEATFLOW-GRID.md) quantifies how cell averaging and half-fraction contour extraction affect each original reference shape.
+
 ## Dimensional reference values
 
 Read each velocity peak and circularity minimum on the native time grid through 3 s, including an interpolated sample at exactly 3 s where needed. Case 2 has an early and a late rise-speed maximum, tabulated in the windows [0, 1.5] and [1.5, 3] s. Parentheses give the time in seconds. The rows column counts every record in the source file, including those beyond 3 s. The MooNMD area column is zero and is excluded from area comparisons. [Exact reference quantities, source digests and solver measurements](artifacts/leg_hysing/featflow_validation.json)

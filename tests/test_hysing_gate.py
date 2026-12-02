@@ -912,3 +912,19 @@ def test_material_marker_mass_inside_a_reference_polygon_and_skirt_cut():
     assert row["material_skirt_m2"] == pytest.approx(.025)
     assert row["material_inside_reference_m2"] == pytest.approx(.005)
     assert row["fraction_of_material_skirt_inside"] == pytest.approx(.2)
+
+
+def test_featflow_reference_grid_separates_polygon_and_field_circularity():
+    from scripts.verify_hysing_featflow import reference_grid_observations
+
+    square = [(0.25, 0.75), (0.75, 0.75), (0.75, 1.25), (0.25, 1.25)]
+    result = reference_grid_observations([square], 8)
+    measured = result["grid_observation"]
+    # The cell-centred contour cuts diagonally across the four square corners.
+    h = 0.5 / 8
+    expected_length = 2.0 - 4.0 * h * (1.0 - 1.0 / 2**0.5)
+    assert measured["area_m2"] == pytest.approx(0.25)
+    assert measured["perimeter_m"] == pytest.approx(expected_length)
+    assert result["polygon_perimeter_m"] == pytest.approx(2.0)
+    assert measured["contours"] == result["polygon_contours"] == 1
+    assert result["circularity_bias"] > 0
