@@ -187,7 +187,7 @@ The `height_clipped` donor also accepts a height graph that crosses a cell face.
 
 Allowing face crossings raises the number of fitted TP2D cells from 150 to 248 on the 64-cell grid. All twelve static comparisons improve over Youngs. Reproduce the feedback case with `--donor-volume-fit height_clipped`. [Integrated polygon moments and fit counts](artifacts/leg_hysing/donor_volume_fit_geometry.json)
 
-At 8 cells per diameter, the clipped donor takes the same 22 coupled steps as Youngs over 2–3 s. Terminal TP2D, FreeLIFE and MooNMD contour errors increase by 0.79, 0.99 and 0.77 cm². Rise-speed RMS increases from 40.394 to 40.437 mm/s. The improved static moment fit alone does not close the dynamical gap. [Coupled histories and error budgets](artifacts/leg_hysing/clipped_height_feedback.json)
+At 8 cells per diameter, the clipped donor takes the same 22 coupled steps as Youngs over 2–3 s. Terminal TP2D, FreeLIFE and MooNMD contour errors increase by 0.79, 0.99 and 0.77 cm². Rise-speed RMS increases from 40.394 to 40.437 mm/s. At 16 cells, Youngs and the clipped donor take 57 common steps. TP2D, FreeLIFE and MooNMD contour errors change from 170.15, 232.63 and 163.06 cm² to 169.85, 232.12 and 162.58 cm² respectively. Both speed RMS values round to 6.986 mm/s. The improved static moment fit alone does not close the dynamical gap. [Coupled histories and error budgets](artifacts/leg_hysing/clipped_height_feedback.json)
 
 ### Coupled time-step sensitivity on a fixed grid
 
