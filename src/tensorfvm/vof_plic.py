@@ -98,6 +98,8 @@ __all__ = [
     "shared_band_apertures",
     "translate_periodic_plic",
     "translate_periodic_band",
+    "translate_periodic_moments",
+    "shear_periodic_moments",
     "advect_1d_step",
     "interface_width_cells",
 ]
@@ -842,11 +844,16 @@ def translate_periodic_band(fraction, normal, projected_moment, x_cells, y_cells
         raise ValueError("expected a 2-D fraction field and finite cell displacements")
     lower, upper = band_plane_constants(fraction,normal,projected_moment)
     n = normal.to(dtype=torch.float64,device=fraction.device)
+    area, moments = _translate_band_region(n,lower,upper,x_cells,y_cells)
+    return area.clamp(0.,1.),moments
+
+
+def _translate_band_region(n, lower, upper, x_cells, y_cells, weight=None, crossings=None):
     ix,iy = math.floor(x_cells),math.floor(y_cells)
     fx,fy = x_cells-ix,y_cells-iy
     result = torch.zeros_like(lower)
     moments = torch.zeros_like(n)
-    ny,nx = fraction.shape
+    ny,nx = lower.shape
     for j,(bottom,height) in enumerate(((0.,1.-fy),(1.-fy,fy))):
         for i,(left,width) in enumerate(((0.,1.-fx),(1.-fx,fx))):
             if width == 0. or height == 0.:
@@ -862,10 +869,176 @@ def translate_periodic_band(fraction, normal, projected_moment, x_cells, y_cells
             # Transform the rectangle moment into the receiving cell's frame.
             offset = n.new_tensor((left+.5*width+fx-i-.5,bottom+.5*height+fy-j-.5))
             contribution = local*(width*height)*scale + area[...,None]*offset
+            if weight is not None:
+                area = area*weight
+                contribution = contribution*weight[...,None]
+            if crossings is not None:
+                kx = (torch.arange(nx,device=n.device)+ix+i) // nx
+                ky = (torch.arange(ny,device=n.device)+iy+j) // ny
+                crossings[0] += (area*kx).sum()
+                crossings[1] += (area*ky[:,None]).sum()
             shift = ((iy+j)%ny,(ix+i)%nx)
             result += torch.roll(area,shift,(0,1))
             moments += torch.roll(contribution,shift,(0,1))
-    return result.clamp(0.,1.), moments
+    return result, moments
+
+
+def translate_periodic_moments(fraction, moments, x_cells, y_cells, *, detect_bands=True, flux_ledger=None):
+    """Conservatively translate arbitrary realizable cell area and vector moments.
+
+    A moment-aligned half-plane and its reflection have the same area and
+    opposite moments. A convex mixture realizes any feasible moment on this
+    radial line and has density between zero and one. When a straight band
+    reproduces the measured moments, its two interfaces can be used instead.
+    Each occupied part is remapped into the receiving cell frame. An optional
+    ledger records signed x and y periodic crossings in cell volumes.
+    """
+    validate_alpha(fraction)
+    if fraction.ndim != 2 or moments.shape != (*fraction.shape,2) or not all(
+            math.isfinite(v) for v in (x_cells,y_cells)):
+        raise ValueError("expected a 2-D phase field, vector moments, and finite displacements")
+    f = fraction.to(torch.float64)
+    m = moments.to(dtype=f.dtype,device=f.device)
+    if not bool(torch.isfinite(m).all()):
+        raise ValueError("first moments must be finite")
+    regions = _moment_regions(f,m,detect_bands)
+    crossings = None if flux_ledger is None else f.new_zeros(2)
+    area = torch.zeros_like(f)
+    first = torch.zeros_like(m)
+    for normal,lower,upper,weight in regions:
+        part,part_m = _translate_band_region(normal,lower,upper,x_cells,y_cells,weight,crossings)
+        area += part
+        first += part_m
+    if flux_ledger is not None:
+        flux_ledger["periodic_crossings"] = crossings
+    return area.clamp(0.,1.),first
+
+
+def _moment_regions(f,m,detect_bands):
+    backup = f.new_tensor([1.,0.]).expand(*f.shape,2)
+    normal = moment_aligned_normal(f,m,backup)
+    extreme = cut_centered_moments(f,normal)
+    maximum = extreme.norm(dim=-1)
+    magnitude = m.norm(dim=-1)
+    if bool((magnitude > maximum+64*torch.finfo(f.dtype).eps).any()):
+        raise ValueError("vector first moment is outside the attainable range for this area")
+    mix = .5*(1.+(magnitude / maximum.clamp_min(torch.finfo(f.dtype).tiny)).clamp_max(1.))
+    mix = torch.where((f==0.) | (f==1.),1.,mix)
+    low = normal.clamp_max(0.).sum(-1)
+    high = plane_constant(f,normal,eps=0.)
+    other = -normal
+    other_low = other.clamp_max(0.).sum(-1)
+    other_high = plane_constant(f,other,eps=0.)
+    if detect_bands:
+        est,valid = estimate_band_normal(f,m,periodic=True)
+        if bool(valid.any()):
+            direction = est[valid]
+            lower,upper = band_plane_constants(f[valid],direction,(m[valid]*direction).sum(-1))
+            nx,ny = direction.unbind(-1)
+            fitted = (cut_centered_moments(cut_area(nx,ny,upper),direction)
+                      -cut_centered_moments(cut_area(nx,ny,lower),direction))
+            accept = (fitted-m[valid]).abs().amax(-1) <= 32*torch.finfo(f.dtype).eps
+            selected = valid.clone()
+            selected[valid] = accept
+            normal = torch.where(selected[...,None],est,normal)
+            low[selected],high[selected] = lower[accept],upper[accept]
+            mix[selected] = 1.
+    return (normal,low,high,mix),(other,other_low,other_high,1.-mix)
+
+
+def _sheared_band_piece(normal, lower, upper, displacement, slope, shift):
+    """Integrate one donor contribution in the frame of its receiving cell."""
+    nx,ny = normal.unbind(-1)
+    zero = torch.zeros_like(nx)
+    one = torch.ones_like(nx)
+    side = torch.where(nx != 0.,nx,1.)
+    a,b = lower/side,upper/side
+    # Each pair gives x = intercept + gradient*y in donor unit coordinates.
+    left = [(zero,zero),(shift-displacement,-slope),(torch.where(nx!=0.,a.minimum(b),zero),torch.where(nx!=0.,-ny/side,zero))]
+    right = [(one,zero),(shift+1.-displacement,-slope),(torch.where(nx!=0.,a.maximum(b),one),torch.where(nx!=0.,-ny/side,zero))]
+    ymin,ymax = zero,one
+    vertical = torch.where(ny!=0.,ny,1.)
+    c,d = lower/vertical,upper/vertical
+    ymin = torch.where(nx==0.,c.minimum(d).clamp(0.,1.),ymin)
+    ymax = torch.where(nx==0.,c.maximum(d).clamp(0.,1.),ymax)
+    edges = left+right
+    levels = [ymin,ymax]
+    for i,(p,g) in enumerate(edges):
+        for q,h in edges[:i]:
+            delta = g-h
+            root = (q-p)/torch.where(delta!=0.,delta,1.)
+            levels.append(torch.where(delta!=0.,root,0.).maximum(ymin).minimum(ymax))
+    cuts = torch.stack(levels).sort(dim=0).values
+    mid,half = .5*(cuts[1:]+cuts[:-1]),.5*(cuts[1:]-cuts[:-1])
+    area = torch.zeros_like(nx)
+    mx,my = torch.zeros_like(nx),torch.zeros_like(nx)
+    # Width is affine between consecutive crossings. First moment integrands
+    # have degree at most two and are exact with two Gauss points.
+    for t in (mid-half/math.sqrt(3.),mid+half/math.sqrt(3.)):
+        lo = torch.maximum(left[0][0],left[1][0]+left[1][1]*t).maximum(left[2][0]+left[2][1]*t)
+        hi = torch.minimum(right[0][0],right[1][0]+right[1][1]*t).minimum(right[2][0]+right[2][1]*t)
+        volume = half*(hi-lo).clamp_min(0.)
+        area += volume.sum(dim=0)
+        mx += (volume*(.5*(lo+hi)+displacement+slope*t-shift-.5)).sum(dim=0)
+        my += (volume*(t-.5)).sum(dim=0)
+    return area,torch.stack((mx,my),dim=-1)
+
+
+def shear_periodic_moments(fraction, moments, edge_displacements, *, axis=1, detect_bands=True, flux_ledger=None):
+    """Remap area and vector moments by a conservative piecewise-affine shear.
+
+    For axis=1 the x displacement in cell units is specified on each of
+    the ny+1 horizontal grid lines and interpolated linearly across each
+    row. For axis=0 exchange x and y. The normal coordinate stays fixed.
+    Transport wraps periodically along the direction of displacement. An
+    optional ledger records signed x and y wrap flux in cell volumes.
+    """
+    validate_alpha(fraction)
+    if fraction.ndim != 2 or moments.shape != (*fraction.shape,2) or axis not in (0,1):
+        raise ValueError("expected 2-D fractions, vector moments and a spatial axis")
+    f = fraction.to(torch.float64)
+    m = moments.to(dtype=f.dtype,device=f.device)
+    if axis==0:
+        f,m = f.T,m.transpose(0,1).flip((-1,))
+    ny,nx = f.shape
+    edges = torch.as_tensor(edge_displacements,dtype=f.dtype,device=f.device)
+    if edges.shape != (ny+1,) or not bool(torch.isfinite(edges).all()):
+        raise ValueError("supply a finite displacement on every tangential grid line")
+    left = edges[:-1,None]
+    slope = edges.diff()[:,None]
+    first = left.minimum(edges[1:,None]).floor().long()
+    last = left.maximum(edges[1:,None]).ceil().long()
+    area = torch.zeros_like(f)
+    moment = torch.zeros_like(m)
+    cols = torch.arange(nx,device=f.device)
+    regions = _moment_regions(f,m,detect_bands)
+    full = f==1.
+    crossings = f.new_zeros(2) if flux_ledger is not None else None
+    unit_n = torch.stack((torch.ones_like(left),torch.zeros_like(left)),dim=-1)
+    for k in range(int((last-first).max())+1):
+        shift = first+k
+        full_area,full_m = _sheared_band_piece(unit_n,torch.zeros_like(left),torch.ones_like(left),left,slope,shift)
+        a = full*full_area
+        v = full[...,None]*full_m
+        for normal,lower,upper,weight in regions:
+            mixed = (f>0.) & (f<1.) & (weight>0.) & (shift<=last)
+            rows,cols_active = mixed.nonzero(as_tuple=True)
+            pts = (rows,cols_active)
+            part,part_m = _sheared_band_piece(normal[pts],lower[pts],upper[pts],
+                                               left[rows,0],slope[rows,0],shift[rows,0])
+            a[pts] += weight[pts]*part
+            v[pts] += weight[pts][:,None]*part_m
+        if crossings is not None:
+            crossings[1-axis] += (a*((cols+shift)//nx)).sum()
+        idx = (cols-shift)%nx
+        area += a.gather(1,idx)
+        moment += v.gather(1,idx[...,None].expand_as(v))
+    area = area.clamp(0.,1.)
+    if flux_ledger is not None:
+        flux_ledger["periodic_crossings"] = crossings
+    if axis==0:
+        return area.T,moment.transpose(0,1).flip((-1,))
+    return area,moment
 
 
 def extend_plic(alpha, x_stretch, centre_cells, *, reconstruction="youngs", outside_liquid_fraction=1.):

@@ -1103,3 +1103,79 @@ def test_local_band_tangent_uses_neighbour_sections_of_a_taper():
     normal,local = estimate_band_normal(f,moments,tolerance=.01,local_tangent=True)
     assert not fixed[4,4] and local[4,4]
     assert abs(float(normal[4,4,1])) == pytest.approx(1.)
+
+
+def test_mixed_plane_transport_preserves_area_and_physical_centroid():
+    from tensorfvm.vof_plic import translate_periodic_moments
+
+    f = torch.zeros((9,11),dtype=torch.float64)
+    f[4,5] = .3
+    m = torch.zeros((*f.shape,2),dtype=f.dtype)
+    m[4,5] = m.new_tensor([.018,-.024])
+    j,i = torch.meshgrid(torch.arange(9),torch.arange(11),indexing="ij")
+    centres = torch.stack((i+.5,j+.5),dim=-1)
+    original = (centres*f[...,None]+m).sum((0,1))
+    after,new = translate_periodic_moments(f,m,-.32,.46)
+    assert float(after.sum()) == pytest.approx(.3,abs=2e-15)
+    expected = original+.3*m.new_tensor([-.32,.46])
+    torch.testing.assert_close((centres*after[...,None]+new).sum((0,1)),expected,atol=2e-14,rtol=0.)
+    shifted,shifted_m = translate_periodic_moments(f,m,2.,-1.)
+    torch.testing.assert_close(shifted_m,torch.roll(m,(-1,2),(0,1)),atol=2e-15,rtol=0.)
+    torch.testing.assert_close(shifted,torch.roll(f,(-1,2),(0,1)),atol=2e-15,rtol=0.)
+    m[4,5,0] = .3
+    with pytest.raises(ValueError,match="attainable"):
+        translate_periodic_moments(f,m,.2,0.)
+
+
+def test_arbitrary_moment_remap_retains_an_exact_oblique_band_without_supplied_normals():
+    from scripts.verify_plic_band_transport import reference
+    from tensorfvm.vof_plic import translate_periodic_moments
+
+    f,m,_ = reference(12,(2,-1),.25,(0.,0.))
+    for _ in range(4):
+        f,m = translate_periodic_moments(f,m,-.25,.375)
+    exact,em,_ = reference(12,(2,-1),.25,(-1.,1.5))
+    torch.testing.assert_close(f,exact,atol=1e-13,rtol=0.)
+    torch.testing.assert_close(m,em,atol=1e-13,rtol=0.)
+
+
+@pytest.mark.parametrize("axis", [0,1])
+def test_geometric_shear_integrates_opposed_streams_on_each_face(axis):
+    from scripts.verify_plic_moment_shear import measure
+    result = measure((2,-1),.25,axis,"opposed")
+    assert result["max_fraction_error"] < 1.e-13
+    assert result["max_moment_error"] < 1.e-13
+    assert abs(result["total_area_error"]) < 1.e-12
+
+
+def test_wrapped_moment_flux_counts_multiple_integer_crossings():
+    from tensorfvm.vof_plic import translate_periodic_moments
+    f = torch.zeros((3,4),dtype=torch.float64)
+    f[1,3] = .4
+    m = torch.zeros((*f.shape,2),dtype=f.dtype)
+    m[1,3,:] = m.new_tensor([.015,-.02])
+    ledger = {}
+    a,b = translate_periodic_moments(f,m,9.,-7.,flux_ledger=ledger)
+    assert ledger["periodic_crossings"].tolist() == pytest.approx([1.2,-.8])
+    torch.testing.assert_close(a,torch.roll(f,(-7,9),(0,1)),atol=1e-15,rtol=0.)
+    torch.testing.assert_close(b,torch.roll(m,(-7,9),(0,1)),atol=2e-15,rtol=0.)
+
+
+@pytest.mark.parametrize("axis", [0,1])
+def test_sheared_general_moments_obey_integrated_velocity_and_boundary_flux(axis):
+    from tensorfvm.vof_plic import shear_periodic_moments
+
+    f = torch.full((7,7),.27,dtype=torch.float64)
+    m = torch.zeros((*f.shape,2),dtype=f.dtype)
+    m[...,0],m[...,1] = .014,-.009
+    edges = torch.linspace(-.3,.65,8,dtype=f.dtype)
+    j,i = torch.meshgrid(torch.arange(7),torch.arange(7),indexing="ij")
+    centres = torch.stack((i+.5,j+.5),dim=-1)
+    expected = ((centres*f[...,None])+m).sum((0,1))
+    row = j if axis==1 else i
+    expected[1-axis] += (f*edges[row] + (m[...,axis]+.5*f)*edges.diff()[row]).sum()
+    ledger = {}
+    a,b = shear_periodic_moments(f,m,edges,axis=axis,flux_ledger=ledger)
+    observed = (centres*a[...,None]+b).sum((0,1))+7*ledger["periodic_crossings"]
+    torch.testing.assert_close(observed,expected,atol=2.e-13,rtol=0.)
+    assert float(a.sum()) == pytest.approx(float(f.sum()),abs=1.e-13)
