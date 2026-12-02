@@ -40,6 +40,8 @@ def compare(sampled, integrated):
             a["pressure_preconditioner"] != b["pressure_preconditioner"] or
             a["late_curvature"] != b["late_curvature"] or
             a["late_reconstruction"] != b["late_reconstruction"] or
+            a.get("reconstruction_start_s", 2.5) != b.get("reconstruction_start_s", 2.5) or
+            a.get("late_dt_factor", 1.) != b.get("late_dt_factor", 1.) or
             any(r["snapshots"][-1]["time_s"] != 3. for r in (a, b))):
             raise ValueError("comparison requires paired 3 s runs with only the initial disk changed")
         metrics = initial_disks(int(n))

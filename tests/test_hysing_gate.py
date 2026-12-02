@@ -754,3 +754,35 @@ def test_late_drainage_time_refinement_rejects_invalid_factors():
     for value in (0., -.5, 1.01, float("nan")):
         with pytest.raises(ValueError, match="late dt factor"):
             drainage(None, None, dt_factor=value)
+
+
+@pytest.mark.parametrize("switch,expected_methods", [
+    (2., ["youngs", "youngs", "youngs", "elvira"]),
+    (2.5, ["youngs", "youngs", "youngs", "youngs"]),
+])
+def test_late_reconstruction_switch_keeps_the_existing_integration_times(monkeypatch, switch, expected_methods):
+    from scripts import verify_hysing_late_drainage as benchmark
+
+    visits = []
+    monkeypatch.setattr(benchmark, "window", lambda solver, end:
+                        visits.append((end, solver.tp.plic_reconstruction, solver.tp.csf_curvature)))
+    monkeypatch.setattr(benchmark, "reference_fields", lambda checkout, n: {})
+    monkeypatch.setattr(benchmark, "drainage", lambda solver, fields, dt:
+                        dict(reconstruction=solver.tp.plic_reconstruction, curvature=solver.tp.csf_curvature))
+    result = benchmark.run(8, None, "facet_normal", "elvira", reconstruction_start_s=switch)
+    assert visits == list(zip((1., 1.5, 2., 2.5), expected_methods, ["divergence"]*4))
+    assert result["reconstruction"] == "elvira"
+    assert result["curvature"] == "facet_normal"
+    assert result["reconstruction_start_s"] == switch
+
+
+@pytest.mark.parametrize(("key", "changed"), [("late_dt_factor", .5), ("reconstruction_start_s", 2.)])
+def test_paired_initialization_rejects_different_late_transport_settings(key, changed):
+    from scripts.compare_hysing_initialization import compare
+
+    control = dict(exact_disc=False, pressure_preconditioner="amg", late_curvature="divergence",
+                   late_reconstruction="elvira", snapshots=[{"time_s":3.}])
+    variant = dict(control, exact_disc=True)
+    variant[key] = changed
+    with pytest.raises(ValueError, match="only the initial disk"):
+        compare({16:control}, {16:variant})

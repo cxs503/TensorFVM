@@ -37,3 +37,20 @@ python scripts/verify_hysing_restricted_transport.py --cpd 64 --exact-disc
 python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 32 --late-dt-factor .5 --geometric-overlap
 python -m pytest -q tests/test_hysing_restricted_transport.py
 ```
+
+## Changing the coupled reconstruction before the skirt retreats
+
+Two branches of the sampled disk switch the PLIC normal from Youngs to ELVIRA at 2.0 or 2.5 s. Both use AMG, divergence curvature, the same full stress and face momentum transport. These two times are already integration endpoints in the baseline, so the earlier branch introduces no additional clipped time step. The phase and velocity continue to evolve together.
+
+| Cells per diameter | Switch time (s) | Height at 3 s (m) | Rise speed at 3 s (m/s) | Detached contours | TP2D skirt geometric Jaccard | FreeLIFE | MooNMD |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 16 | 2.5 | 1.146435 | 0.220789 | 4 | < 1e-12 | 0.01937 | 0.09141 |
+| 16 | 2.0 | 1.145431 | 0.216352 | 4 | < 1e-12 | 0.03565 | 0.21019 |
+
+At 16 cells the earlier change increases geometric agreement against FreeLIFE and MooNMD while TP2D continues to have negligible common skirt area. At 64 cells the 2.5 s switch gives zero detached contours at all six observation times, as did Youngs. Its cell-average skirt Jaccard is below 1e-12 against TP2D and FreeLIFE and 0.000467 against MooNMD. These cell-average indices bound the geometric values from above. The physical reference comparison remains open. [Coupled early switch](artifacts/leg_hysing/coupled_elvira_early_amg.json) · [Coupled late switch](artifacts/leg_hysing/coupled_elvira_late_amg.json)
+
+```sh
+export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 --pressure-preconditioner amg --late-reconstruction elvira --reconstruction-start 2 --geometric-overlap
+python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 64 --pressure-preconditioner amg --late-reconstruction elvira --reconstruction-start 2.5 --geometric-overlap
+```
