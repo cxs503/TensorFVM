@@ -95,14 +95,16 @@ def drainage(solver, fields):
                 terminal_trajectory_errors=terminal_trajectory_errors(snapshots))
 
 
-def run(n, checkout, late_curvature, late_reconstruction="youngs"):
+def run(n, checkout, late_curvature, late_reconstruction="youngs", pressure_preconditioner="jacobi"):
     solver = make_hysing_solver(2, n, "plic", mass_momentum=True, conservative_stress=True,
-                                harmonic_vertex=True, record_plic_fluxes=True)
+                                harmonic_vertex=True, record_plic_fluxes=True, pressure_preconditioner=pressure_preconditioner)
     for end in (1., 1.5, 2., 2.5):
         window(solver, end)
     solver.tp.csf_curvature = late_curvature
     solver.tp.plic_reconstruction = late_reconstruction
-    return drainage(solver, reference_fields(checkout, n))
+    result = drainage(solver, reference_fields(checkout, n))
+    result["pressure_preconditioner"] = pressure_preconditioner
+    return result
 
 
 def report(runs):
@@ -135,6 +137,8 @@ if __name__ == "__main__":
     parser.add_argument("--cpd", nargs="+", type=int, choices=(8, 16, 32, 64), default=[16, 32])
     parser.add_argument("--late-curvature", choices=("divergence", "facet_normal"), default="divergence")
     parser.add_argument("--late-reconstruction", choices=("youngs", "elvira"), default="youngs")
+    parser.add_argument("--pressure-preconditioner", choices=("jacobi", "amg"), default="jacobi")
     args = parser.parse_args()
-    runs = {n: run(n, args.lethe_checkout, args.late_curvature, args.late_reconstruction) for n in args.cpd}
+    runs = {n: run(n, args.lethe_checkout, args.late_curvature, args.late_reconstruction,
+                   args.pressure_preconditioner) for n in args.cpd}
     print(json.dumps(report(runs), indent=2, allow_nan=False))

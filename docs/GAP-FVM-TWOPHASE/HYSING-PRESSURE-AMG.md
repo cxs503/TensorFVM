@@ -1,0 +1,22 @@
+# Variable-density pressure projection on the sealed Hysing grid
+
+The CPU sealed-box solver accepts `TwoPhaseConfig(pressure_preconditioner="amg", ...)` with the existing `tensorfvm[amg]` extra. Its PCG iteration still applies the current variable-density MAC pressure operator, fixes mean pressure with the same rank-one gauge, and uses the existing stopping tolerance. The preconditioner constructs a classical Ruge–Stüben hierarchy on the horizontal and vertical face conductances. One positive diagonal addition grounds the auxiliary matrix. Each symmetric V-cycle acts on the mean-free part of the residual, and the inverse of the constant gauge eigenvalue acts on its mean. The hierarchy is built for the current solve. The default is Jacobi.
+
+The manufactured pressure is cos(2πx/L)cos(πy/H), sampled at cell centres and shifted to zero mean. A discrete curl of a vertex streamfunction supplies a divergence-free MAC velocity with zero normal velocity at every wall. Adding the known pressure gradient times Δt/ρ at each interior face constructs the predictor. This gives independent exact pressure and velocity fields for the discrete projection. The discrete identity holds on each individual mesh, so this test measures algebraic error.
+
+| Cells per bubble diameter | Case 1 iterations, Jacobi / AMG | Case 2 iterations, Jacobi / AMG | Case 2 max AMG pressure error (Pa) |
+|---:|---:|---:|---:|
+| 16 | 202 / 10 | 239 / 11 | 1.21×10⁻¹⁰ |
+| 32 | 410 / 12 | 489 / 12 | 2.99×10⁻¹⁰ |
+| 64 | 825 / 14 | 991 / 15 | 2.34×10⁻¹¹ |
+
+At 64 cells per initial diameter the actual grid has 128 × 256 pressure cells. In Case 2 the density ratio is 1000. The maximum corrected-velocity error is 3.76×10⁻¹³ m/s with AMG. Across the first 12 coupled Case 2 steps at this resolution, the total number of pressure iterations drops from 11736 to 169. Measured full-step time decreases from 3.99 to 1.21 seconds on one CPU thread, including preconditioner construction. Peak differences over those steps are 5.56×10⁻¹⁶ in volume fraction, 4.60×10⁻¹⁴ m/s in face velocity and 2.43×10⁻⁹ Pa in pressure. Times depend on the machine and are recorded as observations. [Manufactured solutions and coupled runs](artifacts/leg_hysing/sealed_pressure_amg.json)
+
+The SI and bubble-unit implementations of both cases at 8 and 16 cells per diameter also agree through 0.1 s. The maximum converted pressure difference over the four paired runs is 6.39×10⁻¹⁰ Pa. [Unit conversions, volume drift and sealed-boundary checks](artifacts/leg_hysing/sealed_pressure_amg_units.json)
+
+```sh
+export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_hysing_pressure_amg.py
+python scripts/verify_hysing_units.py --duration .1 --mass-momentum --vof-scheme plic --harmonic-vertex --conservative-stress --pressure-preconditioner amg
+python -m pytest -q tests/test_two_phase_pressure_amg.py
+```

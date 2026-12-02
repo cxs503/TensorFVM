@@ -205,8 +205,14 @@ class TwoPhaseConfig:
     #: Evolve wall-adjacent tangential momentum in a rectangular atmospheric
     #: tank, with a no-slip floor, slip sides and zero top tangential gradient.
     atmospheric_tank_walls: bool = False
+    #: CPU sealed-box pressure PCG preconditioner. AMG uses the optional amg extra.
+    pressure_preconditioner: str = "jacobi"
 
     def __post_init__(self):
+        if self.pressure_preconditioner not in ("jacobi", "amg"):
+            raise ValueError("pressure_preconditioner must be jacobi or amg")
+        if self.pressure_preconditioner == "amg" and not self.sealed_pressure_gauge:
+            raise ValueError("the AMG pressure preconditioner requires a sealed pressure gauge")
         if self.planar_shear_viscosity and not self.plic_vertex_fraction:
             raise ValueError("planar_shear_viscosity requires plic_vertex_fraction")
         if self.plic_normal_viscosity and not self.conservative_viscous_stress:
@@ -358,6 +364,8 @@ class TwoPhaseSolver:
         self.config = config
         self.tp = tp_config or TwoPhaseConfig()
         c = config
+        if self.tp.pressure_preconditioner == "amg" and torch.device(c.device).type != "cpu":
+            raise ValueError("the AMG pressure preconditioner requires a CPU grid")
         if (self.tp.sealed_pressure_gauge or self.tp.atmospheric_tank_walls) and (c.cylinder_radius or c.inlet_velocity):
             raise ValueError("tank projection requires a rectangular fluid domain with zero imposed inlet flow")
         self.dx, self.dy = c.length / c.nx, c.height / c.ny
@@ -1156,6 +1164,36 @@ class TwoPhaseSolver:
             self.alpha = self.vof.advect(self.alpha, self.u, self.v, dt)
         self._update_properties()
 
+    @staticmethod
+    def _sealed_amg_preconditioner(diag, east, north, gauge_weight):
+        """Construct a symmetric V-cycle on this step's variable-density operator."""
+        try:
+            import pyamg
+            from scipy.sparse import diags
+        except ImportError as exc:
+            raise ImportError("AMG pressure preconditioning requires tensorfvm[amg]") from exc
+
+        ny, nx = diag.shape
+        # Zero entries at the ends of rows prevent spurious wraparound edges.
+        horizontal = -east.flatten()[:-1].numpy()
+        vertical = -north[:-1].flatten().numpy()
+        diagonal = diag.flatten().numpy().copy()
+        # Ground the auxiliary operator so the coarse solve is nonsingular.
+        # For compatible RHS a grounded solution and a Neumann solution differ
+        # only by a constant. Project on both sides to preserve symmetry.
+        diagonal[0] += float(gauge_weight)
+        matrix = diags((vertical, horizontal, diagonal, horizontal, vertical),
+                       (-nx, -1, 0, 1, nx), shape=(nx*ny, nx*ny), format="csr")
+        cycle = pyamg.ruge_stuben_solver(matrix, max_coarse=50).aspreconditioner(cycle="V")
+
+        def apply(residual):
+            mean = residual.mean()
+            compatible = (residual - mean).flatten().numpy()
+            correction = torch.from_numpy(cycle @ compatible).reshape(ny, nx)
+            return correction - correction.mean() + mean / gauge_weight
+
+        return apply
+
     def _projection_pressure(self, u_star, v_star, dt):
         """Chorin projection pressure solve for variable-density flow.
 
@@ -1164,7 +1202,7 @@ class TwoPhaseSolver:
         Returns the pressure *correction* φ (not the pressure): the caller
         updates p ← p + φ, so the scheme is the standard incremental-pressure
         projection.  The 1/ρ weighting is the key: it naturally handles density
-        jumps.  A Jacobi-preconditioned CG iteration is used.
+        jumps. PCG uses Jacobi by default or a CPU AMG cycle for sealed grids.
         """
         ny, nx = self.ny, self.nx
         # Face inverse density (harmonic mean for sharp interfaces)
@@ -1276,7 +1314,10 @@ class TwoPhaseSolver:
         else:
             q = torch.zeros_like(b)
             r = b.clone()
-        z = r / diag
+        precondition = None
+        if self.tp.pressure_preconditioner == "amg":
+            precondition = self._sealed_amg_preconditioner(diag, ce_e, cn_n, gauge_weight)
+        z = r / diag if precondition is None else precondition(r)
         direction, rz = z.clone(), torch.sum(r * z)
         target = max(norm * 1e-10, 1e-14)
         self.cg_diagnostics = {"rhs_norm": norm, "iterations": 0, "residual": norm,
@@ -1297,7 +1338,7 @@ class TwoPhaseSolver:
                 self.cg_diagnostics["converged"] = True
                 self._last_dp = q
                 return q
-            z = r / diag
+            z = r / diag if precondition is None else precondition(r)
             new_rz = torch.sum(r * z)
             direction = z + (new_rz / rz) * direction
             rz = new_rz
