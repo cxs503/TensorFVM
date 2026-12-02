@@ -37,8 +37,11 @@ def run(directory, resolutions):
             fitted, valid = parabolic_height_moments(gas)
             combined = torch.where(valid[..., None], fitted, plic_moments(1.0 - gas))
             errors["height_quadratic"] = float(torch.linalg.vector_norm(combined - reference, dim=-1).sum()) * h**3
+            clipped, clipped_valid = parabolic_height_moments(gas, clip_faces=True)
+            combined = torch.where(clipped_valid[..., None], clipped, plic_moments(1.0 - gas))
+            errors["height_clipped"] = float(torch.linalg.vector_norm(combined - reference, dim=-1).sum()) * h**3
             grids[n] = {"cell_width_m": h, "gas_area_m2": float(gas.sum()) * h**2,
-                        "quadratic_graph_cells": int(valid.sum()),
+                        "quadratic_graph_cells": int(valid.sum()), "clipped_graph_cells": int(clipped_valid.sum()),
                         "summed_cell_moment_error_m3": errors,
                         "symmetric_difference_m2": area_errors}
         result["groups"][group] = {"files_sha256": hashes, "grids": grids}

@@ -173,3 +173,18 @@ Integrate the rise-speed distance from the three-code envelope over 2.0–2.1 s.
 | 32 | 0.252 | 0.649 | 0.260 | 0.224 |
 
 At 32 cells LVIRA also reduces the early centroid-height RMS from 0.395 to 0.384 mm relative to Youngs. The terminal contour comparison requires advancing to 3 s. Recompute from each volume-fit run with `python scripts/compare_hysing_momentum_history.py RUN.json --reference-directory "$FEATFLOW" --trajectory-start 2 --trajectory-end 2.1`. [Bracketing time samples, four observed trajectories and reference digests](artifacts/leg_hysing/donor_fit_early_window.json)
+
+### Area-conserving quadratic donors crossing a cell face
+
+The `height_clipped` donor also accepts a height graph that crosses a cell face. It splits the transverse interval at each intersection with the bottom or top of the cell, integrates the clipped height and its square on each piece, and shifts the graph to match the input gas fraction. Each accepted curved fit therefore has the donor's prescribed area. The transfer uses the fitted moments. Independent strip integration checks horizontal, vertical and reflected donors, including curves crossing a face twice.
+
+| Cells per diameter | TP2D moment error change vs Youngs | FreeLIFE | MooNMD |
+|---:|---:|---:|---:|
+| 8 | −0.77% | −0.33% | −0.74% |
+| 16 | −6.06% | −1.47% | −2.00% |
+| 32 | −12.76% | −1.77% | −1.81% |
+| 64 | −31.52% | −3.55% | −3.24% |
+
+Allowing face crossings raises the number of fitted TP2D cells from 150 to 248 on the 64-cell grid. All twelve static comparisons improve over Youngs. Reproduce the feedback case with `--donor-volume-fit height_clipped`. [Integrated polygon moments and fit counts](artifacts/leg_hysing/donor_volume_fit_geometry.json)
+
+At 8 cells per diameter, the clipped donor takes the same 22 coupled steps as Youngs over 2–3 s. Terminal TP2D, FreeLIFE and MooNMD contour errors increase by 0.79, 0.99 and 0.77 cm². Rise-speed RMS increases from 40.394 to 40.437 mm/s. The improved static moment fit alone does not close the dynamical gap. [Coupled histories and error budgets](artifacts/leg_hysing/clipped_height_feedback.json)

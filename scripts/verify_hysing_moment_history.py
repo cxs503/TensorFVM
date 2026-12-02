@@ -27,8 +27,8 @@ else:
 
 
 def plic_moments(alpha, *, method="youngs"):
-    if method == "height_quadratic":
-        fitted, valid = parabolic_height_moments(1. - alpha)
+    if method in ("height_quadratic", "height_clipped"):
+        fitted, valid = parabolic_height_moments(1. - alpha, clip_faces=method == "height_clipped")
         return torch.where(valid[..., None], fitted, plic_moments(alpha))
     normal,_ = reconstruct(alpha,method=method,plane_tolerance=0.)
     return -cut_centered_moments(alpha,normal)

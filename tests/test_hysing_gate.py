@@ -2054,7 +2054,7 @@ def test_circular_drop_work_closes_and_survives_restart(tmp_path):
     assert terms["max_step_closure_error_J_m"] < 1e-12
 
 
-@pytest.mark.parametrize("method", ["youngs", "elvira", "lvira", "height_quadratic"])
+@pytest.mark.parametrize("method", ["youngs", "elvira", "lvira", "height_quadratic", "height_clipped"])
 def test_fraction_reconstructed_transport_uses_current_alpha_and_shared_face_fluxes(method):
     import torch
     from tensorfvm.twophase_gap import make_hysing_solver

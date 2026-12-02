@@ -549,12 +549,65 @@ def band_plane_constants(fraction, normal, projected_moment):
     return plane_constant(beta,n,eps=0.), plane_constant((beta+f).clamp_max(1.),n,eps=0.)
 
 
-def parabolic_height_moments(fraction: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-    """Centered unit-cell moments of a contained quadratic height graph.
+def _clipped_quadratic_integrals(offset, slope, quadratic):
+    """Area, centered moments and d(area)/d(offset) of a clipped height graph."""
+    def crossings(level):
+        constant = offset - quadratic / 12 - level
+        discriminant = slope.square() - 4 * quadratic * constant
+        # The second root uses the product of roots to avoid cancellation.
+        radical = discriminant.clamp_min(0.).sqrt()
+        q = -0.5 * (slope + torch.copysign(radical, slope))
+        root1 = q / torch.where(quadratic != 0, quadratic, 1.)
+        root2 = constant / torch.where(q != 0, q, 1.)
+        linear = -constant / torch.where(slope != 0, slope, 1.)
+        real = (quadratic != 0) & (discriminant >= 0)
+        return (torch.where(real, root1, torch.where((quadratic == 0) & (slope != 0), linear, .5)),
+                torch.where(real & (q != 0), root2, .5))
+
+    edge = torch.full_like(offset, .5)
+    breaks = torch.stack((-edge, *crossings(0.), *crossings(1.), edge), -1).clamp(-.5, .5).sort().values
+    half = breaks.diff(dim=-1) / 2
+    mid = (breaks[..., 1:] + breaks[..., :-1]) / 2
+    # Three Gauss nodes integrate H² (degree four) exactly on each piece.
+    nodes = offset.new_tensor([-(3/5)**.5, 0., (3/5)**.5])
+    x = mid[..., None] + half[..., None] * nodes
+    height = (offset[:, None, None] + slope[:, None, None]*x +
+              quadratic[:, None, None]*(x.square() - 1/12)).clamp(0., 1.)
+    weights = half[..., None] * offset.new_tensor([5/9, 8/9, 5/9])
+    area = (weights * height).sum((-2, -1))
+    moment = torch.stack(((weights*x*height).sum((-2, -1)),
+                          (weights*height*(height - 1)).sum((-2, -1))/2), -1)
+    derivative = (half * ((height[..., 1] > 0) & (height[..., 1] < 1))).sum(-1) * 2
+    return area, moment, derivative
+
+
+def _fit_clipped_height(area, offset, slope, quadratic):
+    """Shift a clipped quadratic vertically until its cell area matches the input."""
+    variation = slope.abs()/2 + quadratic.abs()/6
+    lower, upper = -variation, 1 + variation
+    offset = offset.clamp(lower, upper)
+    tolerance = 8 * torch.finfo(area.dtype).eps
+    for _ in range(48):
+        predicted, moments, derivative = _clipped_quadratic_integrals(offset, slope, quadratic)
+        residual = predicted - area
+        converged = residual.abs() <= tolerance
+        if bool(converged.all()):
+            break
+        lower = torch.where(residual < 0, offset, lower)
+        upper = torch.where(residual > 0, offset, upper)
+        trial = offset - residual / torch.where(derivative > 0, derivative, 1.)
+        inside = (derivative > 0) & (trial > lower) & (trial < upper)
+        offset = torch.where(converged, offset, torch.where(inside, trial, (lower + upper)/2))
+    return moments, converged
+
+
+def parabolic_height_moments(fraction: torch.Tensor, *, clip_faces: bool = False) -> tuple[torch.Tensor, torch.Tensor]:
+    """Centered unit-cell moments of a reconstructed quadratic height graph.
 
     Fit three column integrals on a 5-by-3 stencil. The validity mask
-    excludes boundaries, folded profiles and graphs that leave the target
-    cell. Unresolved cells have zero output and require a separate donor fit.
+    excludes boundaries and folded profiles. With clip_faces, intersect graphs
+    crossing cell faces with the cell and match its measured volume. Unresolved
+    cells have zero output and require a separate donor fit.
     """
     f = validate_alpha(fraction, "fraction").to(torch.float64)
     if f.ndim != 2:
@@ -574,10 +627,10 @@ def parabolic_height_moments(fraction: torch.Tensor) -> tuple[torch.Tensor, torc
         slope = (right - left) * 0.5
         quadratic = (left + right) * 0.5 - centre
         area = columns[..., 2, 1]
-        valid = ((area > 0) & (area < 1)
+        graph = ((area > 0) & (area < 1)
                  & (columns[..., 0, :] == 1).all(-1) & (columns[..., -1, :] == 0).all(-1)
-                 & (columns[..., 1:, :] <= columns[..., :-1, :]).all(-1).all(-1)
-                 & (columns[..., 1, 1] == 1) & (columns[..., 3, 1] == 0))
+                 & (columns[..., 1:, :] <= columns[..., :-1, :]).all(-1).all(-1))
+        valid = graph & (columns[..., 1, 1] == 1) & (columns[..., 3, 1] == 0)
         # H(x) = area + slope*x + quadratic*(x² - 1/12), -1/2 <= x <= 1/2.
         endpoint = area + quadratic / 6
         vertex = (-slope / (2 * torch.where(quadratic != 0, quadratic, 1))).clamp(-0.5, 0.5)
@@ -586,6 +639,14 @@ def parabolic_height_moments(fraction: torch.Tensor) -> tuple[torch.Tensor, torc
                   & (interior >= 0) & (interior <= 1))
         vertical_moment = (area.square() - area + slope.square()/12 + quadratic.square()/180) / 2
         fitted = torch.stack((slope/12, torch.where(below, vertical_moment, -vertical_moment)), dim=-1)
+        if clip_faces:
+            cut = graph & ~valid
+            if bool(cut.any()):
+                clipped, converged = _fit_clipped_height(area[cut], centre[cut] - 2,
+                                                          slope[cut], quadratic[cut])
+                clipped[:, 1] = torch.where(below[cut], clipped[:, 1], -clipped[:, 1])
+                fitted[cut] = clipped
+                valid[cut] = converged
         moments[2:-2, 1:-1] = torch.where(valid[..., None], fitted, 0.)
         slope_size[2:-2, 1:-1] = torch.where(valid, slope.abs(), torch.inf)
         return moments, slope_size

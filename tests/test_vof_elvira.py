@@ -112,3 +112,46 @@ def test_height_moment_fit_rejects_an_isolated_subcell_drop():
     moment, valid = parabolic_height_moments(field)
     assert not valid.any()
     assert not moment.any()
+
+
+@pytest.mark.parametrize("constant,slope,quadratic", [
+    (.08, .53, .12), (.92, -.56, -.16), (.99, .0, .22), (.1, .7, 0.)])
+@pytest.mark.parametrize("reverse", [False, True])
+def test_clipped_height_matches_independent_strip_integrals(constant, slope, quadratic, reverse):
+    from scipy.integrate import quad
+    from tensorfvm.vof_plic import parabolic_height_moments
+
+    def height(x, j):
+        return min(1., max(0., 3 + constant + slope*x + quadratic*x*x - j))
+
+    field = torch.zeros((7, 5), dtype=torch.float64)
+    for i in range(5):
+        for j in range(7):
+            field[j, i] = quad(lambda x: height(x, j), i-2.5, i-1.5,
+                               epsabs=1.e-14, epsrel=1.e-13)[0]
+    expected = field.new_tensor([
+        quad(lambda x: x*height(x, 3), -.5, .5, epsabs=1.e-14)[0],
+        quad(lambda x: (height(x, 3)**2-height(x, 3))/2, -.5, .5, epsabs=1.e-14)[0],
+    ])
+    if reverse:
+        field = field.flip(0).T
+        expected = expected.flip(0) * field.new_tensor([-1., 1.])
+    idx = (2, 3) if reverse else (3, 2)
+    fitted, valid = parabolic_height_moments(field, clip_faces=True)
+    assert valid[idx]
+    torch.testing.assert_close(fitted[idx], expected, rtol=0., atol=2.e-11)
+
+
+def test_clipped_height_reconciles_inconsistent_neighbour_and_cell_volumes():
+    from scipy.integrate import quad
+    from tensorfvm.vof_plic import _fit_clipped_height
+
+    def height(x):
+        return min(1., max(0., .11 + .74*x - .28*(x*x - 1/12)))
+
+    exact = [quad(fn, -.5, .5, epsabs=1.e-13, epsrel=1.e-13)[0] for fn in
+             (height, lambda x: x*height(x), lambda x: (height(x)**2-height(x))/2)]
+    inputs = [torch.tensor([v], dtype=torch.float64) for v in (exact[0], .9, .74, -.28)]
+    moment, valid = _fit_clipped_height(*inputs)
+    assert valid.item()
+    torch.testing.assert_close(moment[0], moment.new_tensor(exact[1:]), rtol=0., atol=2.e-13)

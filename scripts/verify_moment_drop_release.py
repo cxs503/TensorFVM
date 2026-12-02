@@ -23,6 +23,14 @@ else:
     from verify_hysing_reference_grid import polygon_cell_moments
 
 
+DONOR_MOMENT_FITS = {
+    "moment_reconstructed_variational": "youngs",
+    "moment_lvira_variational": "lvira",
+    "moment_quadratic_variational": "height_quadratic",
+    "moment_clipped_variational": "height_clipped",
+}
+
+
 def shape_acceleration(solver,a,b,dt,vertices):
     """Differentiate the normalized quadrupole by integrating the material boundary velocity."""
     angle=(np.arange(vertices)+.5)*(2.*np.pi/vertices)
@@ -285,7 +293,7 @@ def run(cpd,box,epsilon,*,full_cycle=False,models=None,measure_energy=False,rele
         curvature = "component_facet"
         if name in ("height_facet","plic_height","moment_donor_tangent"):
             curvature = "height_facet"
-        elif name in ("moment_variational","moment_reconstructed_variational","moment_lvira_variational","moment_quadratic_variational","plic_variational"):
+        elif name in ("moment_variational",*DONOR_MOMENT_FITS,"plic_variational"):
             curvature = "height_variational"
         elif name in ("moment_parabola","plic_parabola"):
             curvature = "height_parabola"
@@ -298,18 +306,15 @@ def run(cpd,box,epsilon,*,full_cycle=False,models=None,measure_energy=False,rele
         if name in ("analytic", "sharp_analytic"):
             solver_type = AnalyticEllipseForce
         solver = solver_type(grid, config)
-        donor_fits = {"moment_reconstructed_variational": "youngs",
-                      "moment_lvira_variational": "lvira",
-                      "moment_quadratic_variational": "height_quadratic"}
-        solver.reconstruct_transport_moments = name in donor_fits
-        solver.donor_normal_method = donor_fits.get(name, "youngs")
+        solver.reconstruct_transport_moments = name in DONOR_MOMENT_FITS
+        solver.donor_normal_method = DONOR_MOMENT_FITS.get(name, "youngs")
         solver.transport_donor_moment = name=="moment_donor_tangent"
         solver.axes=(a,b)
         solver.sharp=name=="sharp_analytic"
         solver.set_alpha(1.-gas)
         solver.mode="plic_donor" if name in ("plic_height","plic_component","plic_variational","plic_parabola","plic_bracketed") else "moments"
         solver.moments=m.clone()
-        solver.moment_curvature=name not in ("elvira","height_facet","moment_donor_tangent","plic_height","plic_component","moment_variational","moment_reconstructed_variational","moment_lvira_variational","moment_quadratic_variational","plic_variational","moment_parabola","plic_parabola","moment_bracketed","plic_bracketed")
+        solver.moment_curvature=name not in ("elvira","height_facet","moment_donor_tangent","plic_height","plic_component","moment_variational",*DONOR_MOMENT_FITS,"plic_variational","moment_parabola","plic_parabola","moment_bracketed","plic_bracketed")
         solver.align_moment_normals=solver.moment_curvature
         solver.match_work=name=="matched"
         solver.p=cfg.sigma/radius*(gas-gas.mean())
@@ -352,7 +357,7 @@ if __name__=="__main__":
     p.add_argument("--release-spectrum",action="store_true",help="resolve angular harmonics of the initial normal acceleration")
     p.add_argument("--step-work",action="store_true",help="sum actual capillary, transport and pressure impulse work")
     p.add_argument("--mode-energy",action="store_true",help="project the full-cycle velocities on the analytic circular mode")
-    p.add_argument("--models",nargs="+",choices=("analytic","sharp_analytic","elvira","aligned","compact","stress","matched","sharp","height_facet","plic_height","plic_component","moment_variational","moment_reconstructed_variational","moment_lvira_variational","moment_quadratic_variational","plic_variational","moment_parabola","plic_parabola","moment_bracketed","plic_bracketed","moment_donor_tangent"))
+    p.add_argument("--models",nargs="+",choices=("analytic","sharp_analytic","elvira","aligned","compact","stress","matched","sharp","height_facet","plic_height","plic_component","moment_variational",*DONOR_MOMENT_FITS,"plic_variational","moment_parabola","plic_parabola","moment_bracketed","plic_bracketed","moment_donor_tangent"))
     args=p.parse_args()
     if 0. in args.deformation and not args.full_cycle:
         p.error("zero deformation requires --full-cycle")

@@ -151,8 +151,8 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
     if not isinstance(phase_subcycles, int) or phase_subcycles < 1:
         raise ValueError("phase subcycles must be a positive integer")
     if donor_volume_fit is not None:
-        if donor_volume_fit not in ("lvira", "elvira", "height_quadratic"):
-            raise ValueError("donor volume fit requires lvira, elvira or height_quadratic")
+        if donor_volume_fit not in ("lvira", "elvira", "height_quadratic", "height_clipped"):
+            raise ValueError("donor volume fit requires lvira, elvira, height_quadratic or height_clipped")
         settings["donor_volume_fit"] = donor_volume_fit
         compare_reconstructed_transport = True
     if compare_reconstructed_transport:
@@ -344,7 +344,7 @@ if __name__=="__main__":
     parser.add_argument("--cpd",type=int,default=16)
     parser.add_argument("--start",type=float,default=2.95)
     parser.add_argument("--trajectory-start", type=float, help="first time for paired trajectory error integration (s)")
-    parser.add_argument("--donor-volume-fit",choices=("elvira","lvira","height_quadratic"),help="compare fitted donor moments with Youngs and transported moments on common steps")
+    parser.add_argument("--donor-volume-fit",choices=("elvira","lvira","height_quadratic","height_clipped"),help="compare fitted donor moments with Youngs and transported moments on common steps")
     parser.add_argument("--compare-reconstructed-transport",action="store_true",help="add a matched branch that rebuilds donor moments from current native PLIC fractions")
     parser.add_argument("--phase-subcycles",type=int,default=1,help="moment-transport substeps per coupled pressure and momentum update")
     affine = parser.add_mutually_exclusive_group()
