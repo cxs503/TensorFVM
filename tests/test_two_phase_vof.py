@@ -398,3 +398,10 @@ class TestTwoPhaseProperties:
         assert props.rho_liquid == 1000.0
         assert props.sigma == 0.072
         assert props.surface_tension is True
+
+
+def test_harmonic_viscosity_with_one_inviscid_phase():
+    alpha = torch.tensor([0., .25, .75, 1.], dtype=torch.float64)
+    for liquid, gas in [(0., .1), (.1, 0.), (0., 0.)]:
+        expected = torch.tensor([gas, 0., 0., liquid], dtype=alpha.dtype)
+        torch.testing.assert_close(mixture_viscosity(alpha, liquid, gas), expected, rtol=0., atol=0.)

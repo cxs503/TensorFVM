@@ -60,6 +60,11 @@ def mixture_viscosity(
 
     1/μ = α/μ_l + (1−α)/μ_g  →  μ = (μ_l·μ_g)/(α·μ_g + (1−α)·μ_l).
     """
+    if mu_liquid == 0. or mu_gas == 0.:
+        # A nonzero fraction of an inviscid phase gives zero harmonic
+        # viscosity. A pure cell retains its own material property.
+        return torch.where(alpha == 1., mu_liquid,
+                           torch.where(alpha == 0., mu_gas, torch.zeros_like(alpha)))
     denom = alpha * mu_gas + (1.0 - alpha) * mu_liquid
     return (mu_liquid * mu_gas) / denom.clamp_min(1e-30)
 
