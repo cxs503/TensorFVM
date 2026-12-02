@@ -345,3 +345,25 @@ def test_interface_bounds_include_detached_component():
     assert bounds == pytest.approx(dict(x_min=0.19, x_max=0.81, y_min=0.27, y_max=1.57), abs=1e-12)
     with pytest.raises(ValueError, match="no bubble interface"):
         interface_bounds(torch.ones_like(distance), dx, dy)
+
+
+def test_skirt_inventory_includes_dispersed_gas_and_fractional_row():
+    import torch
+    from tensorfvm.twophase_gap.hysing_gate import gas_inventory_below
+
+    gas = torch.tensor([[0.25, 0.75], [0.125, 0.375], [1., 0.]], dtype=torch.float64)
+    result = gas_inventory_below(1.-gas, dx=0.5, dy=0.25, cut=0.375)
+    assert result["gas_below_cut_m2"] == pytest.approx(0.15625)
+    assert result["gas_below_cut_in_gas_majority_cells_m2"] == pytest.approx(0.09375)
+    assert result["peak_gas_fraction_below_cut"] == 0.75
+
+
+def test_clipped_reference_area_of_concave_contour():
+    from scripts.extract_hysing_shape_reference import area_below_cut
+
+    # An inverted U leaves two unit squares below y=1.
+    trace = [(0., 0.), (1., 0.), (1., 1.), (2., 1.), (2., 0.), (3., 0.), (3., 2.), (0., 2.)]
+    for points in (trace, trace[::-1]):
+        assert area_below_cut(points, 1.) == pytest.approx(2.)
+        assert area_below_cut(points, 0.) == 0.
+        assert area_below_cut(points, 3.) == pytest.approx(5.)

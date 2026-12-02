@@ -385,3 +385,38 @@ def test_divergent_split_sweeps_preserve_pure_liquid(order):
     updated = advect_plic(alpha, u, v, .4, 1., 1., order=order,
                           conservative_bounds=True, split_compression=True)
     torch.testing.assert_close(updated, alpha, atol=1e-13, rtol=0.)
+
+
+@pytest.mark.parametrize("order", ["xy", "yx"])
+def test_recorded_gas_flux_matches_planar_swept_strip(order):
+    a = torch.tensor([0., 0., 0.25, 1., 1., 1.], dtype=torch.float64)[:, None].repeat(1, 7)
+    u = torch.zeros((6, 8), dtype=a.dtype)
+    v = torch.full((7, 7), 0.5, dtype=a.dtype)
+    ledger = {}
+    moved = advect_plic(a, u, v, 1., 1., 1., order=order, flux_ledger=ledger)
+    # Gas occupies the lower 3/4 of row 2. Its upper half-cell contains
+    # exactly 1/4 gas, swept through face 3 in the positive y direction.
+    torch.testing.assert_close(ledger["gas_flux_y"][3], torch.full_like(v[3], 0.25))
+    change = -ledger["gas_flux_y"].diff(dim=0) - ledger["gas_flux_x"].diff(dim=1)
+    torch.testing.assert_close(a - moved, change, rtol=0., atol=2e-15)
+
+
+@pytest.mark.parametrize("split_compression", [True, False])
+def test_recorded_budget_closes_cellwise_after_bounding(split_compression):
+    gen = torch.Generator().manual_seed(72)
+    a = torch.rand((8, 12), dtype=torch.float64, generator=gen)
+    a[:4, :4] = 1.
+    u = torch.rand((8, 13), dtype=a.dtype, generator=gen) - 0.5
+    v = torch.rand((9, 12), dtype=a.dtype, generator=gen) - 0.5
+    u[:, [0, -1]] = 0.
+    v[[0, -1]] = 0.
+    ledger = {}
+    kwargs = dict(conservative_bounds=True, split_compression=split_compression)
+    reference = advect_plic(a, u, v, 0.4, 0.6, 1.2, **kwargs)
+    moved = advect_plic(a, u, v, 0.4, 0.6, 1.2, flux_ledger=ledger, **kwargs)
+    assert torch.equal(reference, moved)
+    change = (-ledger["gas_flux_y"].diff(dim=0) - ledger["gas_flux_x"].diff(dim=1)
+              + ledger["gas_compression"] + ledger["gas_bounds_change"])
+    torch.testing.assert_close(a - moved, change, rtol=0., atol=5e-16)
+    if not split_compression:
+        assert ledger["gas_bounds_change"].abs().max().item() > 1e-3

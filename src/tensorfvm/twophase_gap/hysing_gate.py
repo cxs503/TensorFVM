@@ -308,6 +308,20 @@ def _segment_lengths(x1, y1, x2, y2) -> float:
     return float(np.hypot(x2 - x1, y2 - y1).sum())
 
 
+def gas_inventory_below(alpha, dx, dy, cut):
+    """Integrate cell-average gas over the portion of each row below cut."""
+    if not 0. < cut <= alpha.shape[0] * dy:
+        raise ValueError("cut must lie within the domain above the bottom face")
+    gas = (1.0 - alpha).detach().cpu().numpy()
+    row_heights = np.clip(cut - np.arange(gas.shape[0]) * dy, 0., dy)
+    weights = row_heights[:, None] * dx
+    below = row_heights > 0
+    return dict(total_gas_m2=float(gas.sum() * dx * dy),
+                gas_below_cut_m2=float(np.sum(weights * gas)),
+                gas_below_cut_in_gas_majority_cells_m2=float(np.sum(weights * gas * (gas >= 0.5))),
+                peak_gas_fraction_below_cut=float(gas[below].max()))
+
+
 def interface_geometry(alpha: torch.Tensor, dx: float, dy: float) -> dict:
     """Measure the cell-centred 0.5 contour, retaining each closed loop."""
     from contourpy import contour_generator

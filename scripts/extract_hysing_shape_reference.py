@@ -8,6 +8,27 @@ from pathlib import Path
 import subprocess
 
 
+# Common horizontal cell face for the Hysing refinement study, in metres.
+SKIRT_CUT_M = 13 / 16
+
+
+def polygon_area(points):
+    return 0.5 * abs(sum(x0*y1 - y0*x1 for (x0, y0), (x1, y1)
+                         in zip(points, points[1:] + points[:1])))
+
+
+def area_below_cut(trace, cut):
+    clipped = []
+    for start, end in zip(trace, trace[1:] + trace[:1]):
+        x0, y0 = start
+        x1, y1 = end
+        if (y0 < cut) != (y1 < cut):
+            clipped.append((x0 + (cut-y0) * (x1-x0)/(y1-y0), cut))
+        if y1 < cut:
+            clipped.append(end)
+    return polygon_area(clipped)
+
+
 def measure(contents):
     reader = csv.DictReader(io.StringIO(contents))
     traces = {col: [] for col in reader.fieldnames if col.startswith("x")}
@@ -22,9 +43,9 @@ def measure(contents):
     for trace in traces.values():
         # Digitized traces may leave a small endpoint gap. Close it by a
         # straight chord and expose the gap alongside the enclosed area.
-        area = 0.5 * abs(sum(x0*y1 - y0*x1 for (x0, y0), (x1, y1)
-                             in zip(trace, trace[1:] + trace[:1])))
-        summary.append(dict(chord_closed_area_m2=area, endpoint_gap_m=math.dist(trace[0], trace[-1])))
+        area = polygon_area(trace)
+        summary.append(dict(chord_closed_area_m2=area, area_below_cut_m2=area_below_cut(trace, SKIRT_CUT_M),
+                            endpoint_gap_m=math.dist(trace[0], trace[-1])))
     return dict(samples=len(points),
                 bounds_m=dict(x_min=min(xs), x_max=max(xs), y_min=min(ys), y_max=max(ys)),
                 digitized_traces=sorted(summary, key=lambda v: -v["chord_closed_area_m2"]))
@@ -41,4 +62,4 @@ if __name__ == "__main__":
         contents = subprocess.check_output(["git", "-C", str(root), "show", f"{commit}:{path}"], text=True)
         data = measure(contents)
         cases[case][group] = dict(source=f"https://github.com/chaos-polymtl/lethe/blob/{commit}/{path}", **data)
-    print(json.dumps(dict(time_s=3., cases=cases), indent=2, allow_nan=False))
+    print(json.dumps(dict(time_s=3., skirt_cut_m=SKIRT_CUT_M, cases=cases), indent=2, allow_nan=False))

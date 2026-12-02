@@ -10,7 +10,7 @@ from tensorfvm.twophase_gap.hysing_gate import HysingCase, bubble_metrics
 
 
 def make_hysing_solver(case_number, cpd, vof_scheme, *, bubble_units=False, conservative_stress=False,
-                       curvature="divergence"):
+                       curvature="divergence", record_plic_fluxes=False):
     # Hysing et al. 2009, Table I, DOI 10.1002/fld.1934. The common scales
     # are bubble diameter, liquid density, and the gravity velocity sqrt(gD).
     diameter, gravity, liquid_density, liquid_viscosity = .5, .98, 1000., 10.
@@ -20,6 +20,7 @@ def make_hysing_solver(case_number, cpd, vof_scheme, *, bubble_units=False, cons
     mesh = GridConfig(nx=2*cpd, ny=4*cpd, length=1/length, height=2/length)
     config = TwoPhaseConfig(enabled=True, top_atmosphere=False, sealed_pressure_gauge=True, hysing_walls=True,
         conservative_viscous_stress=conservative_stress, csf_curvature=curvature,
+        record_plic_fluxes=record_plic_fluxes,
         rho_liquid=liquid_density/density, rho_gas=gas_density/density,
         mu_liquid=liquid_viscosity/(density*velocity*length),
         mu_gas=gas_viscosity/(density*velocity*length), sigma=sigma/(density*velocity**2*length),

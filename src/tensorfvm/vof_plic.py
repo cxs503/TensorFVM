@@ -402,28 +402,6 @@ def _repair_bounds(a: torch.Tensor, target: float, rounds: int = 4) -> torch.Ten
     return a
 
 
-def _sweep(
-    alpha: torch.Tensor, face_velocity: torch.Tensor, dt: float, h: float, axis: int
-) -> torch.Tensor:
-    """One conservative geometric sweep along ``axis`` (1 = x, 0 = y), periodic.
-
-    Strict variant: rejects a field outside ``[0, 1]`` (see ``_ROUNDOFF``).
-    """
-    return _sweep_impl(alpha, face_velocity, dt, h, axis, strict=True)
-
-
-def _sweep_unchecked(
-    alpha: torch.Tensor, face_velocity: torch.Tensor, dt: float, h: float, axis: int
-) -> torch.Tensor:
-    """As :func:`_sweep`, but hands the raw (possibly out-of-range) result back.
-
-    Used by the conservative-bounding path of :func:`advect_plic`, which bounds
-    the field between sweeps instead of aborting on a split-advection
-    overshoot.
-    """
-    return _sweep_impl(alpha, face_velocity, dt, h, axis, strict=False)
-
-
 def _sweep_impl(
     alpha: torch.Tensor,
     face_velocity: torch.Tensor,
@@ -431,6 +409,7 @@ def _sweep_impl(
     h: float,
     axis: int,
     strict: bool,
+    ledger: dict | None,
 ) -> torch.Tensor:
     work = alpha if axis == 1 else alpha.T.contiguous()
     vel = face_velocity if axis == 1 else face_velocity.T.contiguous()
@@ -442,6 +421,8 @@ def _sweep_impl(
             f"volume fraction left [0,1] between sweeps (min {lo:.6g}, max {hi:.6g}); "
             "this is a scheme defect, not roundoff"
         )
+    if ledger is not None:
+        ledger["gas_bounds_change"] += alpha - alpha.clamp(0., 1.)
     work = work.clamp(0.0, 1.0)
     if vel.shape != (ny, nx + 1):
         raise ValueError(f"face velocity shape {vel.shape} != {(ny, nx + 1)}")
@@ -464,6 +445,12 @@ def _sweep_impl(
         strip_volume(nw, cw, 1.0 - C, 1.0, axis=1),
         -strip_volume(ne, ce, 0.0, C, axis=1),
     )
+    if ledger is not None:
+        gas_flux = cour - flux
+        if axis == 1:
+            ledger["gas_flux_x"] = gas_flux
+        else:
+            ledger["gas_flux_y"] = gas_flux.T.contiguous()
     # original cell j is padded cell j+1: west face = flux[j], east face = flux[j+1]
     # (inflow through the west face, outflow through the east face)
     net = flux[:, 1 : nx + 1] - flux[:, 0:nx]
@@ -483,6 +470,7 @@ def advect_plic(
     conservative_bounds: bool = False,
     diagnostics: dict | None = None,
     split_compression: bool = False,
+    flux_ledger: dict | None = None,
 ) -> torch.Tensor:
     """Advance ``alpha`` one step with PLIC geometric advection (dimensional split).
 
@@ -512,6 +500,12 @@ def advect_plic(
         For solenoidal velocities with conservative bounds, include the
         directional compression term with a phase indicator frozen for both
         sweeps. This preserves a pure phase under directional divergence.
+    flux_ledger : dict, optional
+        Receive signed gas volumes crossing each face in one step, divided
+        by cell volume (``gas_flux_x``, ``gas_flux_y``). Positive flux points
+        along the positive coordinate. The local gas change equals minus
+        their discrete differences plus ``gas_compression`` and
+        ``gas_bounds_change``. All four arrays refer to this step.
     diagnostics : dict, optional
         Filled with ``sweeps`` (per-sweep clipped volume, ``|ΔV|/Σα``) and
         ``final_imbalance`` when ``conservative_bounds`` is on.
@@ -533,34 +527,44 @@ def advect_plic(
     vv = v.to(torch.float64)
     if split_compression and not conservative_bounds:
         raise ValueError("split compression requires conservative_bounds")
-    if conservative_bounds:
-        compression = (a >= .5).to(a.dtype) if split_compression else None
-        target = float(a.sum())
-        moved = []
-        for axis in (1, 0) if order == "xy" else (0, 1):
-            swept = _sweep_unchecked(
-                a, uu if axis == 1 else vv, dt, dx if axis == 1 else dy, axis)
-            sweep_target = target
+    ledger = None
+    if flux_ledger is not None:
+        ledger = dict(gas_compression=torch.zeros_like(a), gas_bounds_change=torch.zeros_like(a))
+    compression = (a >= .5).to(a.dtype) if split_compression else None
+    target = float(a.sum()) if conservative_bounds else None
+    moved = []
+    for axis in (1, 0) if order == "xy" else (0, 1):
+        faces, spacing = (uu, dx) if axis == 1 else (vv, dy)
+        swept = _sweep_impl(a, faces, dt, spacing, axis, strict=not conservative_bounds, ledger=ledger)
+        sweep_target = target
+        if compression is not None or ledger is not None:
+            divergence = faces.diff(dim=axis) * (dt/spacing)
+            if ledger is not None:
+                ledger["gas_compression"] += (divergence if compression is None
+                                              else (1.0 - compression) * divergence)
             if compression is not None:
-                # Weymouth-Yue compression term with the same phase indicator
-                # in both sweeps. The terms cancel for solenoidal velocities.
-                faces, spacing = (uu, dx) if axis == 1 else (vv, dy)
-                change = compression * faces.diff(dim=axis) * (dt/spacing)
+                change = compression * divergence
                 swept = swept + change
                 sweep_target = float(a.sum()) + float(change.sum())
+        if conservative_bounds:
             bounded = _repair_bounds(swept, sweep_target)
+            if ledger is not None:
+                ledger["gas_bounds_change"] += swept - bounded
             moved.append(abs(float(bounded.sum()) - float(swept.sum()))
                          / max(float(target), 1e-300))
             a = bounded
-        if diagnostics is not None:
-            diagnostics["sweeps"] = moved
-            diagnostics["final_imbalance"] = (
-                abs(float(a.sum()) - float(target)) / max(float(target), 1e-300))
-        return a.to(dtype=alpha.dtype, device=alpha.device)
-    for axis in (1, 0) if order == "xy" else (0, 1):
-        a = _sweep(a, uu if axis == 1 else vv, dt, dx if axis == 1 else dy, axis)
-    if clip:
-        a = a.clamp(0.0, 1.0)
+        else:
+            a = swept
+    if conservative_bounds and diagnostics is not None:
+        diagnostics["sweeps"] = moved
+        diagnostics["final_imbalance"] = abs(float(a.sum()) - target) / max(target, 1e-300)
+    if clip and not conservative_bounds:
+        bounded = a.clamp(0., 1.)
+        if ledger is not None:
+            ledger["gas_bounds_change"] += a - bounded
+        a = bounded
+    if ledger is not None:
+        flux_ledger.update(ledger)
     return a.to(dtype=alpha.dtype, device=alpha.device)
 
 
