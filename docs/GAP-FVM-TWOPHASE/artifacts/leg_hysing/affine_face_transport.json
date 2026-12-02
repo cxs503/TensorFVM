@@ -2421,6 +2421,24 @@
     },
     {
       "cpd": 64,
+      "method": "centre",
+      "observed": {
+        "area_m2": 0.19633483886719125,
+        "perimeter_m": 2.0127362258783394,
+        "contours": 3,
+        "circularity": 0.7803990893441005,
+        "centroid_y_m": 1.1397609110452833,
+        "rise_velocity_m_s": 0.21789274386492546
+      },
+      "max_abs_circularity_error": 0.3156911593441005,
+      "skirt_jaccard": {
+        "TP2D": 6.818077222529662e-16,
+        "FreeLIFE": 5.279522583534809e-16,
+        "MooNMD": 0.004901919281441403
+      }
+    },
+    {
+      "cpd": 64,
       "method": "affine",
       "observed": {
         "area_m2": 0.19633483886719266,

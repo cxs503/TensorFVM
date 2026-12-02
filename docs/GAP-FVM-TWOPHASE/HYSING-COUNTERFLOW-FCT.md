@@ -36,6 +36,7 @@ Both arms use affine faces, component curvature, corrected PLIC momentum and imp
 | 32 | directional | 1 | 0.00000 | 0.01456 | 0.00000 |
 | 32 | reconstructed | 1 | 0.00000 | 0.01201 | 0.00000 |
 | 64 | net | 3 | 0.00000 | 0.00000 | 0.00000 |
+| 64 | directional | 5 | 0.00000 | 0.00000 | 0.00000 |
 
 ## Reproduction
 

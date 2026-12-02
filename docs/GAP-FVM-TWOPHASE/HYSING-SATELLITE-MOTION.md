@@ -17,10 +17,20 @@ The table sums only intervals with exactly one detached loop on that side at bot
 | 32 | affine | left | 8 | 0.194 | +2.27 | -18.77 | -13.23 | +6.89 |
 | 32 | affine | right | 8 | 0.194 | -2.27 | -18.77 | +13.23 | +6.89 |
 
+## Time quadrature
+
+Repeat the face-centre run at 80 nominal observations per second. Each common snapshot has identical polygon statistics. Compare the coarse velocity integral at 40 Hz with the sum of the refined integrals over the same time interval. An interval is included only if its finer subintervals all have a unique loop on that side. The last column is the largest change in the two-dimensional integrated displacement on one such interval. [Per-interval changes](artifacts/leg_hysing/satellite_time_quadrature.json)
+
+| Cells per diameter | Side | Common intervals | Covered time (s) | Maximum change (mm) |
+|---:|---|---:|---:|---:|
+| 16 | left | 17 | 0.397 | 0.059 |
+| 16 | right | 17 | 0.397 | 0.059 |
+
 ## Reproduction
 
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_hysing_satellite_motion.py "$FEATFLOW" --cpd 16 32 64 --frequency 40
 python scripts/verify_hysing_satellite_motion.py "$FEATFLOW" --cpd 16 32 64 --frequency 40 --linear-face-flux
+python scripts/verify_hysing_satellite_motion.py "$FEATFLOW" --cpd 16 32 64 --frequency 80
 ```

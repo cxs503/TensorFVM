@@ -47,6 +47,7 @@ Change the curvature to component_facet at 1.5 s with corrected PLIC momentum an
 | 16 | affine | 3 | 0.24016 | 0.05259 | 0.27677 | 0.06948 |
 | 32 | centre | 3 | 0.32432 | 0.00000 | 0.02418 | 0.01294 |
 | 32 | affine | 1 | 0.38214 | 0.00000 | 0.00201 | 0.00180 |
+| 64 | centre | 3 | 0.31569 | 0.00000 | 0.00000 | 0.00490 |
 | 64 | affine | 3 | 0.32851 | 0.00000 | 0.00000 | 0.00000 |
 
 At 32 cells the affine arm has one terminal contour. The face-centre arm has three. The planar integration control and the coupled satellite measurements therefore support different conclusions about accuracy.
