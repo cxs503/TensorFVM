@@ -363,8 +363,8 @@ def stokes_second_order_correction(h_over_lambda: float) -> float:
     return C2
 
 
-def _standing_wave_initial_state(c, gravity, sigma, curvature, right_angle_sidewalls, vof_scheme="upwind", atmospheric_plic_compression=False):
-    """Initialize the atmospheric MAC solver and its cell-integrated surface wave."""
+def _standing_wave_initial_state(c, gravity, sigma, curvature, right_angle_sidewalls, vof_scheme="upwind", atmospheric_plic_compression=False, *, solver_type=TwoPhaseSolver):
+    """Initialize the rectangular MAC solver and its cell-integrated surface wave."""
     dx, dy = c.L/c.nx, c.H/c.ny
     k = 2.*math.pi/c.wavelength
     # Set up solver
@@ -376,6 +376,8 @@ def _standing_wave_initial_state(c, gravity, sigma, curvature, right_angle_sidew
         max_iterations=1,
         inlet_velocity=0.0,
     )
+    sealed = getattr(c, "sealed_lid", False)
+    momentum = getattr(c, "momentum_transport", "none")
     tp = TwoPhaseConfig(
         enabled=True,
         rho_liquid=c.rho_liquid,
@@ -390,15 +392,19 @@ def _standing_wave_initial_state(c, gravity, sigma, curvature, right_angle_sidew
         vof_scheme=vof_scheme,
         atmospheric_plic_compression=atmospheric_plic_compression,
         pressure_preconditioner=getattr(c, "pressure_preconditioner", "jacobi"),
-        atmospheric_tank_walls=True,
-        top_atmosphere=True,
+        atmospheric_tank_walls=not sealed,
+        top_atmosphere=not sealed,
+        sealed_pressure_gauge=sealed,
+        hysing_walls=sealed,
+        momentum_advection=momentum != "none",
+        momentum_advection_scheme="upwind" if momentum == "none" else momentum,
         bottom_wall=True,
         side_outlet=False,
         domain_type="closed",
         vof_cfl_limit=c.cfl,
     )
 
-    solver = TwoPhaseSolver(grid, tp)
+    solver = solver_type(grid, tp)
 
     # A cosine released from rest in a reflecting tank excites a standing
     # wave. Its frequency determines the phase speed omega/k of either
@@ -413,11 +419,15 @@ def _standing_wave_initial_state(c, gravity, sigma, curvature, right_angle_sidew
     return solver, x
 
 
+def _mac_kinetic_energy(solver, u, v):
+    u2, v2 = u.square(), v.square()
+    return .25*solver.dx*solver.dy*(solver.rho_field*(u2[:, :-1]+u2[:, 1:]+v2[:-1]+v2[1:])).sum()
+
+
 def _wave_energy(solver, height, gravity, sigma):
     """MAC kinetic and column-graph potential energies per unit thickness (J/m)."""
-    dx, dy = solver.dx, solver.dy
-    u2, v2 = solver.u.square(), solver.v.square()
-    kinetic = .25*dx*dy*(solver.rho_field*(u2[:, :-1]+u2[:, 1:]+v2[:-1]+v2[1:])).sum()
+    dx = solver.dx
+    kinetic = _mac_kinetic_energy(solver, solver.u, solver.v)
     # Between column centres, length minus dx = dh²/(hypot(dx,dh)+dx).
     # Even extension at the reflecting sidewalls closes both half-cells.
     dh = height.diff()
@@ -428,9 +438,11 @@ def _wave_energy(solver, height, gravity, sigma):
                 gravitational_excess_J_m=float(gravitational), total_J_m=float(kinetic+surface+gravitational))
 
 
-def _standing_wave(c, gravity, sigma, period, c_theory, curvature="divergence", *, right_angle_sidewalls=False, vof_scheme="upwind", atmospheric_plic_compression=False, energy_history=None):
+def _standing_wave(c, gravity, sigma, period, c_theory, curvature="divergence", *, right_angle_sidewalls=False, vof_scheme="upwind", atmospheric_plic_compression=False, energy_history=None, initial_state=None):
     """Integrate a cosine released from rest and observe its signed modal height."""
-    solver, x = _standing_wave_initial_state(c, gravity, sigma, curvature, right_angle_sidewalls, vof_scheme, atmospheric_plic_compression)
+    if initial_state is None:
+        initial_state = _standing_wave_initial_state(c, gravity, sigma, curvature, right_angle_sidewalls, vof_scheme, atmospheric_plic_compression)
+    solver, x = initial_state
     dx, dy = solver.dx, solver.dy
     k = 2.*math.pi/c.wavelength
     t_end = c.n_periods*period
@@ -577,6 +589,8 @@ class CapillaryWaveConfig:
     curvature: str = "adaptive_height"
     right_angle_sidewalls: bool = False
     pressure_preconditioner: str = "jacobi"
+    sealed_lid: bool = False
+    momentum_transport: str = "none"
 
     def __post_init__(self):
         if not math.isfinite(self.rho_liquid) or self.rho_liquid <= 0.:

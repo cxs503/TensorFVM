@@ -591,3 +591,23 @@ def test_wave_energy_matches_uniform_velocity_and_small_cosine_surface():
     assert e["surface_excess_J_m"] == pytest.approx(expected_surface, rel=.001)
     expected_gravity = .25*cfg.g*(cfg.rho_liquid-cfg.rho_gas)*cfg.L*cfg.amplitude**2
     assert e["gravitational_excess_J_m"] == pytest.approx(expected_gravity)
+
+
+def test_projected_capillary_energy_budget_closes_on_measured_energy():
+    from scripts.verify_capillary_projection_energy import measure
+
+    r = measure(30, True, periods=.1, method="jacobi")
+    assert r["steps"] > 1
+    assert r["budget_J_m"]["predictor"] > 0.
+    assert r["budget_J_m"]["surface_change"] < 0.
+    assert abs(r["closure_J_m"]) < 1.e-12*r["initial_J_m"]
+
+
+def test_sealed_lid_phase_first_wave_uses_mass_transport_and_conserves_volume():
+    cfg = CapillaryWaveConfig(nx=20, ny=30, g=0., n_periods=.15, nu=0., mu_gas=0.,
+                              sealed_lid=True, momentum_transport="plic_mass", vof_scheme="plic",
+                              curvature="graph_height", right_angle_sidewalls=True)
+    r = run_capillary_wave(cfg)
+    assert 0. < r["signed_mode_samples_s_m"][-1][1] < r["initial_amplitude_m"]
+    assert r["max_sampled_relative_liquid_area_drift"] < 1.e-12
+    assert r["energy_history"][-1]["kinetic_J_m"] > 0.
