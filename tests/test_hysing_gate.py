@@ -2059,8 +2059,10 @@ def test_circular_drop_work_closes_and_survives_restart(tmp_path):
     assert terms["max_step_closure_error_J_m"] < 1e-12
 
 
-@pytest.mark.parametrize("method", ["youngs", "elvira", "lvira", "height_quadratic", "height_clipped"])
-def test_fraction_reconstructed_transport_uses_current_alpha_and_shared_face_fluxes(method):
+@pytest.mark.parametrize(("method", "weight"), [
+    ("youngs", 1.), ("elvira", 1.), ("lvira", 1.), ("height_quadratic", 1.),
+    ("height_clipped", 1.), ("youngs", .5), ("lvira", .25)])
+def test_fraction_reconstructed_transport_uses_current_alpha_and_shared_face_fluxes(method, weight):
     import torch
     from tensorfvm.twophase_gap import make_hysing_solver
     from scripts.verify_hysing_moment_feedback import FeedbackSolver, advance_phase_moments, plic_moments
@@ -2069,12 +2071,14 @@ def test_fraction_reconstructed_transport_uses_current_alpha_and_shared_face_flu
     solver.mode = "moments"
     solver.reconstruct_transport_moments = True
     solver.donor_normal_method = method
+    solver.reconstruction_weight = weight
     solver.u[:, 1:-1] = .01
     dt = .05 * solver.dx
     gas = 1. - solver.alpha
     restored = plic_moments(solver.alpha, method=method)
     solver.moments = torch.zeros_like(restored)
-    expected, first, flux = advance_phase_moments(gas, restored, solver.u, solver.v, dt, solver.dx, 1)
+    combined = weight * restored + (1. - weight) * solver.moments
+    expected, first, flux = advance_phase_moments(gas, combined, solver.u, solver.v, dt, solver.dx, 1)
     solver.plic_flux_ledger = {}
     solver._advect_vof(dt)
     torch.testing.assert_close(1. - solver.alpha, expected)

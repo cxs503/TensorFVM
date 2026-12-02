@@ -212,3 +212,17 @@ Halving the step on this coarse grid increases native PLIC's TP2D contour error 
 
 
 The RMS difference between two numerical trajectories is integrated over the union of their accepted times. At eight cells per diameter the rise-speed difference between full and half steps is 2.905 mm/s for native PLIC, 2.125 mm/s for transported moments and 2.182 mm/s for Youngs moments. From half to quarter steps the corresponding differences fall to 1.800, 1.122 and 0.999 mm/s. The quarter-step speed errors relative to the independent envelope remain 40.998, 44.021 and 41.412 mm/s. Time refinement reduces the variation between these computed speed histories while leaving a much larger discrepancy with the published rise speed. [Piecewise-linear speed, centroid and circularity integrals](artifacts/leg_hysing/feedback_dt_8.json)
+
+At 16 cells per diameter, halving the stable step takes 114 steps from the same warm state (57 at full step). Native PLIC, transported moments and Youngs moments give rise-speed RMS changes of 6.792 → 6.663, 6.577 → 6.558 and 6.986 → 6.794 mm/s respectively. Youngs terminal contour errors change by −0.90, +3.38 and +6.38 cm² against TP2D, FreeLIFE and MooNMD. The time-step effect on speed changes sign between eight and sixteen cells per diameter. [Matched controls and 16-cell temporal differences](artifacts/leg_hysing/feedback_dt_16.json)
+
+### Partial donor reconstruction
+
+A carried moment and a moment reconstructed from the same fraction describe equal gas areas. The option `--reconstruction-weight 0.5` takes their arithmetic mean in each cell before the unsplit transfer. The gas fraction, pressure update, face ledger and curvature formula are shared with the control branches. The common step is the minimum stable step across all branches. The test checks the actual output fraction, both face transfers and accepted first moment for partial weights.
+
+| Cells per diameter | Donor | TP2D (cm²) | FreeLIFE (cm²) | MooNMD (cm²) | Speed RMS (mm/s) |
+|---:|---|---:|---:|---:|---:|
+| 8 | Carried | 700.68 | 622.32 | 654.16 | 42.690 |
+| 8 | Half reconstructed | 620.19 | 542.79 | 572.28 | 40.807 |
+| 8 | Fully reconstructed | 643.81 | 594.06 | 575.61 | 40.399 |
+
+On these 22 shared steps, partial reconstruction produces the smallest error of the three moment treatments against all three terminal reference contours. The fully reconstructed donor gives a lower rise-speed RMS than the half-weight donor. [Common times, gas drift and reference comparisons](artifacts/leg_hysing/blended_donor_feedback.json)

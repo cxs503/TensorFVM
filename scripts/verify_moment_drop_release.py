@@ -25,6 +25,7 @@ else:
 
 DONOR_MOMENT_FITS = {
     "moment_reconstructed_variational": "youngs",
+    "moment_half_reconstructed_variational": "youngs",
     "moment_lvira_variational": "lvira",
     "moment_quadratic_variational": "height_quadratic",
     "moment_clipped_variational": "height_clipped",
@@ -308,6 +309,7 @@ def run(cpd,box,epsilon,*,full_cycle=False,models=None,measure_energy=False,rele
         solver = solver_type(grid, config)
         solver.reconstruct_transport_moments = name in DONOR_MOMENT_FITS
         solver.donor_normal_method = DONOR_MOMENT_FITS.get(name, "youngs")
+        solver.reconstruction_weight = .5 if name == "moment_half_reconstructed_variational" else 1.
         solver.transport_donor_moment = name=="moment_donor_tangent"
         solver.axes=(a,b)
         solver.sharp=name=="sharp_analytic"

@@ -18,11 +18,14 @@ def compare(runs):
     branches = ("plic_donor", "moments", "reconstructed_moments")
     if first.get("donor_volume_fit"):
         branches += ("volume_fit_moments",)
+    if first.get("reconstruction_weight") is not None:
+        branches += ("blended_moments",)
     outputs = {"steps", "feedback_dt_factor", "methods", "paired_history", "reference_holdout",
                "reference_fragments"}
     def settings(run):
         values = {key: value for key, value in run.items() if key not in outputs}
         values.setdefault("donor_volume_fit", None)
+        values.setdefault("reconstruction_weight", None)
         return values
 
     controls = settings(first)

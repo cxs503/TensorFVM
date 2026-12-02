@@ -92,6 +92,8 @@ def compare(donor, corrected=None):
             raise ValueError("inconsistent number of phase subcycles")
         if donor.get("feedback_dt_factor", 1.) != corrected.get("feedback_dt_factor", 1.):
             raise ValueError("inconsistent feedback time-step factor")
+        if donor.get("reconstruction_weight") != corrected.get("reconstruction_weight"):
+            raise ValueError("inconsistent donor reconstruction weight")
         if donor.get("donor_volume_fit") != corrected.get("donor_volume_fit"):
             raise ValueError("inconsistent donor volume fit")
         if donor.get("affine_component") != corrected.get("affine_component"):
@@ -215,8 +217,9 @@ def compare(donor, corrected=None):
         extra_methods = []
         if donor.get("compare_reconstructed_transport"):
             extra_methods.append("reconstructed_moments")
-        if donor.get("feedback_dt_factor", 1.) != corrected.get("feedback_dt_factor", 1.):
-            raise ValueError("inconsistent feedback time-step factor")
+        if donor.get("reconstruction_weight") is not None:
+            extra_methods.append("blended_moments")
+            result["reconstruction_weight"] = donor["reconstruction_weight"]
         if donor.get("donor_volume_fit"):
             extra_methods.append("volume_fit_moments")
             result["donor_volume_fit"] = donor["donor_volume_fit"]
