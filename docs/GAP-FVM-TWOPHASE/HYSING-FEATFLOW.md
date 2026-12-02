@@ -53,7 +53,7 @@ The 64-cell donor solution uses full explicit viscous stress and standard diverg
 
 ## Curvature control from 1.5 s
 
-Start from the same initial disk and use divergence curvature through 1.5 s. Change only the curvature operator for the rest of the run. All arms use backward-Euler stress and corrected PLIC momentum. The [thin-layer curvature control](HYSING-FACET-LAYERS.md) describes the oriented facet fit and its analytic annulus errors. Each entry is the maximum absolute circularity error against the three original curves at that arm's actual sampling time. The time headings are nominal seconds.
+Start from the same initial disk and use divergence curvature through 1.5 s. Change the curvature operator for the rest of the run. The oriented_weighted row also enables mixed-cell interpolation of face curvature at the same time. All arms use backward-Euler stress and corrected PLIC momentum. The [thin-layer curvature control](HYSING-FACET-LAYERS.md) describes the oriented facet fit and its analytic annulus errors. Each entry is the maximum absolute circularity error against the three original curves at that arm's actual sampling time. The time headings are nominal seconds.
 
 | Cells per diameter | Curvature from 1.5 s | 2.00 | 2.25 | 2.40 | 2.50 | 3.00 |
 |---:|---|---:|---:|---:|---:|---:|
@@ -61,10 +61,12 @@ Start from the same initial disk and use divergence curvature through 1.5 s. Cha
 | 16 | adaptive_height | 0.01385 | 0.05029 | 0.13958 | 0.16489 | 0.23062 |
 | 16 | facet_normal | 0.01349 | 0.02912 | 0.14795 | 0.12096 | 0.17158 |
 | 16 | oriented_facet | 0.02349 | 0.01925 | 0.12198 | 0.16794 | 0.22040 |
+| 16 | oriented_weighted | 0.02422 | 0.02207 | 0.11238 | 0.16030 | 0.22007 |
 | 32 | divergence | 0.05786 | 0.19223 | 0.27761 | 0.31057 | 0.39855 |
 | 32 | adaptive_height | 0.05849 | 0.18065 | 0.26996 | 0.30741 | 0.39231 |
 | 32 | facet_normal | 0.05403 | 0.17621 | 0.25302 | 0.30761 | 0.38701 |
 | 32 | oriented_facet | 0.04320 | 0.12000 | 0.21326 | 0.27699 | 0.31784 |
+| 32 | oriented_weighted | 0.04340 | 0.12008 | 0.21482 | 0.28565 | 0.31404 |
 | 64 | divergence | 0.04187 | 0.17312 | 0.25677 | 0.29396 | 0.38193 |
 
 ## Solver trajectories and extrema
@@ -88,6 +90,7 @@ The trajectory comparison samples all three original histories on the same 60 ti
 | 2 | 16 | explicit | 4.369 | 5.279 |
 | 2 | 16 | implicit | 2.729 | 5.699 |
 | 2 | 16 | oriented | 3.850 | 4.783 |
+| 2 | 32 | explicit | 5.512 | 3.228 |
 | 2 | 32 | implicit | 4.947 | 3.618 |
 | 2 | 32 | oriented | 5.985 | 4.084 |
 
@@ -118,6 +121,7 @@ python scripts/verify_hysing_featflow.py "$FEATFLOW" --breakup-history --cpd 64 
 for curvature in divergence adaptive_height facet_normal oriented_facet; do
   python scripts/verify_hysing_featflow.py "$FEATFLOW" --breakup-history --cpd 16 32 64 --implicit-viscosity --flux-corrected-momentum --breakup-curvature "$curvature" --curvature-start 1.5
 done
+python scripts/verify_hysing_featflow.py "$FEATFLOW" --breakup-history --cpd 16 32 64 --implicit-viscosity --flux-corrected-momentum --breakup-curvature oriented_facet --mixed-cell-weighting --curvature-start 1.5
 for c in 1 2; do
   python scripts/verify_hysing_featflow.py "$FEATFLOW" --extrema-case "$c" --cpd 8 16 32 64 --implicit-viscosity --flux-corrected-momentum
   python -m tensorfvm.twophase_gap.hysing_trajectory /tmp/featflow-reference.json --case "$c" --cpd 8 16 32 64 --pressure amg --momentum plic_fct

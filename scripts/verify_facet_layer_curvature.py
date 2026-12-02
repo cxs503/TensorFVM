@@ -40,6 +40,10 @@ def annulus_errors(n, thickness_cells):
         residual = (fx - px).square().sum() + (fy - py).square().sum()
         scale = px.square().sum() + py.square().sum()
         errors["relative_face_force_l2"] = float((residual / scale).sqrt())
+        fx, fy = balanced_csf_face_forces(alpha, 1.0, h, h, curvature=name,
+                                          mixed_cell_weighting=True)
+        residual = (fx - px).square().sum() + (fy - py).square().sum()
+        errors["mixed_cell_face_force_l2"] = float((residual / scale).sqrt())
         result[name] = errors
     return result
 

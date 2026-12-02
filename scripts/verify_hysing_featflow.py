@@ -386,9 +386,11 @@ if __name__ == "__main__":
     parser.add_argument(
         "--curvature-start", choices=(1.0, 1.5, 2.0), type=float, default=1.5
     )
+    parser.add_argument("--mixed-cell-weighting", action="store_true",
+                        help="weight face curvature from the breakup switch time")
     args = parser.parse_args()
     if not args.breakup_history and (
-        args.breakup_curvature != "divergence" or args.curvature_start != 1.5
+        args.breakup_curvature != "divergence" or args.curvature_start != 1.5 or args.mixed_cell_weighting
     ):
         parser.error("breakup curvature and switch time apply to --breakup-history")
     if args.plot and not args.compare_digitization:
@@ -435,6 +437,7 @@ if __name__ == "__main__":
                 histories = {g: h for g, h, _, _ in records(args.directory, case)}
                 advance(solver, args.curvature_start)
                 solver.tp.csf_curvature = args.breakup_curvature
+                solver.tp.csf_mixed_cell_weighting = args.mixed_cell_weighting
                 result[n] = []
                 for target in (2.0, 2.25, 2.4, 2.5, 3.0):
                     advance(solver, target)

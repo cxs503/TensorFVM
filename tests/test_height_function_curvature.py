@@ -428,6 +428,7 @@ def test_oriented_facets_resolve_opposite_curvatures_of_a_thin_annulus():
     from scripts.verify_facet_layer_curvature import annulus_errors
 
     result = annulus_errors(64, 2.)
+    assert result["oriented_facet"]["mixed_cell_face_force_l2"] < .05
     for side in ("inner", "outer"):
         assert result["oriented_facet"][side]["wrong_sign_cells"] == 0
         assert result["oriented_facet"][side]["relative_rms"] < .06

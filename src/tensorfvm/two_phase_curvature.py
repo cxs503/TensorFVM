@@ -306,7 +306,7 @@ def facet_normal_curvature(alpha, dx, dy, *, smoothing=3, oriented=False):
     all normals agree. Use smoothed divergence when the patch has insufficient
     interfacial extent for the slope to be determined. With oriented=True,
     weight neighbours by their positive normal alignment with the nearest
-    facet to avoid fitting across opposing sides of a thin layer.
+    facet midpoint to avoid fitting across opposing sides of a thin layer.
     """
     from .vof_plic import reconstruct
 

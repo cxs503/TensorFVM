@@ -232,6 +232,8 @@ class TwoPhaseConfig:
     implicit_viscous_stress: bool = False
     #: Implicit fraction of frozen viscous stress (0.5 is Crank–Nicolson).
     viscous_theta: float = 1.
+    #: Interpolate balanced CSF face curvature using alpha*(1-alpha) weights.
+    csf_mixed_cell_weighting: bool = False
 
     @property
     def uses_plic_momentum(self):
@@ -871,7 +873,8 @@ class TwoPhaseSolver:
                 self.alpha, self.props.sigma, self.dx, self.dy,
                 smoothing=getattr(self.tp, 'csf_smoothing', 3),
                 curvature=getattr(self.tp, 'csf_curvature', 'divergence'),
-                right_angle_sidewalls=self.tp.csf_right_angle_sidewalls)
+                right_angle_sidewalls=self.tp.csf_right_angle_sidewalls,
+                mixed_cell_weighting=self.tp.csf_mixed_cell_weighting)
         f = self.props.csf(self.alpha, self.dx, self.dy)      # (ny, nx, 2)
         f_u = 0.5 * (f[:, :-1, 0] + f[:, 1:, 0])
         f_v = 0.5 * (f[:-1, :, 1] + f[1:, :, 1])

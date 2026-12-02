@@ -193,6 +193,7 @@ def balanced_csf_face_forces(
     smoothing: int = 3,
     curvature: str = "divergence",
     right_angle_sidewalls: bool = False,
+    mixed_cell_weighting: bool = False,
 ) -> tuple:
     """Balanced-force (Francois et al. 2006) CSF force sampled on MAC faces.
 
@@ -212,6 +213,8 @@ def balanced_csf_face_forces(
     When right_angle_sidewalls is enabled, the phase field is reflected evenly
     about each vertical wall for curvature reconstruction (90-degree contact).
     The force is still applied on the original interior MAC faces.
+    With mixed_cell_weighting, interpolate curvature with cell weights
+    alpha*(1-alpha). If both cells are pure, use their arithmetic mean.
     """
     physical_alpha = alpha
     if right_angle_sidewalls:
@@ -245,6 +248,21 @@ def balanced_csf_face_forces(
     if right_angle_sidewalls:
         kappa = kappa[:, width:width+nx]
         alpha = physical_alpha
+    if mixed_cell_weighting:
+        weights = alpha * (1.0 - alpha)
+
+        def force(left, right, spacing):
+            wl, wr = weights[left], weights[right]
+            total = wl + wr
+            valid = total > 0
+            # Barycentric form preserves a constant curvature exactly.
+            fraction = torch.where(valid, wr / torch.where(valid, total, 1.0), 0.5)
+            face_curvature = torch.lerp(kappa[left], kappa[right], fraction)
+            return sigma * face_curvature * (alpha[right] - alpha[left]) / spacing
+
+        fx = force((slice(None), slice(None, -1)), (slice(None), slice(1, None)), dx)
+        fy = force(slice(None, -1), slice(1, None), dy)
+        return fx, fy
     f_u = sigma * 0.5 * (kappa[:, :-1] + kappa[:, 1:]) * (alpha[:, 1:] - alpha[:, :-1]) / dx
     f_v = sigma * 0.5 * (kappa[:-1, :] + kappa[1:, :]) * (alpha[1:, :] - alpha[:-1, :]) / dy
     return f_u, f_v

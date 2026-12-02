@@ -25,6 +25,8 @@ def main(argv=None):
         default="divergence",
         help="curvature used in the balanced surface-tension force",
     )
+    parser.add_argument("--mixed-cell-weighting", action="store_true",
+                        help="weight face curvature by adjacent mixed fractions")
     parser.add_argument("--pressure", choices=("jacobi", "amg"), default="jacobi")
     parser.add_argument(
         "--momentum", choices=("plic_mass", "plic_fct"), default="plic_mass"
@@ -64,6 +66,7 @@ def main(argv=None):
             cpd,
             "plic",
             curvature=args.curvature,
+            mixed_cell_weighting=args.mixed_cell_weighting,
             implicit_viscous_stress=args.implicit_viscosity,
             viscous_theta=args.viscous_theta,
             mass_momentum=True,
@@ -91,6 +94,7 @@ def main(argv=None):
                 reference_sha256=hashlib.sha256(reference_bytes).hexdigest(),
                 momentum=args.momentum,
                 curvature=args.curvature,
+                mixed_cell_weighting=args.mixed_cell_weighting,
                 pressure=args.pressure,
                 implicit_viscosity=args.implicit_viscosity,
                 viscous_theta=args.viscous_theta,

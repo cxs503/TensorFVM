@@ -164,3 +164,20 @@ def test_reflection_repeats_when_smoothing_stencil_is_wider_than_tank():
     full_x, full_y = balanced_csf_face_forces(tiled, 1., .1, .1, smoothing=7)
     torch.testing.assert_close(x, full_x[:, 16:17])
     torch.testing.assert_close(y, full_y[:, 16:18])
+
+
+def test_mixed_cell_face_curvature_handles_pure_and_mixed_pairs(monkeypatch):
+    from tensorfvm import two_phase_vof as vof
+
+    alpha = torch.tensor([[0., 1., .25, .5, 0.]] * 3, dtype=torch.float64)
+    kappa = torch.tensor([[2., 4., 6., 8., 10.]] * 3, dtype=torch.float64)
+    monkeypatch.setattr(vof, "interface_curvature", lambda *args: kappa)
+    fx, fy = balanced_csf_face_forces(alpha, 2., .5, 1., mixed_cell_weighting=True)
+    # Pure/pure, pure/mixed, mixed/mixed, mixed/pure respectively.
+    expected = torch.tensor([3., 6., (3.*6.+4.*8.)/7., 8.], dtype=alpha.dtype)
+    torch.testing.assert_close(fx, 4. * expected * alpha.diff(dim=1))
+    assert torch.count_nonzero(fy) == 0
+    monkeypatch.setattr(vof, "interface_curvature", lambda *args: kappa.T)
+    fx_t, fy_t = balanced_csf_face_forces(alpha.T, 2., 1., .5, mixed_cell_weighting=True)
+    torch.testing.assert_close(fy_t, fx.T)
+    torch.testing.assert_close(fx_t, fy.T)
