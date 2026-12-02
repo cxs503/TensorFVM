@@ -1,0 +1,75 @@
+{
+  "cpd": 64,
+  "steps": 322,
+  "start_s": 2.0,
+  "end_s": 3.0,
+  "methods": {
+    "plic_donor": {
+      "TP2D": {
+        "vertical_shift_m": 0.002214138266095622,
+        "reference_centroid_y_m": 1.1373604357390932,
+        "numerical_centroid_y_m": 1.1395745740051888,
+        "reference_area_m2": 0.1963482573126744,
+        "raw_l1_m2": 0.005679976167112062,
+        "aligned_l1_m2": 0.008178500249609918
+      },
+      "FreeLIFE": {
+        "vertical_shift_m": 0.014650914161048245,
+        "reference_centroid_y_m": 1.1249236598441406,
+        "numerical_centroid_y_m": 1.1395745740051888,
+        "reference_area_m2": 0.19635390834001087,
+        "raw_l1_m2": 0.015603807065376625,
+        "aligned_l1_m2": 0.025744312755181773
+      },
+      "MooNMD": {
+        "vertical_shift_m": 0.0017782156955890027,
+        "reference_centroid_y_m": 1.1377963583095998,
+        "numerical_centroid_y_m": 1.1395745740051888,
+        "reference_area_m2": 0.19618245577049997,
+        "raw_l1_m2": 0.010797113492538292,
+        "aligned_l1_m2": 0.012848491873228892
+      }
+    },
+    "moments": {
+      "TP2D": {
+        "vertical_shift_m": 0.0015395390690762234,
+        "reference_centroid_y_m": 1.1373604357390932,
+        "numerical_centroid_y_m": 1.1388999748081694,
+        "reference_area_m2": 0.1963482573126744,
+        "raw_l1_m2": 0.006736030791622088,
+        "aligned_l1_m2": 0.006680649502369065
+      },
+      "FreeLIFE": {
+        "vertical_shift_m": 0.013976314964028846,
+        "reference_centroid_y_m": 1.1249236598441406,
+        "numerical_centroid_y_m": 1.1388999748081694,
+        "reference_area_m2": 0.19635390834001087,
+        "raw_l1_m2": 0.01643894949403276,
+        "aligned_l1_m2": 0.02231086838597124
+      },
+      "MooNMD": {
+        "vertical_shift_m": 0.001103616498569604,
+        "reference_centroid_y_m": 1.1377963583095998,
+        "numerical_centroid_y_m": 1.1388999748081694,
+        "reference_area_m2": 0.19618245577049997,
+        "raw_l1_m2": 0.008945933150356626,
+        "aligned_l1_m2": 0.009309408870128443
+      }
+    }
+  },
+  "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "files_sha256": {
+    "TP2D": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "FreeLIFE": {
+      "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+      "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+    },
+    "MooNMD": {
+      "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+      "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+    }
+  }
+}
