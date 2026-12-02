@@ -1,0 +1,845 @@
+{
+  "sources": {
+    "TP2D": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_TP2D.csv",
+    "FreeLIFE": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_FreeLIFE.csv",
+    "MooNMD": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_MooNMD.csv"
+  },
+  "reference_pairs": [
+    {
+      "cells_per_diameter": 8,
+      "field": "TP2D",
+      "reference": "FreeLIFE",
+      "full": {
+        "excess_m2": 0.0071932958079505335,
+        "missing_m2": 0.006443445193379711,
+        "l1_m2": 0.013636741001330244,
+        "common_m2": 0.18960610244204942,
+        "union_m2": 0.20324284344337967,
+        "grid_jaccard": 0.9329042008550268
+      },
+      "skirt": {
+        "excess_m2": 0.00019438243790636178,
+        "missing_m2": 0.0034187267398667802,
+        "l1_m2": 0.003613109177773142,
+        "common_m2": 0.0018919896620936366,
+        "union_m2": 0.0055050988398667785,
+        "grid_jaccard": 0.3436795082392058
+      }
+    },
+    {
+      "cells_per_diameter": 8,
+      "field": "TP2D",
+      "reference": "MooNMD",
+      "full": {
+        "excess_m2": 0.005651717190478873,
+        "missing_m2": 0.005687122077510163,
+        "l1_m2": 0.011338839267989037,
+        "common_m2": 0.19114768105952112,
+        "union_m2": 0.20248652032751016,
+        "grid_jaccard": 0.9440020044314598
+      },
+      "skirt": {
+        "excess_m2": 0.0017749179546730754,
+        "missing_m2": 0.0024234206564545833,
+        "l1_m2": 0.004198338611127658,
+        "common_m2": 0.0003114541453269229,
+        "union_m2": 0.004509792756454582,
+        "grid_jaccard": 0.06906174233420333
+      }
+    },
+    {
+      "cells_per_diameter": 8,
+      "field": "FreeLIFE",
+      "reference": "MooNMD",
+      "full": {
+        "excess_m2": 0.006846217046718284,
+        "missing_m2": 0.007631472548320396,
+        "l1_m2": 0.01447768959503868,
+        "common_m2": 0.18920333058871086,
+        "union_m2": 0.20368102018374953,
+        "grid_jaccard": 0.9289197904548115
+      },
+      "skirt": {
+        "excess_m2": 0.003296369853404932,
+        "missing_m2": 0.0007205282532260215,
+        "l1_m2": 0.004016898106630954,
+        "common_m2": 0.0020143465485554846,
+        "union_m2": 0.006031244655186438,
+        "grid_jaccard": 0.33398521594100666
+      }
+    },
+    {
+      "cells_per_diameter": 16,
+      "field": "TP2D",
+      "reference": "FreeLIFE",
+      "full": {
+        "excess_m2": 0.007557388395415015,
+        "missing_m2": 0.0068075377808441825,
+        "l1_m2": 0.014364926176259198,
+        "common_m2": 0.18924200985458497,
+        "union_m2": 0.20360693603084415,
+        "grid_jaccard": 0.9294477562685632
+      },
+      "skirt": {
+        "excess_m2": 0.0005584750253708274,
+        "missing_m2": 0.0037828193273312435,
+        "l1_m2": 0.0043412943527020706,
+        "common_m2": 0.001527897074629172,
+        "union_m2": 0.005869191427331243,
+        "grid_jaccard": 0.2603249687025315
+      }
+    },
+    {
+      "cells_per_diameter": 16,
+      "field": "TP2D",
+      "reference": "MooNMD",
+      "full": {
+        "excess_m2": 0.005968522451793223,
+        "missing_m2": 0.006003927338824499,
+        "l1_m2": 0.011972449790617722,
+        "common_m2": 0.1908308757982068,
+        "union_m2": 0.2028033255888245,
+        "grid_jaccard": 0.9409652195995476
+      },
+      "skirt": {
+        "excess_m2": 0.002086072267429738,
+        "missing_m2": 0.0027345749692112456,
+        "l1_m2": 0.004820647236640984,
+        "common_m2": 2.9983257026125017e-07,
+        "union_m2": 0.004820947069211245,
+        "grid_jaccard": 6.21937071610093e-05
+      }
+    },
+    {
+      "cells_per_diameter": 16,
+      "field": "FreeLIFE",
+      "reference": "MooNMD",
+      "full": {
+        "excess_m2": 0.007235768700404083,
+        "missing_m2": 0.00802102420200619,
+        "l1_m2": 0.015256792902410273,
+        "common_m2": 0.18881377893502507,
+        "union_m2": 0.20407057183743532,
+        "grid_jaccard": 0.9252376628092954
+      },
+      "skirt": {
+        "excess_m2": 0.0036859215070907275,
+        "missing_m2": 0.0011100799069118186,
+        "l1_m2": 0.004796001414002546,
+        "common_m2": 0.001624794894869688,
+        "union_m2": 0.0064207963088722345,
+        "grid_jaccard": 0.25305192949736655
+      }
+    },
+    {
+      "cells_per_diameter": 32,
+      "field": "TP2D",
+      "reference": "FreeLIFE",
+      "full": {
+        "excess_m2": 0.00799947332847881,
+        "missing_m2": 0.007249622713907941,
+        "l1_m2": 0.01524909604238675,
+        "common_m2": 0.1887999249215212,
+        "union_m2": 0.20404902096390795,
+        "grid_jaccard": 0.9252674873402896
+      },
+      "skirt": {
+        "excess_m2": 0.0010005599584346036,
+        "missing_m2": 0.004224904260395018,
+        "l1_m2": 0.005225464218829622,
+        "common_m2": 0.0010858121415653964,
+        "union_m2": 0.006311276360395018,
+        "grid_jaccard": 0.17204319373164578
+      }
+    },
+    {
+      "cells_per_diameter": 32,
+      "field": "TP2D",
+      "reference": "MooNMD",
+      "full": {
+        "excess_m2": 0.006369561297984551,
+        "missing_m2": 0.006404966185015822,
+        "l1_m2": 0.012774527483000373,
+        "common_m2": 0.19042983695201546,
+        "union_m2": 0.20320436443501583,
+        "grid_jaccard": 0.9371345811468256
+      },
+      "skirt": {
+        "excess_m2": 0.0020863721,
+        "missing_m2": 0.002734874801781506,
+        "l1_m2": 0.004821246901781507,
+        "common_m2": 0.0,
+        "union_m2": 0.004821246901781507,
+        "grid_jaccard": 0.0
+      }
+    },
+    {
+      "cells_per_diameter": 32,
+      "field": "FreeLIFE",
+      "reference": "MooNMD",
+      "full": {
+        "excess_m2": 0.009599543982859032,
+        "missing_m2": 0.010384799484461173,
+        "l1_m2": 0.019984343467320205,
+        "common_m2": 0.18645000365257008,
+        "union_m2": 0.20643434711989028,
+        "grid_jaccard": 0.9031927402288634
+      },
+      "skirt": {
+        "excess_m2": 0.0046433621432328594,
+        "missing_m2": 0.002067520543053951,
+        "l1_m2": 0.00671088268628681,
+        "common_m2": 0.0006673542587275554,
+        "union_m2": 0.007378236945014365,
+        "grid_jaccard": 0.09044901427006911
+      }
+    },
+    {
+      "cells_per_diameter": 64,
+      "field": "TP2D",
+      "reference": "FreeLIFE",
+      "full": {
+        "excess_m2": 0.008026469992112487,
+        "missing_m2": 0.007276619377541616,
+        "l1_m2": 0.015303089369654103,
+        "common_m2": 0.18877292825788752,
+        "union_m2": 0.20407601762754163,
+        "grid_jaccard": 0.925012798918961
+      },
+      "skirt": {
+        "excess_m2": 0.00101999249820928,
+        "missing_m2": 0.004244336800169693,
+        "l1_m2": 0.005264329298378973,
+        "common_m2": 0.0010663796017907207,
+        "union_m2": 0.006330708900169694,
+        "grid_jaccard": 0.1684455277610595
+      }
+    },
+    {
+      "cells_per_diameter": 64,
+      "field": "TP2D",
+      "reference": "MooNMD",
+      "full": {
+        "excess_m2": 0.00643346325356219,
+        "missing_m2": 0.006468868140593432,
+        "l1_m2": 0.01290233139415562,
+        "common_m2": 0.19036593499643778,
+        "union_m2": 0.20326826639059342,
+        "grid_jaccard": 0.9365255992818724
+      },
+      "skirt": {
+        "excess_m2": 0.002086372100000001,
+        "missing_m2": 0.0027348748017815053,
+        "l1_m2": 0.004821246901781507,
+        "common_m2": 0.0,
+        "union_m2": 0.004821246901781507,
+        "grid_jaccard": 0.0
+      }
+    },
+    {
+      "cells_per_diameter": 64,
+      "field": "FreeLIFE",
+      "reference": "MooNMD",
+      "full": {
+        "excess_m2": 0.009850822569501066,
+        "missing_m2": 0.010636078071103179,
+        "l1_m2": 0.020486900640604246,
+        "common_m2": 0.18619872506592805,
+        "union_m2": 0.2066856257065323,
+        "grid_jaccard": 0.9008789287084092
+      },
+      "skirt": {
+        "excess_m2": 0.004761967817151497,
+        "missing_m2": 0.0021861262169725892,
+        "l1_m2": 0.0069480940341240865,
+        "common_m2": 0.0005487485848089163,
+        "union_m2": 0.007496842618933003,
+        "grid_jaccard": 0.07319729287407897
+      }
+    }
+  ],
+  "solver": {
+    "divergence": {
+      "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/rising-bubble.py#L94-L128",
+      "curvature": "divergence",
+      "conservative_stress": true,
+      "harmonic_vertex": true,
+      "plic_vertex": false,
+      "plic_normal": false,
+      "planar_shear": false,
+      "exact_disc": false,
+      "reconstruction": "youngs",
+      "mass_momentum": true,
+      "volume_flux_control": false,
+      "runs": [
+        {
+          "case": 2,
+          "cells_per_diameter": 16,
+          "steps": 2997,
+          "errors": {
+            "TP2D": {
+              "centroid_y_m": {
+                "samples": 13,
+                "max_abs": 0.009393736778549266,
+                "worst_time_s": 3.0,
+                "worst_signed": 0.009393736778549266,
+                "rms": 0.004960081169576895
+              },
+              "rise_velocity_m_s": {
+                "samples": 13,
+                "max_abs": 0.0077379324306112995,
+                "worst_time_s": 2.245,
+                "worst_signed": -0.0077379324306112995,
+                "rms": 0.00373093724566005
+              }
+            },
+            "FreeLIFE": {
+              "centroid_y_m": {
+                "samples": 13,
+                "max_abs": 0.022393736778549167,
+                "worst_time_s": 3.0,
+                "worst_signed": 0.022393736778549167,
+                "rms": 0.010223986351284962
+              },
+              "rise_velocity_m_s": {
+                "samples": 13,
+                "max_abs": 0.016548383256788785,
+                "worst_time_s": 2.999,
+                "worst_signed": 0.016548383256788785,
+                "rms": 0.005962323962653137
+              }
+            },
+            "MooNMD": {
+              "centroid_y_m": {
+                "samples": 13,
+                "max_abs": 0.009393736778549266,
+                "worst_time_s": 3.0,
+                "worst_signed": 0.009393736778549266,
+                "rms": 0.004960081169576895
+              },
+              "rise_velocity_m_s": {
+                "samples": 13,
+                "max_abs": 0.008629136769232854,
+                "worst_time_s": 1.728,
+                "worst_signed": 0.008629136769232854,
+                "rms": 0.004592778011437852
+              }
+            }
+          },
+          "final_contour": {
+            "bounds_m": {
+              "x_min": 0.1779601554424241,
+              "x_max": 0.8220398445575725,
+              "y_min": 0.7113494583891115,
+              "y_max": 1.3803353557836557
+            },
+            "closed_loop_areas_m2": [
+              0.18155602964001794,
+              0.0021088238828505306,
+              0.0021088238828478466,
+              0.000852985606756717,
+              0.0008529856067559705
+            ],
+            "gas_loop_areas_m2": [
+              0.18155602964001794,
+              0.0021088238828505306,
+              0.0021088238828478466,
+              0.000852985606756717,
+              0.0008529856067559705
+            ],
+            "liquid_loop_areas_m2": [],
+            "contour_length_m": 2.3505248333671105,
+            "gas_area_m2": 0.19702148437500783,
+            "circularity": 0.6694172224753205,
+            "open_traces": 0,
+            "shape_error": {
+              "TP2D": {
+                "length_m": 0.08794906591776464,
+                "circularity": -0.024834147752025082
+              },
+              "FreeLIFE": {
+                "length_m": -1.0395145241969344,
+                "circularity": 0.20606085367976418
+              },
+              "MooNMD": {
+                "length_m": -0.7227325343553552,
+                "circularity": 0.15829949335425286
+              }
+            },
+            "signed_error_m": {
+              "TP2D": {
+                "x_min": 0.008360155442424105,
+                "x_max": -0.008630155442427512,
+                "y_min": 0.11755945838911142,
+                "y_max": 0.020195355783655833
+              },
+              "FreeLIFE": {
+                "x_min": 0.012337312222712116,
+                "x_max": -0.012957626683028467,
+                "y_min": 0.14913052091513246,
+                "y_max": 0.02756978714809577
+              },
+              "MooNMD": {
+                "x_min": 0.016828477442424106,
+                "x_max": -0.01610097444242753,
+                "y_min": 0.05833781638911151,
+                "y_max": 0.020591538783655716
+              }
+            }
+          },
+          "final_skirt": {
+            "cut_m": 0.8125,
+            "total_gas_m2": 0.1970214843750078,
+            "gas_below_cut_m2": 0.007485856498148698,
+            "gas_below_cut_in_gas_majority_cells_m2": 0.004646903429696895,
+            "peak_gas_fraction_below_cut": 0.9989602336953156
+          },
+          "matched_grid_overlap": {
+            "TP2D": {
+              "full": {
+                "excess_m2": 0.01944915089447801,
+                "missing_m2": 0.01922706476947019,
+                "l1_m2": 0.0386762156639482,
+                "common_m2": 0.1775723334805298,
+                "union_m2": 0.21624854914447803,
+                "grid_jaccard": 0.8211492478587303
+              },
+              "skirt": {
+                "excess_m2": 0.007264566972597848,
+                "missing_m2": 0.0018650825744491485,
+                "l1_m2": 0.009129649547046996,
+                "common_m2": 0.00022128952555085083,
+                "union_m2": 0.009350939072597847,
+                "grid_jaccard": 0.023664952132916948
+              }
+            },
+            "FreeLIFE": {
+              "full": {
+                "excess_m2": 0.021991515392330886,
+                "missing_m2": 0.02101957865275223,
+                "l1_m2": 0.04301109404508312,
+                "common_m2": 0.17502996898267692,
+                "union_m2": 0.21804106302776002,
+                "grid_jaccard": 0.8027385601233877
+              },
+              "skirt": {
+                "excess_m2": 0.006247099269909908,
+                "missing_m2": 0.004071959173721626,
+                "l1_m2": 0.010319058443631533,
+                "common_m2": 0.00123875722823879,
+                "union_m2": 0.011557815671870322,
+                "grid_jaccard": 0.10717918189798664
+              }
+            },
+            "MooNMD": {
+              "full": {
+                "excess_m2": 0.017583393284226444,
+                "missing_m2": 0.017396712046249905,
+                "l1_m2": 0.03498010533047635,
+                "common_m2": 0.17943809109078135,
+                "union_m2": 0.2144181964212577,
+                "grid_jaccard": 0.8368603695287478
+              },
+              "skirt": {
+                "excess_m2": 0.005698423939726525,
+                "missing_m2": 0.0009474422433593344,
+                "l1_m2": 0.006645866183085859,
+                "common_m2": 0.0017874325584221725,
+                "union_m2": 0.008433298741508033,
+                "grid_jaccard": 0.2119493940875793
+              }
+            }
+          }
+        }
+      ]
+    },
+    "facet_normal": {
+      "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/rising-bubble.py#L94-L128",
+      "curvature": "facet_normal",
+      "conservative_stress": true,
+      "harmonic_vertex": true,
+      "plic_vertex": false,
+      "plic_normal": false,
+      "planar_shear": false,
+      "exact_disc": false,
+      "reconstruction": "youngs",
+      "mass_momentum": true,
+      "volume_flux_control": false,
+      "runs": [
+        {
+          "case": 2,
+          "cells_per_diameter": 16,
+          "steps": 2993,
+          "errors": {
+            "TP2D": {
+              "centroid_y_m": {
+                "samples": 13,
+                "max_abs": 0.013332069274967662,
+                "worst_time_s": 3.0,
+                "worst_signed": 0.013332069274967662,
+                "rms": 0.006852425538699061
+              },
+              "rise_velocity_m_s": {
+                "samples": 13,
+                "max_abs": 0.006947496558885324,
+                "worst_time_s": 1.748,
+                "worst_signed": 0.006947496558885324,
+                "rms": 0.0034929199346596653
+              }
+            },
+            "FreeLIFE": {
+              "centroid_y_m": {
+                "samples": 13,
+                "max_abs": 0.026332069274967562,
+                "worst_time_s": 3.0,
+                "worst_signed": 0.026332069274967562,
+                "rms": 0.01219038544156802
+              },
+              "rise_velocity_m_s": {
+                "samples": 13,
+                "max_abs": 0.0180396293419946,
+                "worst_time_s": 2.999,
+                "worst_signed": 0.0180396293419946,
+                "rms": 0.006800573009337338
+              }
+            },
+            "MooNMD": {
+              "centroid_y_m": {
+                "samples": 13,
+                "max_abs": 0.013332069274967662,
+                "worst_time_s": 3.0,
+                "worst_signed": 0.013332069274967662,
+                "rms": 0.006852425538699061
+              },
+              "rise_velocity_m_s": {
+                "samples": 13,
+                "max_abs": 0.010101016363402493,
+                "worst_time_s": 1.728,
+                "worst_signed": 0.010101016363402493,
+                "rms": 0.005211148746800691
+              }
+            }
+          },
+          "final_contour": {
+            "bounds_m": {
+              "x_min": 0.17884795138293225,
+              "x_max": 0.8211520486170767,
+              "y_min": 0.7665921420885417,
+              "y_max": 1.3846651444978368
+            },
+            "closed_loop_areas_m2": [
+              0.17877608895786135,
+              0.0029756296529268593,
+              0.002975629652925075,
+              0.0006906307538344573,
+              0.0006906307538341481
+            ],
+            "gas_loop_areas_m2": [
+              0.17877608895786135,
+              0.0029756296529268593,
+              0.002975629652925075,
+              0.0006906307538344573,
+              0.0006906307538341481
+            ],
+            "liquid_loop_areas_m2": [],
+            "contour_length_m": 2.355967049758775,
+            "gas_area_m2": 0.19702148437500766,
+            "circularity": 0.6678708878687346,
+            "open_traces": 0,
+            "shape_error": {
+              "TP2D": {
+                "length_m": 0.09339128230942917,
+                "circularity": -0.026380482358611013
+              },
+              "FreeLIFE": {
+                "length_m": -1.0340723078052698,
+                "circularity": 0.20451451907317825
+              },
+              "MooNMD": {
+                "length_m": -0.7172903179636907,
+                "circularity": 0.15675315874766693
+              }
+            },
+            "signed_error_m": {
+              "TP2D": {
+                "x_min": 0.009247951382932246,
+                "x_max": -0.009517951382923329,
+                "y_min": 0.1728021420885416,
+                "y_max": 0.024525144497836937
+              },
+              "FreeLIFE": {
+                "x_min": 0.013225108163220256,
+                "x_max": -0.013845422623524284,
+                "y_min": 0.20437320461456265,
+                "y_max": 0.031899575862276874
+              },
+              "MooNMD": {
+                "x_min": 0.017716273382932246,
+                "x_max": -0.016988770382923346,
+                "y_min": 0.1135805000885417,
+                "y_max": 0.02492132749783682
+              }
+            }
+          },
+          "final_skirt": {
+            "cut_m": 0.8125,
+            "total_gas_m2": 0.19702148437500763,
+            "gas_below_cut_m2": 0.0047320034687564376,
+            "gas_below_cut_in_gas_majority_cells_m2": 0.0016191019110161442,
+            "peak_gas_fraction_below_cut": 0.8289801784403169
+          },
+          "matched_grid_overlap": {
+            "TP2D": {
+              "full": {
+                "excess_m2": 0.022714354232895195,
+                "missing_m2": 0.022492268107887563,
+                "l1_m2": 0.04520662234078276,
+                "common_m2": 0.17430713014211247,
+                "union_m2": 0.21951375248289523,
+                "grid_jaccard": 0.7940601815173046
+              },
+              "skirt": {
+                "excess_m2": 0.004731988206655243,
+                "missing_m2": 0.0020863568378988047,
+                "l1_m2": 0.006818345044554048,
+                "common_m2": 1.526210119504219e-08,
+                "union_m2": 0.006818360306655242,
+                "grid_jaccard": 2.238382911525695e-06
+              }
+            },
+            "FreeLIFE": {
+              "full": {
+                "excess_m2": 0.024781552372311357,
+                "missing_m2": 0.02380961563273289,
+                "l1_m2": 0.04859116800504425,
+                "common_m2": 0.17223993200269627,
+                "union_m2": 0.22083110000774053,
+                "grid_jaccard": 0.7799622969620627
+              },
+              "skirt": {
+                "excess_m2": 0.003829166543946608,
+                "missing_m2": 0.0044078794771505855,
+                "l1_m2": 0.008237046021097193,
+                "common_m2": 0.0009028369248098302,
+                "union_m2": 0.009139882945907025,
+                "grid_jaccard": 0.09877992203544948
+              }
+            },
+            "MooNMD": {
+              "full": {
+                "excess_m2": 0.021097518112455495,
+                "missing_m2": 0.02091083687447913,
+                "l1_m2": 0.04200835498693463,
+                "common_m2": 0.17592396626255213,
+                "union_m2": 0.21793232124948675,
+                "grid_jaccard": 0.8072412813937595
+              },
+              "skirt": {
+                "excess_m2": 0.003451954260208068,
+                "missing_m2": 0.0014548255932331367,
+                "l1_m2": 0.004906779853441205,
+                "common_m2": 0.00128004920854837,
+                "union_m2": 0.006186829061989575,
+                "grid_jaccard": 0.2068990747477883
+              }
+            }
+          }
+        }
+      ]
+    },
+    "height_facet": {
+      "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/rising-bubble.py#L94-L128",
+      "curvature": "height_facet",
+      "conservative_stress": true,
+      "harmonic_vertex": true,
+      "plic_vertex": false,
+      "plic_normal": false,
+      "planar_shear": false,
+      "exact_disc": false,
+      "reconstruction": "youngs",
+      "mass_momentum": true,
+      "volume_flux_control": false,
+      "runs": [
+        {
+          "case": 2,
+          "cells_per_diameter": 16,
+          "steps": 2994,
+          "errors": {
+            "TP2D": {
+              "centroid_y_m": {
+                "samples": 13,
+                "max_abs": 0.009991306012894219,
+                "worst_time_s": 3.0,
+                "worst_signed": 0.009991306012894219,
+                "rms": 0.005867465821299241
+              },
+              "rise_velocity_m_s": {
+                "samples": 13,
+                "max_abs": 0.00546100703859928,
+                "worst_time_s": 2.245,
+                "worst_signed": -0.00546100703859928,
+                "rms": 0.0033567202569100875
+              }
+            },
+            "FreeLIFE": {
+              "centroid_y_m": {
+                "samples": 13,
+                "max_abs": 0.02299130601289412,
+                "worst_time_s": 3.0,
+                "worst_signed": 0.02299130601289412,
+                "rms": 0.011093878656848171
+              },
+              "rise_velocity_m_s": {
+                "samples": 13,
+                "max_abs": 0.0143266588491813,
+                "worst_time_s": 2.999,
+                "worst_signed": 0.0143266588491813,
+                "rms": 0.005470302847855778
+              }
+            },
+            "MooNMD": {
+              "centroid_y_m": {
+                "samples": 13,
+                "max_abs": 0.009991306012894219,
+                "worst_time_s": 3.0,
+                "worst_signed": 0.009991306012894219,
+                "rms": 0.005867465821299241
+              },
+              "rise_velocity_m_s": {
+                "samples": 13,
+                "max_abs": 0.008981355310258177,
+                "worst_time_s": 1.728,
+                "worst_signed": 0.008981355310258177,
+                "rms": 0.00440472914295052
+              }
+            }
+          },
+          "final_contour": {
+            "bounds_m": {
+              "x_min": 0.17607524541782132,
+              "x_max": 0.8239247545821712,
+              "y_min": 0.7422547829272259,
+              "y_max": 1.3806147590791256
+            },
+            "closed_loop_areas_m2": [
+              0.176855961206827,
+              0.0021386998299709535,
+              0.0021386998299685713,
+              0.0016406394097773056,
+              0.0016406394097769508
+            ],
+            "gas_loop_areas_m2": [
+              0.176855961206827,
+              0.0021386998299709535,
+              0.0021386998299685713,
+              0.0016406394097773056,
+              0.0016406394097769508
+            ],
+            "liquid_loop_areas_m2": [],
+            "contour_length_m": 2.340194993853943,
+            "gas_area_m2": 0.19702148437500744,
+            "circularity": 0.6723720926864267,
+            "open_traces": 0,
+            "shape_error": {
+              "TP2D": {
+                "length_m": 0.07761922640459717,
+                "circularity": -0.021879277540918896
+              },
+              "FreeLIFE": {
+                "length_m": -1.0498443637101018,
+                "circularity": 0.20901572389087036
+              },
+              "MooNMD": {
+                "length_m": -0.7330623738685227,
+                "circularity": 0.16125436356535905
+              }
+            },
+            "signed_error_m": {
+              "TP2D": {
+                "x_min": 0.006475245417821324,
+                "x_max": -0.006745245417828838,
+                "y_min": 0.14846478292722587,
+                "y_max": 0.02047475907912566
+              },
+              "FreeLIFE": {
+                "x_min": 0.010452402198109334,
+                "x_max": -0.011072716658429793,
+                "y_min": 0.1800358454532469,
+                "y_max": 0.027849190443565597
+              },
+              "MooNMD": {
+                "x_min": 0.014943567417821324,
+                "x_max": -0.014216064417828855,
+                "y_min": 0.08924314092722596,
+                "y_max": 0.020870942079125543
+              }
+            }
+          },
+          "final_skirt": {
+            "cut_m": 0.8125,
+            "total_gas_m2": 0.1970214843750074,
+            "gas_below_cut_m2": 0.006621598873315763,
+            "gas_below_cut_in_gas_majority_cells_m2": 0.0033996796594774523,
+            "peak_gas_fraction_below_cut": 0.9852898658938103
+          },
+          "matched_grid_overlap": {
+            "TP2D": {
+              "full": {
+                "excess_m2": 0.021223802324827755,
+                "missing_m2": 0.021001716199820317,
+                "l1_m2": 0.04222551852464807,
+                "common_m2": 0.17579768205017968,
+                "union_m2": 0.21802320057482777,
+                "grid_jaccard": 0.8063255726302584
+              },
+              "skirt": {
+                "excess_m2": 0.006608388442526539,
+                "missing_m2": 0.002073161669210776,
+                "l1_m2": 0.008681550111737314,
+                "common_m2": 1.3210430789223782e-05,
+                "union_m2": 0.008694760542526539,
+                "grid_jaccard": 0.0015193553318243625
+              }
+            },
+            "FreeLIFE": {
+              "full": {
+                "excess_m2": 0.02389532664831854,
+                "missing_m2": 0.02292338990874027,
+                "l1_m2": 0.04681871655705881,
+                "common_m2": 0.17312615772668888,
+                "union_m2": 0.21994487428374768,
+                "grid_jaccard": 0.7871343139524195
+              },
+              "skirt": {
+                "excess_m2": 0.00560841294530025,
+                "missing_m2": 0.004297530473944902,
+                "l1_m2": 0.009905943419245153,
+                "common_m2": 0.001013185928015513,
+                "union_m2": 0.010919129347260664,
+                "grid_jaccard": 0.09278999229638175
+              }
+            },
+            "MooNMD": {
+              "full": {
+                "excess_m2": 0.020069495336269026,
+                "missing_m2": 0.01988281409829287,
+                "l1_m2": 0.03995230943456189,
+                "common_m2": 0.1769519890387384,
+                "union_m2": 0.2169042984733003,
+                "grid_jaccard": 0.8158067418867689
+              },
+              "skirt": {
+                "excess_m2": 0.005111408690765561,
+                "missing_m2": 0.0012246846192313044,
+                "l1_m2": 0.006336093309996865,
+                "common_m2": 0.0015101901825502022,
+                "union_m2": 0.007846283492547068,
+                "grid_jaccard": 0.19247203902136384
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

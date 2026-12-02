@@ -1,6 +1,7 @@
 """Compare the digitized Case 2 outlines and the same outlines sampled as cell fractions."""
 import argparse
 import json
+from itertools import combinations
 import math
 from pathlib import Path
 import subprocess
@@ -70,6 +71,32 @@ def cell_fractions(traces, nx, ny, dx, dy):
     return torch.from_numpy(gas.clip(0., 1.))
 
 
+def fraction_overlap(gas, reference, dx, dy):
+    """Compare two sets of cell averages on one grid, both globally and below the cut."""
+    cut_row = round(SKIRT_CUT_M/dy)
+    if not math.isclose(cut_row*dy, SKIRT_CUT_M, abs_tol=1.e-14, rel_tol=0.):
+        raise ValueError("the skirt cut must coincide with a horizontal cell face")
+    if gas.shape != reference.shape:
+        raise ValueError("the gas fields must share a grid")
+
+    def region(a, b):
+        excess = float((a-b).clamp_min(0.).sum())*dx*dy
+        missing = float((b-a).clamp_min(0.).sum())*dx*dy
+        intersection = float(torch.minimum(a, b).sum())*dx*dy
+        union = intersection+excess+missing
+        return dict(excess_m2=excess, missing_m2=missing, l1_m2=excess+missing,
+                    common_m2=intersection, union_m2=union,
+                    grid_jaccard=intersection/union if union else 1.)
+
+    return dict(full=region(gas, reference), skirt=region(gas[:cut_row], reference[:cut_row]))
+
+
+def reference_fields(checkout, n):
+    h = .5/n
+    return {group: cell_fractions(traces, 2*n, 4*n, h, h)
+            for group, _, traces in reference_traces(checkout)}
+
+
 def sample(traces, n, reference):
     h = .5/n
     gas = cell_fractions(traces, 2*n, 4*n, h, h)
@@ -96,9 +123,19 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("lethe_checkout", type=Path)
     parser.add_argument("--cpd", nargs="+", type=int, default=[8, 16, 32, 64])
+    parser.add_argument("--overlap", action="store_true", help="compare the groups on the same observation grid")
     args = parser.parse_args()
     if any(n <= 0 or n % 8 for n in args.cpd):
         parser.error("use positive multiples of eight so the skirt cut lies on a mesh face")
+    if args.overlap:
+        rows = []
+        for n in args.cpd:
+            fields = reference_fields(args.lethe_checkout, n)
+            for a, b in combinations(fields, 2):
+                rows.append(dict(cells_per_diameter=n, field=a, reference=b,
+                                 **fraction_overlap(fields[a], fields[b], .5/n, .5/n)))
+        print(json.dumps(rows, indent=2, allow_nan=False))
+        raise SystemExit(0)
     report = {}
     for group, ref, traces in reference_traces(args.lethe_checkout):
         report[group] = dict(source=ref["source"], runs=[sample(traces, n, ref) for n in args.cpd])

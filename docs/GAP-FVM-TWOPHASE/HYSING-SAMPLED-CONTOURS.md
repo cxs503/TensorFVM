@@ -20,3 +20,5 @@ The diagnostic closes each digitized trace by its endpoint chord and integrates 
 | MooNMD | 64 | 1.000 | 4 | 0.0011939, 0.000914033, 5.75165e-05 |
 
 A single digitized MooNMD trace generates three closed gas contours after sampling at 32 cells per diameter. Conversely, no reference has a separate 0.5 gas contour at 8 cells per diameter. These observations quantify how the grid affects topology and motivate comparing both cell-integrated skirt area and thresholded fragment geometry. [Source revisions, reproduction command and grid measurements](artifacts/leg_hysing/sampled_contour_reference.json)
+
+The final phase-field comparison measures position as well as total area. [Matched-grid spatial overlap](HYSING-FIELD-OVERLAP.md)

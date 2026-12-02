@@ -8,6 +8,7 @@ import numpy as np
 from tensorfvm.two_phase_solver import TwoPhaseSolver
 from tensorfvm.twophase_gap.hysing_gate import bubble_metrics, gas_inventory_below, interface_geometry
 from extract_hysing_shape_reference import SKIRT_CUT_M
+from verify_hysing_reference_grid import fraction_overlap, reference_fields
 from verify_hysing_units import add_viscosity_arguments, make_hysing_solver, viscosity_options
 
 REFERENCE = (Path(__file__).resolve().parents[1] / "docs/GAP-FVM-TWOPHASE"
@@ -43,7 +44,7 @@ class VolumeFluxControl(TwoPhaseSolver):
 
 
 def compare(case, cpd, references, shape_reference=None, *, conservative_stress=False, harmonic_vertex=False, plic_vertex=False, plic_normal=False, planar_shear=False, curvature="divergence",
-            exact_disc=False, reconstruction="youngs", mass_momentum=False, volume_flux_control=False):
+            exact_disc=False, reconstruction="youngs", mass_momentum=False, volume_flux_control=False, matched_fields=None):
     solver = make_hysing_solver(case, cpd, 'plic', conservative_stress=conservative_stress, harmonic_vertex=harmonic_vertex, plic_vertex=plic_vertex, plic_normal=plic_normal, planar_shear=planar_shear, curvature=curvature,
                                 exact_disc=exact_disc, reconstruction=reconstruction,
                                 mass_momentum=mass_momentum or volume_flux_control,
@@ -71,6 +72,10 @@ def compare(case, cpd, references, shape_reference=None, *, conservative_stress=
         if case == 2:
             record["final_skirt"] = dict(cut_m=SKIRT_CUT_M,
                 **gas_inventory_below(solver.alpha, solver.dx, solver.dy, SKIRT_CUT_M))
+    if matched_fields is not None:
+        gas = 1.-solver.alpha
+        record["matched_grid_overlap"] = {group: fraction_overlap(gas, ref, solver.dx, solver.dy)
+                                           for group, ref in matched_fields.items()}
     return record
 
 
@@ -83,6 +88,8 @@ if __name__ == "__main__":
     parser.add_argument("--curvature", choices=("divergence", "height_function", "adaptive_height", "facet_normal", "height_facet"), default="divergence")
     parser.add_argument("--reconstruction", choices=("youngs", "elvira"), default="youngs")
     parser.add_argument("--exact-disc", action="store_true", help="use disk/cell intersections at initialization")
+    parser.add_argument("--reference-checkout", type=Path,
+                        help="compare final Case 2 gas fractions with the pinned Lethe contours")
     momentum = parser.add_mutually_exclusive_group()
     momentum.add_argument("--volume-flux-control", action="store_true", help="hold the phase-first ordering and dual volumes fixed while using volume fluxes")
     momentum.add_argument("--mass-momentum", action="store_true", help="advect momentum with the PLIC mass flux")
@@ -93,10 +100,13 @@ if __name__ == "__main__":
         parser.error("--cpd must be positive")
     reference = json.loads(REFERENCE.read_text())
     shapes = json.loads(REFERENCE.with_name("hysing_shape_reference.json").read_text())["cases"] if args.shape else {}
+    fields = ({n: reference_fields(args.reference_checkout, n) for n in args.cpd}
+              if args.reference_checkout and 2 in args.cases else {})
     runs = [compare(case, n, reference["cases"][str(case)], shapes.get(str(case)),
                     conservative_stress=args.conservative_stress, **viscosity, curvature=args.curvature,
                     exact_disc=args.exact_disc, reconstruction=args.reconstruction, mass_momentum=args.mass_momentum,
-                    volume_flux_control=args.volume_flux_control)
+                    volume_flux_control=args.volume_flux_control,
+                    matched_fields=fields.get(n) if case == 2 else None)
             for case in args.cases for n in args.cpd]
     report = dict(source=reference['source'], curvature=args.curvature,
                   conservative_stress=args.conservative_stress, **viscosity, exact_disc=args.exact_disc,

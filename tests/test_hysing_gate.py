@@ -493,3 +493,20 @@ def test_vertical_shear_against_exact_rectangle_cut_area():
     for leg in ("stretched", "returned"):
         assert r[leg]["exact_skirt_m2"] == pytest.approx(.25*(.8125-.625))
         assert abs(r[leg]["total_gas_error_m2"]) < 1.e-13
+
+
+def test_matched_grid_overlap_distinguishes_misplacement_and_net_inventory():
+    import torch
+    from scripts.verify_hysing_reference_grid import fraction_overlap
+
+    reference = torch.zeros((16, 4), dtype=torch.float64)
+    gas = reference.clone()
+    reference[4, 1] = gas[4, 2] = 1.
+    reference[14, 1] = gas[14, 1] = .5
+    r = fraction_overlap(gas, reference, .25, .0625)
+    assert r["skirt"]["grid_jaccard"] == 0.
+    assert r["skirt"]["excess_m2"] == r["skirt"]["missing_m2"] == .25*.0625
+    assert r["full"]["grid_jaccard"] == .2
+    assert r["full"]["l1_m2"] == 2.*.25*.0625
+    empty = torch.zeros_like(gas)
+    assert fraction_overlap(empty, empty, .25, .0625)["full"]["grid_jaccard"] == 1.
