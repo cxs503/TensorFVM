@@ -8,7 +8,7 @@ import numpy as np
 from tensorfvm.two_phase_solver import TwoPhaseSolver
 from tensorfvm.twophase_gap.hysing_gate import bubble_metrics, gas_inventory_below, interface_geometry
 from extract_hysing_shape_reference import SKIRT_CUT_M
-from verify_hysing_units import make_hysing_solver
+from verify_hysing_units import add_viscosity_arguments, make_hysing_solver, viscosity_options
 
 REFERENCE = (Path(__file__).resolve().parents[1] / "docs/GAP-FVM-TWOPHASE"
              / "artifacts/leg_hysing/hysing_trajectory_reference.json")
@@ -86,28 +86,20 @@ if __name__ == "__main__":
     momentum = parser.add_mutually_exclusive_group()
     momentum.add_argument("--volume-flux-control", action="store_true", help="hold the phase-first ordering and dual volumes fixed while using volume fluxes")
     momentum.add_argument("--mass-momentum", action="store_true", help="advect momentum with the PLIC mass flux")
-    parser.add_argument("--harmonic-vertex", action="store_true", help="use harmonic viscosity at interior shear vertices")
-    parser.add_argument("--plic-vertex", action="store_true", help="use the reconstructed vertex phase fraction for harmonic shear viscosity")
-    parser.add_argument("--plic-normal", action="store_true", help="use PLIC centreline viscosities for normal stresses")
-    parser.add_argument("--planar-shear", action="store_true", help="use the square-grid planar shear viscosity")
+    add_viscosity_arguments(parser)
     args = parser.parse_args()
-    if args.planar_shear and not args.conservative_stress:
-        parser.error("--planar-shear requires --conservative-stress")
-    if args.plic_normal and not args.conservative_stress:
-        parser.error("--plic-normal requires --conservative-stress")
-    if (args.harmonic_vertex or args.plic_vertex) and not args.conservative_stress:
-        parser.error("vertex viscosity options require --conservative-stress")
+    viscosity = viscosity_options(parser, args)
     if min(args.cpd) < 1:
         parser.error("--cpd must be positive")
     reference = json.loads(REFERENCE.read_text())
     shapes = json.loads(REFERENCE.with_name("hysing_shape_reference.json").read_text())["cases"] if args.shape else {}
     runs = [compare(case, n, reference["cases"][str(case)], shapes.get(str(case)),
-                    conservative_stress=args.conservative_stress, harmonic_vertex=args.harmonic_vertex or args.plic_vertex or args.planar_shear, plic_vertex=args.plic_vertex or args.planar_shear, plic_normal=args.plic_normal, planar_shear=args.planar_shear, curvature=args.curvature,
+                    conservative_stress=args.conservative_stress, **viscosity, curvature=args.curvature,
                     exact_disc=args.exact_disc, reconstruction=args.reconstruction, mass_momentum=args.mass_momentum,
                     volume_flux_control=args.volume_flux_control)
             for case in args.cases for n in args.cpd]
     report = dict(source=reference['source'], curvature=args.curvature,
-                  conservative_stress=args.conservative_stress, harmonic_vertex=args.harmonic_vertex or args.plic_vertex or args.planar_shear, plic_vertex=args.plic_vertex or args.planar_shear, plic_normal=args.plic_normal, planar_shear=args.planar_shear, exact_disc=args.exact_disc,
+                  conservative_stress=args.conservative_stress, **viscosity, exact_disc=args.exact_disc,
                   reconstruction=args.reconstruction, mass_momentum=args.mass_momentum,
                   volume_flux_control=args.volume_flux_control, runs=runs)
     print(json.dumps(report, indent=2, allow_nan=False))

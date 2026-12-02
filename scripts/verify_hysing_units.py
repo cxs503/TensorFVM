@@ -9,6 +9,22 @@ from tensorfvm.two_phase_solver import GridConfig, TwoPhaseConfig, TwoPhaseSolve
 from tensorfvm.twophase_gap.hysing_gate import HysingCase, bubble_metrics
 
 
+def add_viscosity_arguments(parser):
+    parser.add_argument("--harmonic-vertex", action="store_true", help="use harmonic vertex viscosity")
+    parser.add_argument("--plic-vertex", action="store_true", help="integrate PLIC volume on shear vertices")
+    parser.add_argument("--plic-normal", action="store_true", help="use PLIC centreline viscosity for normal stresses")
+    parser.add_argument("--planar-shear", action="store_true", help="use square-grid planar shear viscosity")
+
+
+def viscosity_options(parser, args):
+    vertex = args.plic_vertex or args.planar_shear
+    harmonic = args.harmonic_vertex or vertex
+    if (harmonic or args.plic_normal) and not args.conservative_stress:
+        parser.error("geometric and harmonic viscosity options require --conservative-stress")
+    return dict(harmonic_vertex=harmonic, plic_vertex=vertex, plic_normal=args.plic_normal,
+                planar_shear=args.planar_shear)
+
+
 def make_hysing_solver(case_number, cpd, vof_scheme, *, bubble_units=False, conservative_stress=False, harmonic_vertex=False, plic_vertex=False, plic_normal=False, planar_shear=False,
                        curvature="divergence", record_plic_fluxes=False, reconstruction="youngs", exact_disc=False,
                        mass_momentum=False, solver_type=TwoPhaseSolver):
@@ -101,25 +117,17 @@ if __name__ == "__main__":
     parser.add_argument("--reconstruction", choices=("youngs", "elvira"), default="youngs")
     parser.add_argument("--exact-disc", action="store_true", help="use disk/cell intersections at initialization")
     parser.add_argument("--mass-momentum", action="store_true", help="advect momentum with the PLIC mass flux")
-    parser.add_argument("--harmonic-vertex", action="store_true", help="use harmonic viscosity at interior shear vertices")
-    parser.add_argument("--plic-vertex", action="store_true", help="use the reconstructed vertex phase fraction for harmonic shear viscosity")
-    parser.add_argument("--plic-normal", action="store_true", help="use PLIC centreline viscosities for normal stresses")
-    parser.add_argument("--planar-shear", action="store_true", help="use the square-grid planar shear viscosity")
+    add_viscosity_arguments(parser)
     args = parser.parse_args()
-    if args.planar_shear and not args.conservative_stress:
-        parser.error("--planar-shear requires --conservative-stress")
-    if args.plic_normal and not args.conservative_stress:
-        parser.error("--plic-normal requires --conservative-stress")
-    if (args.harmonic_vertex or args.plic_vertex) and not args.conservative_stress:
-        parser.error("vertex viscosity options require --conservative-stress")
+    viscosity = viscosity_options(parser, args)
     if args.mass_momentum and args.vof_scheme != "plic":
         parser.error("--mass-momentum requires --vof-scheme plic")
     if not math.isfinite(args.duration) or args.duration <= 0:
         parser.error("duration must be finite and positive")
-    runs = [compare(case, n, args.duration, args.vof_scheme, conservative_stress=args.conservative_stress, harmonic_vertex=args.harmonic_vertex or args.plic_vertex or args.planar_shear, plic_vertex=args.plic_vertex or args.planar_shear, plic_normal=args.plic_normal, planar_shear=args.planar_shear,
+    runs = [compare(case, n, args.duration, args.vof_scheme, conservative_stress=args.conservative_stress, **viscosity,
                     curvature=args.curvature, reconstruction=args.reconstruction, exact_disc=args.exact_disc, mass_momentum=args.mass_momentum) for case in (1, 2) for n in (8, 16)]
     passed = all(row["passed"] for row in runs)
     report = dict(vof_scheme=args.vof_scheme, curvature=args.curvature,
-                  conservative_stress=args.conservative_stress, harmonic_vertex=args.harmonic_vertex or args.plic_vertex or args.planar_shear, plic_vertex=args.plic_vertex or args.planar_shear, plic_normal=args.plic_normal, planar_shear=args.planar_shear, reconstruction=args.reconstruction, exact_disc=args.exact_disc, mass_momentum=args.mass_momentum, runs=runs, passed=passed)
+                  conservative_stress=args.conservative_stress, **viscosity, reconstruction=args.reconstruction, exact_disc=args.exact_disc, mass_momentum=args.mass_momentum, runs=runs, passed=passed)
     print(json.dumps(report, indent=2, allow_nan=False))
     raise SystemExit(0 if passed else 1)

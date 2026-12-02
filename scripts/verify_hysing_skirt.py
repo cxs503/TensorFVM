@@ -6,7 +6,7 @@ from pathlib import Path
 from extract_hysing_shape_reference import SKIRT_CUT_M
 from tensorfvm.twophase_gap.hysing_gate import directional_cut_transport, interface_geometry, gas_inventory_below
 from tensorfvm.vof_plic import advect_plic
-from verify_hysing_units import make_hysing_solver
+from verify_hysing_units import add_viscosity_arguments, make_hysing_solver, viscosity_options
 
 
 def shape_and_inventory(alpha, dx, dy, geom=None):
@@ -104,21 +104,12 @@ if __name__ == "__main__":
                         help="also advect a passive gas field with the coupled run's velocity")
     parser.add_argument("--exact-disc", action="store_true", help="use disk/cell intersections at initialization")
     parser.add_argument("--mass-momentum", action="store_true", help="advect momentum with the PLIC mass flux")
-    parser.add_argument("--harmonic-vertex", action="store_true")
     parser.add_argument("--track-breakup", action="store_true",
                         help="inspect closed gas cores at every solver step")
-    parser.add_argument("--plic-vertex", action="store_true", help="reconstruct the phase fraction on shear vertices")
-    parser.add_argument("--plic-normal", action="store_true", help="use PLIC centreline viscosities for normal stresses")
-    parser.add_argument("--planar-shear", action="store_true", help="use the square-grid planar shear viscosity")
+    add_viscosity_arguments(parser)
     args = parser.parse_args()
-    if args.planar_shear and not args.conservative_stress:
-        parser.error("--planar-shear requires --conservative-stress")
-    if args.plic_normal and not args.conservative_stress:
-        parser.error("--plic-normal requires --conservative-stress")
-    if (args.harmonic_vertex or args.plic_vertex) and not args.conservative_stress:
-        parser.error("vertex viscosity options require --conservative-stress")
-    runs = [measure(n, curvature=args.curvature, stress=args.conservative_stress, harmonic_vertex=args.harmonic_vertex or args.plic_vertex or args.planar_shear,
-                    plic_vertex=args.plic_vertex or args.planar_shear, plic_normal=args.plic_normal, planar_shear=args.planar_shear,
+    viscosity = viscosity_options(parser, args)
+    runs = [measure(n, curvature=args.curvature, stress=args.conservative_stress, **viscosity,
                     track_breakup=args.track_breakup, reconstruction=args.reconstruction,
                     passive_reconstruction=args.passive_reconstruction, exact_disc=args.exact_disc,
                     mass_momentum=args.mass_momentum) for n in args.cpd]
@@ -132,8 +123,7 @@ if __name__ == "__main__":
         area = run["samples"][-1]["gas_below_cut_m2"]
         run["final_signed_area_error_m2"] = {group: area - expected for group, expected in areas.items()}
     report = dict(cut_m=SKIRT_CUT_M, reference_areas_m2=areas, curvature=args.curvature,
-                  conservative_stress=args.conservative_stress, harmonic_vertex=args.harmonic_vertex or args.plic_vertex or args.planar_shear,
-                  plic_vertex=args.plic_vertex or args.planar_shear, plic_normal=args.plic_normal, planar_shear=args.planar_shear,
+                  conservative_stress=args.conservative_stress, **viscosity,
                   track_breakup=args.track_breakup, reconstruction=args.reconstruction,
                   passive_reconstruction=args.passive_reconstruction, exact_disc=args.exact_disc,
                   mass_momentum=args.mass_momentum, runs=runs)
