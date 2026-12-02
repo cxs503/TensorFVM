@@ -20,3 +20,9 @@ python scripts/verify_hysing_pressure_amg.py
 python scripts/verify_hysing_units.py --duration .1 --mass-momentum --vof-scheme plic --harmonic-vertex --conservative-stress --pressure-preconditioner amg
 python -m pytest -q tests/test_two_phase_pressure_amg.py
 ```
+
+The full 3 s Case 2 runs retain the nominal Jacobi control's late observable values at both 16 and 32 cells per diameter. The largest endpoint difference across the two meshes is 1.16×10⁻¹⁴ m in centroid height and 2.05×10⁻¹⁴ m/s in rise speed. Across all three independent contour references, the largest change in skirt Jaccard is 5.53×10⁻¹². In particular the two 32-cell satellite loops still enclose only 1.36×10⁻⁶ m² each. For this case the faster pressure solve preserves the measured fragment deficit. [Full AMG face budgets, loop geometry and comparisons](artifacts/leg_hysing/late_drainage_amg.json) · [Jacobi control](HYSING-LATE-DRAINAGE.md)
+
+```sh
+PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_hysing_late_drainage.py /path/to/lethe --pressure-preconditioner amg
+```
