@@ -72,8 +72,11 @@ The coupled Case 2 trials use a common warm state at 2 s, an integrated initial 
 | 8 | 1 | 22 | 701.36 | 623.11 | 653.73 | 42.761 |
 | 8 | 2 | 22 | 710.00 | 632.77 | 655.49 | 42.365 |
 | 8 | 4 | 22 | 709.20 | 631.96 | 655.83 | 41.945 |
+| 16 | 1 | 57 | 220.76 | 269.48 | 168.80 | 6.588 |
+| 16 | 2 | 56 | 221.99 | 268.96 | 167.73 | 6.683 |
+| 16 | 4 | 56 | 222.81 | 271.87 | 168.19 | 6.668 |
 
-Additional phase substeps slightly reduce the coarse-grid speed error while increasing the terminal contour error against each group. [Controls, flux balances and reference hashes](artifacts/leg_hysing/coupled_phase_subcycles.json)
+At 16 cells the speed RMS increases for both subcycled runs. Four substeps improve only the MooNMD contour error. At eight cells additional phase substeps slightly reduce the speed error while increasing the terminal contour error against each group. [Controls, flux balances and reference hashes](artifacts/leg_hysing/coupled_phase_subcycles.json)
 
 ```sh
 export PYTHONPATH=src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
