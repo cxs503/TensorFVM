@@ -48,7 +48,10 @@ def main(argv=None):
     parser.add_argument("--linear-face-flux", action="store_true", help="integrate affine face velocity profiles")
     parser.add_argument("--directional-momentum", action="store_true", help="retain opposed affine face transfers")
     parser.add_argument("--reconstruct-counterflow", action="store_true", help="use slope-limited opposed momentum transfers")
+    parser.add_argument("--swept-mass-centroids", action="store_true", help="integrate phase-weighted donor positions")
     args = parser.parse_args(argv)
+    if args.swept_mass_centroids and not (args.reconstruct_counterflow and args.linear_face_flux):
+        parser.error("swept mass centroids require affine faces and counterflow reconstruction")
     if args.reconstruct_counterflow and not (args.directional_momentum and args.momentum == "plic_fct"):
         parser.error("counterflow reconstruction requires directional flux-corrected momentum")
     if args.directional_momentum and not args.linear_face_flux:
@@ -76,6 +79,7 @@ def main(argv=None):
             linear_face_flux=args.linear_face_flux,
             directional_momentum=args.directional_momentum,
             reconstruct_counterflow=args.reconstruct_counterflow,
+            swept_mass_centroids=args.swept_mass_centroids,
             mixed_cell_weighting=args.mixed_cell_weighting,
             implicit_viscous_stress=args.implicit_viscosity,
             viscous_theta=args.viscous_theta,
@@ -107,6 +111,7 @@ def main(argv=None):
                 linear_face_flux=args.linear_face_flux,
                 directional_momentum=args.directional_momentum,
                 reconstruct_counterflow=args.reconstruct_counterflow,
+                swept_mass_centroids=args.swept_mass_centroids,
                 mixed_cell_weighting=args.mixed_cell_weighting,
                 pressure=args.pressure,
                 implicit_viscosity=args.implicit_viscosity,

@@ -994,3 +994,37 @@ def test_satellite_motion_interval_requires_unique_loop_on_each_side():
     assert interval["side"] == "left"
     assert interval["residual_x_m"] == pytest.approx(0., abs=1.e-15)
     assert interval["residual_y_m"] == pytest.approx(0., abs=1.e-15)
+
+
+def test_terminal_episode_restarts_after_fragment_merger():
+    from scripts.verify_hysing_satellite_history import terminal_episode
+
+    ref = dict(centroid_x_m=.2, centroid_y_m=.6, area_m2=.01)
+    early = dict(ref, area_m2=.02)
+    small = dict(ref, centroid_y_m=.55, area_m2=.002)
+    samples = [dict(time_s=t, detached=loops) for t, loops in
+               [(2., [early]), (2.25, [early, small]), (2.5, [small]), (3., [ref])]]
+    row = terminal_episode(samples, "left", ref)
+    assert row["first_visible_s"] == 2.
+    assert row["start_s"] == 2.5
+    assert row["start_area_ratio"] == pytest.approx(.2)
+    assert row["peak_s"] == 3.
+    assert row["dy_m"] == pytest.approx(.05)
+    assert terminal_episode(samples[:-2], "left", ref)["terminal_samples"] == 0
+
+
+def test_component_inventory_conserves_area_and_separates_diagonal_contacts():
+    import torch
+    from scripts.verify_hysing_component_mass import component_inventory, detached_summary
+
+    gas = torch.tensor([[1.,0.,0.],[0.,.25,0.],[0.,0.,.1]], dtype=torch.float64)
+    for neighbours, counts in ((4,(3,2)), (8,(1,1))):
+        rows = component_inventory(1.-gas, .2, .3, (.05,.2), neighbours)
+        for row, count in zip(rows, counts):
+            assert len(row["components"]) == count
+            included = sum(c["area_m2"] for c in row["components"])
+            assert included+row["excluded_gas_m2"] == pytest.approx(1.35*.06)
+            budget = detached_summary(row, [])
+            assert budget["total_m2"] == pytest.approx(1.35*.06)
+            assert budget["detached_m2"] == pytest.approx(included-row["components"][0]["area_m2"])
+        assert rows[-1]["excluded_gas_m2"] == pytest.approx(.1*.06)

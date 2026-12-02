@@ -89,7 +89,7 @@ Both arms use corrected PLIC momentum and implicit viscosity. The component fit 
 | 64 | divergence | 0.00000 | 0.00000 | 0.00000 | 0.00 / 0.00 | 329.33 / 329.37 |
 | 64 | component_facet | 0.00000 | 0.00000 | 0.00490 | 0.00 / 0.00 | 26.38 / 29.63 |
 
-At 32 cells per diameter the two largest TP2D satellites have only roundoff-level numerical gas occupancy with either operator. Their mean distances to the numerical contour fall from 353.16 and 354.10 mm with divergence to 25.97 and 25.08 mm with the component fit. The numerical half-fraction contour count changes from one to three. [Signed centroid and area errors](HYSING-SATELLITE-OFFSETS.md) · [Detached contour motion](HYSING-SATELLITE-MOTION.md) · [Affine phase transport](HYSING-AFFINE-FACE-TRANSPORT.md) · [Opposed momentum transport](HYSING-COUNTERFLOW-FCT.md)
+At 32 cells per diameter the two largest TP2D satellites have only roundoff-level numerical gas occupancy with either operator. Their mean distances to the numerical contour fall from 353.16 and 354.10 mm with divergence to 25.97 and 25.08 mm with the component fit. The numerical half-fraction contour count changes from one to three. [Signed centroid and area errors](HYSING-SATELLITE-OFFSETS.md) · [Detached contour motion](HYSING-SATELLITE-MOTION.md) · [Affine phase transport](HYSING-AFFINE-FACE-TRANSPORT.md) · [Opposed momentum transport](HYSING-COUNTERFLOW-FCT.md) · [Swept mass positions](HYSING-SWEPT-MASS-CENTROIDS.md) · [Gas inventory](HYSING-CONNECTED-PHASE-INVENTORY.md) · [Terminal satellite histories](HYSING-SATELLITE-EPISODES.md)
 
 ## Starting time for the component fit
 
@@ -106,6 +106,7 @@ Advance from the initial disk with divergence curvature until the indicated time
 | 32 | 1.5 | 0.32432 | 3 | 0.00000 | 0.02418 | 0.01294 |
 | 32 | 2 | 0.37599 | 3 | 0.00000 | 0.00624 | 0.03583 |
 | 64 | 0 | 0.31727 | 3 | 0.00000 | 0.00000 | 0.00276 |
+| 64 | 1 | 0.30857 | 5 | 0.00000 | 0.00829 | 0.00522 |
 | 64 | 1.5 | 0.31569 | 3 | 0.00000 | 0.00000 | 0.00490 |
 
 ## Solver trajectories and extrema
@@ -126,6 +127,7 @@ The trajectory comparison samples all three original histories on the same 60 ti
 | 1 | 32 | oriented | 4.292 | 2.398 |
 | 1 | 64 | explicit | 0.623 | 1.414 |
 | 1 | 64 | implicit | 0.570 | 1.390 |
+| 1 | 64 | oriented | 13.834 | 9.972 |
 | 2 | 8 | explicit | 9.087 | 21.432 |
 | 2 | 8 | implicit | 8.597 | 15.241 |
 | 2 | 16 | explicit | 4.369 | 5.279 |

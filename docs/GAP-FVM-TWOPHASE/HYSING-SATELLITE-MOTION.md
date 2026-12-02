@@ -16,6 +16,8 @@ The table sums only intervals with exactly one detached loop on that side at bot
 | 32 | centre | right | 18 | 0.443 | -30.93 | -10.95 | +6.17 | +17.23 |
 | 32 | affine | left | 8 | 0.194 | +2.27 | -18.77 | -13.23 | +6.89 |
 | 32 | affine | right | 8 | 0.194 | -2.27 | -18.77 | +13.23 | +6.89 |
+| 64 | centre | left | 9 | 0.223 | +11.68 | -15.48 | -3.23 | +1.41 |
+| 64 | centre | right | 10 | 0.248 | -12.09 | -19.05 | +2.66 | +1.08 |
 
 ## Time quadrature
 
@@ -27,6 +29,8 @@ Repeat the face-centre run at 80 nominal observations per second. Each common sn
 | 16 | right | 17 | 0.397 | 0.059 |
 | 32 | left | 11 | 0.267 | 0.052 |
 | 32 | right | 17 | 0.416 | 0.088 |
+| 64 | left | 8 | 0.198 | 0.124 |
+| 64 | right | 8 | 0.198 | 0.124 |
 
 ## Reproduction
 

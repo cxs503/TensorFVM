@@ -239,6 +239,8 @@ class TwoPhaseConfig:
     plic_linear_face_flux: bool = False
     #: Reconstruct tangential and normal donor velocities for opposed MAC mass transfers.
     reconstruct_counterflow: bool = False
+    #: Use phase-weighted swept centroids for the two opposed donor traces.
+    swept_mass_centroids: bool = False
 
     @property
     def uses_plic_momentum(self):
@@ -273,6 +275,8 @@ class TwoPhaseConfig:
             raise ValueError("PLIC gravity potential requires sealed PLIC projection")
         if self.csf_right_angle_sidewalls and (self.csf_balance != "balanced" or self.side_outlet or self.domain_type != "closed"):
             raise ValueError("right-angle sidewalls require balanced CSF and closed sides")
+        if self.swept_mass_centroids and not (self.reconstruct_counterflow and self.plic_linear_face_flux):
+            raise ValueError("swept mass centroids require affine faces and counterflow reconstruction")
         if self.reconstruct_counterflow and not (self.directional_plic_momentum and self.momentum_advection_scheme == "plic_fct"):
             raise ValueError("counterflow reconstruction requires directional flux-corrected PLIC momentum")
         if self.directional_plic_momentum and not ((self.plic_half_face_velocities or self.plic_linear_face_flux) and self.uses_plic_momentum):
@@ -313,7 +317,7 @@ class TwoPhaseConfig:
 
 
 def _limit_dual_momentum_flux(velocity, donor_velocity, mass, flux, axis, exchange_delta=None,
-                              forward_mass=None, peak_courant=None):
+                              forward_mass=None, peak_courant=None, mass_depths=None):
     """Return a conservative FCT velocity correction on interior MAC dual faces.
 
     The candidate adds the Lax–Wendroff correction to the donor flux. At
@@ -343,8 +347,16 @@ def _limit_dual_momentum_flux(velocity, donor_velocity, mass, flux, axis, exchan
         opposed = positive.minimum((positive-interior).clamp_min(0.))
         # Peak displacement gives a lower bound on the distance from the
         # donor centre to the mean of a swept strip in a constant-speed stream.
-        peak = peak_courant.transpose(0, axis)[1:-1].clamp(max=1.)
-        candidate = .5*opposed*(1.-peak)*(slope[:-1]+slope[1:])
+        if mass_depths is None:
+            peak = peak_courant.transpose(0, axis)[1:-1].clamp(max=1.)
+            candidate = .5*opposed*(1.-peak)*(slope[:-1]+slope[1:])
+        else:
+            def donor_offset(depth, mass):
+                depth = depth.transpose(0, axis)[1:-1]
+                return .5 - (depth / torch.where(mass > 0., mass, 1.)).clamp(0., 1.)
+            left_offset = donor_offset(mass_depths[0], positive)
+            right_offset = donor_offset(mass_depths[1], positive-interior)
+            candidate = opposed*(left_offset*slope[:-1]+right_offset*slope[1:])
         correction = correction + _bounded_dual_flux(old, low+correction, density, candidate, None)
     return correction.transpose(0, axis)
 
@@ -1383,7 +1395,7 @@ class TwoPhaseSolver:
                 conservative_bounds=True, split_compression=compression,
                 diagnostics=self.plic_diagnostics, flux_ledger=self.plic_flux_ledger,
                 reconstruction=self.tp.plic_reconstruction, half_face_velocities=self.tp.plic_half_face_velocities and not self.tp.plic_linear_face_flux,
-                linear_face_flux=self.tp.plic_linear_face_flux)
+                linear_face_flux=self.tp.plic_linear_face_flux, swept_depth_moments=self.tp.swept_mass_centroids)
         else:
             self.alpha = self.vof.advect(self.alpha, self.u, self.v, dt)
         self._update_properties()
@@ -1724,7 +1736,20 @@ class TwoPhaseSolver:
             peak_u = (cy[:, :-1].maximum(cy[:, 1:]), cx[:, :-1].maximum(cx[:, 1:]))
             peak_v = (cy[:-1].maximum(cy[1:]), cx[:-1].maximum(cx[1:]))
 
-        def transport(field, component, fluxes, forward_fluxes, mass_mid, mass_final, peaks):
+        depths_u = depths_v = None
+        if self.tp.swept_mass_centroids:
+            def dual_depth(direction):
+                def mass_depth(axis):
+                    depth = self.plic_flux_ledger[f"{direction}_depth_{axis}"]
+                    return self.tp.rho_liquid*depth[...,0] + self.tp.rho_gas*depth[...,1]
+                return dual_fluxes(mass_depth("x"), mass_depth("y"))
+
+            positive_u, positive_v = dual_depth("positive")
+            negative_u, negative_v = dual_depth("negative")
+            depths_u = tuple(zip(positive_u, negative_u))
+            depths_v = tuple(zip(positive_v, negative_v))
+
+        def transport(field, component, fluxes, forward_fluxes, mass_mid, mass_final, peaks, depths):
             interior = (slice(None), slice(1, -1)) if component == 1 else (slice(1, -1), slice(None))
 
             def donor_influx(state, axis, mass):
@@ -1754,6 +1779,7 @@ class TwoPhaseSolver:
                     old, low, mass, fluxes[axis], axis, exchange,
                     forward_fluxes[axis] if peaks is not None else None,
                     peaks[axis] if peaks is not None else None,
+                    depths[axis] if depths is not None else None,
                 )
 
             influx, exchange = donor_influx(field, first, mass_mid)
@@ -1775,8 +1801,8 @@ class TwoPhaseSolver:
                 increment += correction(interim[interior], field[interior]+increment, mass_final, second, exchange)
             return increment
 
-        return (transport(u, 1, dual_u, forward_u, mid_u, rho_u, peak_u),
-                transport(v, 0, dual_v, forward_v, mid_v, rho_v, peak_v))
+        return (transport(u, 1, dual_u, forward_u, mid_u, rho_u, peak_u, depths_u),
+                transport(v, 0, dual_v, forward_v, mid_v, rho_v, peak_v, depths_v))
 
     def _projection_step(self, dt: float) -> dict:
         """Chorin projection step for two-phase flow on staggered MAC grid.

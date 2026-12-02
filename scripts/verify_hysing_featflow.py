@@ -458,7 +458,10 @@ if __name__ == "__main__":
     parser.add_argument("--directional-momentum", action="store_true",
                         help="retain opposed face transfers in the affine PLIC momentum update")
     parser.add_argument("--reconstruct-counterflow", action="store_true", help="use slope-limited opposed momentum transfers")
+    parser.add_argument("--swept-mass-centroids", action="store_true", help="integrate phase-weighted donor positions")
     args = parser.parse_args()
+    if args.swept_mass_centroids and not (args.reconstruct_counterflow and args.linear_face_flux):
+        parser.error("swept mass centroids require affine faces and counterflow reconstruction")
     if args.reconstruct_counterflow and not (args.directional_momentum and args.flux_corrected_momentum):
         parser.error("counterflow reconstruction requires directional flux-corrected momentum")
     if args.directional_momentum and not args.linear_face_flux:
@@ -515,6 +518,7 @@ if __name__ == "__main__":
                 solver.tp.plic_linear_face_flux = args.linear_face_flux
                 solver.tp.directional_plic_momentum = args.directional_momentum
                 solver.tp.reconstruct_counterflow = args.reconstruct_counterflow
+                solver.tp.swept_mass_centroids = args.swept_mass_centroids
                 solver.tp.csf_curvature = args.breakup_curvature
                 solver.tp.csf_mixed_cell_weighting = args.mixed_cell_weighting
                 result[n] = []

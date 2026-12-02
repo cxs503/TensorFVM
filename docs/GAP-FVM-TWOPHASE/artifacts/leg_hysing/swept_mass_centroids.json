@@ -1,0 +1,1710 @@
+{
+  "phase_moments": {
+    "centre": {
+      "cases": 120,
+      "max_abs": 0.10615292335505551,
+      "rms": 0.0595264836782677
+    },
+    "half": {
+      "cases": 120,
+      "max_abs": 0.04721937023102121,
+      "rms": 0.013740358327657323
+    },
+    "affine": {
+      "cases": 120,
+      "max_abs": 2.220446049250313e-16,
+      "rms": 6.451717536947316e-17
+    },
+    "positive_liquid_depth": {
+      "cases": 120,
+      "max_abs": 9.71445146547012e-17,
+      "rms": 1.6377958935496228e-17
+    },
+    "positive_gas_depth": {
+      "cases": 120,
+      "max_abs": 1.0408340855860843e-16,
+      "rms": 2.1110096609721917e-17
+    },
+    "negative_liquid_depth": {
+      "cases": 120,
+      "max_abs": 2.7755575615628914e-17,
+      "rms": 5.342858705286073e-18
+    },
+    "negative_gas_depth": {
+      "cases": 120,
+      "max_abs": 2.7755575615628914e-17,
+      "rms": 5.527545826685198e-18
+    }
+  },
+  "smooth": [
+    {
+      "cells": 16,
+      "smooth": true,
+      "axis": "x",
+      "within_face": false,
+      "density_ratio": 1.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.0018769846029570991,
+        "rms_velocity_error_m_s": 0.0014933194212714631,
+        "minimum_m_s": 0.11020185663822696,
+        "maximum_m_s": 0.889798143361773
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.0015800938718784074,
+        "rms_velocity_error_m_s": 0.0011571672124549132,
+        "minimum_m_s": 0.11365893511306241,
+        "maximum_m_s": 0.8863410648869375
+      }
+    },
+    {
+      "cells": 16,
+      "smooth": true,
+      "axis": "x",
+      "within_face": false,
+      "density_ratio": 10.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.004942696570325089,
+        "rms_velocity_error_m_s": 0.0027666158394637178,
+        "minimum_m_s": 0.11020185663822696,
+        "maximum_m_s": 0.889798143361773
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.004969613587229624,
+        "rms_velocity_error_m_s": 0.00289536584398552,
+        "minimum_m_s": 0.11083041636092432,
+        "maximum_m_s": 0.8891695836390757
+      }
+    },
+    {
+      "cells": 16,
+      "smooth": true,
+      "axis": "x",
+      "within_face": false,
+      "density_ratio": 1000.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.005707655725518901,
+        "rms_velocity_error_m_s": 0.003162170590090655,
+        "minimum_m_s": 0.11020185663822696,
+        "maximum_m_s": 0.889798143361773
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.005714562975218884,
+        "rms_velocity_error_m_s": 0.00316395833671603,
+        "minimum_m_s": 0.11020876388792693,
+        "maximum_m_s": 0.889791236112073
+      }
+    },
+    {
+      "cells": 16,
+      "smooth": true,
+      "axis": "y",
+      "within_face": false,
+      "density_ratio": 1.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.0018769846029570991,
+        "rms_velocity_error_m_s": 0.0014933194212714631,
+        "minimum_m_s": 0.11020185663822696,
+        "maximum_m_s": 0.889798143361773
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.0015800938718784074,
+        "rms_velocity_error_m_s": 0.0011571672124549132,
+        "minimum_m_s": 0.11365893511306241,
+        "maximum_m_s": 0.8863410648869375
+      }
+    },
+    {
+      "cells": 16,
+      "smooth": true,
+      "axis": "y",
+      "within_face": false,
+      "density_ratio": 10.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.004942696570325089,
+        "rms_velocity_error_m_s": 0.0027666158394637178,
+        "minimum_m_s": 0.11020185663822696,
+        "maximum_m_s": 0.889798143361773
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.004969613587229624,
+        "rms_velocity_error_m_s": 0.00289536584398552,
+        "minimum_m_s": 0.11083041636092432,
+        "maximum_m_s": 0.8891695836390757
+      }
+    },
+    {
+      "cells": 16,
+      "smooth": true,
+      "axis": "y",
+      "within_face": false,
+      "density_ratio": 1000.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.005707655725518901,
+        "rms_velocity_error_m_s": 0.003162170590090655,
+        "minimum_m_s": 0.11020185663822696,
+        "maximum_m_s": 0.889798143361773
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.005714562975218884,
+        "rms_velocity_error_m_s": 0.00316395833671603,
+        "minimum_m_s": 0.11020876388792693,
+        "maximum_m_s": 0.889791236112073
+      }
+    },
+    {
+      "cells": 16,
+      "smooth": true,
+      "axis": "x",
+      "within_face": true,
+      "density_ratio": 1.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.0006258626136846912,
+        "rms_velocity_error_m_s": 0.0004979331181463013,
+        "minimum_m_s": 0.11020185663822696,
+        "maximum_m_s": 0.889798143361773
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.0008826307487388441,
+        "rms_velocity_error_m_s": 0.0006436712948398199,
+        "minimum_m_s": 0.1117103500006504,
+        "maximum_m_s": 0.8882896499993496
+      }
+    },
+    {
+      "cells": 16,
+      "smooth": true,
+      "axis": "x",
+      "within_face": true,
+      "density_ratio": 10.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.0006258626136846912,
+        "rms_velocity_error_m_s": 0.0004979331181463013,
+        "minimum_m_s": 0.11020185663822696,
+        "maximum_m_s": 0.889798143361773
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.0008826307487388441,
+        "rms_velocity_error_m_s": 0.0006436712948398199,
+        "minimum_m_s": 0.1117103500006504,
+        "maximum_m_s": 0.8882896499993496
+      }
+    },
+    {
+      "cells": 16,
+      "smooth": true,
+      "axis": "x",
+      "within_face": true,
+      "density_ratio": 1000.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.0006258626136846912,
+        "rms_velocity_error_m_s": 0.0004979331181463013,
+        "minimum_m_s": 0.11020185663822696,
+        "maximum_m_s": 0.889798143361773
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.0008826307487388441,
+        "rms_velocity_error_m_s": 0.0006436712948398199,
+        "minimum_m_s": 0.1117103500006504,
+        "maximum_m_s": 0.8882896499993496
+      }
+    },
+    {
+      "cells": 16,
+      "smooth": true,
+      "axis": "y",
+      "within_face": true,
+      "density_ratio": 1.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.0006258626136846912,
+        "rms_velocity_error_m_s": 0.0004979331181463013,
+        "minimum_m_s": 0.11020185663822696,
+        "maximum_m_s": 0.889798143361773
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.0008826307487388441,
+        "rms_velocity_error_m_s": 0.0006436712948398199,
+        "minimum_m_s": 0.1117103500006504,
+        "maximum_m_s": 0.8882896499993496
+      }
+    },
+    {
+      "cells": 16,
+      "smooth": true,
+      "axis": "y",
+      "within_face": true,
+      "density_ratio": 10.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.0006258626136846912,
+        "rms_velocity_error_m_s": 0.0004979331181463013,
+        "minimum_m_s": 0.11020185663822696,
+        "maximum_m_s": 0.889798143361773
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.0008826307487388441,
+        "rms_velocity_error_m_s": 0.0006436712948398199,
+        "minimum_m_s": 0.1117103500006504,
+        "maximum_m_s": 0.8882896499993496
+      }
+    },
+    {
+      "cells": 16,
+      "smooth": true,
+      "axis": "y",
+      "within_face": true,
+      "density_ratio": 1000.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.0006258626136846912,
+        "rms_velocity_error_m_s": 0.0004979331181463013,
+        "minimum_m_s": 0.11020185663822696,
+        "maximum_m_s": 0.889798143361773
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.0008826307487388441,
+        "rms_velocity_error_m_s": 0.0006436712948398199,
+        "minimum_m_s": 0.1117103500006504,
+        "maximum_m_s": 0.8882896499993496
+      }
+    },
+    {
+      "cells": 32,
+      "smooth": true,
+      "axis": "x",
+      "within_face": false,
+      "density_ratio": 1.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.00047872755046723947,
+        "rms_velocity_error_m_s": 0.00036149525989789366,
+        "minimum_m_s": 0.10256525954231765,
+        "maximum_m_s": 0.8974347404576823
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.0003702816698858413,
+        "rms_velocity_error_m_s": 0.0001916927920784226,
+        "minimum_m_s": 0.10341426876267067,
+        "maximum_m_s": 0.8965857312373293
+      }
+    },
+    {
+      "cells": 32,
+      "smooth": true,
+      "axis": "x",
+      "within_face": false,
+      "density_ratio": 10.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.0013676376540497914,
+        "rms_velocity_error_m_s": 0.00048443571323368676,
+        "minimum_m_s": 0.10256525954231765,
+        "maximum_m_s": 0.8974347404576823
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.0013468726163423095,
+        "rms_velocity_error_m_s": 0.0004978821491915863,
+        "minimum_m_s": 0.1027196248551091,
+        "maximum_m_s": 0.8972803751448909
+      }
+    },
+    {
+      "cells": 32,
+      "smooth": true,
+      "axis": "x",
+      "within_face": false,
+      "density_ratio": 1000.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.0014381352849622275,
+        "rms_velocity_error_m_s": 0.0005417481784312459,
+        "minimum_m_s": 0.10256525954231765,
+        "maximum_m_s": 0.8974347404576823
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.0014398316070808187,
+        "rms_velocity_error_m_s": 0.0005420220762589273,
+        "minimum_m_s": 0.10256695586443625,
+        "maximum_m_s": 0.8974330441355638
+      }
+    },
+    {
+      "cells": 32,
+      "smooth": true,
+      "axis": "y",
+      "within_face": false,
+      "density_ratio": 1.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.00047872755046723947,
+        "rms_velocity_error_m_s": 0.00036149525989789366,
+        "minimum_m_s": 0.10256525954231765,
+        "maximum_m_s": 0.8974347404576823
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.0003702816698858413,
+        "rms_velocity_error_m_s": 0.0001916927920784226,
+        "minimum_m_s": 0.10341426876267067,
+        "maximum_m_s": 0.8965857312373293
+      }
+    },
+    {
+      "cells": 32,
+      "smooth": true,
+      "axis": "y",
+      "within_face": false,
+      "density_ratio": 10.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.0013676376540497914,
+        "rms_velocity_error_m_s": 0.00048443571323368676,
+        "minimum_m_s": 0.10256525954231765,
+        "maximum_m_s": 0.8974347404576823
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.0013468726163423095,
+        "rms_velocity_error_m_s": 0.0004978821491915863,
+        "minimum_m_s": 0.1027196248551091,
+        "maximum_m_s": 0.8972803751448909
+      }
+    },
+    {
+      "cells": 32,
+      "smooth": true,
+      "axis": "y",
+      "within_face": false,
+      "density_ratio": 1000.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.0014381352849622275,
+        "rms_velocity_error_m_s": 0.0005417481784312459,
+        "minimum_m_s": 0.10256525954231765,
+        "maximum_m_s": 0.8974347404576823
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.0014398316070808187,
+        "rms_velocity_error_m_s": 0.0005420220762589273,
+        "minimum_m_s": 0.10256695586443625,
+        "maximum_m_s": 0.8974330441355638
+      }
+    },
+    {
+      "cells": 32,
+      "smooth": true,
+      "axis": "x",
+      "within_face": true,
+      "density_ratio": 1.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.00015958866823895246,
+        "rms_velocity_error_m_s": 0.0001205080991170576,
+        "minimum_m_s": 0.10256525954231765,
+        "maximum_m_s": 0.8974347404576823
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.00020601927229191297,
+        "rms_velocity_error_m_s": 0.00010651065255553171,
+        "minimum_m_s": 0.10293086748284837,
+        "maximum_m_s": 0.8970691325171516
+      }
+    },
+    {
+      "cells": 32,
+      "smooth": true,
+      "axis": "x",
+      "within_face": true,
+      "density_ratio": 10.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.00015958866823895246,
+        "rms_velocity_error_m_s": 0.0001205080991170576,
+        "minimum_m_s": 0.10256525954231765,
+        "maximum_m_s": 0.8974347404576823
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.00020601927229191297,
+        "rms_velocity_error_m_s": 0.00010651065255553171,
+        "minimum_m_s": 0.10293086748284837,
+        "maximum_m_s": 0.8970691325171516
+      }
+    },
+    {
+      "cells": 32,
+      "smooth": true,
+      "axis": "x",
+      "within_face": true,
+      "density_ratio": 1000.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.00015958866823895246,
+        "rms_velocity_error_m_s": 0.0001205080991170576,
+        "minimum_m_s": 0.10256525954231765,
+        "maximum_m_s": 0.8974347404576823
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.00020601927229191297,
+        "rms_velocity_error_m_s": 0.00010651065255553171,
+        "minimum_m_s": 0.10293086748284837,
+        "maximum_m_s": 0.8970691325171516
+      }
+    },
+    {
+      "cells": 32,
+      "smooth": true,
+      "axis": "y",
+      "within_face": true,
+      "density_ratio": 1.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.00015958866823895246,
+        "rms_velocity_error_m_s": 0.0001205080991170576,
+        "minimum_m_s": 0.10256525954231765,
+        "maximum_m_s": 0.8974347404576823
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.00020601927229191297,
+        "rms_velocity_error_m_s": 0.00010651065255553171,
+        "minimum_m_s": 0.10293086748284837,
+        "maximum_m_s": 0.8970691325171516
+      }
+    },
+    {
+      "cells": 32,
+      "smooth": true,
+      "axis": "y",
+      "within_face": true,
+      "density_ratio": 10.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.00015958866823895246,
+        "rms_velocity_error_m_s": 0.0001205080991170576,
+        "minimum_m_s": 0.10256525954231765,
+        "maximum_m_s": 0.8974347404576823
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.00020601927229191297,
+        "rms_velocity_error_m_s": 0.00010651065255553171,
+        "minimum_m_s": 0.10293086748284837,
+        "maximum_m_s": 0.8970691325171516
+      }
+    },
+    {
+      "cells": 32,
+      "smooth": true,
+      "axis": "y",
+      "within_face": true,
+      "density_ratio": 1000.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.00015958866823895246,
+        "rms_velocity_error_m_s": 0.0001205080991170576,
+        "minimum_m_s": 0.10256525954231765,
+        "maximum_m_s": 0.8974347404576823
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.00020601927229191297,
+        "rms_velocity_error_m_s": 0.00010651065255553171,
+        "minimum_m_s": 0.10293086748284837,
+        "maximum_m_s": 0.8970691325171516
+      }
+    },
+    {
+      "cells": 64,
+      "smooth": true,
+      "axis": "x",
+      "within_face": false,
+      "density_ratio": 1.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.0001202790899987316,
+        "rms_velocity_error_m_s": 8.787954996617997e-05,
+        "minimum_m_s": 0.10064224278575262,
+        "maximum_m_s": 0.8993577572142474
+      },
+      "directional": {
+        "max_velocity_error_m_s": 9.091897880975086e-05,
+        "rms_velocity_error_m_s": 3.292125869626243e-05,
+        "minimum_m_s": 0.10085344085456101,
+        "maximum_m_s": 0.899146559145439
+      }
+    },
+    {
+      "cells": 64,
+      "smooth": true,
+      "axis": "x",
+      "within_face": false,
+      "density_ratio": 10.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.0003505529796249546,
+        "rms_velocity_error_m_s": 8.60742402833655e-05,
+        "minimum_m_s": 0.10064224278575262,
+        "maximum_m_s": 0.8993577572142474
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.00034514399670054763,
+        "rms_velocity_error_m_s": 8.634347392298531e-05,
+        "minimum_m_s": 0.10068064243462688,
+        "maximum_m_s": 0.8993193575653732
+      }
+    },
+    {
+      "cells": 64,
+      "smooth": true,
+      "axis": "x",
+      "within_face": false,
+      "density_ratio": 1000.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.00036023790348460594,
+        "rms_velocity_error_m_s": 9.333352308717646e-05,
+        "minimum_m_s": 0.10064224278575262,
+        "maximum_m_s": 0.8993577572142474
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.00036065987764805074,
+        "rms_velocity_error_m_s": 9.337953532623567e-05,
+        "minimum_m_s": 0.10064266475991607,
+        "maximum_m_s": 0.899357335240084
+      }
+    },
+    {
+      "cells": 64,
+      "smooth": true,
+      "axis": "y",
+      "within_face": false,
+      "density_ratio": 1.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.0001202790899987316,
+        "rms_velocity_error_m_s": 8.787954996617997e-05,
+        "minimum_m_s": 0.10064224278575262,
+        "maximum_m_s": 0.8993577572142474
+      },
+      "directional": {
+        "max_velocity_error_m_s": 9.091897880975086e-05,
+        "rms_velocity_error_m_s": 3.292125869626243e-05,
+        "minimum_m_s": 0.10085344085456101,
+        "maximum_m_s": 0.899146559145439
+      }
+    },
+    {
+      "cells": 64,
+      "smooth": true,
+      "axis": "y",
+      "within_face": false,
+      "density_ratio": 10.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.0003505529796249546,
+        "rms_velocity_error_m_s": 8.60742402833655e-05,
+        "minimum_m_s": 0.10064224278575262,
+        "maximum_m_s": 0.8993577572142474
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.00034514399670054763,
+        "rms_velocity_error_m_s": 8.634347392298531e-05,
+        "minimum_m_s": 0.10068064243462688,
+        "maximum_m_s": 0.8993193575653732
+      }
+    },
+    {
+      "cells": 64,
+      "smooth": true,
+      "axis": "y",
+      "within_face": false,
+      "density_ratio": 1000.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.00036023790348460594,
+        "rms_velocity_error_m_s": 9.333352308717646e-05,
+        "minimum_m_s": 0.10064224278575262,
+        "maximum_m_s": 0.8993577572142474
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.00036065987764805074,
+        "rms_velocity_error_m_s": 9.337953532623567e-05,
+        "minimum_m_s": 0.10064266475991607,
+        "maximum_m_s": 0.899357335240084
+      }
+    },
+    {
+      "cells": 64,
+      "smooth": true,
+      "axis": "x",
+      "within_face": true,
+      "density_ratio": 1.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 4.009383507541653e-05,
+        "rms_velocity_error_m_s": 2.9293771534857882e-05,
+        "minimum_m_s": 0.10064224278575262,
+        "maximum_m_s": 0.8993577572142474
+      },
+      "directional": {
+        "max_velocity_error_m_s": 5.0529859310310954e-05,
+        "rms_velocity_error_m_s": 1.8289871099431686e-05,
+        "minimum_m_s": 0.10073286648013832,
+        "maximum_m_s": 0.8992671335198617
+      }
+    },
+    {
+      "cells": 64,
+      "smooth": true,
+      "axis": "x",
+      "within_face": true,
+      "density_ratio": 10.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 4.009383507541653e-05,
+        "rms_velocity_error_m_s": 2.9293771534857882e-05,
+        "minimum_m_s": 0.10064224278575262,
+        "maximum_m_s": 0.8993577572142474
+      },
+      "directional": {
+        "max_velocity_error_m_s": 5.0529859310310954e-05,
+        "rms_velocity_error_m_s": 1.8289871099431686e-05,
+        "minimum_m_s": 0.10073286648013832,
+        "maximum_m_s": 0.8992671335198617
+      }
+    },
+    {
+      "cells": 64,
+      "smooth": true,
+      "axis": "x",
+      "within_face": true,
+      "density_ratio": 1000.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 4.009383507541653e-05,
+        "rms_velocity_error_m_s": 2.9293771534857882e-05,
+        "minimum_m_s": 0.10064224278575262,
+        "maximum_m_s": 0.8993577572142474
+      },
+      "directional": {
+        "max_velocity_error_m_s": 5.0529859310310954e-05,
+        "rms_velocity_error_m_s": 1.8289871099431686e-05,
+        "minimum_m_s": 0.10073286648013832,
+        "maximum_m_s": 0.8992671335198617
+      }
+    },
+    {
+      "cells": 64,
+      "smooth": true,
+      "axis": "y",
+      "within_face": true,
+      "density_ratio": 1.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 4.009383507541653e-05,
+        "rms_velocity_error_m_s": 2.9293771534857882e-05,
+        "minimum_m_s": 0.10064224278575262,
+        "maximum_m_s": 0.8993577572142474
+      },
+      "directional": {
+        "max_velocity_error_m_s": 5.0529859310310954e-05,
+        "rms_velocity_error_m_s": 1.8289871099431686e-05,
+        "minimum_m_s": 0.10073286648013832,
+        "maximum_m_s": 0.8992671335198617
+      }
+    },
+    {
+      "cells": 64,
+      "smooth": true,
+      "axis": "y",
+      "within_face": true,
+      "density_ratio": 10.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 4.009383507541653e-05,
+        "rms_velocity_error_m_s": 2.9293771534857882e-05,
+        "minimum_m_s": 0.10064224278575262,
+        "maximum_m_s": 0.8993577572142474
+      },
+      "directional": {
+        "max_velocity_error_m_s": 5.0529859310310954e-05,
+        "rms_velocity_error_m_s": 1.8289871099431686e-05,
+        "minimum_m_s": 0.10073286648013832,
+        "maximum_m_s": 0.8992671335198617
+      }
+    },
+    {
+      "cells": 64,
+      "smooth": true,
+      "axis": "y",
+      "within_face": true,
+      "density_ratio": 1000.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 4.009383507541653e-05,
+        "rms_velocity_error_m_s": 2.9293771534857882e-05,
+        "minimum_m_s": 0.10064224278575262,
+        "maximum_m_s": 0.8993577572142474
+      },
+      "directional": {
+        "max_velocity_error_m_s": 5.0529859310310954e-05,
+        "rms_velocity_error_m_s": 1.8289871099431686e-05,
+        "minimum_m_s": 0.10073286648013832,
+        "maximum_m_s": 0.8992671335198617
+      }
+    },
+    {
+      "cells": 128,
+      "smooth": true,
+      "axis": "x",
+      "within_face": false,
+      "density_ratio": 1.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 3.0107170046478338e-05,
+        "rms_velocity_error_m_s": 2.1634112657249838e-05,
+        "minimum_m_s": 0.10016061874012833,
+        "maximum_m_s": 0.8998393812598717
+      },
+      "directional": {
+        "max_velocity_error_m_s": 2.2624847811458793e-05,
+        "rms_velocity_error_m_s": 5.734463801456748e-06,
+        "minimum_m_s": 0.1002133507579862,
+        "maximum_m_s": 0.8997866492420138
+      }
+    },
+    {
+      "cells": 128,
+      "smooth": true,
+      "axis": "x",
+      "within_face": false,
+      "density_ratio": 10.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 8.81847961518023e-05,
+        "rms_velocity_error_m_s": 1.581569047653871e-05,
+        "minimum_m_s": 0.10016061874012833,
+        "maximum_m_s": 0.8998393812598717
+      },
+      "directional": {
+        "max_velocity_error_m_s": 8.681986607939063e-05,
+        "rms_velocity_error_m_s": 1.5203723600056865e-05,
+        "minimum_m_s": 0.10017020637973885,
+        "maximum_m_s": 0.8998297936202612
+      }
+    },
+    {
+      "cells": 128,
+      "smooth": true,
+      "axis": "x",
+      "within_face": false,
+      "density_ratio": 1000.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 9.017397890276335e-05,
+        "rms_velocity_error_m_s": 1.624039310209735e-05,
+        "minimum_m_s": 0.10016061874012833,
+        "maximum_m_s": 0.8998393812598717
+      },
+      "directional": {
+        "max_velocity_error_m_s": 9.020888271685235e-05,
+        "rms_velocity_error_m_s": 1.6248304971372037e-05,
+        "minimum_m_s": 0.10016072409880536,
+        "maximum_m_s": 0.8998392759011947
+      }
+    },
+    {
+      "cells": 128,
+      "smooth": true,
+      "axis": "y",
+      "within_face": false,
+      "density_ratio": 1.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 3.0107170046478338e-05,
+        "rms_velocity_error_m_s": 2.1634112657249838e-05,
+        "minimum_m_s": 0.10016061874012833,
+        "maximum_m_s": 0.8998393812598717
+      },
+      "directional": {
+        "max_velocity_error_m_s": 2.2624847811458793e-05,
+        "rms_velocity_error_m_s": 5.734463801456748e-06,
+        "minimum_m_s": 0.1002133507579862,
+        "maximum_m_s": 0.8997866492420138
+      }
+    },
+    {
+      "cells": 128,
+      "smooth": true,
+      "axis": "y",
+      "within_face": false,
+      "density_ratio": 10.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 8.81847961518023e-05,
+        "rms_velocity_error_m_s": 1.581569047653871e-05,
+        "minimum_m_s": 0.10016061874012833,
+        "maximum_m_s": 0.8998393812598717
+      },
+      "directional": {
+        "max_velocity_error_m_s": 8.681986607939063e-05,
+        "rms_velocity_error_m_s": 1.5203723600056865e-05,
+        "minimum_m_s": 0.10017020637973885,
+        "maximum_m_s": 0.8998297936202612
+      }
+    },
+    {
+      "cells": 128,
+      "smooth": true,
+      "axis": "y",
+      "within_face": false,
+      "density_ratio": 1000.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 9.017397890276335e-05,
+        "rms_velocity_error_m_s": 1.624039310209735e-05,
+        "minimum_m_s": 0.10016061874012833,
+        "maximum_m_s": 0.8998393812598717
+      },
+      "directional": {
+        "max_velocity_error_m_s": 9.020888271685235e-05,
+        "rms_velocity_error_m_s": 1.6248304971372037e-05,
+        "minimum_m_s": 0.10016072409880536,
+        "maximum_m_s": 0.8998392759011947
+      }
+    },
+    {
+      "cells": 128,
+      "smooth": true,
+      "axis": "x",
+      "within_face": true,
+      "density_ratio": 1.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 1.0035773727823383e-05,
+        "rms_velocity_error_m_s": 7.211407086607643e-06,
+        "minimum_m_s": 0.10016061874012833,
+        "maximum_m_s": 0.8998393812598717
+      },
+      "directional": {
+        "max_velocity_error_m_s": 1.2570568892922296e-05,
+        "rms_velocity_error_m_s": 3.1858190151363203e-06,
+        "minimum_m_s": 0.10018322508274903,
+        "maximum_m_s": 0.899816774917251
+      }
+    },
+    {
+      "cells": 128,
+      "smooth": true,
+      "axis": "x",
+      "within_face": true,
+      "density_ratio": 10.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 1.0035773727823383e-05,
+        "rms_velocity_error_m_s": 7.211407086607643e-06,
+        "minimum_m_s": 0.10016061874012833,
+        "maximum_m_s": 0.8998393812598717
+      },
+      "directional": {
+        "max_velocity_error_m_s": 1.2570568892922296e-05,
+        "rms_velocity_error_m_s": 3.1858190151363203e-06,
+        "minimum_m_s": 0.10018322508274903,
+        "maximum_m_s": 0.899816774917251
+      }
+    },
+    {
+      "cells": 128,
+      "smooth": true,
+      "axis": "x",
+      "within_face": true,
+      "density_ratio": 1000.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 1.0035773727823383e-05,
+        "rms_velocity_error_m_s": 7.211407086607643e-06,
+        "minimum_m_s": 0.10016061874012833,
+        "maximum_m_s": 0.8998393812598717
+      },
+      "directional": {
+        "max_velocity_error_m_s": 1.2570568892922296e-05,
+        "rms_velocity_error_m_s": 3.1858190151363203e-06,
+        "minimum_m_s": 0.10018322508274903,
+        "maximum_m_s": 0.899816774917251
+      }
+    },
+    {
+      "cells": 128,
+      "smooth": true,
+      "axis": "y",
+      "within_face": true,
+      "density_ratio": 1.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 1.0035773727823383e-05,
+        "rms_velocity_error_m_s": 7.211407086607643e-06,
+        "minimum_m_s": 0.10016061874012833,
+        "maximum_m_s": 0.8998393812598717
+      },
+      "directional": {
+        "max_velocity_error_m_s": 1.2570568892922296e-05,
+        "rms_velocity_error_m_s": 3.1858190151363203e-06,
+        "minimum_m_s": 0.10018322508274903,
+        "maximum_m_s": 0.899816774917251
+      }
+    },
+    {
+      "cells": 128,
+      "smooth": true,
+      "axis": "y",
+      "within_face": true,
+      "density_ratio": 10.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 1.0035773727823383e-05,
+        "rms_velocity_error_m_s": 7.211407086607643e-06,
+        "minimum_m_s": 0.10016061874012833,
+        "maximum_m_s": 0.8998393812598717
+      },
+      "directional": {
+        "max_velocity_error_m_s": 1.2570568892922296e-05,
+        "rms_velocity_error_m_s": 3.1858190151363203e-06,
+        "minimum_m_s": 0.10018322508274903,
+        "maximum_m_s": 0.899816774917251
+      }
+    },
+    {
+      "cells": 128,
+      "smooth": true,
+      "axis": "y",
+      "within_face": true,
+      "density_ratio": 1000.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 1.0035773727823383e-05,
+        "rms_velocity_error_m_s": 7.211407086607643e-06,
+        "minimum_m_s": 0.10016061874012833,
+        "maximum_m_s": 0.8998393812598717
+      },
+      "directional": {
+        "max_velocity_error_m_s": 1.2570568892922296e-05,
+        "rms_velocity_error_m_s": 3.1858190151363203e-06,
+        "minimum_m_s": 0.10018322508274903,
+        "maximum_m_s": 0.899816774917251
+      }
+    }
+  ],
+  "pulse": [
+    {
+      "cells": 16,
+      "smooth": false,
+      "axis": "x",
+      "within_face": false,
+      "density_ratio": 1.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.125,
+        "rms_velocity_error_m_s": 0.0625,
+        "minimum_m_s": 0.0,
+        "maximum_m_s": 1.0,
+        "relative_momentum_drift": 0.0
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.0,
+        "rms_velocity_error_m_s": 0.0,
+        "minimum_m_s": 0.0,
+        "maximum_m_s": 1.0,
+        "relative_momentum_drift": 0.0
+      }
+    },
+    {
+      "cells": 16,
+      "smooth": false,
+      "axis": "x",
+      "within_face": false,
+      "density_ratio": 10.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.022727272727272728,
+        "rms_velocity_error_m_s": 0.011363636363636355,
+        "minimum_m_s": 0.0,
+        "maximum_m_s": 1.0,
+        "relative_momentum_drift": 0.0
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.0,
+        "rms_velocity_error_m_s": 0.0,
+        "minimum_m_s": 0.0,
+        "maximum_m_s": 1.0,
+        "relative_momentum_drift": 0.0
+      }
+    },
+    {
+      "cells": 16,
+      "smooth": false,
+      "axis": "x",
+      "within_face": false,
+      "density_ratio": 1000.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.00024975024975026905,
+        "rms_velocity_error_m_s": 0.0001248751248751321,
+        "minimum_m_s": 0.0,
+        "maximum_m_s": 1.0,
+        "relative_momentum_drift": 0.0
+      },
+      "directional": {
+        "max_velocity_error_m_s": 2.7755575615628914e-17,
+        "rms_velocity_error_m_s": 6.938893903907228e-18,
+        "minimum_m_s": 0.0,
+        "maximum_m_s": 1.0,
+        "relative_momentum_drift": 0.0
+      }
+    },
+    {
+      "cells": 16,
+      "smooth": false,
+      "axis": "y",
+      "within_face": false,
+      "density_ratio": 1.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.125,
+        "rms_velocity_error_m_s": 0.0625,
+        "minimum_m_s": 0.0,
+        "maximum_m_s": 1.0,
+        "relative_momentum_drift": 0.0
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.0,
+        "rms_velocity_error_m_s": 0.0,
+        "minimum_m_s": 0.0,
+        "maximum_m_s": 1.0,
+        "relative_momentum_drift": 0.0
+      }
+    },
+    {
+      "cells": 16,
+      "smooth": false,
+      "axis": "y",
+      "within_face": false,
+      "density_ratio": 10.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.022727272727272728,
+        "rms_velocity_error_m_s": 0.011363636363636355,
+        "minimum_m_s": 0.0,
+        "maximum_m_s": 1.0,
+        "relative_momentum_drift": 0.0
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.0,
+        "rms_velocity_error_m_s": 0.0,
+        "minimum_m_s": 0.0,
+        "maximum_m_s": 1.0,
+        "relative_momentum_drift": 0.0
+      }
+    },
+    {
+      "cells": 16,
+      "smooth": false,
+      "axis": "y",
+      "within_face": false,
+      "density_ratio": 1000.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.00024975024975026905,
+        "rms_velocity_error_m_s": 0.0001248751248751321,
+        "minimum_m_s": 0.0,
+        "maximum_m_s": 1.0,
+        "relative_momentum_drift": 0.0
+      },
+      "directional": {
+        "max_velocity_error_m_s": 2.7755575615628914e-17,
+        "rms_velocity_error_m_s": 6.938893903907228e-18,
+        "minimum_m_s": 0.0,
+        "maximum_m_s": 1.0,
+        "relative_momentum_drift": 0.0
+      }
+    },
+    {
+      "cells": 16,
+      "smooth": false,
+      "axis": "x",
+      "within_face": true,
+      "density_ratio": 1.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.0625,
+        "rms_velocity_error_m_s": 0.03125,
+        "minimum_m_s": 0.0,
+        "maximum_m_s": 1.0,
+        "relative_momentum_drift": 0.0
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.0,
+        "rms_velocity_error_m_s": 0.0,
+        "minimum_m_s": 0.0,
+        "maximum_m_s": 1.0,
+        "relative_momentum_drift": 0.0
+      }
+    },
+    {
+      "cells": 16,
+      "smooth": false,
+      "axis": "x",
+      "within_face": true,
+      "density_ratio": 10.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.0625,
+        "rms_velocity_error_m_s": 0.03125,
+        "minimum_m_s": 0.0,
+        "maximum_m_s": 1.0,
+        "relative_momentum_drift": 0.0
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.0,
+        "rms_velocity_error_m_s": 0.0,
+        "minimum_m_s": 0.0,
+        "maximum_m_s": 1.0,
+        "relative_momentum_drift": 0.0
+      }
+    },
+    {
+      "cells": 16,
+      "smooth": false,
+      "axis": "x",
+      "within_face": true,
+      "density_ratio": 1000.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.0625,
+        "rms_velocity_error_m_s": 0.03125,
+        "minimum_m_s": 0.0,
+        "maximum_m_s": 1.0,
+        "relative_momentum_drift": 0.0
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.0,
+        "rms_velocity_error_m_s": 0.0,
+        "minimum_m_s": 0.0,
+        "maximum_m_s": 1.0,
+        "relative_momentum_drift": 0.0
+      }
+    },
+    {
+      "cells": 16,
+      "smooth": false,
+      "axis": "y",
+      "within_face": true,
+      "density_ratio": 1.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.0625,
+        "rms_velocity_error_m_s": 0.03125,
+        "minimum_m_s": 0.0,
+        "maximum_m_s": 1.0,
+        "relative_momentum_drift": 0.0
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.0,
+        "rms_velocity_error_m_s": 0.0,
+        "minimum_m_s": 0.0,
+        "maximum_m_s": 1.0,
+        "relative_momentum_drift": 0.0
+      }
+    },
+    {
+      "cells": 16,
+      "smooth": false,
+      "axis": "y",
+      "within_face": true,
+      "density_ratio": 10.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.0625,
+        "rms_velocity_error_m_s": 0.03125,
+        "minimum_m_s": 0.0,
+        "maximum_m_s": 1.0,
+        "relative_momentum_drift": 0.0
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.0,
+        "rms_velocity_error_m_s": 0.0,
+        "minimum_m_s": 0.0,
+        "maximum_m_s": 1.0,
+        "relative_momentum_drift": 0.0
+      }
+    },
+    {
+      "cells": 16,
+      "smooth": false,
+      "axis": "y",
+      "within_face": true,
+      "density_ratio": 1000.0,
+      "courant": 0.25,
+      "flux_corrected": true,
+      "linear_face_flux": true,
+      "reconstruct_counterflow": true,
+      "swept_mass_centroids": true,
+      "net": {
+        "max_velocity_error_m_s": 0.0625,
+        "rms_velocity_error_m_s": 0.03125,
+        "minimum_m_s": 0.0,
+        "maximum_m_s": 1.0,
+        "relative_momentum_drift": 0.0
+      },
+      "directional": {
+        "max_velocity_error_m_s": 0.0,
+        "rms_velocity_error_m_s": 0.0,
+        "minimum_m_s": 0.0,
+        "maximum_m_s": 1.0,
+        "relative_momentum_drift": 0.0
+      }
+    }
+  ],
+  "units": {
+    "viscous_theta": 1.0,
+    "implicit_viscous_stress": true,
+    "flux_corrected_momentum": true,
+    "plic_gravity": false,
+    "right_angle_sidewalls": false,
+    "directional_momentum": true,
+    "reconstruct_counterflow": true,
+    "swept_mass_centroids": true,
+    "half_face_velocities": false,
+    "linear_face_flux": true,
+    "stress_reconstruction": null,
+    "vof_scheme": "plic",
+    "curvature": "divergence",
+    "pressure_preconditioner": "amg",
+    "conservative_stress": true,
+    "harmonic_vertex": true,
+    "plic_vertex": false,
+    "plic_normal": false,
+    "planar_shear": false,
+    "reconstruction": "youngs",
+    "exact_disc": false,
+    "mass_momentum": false,
+    "runs": [
+      {
+        "passed": true,
+        "case": 1,
+        "cells_per_diameter": 8,
+        "time_s": 0.1,
+        "time_bubble_units": 0.14,
+        "requested_duration_s": 0.1,
+        "first_stable_step_mismatch": null,
+        "steps": 6,
+        "max_relative_gas_volume_drift": 1.9984014443252818e-15,
+        "first_alpha_mismatch": null,
+        "reynolds": 35.0,
+        "eotvos": 10.0,
+        "max_conversion_errors": {
+          "alpha": 4.440892098500626e-16,
+          "velocity_m_s": 1.901527980213702e-15,
+          "pressure_Pa": 4.206412995699793e-12
+        },
+        "final_gas_rise_velocity_m_s": 0.0473004131046907,
+        "final_centroid_y_m": 0.5019526710892804
+      },
+      {
+        "passed": true,
+        "case": 1,
+        "cells_per_diameter": 16,
+        "time_s": 0.1,
+        "time_bubble_units": 0.13999999999999999,
+        "requested_duration_s": 0.1,
+        "first_stable_step_mismatch": null,
+        "steps": 15,
+        "max_relative_gas_volume_drift": 6.328271240363392e-15,
+        "first_alpha_mismatch": null,
+        "reynolds": 35.0,
+        "eotvos": 10.0,
+        "max_conversion_errors": {
+          "alpha": 4.440892098500626e-16,
+          "velocity_m_s": 1.6226711814504302e-15,
+          "pressure_Pa": 7.73070496506989e-12
+        },
+        "final_gas_rise_velocity_m_s": 0.04901313220553854,
+        "final_centroid_y_m": 0.5023320830587554
+      },
+      {
+        "passed": true,
+        "case": 2,
+        "cells_per_diameter": 8,
+        "time_s": 0.1,
+        "time_bubble_units": 0.14,
+        "requested_duration_s": 0.1,
+        "first_stable_step_mismatch": null,
+        "steps": 2,
+        "max_relative_gas_volume_drift": 1.3100631690576847e-14,
+        "first_alpha_mismatch": null,
+        "reynolds": 35.0,
+        "eotvos": 125.0,
+        "max_conversion_errors": {
+          "alpha": 7.4495964952348e-14,
+          "velocity_m_s": 4.0492435793293424e-13,
+          "pressure_Pa": 1.136072569352109e-09
+        },
+        "final_gas_rise_velocity_m_s": 0.06034685600475388,
+        "final_centroid_y_m": 0.5012629816004591
+      },
+      {
+        "passed": true,
+        "case": 2,
+        "cells_per_diameter": 16,
+        "time_s": 0.1,
+        "time_bubble_units": 0.14,
+        "requested_duration_s": 0.1,
+        "first_stable_step_mismatch": null,
+        "steps": 5,
+        "max_relative_gas_volume_drift": 8.43769498715119e-15,
+        "first_alpha_mismatch": null,
+        "reynolds": 35.0,
+        "eotvos": 125.0,
+        "max_conversion_errors": {
+          "alpha": 8.643086246706844e-14,
+          "velocity_m_s": 1.6062220997703491e-12,
+          "pressure_Pa": 2.1873347577638924e-10
+        },
+        "final_gas_rise_velocity_m_s": 0.059921581865768035,
+        "final_centroid_y_m": 0.502292074504235
+      }
+    ],
+    "passed": true
+  },
+  "case2": [
+    {
+      "cpd": 16,
+      "arm": "reconstructed",
+      "time_s": 3.0,
+      "observed": {
+        "area_m2": 0.19702148437500538,
+        "perimeter_m": 2.2098616529533106,
+        "contours": 3,
+        "circularity": 0.7120272905813038,
+        "centroid_y_m": 1.136032165372011,
+        "rise_velocity_m_s": 0.20907920269758717
+      },
+      "skirt_jaccard": {
+        "TP2D": 0.09960906472867681,
+        "FreeLIFE": 0.3540208066332633,
+        "MooNMD": 0.0570335792538976
+      }
+    },
+    {
+      "cpd": 16,
+      "arm": "centroids",
+      "time_s": 3.0,
+      "observed": {
+        "area_m2": 0.19702148437500872,
+        "perimeter_m": 2.2109147768198087,
+        "contours": 3,
+        "circularity": 0.7116881309985112,
+        "centroid_y_m": 1.1361564873564645,
+        "rise_velocity_m_s": 0.20933916922967036
+      },
+      "skirt_jaccard": {
+        "TP2D": 0.07817521777279234,
+        "FreeLIFE": 0.31417285970216874,
+        "MooNMD": 0.06995031439231893
+      }
+    },
+    {
+      "cpd": 32,
+      "arm": "reconstructed",
+      "time_s": 3.0,
+      "observed": {
+        "area_m2": 0.1967163085937512,
+        "perimeter_m": 1.8565065942666052,
+        "contours": 1,
+        "circularity": 0.8468931476837432,
+        "centroid_y_m": 1.1423346455239483,
+        "rise_velocity_m_s": 0.21954429951287008
+      },
+      "skirt_jaccard": {
+        "TP2D": 3.6330913739467424e-16,
+        "FreeLIFE": 0.012005336583443651,
+        "MooNMD": 4.1309854321450097e-16
+      }
+    },
+    {
+      "cpd": 32,
+      "arm": "centroids",
+      "time_s": 3.0,
+      "observed": {
+        "area_m2": 0.19671630859375017,
+        "perimeter_m": 1.8561686589741344,
+        "contours": 1,
+        "circularity": 0.8470473336097722,
+        "centroid_y_m": 1.1423315765517144,
+        "rise_velocity_m_s": 0.21954512687852523
+      },
+      "skirt_jaccard": {
+        "TP2D": 3.6422196768537134e-16,
+        "FreeLIFE": 0.012305499838602893,
+        "MooNMD": 7.808269390322595e-16
+      }
+    },
+    {
+      "cpd": 64,
+      "arm": "reconstructed",
+      "time_s": 3.0,
+      "observed": {
+        "area_m2": 0.19633483886719058,
+        "perimeter_m": 1.991055462667587,
+        "contours": 3,
+        "circularity": 0.7888969178492317,
+        "centroid_y_m": 1.140201980667945,
+        "rise_velocity_m_s": 0.21804314691498664
+      },
+      "skirt_jaccard": {
+        "TP2D": 5.706546985396345e-16,
+        "FreeLIFE": 6.092275640630482e-16,
+        "MooNMD": 0.0009465048743837243
+      }
+    }
+  ]
+}

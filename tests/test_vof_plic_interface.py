@@ -957,3 +957,26 @@ def test_constant_endpoint_speeds_recover_signed_full_face_transport():
     torch.testing.assert_close(a, b, atol=2.e-14, rtol=0.)
     for key in ("gas_flux_x", "gas_flux_y"):
         torch.testing.assert_close(full[key], linear[key], atol=2.e-14, rtol=0.)
+
+
+@pytest.mark.parametrize("transpose", [False, True])
+def test_exact_swept_phase_depth_for_an_oblique_strip(transpose):
+    # Face speed ranges from 0 to 1. The west donor contains liquid only
+    # within 0.4 cell widths of its east face.
+    alpha = torch.tensor([[0.,0.,.4,1.,1.]]*6, dtype=torch.float64)
+    u = alpha.new_zeros((6,6,2))
+    u[:,3,1] = 1.
+    v = alpha.new_zeros((7,5,2))
+    axis = "x"
+    if transpose:
+        alpha,u,v,axis = alpha.T,v.transpose(0,1),u.transpose(0,1),"y"
+    ledger = {}
+    advect_plic(alpha,u,v,1.,1.,1.,linear_face_flux=True,swept_depth_moments=True,
+                flux_ledger=ledger,conservative_bounds=True)
+    depth = ledger["positive_depth_"+axis]
+    measured = depth[3,2] if transpose else depth[2,3]
+    liquid = .4**3/6 + .6*.4**2/2
+    torch.testing.assert_close(measured, alpha.new_tensor([liquid, 1/6-liquid]), rtol=0., atol=2.e-15)
+    assert not torch.count_nonzero(ledger["negative_depth_"+axis])
+    advect_plic(alpha,u.mean(-1),v.mean(-1),1.,1.,1.,flux_ledger=ledger,conservative_bounds=True)
+    assert not any("depth" in key or "peak_courant" in key for key in ledger)

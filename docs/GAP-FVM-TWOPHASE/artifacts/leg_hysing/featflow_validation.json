@@ -461,6 +461,57 @@
     },
     {
       "cpd": 64,
+      "switch_s": 1,
+      "time_s": 3.0,
+      "observed": {
+        "area_m2": 0.19633483886719288,
+        "perimeter_m": 2.03127440898997,
+        "contours": 5,
+        "circularity": 0.7732768703300787,
+        "centroid_y_m": 1.140576144443613,
+        "rise_velocity_m_s": 0.21834855757856464
+      },
+      "circularity_errors": {
+        "TP2D": 0.058655870330078796,
+        "FreeLIFE": 0.30856894033007876,
+        "MooNMD": 0.2589069633611617
+      },
+      "skirt_overlap": {
+        "TP2D": {
+          "common_m2": 1.4440861010940992e-18,
+          "union_m2": 0.002881554502816993,
+          "symmetric_difference_m2": 0.0028815545028169913,
+          "geometric_jaccard": 5.011482863441827e-16,
+          "grid_jaccard": 0.00031081778394842664,
+          "unshared_within_cell_m2": 8.953600910514075e-07
+        },
+        "FreeLIFE": {
+          "common_m2": 4.8218750831691374e-05,
+          "union_m2": 0.0058187355173864,
+          "symmetric_difference_m2": 0.005770516766554708,
+          "geometric_jaccard": 0.008286809168007997,
+          "grid_jaccard": 0.011696130476580677,
+          "unshared_within_cell_m2": 1.9608594310852063e-05
+        },
+        "MooNMD": {
+          "common_m2": 1.4952224498854692e-05,
+          "union_m2": 0.002864424729572478,
+          "symmetric_difference_m2": 0.002849472505073623,
+          "geometric_jaccard": 0.005219974658257592,
+          "grid_jaccard": 0.010368606477084924,
+          "unshared_within_cell_m2": 1.459652270544613e-05
+        }
+      },
+      "tp2d_satellite_occupied_fraction": [
+        6.858471590656737e-16,
+        6.224488180550242e-16,
+        0.0014974736903457916,
+        0.0727040960631615,
+        0.09946122428687577
+      ]
+    },
+    {
+      "cpd": 64,
       "switch_s": 1.5,
       "time_s": 3.0,
       "observed": {
@@ -7873,6 +7924,26 @@
         "MooNMD": {
           "centroid_y_m": 0.0005539758221078051,
           "rise_velocity_m_s": 0.0009769269918236169
+        }
+      },
+      "steps": 3410
+    },
+    {
+      "case": 1,
+      "cpd": 64,
+      "method": "oriented",
+      "per_group_mae": {
+        "TP2D": {
+          "centroid_y_m": 0.01311259565657711,
+          "rise_velocity_m_s": 0.009966469482471521
+        },
+        "FreeLIFE": {
+          "centroid_y_m": 0.01383356113825383,
+          "rise_velocity_m_s": 0.009645066109800279
+        },
+        "MooNMD": {
+          "centroid_y_m": 0.012883391255437563,
+          "rise_velocity_m_s": 0.009972172986136386
         }
       },
       "steps": 3410

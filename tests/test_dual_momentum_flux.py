@@ -69,3 +69,16 @@ def test_reconstructed_affine_streams_reduce_the_one_step_sine_error(axis):
     assert limited["directional"]["rms_velocity_error_m_s"] < .17*donor["directional"]["rms_velocity_error_m_s"]
     assert limited["directional"]["minimum_m_s"] >= .1
     assert limited["directional"]["maximum_m_s"] <= .9
+
+
+@pytest.mark.parametrize("axis", ["x", "y"])
+def test_swept_centroids_resolve_affine_streams_at_density_contrast(axis):
+    from scripts.verify_plic_counterflow_momentum import measure
+
+    options = dict(flux_corrected=True, linear_face_flux=True, reconstruct_counterflow=True)
+    jump = measure(1000., axis, False, swept_mass_centroids=True, **options)
+    assert jump["directional"]["max_velocity_error_m_s"] < 1.e-14
+    assert abs(jump["directional"]["relative_momentum_drift"]) < 1.e-14
+    for density in (1.,1000.):
+        wave = measure(density, axis, True, smooth=True, n=64, swept_mass_centroids=True, **options)
+        assert wave["directional"]["rms_velocity_error_m_s"] < 1.9e-5

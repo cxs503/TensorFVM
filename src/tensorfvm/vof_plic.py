@@ -831,7 +831,31 @@ def linear_half_face_velocities(u: torch.Tensor, v: torch.Tensor, *, endpoints=F
     return halves(u), halves(v.T).transpose(0, 1)
 
 
-def _linear_face_transfer(first, last, normal, cut, *, forward):
+def _swept_depth_moment(first, last, bottom, top, along, across, cut):
+    """Integral of inward face distance in the liquid part of an affine swept strip."""
+    # At height y the swept depth ranges from zero to first+(last-first)*y.
+    # Split where the PLIC plane intersects either of those two boundaries.
+    slope = last-first
+    def crossing(numerator, denominator):
+        root = numerator / torch.where(denominator != 0., denominator, 1.)
+        return torch.where(denominator != 0., root, bottom).clamp(bottom, top)
+
+    levels = torch.stack((bottom, crossing(cut, across),
+                          crossing(cut-along*first, across+along*slope), top)).sort(dim=0).values
+    lower, upper = levels[:-1], levels[1:]
+    mid, half = .5*(upper+lower), .5*(upper-lower)
+    depth = torch.zeros_like(mid)
+    for location in (mid-half/math.sqrt(3.), mid+half/math.sqrt(3.)):
+        width = (first+slope*location).clamp_min(0.)
+        level = cut-across*location
+        edge = (level/torch.where(along != 0., along, 1.)).clamp_min(0.).minimum(width)
+        # Twice the integral of d over a liquid interval [0,edge] or [edge,width].
+        wet = torch.where(along > 0., edge.square(), width.square()-edge.square())
+        depth += torch.where(along == 0., torch.where(level >= 0., width.square(), 0.), wet)
+    return (.5*half*depth).sum(dim=0)
+
+
+def _linear_face_transfer(first, last, normal, cut, *, forward, moments=False):
     """Integrate one sign of an affine Courant profile over its donor PLIC cut."""
     # first/last are signed widths towards this side. Split the face at
     # the zero of the velocity when the two ends have opposite donors.
@@ -851,7 +875,18 @@ def _linear_face_transfer(first, last, normal, cut, *, forward):
     nx, ny = normal.unbind(-1)
     liquid = gas_area_in_trapezoid(bottom_left, bottom_right, top_left, top_right,
                                    bottom, top, -nx, -ny, -cut)
-    return liquid, total
+    depth = None
+    if moments:
+        total_depth = height*(bottom_width.square()+bottom_width*top_width+top_width.square())/6.
+        full = cut >= nx.clamp_min(0.) + ny.clamp_min(0.)
+        mixed = ~full & (cut > nx.clamp_max(0.) + ny.clamp_max(0.)) & (total_depth > 0.)
+        liquid_depth = torch.where(full, total_depth, 0.)
+        along, intercept = (-nx, cut-nx) if forward else (nx, cut)
+        value = _swept_depth_moment(first[mixed], last[mixed], bottom[mixed], top[mixed],
+                                    along[mixed], ny[mixed], intercept[mixed])
+        liquid_depth[mixed] = value.clamp_min(0.).minimum(total_depth[mixed])
+        depth = torch.stack((liquid_depth, total_depth-liquid_depth),dim=-1)
+    return liquid, total, depth
 
 
 def _sweep_impl(
@@ -865,6 +900,7 @@ def _sweep_impl(
     reconstruction: str,
     half_velocity: torch.Tensor | None = None,
     linear_face_flux: bool = False,
+    swept_depth_moments: bool = False,
 ) -> torch.Tensor:
     work = alpha if axis == 1 else alpha.T.contiguous()
     vel = face_velocity if axis == 1 else face_velocity.T.contiguous()
@@ -904,11 +940,14 @@ def _sweep_impl(
     elif linear_face_flux:
         endpoints = half_velocity if axis == 1 else half_velocity.transpose(0, 1)
         first, last = (endpoints.to(torch.float64) * (dt/h)).unbind(-1)
-        eastward, total = _linear_face_transfer(first, last, nw, cw, forward=True)
-        westward, _ = _linear_face_transfer(-first, -last, ne, ce, forward=False)
+        eastward, total, pos_depth = _linear_face_transfer(first, last, nw, cw, forward=True, moments=swept_depth_moments)
+        westward, _, neg_depth = _linear_face_transfer(-first, -last, ne, ce, forward=False, moments=swept_depth_moments)
         flux = eastward - westward
         if ledger is not None:
             tag = "x" if axis == 1 else "y"
+            if swept_depth_moments:
+                ledger["positive_depth_"+tag] = pos_depth if axis == 1 else pos_depth.transpose(0,1).contiguous()
+                ledger["negative_depth_"+tag] = neg_depth if axis == 1 else neg_depth.transpose(0,1).contiguous()
             gas = (total - eastward).clamp_min(0.)
             ledger["gas_positive_"+tag] = gas if axis == 1 else gas.T.contiguous()
             ledger["liquid_positive_"+tag] = eastward if axis == 1 else eastward.T.contiguous()
@@ -966,6 +1005,7 @@ def advect_plic(
     *,
     half_face_velocities: bool = False,
     linear_face_flux: bool = False,
+    swept_depth_moments: bool = False,
 ) -> torch.Tensor:
     """Advance ``alpha`` one step with PLIC geometric advection (dimensional split).
 
@@ -1006,6 +1046,9 @@ def advect_plic(
     linear_face_flux : bool, optional
         Supply the two endpoint velocities on each face. Integrate the affine
         velocity profile against each donor plane, splitting at sign changes.
+    swept_depth_moments : bool, optional
+        Record the integrals of inward distance from the face for liquid and
+        gas in each signed affine sweep, in unit-cell coordinates.
     flux_ledger : dict, optional
         Receive signed gas volumes crossing each face in one step, divided
         by cell volume (``gas_flux_x``, ``gas_flux_y``). Positive flux points
@@ -1029,6 +1072,8 @@ def advect_plic(
     # projected, not used to mask an upstream error.
     validate_alpha(alpha, "alpha", tol=_ROUNDOFF)
     half_u = half_v = None
+    if swept_depth_moments and (not linear_face_flux or flux_ledger is None):
+        raise ValueError("swept depth moments require affine face flux and a flux ledger")
     if linear_face_flux and half_face_velocities:
         raise ValueError("choose endpoint or half-face centroid velocities")
     if half_face_velocities or linear_face_flux:
@@ -1065,7 +1110,7 @@ def advect_plic(
         faces, spacing = (uu, dx) if axis == 1 else (vv, dy)
         swept = _sweep_impl(a, faces, dt, spacing, axis, strict=not conservative_bounds,
                             ledger=ledger, reconstruction=reconstruction, half_velocity=half_u if axis == 1 else half_v,
-                            linear_face_flux=linear_face_flux)
+                            linear_face_flux=linear_face_flux, swept_depth_moments=swept_depth_moments)
         sweep_target = target
         if compression is not None or ledger is not None:
             divergence = faces.diff(dim=axis) * (dt/spacing)
@@ -1097,9 +1142,11 @@ def advect_plic(
             ledger["gas_bounds_change"] += a - bounded
         a = bounded
     if ledger is not None:
-        if not half_face_velocities:
-            for key in ("gas_positive_x", "liquid_positive_x", "gas_positive_y", "liquid_positive_y"):
-                flux_ledger.pop(key, None)
+        for axis_tag in ("x", "y"):
+            for prefix in ("gas_positive_", "liquid_positive_", "peak_courant_", "positive_depth_", "negative_depth_"):
+                key = prefix + axis_tag
+                if key not in ledger:
+                    flux_ledger.pop(key, None)
         flux_ledger.update(ledger)
     return a.to(dtype=alpha.dtype, device=alpha.device)
 
