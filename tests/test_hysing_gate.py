@@ -1075,3 +1075,17 @@ def test_reconstructed_face_contacts_keep_diagonal_gas_squares_separate():
         assert row["detached_m2"] == pytest.approx(.25**2)
         assert row["parent_m2"] == pytest.approx(2*.25**2)
         assert row["total_m2"] == pytest.approx(3*.25**2)
+
+
+def test_polygon_aperture_intersects_one_sided_face_limits():
+    import numpy as np
+    from scripts.verify_hysing_reference_grid import polygon_face_apertures
+
+    # Both polygons end on y=.5. Their one-sided traces overlap for 1/8 m.
+    lower = [(0.,.25),(.375,.25),(.375,.5),(0.,.5)]
+    upper = [(.25,.5),(.75,.5),(.75,1.),(.25,1.)]
+    x, y = polygon_face_apertures([lower,upper],2,2,.5,.5)
+    np.testing.assert_allclose(y, [[.25,0.]])
+    np.testing.assert_allclose(x, [[0.],[1.]])
+    _, edge_only = polygon_face_apertures([lower],2,2,.5,.5)
+    assert np.max(edge_only) == 0.

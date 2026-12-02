@@ -22,6 +22,10 @@ The table reports all areas in cm². Membership combines joining and departing c
 | 32 | affine | 2–2.5 | 0.5 | 0.00 | -0.96 | -0.23 | 3.66 | 2.47 |
 | 32 | affine | 2.5–3 | 0.1 | 5.22 | -2.10 | -4.73 | 8.82 | 7.21 |
 | 32 | affine | 2.5–3 | 0.5 | 2.47 | 0.26 | -1.86 | -0.87 | 0.00 |
+| 64 | centre | 2–2.5 | 0.1 | 0.00 | 0.66 | -2.35 | 8.14 | 6.44 |
+| 64 | centre | 2–2.5 | 0.5 | 0.00 | -0.60 | -0.03 | 4.87 | 4.24 |
+| 64 | centre | 2.5–3 | 0.1 | 6.44 | -0.42 | -3.73 | 4.55 | 6.83 |
+| 64 | centre | 2.5–3 | 0.5 | 4.24 | -0.04 | -1.05 | 1.79 | 4.95 |
 
 At 32 cells in the affine arm the half-fraction mask contains 2.47 cm² at 2.5 s and none at 3 s. The budget attributes approximately −1.60 cm² to signed face transport and −0.87 cm² to net membership changes. The 0.1 mask ends with 7.21 cm². Over the same final half-second, the centre arm retains 7.32 cm² on the half-fraction mask. The reference terminal shapes provide endpoint areas only.
 

@@ -57,6 +57,10 @@ def inventory(alpha, spacing, contact_floors, method="youngs"):
     normal, cut = reconstruct(alpha, method=method, plane_tolerance=0.)
     xface, yface = [x.detach().cpu().numpy() for x in shared_gas_apertures(alpha,normal,cut)]
     gas = (1.-alpha).detach().cpu().numpy()
+    return inventory_from_faces(gas, spacing, xface, yface, contact_floors)
+
+
+def inventory_from_faces(gas, spacing, xface, yface, contact_floors):
     ids = np.arange(gas.size).reshape(gas.shape)
     wet = gas > 1.e-12
     areas = gas.ravel() * spacing**2

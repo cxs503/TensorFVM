@@ -93,6 +93,56 @@ def cell_fractions(traces, nx, ny, dx, dy):
     return torch.from_numpy(gas.clip(0., 1.))
 
 
+def polygon_face_apertures(traces, nx, ny, dx, dy):
+    """Exact shared gas lengths on interior faces, scaled by face length.
+
+    Intersect the two one-sided traces so an edge lying along a grid line
+    only opens a passage if gas is present on both sides.
+    """
+    def horizontal(polygons, columns, rows, width, height):
+        starts = np.arange(columns)*width
+        lengths = np.zeros((rows-1, columns))
+        for j in range(1, rows):
+            y = j*height
+            below, above = [], []
+            for polygon in polygons:
+                left_hits, right_hits = [], []
+                for i, (xb, yb) in enumerate(polygon):
+                    xa, ya = polygon[i-1]
+                    lo, hi = min(ya,yb), max(ya,yb)
+                    if lo == hi or y < lo or y > hi:
+                        continue
+                    x = xa + (xb-xa)*(y-ya)/(yb-ya)
+                    if lo < y:
+                        left_hits.append(x)
+                    if y < hi:
+                        right_hits.append(x)
+                for hits, intervals in ((left_hits,below),(right_hits,above)):
+                    hits.sort()
+                    if len(hits) % 2:
+                        raise ValueError("unpaired polygon crossings on a grid face")
+                    intervals.extend(zip(hits[::2],hits[1::2]))
+
+            def union(intervals):
+                result = []
+                for a,b in sorted(intervals):
+                    if result and a <= result[-1][1]:
+                        result[-1][1] = max(result[-1][1],b)
+                    elif b > a:
+                        result.append([a,b])
+                return result
+
+            for lo1,hi1 in union(below):
+                for lo2,hi2 in union(above):
+                    lo,hi = max(lo1,lo2),min(hi1,hi2)
+                    if hi > lo:
+                        lengths[j-1] += (np.minimum(starts+width,hi)-np.maximum(starts,lo)).clip(0.)
+        return (lengths/width).clip(0.,1.)
+
+    transposed = [np.asarray(trace)[:,::-1].tolist() for trace in traces]
+    return horizontal(transposed,ny,nx,dy,dx).T, horizontal(traces,nx,ny,dx,dy)
+
+
 def fraction_overlap(gas, reference, dx, dy):
     """Compare two sets of cell averages on one grid, both globally and below the cut."""
     cut_row = round(SKIRT_CUT_M/dy)
