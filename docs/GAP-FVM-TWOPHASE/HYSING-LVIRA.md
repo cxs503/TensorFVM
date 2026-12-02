@@ -39,6 +39,8 @@ Starting from the same Youngs donor solution at 2.5 s, replace only the phase re
 |---:|---|---:|---:|---:|---:|
 | 16 | ELVIRA | 4 | 0.00000 | 0.01937 | 0.09141 |
 | 16 | LVIRA | 6 | 0.00000 | 0.04833 | 0.07997 |
+| 32 | ELVIRA | 2 | 0.00018 | 0.02999 | 0.14801 |
+| 32 | LVIRA | 4 | 0.00000 | 0.02534 | 0.10276 |
 
 ## Reconstruction and momentum interaction
 
