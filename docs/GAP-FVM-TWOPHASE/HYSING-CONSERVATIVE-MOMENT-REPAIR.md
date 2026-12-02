@@ -118,3 +118,27 @@ In the Case 2 feedback driver `--compare-reconstructed-transport` adds a copy of
 | 16 | 57 | Reconstructed moments | 169.91 | 232.15 | 162.76 | 6.986 |
 
 Reconstruction improves every terminal contour error on both grids. At 16 cells its speed RMS increases by 0.409 mm/s. The option remains a benchmark comparison while its effect on finer-grid dynamics is evaluated. Reproduce with `python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 16 --start 2 --paired-phase --material-momentum --exact-disc --phase-curvature height_parabola --window-fluxes --compare-reconstructed-transport`. [Common times, shared controls, reference hashes and per-branch flux and error budgets](artifacts/leg_hysing/paired_reconstructed_transport.json)
+
+## Fitting donor normals to neighbouring volume fractions
+
+At 3 s, integrate each original Case 2 reference polygon on the Cartesian grid to obtain its cell fractions and centered gas first moments. Give only those fractions to the three PLIC normal estimators. The error below sums the Euclidean norm of the first-moment difference in each cell and multiplies by the cell width cubed. All methods see the same contour and fractions within each comparison.
+
+| Cells per diameter | Reference | Youngs (10⁻⁶ m³) | ELVIRA (10⁻⁶ m³) | LVIRA (10⁻⁶ m³) |
+|---:|---|---:|---:|---:|
+| 32 | TP2D | 2.165 | 1.958 | 1.767 |
+| 32 | FreeLIFE | 16.212 | 12.971 | 12.617 |
+| 32 | MooNMD | 13.341 | 12.297 | 12.202 |
+| 64 | TP2D | 0.283 | 0.201 | 0.217 |
+| 64 | FreeLIFE | 2.281 | 1.702 | 1.664 |
+| 64 | MooNMD | 2.350 | 2.490 | 2.490 |
+
+At 32 cells, LVIRA reduces the cell moment error against Youngs for all three groups. At 64 cells the improvement persists for TP2D and FreeLIFE, while the MooNMD error grows by 6.0%. Reproduce the four-grid study with `python scripts/verify_hysing_donor_volume_fit.py "$FEATFLOW"`. [Reference file digests, integrated areas and all four grids](artifacts/leg_hysing/donor_volume_fit_geometry.json)
+
+The coupled comparison adds `--donor-volume-fit lvira` to the 2–3 s feedback run above. Every branch shares the same accepted time steps. The contour errors use cm² and the rise-speed RMS outside the reference envelope uses mm/s.
+
+| Cells per diameter | Steps | Donor reconstruction | TP2D | FreeLIFE | MooNMD | Speed RMS |
+|---:|---:|---|---:|---:|---:|---:|
+| 8 | 22 | Youngs | 643.39 | 596.03 | 575.85 | 40.384 |
+| 8 | 22 | LVIRA | 607.49 | 519.26 | 540.00 | 38.652 |
+
+On the coarsest grid, volume fitting improves all three terminal contour errors and the speed RMS. Native PLIC in the same run has a lower speed RMS of 38.005 mm/s. [Common times, gas balance, trajectory errors and terminal contour errors](artifacts/leg_hysing/donor_volume_fit_feedback.json)

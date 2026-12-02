@@ -101,6 +101,8 @@ def compare_phase_runs(sampled, integrated, directory):
         raise ValueError("inconsistent phase curvature")
     if sampled.get("phase_subcycles", 1) != integrated.get("phase_subcycles", 1):
         raise ValueError("inconsistent number of phase subcycles")
+    if sampled.get("donor_volume_fit") != integrated.get("donor_volume_fit"):
+        raise ValueError("inconsistent donor volume fit")
     if sampled.get("affine_component") != integrated.get("affine_component"):
         raise ValueError("inconsistent affine transport component")
     if sampled.get("affine_phase_velocity",False) != integrated.get("affine_phase_velocity",False):

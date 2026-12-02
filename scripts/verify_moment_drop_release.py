@@ -285,7 +285,7 @@ def run(cpd,box,epsilon,*,full_cycle=False,models=None,measure_energy=False,rele
         curvature = "component_facet"
         if name in ("height_facet","plic_height","moment_donor_tangent"):
             curvature = "height_facet"
-        elif name in ("moment_variational","moment_reconstructed_variational","plic_variational"):
+        elif name in ("moment_variational","moment_reconstructed_variational","moment_lvira_variational","plic_variational"):
             curvature = "height_variational"
         elif name in ("moment_parabola","plic_parabola"):
             curvature = "height_parabola"
@@ -298,14 +298,15 @@ def run(cpd,box,epsilon,*,full_cycle=False,models=None,measure_energy=False,rele
         if name in ("analytic", "sharp_analytic"):
             solver_type = AnalyticEllipseForce
         solver = solver_type(grid, config)
-        solver.reconstruct_transport_moments = name=="moment_reconstructed_variational"
+        solver.reconstruct_transport_moments = name in ("moment_reconstructed_variational","moment_lvira_variational")
+        solver.donor_normal_method = "lvira" if name=="moment_lvira_variational" else "youngs"
         solver.transport_donor_moment = name=="moment_donor_tangent"
         solver.axes=(a,b)
         solver.sharp=name=="sharp_analytic"
         solver.set_alpha(1.-gas)
         solver.mode="plic_donor" if name in ("plic_height","plic_component","plic_variational","plic_parabola","plic_bracketed") else "moments"
         solver.moments=m.clone()
-        solver.moment_curvature=name not in ("elvira","height_facet","moment_donor_tangent","plic_height","plic_component","moment_variational","moment_reconstructed_variational","plic_variational","moment_parabola","plic_parabola","moment_bracketed","plic_bracketed")
+        solver.moment_curvature=name not in ("elvira","height_facet","moment_donor_tangent","plic_height","plic_component","moment_variational","moment_reconstructed_variational","moment_lvira_variational","plic_variational","moment_parabola","plic_parabola","moment_bracketed","plic_bracketed")
         solver.align_moment_normals=solver.moment_curvature
         solver.match_work=name=="matched"
         solver.p=cfg.sigma/radius*(gas-gas.mean())
@@ -348,7 +349,7 @@ if __name__=="__main__":
     p.add_argument("--release-spectrum",action="store_true",help="resolve angular harmonics of the initial normal acceleration")
     p.add_argument("--step-work",action="store_true",help="sum actual capillary, transport and pressure impulse work")
     p.add_argument("--mode-energy",action="store_true",help="project the full-cycle velocities on the analytic circular mode")
-    p.add_argument("--models",nargs="+",choices=("analytic","sharp_analytic","elvira","aligned","compact","stress","matched","sharp","height_facet","plic_height","plic_component","moment_variational","moment_reconstructed_variational","plic_variational","moment_parabola","plic_parabola","moment_bracketed","plic_bracketed","moment_donor_tangent"))
+    p.add_argument("--models",nargs="+",choices=("analytic","sharp_analytic","elvira","aligned","compact","stress","matched","sharp","height_facet","plic_height","plic_component","moment_variational","moment_reconstructed_variational","moment_lvira_variational","plic_variational","moment_parabola","plic_parabola","moment_bracketed","plic_bracketed","moment_donor_tangent"))
     args=p.parse_args()
     if 0. in args.deformation and not args.full_cycle:
         p.error("zero deformation requires --full-cycle")

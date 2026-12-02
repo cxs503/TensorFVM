@@ -2054,7 +2054,8 @@ def test_circular_drop_work_closes_and_survives_restart(tmp_path):
     assert terms["max_step_closure_error_J_m"] < 1e-12
 
 
-def test_fraction_reconstructed_transport_uses_current_alpha_and_shared_face_fluxes():
+@pytest.mark.parametrize("method", ["youngs", "elvira", "lvira"])
+def test_fraction_reconstructed_transport_uses_current_alpha_and_shared_face_fluxes(method):
     import torch
     from tensorfvm.twophase_gap import make_hysing_solver
     from scripts.verify_hysing_moment_feedback import FeedbackSolver, advance_phase_moments, plic_moments
@@ -2062,10 +2063,11 @@ def test_fraction_reconstructed_transport_uses_current_alpha_and_shared_face_flu
     solver = make_hysing_solver(2, 8, "plic", solver_type=FeedbackSolver, mass_momentum=True)
     solver.mode = "moments"
     solver.reconstruct_transport_moments = True
+    solver.donor_normal_method = method
     solver.u[:, 1:-1] = .01
     dt = .05 * solver.dx
     gas = 1. - solver.alpha
-    restored = plic_moments(solver.alpha)
+    restored = plic_moments(solver.alpha, method=method)
     solver.moments = torch.zeros_like(restored)
     expected, first, flux = advance_phase_moments(gas, restored, solver.u, solver.v, dt, solver.dx, 1)
     solver.plic_flux_ledger = {}

@@ -90,6 +90,8 @@ def compare(donor, corrected=None):
             raise ValueError("supply the donor run first and the corrected run second")
         if donor.get("phase_subcycles", 1) != corrected.get("phase_subcycles", 1):
             raise ValueError("inconsistent number of phase subcycles")
+        if donor.get("donor_volume_fit") != corrected.get("donor_volume_fit"):
+            raise ValueError("inconsistent donor volume fit")
         if donor.get("affine_component") != corrected.get("affine_component"):
             raise ValueError("inconsistent affine transport component")
         for key in (
@@ -207,8 +209,13 @@ def compare(donor, corrected=None):
         if "reference_envelope" in donor["methods"][donor_key]:
             result["native_plic"]["reference_envelope"] = donor["methods"][donor_key]["reference_envelope"]
             result["phase_moments"]["reference_envelope"] = donor["methods"][corr_key]["reference_envelope"]
+        extra_methods = []
         if donor.get("compare_reconstructed_transport"):
-            key = "reconstructed_moments"
+            extra_methods.append("reconstructed_moments")
+        if donor.get("donor_volume_fit"):
+            extra_methods.append("volume_fit_moments")
+            result["donor_volume_fit"] = donor["donor_volume_fit"]
+        for key in extra_methods:
             result[key] = branch(donor, key)
             for metric in ("trajectory_errors", "reference_envelope"):
                 if metric in donor["methods"][key]:

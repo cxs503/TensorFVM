@@ -25,8 +25,8 @@ else:
     from verify_hysing_reference_grid import polygon_cell_moments
 
 
-def plic_moments(alpha):
-    normal,_ = reconstruct(alpha,plane_tolerance=0.)
+def plic_moments(alpha, *, method="youngs"):
+    normal,_ = reconstruct(alpha,method=method,plane_tolerance=0.)
     return -cut_centered_moments(alpha,normal)
 
 
