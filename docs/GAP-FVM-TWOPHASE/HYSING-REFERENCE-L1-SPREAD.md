@@ -33,3 +33,24 @@ An incompressible two-dimensional bubble initialized from the exact disc has are
 | 64 | 1939.627 | +23.868 | 75.669 | 83.625 |
 
 For the 32-cell height/facet phase experiment with the exact disc, the normal-linear moment branch has a three-group mean L1 of 178.37 cm² and the donor-centroid branch has 162.57 cm². Their respective excesses above the attainable fixed-area minimum are 96.21 and 80.40 cm². This floor applies to mean error across all three groups. An individual error can fall below it. Reproduce the bounds with the command above using `--cpd 8 16 32 64`. [Reference measurements](artifacts/leg_hysing/reference_l1_spread.json) · [Coupled errors](artifacts/leg_hysing/donor_transverse_moment_32.json)
+
+## Where the terminal field differs from all three contours
+
+At each cell, sort the reference gas fractions and clip the numerical fraction to their range. Each unit area by which the numerical solution falls below all three or exceeds all three adds one unit to the mean L1. Within their range, each unit distance of the clipped fraction from the median adds one third of a unit. The sum of these three penalties and the unconstrained median floor equals the observed three-group mean L1 exactly. Use the unconstrained floor in this decomposition even for a mass-conserving solver, since part of the penalties can be required by overall gas area.
+
+The table reports cm² for the moment branch from 2 to 3 s at 32 cells per diameter. Full-field and skirt rows overlap. Each case uses an integrated initial disc and material momentum.
+
+| Model | Region | Deficit below all | Excess above all | Within-band penalty | Mean L1 |
+|---|---|---:|---:|---:|---:|
+| Height/facet | full | 32.13 | 44.05 | 27.77 | 178.37 |
+| Height/facet | skirt | 0.00 | 5.08 | 7.00 | 39.13 |
+| Height/facet with donor centroid | full | 30.57 | 31.55 | 26.02 | 162.57 |
+| Height/facet with donor centroid | skirt | 0.00 | 4.85 | 6.85 | 38.77 |
+| Height/parabola | full | 20.16 | 25.80 | 25.49 | 145.88 |
+| Height/parabola | skirt | 0.00 | 7.62 | 7.06 | 41.74 |
+
+Reproduce with the command below. Repeat once with `--donor-tangent` and once with `--phase-curvature height_parabola`. The [record](artifacts/leg_hysing/terminal_cellwise_envelope_32.json) contains the native PLIC controls, skirt balances and reference hashes.
+
+```sh
+PYTHONPATH=src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 32 --start 2 --paired-phase --material-momentum --exact-disc
+```

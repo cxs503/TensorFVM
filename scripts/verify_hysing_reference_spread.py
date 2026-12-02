@@ -27,6 +27,18 @@ def spread(fields,scale):
                 pairwise_l1=pairs,errors_to_coordinate_median=dict(zip(fields,errors.tolist())))
 
 
+def area_envelope_budget(field, ordered, cell_area):
+    """Decompose excess mean area L1 for three ordered independent reference fields."""
+    lower, median, upper = ordered
+    deficit = (lower - field).clamp_min(0).sum() * cell_area
+    excess = (field - upper).clamp_min(0).sum() * cell_area
+    inside = (field.clamp(min=lower, max=upper) - median).abs().sum() * cell_area
+    floor = (upper - lower).sum() * (cell_area / 3)
+    return dict(unconstrained_floor_m2=float(floor), below_all_m2=float(deficit),
+                above_all_m2=float(excess), within_band_penalty_m2=float(inside / 3),
+                mean_l1_m2=float(floor + inside / 3 + deficit + excess))
+
+
 def fixed_area_floor(fields, cell_area, target_area):
     """Minimum mean L1 to three fraction fields subject to one global gas-area constraint."""
     if len(fields) != 3 or cell_area <= 0:

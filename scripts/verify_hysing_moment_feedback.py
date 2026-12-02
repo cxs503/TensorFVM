@@ -9,6 +9,7 @@ from tensorfvm.two_phase_vof import balanced_csf_face_forces,facet_surface_stres
 from tensorfvm.twophase_gap import make_hysing_solver
 
 if __package__:
+    from .verify_hysing_reference_spread import area_envelope_budget, SKIRT_CUT_M
     from . import hysing_restart
     from .verify_hysing_component_mass import component_inventory
     from .hysing_capillary_work import matched_forces
@@ -20,6 +21,7 @@ if __package__:
     from .verify_hysing_reference_grid import fraction_overlap, polygon_cell_moments
     from .verify_hysing_satellite_sampling import satellite_windows, window_inventory, window_step_fluxes, summarize_window_fluxes
 else:
+    from verify_hysing_reference_spread import area_envelope_budget, SKIRT_CUT_M
     import hysing_restart
     from verify_hysing_component_mass import component_inventory
     from hysing_capillary_work import matched_forces
@@ -285,6 +287,8 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
                 hysing_restart.write_checkpoint(path,dict(states={key:hysing_restart.pack(s) for key,s in solvers.items()},
                     history=json.dumps(snapshots,allow_nan=False), steps=steps,peak_divergence=peak_divergence))
     output={}
+    ordered = torch.stack([state[0] for state, _ in reference.values()]).sort(dim=0).values
+    skirt_rows = round(SKIRT_CUT_M / base.dy)
     for key,s in solvers.items():
         f=1.-s.alpha
         m=s.moments if s.mode=="moments" else plic_moments(s.alpha)
@@ -294,6 +298,10 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
         output[key]=dict(errors=errors,fragments=fragment_areas(f,s.dx),peak_divergence_per_s=peak_divergence[key],
                          gas_area_delta_m2=float((base.alpha-s.alpha).sum())*s.dx**2,
                          max_velocity_difference_from_baseline_m_s=max(float((getattr(s,k)-getattr(solvers["baseline"],k)).abs().max()) for k in ("u","v")))
+        output[key]["terminal_area_envelope"] = {
+            "full": area_envelope_budget(f, ordered, s.dx*s.dy),
+            "skirt": area_envelope_budget(f[:skirt_rows], ordered[:, :skirt_rows], s.dx*s.dy),
+        }
         if paired_phase:
             output[key]["satellite_windows"] = window_inventory(f,windows,s.dx,m)
             if window_fluxes and key in ("plic_donor","moments"):

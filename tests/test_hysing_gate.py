@@ -1975,3 +1975,16 @@ def test_hysing_fixed_area_floor_matches_independent_linear_program(target):
     fields = {i: torch.from_numpy(v) for i, v in enumerate(values)}
     floor = fixed_area_floor(fields, cell_area, target)
     assert floor["mean_l1_floor_m2"] == pytest.approx(optimum.fun, abs=1.e-12)
+
+
+def test_area_envelope_budget_matches_all_three_independent_l1_errors():
+    import torch
+    from scripts.verify_hysing_reference_spread import area_envelope_budget
+
+    values = torch.tensor([[.2, .2, .8, 0], [.4, .8, .5, 0], [.1, .4, .2, 0]], dtype=torch.float64)
+    field = torch.tensor([.05, .95, .7, 0], dtype=values.dtype)
+    budget = area_envelope_budget(field, values.sort(dim=0).values, .25)
+    assert budget["below_all_m2"] == pytest.approx(.05 * .25)
+    assert budget["above_all_m2"] == pytest.approx(.15 * .25)
+    assert budget["within_band_penalty_m2"] == pytest.approx((.1 + .4 + .2) * .25 / 3)
+    assert budget["mean_l1_m2"] == pytest.approx(float((field - values).abs().sum(dim=1).mean()) * .25)
