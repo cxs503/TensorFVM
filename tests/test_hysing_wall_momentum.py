@@ -388,3 +388,24 @@ def test_oblique_gas_return_matches_integrated_swept_strip(order):
     swept = cy * dx * dy
     expected = [swept, swept*(start + .5*slope), swept*(start + .5*slope*cy)]
     torch.testing.assert_close(values, gas.new_tensor(expected), atol=1.e-13, rtol=0.)
+
+
+def test_symmetric_donor_strips_account_for_both_orientations():
+    from types import SimpleNamespace
+    from scripts.verify_hysing_return_flow import DonorBandBudget
+
+    h = 1./32
+    alpha = torch.full((64, 32), .7)
+    band = DonorBandBudget(SimpleNamespace(alpha=alpha, dx=h, dy=h))
+    # Uniform positive-x and negative-y gas fluxes give zero net storage
+    # with opposite wall/centre orientations on the left and right strips.
+    ledger = dict(gas_flux_x=torch.full((64, 33), .15), gas_flux_y=torch.full((65, 32), -.2),
+                  gas_bounds_change=torch.zeros_like(alpha), gas_compression=torch.zeros_like(alpha))
+    band.observe(ledger)
+    r = band.result(alpha)
+    assert abs(r["residual_m2"]) < 1.e-15
+    assert r["outgoing_m2"]["lower"] == pytest.approx(8*.2*h*h)
+    assert r["incoming_m2"]["upper"] == pytest.approx(8*.2*h*h)
+    assert r["incoming_m2"]["wall_side"] == r["outgoing_m2"]["centre_side"] == pytest.approx(4*.15*h*h)
+    assert r["outgoing_m2"]["wall_side"] == r["incoming_m2"]["centre_side"] == pytest.approx(4*.15*h*h)
+    assert r["incoming_m2"]["lower"] == r["outgoing_m2"]["upper"] == 0.

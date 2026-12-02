@@ -28,3 +28,5 @@ python scripts/verify_hysing_return_flow.py --cpd 16 --factors .5 1 1.5 > return
 python scripts/verify_hysing_return_flow.py --cpd 32 --factors 1 > return32.json
 python scripts/summarize_hysing_return_flow.py return16.json return32.json
 ```
+
+The next control volumes measure all gas entering and leaving the supplying strips above this band. [Upstream inventory and four-boundary exchange](HYSING-DONOR-BAND.md)
