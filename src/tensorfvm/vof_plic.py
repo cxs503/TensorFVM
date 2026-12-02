@@ -406,11 +406,58 @@ def reconstruct(
     return n, plane_constant(alpha, n, eps=plane_tolerance)
 
 
-def translate_periodic_plic(alpha, x_cells, y_cells, *, reconstruction="youngs"):
+def _triangle_gas_fraction(a, b, c, offset):
+    """Fraction above the PLIC cut in a triangle given its three vertex projections."""
+    low, middle, high = torch.stack((a, b, c)).sort(dim=0).values.unbind()
+    span = high - low
+    def ratio(value, width):
+        return (value / torch.where(width > 0., width, 1.)).clamp(0., 1.)
+
+    # A linear cut next to either extreme vertex encloses a similar triangle.
+    above = ratio(high - offset, span) * ratio(high - offset, high - middle)
+    below = ratio(offset - low, span) * ratio(offset - low, middle - low)
+    fraction = torch.where(offset < middle, 1. - below, above)
+    return torch.where(offset < low, 1., torch.where(offset >= high, 0., fraction))
+
+
+def _translation_gas_faces(nx, ny, offset, x_cells, y_cells):
+    """Integrate straight particle paths across physical periodic faces."""
+    width, height = abs(x_cells), abs(y_cells)
+    right, top = int(x_cells > 0.), int(y_cells > 0.)
+    sx = 1 if right else -1
+    sy = 1 if top else -1
+    left = right - width if right else 0.
+    bottom = top - height if top else 0.
+    gas_x = width * (1. - cut_area(nx*width, ny, offset - nx*left))
+    gas_y = height * (1. - cut_area(nx, ny*height, offset - ny*bottom))
+
+    if width and height:
+        # Particles in the downstream corner cross two faces. The diagonal of
+        # this rectangle separates particles crossing x first from y first.
+        corner = nx*right + ny*top
+        inner_x = corner - nx*x_cells
+        inner_y = corner - ny*y_cells
+        opposite = inner_x - ny*y_cells
+        half_area = .5 * width * height
+        x_first = half_area * _triangle_gas_fraction(corner, inner_y, opposite, offset)
+        y_first = half_area * _triangle_gas_fraction(corner, inner_x, opposite, offset)
+        gas_x = gas_x - y_first + y_first.roll(sy, 0)
+        gas_y = gas_y - x_first + x_first.roll(sx, 1)
+
+    # Staggered index i is the left face of cell i. Repeat the seam face.
+    x_faces = sx * gas_x.roll(right, 1)
+    y_faces = sy * gas_y.roll(top, 0)
+    return dict(gas_flux_x=torch.cat((x_faces, x_faces[:, :1]), dim=1),
+                gas_flux_y=torch.cat((y_faces, y_faces[:1]), dim=0))
+
+
+def translate_periodic_plic(alpha, x_cells, y_cells, *, reconstruction="youngs", flux_ledger=None):
     """Unsplit remap of a fraction field by a uniform displacement in cell units.
 
     Periodic integer shifts are exact. The fractional shift transports one
-    reconstructed polygon into as many as four receiving cells.
+    reconstructed polygon into as many as four receiving cells. An optional
+    flux_ledger receives signed gas volumes (in cell volumes) on staggered
+    faces for straight-line displacements of at most one cell per axis.
     """
     validate_alpha(alpha)
     if alpha.ndim != 2 or not alpha.is_floating_point():
@@ -423,13 +470,19 @@ def translate_periodic_plic(alpha, x_cells, y_cells, *, reconstruction="youngs")
     fx, fy = x_cells-ix, y_cells-iy
     ny, nx = alpha.shape
     shifts = (iy % ny, ix % nx)
-    if fx == 0. and fy == 0.:
+    if flux_ledger is not None and max(abs(x_cells), abs(y_cells)) > 1.:
+        raise ValueError("face flux measurement requires displacement of at most one cell per axis")
+    if fx == 0. and fy == 0. and flux_ledger is None:
         return torch.roll(alpha, shifts, dims=(0, 1))
 
     halo = torch.nn.functional.pad(alpha[None, None], (1, 1, 1, 1), mode="circular")[0, 0]
     normal, offset = reconstruct(halo, method=reconstruction, plane_tolerance=0.)
     px, py = normal[1:-1, 1:-1].unbind(dim=-1)
     c = offset[1:-1, 1:-1]
+    if flux_ledger is not None:
+        flux_ledger.update(_translation_gas_faces(px, py, c, x_cells, y_cells))
+        if fx == 0. and fy == 0.:
+            return torch.roll(alpha, shifts, dims=(0, 1))
     result = torch.zeros_like(c)
     for j, (bottom, height) in enumerate(((0., 1.-fy), (1.-fy, fy))):
         for i, (left, width) in enumerate(((0., 1.-fx), (1.-fx, fx))):

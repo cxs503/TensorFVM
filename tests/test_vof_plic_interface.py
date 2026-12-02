@@ -9,6 +9,7 @@ invalid data instead of silently repairing it.
 from fractions import Fraction
 
 import pytest
+import math
 import torch
 
 from tensorfvm.two_phase_vof import VOFTransport
@@ -501,3 +502,52 @@ def test_unsplit_remap_preserves_nearly_pure_fraction():
     a = torch.full((3, 7), 2.e-13, dtype=torch.float64)
     out = translate_periodic_plic(a, .375, -.8)
     torch.testing.assert_close(out, a, rtol=0., atol=1.e-25)
+
+
+@pytest.mark.parametrize("cx, cy", [(.3,.8), (-.3,.8), (.3,-.8), (-.3,-.8),
+                                     (1.,1.), (-1.,0.), (0.,.75), (0.,0.)])
+def test_unsplit_geometric_face_flux_closes_each_periodic_cell(cx, cy):
+    from tensorfvm.vof_plic import translate_periodic_plic
+
+    rng = torch.Generator().manual_seed(184)
+    alpha = torch.rand(9, 7, dtype=torch.float64, generator=rng)
+    alpha[1:4, :2] = 0.
+    alpha[3:6, 2:5] = 1.
+    ledger = {}
+    moved = translate_periodic_plic(alpha, cx, cy, flux_ledger=ledger)
+    x, y = ledger["gas_flux_x"], ledger["gas_flux_y"]
+    torch.testing.assert_close(x[:, 0], x[:, -1])
+    torch.testing.assert_close(y[0], y[-1])
+    torch.testing.assert_close(moved - alpha, x.diff(dim=1) + y.diff(dim=0), atol=3e-15, rtol=0.)
+    for flux, shift in ((x, cx), (y, cy)):
+        assert flux.min() >= min(0., shift) - 1.e-14
+        assert flux.max() <= max(0., shift) + 1.e-14
+
+
+def test_diagonal_translation_partitions_a_full_cell_equally_between_exit_faces():
+    from tensorfvm.vof_plic import translate_periodic_plic
+
+    alpha = torch.ones((5, 5), dtype=torch.float64)
+    alpha[2, 2] = 0.
+    ledger = {}
+    translate_periodic_plic(alpha, 1., 1., flux_ledger=ledger)
+    x, y = ledger["gas_flux_x"], ledger["gas_flux_y"]
+    assert x[2, 3] == x[3, 3] == y[3, 2] == y[3, 3] == .5
+    assert x.sum() == y.sum() == 1.
+    with pytest.raises(ValueError, match="one cell"):
+        translate_periodic_plic(alpha, -1.25, 0., flux_ledger={})
+
+
+def test_translated_disk_matches_analytic_corner_exit_split():
+    from scripts.verify_hysing_corner_transport import run
+
+    radius = .0182335
+    symmetric = run(32, radius, 0., True)
+    assert abs(symmetric["upper_error_per_disk"]) < 1.e-12
+    assert abs(symmetric["inward_error_per_disk"]) < 1.e-12
+    offset = run(32, radius, radius/2**.5, True)
+    # The cap cut at half a radius occupies 1/3 - sqrt(3)/(4*pi) of the disk.
+    expected_fraction = 1./3. - 3**.5 / (4.*math.pi)
+    area = math.pi * radius**2
+    assert offset["exact_upper_m2"]/area == pytest.approx(expected_fraction)
+    assert abs(offset["measured_upper_m2"]/area - expected_fraction) < .01
