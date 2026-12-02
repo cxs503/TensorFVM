@@ -34,6 +34,7 @@ import torch
 __all__ = [
     "disk_rect_area",
     "circle_alpha",
+    "circle_cell_moments",
     "zalesak_alpha",
     "analytic_area",
 ]
@@ -153,6 +154,41 @@ def circle_alpha(
                               float(y0[j]), float(y0[j]) + dy)
         alpha[j, i] = min(1.0, max(0.0, area / cell))
     return alpha
+
+
+def circle_cell_moments(nx, ny, lx=1.0, ly=1.0, centre=(0.5, 0.75), radius=0.15):
+    """Return disk fraction and centred first moments in unit-cell coordinates.
+
+    The primitive (R² − x² − y²) vanishes on the circle. The divergence
+    theorem therefore gives the first moment about the disk centre from
+    just the two Cartesian faces perpendicular to the requested direction.
+    """
+    fraction = circle_alpha(nx, ny, lx, ly, centre, radius)
+    dx, dy = lx / nx, ly / ny
+    x = torch.arange(nx + 1, dtype=fraction.dtype) * dx - centre[0]
+    y = torch.arange(ny + 1, dtype=fraction.dtype) * dy - centre[1]
+
+    def face_integrals(faces, edges):
+        radius_squared = (radius**2 - faces.square()).clamp_min(0.0)
+        reach = radius_squared.sqrt()
+        lower = torch.maximum(edges[:-1, None], -reach)
+        upper = torch.minimum(edges[1:, None], reach)
+        width = (upper - lower).clamp_min(0.0)
+        mid = 0.5 * (lower + upper)
+        return width * (
+            radius_squared - mid.square() - width.square() / 12.0
+        ).clamp_min(0.0)
+
+    # Shift from coordinates about the disk centre to each cell centre.
+    xmoment = -0.5 * face_integrals(x, y).diff(dim=1) / (dx * dy) - fraction * (
+        x[:-1] + 0.5 * dx
+    )
+    ymoment = -0.5 * face_integrals(y, x).T.diff(dim=0) / (dx * dy) - fraction * (
+        y[:-1, None] + 0.5 * dy
+    )
+    moments = torch.stack((xmoment / dx, ymoment / dy), dim=-1)
+    mixed = (fraction > 0.0) & (fraction < 1.0)
+    return fraction, torch.where(mixed[..., None], moments, 0.0)
 
 
 def zalesak_alpha(

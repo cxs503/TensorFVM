@@ -306,12 +306,22 @@ def summarize_phase_trajectories(methods, frames, histories):
     """Summarize archived physical observations without advancing the coupled solvers."""
     if not frames or any("bubble" not in frame for frame in frames):
         raise ValueError("phase history does not contain whole-bubble observations")
-    times = [frame["time_s"] for frame in frames]
+    times = np.asarray([frame["time_s"] for frame in frames])
+    start = max(times[0], *(table[0,0] for table in histories.values()))
+    end = min(times[-1], *(table[-1,0] for table in histories.values()))
+    if start >= end:
+        raise ValueError("published and numerical histories need a shared time interval")
+    covered = np.r_[start, times[(times>start) & (times<end)], end]
     for key, method in methods.items():
         observations = [frame["bubble"][key] for frame in frames]
-        method["trajectory_errors"] = integrated_history_errors(times, observations, histories)
-        method["reference_envelope"] = reference_envelope_errors(times, observations, histories)
-    return reference_trajectory_spread(histories, times[0], times[-1])
+        if start != times[0] or end != times[-1]:
+            series = [np.interp(covered,times,[row[field] for row in observations])
+                      for field in HISTORY_FIELDS]
+            observations = [dict(zip(HISTORY_FIELDS,row)) for row in zip(*series)]
+        method["trajectory_interval_s"] = [float(start),float(end)]
+        method["trajectory_errors"] = integrated_history_errors(covered, observations, histories)
+        method["reference_envelope"] = reference_envelope_errors(covered, observations, histories)
+    return reference_trajectory_spread(histories, start, end)
 
 
 def solver_extrema(solver, case, dt_factor):

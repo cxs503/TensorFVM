@@ -445,3 +445,46 @@ def test_enclosure_distinguishes_a_satellite_from_a_layer_crossing_the_patch():
     assert _enclosed_interface(1.-field, 6)[9, 11]
     field[9, :] = .25
     assert not _enclosed_interface(field, 6)[9, 11]
+
+
+def test_local_variational_height_is_graph_length_gradient_on_monotone_columns():
+    from tensorfvm.two_phase_curvature import _variational_graph_curvature, adaptive_height_curvature
+
+    h = .08
+    heights = torch.tensor([.29,.32,.39,.42,.38,.35,.33],dtype=torch.float64,requires_grad=True)
+    length = torch.sqrt(h*h+heights.diff().square()).sum()
+    gradient, = torch.autograd.grad(length, heights)
+    expected = gradient[1:-1]/h
+    torch.testing.assert_close(_variational_graph_curvature(heights,h),expected)
+
+    # These exact liquid column depths admit the same short graph in the
+    # middle row. No horizontal window spans two pure phases in this band.
+    dy = .1
+    bottoms = torch.arange(9,dtype=heights.dtype)[:,None]*dy
+    alpha = ((heights.detach()-bottoms)/dy).clamp(0.,1.)
+    actual = adaptive_height_curvature(alpha,h,dy,variational=True,facet_fallback=True)
+    torch.testing.assert_close(actual[3,1:-1],expected)
+    swapped = adaptive_height_curvature(alpha.T,dy,h,variational=True,facet_fallback=True)
+    torch.testing.assert_close(actual,swapped.T,rtol=1.e-9,atol=1.e-10)
+
+
+def test_parabolic_fallback_reduces_tip_error_and_preserves_valid_graphs():
+    import numpy as np
+    from scripts.verify_ellipse_facet_curvature import ellipse_arcs
+    from scripts.verify_hysing_reference_grid import polygon_cell_moments
+    from tensorfvm.two_phase_curvature import adaptive_height_curvature
+
+    n=32
+    points,length,turn=ellipse_arcs(n,(.28,.07),np.deg2rad(31.))
+    gas,_=polygon_cell_moments([points(np.linspace(0.,2*np.pi,2048,endpoint=False))],n,n,1./n,1./n)
+    coverage={}
+    baseline=adaptive_height_curvature(1.-gas,1./n,1./n,facet_fallback=True,coverage=coverage)
+    improved=adaptive_height_curvature(1.-gas,1./n,1./n,parabola_fallback=True)
+    graph=coverage["used_graph"]
+    torch.testing.assert_close(improved[graph],baseline[graph],rtol=0.,atol=0.)
+    arc=length>1.e-13
+    def error(k):
+        return abs(length[arc]*k.numpy()[arc]+turn[arc]).sum()
+    assert error(improved)<.6*error(baseline)
+    transposed=adaptive_height_curvature((1.-gas).T,1./n,1./n,parabola_fallback=True)
+    torch.testing.assert_close(transposed.T,improved,rtol=1.e-9,atol=1.e-9)

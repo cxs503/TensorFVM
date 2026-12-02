@@ -3,17 +3,20 @@ import argparse
 from dataclasses import replace
 import json
 import math
+from pathlib import Path
 
 import numpy as np
 import torch
 from tensorfvm.two_phase_solver import GridConfig, TwoPhaseConfig
 from tensorfvm.vof_free_surface_verification import _mac_kinetic_energy
 if __package__:
+    from . import hysing_restart
     from .verify_capillary_drop_oscillation import quadrupole
     from .verify_hysing_material_transport import mac_velocity
     from .verify_hysing_moment_feedback import FeedbackSolver
     from .verify_hysing_reference_grid import polygon_cell_moments
 else:
+    import hysing_restart
     from verify_capillary_drop_oscillation import quadrupole
     from verify_hysing_material_transport import mac_velocity
     from verify_hysing_moment_feedback import FeedbackSolver
@@ -131,7 +134,7 @@ def mode_energy(solver, basis, scale):
                 residual_over_initial_excess=float(residual/scale))
 
 
-def oscillation(solver,omega,energy_reference=None):
+def oscillation(solver,omega,energy_reference=None,checkpoint=None):
     period=2.*math.pi/omega
     centres=(torch.arange(solver.nx,dtype=solver.alpha.dtype)+.5)*solver.dx
     initial=previous=quadrupole(1.-solver.alpha,centres)
@@ -143,7 +146,13 @@ def oscillation(solver,omega,energy_reference=None):
         basis = quadrupole_velocity(solver, radius)
     gas0=float((1.-solver.alpha).sum())
     steps=0
-    for i in range(1,25):
+    if checkpoint is not None:
+        saved = hysing_restart.read_checkpoint(checkpoint)
+        if saved is not None:
+            hysing_restart.restore(solver,saved["solver"])
+            previous, steps = saved["previous"], saved["steps"]
+            crossings, samples, energy_samples = saved["crossings"], saved["samples"], saved["energy"]
+    for i in range(len(samples)+1,25):
         end=period*i/24.
         while solver.time<end:
             start=solver.time
@@ -156,6 +165,9 @@ def oscillation(solver,omega,energy_reference=None):
         samples.append(previous/initial)
         if energy_reference is not None:
             energy_samples.append(mode_energy(solver, basis, scale))
+        if checkpoint is not None:
+            hysing_restart.write_checkpoint(checkpoint, dict(solver=hysing_restart.pack(solver),
+                previous=previous, steps=steps, crossings=crossings, samples=samples, energy=energy_samples))
     exact=np.cos(2.*np.pi*np.arange(1,25)/24.)
     measured=2.*(crossings[1]-crossings[0]) if len(crossings)==2 else None
     result = dict(steps=steps,analytic_period_s=period,crossings_s=crossings,period_s=measured,
@@ -170,7 +182,7 @@ def oscillation(solver,omega,energy_reference=None):
     return result
 
 
-def run(cpd,box,epsilon,*,full_cycle=False,models=None,measure_energy=False,release_spectrum=False):
+def run(cpd,box,epsilon,*,full_cycle=False,models=None,measure_energy=False,release_spectrum=False,checkpoint_dir=None):
     radius=.125
     a,b=radius*math.exp(epsilon),radius*math.exp(-epsilon)
     n=cpd*box
@@ -192,16 +204,23 @@ def run(cpd,box,epsilon,*,full_cycle=False,models=None,measure_energy=False,rele
         if not full_cycle:
             models=["analytic","sharp_analytic"]+models
     for name in models:
+        curvature = "component_facet"
+        if name in ("height_facet","plic_height"):
+            curvature = "height_facet"
+        elif name in ("moment_variational","plic_variational"):
+            curvature = "height_variational"
+        elif name in ("moment_parabola","plic_parabola"):
+            curvature = "height_parabola"
         config=replace(cfg,csf_facet_radius=1 if name=="compact" else 2,
                        csf_balance={"stress":"facet_stress","sharp":"sharp_facet"}.get(name,"balanced"),
-                       csf_curvature="height_facet" if name in ("height_facet","plic_height") else "component_facet")
+                       csf_curvature=curvature)
         solver=(AnalyticEllipseForce if name in ("analytic","sharp_analytic") else FeedbackSolver)(grid,config)
         solver.axes=(a,b)
         solver.sharp=name=="sharp_analytic"
         solver.set_alpha(1.-gas)
-        solver.mode="plic_donor" if name in ("plic_height","plic_component") else "moments"
+        solver.mode="plic_donor" if name in ("plic_height","plic_component","plic_variational","plic_parabola") else "moments"
         solver.moments=m.clone()
-        solver.moment_curvature=name not in ("elvira","height_facet","plic_height","plic_component")
+        solver.moment_curvature=name not in ("elvira","height_facet","plic_height","plic_component","moment_variational","plic_variational","moment_parabola","plic_parabola")
         solver.align_moment_normals=solver.moment_curvature
         solver.match_work=name=="matched"
         solver.p=cfg.sigma/radius*(gas-gas.mean())
@@ -210,7 +229,13 @@ def run(cpd,box,epsilon,*,full_cycle=False,models=None,measure_energy=False,rele
                 raise ValueError("the prescribed initial ellipse only applies at release")
             excess = 1.5*math.pi*radius*cfg.sigma*epsilon**2
             reference = (radius, excess) if measure_energy else None
-            samples[name]=oscillation(solver,math.sqrt(reference_omega2),reference)
+            if checkpoint_dir is None:
+                samples[name]=oscillation(solver,math.sqrt(reference_omega2),reference)
+            else:
+                path=hysing_restart.checkpoint_path(checkpoint_dir,"drop",dict(version=1,cpd=cpd,box=box,
+                    stretch=epsilon,model=name,energy=measure_energy))
+                with hysing_restart.checkpoint_lock(path):
+                    samples[name]=oscillation(solver,math.sqrt(reference_omega2),reference,path)
             continue
         dt=solver.stable_time_step()
         solver.step(dt)
@@ -230,9 +255,10 @@ if __name__=="__main__":
     p.add_argument("--box",type=int,nargs="+",default=[4,6])
     p.add_argument("--deformation",type=float,nargs="+",default=[.02,.04])
     p.add_argument("--full-cycle",action="store_true",help="track the material quadrupole over a theoretical period")
+    p.add_argument("--checkpoint-dir",type=Path,help="resume a full cycle at a completed observation time")
     p.add_argument("--release-spectrum",action="store_true",help="resolve angular harmonics of the initial normal acceleration")
     p.add_argument("--mode-energy",action="store_true",help="project the full-cycle velocities on the analytic circular mode")
-    p.add_argument("--models",nargs="+",choices=("analytic","sharp_analytic","elvira","aligned","compact","stress","matched","sharp","height_facet","plic_height","plic_component"))
+    p.add_argument("--models",nargs="+",choices=("analytic","sharp_analytic","elvira","aligned","compact","stress","matched","sharp","height_facet","plic_height","plic_component","moment_variational","plic_variational","moment_parabola","plic_parabola"))
     args=p.parse_args()
     if args.release_spectrum and args.full_cycle:
         p.error("--release-spectrum requires the initial release")
@@ -240,4 +266,4 @@ if __name__=="__main__":
         p.error("--mode-energy requires --full-cycle")
     if min(args.cpd)<4 or min(args.box)<2 or not all(0.<e<.2 for e in args.deformation):
         p.error("use at least four cells per diameter, box widths of two diameters or more, and 0 < deformation < .2")
-    print(json.dumps([run(n,box,e,full_cycle=args.full_cycle,models=args.models,measure_energy=args.mode_energy,release_spectrum=args.release_spectrum) for n in args.cpd for box in args.box for e in args.deformation],indent=2,allow_nan=False))
+    print(json.dumps([run(n,box,e,full_cycle=args.full_cycle,models=args.models,measure_energy=args.mode_energy,release_spectrum=args.release_spectrum,checkpoint_dir=args.checkpoint_dir) for n in args.cpd for box in args.box for e in args.deformation],indent=2,allow_nan=False))

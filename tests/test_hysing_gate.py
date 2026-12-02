@@ -1725,3 +1725,68 @@ def test_published_zero_area_column_is_excluded_from_trajectory_reference():
     assert rows["MooNMD"]["centroid_y_m"]["rms"] == 0.
     assert reference_envelope_errors(times,observed,refs)["area_m2"]["reference_groups"] == ["TP2D"]
     assert "area_m2" not in reference_trajectory_spread(refs,2.,3.)["MooNMD"]
+
+
+def test_exact_disk_moments_integrate_quadrants_and_off_centre_cut_cells():
+    import numpy as np
+    import torch
+    from tensorfvm.vof_verification.geometry import circle_cell_moments
+    from scripts.verify_hysing_reference_grid import polygon_cell_moments
+
+    fraction, moments = circle_cell_moments(2,2,2.,2.,(1.,1.),1.)
+    torch.testing.assert_close(fraction,torch.full_like(fraction,math.pi/4.))
+    torch.testing.assert_close(moments[1,1],torch.full_like(moments[1,1],1./3.-math.pi/8.))
+    for nx,ny in ((19,27),(27,19)):
+        h,k=1./nx,1.2/ny
+        x,y,r=.403,.577,.219
+        fraction,moments=circle_cell_moments(nx,ny,1.,1.2,(x,y),r)
+        theta=np.arange(8192)*2*np.pi/8192
+        polygon=np.column_stack((x+r*np.cos(theta),y+r*np.sin(theta)))
+        oracle_f,oracle_m=polygon_cell_moments([polygon],nx,ny,h,k)
+        assert float((fraction-oracle_f).abs().max())<5.e-7
+        assert float((moments-oracle_m).abs().max())<3.e-7
+        xs=(torch.arange(nx,dtype=fraction.dtype)+.5)*h
+        ys=(torch.arange(ny,dtype=fraction.dtype)+.5)*k
+        assert float((fraction*xs+h*moments[...,0]).sum()*h*k) == pytest.approx(math.pi*r*r*x, abs=1.e-13)
+        assert float((fraction*ys[:,None]+k*moments[...,1]).sum()*h*k) == pytest.approx(math.pi*r*r*y, abs=1.e-13)
+
+
+def test_phase_summary_uses_common_published_window_from_rest():
+    import numpy as np
+    from scripts.verify_hysing_featflow import HISTORY_FIELDS,summarize_phase_trajectories
+
+    def values(t):
+        return dict.fromkeys(HISTORY_FIELDS, 1.+t)
+    times = [0., .3, 1.]
+    frames = [dict(time_s=t,bubble={"native":values(t)}) for t in times]
+    tables = {}
+    for group,start in (("one",0.),("two",.05),("three",.12)):
+        t = np.array([start,.4,1.])
+        tables[group] = np.column_stack((t,*([t+1.]*4)))
+    methods={"native":{}}
+    summarize_phase_trajectories(methods,frames,tables)
+    assert methods["native"]["trajectory_interval_s"] == [.12,1.]
+    for data in methods["native"]["trajectory_errors"].values():
+        assert data["centroid_y_m"]["rms"] < 1.e-15
+
+
+def test_hysing_checkpoint_restores_projection_and_sweep_order(tmp_path):
+    import torch
+    from scripts import hysing_restart
+    from scripts.verify_hysing_moment_feedback import FeedbackSolver
+    from tensorfvm.twophase_gap import make_hysing_solver
+
+    def solver():
+        return make_hysing_solver(2,8,"plic",mass_momentum=True,solver_type=FeedbackSolver)
+    first = solver()
+    first.step(.001)
+    path = hysing_restart.checkpoint_path(tmp_path,"warm",dict(cpd=8,target=.001))
+    hysing_restart.write_checkpoint(path,hysing_restart.pack(first))
+    second = solver()
+    hysing_restart.restore(second,hysing_restart.read_checkpoint(path))
+    for state in (first,second):
+        state.step(.001)
+    for name in ("alpha","u","v","p","_last_dp"):
+        torch.testing.assert_close(getattr(first,name),getattr(second,name),atol=0.,rtol=0.)
+    assert first._plic_sweeps == second._plic_sweeps
+    assert first.time == second.time

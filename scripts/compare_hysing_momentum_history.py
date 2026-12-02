@@ -91,6 +91,7 @@ def compare(donor, corrected=None):
         for key in (
             "cpd",
             "exact_disc",
+            "exact_start_moments",
             "start_s",
             "end_s",
             "source",
@@ -175,8 +176,11 @@ def compare(donor, corrected=None):
     if phase:
         if donor.get("reference_holdout") is not None:
             result["reference_holdout"] = donor["reference_holdout"]
+        result["phase_curvature"] = donor.get("phase_curvature","height_facet")
         result["native_plic"] = result.pop("donor")
         result["phase_moments"] = result.pop("corrected")
+        if "trajectory_interval_s" in donor["methods"][donor_key]:
+            result["trajectory_interval_s"] = donor["methods"][donor_key]["trajectory_interval_s"]
         if "trajectory_errors" in donor["methods"][donor_key]:
             result["native_plic"]["trajectory_errors"] = donor["methods"][donor_key]["trajectory_errors"]
             result["phase_moments"]["trajectory_errors"] = donor["methods"][corr_key]["trajectory_errors"]

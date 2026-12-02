@@ -9,6 +9,7 @@ from tensorfvm.two_phase_vof import balanced_csf_face_forces,facet_surface_stres
 from tensorfvm.twophase_gap import make_hysing_solver
 
 if __package__:
+    from . import hysing_restart
     from .verify_hysing_component_mass import component_inventory
     from .hysing_capillary_work import matched_forces
     from .hysing_moment_repair import repair
@@ -18,6 +19,7 @@ if __package__:
     from .verify_hysing_moment_step import trial
     from .verify_hysing_reference_grid import fraction_overlap, polygon_cell_moments
 else:
+    import hysing_restart
     from verify_hysing_component_mass import component_inventory
     from hysing_capillary_work import matched_forces
     from hysing_moment_repair import repair
@@ -104,8 +106,19 @@ def fragment_areas(gas,h):
                  excluded_m2=row["excluded_gas_m2"]) for row in rows]
 
 
-def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2,surface_stress=False,match_work=False,paired_forces=False,sharp_jump=False,paired_momentum=False,multidimensional=False,throughflow=False,material_transport=False,paired_phase=False,exact_disc=False):
+def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2,surface_stress=False,match_work=False,paired_forces=False,sharp_jump=False,paired_momentum=False,multidimensional=False,throughflow=False,material_transport=False,paired_phase=False,exact_disc=False,exact_start_moments=False,checkpoint_dir=None,phase_curvature="height_facet"):
     import copy
+    settings = dict(n=n,start=start,corrected=corrected,moment_curvature=moment_curvature,
+                    align_moment_normals=align_moment_normals,facet_radius=facet_radius,surface_stress=surface_stress,
+                    match_work=match_work,paired_forces=paired_forces,sharp_jump=sharp_jump,paired_momentum=paired_momentum,
+                    multidimensional=multidimensional,throughflow=throughflow,material_transport=material_transport,
+                    paired_phase=paired_phase,exact_disc=exact_disc,exact_start_moments=exact_start_moments)
+    if phase_curvature!="height_facet":
+        if not paired_phase:
+            raise ValueError("the common phase curvature requires paired phase transport")
+        settings["phase_curvature"] = phase_curvature
+    if exact_start_moments and (start != 0. or not exact_disc):
+        raise ValueError("exact initial gas moments require --start 0 and --exact-disc")
     if paired_phase and any((paired_momentum, paired_forces, match_work, sharp_jump, surface_stress,
                              moment_curvature, align_moment_normals)):
         raise ValueError("paired phase transport uses common height/facet curvature and momentum")
@@ -113,13 +126,17 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
                             harmonic_vertex=True,flux_corrected_momentum=True,implicit_viscous_stress=True,
                             pressure_preconditioner="amg")
     initial_gas_area = float((1.-base.alpha).sum())*base.dx*base.dy
-    for boundary in (1.5,2.,2.5):
-        if boundary<=start:
-            advance(base,boundary)
-            if boundary==1.5:
-                base.tp.csf_curvature="component_facet"
-    while base.time<start:
-        base.step(min(start-base.time,base.stable_time_step()))
+    restart_format = 1
+    if checkpoint_dir is not None:
+        hysing_restart.warm_start(base,start,checkpoint_dir,dict(cpd=n,exact_disc=exact_disc,version=restart_format))
+    else:
+        for boundary in (1.5,2.,2.5):
+            if boundary<=start:
+                advance(base,boundary)
+                if boundary==1.5:
+                    base.tp.csf_curvature="component_facet"
+        while base.time<start:
+            base.step(min(start-base.time,base.stable_time_step()))
     keys=["baseline","plic_donor","moments"]
     if paired_forces:
         keys.append("balanced_moments")
@@ -132,7 +149,7 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
         s.material_transport=material_transport and (key in ("moments","balanced_moments") or
                                                     (paired_phase and key=="plic_donor"))
         if paired_phase and key in ("moments", "plic_donor"):
-            s.tp.csf_curvature = "height_facet"
+            s.tp.csf_curvature = phase_curvature
         if s.material_transport:
             s.tp.momentum_advection_scheme = "plic_material_fct"
         s.multidimensional=material_transport or throughflow or (multidimensional and key!="alternate_momentum")
@@ -143,7 +160,12 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
         s.moment_curvature=moment_curvature or align_moment_normals or match_work
         s.align_moment_normals=align_moment_normals
         if s.mode=="moments":
-            s.moments=plic_moments(base.alpha)
+            if exact_start_moments:
+                from tensorfvm.vof_verification.geometry import circle_cell_moments
+                gas,s.moments = circle_cell_moments(s.nx,s.ny,s.nx*s.dx,s.ny*s.dy,(.5,.5),.25)
+                torch.testing.assert_close(gas,1.-base.alpha)
+            else:
+                s.moments=plic_moments(base.alpha)
             s.tp.csf_facet_radius=facet_radius
             if sharp_jump and key!="balanced_moments":
                 s.tp.csf_balance="sharp_facet"
@@ -177,18 +199,34 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
                 pressure_rms_pa=float((dp-dp.mean()).square().mean().sqrt()),
                 peak_face_velocity_m_s=max(float((getattr(a,k)-getattr(b,k)).abs().max()) for k in ("u","v")))
         snapshots.append(frame)
-    if record_history:
-        observe()
-    steps=0
-    peak_divergence=dict.fromkeys(solvers,0.)
-    while solvers["baseline"].time<3.:
-        dt=min(3.-solvers["baseline"].time,*(s.stable_time_step() for s in solvers.values()))
-        for key,s in solvers.items():
-            step=s.step(dt)
-            peak_divergence[key]=max(peak_divergence[key],step["continuity"])
-        steps+=1
-        if record_history:
+    from contextlib import nullcontext
+    path = None
+    if checkpoint_dir is not None:
+        settings.update(version=restart_format,files_sha256={g:r[1] for g,r in reference.items()})
+        path = hysing_restart.checkpoint_path(checkpoint_dir,"coupled",settings)
+    with hysing_restart.checkpoint_lock(path) if path is not None else nullcontext():
+        state = hysing_restart.read_checkpoint(path) if path is not None else None
+        steps=0
+        peak_divergence=dict.fromkeys(solvers,0.)
+        if state is not None:
+            for key,s in solvers.items():
+                hysing_restart.restore(s,state["states"][key])
+            steps=state["steps"]
+            peak_divergence=state["peak_divergence"]
+            snapshots=json.loads(state["history"])
+        elif record_history:
             observe()
+        while solvers["baseline"].time<3.:
+            dt=min(3.-solvers["baseline"].time,*(s.stable_time_step() for s in solvers.values()))
+            for key,s in solvers.items():
+                step=s.step(dt)
+                peak_divergence[key]=max(peak_divergence[key],step["continuity"])
+            steps+=1
+            if record_history:
+                observe()
+            if path is not None and (steps%8==0 or solvers["baseline"].time==3.):
+                hysing_restart.write_checkpoint(path,dict(states={key:hysing_restart.pack(s) for key,s in solvers.items()},
+                    history=json.dumps(snapshots,allow_nan=False), steps=steps,peak_divergence=peak_divergence))
     output={}
     for key,s in solvers.items():
         f=1.-s.alpha
@@ -206,7 +244,7 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
     for key,s in solvers.items():
         if s.match_work:
             output[key]["work_history"]=s.work_history
-    return dict(cpd=n,exact_disc=exact_disc,initial_gas_area_m2=initial_gas_area,paired_phase=paired_phase,reference_holdout=reference_holdout,material_transport=material_transport,throughflow=throughflow or material_transport,multidimensional=multidimensional or throughflow or material_transport,paired_momentum=paired_momentum,sharp_jump=sharp_jump,paired_history=snapshots,match_work=match_work,surface_stress=surface_stress,facet_radius=facet_radius,corrected_momentum=corrected,moment_curvature=moment_curvature or align_moment_normals,aligned_normals=align_moment_normals,start_s=start,end_s=solvers["baseline"].time,steps=steps,methods=output,
+    return dict(cpd=n,phase_curvature=phase_curvature if paired_phase else None,exact_start_moments=exact_start_moments,exact_disc=exact_disc,initial_gas_area_m2=initial_gas_area,paired_phase=paired_phase,reference_holdout=reference_holdout,material_transport=material_transport,throughflow=throughflow or material_transport,multidimensional=multidimensional or throughflow or material_transport,paired_momentum=paired_momentum,sharp_jump=sharp_jump,paired_history=snapshots,match_work=match_work,surface_stress=surface_stress,facet_radius=facet_radius,corrected_momentum=corrected,moment_curvature=moment_curvature or align_moment_normals,aligned_normals=align_moment_normals,start_s=start,end_s=solvers["baseline"].time,steps=steps,methods=output,
                 source=SOURCE,reference_fragments={g:fragment_areas(r[0][0],base.dx) for g,r in reference.items()},
                 files_sha256={g:r[1] for g,r in reference.items()})
 
@@ -225,13 +263,17 @@ if __name__=="__main__":
     force.add_argument("--sharp-jump",action="store_true",help="apply a sharp capillary pressure jump between unlike phase centres")
     force.add_argument("--surface-stress",action="store_true",help="use the conservative facet stress in the phase-moment branch")
     parser.add_argument("--paired-forces",action="store_true",help="include a balanced moment branch on the same steps and record detached gas at each endpoint")
+    parser.add_argument("--checkpoint-dir",type=Path,help="resume complete common steps and share warm starts on this machine")
+    parser.add_argument("--exact-start-moments",action="store_true",help="initialize transported gas moments from the exact Hysing disk at rest")
     parser.add_argument("--exact-disc",action="store_true",help="initialize the gas area by disk/cell intersection in the common warm start")
+    parser.add_argument("--phase-curvature",choices=("height_facet","height_variational","height_parabola"),default="height_facet",
+                        help="common curvature closure for the paired phase experiment")
     parser.add_argument("--paired-phase",action="store_true",help="compare native PLIC and moment transport with common height/facet curvature and momentum")
     parser.add_argument("--paired-momentum",action="store_true",help="compare corrected and donor momentum with identical phase and force schemes on common steps")
     parser.add_argument("--material-momentum",action="store_true",help="transport fitted gas and liquid velocities separately against bounded mixture FCT")
     parser.add_argument("--throughflow-momentum",action="store_true",help="mix overdrawn donor transfers, optionally paired against the unsplit FCT control")
     parser.add_argument("--multidimensional-momentum",action="store_true",help="use transverse prediction and one unsplit limiting budget, optionally paired against the selected control")
     args=parser.parse_args()
-    if args.cpd<8 or args.cpd%8 or not 1.5<=args.start<3.:
-        parser.error("use a multiple of eight cells per diameter and a start time in [1.5,3)")
-    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius,args.surface_stress,args.match_work,args.paired_forces,args.sharp_jump,args.paired_momentum,args.multidimensional_momentum,args.throughflow_momentum,args.material_momentum,args.paired_phase,args.exact_disc),indent=2,allow_nan=False))
+    if args.cpd<8 or args.cpd%8 or not 0.<=args.start<3.:
+        parser.error("use a multiple of eight cells per diameter and a start time in [0,3)")
+    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius,args.surface_stress,args.match_work,args.paired_forces,args.sharp_jump,args.paired_momentum,args.multidimensional_momentum,args.throughflow_momentum,args.material_momentum,args.paired_phase,args.exact_disc,args.exact_start_moments,args.checkpoint_dir,args.phase_curvature),indent=2,allow_nan=False))

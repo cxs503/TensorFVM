@@ -63,10 +63,105 @@ def compare(sampled, integrated):
     return report
 
 
+def compare_phase_runs(sampled, integrated, directory):
+    """Compare initial geometry at fixed model settings, preserving each adaptive time grid."""
+    if __package__:
+        from .compare_hysing_momentum_history import compare as compare_histories
+        from .verify_hysing_featflow import records, summarize_phase_trajectories
+    else:
+        from compare_hysing_momentum_history import compare as compare_histories
+        from verify_hysing_featflow import records, summarize_phase_trajectories
+
+    if not all(run.get("paired_phase") for run in (sampled, integrated)):
+        raise ValueError("both reports must contain paired phase transport histories")
+    is_moment_pair = (
+        sampled.get("exact_disc")
+        and integrated.get("exact_disc")
+        and sampled["start_s"] == 0.0
+        and not sampled.get("exact_start_moments")
+        and integrated.get("exact_start_moments")
+    )
+    is_disk_pair = (
+        not sampled.get("exact_disc")
+        and integrated.get("exact_disc")
+        and not any(r.get("exact_start_moments") for r in (sampled, integrated))
+    )
+    if not (is_moment_pair or is_disk_pair):
+        raise ValueError(
+            "supply matched disk quadratures or matched initial moment reconstructions"
+        )
+    labels = (
+        ("reconstructed_moments", "integrated_moments")
+        if is_moment_pair
+        else ("sampled", "integrated")
+    )
+    if sampled.get("phase_curvature", "height_facet") != integrated.get(
+        "phase_curvature", "height_facet"
+    ):
+        raise ValueError("inconsistent phase curvature")
+    controls = (
+        "cpd",
+        "start_s",
+        "end_s",
+        "material_transport",
+        "throughflow",
+        "multidimensional",
+        "corrected_momentum",
+        "source",
+        "files_sha256",
+        "moment_curvature",
+        "aligned_normals",
+        "facet_radius",
+        "sharp_jump",
+        "surface_stress",
+        "match_work",
+    )
+    for key in controls:
+        if sampled[key] != integrated[key]:
+            raise ValueError(f"inconsistent phase transport control: {key}")
+    original = list(records(directory, 2))
+    if sampled["files_sha256"] != {g: d for g, _, _, d in original}:
+        raise ValueError("published reference digests differ from the run")
+    histories = {g: t for g, t, _, _ in original}
+    geometry = initial_disks(sampled["cpd"])
+    result = dict(controls={k: sampled[k] for k in controls}, initial=geometry)
+    for key, run in zip(labels, (sampled, integrated)):
+        initial_area = geometry[
+            "integrated_area_m2" if run.get("exact_disc") else "sampled_area_m2"
+        ]
+        if abs(run.get("initial_gas_area_m2", initial_area) - initial_area) > 1.0e-14:
+            raise ValueError("recorded initial area differs from reconstructed disk")
+        methods = {name: dict(data) for name, data in run["methods"].items()}
+        holdout = summarize_phase_trajectories(
+            methods, run["paired_history"], histories
+        )
+        compared = compare_histories(
+            dict(run, methods=methods, reference_holdout=holdout)
+        )
+        result[key] = {
+            method: compared[method] for method in ("native_plic", "phase_moments")
+        }
+        result[key]["trajectory_interval_s"] = compared["trajectory_interval_s"]
+        result[key]["observed_area_drift_m2"] = {
+            method: max(
+                abs(f["bubble"][branch]["area_m2"] - initial_area)
+                for f in run["paired_history"]
+            )
+            for method, branch in (
+                ("native_plic", "plic_donor"),
+                ("phase_moments", "moments"),
+            )
+        }
+    return result
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("sampled", type=Path)
     parser.add_argument("integrated", type=Path)
+    parser.add_argument("--phase-references",type=Path,help="compare paired phase histories against the original FeatFlow directory")
     args = parser.parse_args()
-    runs = [json.loads(p.read_text())["runs"] for p in (args.sampled, args.integrated)]
-    print(json.dumps(compare(*runs), indent=2, allow_nan=False))
+    reports = [json.loads(p.read_text()) for p in (args.sampled, args.integrated)]
+    result = (compare_phase_runs(*reports,args.phase_references) if args.phase_references
+              else compare(*(r["runs"] for r in reports)))
+    print(json.dumps(result, indent=2, allow_nan=False))

@@ -205,7 +205,80 @@ def height_function_curvature(
     return kappa
 
 
-def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=False, fourth_order=False):
+def _variational_graph_curvature(heights, spacing):
+    """Derivative of the discrete graph length per unit column width."""
+    jump = heights.diff(dim=-1)
+    tangent = jump / torch.sqrt(spacing**2 + jump.square())
+    return -tangent.diff(dim=-1) / spacing
+
+
+def _parabolic_facet_fallback(fields, dx, dy, missing, fallback):
+    """Fit a quadratic to oriented PLIC facets around cells without a height graph."""
+    h = min(dx, dy)
+    nearby_length = torch.nn.functional.max_pool2d(fields[:1], 5, stride=1, padding=2)[
+        0
+    ]
+    active = missing & (nearby_length > 0.0)
+    if not torch.any(active):
+        return fallback
+    patches = torch.nn.functional.pad(fields, (2,) * 4).unfold(1, 5, 1).unfold(2, 5, 1)
+    length, x, y, nx, ny = patches[:, active].unbind(0)
+    shift = torch.arange(-2, 3, dtype=x.dtype, device=x.device)
+    x = x + shift * (dx / h)
+    y = y + shift[:, None] * (dy / h)
+    nearest = (
+        (x.square() + y.square())
+        .masked_fill(length <= 0.0, torch.inf)
+        .flatten(1)
+        .argmin(1, keepdim=True)
+    )
+
+    def at_nearest(field):
+        return field.flatten(1).gather(1, nearest).unsqueeze(-1)
+
+    x = x - at_nearest(x)
+    y = y - at_nearest(y)
+    u, v = at_nearest(nx), at_nearest(ny)
+    tangent = -v * x + u * y
+    height = u * x + v * y
+    alignment = (nx * u + ny * v).clamp_min(0.0)
+    weight = length * alignment.square() / (1.0 + tangent.square() + height.square())
+    total = weight.sum((-2, -1), keepdim=True).clamp_min(1.0e-30)
+
+    def centred(field):
+        return field - (weight * field).sum((-2, -1), keepdim=True) / total
+
+    def weighted_sum(field):
+        return (weight * field).sum((-2, -1))
+
+    # Fit z=a+b*t+c*t². Centre the positional equations to eliminate a.
+    # A segment contributes an additional squared tangent residual with
+    # its centred second moment, length²/12, as the relative weight.
+    t = centred(tangent)
+    q = centred(tangent.square())
+    z = centred(height)
+    segment_variance = length.square() / 12.0
+    derivative_weight = segment_variance * alignment.square()
+    normal_tangent = -nx * v + ny * u
+    derivative_rhs = -segment_variance * alignment * normal_tangent
+    tt = weighted_sum(t.square() + derivative_weight)
+    tq = weighted_sum(t * q + 2 * tangent * derivative_weight)
+    qq = weighted_sum(q.square() + 4 * tangent.square() * derivative_weight)
+    tz = weighted_sum(t * z + derivative_rhs)
+    qz = weighted_sum(q * z + 2 * tangent * derivative_rhs)
+    determinant = tt * qq - tq.square()
+    valid = (determinant > 1.0e-6 * tt * qq) & (tt > 1.0e-6) & (qq > 1.0e-6)
+    denominator = torch.where(valid, determinant, 1.0)
+    slope = (qq * tz - tq * qz) / denominator
+    second = 2.0 * (tt * qz - tq * tz) / denominator
+    estimate = -second / (h * (1.0 + slope.square()) ** 1.5)
+    result = fallback.clone()
+    result[active] = torch.where(valid, estimate, fallback[active])
+    return result
+
+
+def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=False, fourth_order=False,
+                              variational=False, coverage=None, parabola_fallback=False):
     """Use three neighbouring, single-interface heights where a monotone graph exists.
 
     Try the shortest complete, monotone column shared by all three heights.
@@ -213,11 +286,19 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
     With fourth_order, use five consistent columns to differentiate cell-average
     heights to fourth order where available. Elsewhere retain the three-column
     estimator, smoothed divergence or, when requested, a local facet fit.
+    The variational option differentiates graph length on each valid patch.
     """
+    if fourth_order and variational:
+        raise ValueError("choose one graph differentiation rule")
     guide = smooth_alpha(alpha, smoothing)
     normal = _normal(guide, dx, dy)
-    fallback = (facet_normal_curvature(alpha, dx, dy, smoothing=smoothing) if facet_fallback
-                else interface_curvature(guide, dx, dy))
+    if parabola_fallback:
+        fields = torch.stack(_facet_geometry(alpha,dx,dy,None,False))
+        fallback = _fit_facet_normals(alpha,dx,dy,fields,smoothing,False,False,2)
+    elif facet_fallback:
+        fallback = facet_normal_curvature(alpha,dx,dy,smoothing=smoothing)
+    else:
+        fallback = interface_curvature(guide,dx,dy)
 
     def graph(field, along, across):
         rows, cols = field.shape
@@ -238,8 +319,11 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
             use = consistent & ~valid[slot]
             heights = window.sum(-1)*along
             left, centre, right = heights[:, :-2], heights[:, 1:-1], heights[:, 2:]
-            slope = (right-left)/(2.*across)
-            curvature = -(right-2.*centre+left)/(across**2 * (1.+slope.square())**1.5)
+            if variational:
+                curvature = _variational_graph_curvature(heights, across)
+            else:
+                slope = (right-left)/(2.*across)
+                curvature = -(right-2.*centre+left)/(across**2 * (1.+slope.square())**1.5)
             kappa[slot] = torch.where(use, curvature, kappa[slot])
             valid[slot] |= consistent
             if fitted_five is not None:
@@ -265,6 +349,10 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
     wy = normal[..., 1].square()*ok_y
     wx = normal[..., 0].square()*ok_x.T
     weight = wx+wy
+    if coverage is not None:
+        coverage.update(vertical=ok_y, horizontal=ok_x.T, used_graph=weight>0.)
+    if parabola_fallback:
+        fallback = _parabolic_facet_fallback(fields,dx,dy,weight<=0.,fallback)
     return torch.where(weight > 0., (wy*vertical + wx*horizontal.T)/weight.clamp_min(1.e-30),
                        fallback)
 
@@ -286,9 +374,7 @@ def graph_height_curvature(alpha, dx, dy, *, smoothing=3, variational=False):
     depth = alpha.sum(dim=0)*dy
     if variational:
         # Derivative of the resolved graph length with respect to column volume.
-        dh = depth.diff()
-        vertical_tangent = dh/torch.sqrt(dx*dx + dh.square())
-        kappa = -vertical_tangent.diff()/dx
+        kappa = _variational_graph_curvature(depth, dx)
     else:
         slope = (depth[2:]-depth[:-2])/(2.*dx)
         kappa = -(depth[2:]-2.*depth[1:-1]+depth[:-2])/(dx**2*(1.+slope.square())**1.5)
@@ -378,9 +464,13 @@ def facet_normal_curvature(alpha, dx, dy, *, smoothing=3, oriented=False, preser
     """
     if type(facet_radius) is not int or facet_radius not in (1, 2):
         raise ValueError("facet_radius must be one or two cells")
+    fields = torch.stack(_facet_geometry(alpha, dx, dy, phase_moments, align_moment_normals))
+    return _fit_facet_normals(alpha,dx,dy,fields,smoothing,oriented,preserve_enclosed,facet_radius)
+
+
+def _fit_facet_normals(alpha,dx,dy,fields,smoothing,oriented,preserve_enclosed,facet_radius):
     h = min(dx, dy)
     sx, sy = dx / h, dy / h
-    fields = torch.stack(_facet_geometry(alpha, dx, dy, phase_moments, align_moment_normals))
     width = 2 * facet_radius + 1
     padded = torch.nn.functional.pad(fields, (facet_radius,) * 4)
     w, x, y, u, v = padded.unfold(1, width, 1).unfold(2, width, 1).unbind(0)

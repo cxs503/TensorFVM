@@ -1,0 +1,42 @@
+# Disk area and first moments in Hysing Case 2
+
+Use disk/cell intersections to initialize the gas area in the one-by-two metre Hysing box. The radius is 0.25 m. A second control also integrates both first moments of the disk in each cut cell. These controls change different parts of the initial data. The phase transport branches share the height/facet curvature and material momentum treatment. [Reference histories, units and observation definitions](HYSING-HEIGHT-PHASE-TRANSPORT.md)
+
+## Initial area
+
+At 16 cells per diameter the four-by-four subcell rule gives 0.197021484375 m². The integrated disk gives 0.1963495408493621 m², within roundoff of π/16 m². The L1 change across all initial cell fractions integrates to 13.94 cm². Warm up independently from rest to 2 s with the selected initialization, then branch into native PLIC and moment transports and run to 3 s. Each geometry uses its own adaptive time grid. [Initial fields and quantitative endpoint and trajectory comparisons](artifacts/leg_hysing/initial_disk_phase_comparison.json)
+
+| Initial area | Transport | TP2D full L1 (cm²) | FreeLIFE full L1 (cm²) | MooNMD full L1 (cm²) | Left satellite area (% TP2D) | Left Δy (mm) | Rise-speed RMS outside reference range (mm/s) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Subcell | Native PLIC | 237.88 | 271.18 | 184.49 | 233.81 | +49.22 | 5.47 |
+| Integrated | Native PLIC | 204.01 | 237.71 | 166.47 | 185.26 | +32.62 | 6.21 |
+| Subcell | Phase moments | 253.97 | 286.34 | 221.78 | 123.10 | +37.73 | 5.12 |
+| Integrated | Phase moments | 248.13 | 274.98 | 206.87 | 125.66 | +38.27 | 5.75 |
+
+The measured area RMS outside the published area range over 2–3 s falls from 6.7320 to 0.01484 cm² on both branches. The exact mathematical initial area and the rounded published area measurements differ slightly. The integrated initialization reduces all three terminal full-field errors. Satellite size and height improve on the native branch and increase slightly on the moment branch.
+
+## Initial centred moments
+
+The installed `tensorfvm.vof_verification.geometry.circle_cell_moments` returns the existing intersection fractions and both centred moments in unit-cell coordinates. To integrate x relative to the disk centre, use the divergence theorem with the primitive −(R²−x²−y²)/2. The circular arc contributes zero. Integrate the polynomial on the parts of the two vertical cell faces inside the circle. Apply the corresponding formula on horizontal faces for y, then translate the moments to the cell centre. Tests cover the analytic quarter disk, rectangular cells, an off-centre disk, global first moments and an independent 8,192-edge polygon integration.
+
+For this control, both runs start the two phase transport branches at rest with identical exact area fractions. The moment branch uses either PLIC-reconstructed moments or the integrated moments. PLIC itself ignores this initial moment choice but shares its adaptive steps with the moment branch, so its outputs can differ indirectly. The first shared published trajectory time is 0.004336477 s. Terminal polygon comparisons remain at 3 s. [Eight cells per diameter, both initial moment choices](artifacts/leg_hysing/initial_moments_phase_comparison.json)
+
+At eight cells per diameter, integrated moments lower the moment branch's TP2D full L1 from 704.72 to 656.51 cm². Its left satellite's vertical offset changes from +67.75 to +68.72 mm and its rise-speed RMS outside the reference range grows from 14.54 to 17.46 mm/s.
+
+At 16 cells per diameter, integrated moments lower the terminal full-field L1 on the moment branch from 386.74 to 361.13 cm² against TP2D, from 392.81 to 369.93 cm² against FreeLIFE and from 370.07 to 325.22 cm² against MooNMD. The vertical offset of the left satellite grows from +27.94 to +38.23 mm and the rise-speed RMS outside the published range grows from 4.08 to 4.87 mm/s. [Sixteen cells per diameter, both initial moment choices](artifacts/leg_hysing/initial_moments_phase_16.json)
+
+```sh
+export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 16 --start 2 --paired-phase --material-momentum > sampled.json
+python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 16 --start 2 --paired-phase --material-momentum --exact-disc > integrated.json
+python scripts/compare_hysing_initialization.py sampled.json integrated.json --phase-references "$FEATFLOW"
+python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 8 --start 0 --paired-phase --material-momentum --exact-disc > reconstructed.json
+python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 8 --start 0 --paired-phase --material-momentum --exact-disc --exact-start-moments > exact-moments.json
+python scripts/compare_hysing_initialization.py reconstructed.json exact-moments.json --phase-references "$FEATFLOW"
+```
+
+## Restarting a benchmark
+
+Pass `--checkpoint-dir DIRECTORY` to the feedback driver to retain numeric fields, sweep parity, pressure warm start, transported moments, accepted-step histories and force diagnostics. Compatible experiments can share the warmup to the branch time. The driver saves coupled branches together every eight accepted steps and at the endpoint. Writes replace the previous checkpoint atomically. A process interrupted during a step resumes at the preceding saved common time. Use the same solver code and runtime to reproduce a trajectory. A local interruption test on the 8-cell exact-disk case stopped first during warmup and again after a coupled checkpoint. Its complete resumed JSON matched an uninterrupted calculation on all 22 steps and 23 observations.
+
+The drop-oscillation driver accepts the same option and saves at its 24 observation times. The checkpoint includes the previous quadrupole, interpolated crossings, shape samples and energy samples.
