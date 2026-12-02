@@ -311,6 +311,16 @@ def _segment_lengths(x1, y1, x2, y2) -> float:
     return float(np.hypot(x2 - x1, y2 - y1).sum())
 
 
+def directional_cut_transport(gas_flux, velocity, dx, dy, dt):
+    """Integrate positive and negative PLIC gas and mixture fluxes per unit depth."""
+    mixture = velocity*(dt*dx)
+    gas = gas_flux*(dx*dy)
+    return dict(upward_gas_m2=float(gas.clamp_min(0.).sum()),
+                downward_gas_m2=float(-gas.clamp_max(0.).sum()),
+                upward_mixture_m2=float(mixture.clamp_min(0.).sum()),
+                downward_mixture_m2=float(-mixture.clamp_max(0.).sum()))
+
+
 def gas_inventory_below(alpha, dx, dy, cut):
     """Integrate cell-average gas over the portion of each row below cut."""
     if not 0. < cut <= alpha.shape[0] * dy:

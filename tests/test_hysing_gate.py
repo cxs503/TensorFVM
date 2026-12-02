@@ -452,3 +452,15 @@ def test_reference_cell_averages_clip_sloped_edge_on_rectangle():
     triangle = [(0., 0.), (1., 0.), (0., .5)]
     cells = cell_fractions([triangle], 2, 2, .5, .25)
     torch.testing.assert_close(cells, torch.tensor([[1., .5], [.5, 0.]], dtype=cells.dtype))
+
+
+def test_bidirectional_cut_transport_with_partial_gas_on_rectangular_cells():
+    from tensorfvm.twophase_gap.hysing_gate import directional_cut_transport
+    import torch
+
+    # dx=.5, dt=.25, so the two streams carry .25 and .125 m² per step.
+    v = torch.tensor([2., -1., 0.], dtype=torch.float64)
+    gas = (v*.25/.125) * torch.tensor([.25, .75, 0.])
+    result = directional_cut_transport(gas, v, .5, .125, .25)
+    assert result == pytest.approx(dict(upward_gas_m2=.0625, downward_gas_m2=.09375,
+                                        upward_mixture_m2=.25, downward_mixture_m2=.125))

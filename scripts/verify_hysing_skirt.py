@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from extract_hysing_shape_reference import SKIRT_CUT_M
-from tensorfvm.twophase_gap.hysing_gate import interface_geometry, gas_inventory_below
+from tensorfvm.twophase_gap.hysing_gate import directional_cut_transport, interface_geometry, gas_inventory_below
 from tensorfvm.vof_plic import advect_plic
 from verify_hysing_units import make_hysing_solver
 
@@ -27,6 +27,7 @@ def measure(cpd, *, curvature="divergence", stress=False, harmonic_vertex=False,
         raise ValueError("a flux balance requires a horizontal mesh face at the cut")
     initial = gas_inventory_below(s.alpha, s.dx, s.dy, SKIRT_CUT_M)["gas_below_cut_m2"]
     exported = compression = bounds_change = absolute_bounds_change = 0.
+    transfers = dict(upward_gas_m2=0., downward_gas_m2=0., upward_mixture_m2=0., downward_mixture_m2=0.)
     area = s.dx * s.dy
     rows = []
     target = 0.
@@ -49,7 +50,7 @@ def measure(cpd, *, curvature="divergence", stress=False, harmonic_vertex=False,
         if s.time >= target:
             inventory = shape_and_inventory(s.alpha, s.dx, s.dy, geom)
             residual = inventory["gas_below_cut_m2"] - initial + exported - compression - bounds_change
-            rows.append(dict(exported_upward_m2=exported, gas_compression_m2=compression,
+            rows.append(dict(**transfers, exported_upward_m2=exported, gas_compression_m2=compression,
                              gas_bounds_change_m2=bounds_change, sum_abs_net_cell_bounds_change_m2=absolute_bounds_change,
                              budget_residual_m2=residual, time_s=s.time, step=steps, **inventory))
             if passive is not None:
@@ -61,7 +62,11 @@ def measure(cpd, *, curvature="divergence", stress=False, harmonic_vertex=False,
         dt = min(s.stable_time_step(), 3. - s.time)
         if passive is not None and mass_momentum:
             transport_u, transport_v = s.u.clone(), s.v.clone()
+        if mass_momentum:
+            cut_velocity = s.v[row].clone()
         s.step(dt)
+        if not mass_momentum:
+            cut_velocity = s.v[row]
         if passive is not None:
             # The sealed solver advects with these projected faces. This copy
             # sees the same velocity and clock, and never feeds the predictor.
@@ -72,7 +77,11 @@ def measure(cpd, *, curvature="divergence", stress=False, harmonic_vertex=False,
                                   conservative_bounds=True, split_compression=True,
                                   reconstruction=passive_reconstruction)
         ledger = s.plic_flux_ledger
-        exported += float(ledger["gas_flux_y"][row].sum()) * area
+        row_flux = ledger["gas_flux_y"][row]
+        step_transfers = directional_cut_transport(row_flux, cut_velocity, s.dx, s.dy, dt)
+        for key, value in step_transfers.items():
+            transfers[key] += value
+        exported += float(row_flux.sum()) * area
         compression += float(ledger["gas_compression"][:row].sum()) * area
         change = ledger["gas_bounds_change"][:row]
         bounds_change += float(change.sum()) * area
