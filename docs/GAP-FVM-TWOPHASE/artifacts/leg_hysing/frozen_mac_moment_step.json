@@ -1,0 +1,1180 @@
+[
+  {
+    "cpd": 16,
+    "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+    "velocity_time_s": 3.0,
+    "groups": {
+      "TP2D": {
+        "files_sha256": {
+          "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+          "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+        },
+        "runs": [
+          {
+            "dt_s": 0.023981086126679447,
+            "polygon_refinement_area_l1_m2": 0.0,
+            "polygon_refinement_moment_l1_m3": 0.0,
+            "traced_polygon_area_drift_m2": -1.2069414271925787e-06,
+            "methods": {
+              "youngs": {
+                "infeasible_moment_excess_m3": 1.7932487129454647e-05,
+                "infeasible_moment_cells": 86,
+                "area_l1_m2": 0.000715601802225575,
+                "moment_increment_l1_m3": 3.365223281072904e-05,
+                "area_drift_m2": 1.6398557858843255e-18,
+                "below_zero_m2": 2.1180896044186756e-05,
+                "above_capacity_m2": 3.252645098725769e-08
+              },
+              "youngs_limited": {
+                "infeasible_moment_excess_m3": 1.8198985758679654e-05,
+                "infeasible_moment_cells": 86,
+                "area_l1_m2": 0.0006827870435152616,
+                "moment_increment_l1_m3": 3.443138788690188e-05,
+                "area_drift_m2": 1.4907779871675686e-19,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 1.0693269186790033e-14
+              },
+              "youngs_centred": {
+                "infeasible_moment_excess_m3": 1.436498559406293e-06,
+                "infeasible_moment_cells": 60,
+                "area_l1_m2": 0.0006827870435152616,
+                "moment_increment_l1_m3": 2.28370167434587e-05,
+                "area_drift_m2": 1.4907779871675686e-19,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 1.0693269186790033e-14
+              },
+              "native_moments": {
+                "infeasible_moment_excess_m3": 1.7817504650094644e-05,
+                "infeasible_moment_cells": 128,
+                "area_l1_m2": 0.0005906630662201764,
+                "moment_increment_l1_m3": 3.0114077736373345e-05,
+                "area_drift_m2": 6.776263578034403e-19,
+                "below_zero_m2": 2.4846978446813865e-05,
+                "above_capacity_m2": 3.25264503625404e-08
+              },
+              "native_moments_limited": {
+                "infeasible_moment_excess_m3": 1.813812389989951e-05,
+                "infeasible_moment_cells": 128,
+                "area_l1_m2": 0.000556087373976108,
+                "moment_increment_l1_m3": 3.076583857466256e-05,
+                "area_drift_m2": 1.7618285302889447e-19,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 1.0693052346355536e-14
+              },
+              "native_moments_centred": {
+                "infeasible_moment_excess_m3": 1.4494524648924362e-06,
+                "infeasible_moment_cells": 64,
+                "area_l1_m2": 0.000556087373976108,
+                "moment_increment_l1_m3": 1.927221069531216e-05,
+                "area_drift_m2": 1.7618285302889447e-19,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 1.0693052346355536e-14
+              }
+            }
+          },
+          {
+            "dt_s": 0.011990543063339723,
+            "polygon_refinement_area_l1_m2": 0.0,
+            "polygon_refinement_moment_l1_m3": 0.0,
+            "traced_polygon_area_drift_m2": -5.139921216707605e-07,
+            "methods": {
+              "youngs": {
+                "infeasible_moment_excess_m3": 4.239658445306958e-06,
+                "infeasible_moment_cells": 80,
+                "area_l1_m2": 0.0002021935775964483,
+                "moment_increment_l1_m3": 1.0082827739348309e-05,
+                "area_drift_m2": 1.0977546996415732e-18,
+                "below_zero_m2": 2.1714094590371244e-06,
+                "above_capacity_m2": 3.2526445495123166e-08
+              },
+              "youngs_limited": {
+                "infeasible_moment_excess_m3": 4.276351256030109e-06,
+                "infeasible_moment_cells": 80,
+                "area_l1_m2": 0.00019735223545780392,
+                "moment_increment_l1_m3": 1.018559420136542e-05,
+                "area_drift_m2": 1.6263032587282567e-19,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 5.345984072091525e-15
+              },
+              "youngs_centred": {
+                "infeasible_moment_excess_m3": 1.3738579135381458e-07,
+                "infeasible_moment_cells": 50,
+                "area_l1_m2": 0.00019735223545780392,
+                "moment_increment_l1_m3": 7.082351273265534e-06,
+                "area_drift_m2": 1.6263032587282567e-19,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 5.345984072091525e-15
+              },
+              "native_moments": {
+                "infeasible_moment_excess_m3": 4.359149686625647e-06,
+                "infeasible_moment_cells": 116,
+                "area_l1_m2": 0.00017572810182072188,
+                "moment_increment_l1_m3": 8.459092501278835e-06,
+                "area_drift_m2": 6.776263578034403e-19,
+                "below_zero_m2": 3.957098719220469e-06,
+                "above_capacity_m2": 3.2526445180921376e-08
+              },
+              "native_moments_limited": {
+                "infeasible_moment_excess_m3": 4.387537328969897e-06,
+                "infeasible_moment_cells": 116,
+                "area_l1_m2": 0.00017076661362231793,
+                "moment_increment_l1_m3": 8.477759071906419e-06,
+                "area_drift_m2": 2.846030702774449e-19,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 5.345984072091525e-15
+              },
+              "native_moments_centred": {
+                "infeasible_moment_excess_m3": 1.3873542485906368e-07,
+                "infeasible_moment_cells": 49,
+                "area_l1_m2": 0.00017076661362231793,
+                "moment_increment_l1_m3": 5.395793831945282e-06,
+                "area_drift_m2": 2.846030702774449e-19,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 5.345984072091525e-15
+              }
+            }
+          },
+          {
+            "dt_s": 0.005995271531669862,
+            "polygon_refinement_area_l1_m2": 0.0,
+            "polygon_refinement_moment_l1_m3": 0.0,
+            "traced_polygon_area_drift_m2": -7.646646897869637e-07,
+            "methods": {
+              "youngs": {
+                "infeasible_moment_excess_m3": 9.939710552704723e-07,
+                "infeasible_moment_cells": 74,
+                "area_l1_m2": 6.876568146925108e-05,
+                "moment_increment_l1_m3": 3.3934327029262634e-06,
+                "area_drift_m2": -7.521652571618187e-19,
+                "below_zero_m2": 4.4831104984789625e-07,
+                "above_capacity_m2": 3.252644274602014e-08
+              },
+              "youngs_limited": {
+                "infeasible_moment_excess_m3": 1.000643317120815e-06,
+                "infeasible_moment_cells": 74,
+                "area_l1_m2": 6.797741233579004e-05,
+                "moment_increment_l1_m3": 3.4141848186976244e-06,
+                "area_drift_m2": -1.3552527156068805e-18,
+                "below_zero_m2": 1.6940658945086007e-21,
+                "above_capacity_m2": 2.671257312569786e-15
+              },
+              "youngs_centred": {
+                "infeasible_moment_excess_m3": 1.5235650692680617e-08,
+                "infeasible_moment_cells": 40,
+                "area_l1_m2": 6.797741233579004e-05,
+                "moment_increment_l1_m3": 2.6315547821528314e-06,
+                "area_drift_m2": -1.3552527156068805e-18,
+                "below_zero_m2": 1.6940658945086007e-21,
+                "above_capacity_m2": 2.671257312569786e-15
+              },
+              "native_moments": {
+                "infeasible_moment_excess_m3": 1.0697465810019668e-06,
+                "infeasible_moment_cells": 99,
+                "area_l1_m2": 7.254694579521539e-05,
+                "moment_increment_l1_m3": 2.800363856957871e-06,
+                "area_drift_m2": -1.2536087619363645e-19,
+                "below_zero_m2": 7.650285120107685e-07,
+                "above_capacity_m2": 3.25264425881603e-08
+              },
+              "native_moments_limited": {
+                "infeasible_moment_excess_m3": 1.075797562884762e-06,
+                "infeasible_moment_cells": 99,
+                "area_l1_m2": 7.122448423510573e-05,
+                "moment_increment_l1_m3": 2.8022487757804397e-06,
+                "area_drift_m2": -8.131516293641283e-19,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 2.671257312569786e-15
+              },
+              "native_moments_centred": {
+                "infeasible_moment_excess_m3": 1.5481842675166315e-08,
+                "infeasible_moment_cells": 31,
+                "area_l1_m2": 7.122448423510573e-05,
+                "moment_increment_l1_m3": 1.877641973950088e-06,
+                "area_drift_m2": -8.131516293641283e-19,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 2.671257312569786e-15
+              }
+            }
+          }
+        ]
+      },
+      "FreeLIFE": {
+        "files_sha256": {
+          "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+          "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+        },
+        "runs": [
+          {
+            "dt_s": 0.023981086126679447,
+            "polygon_refinement_area_l1_m2": 3.7725092467409105e-05,
+            "polygon_refinement_moment_l1_m3": 7.96967029760403e-07,
+            "traced_polygon_area_drift_m2": 6.595123147438495e-06,
+            "methods": {
+              "youngs": {
+                "infeasible_moment_excess_m3": 1.719059482228321e-05,
+                "infeasible_moment_cells": 105,
+                "area_l1_m2": 0.0016556738047350465,
+                "moment_increment_l1_m3": 5.483899516040977e-05,
+                "area_drift_m2": 1.0977546996415732e-18,
+                "below_zero_m2": 1.35711972817552e-05,
+                "above_capacity_m2": 5.863643319834952e-05
+              },
+              "youngs_limited": {
+                "infeasible_moment_excess_m3": 1.7837269175221533e-05,
+                "infeasible_moment_cells": 105,
+                "area_l1_m2": 0.0015498035458699265,
+                "moment_increment_l1_m3": 5.604394677433836e-05,
+                "area_drift_m2": -3.9302328752599536e-19,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 1.0791064222748226e-14
+              },
+              "youngs_centred": {
+                "infeasible_moment_excess_m3": 1.974647761694216e-06,
+                "infeasible_moment_cells": 53,
+                "area_l1_m2": 0.0015498035458699265,
+                "moment_increment_l1_m3": 4.8449702482692686e-05,
+                "area_drift_m2": -3.9302328752599536e-19,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 1.0791064222748226e-14
+              },
+              "native_moments": {
+                "infeasible_moment_excess_m3": 1.773554217895412e-05,
+                "infeasible_moment_cells": 134,
+                "area_l1_m2": 0.0009018416071680112,
+                "moment_increment_l1_m3": 4.037725827866035e-05,
+                "area_drift_m2": 7.792703114739563e-19,
+                "below_zero_m2": 1.135457135551508e-05,
+                "above_capacity_m2": 5.7249514916747363e-05
+              },
+              "native_moments_limited": {
+                "infeasible_moment_excess_m3": 1.8349189067549045e-05,
+                "infeasible_moment_cells": 134,
+                "area_l1_m2": 0.0008068422133607053,
+                "moment_increment_l1_m3": 4.1609643843417844e-05,
+                "area_drift_m2": -2.507217523872729e-19,
+                "below_zero_m2": 1.3234889800848443e-23,
+                "above_capacity_m2": 1.0790847382313729e-14
+              },
+              "native_moments_centred": {
+                "infeasible_moment_excess_m3": 1.970233349411591e-06,
+                "infeasible_moment_cells": 49,
+                "area_l1_m2": 0.0008068422133607053,
+                "moment_increment_l1_m3": 2.9670822748914454e-05,
+                "area_drift_m2": -2.507217523872729e-19,
+                "below_zero_m2": 1.3234889800848443e-23,
+                "above_capacity_m2": 1.0790847382313729e-14
+              }
+            }
+          },
+          {
+            "dt_s": 0.011990543063339723,
+            "polygon_refinement_area_l1_m2": 2.0058523355197792e-05,
+            "polygon_refinement_moment_l1_m3": 4.1972797500726873e-07,
+            "traced_polygon_area_drift_m2": 1.9865149597129986e-06,
+            "methods": {
+              "youngs": {
+                "infeasible_moment_excess_m3": 4.24896348027075e-06,
+                "infeasible_moment_cells": 91,
+                "area_l1_m2": 0.0007381144085808004,
+                "moment_increment_l1_m3": 2.3756105848440108e-05,
+                "area_drift_m2": 1.6466320494623599e-18,
+                "below_zero_m2": 2.747485661288153e-06,
+                "above_capacity_m2": 6.284609317451159e-06
+              },
+              "youngs_limited": {
+                "infeasible_moment_excess_m3": 4.278067330394148e-06,
+                "infeasible_moment_cells": 91,
+                "area_l1_m2": 0.0007233075050365179,
+                "moment_increment_l1_m3": 2.3732012105759316e-05,
+                "area_drift_m2": 8.809142651444724e-20,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 5.394556329418876e-15
+              },
+              "youngs_centred": {
+                "infeasible_moment_excess_m3": 2.6487673868654556e-07,
+                "infeasible_moment_cells": 43,
+                "area_l1_m2": 0.0007233075050365179,
+                "moment_increment_l1_m3": 2.2024524425358636e-05,
+                "area_drift_m2": 8.809142651444724e-20,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 5.394556329418876e-15
+              },
+              "native_moments": {
+                "infeasible_moment_excess_m3": 4.3587752889124584e-06,
+                "infeasible_moment_cells": 113,
+                "area_l1_m2": 0.0004043382670843464,
+                "moment_increment_l1_m3": 1.495591582730817e-05,
+                "area_drift_m2": 1.5619287547369298e-18,
+                "below_zero_m2": 2.7535974567621843e-06,
+                "above_capacity_m2": 6.284028135972132e-06
+              },
+              "native_moments_limited": {
+                "infeasible_moment_excess_m3": 4.389820844106626e-06,
+                "infeasible_moment_cells": 113,
+                "area_l1_m2": 0.0003898528247347284,
+                "moment_increment_l1_m3": 1.4916738727456598e-05,
+                "area_drift_m2": 6.132518538121134e-19,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 5.394556329418876e-15
+              },
+              "native_moments_centred": {
+                "infeasible_moment_excess_m3": 2.6709294261010017e-07,
+                "infeasible_moment_cells": 43,
+                "area_l1_m2": 0.0003898528247347284,
+                "moment_increment_l1_m3": 1.2123752504607797e-05,
+                "area_drift_m2": 6.132518538121134e-19,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 5.394556329418876e-15
+              }
+            }
+          },
+          {
+            "dt_s": 0.005995271531669862,
+            "polygon_refinement_area_l1_m2": 1.005757959993766e-05,
+            "polygon_refinement_moment_l1_m3": 2.1676418842791542e-07,
+            "traced_polygon_area_drift_m2": -5.482042752808901e-07,
+            "methods": {
+              "youngs": {
+                "infeasible_moment_excess_m3": 1.0534449215381727e-06,
+                "infeasible_moment_cells": 86,
+                "area_l1_m2": 0.00032581921741611623,
+                "moment_increment_l1_m3": 1.0240346484585726e-05,
+                "area_drift_m2": -3.9302328752599536e-19,
+                "below_zero_m2": 2.75118314334839e-07,
+                "above_capacity_m2": 2.8182751271588202e-15
+              },
+              "youngs_limited": {
+                "infeasible_moment_excess_m3": 1.05545613611075e-06,
+                "infeasible_moment_cells": 86,
+                "area_l1_m2": 0.000325530001368164,
+                "moment_increment_l1_m3": 1.0245402277975455e-05,
+                "area_drift_m2": -5.421010862427522e-19,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 2.6959771221024553e-15
+              },
+              "youngs_centred": {
+                "infeasible_moment_excess_m3": 2.6096971682283305e-08,
+                "infeasible_moment_cells": 32,
+                "area_l1_m2": 0.000325530001368164,
+                "moment_increment_l1_m3": 9.811994754199467e-06,
+                "area_drift_m2": -5.421010862427522e-19,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 2.6959771221024553e-15
+              },
+              "native_moments": {
+                "infeasible_moment_excess_m3": 1.0753053278842224e-06,
+                "infeasible_moment_cells": 97,
+                "area_l1_m2": 0.00019530423195999924,
+                "moment_increment_l1_m3": 6.3669874909992e-06,
+                "area_drift_m2": -7.420008617947671e-19,
+                "below_zero_m2": 2.7765038514280305e-07,
+                "above_capacity_m2": 2.697061324274941e-15
+              },
+              "native_moments_limited": {
+                "infeasible_moment_excess_m3": 1.076941814352536e-06,
+                "infeasible_moment_cells": 97,
+                "area_l1_m2": 0.0001949794198603513,
+                "moment_increment_l1_m3": 6.369734439264312e-06,
+                "area_drift_m2": -6.844026213814747e-19,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 2.6957602816679582e-15
+              },
+              "native_moments_centred": {
+                "infeasible_moment_excess_m3": 2.412208765613111e-08,
+                "infeasible_moment_cells": 21,
+                "area_l1_m2": 0.0001949794198603513,
+                "moment_increment_l1_m3": 5.535056510733058e-06,
+                "area_drift_m2": -6.844026213814747e-19,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 2.6957602816679582e-15
+              }
+            }
+          }
+        ]
+      },
+      "MooNMD": {
+        "files_sha256": {
+          "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+          "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+        },
+        "runs": [
+          {
+            "dt_s": 0.023981086126679447,
+            "polygon_refinement_area_l1_m2": 1.4746081098626191e-05,
+            "polygon_refinement_moment_l1_m3": 3.4438851923050647e-07,
+            "traced_polygon_area_drift_m2": 4.2047440053358715e-06,
+            "methods": {
+              "youngs": {
+                "infeasible_moment_excess_m3": 1.9013575715665322e-05,
+                "infeasible_moment_cells": 98,
+                "area_l1_m2": 0.001297353463204112,
+                "moment_increment_l1_m3": 5.3259089293208325e-05,
+                "area_drift_m2": 1.4230153513872246e-18,
+                "below_zero_m2": 8.879516652624724e-06,
+                "above_capacity_m2": 5.068646335663375e-06
+              },
+              "youngs_limited": {
+                "infeasible_moment_excess_m3": 1.917989060285816e-05,
+                "infeasible_moment_cells": 98,
+                "area_l1_m2": 0.0012841480137526697,
+                "moment_increment_l1_m3": 5.361950868737997e-05,
+                "area_drift_m2": -5.014435047745458e-19,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 1.0589836299534916e-14
+              },
+              "youngs_centred": {
+                "infeasible_moment_excess_m3": 1.4976037761436485e-06,
+                "infeasible_moment_cells": 64,
+                "area_l1_m2": 0.0012841480137526697,
+                "moment_increment_l1_m3": 4.0462520280806535e-05,
+                "area_drift_m2": -5.014435047745458e-19,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 1.0589836299534916e-14
+              },
+              "native_moments": {
+                "infeasible_moment_excess_m3": 1.861554937070153e-05,
+                "infeasible_moment_cells": 120,
+                "area_l1_m2": 0.0009556943828498186,
+                "moment_increment_l1_m3": 3.7836777532896786e-05,
+                "area_drift_m2": 3.1170812458958252e-19,
+                "below_zero_m2": 8.863679261189935e-06,
+                "above_capacity_m2": 5.4270135271467564e-06
+              },
+              "native_moments_limited": {
+                "infeasible_moment_excess_m3": 1.877637568097944e-05,
+                "infeasible_moment_cells": 120,
+                "area_l1_m2": 0.0009439662849873651,
+                "moment_increment_l1_m3": 3.815415750199551e-05,
+                "area_drift_m2": -4.2012834183813297e-19,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 1.0589619459100419e-14
+              },
+              "native_moments_centred": {
+                "infeasible_moment_excess_m3": 1.3924083022213838e-06,
+                "infeasible_moment_cells": 56,
+                "area_l1_m2": 0.0009439662849873651,
+                "moment_increment_l1_m3": 2.4767851395887522e-05,
+                "area_drift_m2": -4.2012834183813297e-19,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 1.0589619459100419e-14
+              }
+            }
+          },
+          {
+            "dt_s": 0.011990543063339723,
+            "polygon_refinement_area_l1_m2": 2.0385733252571144e-05,
+            "polygon_refinement_moment_l1_m3": 3.8632748471664797e-07,
+            "traced_polygon_area_drift_m2": -1.2246248725088801e-06,
+            "methods": {
+              "youngs": {
+                "infeasible_moment_excess_m3": 4.535220419895797e-06,
+                "infeasible_moment_cells": 90,
+                "area_l1_m2": 0.0005170230392812586,
+                "moment_increment_l1_m3": 1.9210480131822694e-05,
+                "area_drift_m2": 1.0028870095490916e-18,
+                "below_zero_m2": 2.4340212802306606e-06,
+                "above_capacity_m2": 3.2223669213303323e-06
+              },
+              "youngs_limited": {
+                "infeasible_moment_excess_m3": 4.545234051325716e-06,
+                "infeasible_moment_cells": 90,
+                "area_l1_m2": 0.0005100028291612079,
+                "moment_increment_l1_m3": 1.9270267036875695e-05,
+                "area_drift_m2": 6.776263578034403e-20,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 5.294159208246718e-15
+              },
+              "youngs_centred": {
+                "infeasible_moment_excess_m3": 1.574036419168368e-07,
+                "infeasible_moment_cells": 49,
+                "area_l1_m2": 0.0005100028291612079,
+                "moment_increment_l1_m3": 1.62450770552807e-05,
+                "area_drift_m2": 6.776263578034403e-20,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 5.294159208246718e-15
+              },
+              "native_moments": {
+                "infeasible_moment_excess_m3": 4.516501146218699e-06,
+                "infeasible_moment_cells": 112,
+                "area_l1_m2": 0.00035533710497225935,
+                "moment_increment_l1_m3": 1.1937591709387563e-05,
+                "area_drift_m2": 1.1655173354219173e-18,
+                "below_zero_m2": 2.4476849663093807e-06,
+                "above_capacity_m2": 3.711420169626731e-06
+              },
+              "native_moments_limited": {
+                "infeasible_moment_excess_m3": 4.5164862069710945e-06,
+                "infeasible_moment_cells": 112,
+                "area_l1_m2": 0.00034815791139688833,
+                "moment_increment_l1_m3": 1.1962737039185571e-05,
+                "area_drift_m2": 2.0328790734103208e-19,
+                "below_zero_m2": 8.470329472543003e-22,
+                "above_capacity_m2": 5.294159208246718e-15
+              },
+              "native_moments_centred": {
+                "infeasible_moment_excess_m3": 1.5440362050936594e-07,
+                "infeasible_moment_cells": 46,
+                "area_l1_m2": 0.00034815791139688833,
+                "moment_increment_l1_m3": 8.536058444847983e-06,
+                "area_drift_m2": 2.0328790734103208e-19,
+                "below_zero_m2": 8.470329472543003e-22,
+                "above_capacity_m2": 5.294159208246718e-15
+              }
+            }
+          },
+          {
+            "dt_s": 0.005995271531669862,
+            "polygon_refinement_area_l1_m2": 1.405057576242762e-05,
+            "polygon_refinement_moment_l1_m3": 2.658465669707636e-07,
+            "traced_polygon_area_drift_m2": -1.968240615783949e-06,
+            "methods": {
+              "youngs": {
+                "infeasible_moment_excess_m3": 1.1205379473735892e-06,
+                "infeasible_moment_cells": 82,
+                "area_l1_m2": 0.00023911318419802397,
+                "moment_increment_l1_m3": 7.985156238887675e-06,
+                "area_drift_m2": -2.371692252312041e-19,
+                "below_zero_m2": 3.100259785210968e-07,
+                "above_capacity_m2": 1.7831943990370084e-06
+              },
+              "youngs_limited": {
+                "infeasible_moment_excess_m3": 1.1018891033859308e-06,
+                "infeasible_moment_cells": 82,
+                "area_l1_m2": 0.00023508485395990465,
+                "moment_increment_l1_m3": 7.968113192323267e-06,
+                "area_drift_m2": -5.488773498207866e-19,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 2.645670141299128e-15
+              },
+              "youngs_centred": {
+                "infeasible_moment_excess_m3": 1.9207754702926342e-08,
+                "infeasible_moment_cells": 34,
+                "area_l1_m2": 0.00023508485395990465,
+                "moment_increment_l1_m3": 7.366890352864338e-06,
+                "area_drift_m2": -5.488773498207866e-19,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 2.645670141299128e-15
+              },
+              "native_moments": {
+                "infeasible_moment_excess_m3": 1.1378375953529887e-06,
+                "infeasible_moment_cells": 89,
+                "area_l1_m2": 0.00015170341190737103,
+                "moment_increment_l1_m3": 4.2866582450270034e-06,
+                "area_drift_m2": -9.723938234479368e-19,
+                "below_zero_m2": 3.5220670762982286e-07,
+                "above_capacity_m2": 2.084465899847201e-06
+              },
+              "native_moments_limited": {
+                "infeasible_moment_excess_m3": 1.1127392775023852e-06,
+                "infeasible_moment_cells": 89,
+                "area_l1_m2": 0.00014753386490828698,
+                "moment_increment_l1_m3": 4.250926719156378e-06,
+                "area_drift_m2": -1.229891839413244e-18,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 2.645453300864631e-15
+              },
+              "native_moments_centred": {
+                "infeasible_moment_excess_m3": 1.8541513987864975e-08,
+                "infeasible_moment_cells": 24,
+                "area_l1_m2": 0.00014753386490828698,
+                "moment_increment_l1_m3": 3.3547617281421196e-06,
+                "area_drift_m2": -1.229891839413244e-18,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 2.645453300864631e-15
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "cpd": 32,
+    "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+    "velocity_time_s": 3.0,
+    "groups": {
+      "TP2D": {
+        "files_sha256": {
+          "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+          "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+        },
+        "runs": [
+          {
+            "dt_s": 0.008799987869768974,
+            "polygon_refinement_area_l1_m2": 0.0,
+            "polygon_refinement_moment_l1_m3": 0.0,
+            "traced_polygon_area_drift_m2": -2.2971182698190771e-07,
+            "methods": {
+              "youngs": {
+                "infeasible_moment_excess_m3": 2.3511932107880843e-06,
+                "infeasible_moment_cells": 192,
+                "area_l1_m2": 0.00020333064442411988,
+                "moment_increment_l1_m3": 4.118477392949195e-06,
+                "area_drift_m2": -6.098637220230962e-20,
+                "below_zero_m2": 4.806369791805497e-06,
+                "above_capacity_m2": 1.5157723540758792e-06
+              },
+              "youngs_limited": {
+                "infeasible_moment_excess_m3": 2.3593665987784554e-06,
+                "infeasible_moment_cells": 192,
+                "area_l1_m2": 0.0001931587200174712,
+                "moment_increment_l1_m3": 4.155626388519011e-06,
+                "area_drift_m2": -6.505213034913027e-19,
+                "below_zero_m2": 3.1763735522036263e-22,
+                "above_capacity_m2": 4.809791887688819e-15
+              },
+              "youngs_centred": {
+                "infeasible_moment_excess_m3": 1.302009375275482e-07,
+                "infeasible_moment_cells": 132,
+                "area_l1_m2": 0.0001931587200174712,
+                "moment_increment_l1_m3": 3.254114049478165e-06,
+                "area_drift_m2": -6.505213034913027e-19,
+                "below_zero_m2": 3.1763735522036263e-22,
+                "above_capacity_m2": 4.809791887688819e-15
+              },
+              "native_moments": {
+                "infeasible_moment_excess_m3": 2.3942826827148236e-06,
+                "infeasible_moment_cells": 210,
+                "area_l1_m2": 0.00015565165217615507,
+                "moment_increment_l1_m3": 3.6414131004152546e-06,
+                "area_drift_m2": 2.710505431213761e-20,
+                "below_zero_m2": 4.6496606939390616e-06,
+                "above_capacity_m2": 1.5129085756714132e-06
+              },
+              "native_moments_limited": {
+                "infeasible_moment_excess_m3": 2.404907037625836e-06,
+                "infeasible_moment_cells": 210,
+                "area_l1_m2": 0.0001464448348285662,
+                "moment_increment_l1_m3": 3.670383856490862e-06,
+                "area_drift_m2": -5.353248226647178e-19,
+                "below_zero_m2": 3.705769144237564e-22,
+                "above_capacity_m2": 4.809791887688819e-15
+              },
+              "native_moments_centred": {
+                "infeasible_moment_excess_m3": 1.29275126637299e-07,
+                "infeasible_moment_cells": 127,
+                "area_l1_m2": 0.0001464448348285662,
+                "moment_increment_l1_m3": 2.6880608647885225e-06,
+                "area_drift_m2": -5.353248226647178e-19,
+                "below_zero_m2": 3.705769144237564e-22,
+                "above_capacity_m2": 4.809791887688819e-15
+              }
+            }
+          },
+          {
+            "dt_s": 0.004399993934884487,
+            "polygon_refinement_area_l1_m2": 0.0,
+            "polygon_refinement_moment_l1_m3": 0.0,
+            "traced_polygon_area_drift_m2": -3.892385358553467e-07,
+            "methods": {
+              "youngs": {
+                "infeasible_moment_excess_m3": 5.742953885508662e-07,
+                "infeasible_moment_cells": 182,
+                "area_l1_m2": 7.143378959856243e-05,
+                "moment_increment_l1_m3": 1.323570352582913e-06,
+                "area_drift_m2": -2.439454888092385e-19,
+                "below_zero_m2": 1.2072429588829243e-06,
+                "above_capacity_m2": 4.2156565154113836e-07
+              },
+              "youngs_limited": {
+                "infeasible_moment_excess_m3": 5.739306455261981e-07,
+                "infeasible_moment_cells": 182,
+                "area_l1_m2": 6.870857410554946e-05,
+                "moment_increment_l1_m3": 1.3305252496629604e-06,
+                "area_drift_m2": -1.395910297075087e-18,
+                "below_zero_m2": 6.617444900424221e-23,
+                "above_capacity_m2": 2.403025695096872e-15
+              },
+              "youngs_centred": {
+                "infeasible_moment_excess_m3": 1.4149596120057753e-08,
+                "infeasible_moment_cells": 103,
+                "area_l1_m2": 6.870857410554946e-05,
+                "moment_increment_l1_m3": 1.0714230206476883e-06,
+                "area_drift_m2": -1.395910297075087e-18,
+                "below_zero_m2": 6.617444900424221e-23,
+                "above_capacity_m2": 2.403025695096872e-15
+              },
+              "native_moments": {
+                "infeasible_moment_excess_m3": 5.842338689771888e-07,
+                "infeasible_moment_cells": 200,
+                "area_l1_m2": 4.427995518380473e-05,
+                "moment_increment_l1_m3": 1.0481761077958948e-06,
+                "area_drift_m2": -8.131516293641283e-20,
+                "below_zero_m2": 1.2610830240626261e-06,
+                "above_capacity_m2": 4.1984150941362175e-07
+              },
+              "native_moments_limited": {
+                "infeasible_moment_excess_m3": 5.831157071855473e-07,
+                "infeasible_moment_cells": 200,
+                "area_l1_m2": 4.167144570750083e-05,
+                "moment_increment_l1_m3": 1.0508358570693181e-06,
+                "area_drift_m2": -1.4060746924421386e-18,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 2.4029714849882478e-15
+              },
+              "native_moments_centred": {
+                "infeasible_moment_excess_m3": 1.4181208375805118e-08,
+                "infeasible_moment_cells": 107,
+                "area_l1_m2": 4.167144570750083e-05,
+                "moment_increment_l1_m3": 7.722393969262993e-07,
+                "area_drift_m2": -1.4060746924421386e-18,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 2.4029714849882478e-15
+              }
+            }
+          },
+          {
+            "dt_s": 0.0021999969674422436,
+            "polygon_refinement_area_l1_m2": 0.0,
+            "polygon_refinement_moment_l1_m3": 0.0,
+            "traced_polygon_area_drift_m2": -3.5759836579320366e-07,
+            "methods": {
+              "youngs": {
+                "infeasible_moment_excess_m3": 1.4284125668849483e-07,
+                "infeasible_moment_cells": 175,
+                "area_l1_m2": 2.8629058493692772e-05,
+                "moment_increment_l1_m3": 4.873619001723102e-07,
+                "area_drift_m2": -5.454892180317694e-19,
+                "below_zero_m2": 9.011861681854843e-08,
+                "above_capacity_m2": 6.54961938181234e-08
+              },
+              "youngs_limited": {
+                "infeasible_moment_excess_m3": 1.423669214246206e-07,
+                "infeasible_moment_cells": 175,
+                "area_l1_m2": 2.8437837875914306e-05,
+                "moment_increment_l1_m3": 4.872205608047839e-07,
+                "area_drift_m2": -1.3823577699190182e-18,
+                "below_zero_m2": 2.6469779601696886e-23,
+                "above_capacity_m2": 1.2006454858104476e-15
+              },
+              "youngs_centred": {
+                "infeasible_moment_excess_m3": 1.0399980363163518e-09,
+                "infeasible_moment_cells": 83,
+                "area_l1_m2": 2.8437837875914306e-05,
+                "moment_increment_l1_m3": 4.264117658561104e-07,
+                "area_drift_m2": -1.3823577699190182e-18,
+                "below_zero_m2": 2.6469779601696886e-23,
+                "above_capacity_m2": 1.2006454858104476e-15
+              },
+              "native_moments": {
+                "infeasible_moment_excess_m3": 1.4300746875790066e-07,
+                "infeasible_moment_cells": 179,
+                "area_l1_m2": 1.4735850225264098e-05,
+                "moment_increment_l1_m3": 3.461712247149619e-07,
+                "area_drift_m2": -8.690558038829121e-19,
+                "below_zero_m2": 9.57480563007349e-08,
+                "above_capacity_m2": 6.72352212958624e-08
+              },
+              "native_moments_limited": {
+                "infeasible_moment_excess_m3": 1.4250467813908465e-07,
+                "infeasible_moment_cells": 179,
+                "area_l1_m2": 1.4497164186917746e-05,
+                "moment_increment_l1_m3": 3.4505381119415106e-07,
+                "area_drift_m2": -1.5432940298973352e-18,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 1.2006454858104476e-15
+              },
+              "native_moments_centred": {
+                "infeasible_moment_excess_m3": 1.0433182275333183e-09,
+                "infeasible_moment_cells": 71,
+                "area_l1_m2": 1.4497164186917746e-05,
+                "moment_increment_l1_m3": 2.573323756601177e-07,
+                "area_drift_m2": -1.5432940298973352e-18,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 1.2006454858104476e-15
+              }
+            }
+          }
+        ]
+      },
+      "FreeLIFE": {
+        "files_sha256": {
+          "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+          "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+        },
+        "runs": [
+          {
+            "dt_s": 0.008799987869768974,
+            "polygon_refinement_area_l1_m2": 9.084612722134348e-06,
+            "polygon_refinement_moment_l1_m3": 1.1228073690016317e-07,
+            "traced_polygon_area_drift_m2": -1.0937692686176356e-06,
+            "methods": {
+              "youngs": {
+                "infeasible_moment_excess_m3": 2.4117411088773785e-06,
+                "infeasible_moment_cells": 217,
+                "area_l1_m2": 0.0005601106885682297,
+                "moment_increment_l1_m3": 8.959607949510717e-06,
+                "area_drift_m2": -5.421010862427522e-20,
+                "below_zero_m2": 2.8740911061945947e-06,
+                "above_capacity_m2": 5.101009317752439e-06
+              },
+              "youngs_limited": {
+                "infeasible_moment_excess_m3": 2.4665477108040965e-06,
+                "infeasible_moment_cells": 217,
+                "area_l1_m2": 0.0005482025330342329,
+                "moment_increment_l1_m3": 9.041727378013612e-06,
+                "area_drift_m2": -5.149960319306146e-19,
+                "below_zero_m2": 1.707300784309449e-21,
+                "above_capacity_m2": 4.512124181232924e-15
+              },
+              "youngs_centred": {
+                "infeasible_moment_excess_m3": 1.5970781827045631e-07,
+                "infeasible_moment_cells": 127,
+                "area_l1_m2": 0.0005482025330342329,
+                "moment_increment_l1_m3": 8.201975017861372e-06,
+                "area_drift_m2": -5.149960319306146e-19,
+                "below_zero_m2": 1.707300784309449e-21,
+                "above_capacity_m2": 4.512124181232924e-15
+              },
+              "native_moments": {
+                "infeasible_moment_excess_m3": 2.3497782047241404e-06,
+                "infeasible_moment_cells": 227,
+                "area_l1_m2": 0.00028035895398068696,
+                "moment_increment_l1_m3": 4.937322774371811e-06,
+                "area_drift_m2": -2.778268066994105e-19,
+                "below_zero_m2": 2.693485099275865e-06,
+                "above_capacity_m2": 4.7381872485701185e-06
+              },
+              "native_moments_limited": {
+                "infeasible_moment_excess_m3": 2.396096087014832e-06,
+                "infeasible_moment_cells": 227,
+                "area_l1_m2": 0.00026920238345282365,
+                "moment_increment_l1_m3": 4.9961620253693406e-06,
+                "area_drift_m2": -7.860465750519907e-19,
+                "below_zero_m2": 1.3234889800848443e-23,
+                "above_capacity_m2": 4.512124181232924e-15
+              },
+              "native_moments_centred": {
+                "infeasible_moment_excess_m3": 1.6116750896955157e-07,
+                "infeasible_moment_cells": 122,
+                "area_l1_m2": 0.00026920238345282365,
+                "moment_increment_l1_m3": 4.020687401485716e-06,
+                "area_drift_m2": -7.860465750519907e-19,
+                "below_zero_m2": 1.3234889800848443e-23,
+                "above_capacity_m2": 4.512124181232924e-15
+              }
+            }
+          },
+          {
+            "dt_s": 0.004399993934884487,
+            "polygon_refinement_area_l1_m2": 6.59980494291696e-06,
+            "polygon_refinement_moment_l1_m3": 7.888543206789608e-08,
+            "traced_polygon_area_drift_m2": -1.06472431242511e-06,
+            "methods": {
+              "youngs": {
+                "infeasible_moment_excess_m3": 6.004687695691563e-07,
+                "infeasible_moment_cells": 198,
+                "area_l1_m2": 0.0002595899911978165,
+                "moment_increment_l1_m3": 3.8528743290506385e-06,
+                "area_drift_m2": -3.1509625637859973e-19,
+                "below_zero_m2": 4.494788157993075e-07,
+                "above_capacity_m2": 2.4895992385698396e-15
+              },
+              "youngs_limited": {
+                "infeasible_moment_excess_m3": 5.997055149100459e-07,
+                "infeasible_moment_cells": 198,
+                "area_l1_m2": 0.0002588666344078269,
+                "moment_increment_l1_m3": 3.852034148711502e-06,
+                "area_drift_m2": -1.2434443665693129e-18,
+                "below_zero_m2": 2.2499312661442353e-22,
+                "above_capacity_m2": 2.254327367140485e-15
+              },
+              "youngs_centred": {
+                "infeasible_moment_excess_m3": 7.75610494798698e-09,
+                "infeasible_moment_cells": 98,
+                "area_l1_m2": 0.0002588666344078269,
+                "moment_increment_l1_m3": 3.619837028084515e-06,
+                "area_drift_m2": -1.2434443665693129e-18,
+                "below_zero_m2": 2.2499312661442353e-22,
+                "above_capacity_m2": 2.254327367140485e-15
+              },
+              "native_moments": {
+                "infeasible_moment_excess_m3": 5.858393340723907e-07,
+                "infeasible_moment_cells": 205,
+                "area_l1_m2": 0.00011742454774827098,
+                "moment_increment_l1_m3": 1.7635252020209063e-06,
+                "area_drift_m2": -2.1345230270808369e-19,
+                "below_zero_m2": 5.010423350108559e-07,
+                "above_capacity_m2": 2.256441561376832e-15
+              },
+              "native_moments_limited": {
+                "infeasible_moment_excess_m3": 5.844355831146555e-07,
+                "infeasible_moment_cells": 205,
+                "area_l1_m2": 0.00011670386475322488,
+                "moment_increment_l1_m3": 1.7621456923294507e-06,
+                "area_drift_m2": -1.1689054672109345e-18,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 2.2542189469232365e-15
+              },
+              "native_moments_centred": {
+                "infeasible_moment_excess_m3": 7.82208869682196e-09,
+                "infeasible_moment_cells": 99,
+                "area_l1_m2": 0.00011670386475322488,
+                "moment_increment_l1_m3": 1.4953205902368866e-06,
+                "area_drift_m2": -1.1689054672109345e-18,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 2.2542189469232365e-15
+              }
+            }
+          },
+          {
+            "dt_s": 0.0021999969674422436,
+            "polygon_refinement_area_l1_m2": 3.883130733429108e-06,
+            "polygon_refinement_moment_l1_m3": 4.5614797102711e-08,
+            "traced_polygon_area_drift_m2": -5.049438866573028e-07,
+            "methods": {
+              "youngs": {
+                "infeasible_moment_excess_m3": 1.4650357885453539e-07,
+                "infeasible_moment_cells": 185,
+                "area_l1_m2": 0.00012519016241777455,
+                "moment_increment_l1_m3": 1.7698909611589656e-06,
+                "area_drift_m2": -7.115076756936123e-19,
+                "below_zero_m2": 1.0294473319424023e-07,
+                "above_capacity_m2": 1.2460735568375902e-15
+              },
+              "youngs_limited": {
+                "infeasible_moment_excess_m3": 1.4630033903390823e-07,
+                "infeasible_moment_cells": 185,
+                "area_l1_m2": 0.0001249842729512935,
+                "moment_increment_l1_m3": 1.7682117006712134e-06,
+                "area_drift_m2": -1.3383120566617945e-18,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 1.1263776369951906e-15
+              },
+              "youngs_centred": {
+                "infeasible_moment_excess_m3": 6.973141777903121e-10,
+                "infeasible_moment_cells": 71,
+                "area_l1_m2": 0.0001249842729512935,
+                "moment_increment_l1_m3": 1.7178743710735313e-06,
+                "area_drift_m2": -1.3383120566617945e-18,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 1.1263776369951906e-15
+              },
+              "native_moments": {
+                "infeasible_moment_excess_m3": 1.4378828139791859e-07,
+                "infeasible_moment_cells": 191,
+                "area_l1_m2": 5.364737370329339e-05,
+                "moment_increment_l1_m3": 7.151611650620641e-07,
+                "area_drift_m2": -7.233661369551725e-19,
+                "below_zero_m2": 6.666093201916483e-08,
+                "above_capacity_m2": 1.1278955200366703e-15
+              },
+              "native_moments_limited": {
+                "infeasible_moment_excess_m3": 1.4316734687307546e-07,
+                "infeasible_moment_cells": 191,
+                "area_l1_m2": 5.3514051839252796e-05,
+                "moment_increment_l1_m3": 7.142625243062842e-07,
+                "area_drift_m2": -1.3569467815013891e-18,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 1.1263776369951906e-15
+              },
+              "native_moments_centred": {
+                "infeasible_moment_excess_m3": 5.566388712252883e-10,
+                "infeasible_moment_cells": 59,
+                "area_l1_m2": 5.3514051839252796e-05,
+                "moment_increment_l1_m3": 6.368597539239124e-07,
+                "area_drift_m2": -1.3569467815013891e-18,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 1.1263776369951906e-15
+              }
+            }
+          }
+        ]
+      },
+      "MooNMD": {
+        "files_sha256": {
+          "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+          "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+        },
+        "runs": [
+          {
+            "dt_s": 0.008799987869768974,
+            "polygon_refinement_area_l1_m2": 6.394370205605441e-06,
+            "polygon_refinement_moment_l1_m3": 6.69609522043935e-08,
+            "traced_polygon_area_drift_m2": -6.34498714257087e-07,
+            "methods": {
+              "youngs": {
+                "infeasible_moment_excess_m3": 2.222949542784708e-06,
+                "infeasible_moment_cells": 172,
+                "area_l1_m2": 0.0003132528921689148,
+                "moment_increment_l1_m3": 8.799829895682435e-06,
+                "area_drift_m2": -2.168404344971009e-19,
+                "below_zero_m2": 4.233927505801094e-06,
+                "above_capacity_m2": 2.9136346156516456e-06
+              },
+              "youngs_limited": {
+                "infeasible_moment_excess_m3": 2.247737396413908e-06,
+                "infeasible_moment_cells": 172,
+                "area_l1_m2": 0.0003036237951694257,
+                "moment_increment_l1_m3": 8.886651543420218e-06,
+                "area_drift_m2": -7.589415207398531e-19,
+                "below_zero_m2": 1.7205356741102976e-21,
+                "above_capacity_m2": 4.806485071062738e-15
+              },
+              "youngs_centred": {
+                "infeasible_moment_excess_m3": 1.0501487706664783e-07,
+                "infeasible_moment_cells": 121,
+                "area_l1_m2": 0.0003036237951694257,
+                "moment_increment_l1_m3": 7.5395010845500705e-06,
+                "area_drift_m2": -7.589415207398531e-19,
+                "below_zero_m2": 1.7205356741102976e-21,
+                "above_capacity_m2": 4.806485071062738e-15
+              },
+              "native_moments": {
+                "infeasible_moment_excess_m3": 2.273035137301256e-06,
+                "infeasible_moment_cells": 228,
+                "area_l1_m2": 0.00019809418194349082,
+                "moment_increment_l1_m3": 4.169957025006171e-06,
+                "area_drift_m2": -2.371692252312041e-19,
+                "below_zero_m2": 4.299344751654258e-06,
+                "above_capacity_m2": 3.2056043406602456e-06
+              },
+              "native_moments_limited": {
+                "infeasible_moment_excess_m3": 2.293414892938418e-06,
+                "infeasible_moment_cells": 228,
+                "area_l1_m2": 0.0001884408575243151,
+                "moment_increment_l1_m3": 4.238684100316297e-06,
+                "area_drift_m2": -5.827586677109586e-19,
+                "below_zero_m2": 2.6469779601696886e-23,
+                "above_capacity_m2": 4.806485071062738e-15
+              },
+              "native_moments_centred": {
+                "infeasible_moment_excess_m3": 1.066917407714499e-07,
+                "infeasible_moment_cells": 140,
+                "area_l1_m2": 0.0001884408575243151,
+                "moment_increment_l1_m3": 2.9487552236121947e-06,
+                "area_drift_m2": -5.827586677109586e-19,
+                "below_zero_m2": 2.6469779601696886e-23,
+                "above_capacity_m2": 4.806485071062738e-15
+              }
+            }
+          },
+          {
+            "dt_s": 0.004399993934884487,
+            "polygon_refinement_area_l1_m2": 4.8420917068641e-06,
+            "polygon_refinement_moment_l1_m3": 5.491688846022115e-08,
+            "traced_polygon_area_drift_m2": -1.1956957900874092e-07,
+            "methods": {
+              "youngs": {
+                "infeasible_moment_excess_m3": 5.519411227661833e-07,
+                "infeasible_moment_cells": 163,
+                "area_l1_m2": 0.00012939388320236785,
+                "moment_increment_l1_m3": 3.6355980084955566e-06,
+                "area_drift_m2": -5.319366908757006e-19,
+                "below_zero_m2": 3.3767906245365663e-07,
+                "above_capacity_m2": 1.1495808871773744e-06
+              },
+              "youngs_limited": {
+                "infeasible_moment_excess_m3": 5.518302657333983e-07,
+                "infeasible_moment_cells": 163,
+                "area_l1_m2": 0.00012698668523481075,
+                "moment_increment_l1_m3": 3.635515056309824e-06,
+                "area_drift_m2": -1.5856456772600502e-18,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 2.4013993918381438e-15
+              },
+              "youngs_centred": {
+                "infeasible_moment_excess_m3": 1.0039647341692207e-08,
+                "infeasible_moment_cells": 90,
+                "area_l1_m2": 0.00012698668523481075,
+                "moment_increment_l1_m3": 3.3204040828008775e-06,
+                "area_drift_m2": -1.5856456772600502e-18,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 2.4013993918381438e-15
+              },
+              "native_moments": {
+                "infeasible_moment_excess_m3": 5.641082629895762e-07,
+                "infeasible_moment_cells": 206,
+                "area_l1_m2": 6.998117754940727e-05,
+                "moment_increment_l1_m3": 1.2312129619437341e-06,
+                "area_drift_m2": -1.8295911660692887e-19,
+                "below_zero_m2": 3.459534007029807e-07,
+                "above_capacity_m2": 9.94873489404218e-07
+              },
+              "native_moments_limited": {
+                "infeasible_moment_excess_m3": 5.653165868880945e-07,
+                "infeasible_moment_cells": 206,
+                "area_l1_m2": 6.786478651792924e-05,
+                "moment_increment_l1_m3": 1.2307341013301667e-06,
+                "area_drift_m2": -1.3992984288641042e-18,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 2.4013993918381438e-15
+              },
+              "native_moments_centred": {
+                "infeasible_moment_excess_m3": 1.0407338520802622e-08,
+                "infeasible_moment_cells": 117,
+                "area_l1_m2": 6.786478651792924e-05,
+                "moment_increment_l1_m3": 9.217559743223513e-07,
+                "area_drift_m2": -1.3992984288641042e-18,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 2.4013993918381438e-15
+              }
+            }
+          },
+          {
+            "dt_s": 0.0021999969674422436,
+            "polygon_refinement_area_l1_m2": 2.8518409659061116e-06,
+            "polygon_refinement_moment_l1_m3": 2.8179010403053792e-08,
+            "traced_polygon_area_drift_m2": 1.0259317612038149e-07,
+            "methods": {
+              "youngs": {
+                "infeasible_moment_excess_m3": 1.3664837454888135e-07,
+                "infeasible_moment_cells": 153,
+                "area_l1_m2": 5.8452309548518385e-05,
+                "moment_increment_l1_m3": 1.6410234392370933e-06,
+                "area_drift_m2": -3.8455295805345235e-19,
+                "below_zero_m2": 2.238735178473643e-08,
+                "above_capacity_m2": 1.2941579231873224e-15
+              },
+              "youngs_limited": {
+                "infeasible_moment_excess_m3": 1.3676164630338063e-07,
+                "infeasible_moment_cells": 153,
+                "area_l1_m2": 5.8418683354827804e-05,
+                "moment_increment_l1_m3": 1.6416518514286726e-06,
+                "area_drift_m2": -9.994988777600744e-19,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 1.199940754398332e-15
+              },
+              "youngs_centred": {
+                "infeasible_moment_excess_m3": 1.1605722211828433e-09,
+                "infeasible_moment_cells": 58,
+                "area_l1_m2": 5.8418683354827804e-05,
+                "moment_increment_l1_m3": 1.57180388064544e-06,
+                "area_drift_m2": -9.994988777600744e-19,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 1.199940754398332e-15
+              },
+              "native_moments": {
+                "infeasible_moment_excess_m3": 1.394301218545796e-07,
+                "infeasible_moment_cells": 191,
+                "area_l1_m2": 2.8058688593543325e-05,
+                "moment_increment_l1_m3": 4.093979844180507e-07,
+                "area_drift_m2": -4.929731753020028e-19,
+                "below_zero_m2": 2.7413450321252042e-08,
+                "above_capacity_m2": 1.207801220148852e-15
+              },
+              "native_moments_limited": {
+                "infeasible_moment_excess_m3": 1.3951755531216607e-07,
+                "infeasible_moment_cells": 191,
+                "area_l1_m2": 2.8024017461699744e-05,
+                "moment_increment_l1_m3": 4.0960778166718797e-07,
+                "area_drift_m2": -1.0079692072326174e-18,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 1.1998865442897078e-15
+              },
+              "native_moments_centred": {
+                "infeasible_moment_excess_m3": 1.1287835416428687e-09,
+                "infeasible_moment_cells": 66,
+                "area_l1_m2": 2.8024017461699744e-05,
+                "moment_increment_l1_m3": 3.2604890526417505e-07,
+                "area_drift_m2": -1.0079692072326174e-18,
+                "below_zero_m2": 0.0,
+                "above_capacity_m2": 1.1998865442897078e-15
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+]

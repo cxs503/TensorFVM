@@ -1099,3 +1099,101 @@ def test_native_polygon_subcell_moments_for_offcentre_rectangle():
     assert float(f[0,0]) == pytest.approx(.25)
     assert m[0,0].tolist() == pytest.approx([0.,.0625])
     assert float(m[1:].abs().sum()) == 0.
+
+
+def test_frozen_mac_characteristics_cross_cells_at_exact_affine_times():
+    import numpy as np
+    from scripts.verify_hysing_mac_characteristics import characteristic_step
+
+    u = np.tile([.5,1.,2.,2.],(3,1))
+    v = np.zeros((4,3))
+    time = 2*np.log(1./.75)+np.log(2.)+.25
+    observed = characteristic_step([[.5,1.5]],u,v,1.,1.,time)
+    np.testing.assert_allclose(observed,[[2.5,1.5]],atol=1.e-14,rtol=0.)
+    # Forward then backward in the same autonomous field returns the marker.
+    np.testing.assert_allclose(characteristic_step(observed,-u,-v,1.,1.,time),[[.5,1.5]],atol=1.e-14,rtol=0.)
+
+
+def test_frozen_mac_characteristics_resolve_oblique_strain_and_stagnation():
+    import numpy as np
+    from scripts.verify_hysing_mac_characteristics import characteristic_step
+
+    u = np.tile(np.arange(6),(5,1))
+    v = -np.tile(np.arange(6)[:,None],(1,5))
+    points = np.array([[.75,3.25],[1.,2.],[0.,0.]])
+    end = characteristic_step(points,u,v,1.,1.,.75)
+    np.testing.assert_allclose(end,points*np.exp([.75,-.75]),atol=2.e-15,rtol=0.)
+
+
+def test_characteristic_circulation_flags_only_the_unresolved_marker():
+    import numpy as np
+    from scripts.verify_hysing_mac_characteristics import characteristic_step
+
+    u = np.array([[1.,1.,1.],[-1.,-1.,-1.]])
+    v = np.array([[-1.,1.],[-1.,1.],[-1.,1.]])
+    p = np.array([[1.-1.e-8,1.-1.e-8],[.5,.5]])
+    with pytest.raises(ArithmeticError,match="corner"):
+        characteristic_step(p,u,v,1.,1.,.1)
+    flags = np.zeros(2,dtype=bool)
+    end = characteristic_step(p,u,v,1.,1.,.1,unresolved=flags)
+    assert flags.tolist() == [True,False]
+    np.testing.assert_allclose(end[1],[.6,.4])
+
+
+@pytest.mark.parametrize("axis", [0,1])
+def test_native_swept_faces_recover_triangular_opposed_streams(axis):
+    import numpy as np
+    from scripts.verify_hysing_native_moment_flux import native_flux
+
+    rectangle = [[(0.,0.),(2.,0.),(2.,2.),(0.,2.)]]
+    edges = np.tile([-.5,.5],(2,3,1))
+    if axis==0:
+        edges=edges.transpose(1,0,2)
+    flux=native_flux(rectangle,edges,1.,axis)
+    for sign,k in ((1,0),(-1,1)):
+        np.testing.assert_allclose(flux[k,...,0],.125)
+        np.testing.assert_allclose(flux[k,...,1:],sign/24.)
+
+
+def test_unsplit_moment_trial_preserves_constant_phase_in_closed_mac_curl():
+    import torch
+    from scripts.verify_hysing_moment_step import trial
+
+    f=torch.ones((4,5),dtype=torch.float64)
+    m=torch.zeros((*f.shape,2),dtype=f.dtype)
+    psi=torch.zeros((5,6),dtype=f.dtype)
+    psi[2,2]=.15
+    u,v=psi.diff(dim=0),-psi.diff(dim=1)
+    new,updated=trial(f,m,u,v,.1,1.)
+    torch.testing.assert_close(new,f,atol=1.e-14,rtol=0.)
+    torch.testing.assert_close(updated,m,atol=1.e-14,rtol=0.)
+
+
+def test_shared_phase_limiter_bounds_donor_and_receiver_and_scales_tangent_flux():
+    import torch
+    from scripts.verify_hysing_moment_step import limit_fluxes
+
+    f=torch.tensor([[.1,.8,.99]],dtype=torch.float64)
+    high=f.new_tensor([[0.,.25,.15,0.]])
+    tangent=.3*high
+    _,flux,first,_=limit_fluxes(f,[(1,high,tangent,torch.zeros_like(high))])[0]
+    torch.testing.assert_close(flux,f.new_tensor([[0.,.1,.01,0.]]))
+    torch.testing.assert_close(first,.3*flux)
+    after=f-flux.diff(dim=1)
+    torch.testing.assert_close(after,f.new_tensor([[0.,.89,1.]]))
+    assert float(after.sum())==pytest.approx(float(f.sum()))
+
+
+def test_time_centred_phase_velocity_source_translates_a_boundary_strip():
+    import torch
+    from scripts.verify_hysing_moment_step import trial
+
+    f=torch.tensor([[0.,.5,0.,0.]],dtype=torch.float64)
+    m=torch.zeros((*f.shape,2),dtype=f.dtype)
+    m[0,1,0]=.125
+    u=f.new_tensor([[0.,1.,1.,1.,0.]])
+    v=f.new_zeros((2,4))
+    _,_,(new,centred)=trial(f,m,u,v,.2,1.,compare_limiter=True)
+    torch.testing.assert_close(new,f.new_tensor([[0.,.3,.2,0.]]),atol=2e-15,rtol=0.)
+    torch.testing.assert_close(centred[...,0],f.new_tensor([[0.,.105,-.08,0.]]),atol=2e-15,rtol=0.)
+    assert float(centred[...,1].abs().max()) < 2.e-15

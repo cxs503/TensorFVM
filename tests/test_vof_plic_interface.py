@@ -1179,3 +1179,11 @@ def test_sheared_general_moments_obey_integrated_velocity_and_boundary_flux(axis
     observed = (centres*a[...,None]+b).sum((0,1))+7*ledger["periodic_crossings"]
     torch.testing.assert_close(observed,expected,atol=2.e-13,rtol=0.)
     assert float(a.sum()) == pytest.approx(float(f.sum()),abs=1.e-13)
+
+
+def test_phase_face_transfer_integrates_counterflow_donor_area_and_both_moments():
+    from scripts.verify_plic_moment_face_flux import measure
+    result = measure()
+    assert result["opposed_faces_per_axis"] >= 64
+    for run in result["runs"]:
+        assert max(run[k] for k in ("max_area_error","max_normal_moment_error","max_tangent_moment_error")) < 1.e-13

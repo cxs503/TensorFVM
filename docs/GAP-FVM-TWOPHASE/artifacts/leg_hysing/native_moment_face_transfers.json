@@ -1,0 +1,1002 @@
+{
+  "plane_control": {
+    "seed": 318,
+    "opposed_faces_per_axis": 98,
+    "runs": [
+      {
+        "axis": 0,
+        "sign": "positive",
+        "faces": 192,
+        "max_area_error": 3.3306690738754696e-16,
+        "max_normal_moment_error": 1.0408340855860843e-16,
+        "max_tangent_moment_error": 9.71445146547012e-17
+      },
+      {
+        "axis": 0,
+        "sign": "negative",
+        "faces": 192,
+        "max_area_error": 2.7755575615628914e-16,
+        "max_normal_moment_error": 9.71445146547012e-17,
+        "max_tangent_moment_error": 1.1796119636642288e-16
+      },
+      {
+        "axis": 1,
+        "sign": "positive",
+        "faces": 192,
+        "max_area_error": 3.3306690738754696e-16,
+        "max_normal_moment_error": 1.0408340855860843e-16,
+        "max_tangent_moment_error": 9.71445146547012e-17
+      },
+      {
+        "axis": 1,
+        "sign": "negative",
+        "faces": 192,
+        "max_area_error": 2.7755575615628914e-16,
+        "max_normal_moment_error": 9.71445146547012e-17,
+        "max_tangent_moment_error": 1.1796119636642288e-16
+      }
+    ]
+  },
+  "original_shape_runs": [
+    {
+      "cpd": 16,
+      "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+      "velocity_time_s": 3.0,
+      "trial_dt_s": 0.023981086126679447,
+      "groups": {
+        "TP2D": {
+          "files_sha256": {
+            "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+            "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+          },
+          "runs": [
+            {
+              "axis": 1,
+              "sign": "positive",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.0010997529683394885,
+              "mixed_area_l1_m2": 4.161817326268559e-05,
+              "mixed_donor_moment_l1_m3": [
+                5.942315979351918e-07,
+                5.030716525104385e-07
+              ],
+              "max_cell_area_error": 0.008391053911303237
+            },
+            {
+              "axis": 1,
+              "sign": "negative",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.0010983775217779154,
+              "mixed_area_l1_m2": 4.120370616609448e-05,
+              "mixed_donor_moment_l1_m3": [
+                5.882468723524493e-07,
+                4.869800911035318e-07
+              ],
+              "max_cell_area_error": 0.009182319229505242
+            },
+            {
+              "axis": 1,
+              "sign": "positive",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.0010997529683394885,
+              "mixed_area_l1_m2": 3.272843621373319e-05,
+              "mixed_donor_moment_l1_m3": [
+                4.783053988775764e-07,
+                1.9721475422434408e-07
+              ],
+              "max_cell_area_error": 0.02113654375193342
+            },
+            {
+              "axis": 1,
+              "sign": "negative",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.0010983775217779154,
+              "mixed_area_l1_m2": 2.609912328626018e-05,
+              "mixed_donor_moment_l1_m3": [
+                3.8254235395790527e-07,
+                1.8856136553046075e-07
+              ],
+              "max_cell_area_error": 0.013592868873279935
+            },
+            {
+              "axis": 0,
+              "sign": "positive",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.0039207623387454565,
+              "mixed_area_l1_m2": 6.000926152696784e-05,
+              "mixed_donor_moment_l1_m3": [
+                7.516671122546694e-07,
+                5.031013937858949e-07
+              ],
+              "max_cell_area_error": 0.024555720188539742
+            },
+            {
+              "axis": 0,
+              "sign": "negative",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.002075718878379506,
+              "mixed_area_l1_m2": 8.02866483208468e-05,
+              "mixed_donor_moment_l1_m3": [
+                5.200473833257461e-07,
+                1.14143628298311e-06
+              ],
+              "max_cell_area_error": 0.01917611522579299
+            },
+            {
+              "axis": 0,
+              "sign": "positive",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.0039207623387454565,
+              "mixed_area_l1_m2": 2.1159970957938046e-05,
+              "mixed_donor_moment_l1_m3": [
+                2.5636924138797175e-07,
+                2.4975284602773066e-07
+              ],
+              "max_cell_area_error": 0.006301745436200323
+            },
+            {
+              "axis": 0,
+              "sign": "negative",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.002075718878379506,
+              "mixed_area_l1_m2": 2.6469965120747847e-05,
+              "mixed_donor_moment_l1_m3": [
+                3.1518511145553967e-07,
+                3.822077722756035e-07
+              ],
+              "max_cell_area_error": 0.004583533052065346
+            }
+          ]
+        },
+        "FreeLIFE": {
+          "files_sha256": {
+            "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+            "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+          },
+          "runs": [
+            {
+              "axis": 1,
+              "sign": "positive",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.0010636340826944975,
+              "mixed_area_l1_m2": 7.246321821208707e-05,
+              "mixed_donor_moment_l1_m3": [
+                1.0510069881857714e-06,
+                6.871346586827786e-07
+              ],
+              "max_cell_area_error": 0.010933730700541947
+            },
+            {
+              "axis": 1,
+              "sign": "negative",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.0011019402013559536,
+              "mixed_area_l1_m2": 6.0443852754106834e-05,
+              "mixed_donor_moment_l1_m3": [
+                8.78933213836359e-07,
+                5.794648030799959e-07
+              ],
+              "max_cell_area_error": 0.011636916579167947
+            },
+            {
+              "axis": 1,
+              "sign": "positive",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.0010636340826944975,
+              "mixed_area_l1_m2": 7.167494319183065e-05,
+              "mixed_donor_moment_l1_m3": [
+                1.066821315179091e-06,
+                4.6885500983396855e-07
+              ],
+              "max_cell_area_error": 0.02450992375864502
+            },
+            {
+              "axis": 1,
+              "sign": "negative",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.0011019402013559536,
+              "mixed_area_l1_m2": 5.8903825466214874e-05,
+              "mixed_donor_moment_l1_m3": [
+                8.781302107797036e-07,
+                3.2030891273188725e-07
+              ],
+              "max_cell_area_error": 0.026468296142777542
+            },
+            {
+              "axis": 0,
+              "sign": "positive",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.003364247906495108,
+              "mixed_area_l1_m2": 0.0002343481420922581,
+              "mixed_donor_moment_l1_m3": [
+                2.208896654786355e-06,
+                2.7213544409011768e-06
+              ],
+              "max_cell_area_error": 0.07759316670114624
+            },
+            {
+              "axis": 0,
+              "sign": "negative",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.0021356369422676777,
+              "mixed_area_l1_m2": 0.0006822612382232031,
+              "mixed_donor_moment_l1_m3": [
+                3.3720061307232527e-06,
+                9.58323943286071e-06
+              ],
+              "max_cell_area_error": 0.07200551228842177
+            },
+            {
+              "axis": 0,
+              "sign": "positive",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.003364247906495108,
+              "mixed_area_l1_m2": 2.90676943086904e-05,
+              "mixed_donor_moment_l1_m3": [
+                4.922088806793693e-07,
+                5.207572406219852e-07
+              ],
+              "max_cell_area_error": 0.008671480402058646
+            },
+            {
+              "axis": 0,
+              "sign": "negative",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.0021356369422676777,
+              "mixed_area_l1_m2": 0.00017539619464772624,
+              "mixed_donor_moment_l1_m3": [
+                1.6688776279599332e-06,
+                2.433825944398509e-06
+              ],
+              "max_cell_area_error": 0.03857131031838183
+            }
+          ]
+        },
+        "MooNMD": {
+          "files_sha256": {
+            "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+            "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+          },
+          "runs": [
+            {
+              "axis": 1,
+              "sign": "positive",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.0010706063955411395,
+              "mixed_area_l1_m2": 0.00010297023686302052,
+              "mixed_donor_moment_l1_m3": [
+                1.4736768136495682e-06,
+                8.483910832337381e-07
+              ],
+              "max_cell_area_error": 0.04668922849712344
+            },
+            {
+              "axis": 1,
+              "sign": "negative",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.0010706113569057822,
+              "mixed_area_l1_m2": 0.00010293549747108271,
+              "mixed_donor_moment_l1_m3": [
+                1.4731368691044116e-06,
+                8.47969268835706e-07
+              ],
+              "max_cell_area_error": 0.0466803883327958
+            },
+            {
+              "axis": 1,
+              "sign": "positive",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.0010706063955411395,
+              "mixed_area_l1_m2": 0.00011753109530192923,
+              "mixed_donor_moment_l1_m3": [
+                1.724100241244504e-06,
+                7.950310553176965e-07
+              ],
+              "max_cell_area_error": 0.038277989226521036
+            },
+            {
+              "axis": 1,
+              "sign": "negative",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.0010706113569057822,
+              "mixed_area_l1_m2": 0.00011750784083006696,
+              "mixed_donor_moment_l1_m3": [
+                1.7237811259027838e-06,
+                7.957896138339065e-07
+              ],
+              "max_cell_area_error": 0.03827916202687199
+            },
+            {
+              "axis": 0,
+              "sign": "positive",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.003918736194139651,
+              "mixed_area_l1_m2": 8.579184312433903e-05,
+              "mixed_donor_moment_l1_m3": [
+                1.1061550832196097e-06,
+                1.340008261671421e-06
+              ],
+              "max_cell_area_error": 0.021348671006525727
+            },
+            {
+              "axis": 0,
+              "sign": "negative",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.0026893247985997635,
+              "mixed_area_l1_m2": 0.0005901079531404382,
+              "mixed_donor_moment_l1_m3": [
+                2.497959926601469e-06,
+                8.241152988913121e-06
+              ],
+              "max_cell_area_error": 0.07285557513933216
+            },
+            {
+              "axis": 0,
+              "sign": "positive",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.003918736194139651,
+              "mixed_area_l1_m2": 1.4959272748477158e-05,
+              "mixed_donor_moment_l1_m3": [
+                2.039650220050517e-07,
+                2.0924470548956983e-07
+              ],
+              "max_cell_area_error": 0.003297244653030555
+            },
+            {
+              "axis": 0,
+              "sign": "negative",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.0026893247985997635,
+              "mixed_area_l1_m2": 8.482846210391493e-05,
+              "mixed_donor_moment_l1_m3": [
+                9.493303534764056e-07,
+                1.2276844475884017e-06
+              ],
+              "max_cell_area_error": 0.01421321058505787
+            }
+          ]
+        }
+      }
+    },
+    {
+      "cpd": 32,
+      "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+      "velocity_time_s": 3.0,
+      "trial_dt_s": 0.008799987869768974,
+      "groups": {
+        "TP2D": {
+          "files_sha256": {
+            "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+            "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+          },
+          "runs": [
+            {
+              "axis": 1,
+              "sign": "positive",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.0004923244812042564,
+              "mixed_area_l1_m2": 1.3679785721655755e-05,
+              "mixed_donor_moment_l1_m3": [
+                9.974641109929682e-08,
+                5.624860552749368e-08
+              ],
+              "max_cell_area_error": 0.009337007438439897
+            },
+            {
+              "axis": 1,
+              "sign": "negative",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.00047989787369582274,
+              "mixed_area_l1_m2": 1.3433943849989612e-05,
+              "mixed_donor_moment_l1_m3": [
+                9.802263994423043e-08,
+                5.571068462908592e-08
+              ],
+              "max_cell_area_error": 0.0085563622059662
+            },
+            {
+              "axis": 1,
+              "sign": "positive",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.0004923244812042564,
+              "mixed_area_l1_m2": 5.169795578099574e-06,
+              "mixed_donor_moment_l1_m3": [
+                3.750900028121554e-08,
+                2.760298523888867e-08
+              ],
+              "max_cell_area_error": 0.00488706742587113
+            },
+            {
+              "axis": 1,
+              "sign": "negative",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.00047989787369582274,
+              "mixed_area_l1_m2": 5.1622479854292824e-06,
+              "mixed_donor_moment_l1_m3": [
+                3.746673937159788e-08,
+                2.652797175981005e-08
+              ],
+              "max_cell_area_error": 0.005114722923053811
+            },
+            {
+              "axis": 0,
+              "sign": "positive",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.0015590591807998285,
+              "mixed_area_l1_m2": 2.7085519603479288e-05,
+              "mixed_donor_moment_l1_m3": [
+                1.3914993100550954e-07,
+                1.9002409155997183e-07
+              ],
+              "max_cell_area_error": 0.023866487667813185
+            },
+            {
+              "axis": 0,
+              "sign": "negative",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.0008197815387124467,
+              "mixed_area_l1_m2": 1.1703783453992887e-05,
+              "mixed_donor_moment_l1_m3": [
+                6.771769932149976e-08,
+                8.403586989322622e-08
+              ],
+              "max_cell_area_error": 0.005248941915559911
+            },
+            {
+              "axis": 0,
+              "sign": "positive",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.0015590591807998285,
+              "mixed_area_l1_m2": 3.6942598096987536e-06,
+              "mixed_donor_moment_l1_m3": [
+                2.8071259526849477e-08,
+                2.722230239783386e-08
+              ],
+              "max_cell_area_error": 0.003988419762973286
+            },
+            {
+              "axis": 0,
+              "sign": "negative",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.0008197815387124467,
+              "mixed_area_l1_m2": 9.068451964704122e-06,
+              "mixed_donor_moment_l1_m3": [
+                6.31846928867872e-08,
+                6.615508636214832e-08
+              ],
+              "max_cell_area_error": 0.0048365053457938055
+            }
+          ]
+        },
+        "FreeLIFE": {
+          "files_sha256": {
+            "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+            "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+          },
+          "runs": [
+            {
+              "axis": 1,
+              "sign": "positive",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.00045253899700789643,
+              "mixed_area_l1_m2": 5.5471449186434004e-05,
+              "mixed_donor_moment_l1_m3": [
+                4.1460284778164176e-07,
+                2.0385140984440753e-07
+              ],
+              "max_cell_area_error": 0.029517602345746716
+            },
+            {
+              "axis": 1,
+              "sign": "negative",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.0004974885655499456,
+              "mixed_area_l1_m2": 4.9035132426824424e-05,
+              "mixed_donor_moment_l1_m3": [
+                3.677801893454996e-07,
+                1.889024764319187e-07
+              ],
+              "max_cell_area_error": 0.02207298838613473
+            },
+            {
+              "axis": 1,
+              "sign": "positive",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.00045253899700789643,
+              "mixed_area_l1_m2": 2.904018354841647e-05,
+              "mixed_donor_moment_l1_m3": [
+                2.1990003232213514e-07,
+                6.715517818470153e-08
+              ],
+              "max_cell_area_error": 0.020359712131934965
+            },
+            {
+              "axis": 1,
+              "sign": "negative",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.0004974885655499456,
+              "mixed_area_l1_m2": 2.4951337787620305e-05,
+              "mixed_donor_moment_l1_m3": [
+                1.8858921013019576e-07,
+                7.914681201011936e-08
+              ],
+              "max_cell_area_error": 0.02013940722946577
+            },
+            {
+              "axis": 0,
+              "sign": "positive",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.0015314263168193915,
+              "mixed_area_l1_m2": 5.204794914509965e-05,
+              "mixed_donor_moment_l1_m3": [
+                2.7369885728908187e-07,
+                3.4925594928651346e-07
+              ],
+              "max_cell_area_error": 0.0477355800554608
+            },
+            {
+              "axis": 0,
+              "sign": "negative",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.0010408607954754021,
+              "mixed_area_l1_m2": 0.00025550330658627527,
+              "mixed_donor_moment_l1_m3": [
+                9.630196927209133e-07,
+                1.8033714292325334e-06
+              ],
+              "max_cell_area_error": 0.08310314473892788
+            },
+            {
+              "axis": 0,
+              "sign": "positive",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.0015314263168193915,
+              "mixed_area_l1_m2": 8.891484043597988e-06,
+              "mixed_donor_moment_l1_m3": [
+                4.6947551941685005e-08,
+                6.564388456112879e-08
+              ],
+              "max_cell_area_error": 0.005172659610883229
+            },
+            {
+              "axis": 0,
+              "sign": "negative",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.0010408607954754021,
+              "mixed_area_l1_m2": 4.299310645185716e-05,
+              "mixed_donor_moment_l1_m3": [
+                2.2745890928481211e-07,
+                3.100111021753288e-07
+              ],
+              "max_cell_area_error": 0.01775948423280439
+            }
+          ]
+        },
+        "MooNMD": {
+          "files_sha256": {
+            "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+            "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+          },
+          "runs": [
+            {
+              "axis": 1,
+              "sign": "positive",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.0004580506470618268,
+              "mixed_area_l1_m2": 1.7414586475797952e-05,
+              "mixed_donor_moment_l1_m3": [
+                1.3041194581010255e-07,
+                8.526296630991085e-08
+              ],
+              "max_cell_area_error": 0.00879036114738337
+            },
+            {
+              "axis": 1,
+              "sign": "negative",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.00045627795742464125,
+              "mixed_area_l1_m2": 1.853578197744868e-05,
+              "mixed_donor_moment_l1_m3": [
+                1.3929956026896814e-07,
+                8.270907314742888e-08
+              ],
+              "max_cell_area_error": 0.010028424884969071
+            },
+            {
+              "axis": 1,
+              "sign": "positive",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.0004580506470618268,
+              "mixed_area_l1_m2": 1.672769107247952e-05,
+              "mixed_donor_moment_l1_m3": [
+                1.2711359230640894e-07,
+                1.2891933985228861e-08
+              ],
+              "max_cell_area_error": 0.02388793738783236
+            },
+            {
+              "axis": 1,
+              "sign": "negative",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.00045627795742464125,
+              "mixed_area_l1_m2": 1.9405174266736005e-05,
+              "mixed_donor_moment_l1_m3": [
+                1.47390413520061e-07,
+                2.1344058189200083e-08
+              ],
+              "max_cell_area_error": 0.02629999698934466
+            },
+            {
+              "axis": 0,
+              "sign": "positive",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.0015647484776626609,
+              "mixed_area_l1_m2": 2.1764152612989666e-05,
+              "mixed_donor_moment_l1_m3": [
+                1.1084120440841e-07,
+                1.473613431544707e-07
+              ],
+              "max_cell_area_error": 0.0349046480467
+            },
+            {
+              "axis": 0,
+              "sign": "negative",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.0013001408309098112,
+              "mixed_area_l1_m2": 0.00023692285026132677,
+              "mixed_donor_moment_l1_m3": [
+                8.971074087548151e-07,
+                1.6885155468188713e-06
+              ],
+              "max_cell_area_error": 0.047876678754860416
+            },
+            {
+              "axis": 0,
+              "sign": "positive",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.0015647484776626609,
+              "mixed_area_l1_m2": 3.4120352507978774e-06,
+              "mixed_donor_moment_l1_m3": [
+                1.4910627034161746e-08,
+                2.3906782024534114e-08
+              ],
+              "max_cell_area_error": 0.003393027145787597
+            },
+            {
+              "axis": 0,
+              "sign": "negative",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.0013001408309098112,
+              "mixed_area_l1_m2": 9.406918024822343e-06,
+              "mixed_donor_moment_l1_m3": [
+                1.6174277560537564e-07,
+                6.577606935264919e-08
+              ],
+              "max_cell_area_error": 0.005232827262593005
+            }
+          ]
+        }
+      }
+    },
+    {
+      "cpd": 64,
+      "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+      "velocity_time_s": 3.0,
+      "trial_dt_s": 0.003111265548536501,
+      "groups": {
+        "TP2D": {
+          "files_sha256": {
+            "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+            "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+          },
+          "runs": [
+            {
+              "axis": 1,
+              "sign": "positive",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.00016446279689852494,
+              "mixed_area_l1_m2": 3.264678435723829e-06,
+              "mixed_donor_moment_l1_m3": [
+                1.2111665011325827e-08,
+                7.258861017325678e-09
+              ],
+              "max_cell_area_error": 0.0038024798658230804
+            },
+            {
+              "axis": 1,
+              "sign": "negative",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.00016126326267894373,
+              "mixed_area_l1_m2": 3.1750850325662714e-06,
+              "mixed_donor_moment_l1_m3": [
+                1.1771110328154782e-08,
+                6.92292021053612e-09
+              ],
+              "max_cell_area_error": 0.003725234278634579
+            },
+            {
+              "axis": 1,
+              "sign": "positive",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.00016446279689852494,
+              "mixed_area_l1_m2": 1.442073426242874e-06,
+              "mixed_donor_moment_l1_m3": [
+                5.4797738254818405e-09,
+                2.38618683578938e-09
+              ],
+              "max_cell_area_error": 0.010296213147669974
+            },
+            {
+              "axis": 1,
+              "sign": "negative",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.00016126326267894373,
+              "mixed_area_l1_m2": 1.3483767934052028e-06,
+              "mixed_donor_moment_l1_m3": [
+                5.1192510281204326e-09,
+                2.2335391419197497e-09
+              ],
+              "max_cell_area_error": 0.00999508231863768
+            },
+            {
+              "axis": 0,
+              "sign": "positive",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.0004991731730899681,
+              "mixed_area_l1_m2": 3.300402056068346e-06,
+              "mixed_donor_moment_l1_m3": [
+                5.7994100068687626e-09,
+                1.2369702839849872e-08
+              ],
+              "max_cell_area_error": 0.007503728265700866
+            },
+            {
+              "axis": 0,
+              "sign": "negative",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.00029787302594109924,
+              "mixed_area_l1_m2": 4.3025159325882556e-06,
+              "mixed_donor_moment_l1_m3": [
+                7.802691165036418e-09,
+                1.5788068660389523e-08
+              ],
+              "max_cell_area_error": 0.007055274876489194
+            },
+            {
+              "axis": 0,
+              "sign": "positive",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.0004991731730899681,
+              "mixed_area_l1_m2": 2.839336131227854e-07,
+              "mixed_donor_moment_l1_m3": [
+                7.418286548151687e-10,
+                1.0485745854232064e-09
+              ],
+              "max_cell_area_error": 0.0003873921964812621
+            },
+            {
+              "axis": 0,
+              "sign": "negative",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.00029787302594109924,
+              "mixed_area_l1_m2": 2.092671009754428e-06,
+              "mixed_donor_moment_l1_m3": [
+                4.491945812954022e-09,
+                7.727525699440181e-09
+              ],
+              "max_cell_area_error": 0.005390479856498112
+            }
+          ]
+        },
+        "FreeLIFE": {
+          "files_sha256": {
+            "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+            "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+          },
+          "runs": [
+            {
+              "axis": 1,
+              "sign": "positive",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.0001794338110234949,
+              "mixed_area_l1_m2": 1.242532876520411e-05,
+              "mixed_donor_moment_l1_m3": [
+                4.714696332742632e-08,
+                1.8697377332909634e-08
+              ],
+              "max_cell_area_error": 0.023321010345426052
+            },
+            {
+              "axis": 1,
+              "sign": "negative",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.00017245587508680192,
+              "mixed_area_l1_m2": 1.2642335696590631e-05,
+              "mixed_donor_moment_l1_m3": [
+                4.7888827819103704e-08,
+                2.079062537805274e-08
+              ],
+              "max_cell_area_error": 0.0194508714250817
+            },
+            {
+              "axis": 1,
+              "sign": "positive",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.0001794338110234949,
+              "mixed_area_l1_m2": 8.180499393084387e-06,
+              "mixed_donor_moment_l1_m3": [
+                3.134328748333833e-08,
+                5.8637924858902174e-09
+              ],
+              "max_cell_area_error": 0.012362364581454564
+            },
+            {
+              "axis": 1,
+              "sign": "negative",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.00017245587508680192,
+              "mixed_area_l1_m2": 5.357440445031029e-06,
+              "mixed_donor_moment_l1_m3": [
+                2.0486568831385702e-08,
+                8.610999817464011e-09
+              ],
+              "max_cell_area_error": 0.016814040773477486
+            },
+            {
+              "axis": 0,
+              "sign": "positive",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.0005534818850847188,
+              "mixed_area_l1_m2": 3.5688847355120264e-06,
+              "mixed_donor_moment_l1_m3": [
+                7.972849706354927e-09,
+                1.3058956536701105e-08
+              ],
+              "max_cell_area_error": 0.006321486917561056
+            },
+            {
+              "axis": 0,
+              "sign": "negative",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.0005162821435690697,
+              "mixed_area_l1_m2": 7.072159544285792e-05,
+              "mixed_donor_moment_l1_m3": [
+                1.0604126365938856e-07,
+                2.576421402921796e-07
+              ],
+              "max_cell_area_error": 0.05420258897699311
+            },
+            {
+              "axis": 0,
+              "sign": "positive",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.0005534818850847188,
+              "mixed_area_l1_m2": 1.8644559626545996e-06,
+              "mixed_donor_moment_l1_m3": [
+                3.185722012931968e-09,
+                6.7151605296537905e-09
+              ],
+              "max_cell_area_error": 0.006155026561239507
+            },
+            {
+              "axis": 0,
+              "sign": "negative",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.0005162821435690697,
+              "mixed_area_l1_m2": 1.4392662182094982e-05,
+              "mixed_donor_moment_l1_m3": [
+                4.4338866282357647e-08,
+                5.2937523233476794e-08
+              ],
+              "max_cell_area_error": 0.026700491850720674
+            }
+          ]
+        },
+        "MooNMD": {
+          "files_sha256": {
+            "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+            "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+          },
+          "runs": [
+            {
+              "axis": 1,
+              "sign": "positive",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.00015710795996099744,
+              "mixed_area_l1_m2": 8.099934497790648e-06,
+              "mixed_donor_moment_l1_m3": [
+                3.081770744759536e-08,
+                1.3463555629243135e-08
+              ],
+              "max_cell_area_error": 0.01245255200544932
+            },
+            {
+              "axis": 1,
+              "sign": "negative",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.00015713858907589182,
+              "mixed_area_l1_m2": 8.224609528748425e-06,
+              "mixed_donor_moment_l1_m3": [
+                3.1295406263861556e-08,
+                1.3662350484524952e-08
+              ],
+              "max_cell_area_error": 0.01230290735097293
+            },
+            {
+              "axis": 1,
+              "sign": "positive",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.00015710795996099744,
+              "mixed_area_l1_m2": 5.904385835493157e-06,
+              "mixed_donor_moment_l1_m3": [
+                2.2745023817890154e-08,
+                3.2458816015820545e-09
+              ],
+              "max_cell_area_error": 0.009386138143301906
+            },
+            {
+              "axis": 1,
+              "sign": "negative",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.00015713858907589182,
+              "mixed_area_l1_m2": 6.03925822301543e-06,
+              "mixed_donor_moment_l1_m3": [
+                2.3259446521170373e-08,
+                3.2249349523447517e-09
+              ],
+              "max_cell_area_error": 0.010082100867168398
+            },
+            {
+              "axis": 0,
+              "sign": "positive",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.0005573619315134017,
+              "mixed_area_l1_m2": 2.5590739365623758e-06,
+              "mixed_donor_moment_l1_m3": [
+                3.6277670975792763e-09,
+                9.231755894162042e-09
+              ],
+              "max_cell_area_error": 0.0037496924906853385
+            },
+            {
+              "axis": 0,
+              "sign": "negative",
+              "method": "youngs",
+              "native_mixed_transfer_m2": 0.0005161025620383931,
+              "mixed_area_l1_m2": 9.894333391204444e-05,
+              "mixed_donor_moment_l1_m3": [
+                1.0876932800347023e-07,
+                3.5783406252962073e-07
+              ],
+              "max_cell_area_error": 0.06620505881284514
+            },
+            {
+              "axis": 0,
+              "sign": "positive",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.0005573619315134017,
+              "mixed_area_l1_m2": 5.117069993149207e-07,
+              "mixed_donor_moment_l1_m3": [
+                8.931546810463179e-10,
+                1.8678231477414173e-09
+              ],
+              "max_cell_area_error": 0.0010128738887293515
+            },
+            {
+              "axis": 0,
+              "sign": "negative",
+              "method": "moments",
+              "native_mixed_transfer_m2": 0.0005161025620383931,
+              "mixed_area_l1_m2": 4.974064578693079e-06,
+              "mixed_donor_moment_l1_m3": [
+                2.920513973110416e-08,
+                1.80119388554975e-08
+              ],
+              "max_cell_area_error": 0.015332990899843496
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

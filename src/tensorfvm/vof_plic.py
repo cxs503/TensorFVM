@@ -100,6 +100,7 @@ __all__ = [
     "translate_periodic_band",
     "translate_periodic_moments",
     "shear_periodic_moments",
+    "moment_face_transfers",
     "advect_1d_step",
     "interface_width_cells",
 ]
@@ -982,6 +983,48 @@ def _sheared_band_piece(normal, lower, upper, displacement, slope, shift):
         mx += (volume*(.5*(lo+hi)+displacement+slope*t-shift-.5)).sum(dim=0)
         my += (volume*(t-.5)).sum(dim=0)
     return area,torch.stack((mx,my),dim=-1)
+
+
+def moment_face_transfers(fraction, moments, face_displacements, *, axis, detect_bands=True):
+    """Integrate two signed streams on interior MAC faces of an occupied phase.
+
+    Displacements are normal Courant numbers at both endpoints, in increasing
+    tangential coordinate, with magnitude at most one. Include both domain
+    boundary faces in the input. Each returned area is a nonnegative fraction
+    of a cell volume and its vector moment is measured about the donor centre
+    in unit-cell x,y coordinates. Boundary transfers are outside this API.
+    """
+    validate_alpha(fraction)
+    if fraction.ndim != 2 or moments.shape != (*fraction.shape,2) or axis not in (0,1):
+        raise ValueError("expected 2-D fractions, vector first moments and a spatial axis")
+    f = fraction.to(torch.float64)
+    m = moments.to(dtype=f.dtype,device=f.device)
+    disp = torch.as_tensor(face_displacements,dtype=f.dtype,device=f.device)
+    if axis==0:
+        f,m = f.T,m.transpose(0,1).flip((-1,))
+        disp = disp.transpose(0,1) if disp.ndim==3 else disp
+    ny,nx = f.shape
+    if disp.shape != (ny,nx+1,2) or not bool(torch.isfinite(disp).all()) or bool((disp.abs()>1.).any()):
+        raise ValueError("supply two finite Courant numbers in [-1,1] on each staggered face")
+    first,last = disp[:,1:-1].unbind(-1)
+    slope = last-first
+    result = {}
+    regions = _moment_regions(f,m,detect_bands)
+    for name,donor,shift in (("positive",slice(None,-1),1),("negative",slice(1,None),-1)):
+        area = torch.zeros_like(first)
+        moment = torch.zeros((*area.shape,2),dtype=f.dtype,device=f.device)
+        for normal,lower,upper,weight in regions:
+            active = (weight[:,donor]>0.) & (f[:,donor]>0.) & (first.maximum(last)>0. if shift==1 else first.minimum(last)<0.)
+            a,v = _sheared_band_piece(normal[:,donor][active],lower[:,donor][active],upper[:,donor][active],
+                                      first[active],slope[active],shift)
+            w = weight[:,donor][active]
+            area[active] += w*a
+            # Remove the affine displacement and change from receiver to donor frame.
+            v[...,0] += (shift-first[active]-.5*slope[active])*a-slope[active]*v[...,1]
+            moment[active] += w[...,None]*v
+        result[name] = area if axis==1 else area.T
+        result[name+"_donor_moment"] = moment if axis==1 else moment.transpose(0,1).flip((-1,))
+    return result
 
 
 def shear_periodic_moments(fraction, moments, edge_displacements, *, axis=1, detect_bands=True, flux_ledger=None):
