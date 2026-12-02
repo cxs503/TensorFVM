@@ -319,3 +319,12 @@ def test_planar_viscosity_requires_square_cells():
                          plic_vertex_fraction=True, planar_shear_viscosity=True)
     with pytest.raises(ValueError, match="square cells"):
         TwoPhaseSolver(GridConfig(nx=8, ny=8, length=2., height=1.), cfg)
+
+
+def test_subcell_fragment_stays_in_known_laplace_equilibrium():
+    from scripts.verify_hysing_fragment_equilibrium import run
+
+    result = run(32, .018, .25, "known", .1)
+    assert result["max_face_speed_m_s"] < 1.e-12
+    assert abs(result["relative_jump_error"]) < 1.e-12
+    assert result["relative_fraction_l1"] < 1.e-12

@@ -1,0 +1,74 @@
+"""Static Laplace equilibrium of a circle with the area of a digitized TP2D fragment."""
+import argparse
+from dataclasses import replace
+import json
+import math
+from pathlib import Path
+
+import torch
+
+from tensorfvm.two_phase_solver import GridConfig, TwoPhaseSolver
+from tensorfvm.twophase_gap.hysing_gate import interface_geometry
+from tensorfvm.vof_verification.geometry import circle_alpha
+if __package__:
+    from .verify_hysing_units import make_hysing_solver
+else:
+    from verify_hysing_units import make_hysing_solver
+
+
+class KnownCurvature(TwoPhaseSolver):
+    def _csf_face_forces(self):
+        # The gas pressure exceeds the surrounding liquid by sigma/R. Use the
+        # analytic curvature with the same face gradient as the MAC projection.
+        capillary_pressure = self.tp.sigma/self.radius * (1.-self.alpha)
+        return capillary_pressure.diff(dim=1)/self.dx, capillary_pressure.diff(dim=0)/self.dy
+
+
+def run(cpd, radius, offset, model, periods):
+    h = .5/cpd
+    length = .25
+    n = round(length/h)
+    parent = make_hysing_solver(2, cpd, "plic", mass_momentum=True, conservative_stress=True,
+                                harmonic_vertex=True, curvature="divergence" if model == "known" else model)
+    cls = KnownCurvature if model == "known" else TwoPhaseSolver
+    solver = cls(GridConfig(nx=n, ny=n, length=length, height=length), replace(parent.tp, gravity=0.))
+    solver.radius = radius
+    centre = (length/2.+offset*h, length/2.+offset*h)
+    gas0 = circle_alpha(n, n, length, length, centre, radius)
+    solver.set_alpha(1.-gas0)
+    jump = solver.tp.sigma/radius
+    solver.p = jump*(gas0-gas0.mean())
+    clock = math.sqrt((solver.tp.rho_liquid+solver.tp.rho_gas)*radius**3/solver.tp.sigma)
+    speed, steps = 0., 0
+    while solver.time < periods*clock:
+        solver.step(min(solver.stable_time_step(), periods*clock-solver.time))
+        steps += 1
+        speed = max(speed, float(solver.u.abs().max()), float(solver.v.abs().max()))
+    gas = 1.-solver.alpha
+    centred = gas-gas.mean()
+    measured = float(((solver.p-solver.p.mean())*centred).sum()/centred.square().sum())
+    loops = (interface_geometry(solver.alpha, h, h)["gas_loop_areas_m2"]
+             if float(gas.max()) > .5 else [])
+    return dict(cells_per_diameter=cpd, fragment_diameter_cells=2*radius/h, offset_cells=offset,
+                curvature=model, capillary_time_s=clock, time_s=solver.time, steps=steps,
+                analytic_jump_pa=jump, fitted_jump_pa=measured, relative_jump_error=measured/jump-1.,
+                max_face_speed_m_s=speed, peak_gas_before=float(gas0.max()), peak_gas_after=float(gas.max()),
+                relative_fraction_l1=float((gas-gas0).abs().sum()/gas0.sum()),
+                relative_mass_drift=float(gas.sum()/gas0.sum()-1.), gas_loop_areas_m2=loops)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cpd", type=int, nargs="+", default=[16, 32, 64])
+    parser.add_argument("--periods", type=float, default=1.)
+    args = parser.parse_args()
+    if any(n < 16 or n % 2 for n in args.cpd) or not math.isfinite(args.periods) or args.periods <= 0.:
+        parser.error("use even grids of at least 16 cells per parent bubble and positive finite duration")
+    base = Path(__file__).resolve().parents[1]/"docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing"
+    ref = json.loads((base/"hysing_shape_reference.json").read_text())["cases"]["2"]["TP2D"]
+    area = ref["digitized_traces"][1]["chord_closed_area_m2"]
+    radius = math.sqrt(area/math.pi)
+    runs = [run(n, radius, shift, mode, args.periods) for n in args.cpd for shift in (0., .25)
+            for mode in ("known", "divergence", "height_function")]
+    print(json.dumps(dict(source=ref["source"], target_area_m2=area, radius_m=radius, runs=runs),
+                     indent=2, allow_nan=False))
