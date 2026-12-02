@@ -1246,3 +1246,18 @@ def test_repaired_roundoff_boundary_can_be_reused_for_moment_flux():
     flux=moment_face_transfers(f,updated,face,axis=1,detect_bands=False)
     assert float(flux["positive"].max())>0.
     torch.testing.assert_close(updated.sum((0,1)),m.sum((0,1)),atol=2e-14,rtol=0.)
+
+
+def test_weighted_marker_field_recovers_total_area_and_physical_first_moment():
+    import numpy as np
+    from scripts.verify_hysing_mac_characteristics import marker_fields
+
+    points = np.array([[.125,.375],[.375,.25],[1.75,.875]])
+    weights = np.array([.03,.07,.13])
+    spacing = .5
+    gas,moments = marker_fields(points,weights,(2,4),spacing)
+    row,col = np.indices(gas.shape)
+    centres = np.stack((col+.5,row+.5),axis=-1)
+    np.testing.assert_allclose(gas.sum()*spacing**2,weights.sum())
+    physical = ((centres*gas[...,None]+moments)*spacing**3).sum(axis=(0,1))
+    np.testing.assert_allclose(physical,(points*weights[:,None]).sum(axis=0))

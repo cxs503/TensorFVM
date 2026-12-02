@@ -97,9 +97,9 @@ def characteristic_step(points,u,v,dx,dy,dt, *, unresolved=None):
     return p
 
 
-def cell_observation(points, weights, solver, plic_moments):
-    h = solver.dx
-    ny,nx = solver.alpha.shape
+def marker_fields(points, weights, shape, h):
+    """Accumulate phase fractions and centred moments from weighted material points."""
+    ny,nx = shape
     local = points/h
     i,j = np.minimum(np.floor(local).astype(int),[nx-1,ny-1]).T
     idx = j*nx+i
@@ -107,6 +107,12 @@ def cell_observation(points, weights, solver, plic_moments):
         return np.bincount(idx,weights=values,minlength=nx*ny).reshape(ny,nx)/h**2
     gas = accumulate(weights)
     moment = np.stack([accumulate(weights*(local[:,k]-axis-.5)) for k,axis in enumerate((i,j))],axis=-1)
+    return gas,moment
+
+
+def cell_observation(points, weights, solver, plic_moments):
+    h = solver.dx
+    gas,moment = marker_fields(points,weights,solver.alpha.shape,h)
     mixed = (solver.alpha.numpy()>1.e-12)&(solver.alpha.numpy()<1.-1.e-12)
     return dict(skirt_m2=float(weights[points[:,1]<.8125].sum()),
                 centroid_m=np.average(points,axis=0,weights=weights).tolist(),

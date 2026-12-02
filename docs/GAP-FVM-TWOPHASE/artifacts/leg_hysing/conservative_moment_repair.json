@@ -283,6 +283,320 @@
           }
         }
       }
+    },
+    {
+      "cpd": 32,
+      "groups": {
+        "TP2D": {
+          "initial": {
+            "infeasible_moment_excess_m3": 1.29275126637299e-07,
+            "infeasible_moment_cells": 127,
+            "area_l1_m2": 0.0001464448348285662,
+            "moment_increment_l1_m3": 2.6880608647885225e-06,
+            "area_drift_m2": -5.353248226647178e-19,
+            "below_zero_m2": 3.705769144237564e-22,
+            "above_capacity_m2": 4.809791887688819e-15
+          },
+          "repair": {
+            "infeasible_moment_excess_m3": 0.0,
+            "infeasible_moment_cells": 0,
+            "area_l1_m2": 0.0001464448348285662,
+            "moment_increment_l1_m3": 5.948938717747912e-06,
+            "area_drift_m2": -5.353248226647178e-19,
+            "below_zero_m2": 3.705769144237564e-22,
+            "above_capacity_m2": 4.809791887688819e-15,
+            "repair": {
+              "closest": false,
+              "levels": [
+                {
+                  "block_cells": 2,
+                  "repaired_blocks": 97,
+                  "repaired_cells": 162
+                },
+                {
+                  "block_cells": 4,
+                  "repaired_blocks": 11,
+                  "repaired_cells": 41
+                },
+                {
+                  "block_cells": 8,
+                  "repaired_blocks": 13,
+                  "repaired_cells": 68
+                },
+                {
+                  "block_cells": 16,
+                  "repaired_blocks": 4,
+                  "repaired_cells": 30
+                },
+                {
+                  "block_cells": 32,
+                  "repaired_blocks": 2,
+                  "repaired_cells": 6
+                }
+              ],
+              "pending_cells": 0,
+              "changed_cells": 317,
+              "aggregate_correction_m3": [
+                1.5593347163359635e-19,
+                -2.344971009804128e-18
+              ],
+              "total_abs_correction_m3": 4.916754210375289e-06
+            }
+          },
+          "closest": {
+            "infeasible_moment_excess_m3": 6.007399198666928e-23,
+            "infeasible_moment_cells": 0,
+            "area_l1_m2": 0.0001464448348285662,
+            "moment_increment_l1_m3": 2.6735866390852713e-06,
+            "area_drift_m2": -5.353248226647178e-19,
+            "below_zero_m2": 3.705769144237564e-22,
+            "above_capacity_m2": 4.809791887688819e-15,
+            "repair": {
+              "closest": true,
+              "levels": [
+                {
+                  "block_cells": 2,
+                  "repaired_blocks": 97,
+                  "repaired_cells": 162
+                },
+                {
+                  "block_cells": 4,
+                  "repaired_blocks": 11,
+                  "repaired_cells": 41
+                },
+                {
+                  "block_cells": 8,
+                  "repaired_blocks": 13,
+                  "repaired_cells": 68
+                },
+                {
+                  "block_cells": 16,
+                  "repaired_blocks": 4,
+                  "repaired_cells": 30
+                },
+                {
+                  "block_cells": 32,
+                  "repaired_blocks": 2,
+                  "repaired_cells": 6
+                }
+              ],
+              "pending_cells": 0,
+              "changed_cells": 323,
+              "aggregate_correction_m3": [
+                1.3136289871832122e-19,
+                -1.7398586132195363e-18
+              ],
+              "total_abs_correction_m3": 7.35364166542237e-07
+            }
+          }
+        },
+        "FreeLIFE": {
+          "initial": {
+            "infeasible_moment_excess_m3": 1.6116750896955157e-07,
+            "infeasible_moment_cells": 122,
+            "area_l1_m2": 0.00026920238345282365,
+            "moment_increment_l1_m3": 4.020687401485716e-06,
+            "area_drift_m2": -7.860465750519907e-19,
+            "below_zero_m2": 1.3234889800848443e-23,
+            "above_capacity_m2": 4.512124181232924e-15
+          },
+          "repair": {
+            "infeasible_moment_excess_m3": 7.52316384526264e-37,
+            "infeasible_moment_cells": 0,
+            "area_l1_m2": 0.00026920238345282365,
+            "moment_increment_l1_m3": 6.988747269692758e-06,
+            "area_drift_m2": -7.860465750519907e-19,
+            "below_zero_m2": 1.3234889800848443e-23,
+            "above_capacity_m2": 4.512124181232924e-15,
+            "repair": {
+              "closest": false,
+              "levels": [
+                {
+                  "block_cells": 2,
+                  "repaired_blocks": 114,
+                  "repaired_cells": 177
+                },
+                {
+                  "block_cells": 4,
+                  "repaired_blocks": 11,
+                  "repaired_cells": 37
+                },
+                {
+                  "block_cells": 8,
+                  "repaired_blocks": 9,
+                  "repaired_cells": 51
+                },
+                {
+                  "block_cells": 16,
+                  "repaired_blocks": 4,
+                  "repaired_cells": 35
+                },
+                {
+                  "block_cells": 32,
+                  "repaired_blocks": 2,
+                  "repaired_cells": 16
+                }
+              ],
+              "pending_cells": 0,
+              "changed_cells": 403,
+              "aggregate_correction_m3": [
+                6.118489554932235e-20,
+                -2.4580102035931745e-18
+              ],
+              "total_abs_correction_m3": 4.715840285804841e-06
+            }
+          },
+          "closest": {
+            "infeasible_moment_excess_m3": 9.305781891221996e-23,
+            "infeasible_moment_cells": 0,
+            "area_l1_m2": 0.00026920238345282365,
+            "moment_increment_l1_m3": 4.149695355271658e-06,
+            "area_drift_m2": -7.860465750519907e-19,
+            "below_zero_m2": 1.3234889800848443e-23,
+            "above_capacity_m2": 4.512124181232924e-15,
+            "repair": {
+              "closest": true,
+              "levels": [
+                {
+                  "block_cells": 2,
+                  "repaired_blocks": 114,
+                  "repaired_cells": 177
+                },
+                {
+                  "block_cells": 4,
+                  "repaired_blocks": 11,
+                  "repaired_cells": 37
+                },
+                {
+                  "block_cells": 8,
+                  "repaired_blocks": 9,
+                  "repaired_cells": 51
+                },
+                {
+                  "block_cells": 16,
+                  "repaired_blocks": 4,
+                  "repaired_cells": 35
+                },
+                {
+                  "block_cells": 32,
+                  "repaired_blocks": 2,
+                  "repaired_cells": 16
+                }
+              ],
+              "pending_cells": 0,
+              "changed_cells": 403,
+              "aggregate_correction_m3": [
+                6.75641124333313e-20,
+                -1.6257573195239717e-18
+              ],
+              "total_abs_correction_m3": 9.341717709648265e-07
+            }
+          }
+        },
+        "MooNMD": {
+          "initial": {
+            "infeasible_moment_excess_m3": 1.066917407714499e-07,
+            "infeasible_moment_cells": 140,
+            "area_l1_m2": 0.0001884408575243151,
+            "moment_increment_l1_m3": 2.9487552236121947e-06,
+            "area_drift_m2": -5.827586677109586e-19,
+            "below_zero_m2": 2.6469779601696886e-23,
+            "above_capacity_m2": 4.806485071062738e-15
+          },
+          "repair": {
+            "infeasible_moment_excess_m3": 9.4039548065783e-37,
+            "infeasible_moment_cells": 0,
+            "area_l1_m2": 0.0001884408575243151,
+            "moment_increment_l1_m3": 5.3834004371222215e-06,
+            "area_drift_m2": -5.827586677109586e-19,
+            "below_zero_m2": 2.6469779601696886e-23,
+            "above_capacity_m2": 4.806485071062738e-15,
+            "repair": {
+              "closest": false,
+              "levels": [
+                {
+                  "block_cells": 2,
+                  "repaired_blocks": 133,
+                  "repaired_cells": 232
+                },
+                {
+                  "block_cells": 4,
+                  "repaired_blocks": 9,
+                  "repaired_cells": 26
+                },
+                {
+                  "block_cells": 8,
+                  "repaired_blocks": 12,
+                  "repaired_cells": 94
+                },
+                {
+                  "block_cells": 16,
+                  "repaired_blocks": 2,
+                  "repaired_cells": 14
+                },
+                {
+                  "block_cells": 32,
+                  "repaired_blocks": 2,
+                  "repaired_cells": 8
+                }
+              ],
+              "pending_cells": 0,
+              "changed_cells": 343,
+              "aggregate_correction_m3": [
+                1.266578953941196e-19,
+                -2.5990676590906172e-18
+              ],
+              "total_abs_correction_m3": 4.120361203655474e-06
+            }
+          },
+          "closest": {
+            "infeasible_moment_excess_m3": 3.3087224502131075e-23,
+            "infeasible_moment_cells": 0,
+            "area_l1_m2": 0.0001884408575243151,
+            "moment_increment_l1_m3": 3.144682551817991e-06,
+            "area_drift_m2": -5.827586677109586e-19,
+            "below_zero_m2": 2.6469779601696886e-23,
+            "above_capacity_m2": 4.806485071062738e-15,
+            "repair": {
+              "closest": true,
+              "levels": [
+                {
+                  "block_cells": 2,
+                  "repaired_blocks": 133,
+                  "repaired_cells": 232
+                },
+                {
+                  "block_cells": 4,
+                  "repaired_blocks": 9,
+                  "repaired_cells": 26
+                },
+                {
+                  "block_cells": 8,
+                  "repaired_blocks": 12,
+                  "repaired_cells": 94
+                },
+                {
+                  "block_cells": 16,
+                  "repaired_blocks": 2,
+                  "repaired_cells": 14
+                },
+                {
+                  "block_cells": 32,
+                  "repaired_blocks": 2,
+                  "repaired_cells": 8
+                }
+              ],
+              "pending_cells": 0,
+              "changed_cells": 345,
+              "aggregate_correction_m3": [
+                1.4558378780933287e-19,
+                -1.8903657800347848e-18
+              ],
+              "total_abs_correction_m3": 1.1741770049680237e-06
+            }
+          }
+        }
+      }
     }
   ],
   "subcycles": [
