@@ -87,11 +87,13 @@ __all__ = [
     "common_gas_fraction",
     "youngs_normal",
     "plane_constant",
+    "band_plane_constants",
     "reconstruct",
     "strip_volume",
     "advect_plic",
     "linear_half_face_velocities",
     "shared_gas_apertures",
+    "shared_band_apertures",
     "translate_periodic_plic",
     "advect_1d_step",
     "interface_width_cells",
@@ -370,6 +372,51 @@ def plane_constant(
     return torch.where(a <= 0.5, lower + depth, upper - depth)
 
 
+def band_plane_constants(fraction, normal, projected_moment):
+    """Fit a parallel band to its cell area and normal first moment.
+
+    Return lower and upper offsets for the supplied normal in unit-cell
+    coordinates. The supplied moment is the integral over the band of
+    (x - cell centre) projected onto the *unit* normal, without division by
+    area. A pure empty cell returns a zero-width band at the lower corner.
+    """
+    validate_alpha(fraction)
+    if normal.shape != (*fraction.shape, 2) or projected_moment.shape != fraction.shape:
+        raise ValueError("supply one normal and one projected first moment per fraction")
+    f = fraction.to(torch.float64)
+    n = normal.to(dtype=torch.float64, device=f.device)
+    target = projected_moment.to(dtype=torch.float64, device=f.device)
+    if not bool(torch.isfinite(target).all()):
+        raise ValueError("the projected moment must be finite")
+    # The validation in cut_centered_moments also rejects zero or nonfinite normals.
+    minimum_moment = cut_centered_moments(f, n)
+    unit = torch.nn.functional.normalize(n / n.abs().amax(dim=-1,keepdim=True),dim=-1)
+    minimum = (minimum_moment*unit).sum(dim=-1)
+    tolerance = 32*torch.finfo(f.dtype).eps
+    if bool(((target < minimum-tolerance) | (target > -minimum+tolerance)).any()):
+        raise ValueError("projected moment is outside the attainable range for this fraction")
+
+    # beta is the area below the lower plane. Keeping the upper cumulative
+    # area at beta+f preserves f throughout bisection. Moving beta to the
+    # right strictly increases the projected moment for a mixed cell.
+    lo, hi = torch.zeros_like(f), 1.-f
+    for _ in range(54):
+        beta = .5*(lo+hi)
+        lower = cut_centered_moments(beta, n)
+        upper = cut_centered_moments((beta+f).clamp_max(1.), n)
+        below = ((upper-lower)*unit).sum(dim=-1) < target
+        lo = torch.where(below, beta, lo)
+        hi = torch.where(below, hi, beta)
+    beta = .5*(lo+hi)
+    # At a corner a roundoff-sized area has a square-root-sized cut depth.
+    # Snap a moment indistinguishable from the one-plane limit to that limit.
+    endpoint_tol = 8*torch.finfo(f.dtype).eps*f
+    beta = torch.where(target <= minimum+endpoint_tol, 0.,
+                       torch.where(target >= -minimum-endpoint_tol, 1.-f, beta))
+    beta = torch.where(f == 0., 0., beta)
+    return plane_constant(beta,n,eps=0.), plane_constant((beta+f).clamp_max(1.),n,eps=0.)
+
+
 def _stencil_residual(fractions, patches, candidates):
     offset = plane_constant(fractions[:, None], candidates)
     nx, ny = candidates.unbind(dim=2)
@@ -480,7 +527,18 @@ def shared_gas_apertures(alpha, normal, cut):
     intersection of its two gas traces has positive length for a shared
     open passage. Contact only at a point has zero aperture.
     """
-    if alpha.ndim != 2 or cut.shape != alpha.shape or normal.shape != (*alpha.shape, 2):
+    return _shared_phase_apertures(1.-alpha,normal,cut,None)
+
+
+def shared_band_apertures(fraction, normal, lower, upper):
+    """Common occupied fraction on interior faces of adjacent parallel bands."""
+    if upper.shape != fraction.shape or bool((upper < lower).any()):
+        raise ValueError("upper band offsets must match the grid and bound the lower offsets")
+    return _shared_phase_apertures(fraction,normal,lower,upper)
+
+
+def _shared_phase_apertures(fraction, normal, lower_cut, upper_cut):
+    if fraction.ndim != 2 or lower_cut.shape != fraction.shape or normal.shape != (*fraction.shape, 2):
         raise ValueError("expected cell fractions and matching 2-D PLIC planes")
     nx, ny = normal.unbind(-1)
 
@@ -488,15 +546,22 @@ def shared_gas_apertures(alpha, normal, cut):
         root = (offset / torch.where(tangent != 0., tangent, 1.)).clamp(0., 1.)
         lo = torch.where(tangent > 0., root, 0.)
         hi = torch.where(tangent < 0., root, 1.)
-        hi = torch.where((tangent == 0.) & (offset >= 0.), 0., hi)
-        lo = torch.where(alpha <= 0., 0., lo)
-        hi = torch.where(alpha <= 0., 1., hi)
-        return lo, torch.where(alpha >= 1., 0., hi)
+        outside = offset >= 0. if upper_cut is None else offset > 0.
+        return lo, torch.where((tangent == 0.) & outside, 0., hi)
+
+    def trace(tangent, position):
+        lo, hi = interval(tangent, lower_cut-position)
+        if upper_cut is not None:
+            ulo, uhi = interval(-tangent, position-upper_cut)
+            lo, hi = lo.maximum(ulo), hi.minimum(uhi)
+        lo = torch.where(fraction >= 1., 0., lo)
+        hi = torch.where(fraction >= 1., 1., hi)
+        return lo, torch.where(fraction <= 0., 0., hi)
 
     def shared(tangent, perpendicular, dim):
-        lo, hi = interval(tangent, cut-perpendicular)
-        other_lo, other_hi = interval(tangent, cut)
-        length = alpha.shape[dim]-1
+        lo, hi = trace(tangent, perpendicular)
+        other_lo, other_hi = trace(tangent, 0.)
+        length = fraction.shape[dim]-1
         lower = lo.narrow(dim, 0, length).maximum(other_lo.narrow(dim, 1, length))
         upper = hi.narrow(dim, 0, length).minimum(other_hi.narrow(dim, 1, length))
         return (upper-lower).clamp_min(0.)

@@ -19,6 +19,9 @@ At 40 nominal observations per second from 2 to 3 s, split gas into the largest 
 | 64 | centre | 0.01 | 2.152 | 7.17 | 7.16 | 22.17 |
 | 64 | centre | 0.1 | 2.152 | 7.09 | 6.83 | 21.99 |
 | 64 | centre | 0.5 | 2.152 | 5.52 | 4.95 | 20.33 |
+| 64 | affine | 0.01 | 2.103 | 4.70 | 4.70 | 22.17 |
+| 64 | affine | 0.1 | 2.152 | 4.41 | 4.34 | 21.99 |
+| 64 | affine | 0.5 | 2.202 | 3.34 | 2.70 | 20.33 |
 
 At 32 cells and a 0.1 gas-fraction floor, the centre arm reaches 16.44 cm² of detached gas and ends at 15.25 cm². The affine arm reaches 7.21 cm² and ends there. Its half-fraction mask peaks at 3.89 cm² and has no detached component at 3 s. The smaller gas budget in the affine arm is already evident in its peak over the sampled interval.
 

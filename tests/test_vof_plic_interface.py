@@ -1005,3 +1005,42 @@ def test_shared_gas_aperture_includes_full_neighbour_and_normal_cut():
     x, y = shared_gas_apertures(alpha,normal,torch.full_like(alpha,.5))
     assert x.tolist()[0] == pytest.approx([0.,1.])
     assert y.shape == (0,3)
+
+
+def test_parallel_band_area_moment_identifies_both_faces_of_a_thin_strip():
+    from tensorfvm.vof_plic import band_plane_constants, shared_band_apertures
+
+    # Gas between y=.25 and .5 occupies a quarter of each cell.
+    f = torch.full((1,3),.25,dtype=torch.float64)
+    normal = torch.tensor([0.,2.],dtype=f.dtype).expand(1,3,2)
+    moment = f*(.375-.5)
+    lower, upper = band_plane_constants(f,normal,moment)
+    torch.testing.assert_close(lower,torch.full_like(f,.5),atol=2e-15,rtol=0.)
+    torch.testing.assert_close(upper,torch.ones_like(f),atol=2e-15,rtol=0.)
+    x,y = shared_band_apertures(f,normal,lower,upper)
+    torch.testing.assert_close(x,f[:,:-1],atol=2e-15,rtol=0.)
+    assert y.shape == (0,3)
+    with pytest.raises(ValueError,match="attainable"):
+        band_plane_constants(f,normal,torch.ones_like(f))
+
+
+def test_parallel_band_handles_empty_full_and_a_boundary_strip():
+    from tensorfvm.vof_plic import band_plane_constants, shared_band_apertures
+
+    f = torch.tensor([[0.,1.,.25]],dtype=torch.float64)
+    normal = torch.tensor([1.,0.],dtype=f.dtype).expand(1,3,2)
+    moment = torch.tensor([[0.,0.,-.09375]],dtype=f.dtype)
+    low,high = band_plane_constants(f,normal,moment)
+    assert low.tolist()[0] == pytest.approx([0.,0.,0.])
+    assert high.tolist()[0] == pytest.approx([0.,1.,.25])
+    x,_ = shared_band_apertures(f,normal,low,high)
+    assert x.tolist()[0] == pytest.approx([0.,1.])
+
+
+def test_oblique_band_matches_independent_clipped_polygon_moments():
+    from scripts.verify_plic_parallel_band import measure
+    result = measure()
+    assert result["cases"] >= 190
+    assert result["max_area_error"] < 1.e-14
+    assert result["max_projected_moment_error"] < 1.e-14
+    assert result["max_symmetric_difference"] < 1.e-13

@@ -31,6 +31,8 @@ The contact floor in both tables is 1e-8 of a face length. The counts include sm
 | 16 | affine | 13 | 49.167 |
 | 32 | centre | 19 | 18.388 |
 | 32 | affine | 17 | 8.736 |
+| 64 | centre | 26 | 7.363 |
+| 64 | affine | 18 | 4.749 |
 
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
