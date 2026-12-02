@@ -29,7 +29,16 @@ def coarsen_faces(u, v):
     return .5*(u[::2, ::2] + u[1::2, ::2]), .5*(v[::2, ::2] + v[::2, 1::2])
 
 
-def replay(solver, end):
+def skirt_transfer(ledger, row, area):
+    """Signed contributions to skirt gas area in the sealed box (m² per step)."""
+    flux = ledger["gas_flux_y"][row]
+    return dict(upward=-float(flux.clamp_min(0.).sum())*area,
+                downward=float((-flux).clamp_min(0.).sum())*area,
+                compression=float(ledger["gas_compression"][:row].sum())*area,
+                bounds=float(ledger["gas_bounds_change"][:row].sum())*area)
+
+
+def replay(solver, end, *, split_error=False):
     """Compare coarse PLIC transport to the restricted fine phase at matched times."""
     start = solver.time
     if end <= start:
@@ -41,13 +50,27 @@ def replay(solver, end):
     steps = 0
     initial = float((1.-coarse).sum())*dx*dy
     initial_skirt = float((1.-coarse[:row]).sum())*dx*dy
+    transfers = {name: {} for name in ("fine", "reset_coarse", "evolving_coarse")}
     while solver.time < end:
         dt = min(end-solver.time, solver.stable_time_step())
         u, v = coarsen_faces(solver.u, solver.v)
+        if split_error:
+            reset = coarsen_cells(solver.alpha)
         solver.step(dt)
         order = "xy" if solver.plic_flux_ledger["first_axis"] == 1 else "yx"
-        coarse = advect_plic(coarse, u, v, dt, dx, dy, order=order, split_compression=True,
-                             conservative_bounds=True, reconstruction=method)
+        options = dict(order=order, split_compression=True, conservative_bounds=True, reconstruction=method)
+        coarse_ledger = {} if split_error else None
+        coarse = advect_plic(coarse, u, v, dt, dx, dy, flux_ledger=coarse_ledger, **options)
+        if split_error:
+            reset_ledger = {}
+            advect_plic(reset, u, v, dt, dx, dy, flux_ledger=reset_ledger, **options)
+            for name, ledger, cut, area in (
+                    ("fine", solver.plic_flux_ledger, 2*row, solver.dx*solver.dy),
+                    ("reset_coarse", reset_ledger, row, dx*dy),
+                    ("evolving_coarse", coarse_ledger, row, dx*dy)):
+                totals = transfers[name]
+                for component, value in skirt_transfer(ledger, cut, area).items():
+                    totals[component] = totals.get(component, 0.) + value
         steps += 1
     fine_average = coarsen_cells(solver.alpha)
     shared = common_gas_fraction(coarse, fine_average, reconstruction=method)
@@ -60,6 +83,12 @@ def replay(solver, end):
         result[name] = dict(skirt_m2=float(gas[:row].sum())*dx*dy, skirt_occupancy=gas_occupancy(gas[:row]),
                             gas_drift_m2=float(gas.sum())*dx*dy-initial,
                             gas_loops=interface_geometry(alpha, dx, dy)["gas_loops"])
+    if split_error:
+        local = {k: v-transfers["fine"][k] for k, v in transfers["reset_coarse"].items()}
+        history = {k: v-transfers["reset_coarse"][k] for k, v in transfers["evolving_coarse"].items()}
+        excess = result["coarse_transport"]["skirt_m2"] - result["restricted_fine"]["skirt_m2"]
+        result["skirt_error_m2"] = dict(transfers=transfers, single_step=local, accumulated_state=history,
+                                        terminal_excess=excess, closure=excess-sum(local.values())-sum(history.values()))
     return result
 
 
@@ -68,6 +97,7 @@ if __name__ == "__main__":
     parser.add_argument("--cpd", type=int, default=64)
     parser.add_argument("--start", type=float, default=2.4)
     parser.add_argument("--end", type=float, default=2.5)
+    parser.add_argument("--split-error", action="store_true", help="reset a coarse copy at every step to separate local and accumulated phase errors")
     parser.add_argument("--exact-disc", action="store_true")
     args = parser.parse_args()
     if args.cpd < 16 or args.cpd % 16 or not 0. <= args.start < args.end <= 3.:
@@ -76,4 +106,4 @@ if __name__ == "__main__":
                                 harmonic_vertex=True, record_plic_fluxes=True,
                                 pressure_preconditioner="amg", exact_disc=args.exact_disc)
     advance(solver, args.start)
-    print(json.dumps(replay(solver, args.end), indent=2, allow_nan=False))
+    print(json.dumps(replay(solver, args.end, split_error=args.split_error), indent=2, allow_nan=False))

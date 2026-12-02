@@ -61,3 +61,35 @@ def test_restricted_uniform_translation_matches_the_analytic_moving_slab():
         coarse = advect_plic(coarse, U, V, dt, 2*h, 2*h, order=order, conservative_bounds=True, split_compression=True)
     torch.testing.assert_close(fine, slab(7*dt), rtol=0., atol=1.e-13)
     torch.testing.assert_close(coarse, coarsen_cells(slab(7*dt)), rtol=0., atol=1.e-13)
+
+
+def test_reset_error_recovers_known_subface_counterflow_in_one_step():
+    from types import SimpleNamespace
+
+    from tensorfvm.vof_plic import advect_plic
+
+    h = 1./32
+    alpha = torch.ones((64, 32), dtype=torch.float64)
+    alpha[25:28, 8] = 0.
+    u = alpha.new_zeros((64, 33))
+    v = alpha.new_zeros((65, 32))
+    v[:, 8] = 1.
+    v[:, 9] = -1.
+    dt = h/4.
+    state = SimpleNamespace(time=0., alpha=alpha, dx=h, dy=h, u=u, v=v, stable_time_step=lambda: dt,
+                            tp=SimpleNamespace(plic_reconstruction="youngs"), plic_flux_ledger={})
+
+    def step(delta):
+        state.alpha = advect_plic(state.alpha, u, v, delta, h, h, flux_ledger=state.plic_flux_ledger,
+                                  split_compression=True, conservative_bounds=True)
+        state.time += delta
+
+    state.step = step
+    result = replay(state, dt, split_error=True)
+    budget = result["skirt_error_m2"]
+    # At the cut, one pure gas subface moves up and its pure liquid
+    # neighbour moves down. The common coarse face has zero normal speed.
+    assert budget["terminal_excess"] == pytest.approx(h*dt, abs=1.e-15)
+    assert budget["single_step"]["upward"] == pytest.approx(h*dt, abs=1.e-15)
+    assert max(abs(x) for x in budget["accumulated_state"].values()) == 0.
+    assert abs(budget["closure"]) < 1.e-15

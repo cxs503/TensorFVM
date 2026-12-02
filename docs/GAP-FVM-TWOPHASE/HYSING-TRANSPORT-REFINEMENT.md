@@ -13,6 +13,8 @@ Start at the first accepted fine step at or beyond 2.4 s. Area-average the phase
 
 The coarse transport retains 3.40 and 3.37 times as much gas below the cut as the coupled fine transport. No field has a majority-gas cell below the cut when observed on the coarse grid at 2.5 s. In both runs the two endpoint fields conserve global area to within 8e-16 m² over the window. These runs isolate the consequences of coarse fraction reconstruction and face-velocity averaging with prescribed flow. A separately coupled coarse solver would also change the velocity through momentum feedback. The digitized reference contours supply no intermediate-time skirt target. The analytical moving-slab regression checks that transport with the restricted velocity reproduces both exact fine and coarse cell averages for a translating planar interface. [Cross-mesh measurements](artifacts/leg_hysing/restricted_skirt_transport_64_to_32.json)
 
+A second coarse copy starts each step from the restricted fine phase. Its signed skirt transfer minus the fine transfer measures the immediate coarse transport error. Subtracting this reset transfer from the evolving coarse transfer measures the effect of carrying the coarse phase error into subsequent steps. The sum includes upward export, downward return, compression and bounds repair. From 2.4 to 2.5 s the sampled disk retains an excess of 0.00020914 m². Single-step differences explain 0.00012199 m² (58.3%), while accumulated state differences explain 0.00008716 m². The integrated disk gives 0.00012277 and 0.00008716 m² (58.5% and 41.5%). Reduced upward export dominates both balances. Both decompositions close within 2.2e-16 m². A prescribed counterflow with one pure gas subface moving up and its liquid neighbour moving down verifies the single-step sign and units analytically. Add `--split-error` to the restricted transport commands to reproduce these terms.
+
 ## Halving the final adaptive time step
 
 Branch the sampled-disk solver at exactly 2.5 s. In each branch keep the grid, initial state, materials, Jacobi pressure preconditioner and Youngs reconstruction fixed. The half-step branch uses half the locally stable step until 3 s. All three skirt columns are geometric Jaccard against the corresponding independent terminal polygon.
@@ -46,11 +48,13 @@ Two branches of the sampled disk switch the PLIC normal from Youngs to ELVIRA at
 |---:|---:|---:|---:|---:|---:|---:|---:|
 | 16 | 2.5 | 1.146435 | 0.220789 | 4 | < 1e-12 | 0.01937 | 0.09141 |
 | 16 | 2.0 | 1.145431 | 0.216352 | 4 | < 1e-12 | 0.03565 | 0.21019 |
+| 32 | 2.5 | 1.145276 | 0.219908 | 2 | 0.00018 | 0.02999 | 0.14801 |
+| 32 | 2.0 | 1.145398 | 0.220033 | 2 | 0.07585 | 0.01822 | 0.03152 |
 
-At 16 cells the earlier change increases geometric agreement against FreeLIFE and MooNMD while TP2D continues to have negligible common skirt area. At 64 cells the 2.5 s switch gives zero detached contours at all six observation times, as did Youngs. Its cell-average skirt Jaccard is below 1e-12 against TP2D and FreeLIFE and 0.000467 against MooNMD. These cell-average indices bound the geometric values from above. The physical reference comparison remains open. [Coupled early switch](artifacts/leg_hysing/coupled_elvira_early_amg.json) · [Coupled late switch](artifacts/leg_hysing/coupled_elvira_late_amg.json)
+At 16 cells the earlier change increases geometric agreement against FreeLIFE and MooNMD while TP2D continues to have negligible common skirt area. At 32 cells the trend changes. The earlier switch produces two satellites of 0.0000902 and 0.0000786 m² at heights 0.6267 and 0.6282 m. Their TP2D overlap improves while agreement with the other two outlines decreases. At 64 cells the 2.5 s switch gives zero detached contours at all six observation times, as did Youngs. Its cell-average skirt Jaccard is below 1e-12 against TP2D and FreeLIFE and 0.000467 against MooNMD. These cell-average indices bound the geometric values from above. The physical reference comparison remains open. [Coupled early switch](artifacts/leg_hysing/coupled_elvira_early_amg.json) · [Coupled late switch](artifacts/leg_hysing/coupled_elvira_late_amg.json)
 
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 --pressure-preconditioner amg --late-reconstruction elvira --reconstruction-start 2 --geometric-overlap
-python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 64 --pressure-preconditioner amg --late-reconstruction elvira --reconstruction-start 2.5 --geometric-overlap
+python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 32 --pressure-preconditioner amg --late-reconstruction elvira --reconstruction-start 2 --geometric-overlap
+python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 32 64 --pressure-preconditioner amg --late-reconstruction elvira --reconstruction-start 2.5 --geometric-overlap
 ```
