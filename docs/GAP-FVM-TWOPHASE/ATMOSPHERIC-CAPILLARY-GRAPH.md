@@ -67,10 +67,13 @@ At each observation, integrate kinetic energy over staggered face volumes with p
 | Mesh | Liquid ν (m²/s) | Initial energy (J/m) | Initial reference (J/m) | Final kinetic fraction | Final surface fraction | Final total fraction |
 |---|---:|---:|---:|---:|---:|---:|
 | 20 × 120 | 0.0e+00 | 0.00017647 | 0.00017934 | 0.2644 | 0.0386 | 0.3030 |
+| 20 × 240 | 0.0e+00 | 0.00017647 | 0.00017934 | 0.2523 | 0.0235 | 0.2758 |
 | 20 × 30 | 0.0e+00 | 0.00017647 | 0.00017934 | 0.4101 | 0.4415 | 0.8516 |
 | 20 × 120 | 1.0e-06 | 0.00017647 | 0.00017934 | 0.2168 | 0.0586 | 0.2754 |
 | 20 × 240 | 1.0e-06 | 0.00017647 | 0.00017934 | 0.1206 | 0.1114 | 0.2321 |
 | 20 × 30 | 1.0e-06 | 0.00017647 | 0.00017934 | 0.4041 | 0.4453 | 0.8494 |
+
+On 20 × 240 after three analytical periods, the inviscid calculation retains 27.58% of its initial resolved energy. Kinetic energy accounts for 25.23 percentage points and surface energy for 2.35. With physical viscosities the corresponding total is 23.21%. These results motivate checking how momentum and density are updated during interface transport.
 
 ## Variational curvature
 
@@ -80,6 +83,8 @@ The optional `graph_variational` curvature differentiates the length of the piec
 |---|---|---:|---:|
 | 20 × 30 | viscous | 0.02821 / 0.02835 | 0.8494 / 0.8488 |
 | 20 × 30 | inviscid | 0.02981 / 0.02996 | 0.8516 / 0.8510 |
+| 20 × 120 | viscous | 0.20903 / 0.20893 | 0.2754 / 0.2751 |
+| 20 × 120 | inviscid | 0.26280 / 0.26288 | 0.3030 / 0.3023 |
 
 ## Atmospheric pressure projection
 
