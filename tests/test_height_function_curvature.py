@@ -319,3 +319,20 @@ def test_reconstructed_gravity_tracks_the_known_interface_force_for_a_restoring_
 
     result = impulse(64, 8, curvature="height_fourth", right_angle_sidewalls=True, plic_gravity=True)
     assert result["transported_height_rate_s2"] == pytest.approx(result["exact_rate_s2"], rel=.025)
+
+
+def test_wave_period_samples_use_the_finite_depth_dispersion_relation():
+    pytest.importorskip("pyamg")
+    from scripts.verify_interfacial_mode_history import history
+
+    with pytest.raises(ValueError, match="oscillatory"):
+        history(32, 6, "height_fourth", period_fractions=(.01,))
+    result = history(32, 8, "height_fourth", max_dt=.005, right_angle_sidewalls=True,
+                     plic_gravity=True, period_fractions=(.01, .35))
+    sample, last = result["samples"]
+    assert result["linear_period_s"] == pytest.approx(2.*math.pi/math.sqrt(-result["linear_rate_s2"]))
+    assert sample["time_s"] == pytest.approx(.01*result["linear_period_s"])
+    assert sample["exact_amplitude_ratio"] == pytest.approx(math.cos(.02*math.pi))
+    crossing, = result["zero_crossings_s"]
+    assert sample["time_s"] < crossing < last["time_s"]
+    assert last["measured_amplitude_ratio"] < 0.

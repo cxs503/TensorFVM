@@ -14,6 +14,17 @@ The 1 m sealed square uses the density contrast and capillary coefficient of Hys
 
 The unstable mode 6 has analytical amplitude ratio 1.06047. Facet gravity gives 1.05233, 1.05805 and 1.05952 on the same grids. At matched density ratio 2 and known curvature, the mode 8 release rates are −6.407, −6.320 and −6.312 s⁻². The density-ratio-1000 improvement does not establish convergence across contrasts.
 
+## One complete capillary–gravity oscillation
+
+Mode 8 has a linear period of 2.46381 s. Its first zero is at 0.61595 s and its amplitude ratios at half and full period are −1 and +1. The benchmark interpolates each signed zero crossing between successive time steps. Twice the interval between the first two crossings gives an independent numerical period estimate. The amplitude at the reference period includes phase and damping errors. [Full histories and measured crossings](artifacts/leg_hysing/plic_gravity_period.json)
+
+| Cells across box | Gravity | First zero (s) | Period error | Half-period amplitude ratio | Full-period amplitude ratio |
+|---:|---|---:|---:|---:|---:|
+| 32 | standard | 0.53195 | -14.10% | -0.74485 | 0.36298 |
+| 32 | facet | 0.59066 | -5.86% | -0.95999 | 0.88675 |
+
+At 32 cells the baseline crosses zero 0.0840 s early and facet gravity crosses 0.0253 s early. The full-period amplitude deficit falls from 63.7% to 11.3%.
+
 ## Circular release and unit conversion
 
 Cell-centred mean gas acceleration is compared with the independently refined finite-box potential solution at release. The entries are signed percentage errors. [Finite-box reference](HYSING-INITIAL-BUOYANCY.md) · [Facet gravity results](artifacts/leg_hysing/plic_gravity_controls.json)
@@ -63,6 +74,8 @@ for ratio in 2 1000; do
   python scripts/verify_hysing_interfacial_mode.py --modes 6 8 --right-angle-sidewalls --matched-density-ratio "$ratio" --plic-gravity-potential
 done
 python scripts/verify_interfacial_mode_history.py --right-angle-sidewalls --plic-gravity-potential
+python scripts/verify_interfacial_mode_history.py --cells 32 --modes 8 --curvature height_fourth --right-angle-sidewalls --period-fractions .25 .5 .75 1
+python scripts/verify_interfacial_mode_history.py --cells 32 --modes 8 --curvature height_fourth --right-angle-sidewalls --period-fractions .25 .5 .75 1 --plic-gravity-potential
 python scripts/verify_hysing_subcell_observables.py --cpd 16 32 --end 1
 python scripts/verify_hysing_subcell_observables.py --cpd 16 32 --end 1 --plic-gravity-potential
 python scripts/verify_hysing_initial_buoyancy.py --width 2 --plic-gravity-potential
