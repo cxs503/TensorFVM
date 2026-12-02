@@ -165,6 +165,8 @@ At 64 cells the quadratic fit applies to 150, 156 and 149 cells respectively. Th
 
 In the 8-cell coupled run from 2 to 3 s, Youngs and the quadratic donor take 22 common steps. The quadratic fit changes the three terminal contour errors by less than 0.03 cm² and the rise-speed RMS from 40.394 to 40.397 mm/s. At 16 cells, 57 shared steps give the same speed RMS to three decimals (6.986 mm/s). Youngs gives 169.82, 231.98 and 162.51 cm² against TP2D, FreeLIFE and MooNMD. The contained quadratic gives 169.82, 232.11 and 162.74 cm². The small static gain at this resolution does not improve the coupled trajectory. [Common times and per-branch errors](artifacts/leg_hysing/quadratic_height_feedback.json)
 
+At 32 cells, all four transports reached 3 s in 120 common steps. The contained quadratic gives terminal area errors of 93.07, 184.39 and 95.96 cm², compared with 93.90, 184.68 and 96.27 cm² for Youngs. Native PLIC gives 88.29, 183.50 and 97.03 cm². Speed RMS is 2.073 mm/s for the quadratic, 2.075 mm/s for Youngs, 1.984 mm/s for native PLIC and 0.768 mm/s for transported moments. Thus the quadratic improves this reconstruction against all three contours on this grid, while the remaining FreeLIFE difference of 184.39 cm² is much larger than the 0.29 cm² improvement. [Four transports at 8, 16 and 32 cells](artifacts/leg_hysing/quadratic_height_feedback.json)
+
 ### Donor reconstruction at the start of the breakup window
 
 Integrate the rise-speed distance from the three-code envelope over 2.0–2.1 s. Each grid uses its own adaptive time steps shared by all four branches. The 32-cell record covers the interval through its first accepted sample at or beyond 2.1 s. The speed values are RMS distances in mm/s.
