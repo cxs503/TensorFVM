@@ -71,3 +71,23 @@ export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_hysing_late_drainage.py /path/to/lethe --late-reconstruction elvira
 python scripts/verify_hysing_late_drainage.py /path/to/lethe --cpd 64
 ```
+
+## Initial bubble area and the surviving satellites
+
+A further pair of runs replaces the 4 × 4 subcell count in each initial cell with the disk–rectangle intersection area. Both branches use AMG, PLIC mass and momentum transport, harmonic vertex viscosity, Youngs normals and divergence curvature throughout. At 32 cells per initial diameter the sampled gas area exceeds π/16 m² by 0.000367 m² (0.187%). The absolute cellwise differences sum to 0.000743 m². Integration recovers π/16 m² to floating-point precision on both meshes. [Initial cell-fraction errors and paired endpoints](artifacts/leg_hysing/late_initialization_comparison.json)
+
+| Grid and initialization | Number of detached 0.5 loops at 3 s | TP2D skirt Jaccard | FreeLIFE skirt Jaccard | MooNMD skirt Jaccard | TP2D centroid error at 3 s (m) |
+|---|---:|---:|---:|---:|---:|
+| 16 sampled | 4 | 0.02364 | 0.10718 | 0.21190 | +0.00940 |
+| 16 integrated | 4 | 0.00659 | 0.09827 | 0.21344 | +0.00867 |
+| 32 sampled | 2 | 0.0000243 | 0.04382 | 0.19548 | +0.00743 |
+| 32 integrated | 4 | 0.03483 | 0.08067 | 0.13723 | +0.00794 |
+
+At 32 cells, integrated initialization produces a pair at y = 0.60361 m with area 0.00003147 m² each and a smaller pair at y = 0.66405 m. The larger pair recovers 3.75–3.78% of the same-grid TP2D areas, with the centroids about 0.011 m below the corresponding reference heights. The sampled initialization leaves only a pair at y = 0.66446 m. Exact initial volume therefore has a measurable effect on fragment formation. A large area deficit remains, and the two grids give different rankings against the independent shapes. [Integrated initialization, timelines and fluxes](artifacts/leg_hysing/late_drainage_exact_disc.json) · [Sampled control](artifacts/leg_hysing/late_drainage_amg.json)
+
+```sh
+export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_hysing_late_drainage.py /path/to/lethe --pressure-preconditioner amg > sampled.json
+python scripts/verify_hysing_late_drainage.py /path/to/lethe --pressure-preconditioner amg --exact-disc > integrated.json
+python scripts/compare_hysing_initialization.py sampled.json integrated.json
+```

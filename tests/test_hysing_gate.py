@@ -550,7 +550,11 @@ def test_late_drainage_bins_compare_equal_physical_widths_on_both_grids():
 
     coarse = window([0., 1., 0., 2.], [1., 0., 0., 0.])
     fine = window([0., 0., 1., 1., 0., 0., 0., 2.], [4., 0., 0., 0., 0., 0., 0., 0.])
-    data = report({16: dict(windows=[coarse]), 32: dict(windows=[fine])})
+    finest = window([0.]*15+[5.], [0.]*16)
+    data = report({16: dict(windows=[coarse]), 32: dict(windows=[fine]), 64: dict(windows=[finest])})
+    for face in data["net_export_64_minus_32"].values():
+        assert face["per_spatial_segment_m2"] == [8., -4., 0., 6.]
+        assert face["per_time_window_m2"] == [10.]
     for face in data["fine_minus_coarse_net_export"].values():
         assert face["per_spatial_segment_m2"] == [-6., 2., 0., 0.]
         assert face["per_time_window_m2"] == [-4.]
@@ -584,3 +588,13 @@ def test_terminal_observables_use_the_independent_sample_times():
     assert tp2d["rise_velocity_m_s"]["signed_error"] == pytest.approx(.2999 - .217)
     with pytest.raises(ValueError, match="outside"):
         terminal_trajectory_errors(snapshots[:2])
+
+
+def test_initial_disk_control_distinguishes_net_area_from_local_cell_error():
+    import math
+    from scripts.compare_hysing_initialization import initial_disks
+
+    r = initial_disks(16)
+    assert r["integrated_area_m2"] == pytest.approx(math.pi/16., abs=2.e-15, rel=0.)
+    assert r["sampled_area_m2"] == 0.197021484375
+    assert r["l1_difference_m2"] > abs(r["sampled_area_m2"] - r["integrated_area_m2"])

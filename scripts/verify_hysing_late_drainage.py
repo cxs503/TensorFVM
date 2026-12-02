@@ -95,39 +95,45 @@ def drainage(solver, fields):
                 terminal_trajectory_errors=terminal_trajectory_errors(snapshots))
 
 
-def run(n, checkout, late_curvature, late_reconstruction="youngs", pressure_preconditioner="jacobi"):
+def run(n, checkout, late_curvature, late_reconstruction="youngs", pressure_preconditioner="jacobi", exact_disc=False):
     solver = make_hysing_solver(2, n, "plic", mass_momentum=True, conservative_stress=True,
-                                harmonic_vertex=True, record_plic_fluxes=True, pressure_preconditioner=pressure_preconditioner)
+                                harmonic_vertex=True, record_plic_fluxes=True, pressure_preconditioner=pressure_preconditioner,
+                                exact_disc=exact_disc)
+    initial_gas = float((1. - solver.alpha).sum()) * solver.dx * solver.dy
     for end in (1., 1.5, 2., 2.5):
         window(solver, end)
     solver.tp.csf_curvature = late_curvature
     solver.tp.plic_reconstruction = late_reconstruction
     result = drainage(solver, reference_fields(checkout, n))
     result["pressure_preconditioner"] = pressure_preconditioner
+    result["initial_gas_m2"] = initial_gas
+    result["exact_disc"] = exact_disc
     return result
+
+
+def net_exports(run, face):
+    windows = []
+    for window_data in run["windows"]:
+        faces = window_data[face]
+        signed = np.subtract(faces["outgoing_m2"], faces["incoming_m2"])
+        # Four physical segments, each 0.03125 m wide, on every comparison grid.
+        windows.append(signed.sum(axis=0).reshape(4, -1).sum(axis=1))
+    return np.stack(windows)
 
 
 def report(runs):
     """Sum fine and coarse net exports on the same physical face intervals."""
     result = dict(runs=runs)
-    if 16 not in runs or 32 not in runs:
-        return result
-    differences = {}
-    for face in ("upper", "centre_side"):
-        def net(n):
-            widths = []
-            for w in runs[n]["windows"]:
-                faces = w[face]
-                signed = np.subtract(faces["outgoing_m2"], faces["incoming_m2"])
-                # First sum both mirrored boxes, then combine fine-grid face pairs.
-                widths.append(signed.sum(axis=0).reshape(4, -1).sum(axis=1))
-            return np.stack(widths)
-
-        excess = net(32) - net(16)
-        differences[face] = dict(per_time_window_m2=excess.sum(axis=1).tolist(),
-                                 per_spatial_segment_m2=excess.sum(axis=0).tolist(),
-                                 time_by_segment_m2=excess.tolist())
-    result["fine_minus_coarse_net_export"] = differences
+    for coarse, fine, key in ((16, 32, "fine_minus_coarse_net_export"),
+                              (32, 64, "net_export_64_minus_32")):
+        if coarse in runs and fine in runs:
+            differences = {}
+            for face in ("upper", "centre_side"):
+                excess = net_exports(runs[fine], face) - net_exports(runs[coarse], face)
+                differences[face] = dict(per_time_window_m2=excess.sum(axis=1).tolist(),
+                                         per_spatial_segment_m2=excess.sum(axis=0).tolist(),
+                                         time_by_segment_m2=excess.tolist())
+            result[key] = differences
     return result
 
 
@@ -138,7 +144,8 @@ if __name__ == "__main__":
     parser.add_argument("--late-curvature", choices=("divergence", "facet_normal"), default="divergence")
     parser.add_argument("--late-reconstruction", choices=("youngs", "elvira"), default="youngs")
     parser.add_argument("--pressure-preconditioner", choices=("jacobi", "amg"), default="jacobi")
+    parser.add_argument("--exact-disc", action="store_true", help="integrate the initial disk over each cell")
     args = parser.parse_args()
     runs = {n: run(n, args.lethe_checkout, args.late_curvature, args.late_reconstruction,
-                   args.pressure_preconditioner) for n in args.cpd}
+                   args.pressure_preconditioner, args.exact_disc) for n in args.cpd}
     print(json.dumps(report(runs), indent=2, allow_nan=False))
