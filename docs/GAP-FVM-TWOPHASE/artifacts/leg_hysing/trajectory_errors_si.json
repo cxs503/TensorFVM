@@ -1,0 +1,164 @@
+{
+  "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/rising-bubble.py#L102-L128",
+  "runs": [
+    {
+      "case": 1,
+      "cells_per_diameter": 8,
+      "steps": 151,
+      "errors": {
+        "H": {
+          "centroid_y_m": {
+            "samples": 11,
+            "max_abs": 0.10244422726138014,
+            "worst_time_s": 2.74912,
+            "worst_signed": -0.10244422726138014,
+            "rms": 0.06631747607144203
+          },
+          "rise_velocity_m_s": {
+            "samples": 11,
+            "max_abs": 0.05924984782531742,
+            "worst_time_s": 0.99191,
+            "worst_signed": -0.05924984782531742,
+            "rms": 0.0437876740902274
+          }
+        }
+      }
+    },
+    {
+      "case": 1,
+      "cells_per_diameter": 16,
+      "steps": 427,
+      "errors": {
+        "H": {
+          "centroid_y_m": {
+            "samples": 11,
+            "max_abs": 0.0884197952930561,
+            "worst_time_s": 2.74912,
+            "worst_signed": -0.0884197952930561,
+            "rms": 0.054337460959865906
+          },
+          "rise_velocity_m_s": {
+            "samples": 11,
+            "max_abs": 0.04465089842355127,
+            "worst_time_s": 0.99191,
+            "worst_signed": -0.04465089842355127,
+            "rms": 0.03568010542265548
+          }
+        }
+      }
+    },
+    {
+      "case": 2,
+      "cells_per_diameter": 8,
+      "steps": 364,
+      "errors": {
+        "TP2D": {
+          "centroid_y_m": {
+            "samples": 13,
+            "max_abs": 0.04301502880068275,
+            "worst_time_s": 3.0,
+            "worst_signed": -0.04301502880068275,
+            "rms": 0.03215316977440471
+          },
+          "rise_velocity_m_s": {
+            "samples": 13,
+            "max_abs": 0.04394968982796471,
+            "worst_time_s": 0.748,
+            "worst_signed": -0.04394968982796471,
+            "rms": 0.024762364474580644
+          }
+        },
+        "FreeLIFE": {
+          "centroid_y_m": {
+            "samples": 13,
+            "max_abs": 0.03720441114149575,
+            "worst_time_s": 2.247,
+            "worst_signed": -0.03720441114149575,
+            "rms": 0.02765618862211865
+          },
+          "rise_velocity_m_s": {
+            "samples": 13,
+            "max_abs": 0.04294968982796471,
+            "worst_time_s": 0.748,
+            "worst_signed": -0.04294968982796471,
+            "rms": 0.023223805215259075
+          }
+        },
+        "MooNMD": {
+          "centroid_y_m": {
+            "samples": 13,
+            "max_abs": 0.04301502880068275,
+            "worst_time_s": 3.0,
+            "worst_signed": -0.04301502880068275,
+            "rms": 0.03215316977440471
+          },
+          "rise_velocity_m_s": {
+            "samples": 13,
+            "max_abs": 0.040803703604481295,
+            "worst_time_s": 0.735,
+            "worst_signed": -0.040803703604481295,
+            "rms": 0.022350732946888444
+          }
+        }
+      }
+    },
+    {
+      "case": 2,
+      "cells_per_diameter": 16,
+      "steps": 1342,
+      "errors": {
+        "TP2D": {
+          "centroid_y_m": {
+            "samples": 13,
+            "max_abs": 0.04581674338717345,
+            "worst_time_s": 3.0,
+            "worst_signed": -0.04581674338717345,
+            "rms": 0.027913880162007267
+          },
+          "rise_velocity_m_s": {
+            "samples": 13,
+            "max_abs": 0.035833969195038284,
+            "worst_time_s": 0.992,
+            "worst_signed": -0.035833969195038284,
+            "rms": 0.02070101201900675
+          }
+        },
+        "FreeLIFE": {
+          "centroid_y_m": {
+            "samples": 13,
+            "max_abs": 0.03450524631210017,
+            "worst_time_s": 2.496,
+            "worst_signed": -0.03450524631210017,
+            "rms": 0.023147826863709354
+          },
+          "rise_velocity_m_s": {
+            "samples": 13,
+            "max_abs": 0.03306099386588618,
+            "worst_time_s": 0.998,
+            "worst_signed": -0.03306099386588618,
+            "rms": 0.018428903147176007
+          }
+        },
+        "MooNMD": {
+          "centroid_y_m": {
+            "samples": 13,
+            "max_abs": 0.04581674338717345,
+            "worst_time_s": 3.0,
+            "worst_signed": -0.04581674338717345,
+            "rms": 0.027913880162007267
+          },
+          "rise_velocity_m_s": {
+            "samples": 13,
+            "max_abs": 0.03259681306835349,
+            "worst_time_s": 0.986,
+            "worst_signed": -0.03259681306835349,
+            "rms": 0.017943793227995074
+          }
+        }
+      }
+    }
+  ],
+  "source_commit": "45445087",
+  "command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/compare_hysing_trajectory.py",
+  "comparison": "Linear interpolation of simulated SI observables to the tabulated reference times; error is simulation minus reference. The curves are digitized secondary-source data. All walls are impermeable; the sealed predictor currently omits evolution of tangential wall-adjacent face rows/columns in its predictor. Wall shear and boundary-order equivalence remain to be verified."
+}
