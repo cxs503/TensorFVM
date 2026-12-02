@@ -64,10 +64,15 @@ At 3 s, sum the gas area weights of all markers below the cut whose positions fa
 | 32 | normal | 4 | 0.0021531 | 0.0002693 | 0.0005007 | 0.0005069 |
 | 32 | normal | 8 | 0.0021545 | 0.0001627 | 0.0005218 | 0.0004992 |
 | 32 | normal | 16 | 0.0021347 | 0.0002292 | 0.0004979 | 0.0004733 |
+| 32 | smooth | 4 | 0.0019648 | 0.0001987 | 0.0004632 | 0.0004570 |
+| 32 | smooth | 8 | 0.0020264 | 0.0001783 | 0.0004536 | 0.0004925 |
+| 32 | smooth | 16 | 0.0020470 | 0.0002030 | 0.0004683 | 0.0004872 |
 
 At 16 cells, all six spatial quadrature and interpolation combinations place zero sampled material inside the two TP2D satellites. For the smooth interpolant at 16 × 16, 0.0004617 m² lands in the FreeLIFE skirt and 0.0009037 m² in the MooNMD skirt. A small unresolved intersection could still fall between material samples.
 
 At 32 cells the normal interpolant puts material inside both the TP2D polygon union and the other two reference unions at each sampling density. With 16 × 16 markers per cell, the captured area is 0.0002292 m² for TP2D, about 11% of the published TP2D skirt area. The spread across the three marker densities is 0.0001627–0.0002693 m² for TP2D. This sensitivity limits the precision of its captured area.
+
+The 32-cell smooth velocity gives 0.0002030 m² inside TP2D at the finest marker sampling, about 9.7% of the reference skirt. All six 32-cell combinations intersect all three reference polygon unions. The total smooth-marker skirt is 0.0020470 m² at that sampling, leaving most material outside the TP2D satellites despite the similar total area.
 
 ## Reproduce
 
@@ -79,6 +84,6 @@ python scripts/verify_hysing_material_transport.py --cpd 64 --subdivisions 1 2 -
 python scripts/verify_hysing_material_transport.py --cpd 16 --subdivisions 8 16 --substeps 1
 python scripts/verify_hysing_material_transport.py --smooth-velocity --cpd 16 --subdivisions 4 8 16 --substeps 1
 python scripts/verify_hysing_material_transport.py --reference-checkout "$LETHE_CHECKOUT" --cpd 16 32 --subdivisions 4 8 16 --substeps 1
-python scripts/verify_hysing_material_transport.py --reference-checkout "$LETHE_CHECKOUT" --smooth-velocity --cpd 16 --subdivisions 4 8 16 --substeps 1
+python scripts/verify_hysing_material_transport.py --reference-checkout "$LETHE_CHECKOUT" --smooth-velocity --cpd 16 32 --subdivisions 4 8 16 --substeps 1
 python -m pytest -q tests/test_vof_plic_interface.py
 ```
