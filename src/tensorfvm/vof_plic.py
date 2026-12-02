@@ -82,6 +82,7 @@ __all__ = [
     "cut_area",
     "cut_centered_moments",
     "interface_height_offsets",
+    "extend_plic",
     "gas_area_in_trapezoid",
     "common_gas_fraction",
     "youngs_normal",
@@ -576,6 +577,51 @@ def translate_periodic_plic(alpha, x_cells, y_cells, *, reconstruction="youngs",
             if width and height:
                 area = width*height*cut_area(px*width, py*height, c-px*left-py*bottom)
                 result += torch.roll(area, (shifts[0]+j, shifts[1]+i), dims=(0, 1))
+    return result.clamp(0., 1.).to(alpha.dtype)
+
+
+def extend_plic(alpha, x_stretch, centre_cells, *, reconstruction="youngs", outside_liquid_fraction=1.):
+    """Remap PLIC under planar extension about (cx, cy) in cell coordinates.
+
+    The map multiplies horizontal displacements by x_stretch and vertical
+    displacements by its reciprocal. Material leaving the domain is lost.
+    The incoming footprint has the specified constant liquid fraction.
+    """
+    validate_alpha(alpha)
+    if alpha.ndim != 2 or not alpha.is_floating_point():
+        raise ValueError("alpha must be a two-dimensional floating-point field")
+    cx, cy = centre_cells
+    if not (math.isfinite(x_stretch) and x_stretch > 0. and math.isfinite(1./x_stretch)
+            and math.isfinite(cx) and math.isfinite(cy) and 0. <= outside_liquid_fraction <= 1.):
+        raise ValueError("use a finite positive stretch, finite centre and exterior fraction in [0,1]")
+    normal, cut = reconstruct(alpha, method=reconstruction, plane_tolerance=0.)
+    ny, nx = alpha.shape
+
+    def intervals(size, scale, centre):
+        # Partition the image into strips bounded by a receiver or mapped donor edge.
+        edges = torch.arange(size+1, dtype=cut.dtype, device=cut.device)
+        mapped = edges*scale+centre*(1.-scale)
+        levels = torch.unique(torch.cat((edges, mapped.clamp(0., size))), sorted=True)
+        start = levels[:-1]
+        # Each strip begins on a donor or receiver edge and lies to its right.
+        donor = torch.searchsorted(mapped, start, right=True)-1
+        valid = (donor >= 0) & (donor < size)
+        donor = donor[valid]
+        origin = ((start[valid]-mapped[donor])/scale).clamp(0., 1.)
+        return start[valid].long(), donor, origin, levels.diff()[valid]
+
+    rx, sx, left, width = intervals(nx, x_stretch, cx)
+    ry, sy, bottom, height = intervals(ny, 1./x_stretch, cy)
+    donors = (sy[:, None], sx[None, :])
+    ax, ay = normal[donors].unbind(dim=-1)
+    fraction = cut_area(ax*(width/x_stretch), ay*(height*x_stretch)[:, None],
+                        cut[donors]-ax*left-ay*bottom[:, None])
+    cell = alpha[donors]
+    fraction = torch.where((cell == 0.) | (cell == 1.), cell, fraction)
+    # Start with the exterior everywhere. Replace each covered area once.
+    correction = (fraction-outside_liquid_fraction)*width*height[:, None]
+    result = cut.new_full((ny, nx), outside_liquid_fraction)
+    result.view(-1).index_add_(0, (ry[:, None]*nx+rx).flatten(), correction.flatten())
     return result.clamp(0., 1.).to(alpha.dtype)
 
 

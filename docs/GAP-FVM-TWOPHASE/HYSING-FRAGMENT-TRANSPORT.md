@@ -16,3 +16,5 @@ The table gives the sum of absolute gas-fraction errors below 0.8125 m on return
 | MooNMD | elvira | 116.6% | 102.5% | 76.8% |
 
 At 32 cells per diameter, the TP2D reference yields two sampled contours of 0.000839 and 0.000833 m². After split translation and reversal with Youngs, these measure 0.000798 and 0.000787 m². Under vertical shear and reversal they measure 0.000850 and 0.000845 m². Both retain a peak gas fraction of 1.0. These controls isolate prescribed advection. Deformation, fragment formation, capillarity and velocity feedback in the actual rising flow require separate measurements. [Per-stage controls, commands and reference sources](artifacts/leg_hysing/prescribed_fragment_transport.json) · [Matched-grid initial geometry](HYSING-SAMPLED-CONTOURS.md)
+
+An area-preserving extension thins a satellite-sized disk to a known ellipse. [Ellipse transport and measured Hysing interface strain](HYSING-FRAGMENT-EXTENSION.md)

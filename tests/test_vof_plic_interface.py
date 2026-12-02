@@ -703,3 +703,82 @@ def test_interface_potential_balances_an_off_face_hydrostatic_layer(pressure_for
     assert float(s.u.abs().max()) < 1.e-12
     assert float(s.v.abs().max()) < 1.e-12
     torch.testing.assert_close(s.alpha, layer)
+
+
+@pytest.mark.parametrize("method", ["youngs", "elvira"])
+@pytest.mark.parametrize("stretch", [.6, 1.7])
+def test_planar_extension_remaps_a_mixed_slab_with_exact_open_boundary_area(method, stretch):
+    from tensorfvm.vof_plic import extend_plic
+
+    def coverage(size, low, high):
+        edge = torch.arange(size, dtype=torch.float64)
+        return (torch.minimum(edge+1., edge.new_tensor(high))
+                - torch.maximum(edge, edge.new_tensor(low))).clamp_min(0.)
+
+    nx, ny = 12, 9
+    cx, cy = 7.375, 3.625
+    low, high = 2.25, 6.4
+    gas = coverage(nx, low, high).expand(ny, -1)
+    width = coverage(nx, cx+stretch*(low-cx), cx+stretch*(high-cx))
+    height = coverage(ny, cy-cy/stretch, cy+(ny-cy)/stretch)
+    exact = height[:, None]*width
+    liquid = extend_plic(1.-gas, stretch, (cx, cy), reconstruction=method)
+    assert torch.allclose(1.-liquid, exact, atol=1.e-13, rtol=0.)
+    complementary = extend_plic(gas, stretch, (cx, cy), reconstruction=method, outside_liquid_fraction=0.)
+    assert torch.allclose(complementary, exact, atol=1.e-13, rtol=0.)
+
+
+def test_planar_extension_with_no_intersection_and_identity():
+    from tensorfvm.vof_plic import extend_plic
+    a = torch.arange(48, dtype=torch.float32).reshape(6,8)/47
+    assert torch.equal(extend_plic(a, 1., (2., 3.)), a)
+    assert torch.equal(extend_plic(a, 2., (30., 3.), outside_liquid_fraction=.25), torch.full_like(a,.25))
+    with pytest.raises(ValueError, match="positive stretch"):
+        extend_plic(a, 0., (0., 0.))
+
+
+def test_manufactured_extensional_flow_and_ellipse_reference():
+    from scripts.verify_hysing_fragment_extension import ellipse_fraction, extension_faces
+    n, length, centre = 48, .375, (.19, .18)
+    h = length/n
+    u, v = extension_faces(n, length, centre)
+    assert float((u.diff(dim=1)+v.diff(dim=0)).abs().max()) < 1.e-14
+    assert float(u[:, [0,-1]].abs().max()) < 1.e-14
+    assert float(v[[0,-1]].abs().max()) < 1.e-14
+    assert u[n//2,n//2] == pytest.approx(n//2*h-centre[0])
+    for stretch in (1., 4.):
+        gas = ellipse_fraction(n, length, centre, .018, stretch)
+        assert float(gas.sum())*h*h == pytest.approx(math.pi*.018**2, rel=1.e-12)
+
+
+def test_planar_extension_of_mixed_patch_is_conservative_and_axis_symmetric():
+    from tensorfvm.vof_plic import extend_plic
+    gas = torch.zeros(12,16,dtype=torch.float64)
+    gas[4:8,6:10] = torch.tensor([[0., .05, .25, 0.], [.3, .75, 1., .15],
+                                  [.1, .6, .9, .1], [0., .1, .15, 0.]])
+    centre = (8.2, 5.9)
+    liquid = extend_plic(1.-gas, 1.3, centre)
+    transposed = extend_plic(1.-gas.T, 1./1.3, centre[::-1])
+    assert torch.allclose(liquid, transposed.T, atol=1.e-13, rtol=0.)
+    assert float((1.-liquid).sum()) == pytest.approx(float(gas.sum()), abs=1.e-12)
+
+
+@pytest.mark.parametrize("slope", [-1., 0., 1.])
+def test_facet_strain_in_an_affine_mac_field_on_rectangles(slope):
+    from scripts.verify_hysing_interface_strain import facet_strain
+    from tensorfvm.vof_plic import cut_area
+    dx, dy, n = .02, .01, 15
+    edge = torch.arange(n+1,dtype=torch.float64)
+    centres = edge[:-1]+.5
+    i = j = 7
+    # The interface crosses the centre of the observation cell, with tangent
+    # (dx, slope*dy). Both the segment length and its strain are known.
+    plane = (j+.5-slope*(i+.5)) - (edge[:-1,None]-slope*edge[None,:-1])
+    alpha = cut_area(-slope,1.,plane)
+    u = .8*edge[None,:]*dx+.3*centres[:,None]*dy
+    v = .5*centres[None,:]*dx-.8*edge[:,None]*dy
+    lengths, rates = facet_strain(alpha,u,v,dx,dy,"youngs")
+    segment = math.hypot(dx,slope*dy)
+    exact_rate = (.8*dx**2-.8*(slope*dy)**2+.8*slope*dx*dy)/segment**2
+    assert lengths[j,i] == pytest.approx(segment,abs=1.e-13)
+    assert rates[j,i] == pytest.approx(exact_rate,abs=1.e-12)
