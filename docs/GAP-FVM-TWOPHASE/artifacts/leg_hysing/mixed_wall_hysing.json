@@ -6,7 +6,7 @@
     "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_hysing_units.py --duration 3 --vof-scheme plic",
     "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/compare_hysing_trajectory.py --cpd 8 16 --shape",
     "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/compare_hysing_trajectory.py --cases 1 --cpd 32",
-    "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/compare_hysing_trajectory.py --cases 2 --cpd 32"
+    "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/compare_hysing_trajectory.py --cases 2 --cpd 32 --shape"
   ],
   "unit_pairs": {
     "vof_scheme": "plic",
@@ -414,6 +414,34 @@
             "worst_time_s": 0.487,
             "worst_signed": 0.018514657906350873,
             "rms": 0.009718866527175645
+          }
+        }
+      },
+      "final_contour": {
+        "bounds_m": {
+          "x_min": 0.16663418062634705,
+          "x_max": 0.8333658193736587,
+          "y_min": 0.9511970444824607,
+          "y_max": 1.3776472589940638
+        },
+        "signed_error_m": {
+          "TP2D": {
+            "x_min": -0.0029658193736529503,
+            "x_max": 0.0026958193736587033,
+            "y_min": 0.35740704448246063,
+            "y_max": 0.017507258994063912
+          },
+          "FreeLIFE": {
+            "x_min": 0.00101133740663506,
+            "x_max": -0.001631651866942252,
+            "y_min": 0.3889781070084817,
+            "y_max": 0.02488169035850385
+          },
+          "MooNMD": {
+            "x_min": 0.00550250262634705,
+            "x_max": -0.004774999626341314,
+            "y_min": 0.2981854024824607,
+            "y_max": 0.017903441994063796
           }
         }
       }
