@@ -1044,3 +1044,34 @@ def test_reference_components_preserve_two_aligned_square_areas(monkeypatch):
         assert row["count"] == 2
         assert row["parent_m2"] == pytest.approx(.25**2)
         assert row["detached_m2"] == pytest.approx(.125**2)
+
+
+def test_detached_balance_accounts_for_threshold_loss_and_bridge_to_parent():
+    import torch
+    from scripts.verify_hysing_detached_balance import balance, detached_masks
+
+    gas = torch.tensor([[1.,0.,.4,.4]], dtype=torch.float64)
+    after = torch.tensor([[1.,.2,.2,.4]], dtype=torch.float64)
+    zeros = torch.zeros_like(gas)
+    flux = torch.tensor([[0.,0.,-.2,0.,0.]], dtype=gas.dtype)
+    ledger = dict(gas_flux_x=flux, gas_flux_y=zeros.repeat(2,1),
+                  gas_compression=zeros, gas_bounds_change=zeros)
+    levels = (.1,.3)
+    old_masks, new_masks = [detached_masks(field,levels) for field in (gas,after)]
+    terms = balance(gas,after,old_masks,new_masks,ledger,.5)
+    assert terms["x_transport_m2"].tolist() == pytest.approx([-.1,-.1])
+    assert terms["departed_m2"].tolist() == pytest.approx([-.3,-.1])
+    assert terms["change_m2"].tolist() == pytest.approx([-.4,-.2])
+    assert terms["residual_m2"].abs().max() < 1.e-15
+
+
+def test_reconstructed_face_contacts_keep_diagonal_gas_squares_separate():
+    import torch
+    from scripts.verify_hysing_plic_components import inventory
+
+    gas = torch.tensor([[1.,1.,0.],[0.,0.,1.]], dtype=torch.float64)
+    for row in inventory(1.-gas,.25,(0.,.01)):
+        assert row["count"] == 2
+        assert row["detached_m2"] == pytest.approx(.25**2)
+        assert row["parent_m2"] == pytest.approx(2*.25**2)
+        assert row["total_m2"] == pytest.approx(3*.25**2)

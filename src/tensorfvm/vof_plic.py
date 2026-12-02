@@ -91,6 +91,7 @@ __all__ = [
     "strip_volume",
     "advect_plic",
     "linear_half_face_velocities",
+    "shared_gas_apertures",
     "translate_periodic_plic",
     "advect_1d_step",
     "interface_width_cells",
@@ -470,6 +471,37 @@ def reconstruct(
     else:
         raise ValueError(f"unknown PLIC reconstruction {method!r}")
     return n, plane_constant(alpha, n, eps=plane_tolerance)
+
+
+def shared_gas_apertures(alpha, normal, cut):
+    """Common gas length on each interior x and y face, divided by face length.
+
+    Each incident unit-cell PLIC represents liquid by n·x <= cut. The
+    intersection of its two gas traces has positive length for a shared
+    open passage. Contact only at a point has zero aperture.
+    """
+    if alpha.ndim != 2 or cut.shape != alpha.shape or normal.shape != (*alpha.shape, 2):
+        raise ValueError("expected cell fractions and matching 2-D PLIC planes")
+    nx, ny = normal.unbind(-1)
+
+    def interval(tangent, offset):
+        root = (offset / torch.where(tangent != 0., tangent, 1.)).clamp(0., 1.)
+        lo = torch.where(tangent > 0., root, 0.)
+        hi = torch.where(tangent < 0., root, 1.)
+        hi = torch.where((tangent == 0.) & (offset >= 0.), 0., hi)
+        lo = torch.where(alpha <= 0., 0., lo)
+        hi = torch.where(alpha <= 0., 1., hi)
+        return lo, torch.where(alpha >= 1., 0., hi)
+
+    def shared(tangent, perpendicular, dim):
+        lo, hi = interval(tangent, cut-perpendicular)
+        other_lo, other_hi = interval(tangent, cut)
+        length = alpha.shape[dim]-1
+        lower = lo.narrow(dim, 0, length).maximum(other_lo.narrow(dim, 1, length))
+        upper = hi.narrow(dim, 0, length).minimum(other_hi.narrow(dim, 1, length))
+        return (upper-lower).clamp_min(0.)
+
+    return shared(ny, nx, 1), shared(nx, ny, 0)
 
 
 def _triangle_gas_fraction(a, b, c, offset):

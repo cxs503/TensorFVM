@@ -18,6 +18,8 @@ The table sums only intervals with exactly one detached loop on that side at bot
 | 32 | affine | right | 8 | 0.194 | -2.27 | -18.77 | +13.23 | +6.89 |
 | 64 | centre | left | 9 | 0.223 | +11.68 | -15.48 | -3.23 | +1.41 |
 | 64 | centre | right | 10 | 0.248 | -12.09 | -19.05 | +2.66 | +1.08 |
+| 64 | affine | left | 16 | 0.397 | +26.96 | -42.43 | +1.39 | -3.09 |
+| 64 | affine | right | 10 | 0.248 | -16.46 | -30.25 | -1.32 | -3.11 |
 
 ## Time quadrature
 

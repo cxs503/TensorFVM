@@ -15,7 +15,7 @@ For 120 planar cuts and face profiles, the largest absolute error in normalized 
 
 ## Hysing Case 2 at 3 s
 
-Both arms switch to component curvature and affine transport at 1.5 s. The reconstructed arm uses peak Courant donor positions. The centroids arm uses swept mass positions. At 32 cells both yield a single contour and zero TP2D skirt overlap. The smooth-wave improvement has yet to resolve satellite breakup. [Threshold-dependent satellite area](HYSING-CONNECTED-PHASE-INVENTORY.md) · [Measured motion](HYSING-SATELLITE-EPISODES.md)
+Both arms switch to component curvature and affine transport at 1.5 s. The reconstructed arm uses peak Courant donor positions. The centroids arm uses swept mass positions. At 32 cells both yield a single contour and zero TP2D skirt overlap. At 64 cells the swept-centroid run produces three contours. Its principal satellite areas are 13.67% and 14.66% of the TP2D originals, compared with 15.77% and 16.01% for the peak Courant reconstruction. The improved smooth-wave error does not carry over to the terminal satellite areas. [Threshold-dependent satellite area](HYSING-CONNECTED-PHASE-INVENTORY.md) · [Measured motion](HYSING-SATELLITE-EPISODES.md)
 
 | Cells per diameter | Arm | Contours | TP2D skirt Jaccard | FreeLIFE skirt Jaccard | MooNMD skirt Jaccard |
 |---:|---|---:|---:|---:|---:|
@@ -24,6 +24,7 @@ Both arms switch to component curvature and affine transport at 1.5 s. The recon
 | 32 | reconstructed | 1 | 0.00000 | 0.01201 | 0.00000 |
 | 32 | centroids | 1 | 0.00000 | 0.01231 | 0.00000 |
 | 64 | reconstructed | 3 | 0.00000 | 0.00000 | 0.00095 |
+| 64 | centroids | 3 | 0.00000 | 0.00000 | 0.00000 |
 
 ## Reproduction
 

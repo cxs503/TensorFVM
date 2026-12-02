@@ -980,3 +980,28 @@ def test_exact_swept_phase_depth_for_an_oblique_strip(transpose):
     assert not torch.count_nonzero(ledger["negative_depth_"+axis])
     advect_plic(alpha,u.mean(-1),v.mean(-1),1.,1.,1.,flux_ledger=ledger,conservative_bounds=True)
     assert not any("depth" in key or "peak_courant" in key for key in ledger)
+
+
+@pytest.mark.parametrize("transpose", [False,True])
+def test_shared_gas_aperture_intersects_both_incident_traces(transpose):
+    from tensorfvm.vof_plic import shared_gas_apertures
+
+    # Gas intervals [1/4,1], [0,1/2], [1/2,1], empty and full.
+    alpha = torch.tensor([[.25,.5,.5,1.,0.]], dtype=torch.float64)
+    normal = torch.tensor([[[0.,1.],[0.,-1.],[0.,1.],[0.,1.],[0.,1.]]],dtype=alpha.dtype)
+    cut = torch.tensor([[.25,-.5,.5,.4,.4]], dtype=alpha.dtype)
+    if transpose:
+        alpha, normal, cut = alpha.T, normal.transpose(0,1).flip((-1,)), cut.T
+    x, y = shared_gas_apertures(alpha,normal,cut)
+    face = y.T if transpose else x
+    assert face.tolist()[0] == pytest.approx([.25,0.,0.,0.])
+
+
+def test_shared_gas_aperture_includes_full_neighbour_and_normal_cut():
+    from tensorfvm.vof_plic import shared_gas_apertures
+
+    alpha = torch.tensor([[0.,.5,0.]], dtype=torch.float64)
+    normal = torch.tensor([[[1.,0.],[1.,0.],[1.,0.]]],dtype=alpha.dtype)
+    x, y = shared_gas_apertures(alpha,normal,torch.full_like(alpha,.5))
+    assert x.tolist()[0] == pytest.approx([0.,1.])
+    assert y.shape == (0,3)

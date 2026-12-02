@@ -185,6 +185,47 @@
     }
   },
   {
+    "cells_per_diameter": 64,
+    "switch_s": 1.5,
+    "affine_face": true,
+    "nominal_frequency_hz": 40,
+    "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+    "files_sha256": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "sides": {
+      "left": {
+        "first_visible_s": 2.2022322606548776,
+        "terminal_samples": 10,
+        "start_s": 2.7769026338197556,
+        "end_s": 3.0,
+        "start_area_ratio": 0.09606624705143371,
+        "peak_s": 2.9262433801495114,
+        "peak_area_ratio": 0.15956402749405485,
+        "end_area_ratio": 0.13447835440630201,
+        "dx_m": 0.015151170859886598,
+        "dy_m": -0.016843275711858396,
+        "start_offset_y_m": -0.0241405562589857,
+        "end_offset_y_m": -0.0409838319708441
+      },
+      "right": {
+        "first_visible_s": 2.2022322606548776,
+        "terminal_samples": 4,
+        "start_s": 2.9262433801495114,
+        "end_s": 3.0,
+        "start_area_ratio": 0.07833376614719642,
+        "peak_s": 3.0,
+        "peak_area_ratio": 0.10147937329663921,
+        "end_area_ratio": 0.10147937329663921,
+        "dx_m": -0.004848675544661729,
+        "dy_m": -0.004835016726483121,
+        "start_offset_y_m": -0.03229392126500097,
+        "end_offset_y_m": -0.03712893799148409
+      }
+    }
+  },
+  {
     "cells_per_diameter": 16,
     "switch_s": 1.5,
     "affine_face": false,
