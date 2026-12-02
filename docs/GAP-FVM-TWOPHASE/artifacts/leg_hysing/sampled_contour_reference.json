@@ -1,0 +1,399 @@
+{
+  "source_commit": "95ad48b3c4cce2f89dd21da62c48903377a11da9",
+  "command": "PYTHONPATH=src python scripts/verify_hysing_reference_grid.py /path/to/lethe",
+  "groups": {
+    "TP2D": {
+      "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_TP2D.csv",
+      "runs": [
+        {
+          "cells_per_diameter": 8,
+          "total_gas_m2": 0.19679939824999998,
+          "gas_below_cut_m2": 0.002086372099999998,
+          "gas_below_cut_in_gas_majority_cells_m2": 0.0,
+          "peak_gas_fraction_below_cut": 0.21185389603637095,
+          "contour": {
+            "bounds_m": {
+              "x_min": 0.17663489386944314,
+              "x_max": 0.8238928592236376,
+              "y_min": 0.9566301535933192,
+              "y_max": 1.3629024800363516
+            },
+            "closed_loop_areas_m2": [
+              0.18876957163902142
+            ],
+            "gas_loop_areas_m2": [
+              0.18876957163902142
+            ],
+            "liquid_loop_areas_m2": [],
+            "contour_length_m": 1.7749611427231653,
+            "gas_area_m2": 0.19679939824999998,
+            "circularity": 0.8859882557728826,
+            "open_traces": 0
+          },
+          "total_area_residual_m2": -2.220446049250313e-16,
+          "cut_area_residual_m2": -7.589415207398531e-17
+        },
+        {
+          "cells_per_diameter": 16,
+          "total_gas_m2": 0.19679939825,
+          "gas_below_cut_m2": 0.002086372099999999,
+          "gas_below_cut_in_gas_majority_cells_m2": 0.0015652889184319763,
+          "peak_gas_fraction_below_cut": 0.8100774733013918,
+          "contour": {
+            "bounds_m": {
+              "x_min": 0.16814129569830316,
+              "x_max": 0.8322803184684601,
+              "y_min": 0.5974132786091086,
+              "y_max": 1.3593867424584172
+            },
+            "closed_loop_areas_m2": [
+              0.19326315675557115,
+              0.0003413814003144205,
+              0.000322875288851434
+            ],
+            "gas_loop_areas_m2": [
+              0.19326315675557115,
+              0.0003413814003144205,
+              0.000322875288851434
+            ],
+            "liquid_loop_areas_m2": [],
+            "contour_length_m": 1.9810379621286918,
+            "gas_area_m2": 0.19679939824999998,
+            "circularity": 0.7938236202279204,
+            "open_traces": 0
+          },
+          "total_area_residual_m2": -1.942890293094024e-16,
+          "cut_area_residual_m2": -7.45931094670027e-17
+        },
+        {
+          "cells_per_diameter": 32,
+          "total_gas_m2": 0.19679939824999998,
+          "gas_below_cut_m2": 0.0020863721,
+          "gas_below_cut_in_gas_majority_cells_m2": 0.0018703878279446881,
+          "peak_gas_fraction_below_cut": 1.0,
+          "contour": {
+            "bounds_m": {
+              "x_min": 0.1705938980091462,
+              "x_max": 0.8295807641442281,
+              "y_min": 0.5947903108619031,
+              "y_max": 1.359657988263769
+            },
+            "closed_loop_areas_m2": [
+              0.1944874988416352,
+              0.0008391226829471884,
+              0.0008330165823629797
+            ],
+            "gas_loop_areas_m2": [
+              0.1944874988416352,
+              0.0008391226829471884,
+              0.0008330165823629797
+            ],
+            "liquid_loop_areas_m2": [],
+            "contour_length_m": 2.104088218970712,
+            "gas_area_m2": 0.19679939825,
+            "circularity": 0.7473996160081298,
+            "open_traces": 0
+          },
+          "total_area_residual_m2": -2.220446049250313e-16,
+          "cut_area_residual_m2": -7.37257477290143e-17
+        },
+        {
+          "cells_per_diameter": 64,
+          "total_gas_m2": 0.19679939824999998,
+          "gas_below_cut_m2": 0.002086372100000001,
+          "gas_below_cut_in_gas_majority_cells_m2": 0.0017784767077316623,
+          "peak_gas_fraction_below_cut": 1.0,
+          "contour": {
+            "bounds_m": {
+              "x_min": 0.1702955192883056,
+              "x_max": 0.8299904952796295,
+              "y_min": 0.5942197216835639,
+              "y_max": 1.3597457217191398
+            },
+            "closed_loop_areas_m2": [
+              0.1946544831507513,
+              0.0009757748441014524,
+              0.0009752485569864222
+            ],
+            "gas_loop_areas_m2": [
+              0.1946544831507513,
+              0.0009757748441014524,
+              0.0009752485569864222
+            ],
+            "liquid_loop_areas_m2": [],
+            "contour_length_m": 2.1331623198966487,
+            "gas_area_m2": 0.19679939825,
+            "circularity": 0.7372128750999745,
+            "open_traces": 0
+          },
+          "total_area_residual_m2": -2.220446049250313e-16,
+          "cut_area_residual_m2": -7.28583859910259e-17
+        }
+      ]
+    },
+    "FreeLIFE": {
+      "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_FreeLIFE.csv",
+      "runs": [
+        {
+          "cells_per_diameter": 8,
+          "total_gas_m2": 0.19604954763542917,
+          "gas_below_cut_m2": 0.005310716401960416,
+          "gas_below_cut_in_gas_majority_cells_m2": 0.0,
+          "peak_gas_fraction_below_cut": 0.19945051740185693,
+          "contour": {
+            "bounds_m": {
+              "x_min": 0.17886450030750756,
+              "x_max": 0.8215634400761422,
+              "y_min": 0.9673059734392021,
+              "y_max": 1.354264597906023
+            },
+            "closed_loop_areas_m2": [
+              0.181526884596117
+            ],
+            "gas_loop_areas_m2": [
+              0.181526884596117
+            ],
+            "liquid_loop_areas_m2": [],
+            "contour_length_m": 1.7243480255477843,
+            "gas_area_m2": 0.19604954763542914,
+            "circularity": 0.9102547003204674,
+            "open_traces": 0
+          },
+          "total_area_residual_m2": -3.7714660646170906e-06,
+          "cut_area_residual_m2": 2.498001805406602e-16
+        },
+        {
+          "cells_per_diameter": 16,
+          "total_gas_m2": 0.19604954763542917,
+          "gas_below_cut_m2": 0.0053107164019604155,
+          "gas_below_cut_in_gas_majority_cells_m2": 0.0011230649528273361,
+          "peak_gas_fraction_below_cut": 0.6220473976040125,
+          "contour": {
+            "bounds_m": {
+              "x_min": 0.1719035210644425,
+              "x_max": 0.8285958076236547,
+              "y_min": 0.6008290816904583,
+              "y_max": 1.349547958962246
+            },
+            "closed_loop_areas_m2": [
+              0.18581050263001142,
+              0.0001698727462764534,
+              1.5868017404553596e-05
+            ],
+            "gas_loop_areas_m2": [
+              0.18581050263001142,
+              0.0001698727462764534,
+              1.5868017404553596e-05
+            ],
+            "liquid_loop_areas_m2": [],
+            "contour_length_m": 1.8456282977427514,
+            "gas_area_m2": 0.19604954763542917,
+            "circularity": 0.8504398730572361,
+            "open_traces": 0
+          },
+          "total_area_residual_m2": -3.7714660646170906e-06,
+          "cut_area_residual_m2": 2.489328188026718e-16
+        },
+        {
+          "cells_per_diameter": 32,
+          "total_gas_m2": 0.19604954763542914,
+          "gas_below_cut_m2": 0.005310716401960415,
+          "gas_below_cut_in_gas_majority_cells_m2": 0.0031151181433218163,
+          "peak_gas_fraction_below_cut": 1.0,
+          "contour": {
+            "bounds_m": {
+              "x_min": 0.17141660366995337,
+              "x_max": 0.8284429977565051,
+              "y_min": 0.5818961664420875,
+              "y_max": 1.353617962200997
+            },
+            "closed_loop_areas_m2": [
+              0.18882060253217325,
+              0.001738310174661278,
+              0.001593279457611798,
+              0.0005583277976266661
+            ],
+            "gas_loop_areas_m2": [
+              0.18882060253217325,
+              0.001738310174661278,
+              0.001593279457611798,
+              0.0005583277976266661
+            ],
+            "liquid_loop_areas_m2": [],
+            "contour_length_m": 2.7298851628386123,
+            "gas_area_m2": 0.19604954763542914,
+            "circularity": 0.574967737328217,
+            "open_traces": 0
+          },
+          "total_area_residual_m2": -3.771466064644846e-06,
+          "cut_area_residual_m2": 2.480654570646834e-16
+        },
+        {
+          "cells_per_diameter": 64,
+          "total_gas_m2": 0.19604954763542917,
+          "gas_below_cut_m2": 0.005310716401960415,
+          "gas_below_cut_in_gas_majority_cells_m2": 0.0045514330982146505,
+          "peak_gas_fraction_below_cut": 1.0,
+          "contour": {
+            "bounds_m": {
+              "x_min": 0.16509739577401303,
+              "x_max": 0.8353975148876069,
+              "y_min": 0.5733862456109168,
+              "y_max": 1.3522648027583273
+            },
+            "closed_loop_areas_m2": [
+              0.19091295535977437,
+              0.0019160419920711447,
+              0.0018256392591139417,
+              0.00034148537577315043,
+              0.0003008073825631948,
+              1.1535435273563985e-05
+            ],
+            "gas_loop_areas_m2": [
+              0.19091295535977437,
+              0.0019160419920711447,
+              0.0018256392591139417,
+              0.00034148537577315043,
+              0.0003008073825631948,
+              1.1535435273563985e-05
+            ],
+            "liquid_loop_areas_m2": [],
+            "contour_length_m": 3.18025158883364,
+            "gas_area_m2": 0.19604954763542914,
+            "circularity": 0.49354456759153414,
+            "open_traces": 0
+          },
+          "total_area_residual_m2": -3.7714660646170906e-06,
+          "cut_area_residual_m2": 2.480654570646834e-16
+        }
+      ]
+    },
+    "MooNMD": {
+      "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_MooNMD.csv",
+      "runs": [
+        {
+          "cells_per_diameter": 8,
+          "total_gas_m2": 0.19683480313703128,
+          "gas_below_cut_m2": 0.0027348748017815053,
+          "gas_below_cut_in_gas_majority_cells_m2": 0.0,
+          "peak_gas_fraction_below_cut": 0.14118574117576943,
+          "contour": {
+            "bounds_m": {
+              "x_min": 0.17006823538309096,
+              "x_max": 0.8271230176763156,
+              "y_min": 0.9813624036560427,
+              "y_max": 1.36313368158107
+            },
+            "closed_loop_areas_m2": [
+              0.18472643199186523
+            ],
+            "gas_loop_areas_m2": [
+              0.18472643199186523
+            ],
+            "liquid_loop_areas_m2": [],
+            "contour_length_m": 1.7195133868477601,
+            "gas_area_m2": 0.19683480313703128,
+            "circularity": 0.9146402640233244,
+            "open_traces": 0
+          },
+          "total_area_residual_m2": 3.0036904250796415e-06,
+          "cut_area_residual_m2": 1.5048726154098802e-16
+        },
+        {
+          "cells_per_diameter": 16,
+          "total_gas_m2": 0.19683480313703128,
+          "gas_below_cut_m2": 0.002734874801781507,
+          "gas_below_cut_in_gas_majority_cells_m2": 0.0,
+          "peak_gas_fraction_below_cut": 0.3486970271740596,
+          "contour": {
+            "bounds_m": {
+              "x_min": 0.1595058320106073,
+              "x_max": 0.8393916331321374,
+              "y_min": 0.9435513026408174,
+              "y_max": 1.3590748594622497
+            },
+            "closed_loop_areas_m2": [
+              0.1918408139596739
+            ],
+            "gas_loop_areas_m2": [
+              0.1918408139596739
+            ],
+            "liquid_loop_areas_m2": [],
+            "contour_length_m": 1.884550717499483,
+            "gas_area_m2": 0.19683480313703128,
+            "circularity": 0.834541709880253,
+            "open_traces": 0
+          },
+          "total_area_residual_m2": 3.0036904250796415e-06,
+          "cut_area_residual_m2": 1.5222198501696482e-16
+        },
+        {
+          "cells_per_diameter": 32,
+          "total_gas_m2": 0.19683480313703125,
+          "gas_below_cut_m2": 0.002734874801781506,
+          "gas_below_cut_in_gas_majority_cells_m2": 0.0009329722812709147,
+          "peak_gas_fraction_below_cut": 0.7170688933867035,
+          "contour": {
+            "bounds_m": {
+              "x_min": 0.16007521015490006,
+              "x_max": 0.8385115803028222,
+              "y_min": 0.6702605208624378,
+              "y_max": 1.3594754049957092
+            },
+            "closed_loop_areas_m2": [
+              0.19251466576785337,
+              0.0003784804463374478,
+              0.00028043751614786574
+            ],
+            "gas_loop_areas_m2": [
+              0.19251466576785337,
+              0.0003784804463374478,
+              0.00028043751614786574
+            ],
+            "liquid_loop_areas_m2": [],
+            "contour_length_m": 2.1393368254328853,
+            "gas_area_m2": 0.19683480313703128,
+            "circularity": 0.7351512671782481,
+            "open_traces": 0
+          },
+          "total_area_residual_m2": 3.003690425051886e-06,
+          "cut_area_residual_m2": 1.5135462327897642e-16
+        },
+        {
+          "cells_per_diameter": 64,
+          "total_gas_m2": 0.19683480313703125,
+          "gas_below_cut_m2": 0.0027348748017815058,
+          "gas_below_cut_in_gas_majority_cells_m2": 0.0020318429078882896,
+          "peak_gas_fraction_below_cut": 1.0,
+          "contour": {
+            "bounds_m": {
+              "x_min": 0.16186533941930914,
+              "x_max": 0.8370982032553219,
+              "y_min": 0.656619759458101,
+              "y_max": 1.3595225503544945
+            },
+            "closed_loop_areas_m2": [
+              0.1934334855801758,
+              0.001193904992714323,
+              0.0009140328285542204,
+              5.75165234972625e-05
+            ],
+            "gas_loop_areas_m2": [
+              0.1934334855801758,
+              0.001193904992714323,
+              0.0009140328285542204,
+              5.75165234972625e-05
+            ],
+            "liquid_loop_areas_m2": [],
+            "contour_length_m": 2.8755667036624066,
+            "gas_area_m2": 0.19683480313703125,
+            "circularity": 0.546930862753068,
+            "open_traces": 0
+          },
+          "total_area_residual_m2": 3.003690425051886e-06,
+          "cut_area_residual_m2": 1.5092094240998222e-16
+        }
+      ]
+    }
+  }
+}
