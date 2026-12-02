@@ -102,6 +102,12 @@ The optional CPU algebraic multigrid (AMG) preconditioner uses the pressure fixe
 
 A coupled regression compares every sampled signed amplitude and sample time over the first tenth of a period against the Jacobi run with a 10⁻¹⁰ absolute tolerance. [Manufactured pressure and continuity measurements](artifacts/atmospheric_pressure_amg.json)
 
+## Equal-density pressure projection
+
+In the equal-density Prosperetti tank, the pressure coefficients remain constant as the interface moves. The CPU solver reuses the AMG hierarchy when the face coefficients, diagonal and pressure gauge match. A checkpoint rebuilds the hierarchy on its first pressure solve. Variable-density Hysing runs continue to build a preconditioner from the current density field.
+
+For each square grid, two solvers advanced the same wave for 40 steps with alternating execution order. Reuse reduced hierarchy builds from 40 to 1. The maximum absolute differences in pressure, velocity and phase fraction and the largest CG iteration-count difference were all zero on each grid. Median step times after startup were 26 versus 46 ms at 32 × 32, 32 versus 55 ms at 64 × 64 and 95 versus 134 ms at 128 × 128. Timings depend on CPU load. [Paired measurements](artifacts/constant_pressure_amg.json)
+
 ## Reproduce
 
 ```sh
@@ -119,6 +125,7 @@ for cfl in .1 .05; do
   python scripts/verify_capillary_mode_signal.py --ny 240 --periods 3 --right-angle-sidewalls --curvature graph_height --vof-scheme plic --pure-capillary --atmospheric-plic-compression --pressure-preconditioner amg --inviscid --cfl "$cfl"
 done
 python scripts/verify_atmospheric_pressure_amg.py  # requires tensorfvm[amg]
+python scripts/verify_constant_pressure_amg.py --cells 32 64 128 --steps 40
 python scripts/verify_capillary_release.py
 for c in adaptive_height graph_height; do
   python scripts/verify_capillary_mode_signal.py --ny 30 120 --periods 3 --right-angle-sidewalls --curvature "$c" --pure-capillary

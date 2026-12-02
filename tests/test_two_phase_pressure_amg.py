@@ -76,3 +76,39 @@ def test_atmospheric_amg_preserves_coupled_capillary_wave_history():
     assert len(actual["signed_mode_samples_s_m"]) == len(reference["signed_mode_samples_s_m"])
     for sample, expected in zip(actual["signed_mode_samples_s_m"], reference["signed_mode_samples_s_m"]):
         assert sample == pytest.approx(expected, abs=1.e-10, rel=0.)
+
+
+def test_equal_density_wave_reuses_cycle_without_changing_projection():
+    pytest.importorskip("pyamg")
+    from scripts.verify_constant_pressure_amg import compare
+
+    result = compare(16, 5)
+    assert result["hierarchy_builds"] == [1, 5]
+    assert result["maximum_field_difference"] == 0.
+    assert result["maximum_iteration_difference"] == 0
+
+
+def test_uniform_amg_checkpoint_rebuilds_and_resumes_same_wave():
+    import io
+    import torch
+    pytest.importorskip("pyamg")
+    from tensorfvm.vof_free_surface_verification import CapillaryWaveConfig, _standing_wave_initial_state
+
+    config = CapillaryWaveConfig(nx=16, ny=16, rho_liquid=1., rho_gas=1.,
+                                 sealed_lid=True, pressure_preconditioner="amg")
+    solver, *_ = _standing_wave_initial_state(config, 0., 1., "graph_height", True, "plic")
+    dt = .1 * solver.stable_time_step()
+    solver.step(dt)
+    diag, east, north, gauge, cycle = solver._uniform_amg_cache
+    assert solver._step_amg_preconditioner(diag, east, north, gauge) is cycle
+    assert solver._step_amg_preconditioner(diag, east, north, gauge * 2) is not cycle
+    data = io.BytesIO()
+    torch.save(solver, data)
+    data.seek(0)
+    resumed = torch.load(data, weights_only=False)
+    assert not hasattr(resumed, "_uniform_amg_cache")
+    solver.step(dt)
+    resumed.step(dt)
+    assert resumed._uniform_amg_cache[-1] is not solver._uniform_amg_cache[-1]
+    for field in ("alpha", "u", "v", "p"):
+        assert torch.equal(getattr(solver, field), getattr(resumed, field))

@@ -1307,6 +1307,36 @@ class TwoPhaseSolver:
 
         return apply
 
+    def __getstate__(self):
+        # The CPU AMG cycle contains callables. A restarted solver rebuilds it
+        # from its pressure operator on the next nontrivial projection.
+        state = self.__dict__.copy()
+        state.pop("_uniform_amg_cache", None)
+        return state
+
+    def _step_amg_preconditioner(self, diag, east, north, gauge_weight):
+        if self.tp.rho_liquid != self.tp.rho_gas:
+            return self._pressure_amg_preconditioner(diag, east, north, gauge_weight)
+        # Geometry, gauge and manually supplied density fields can change.
+        # Reuse only on exact equality of the coefficients used by the V-cycle.
+        cache = getattr(self, "_uniform_amg_cache", None)
+        gauge = None if gauge_weight is None else float(gauge_weight)
+        if cache is not None:
+            old_diag, old_east, old_north, old_gauge, cycle = cache
+            if (
+                gauge == old_gauge
+                and diag.dtype == old_diag.dtype
+                and diag.device == old_diag.device
+                and torch.equal(diag, old_diag)
+                and torch.equal(east, old_east)
+                and torch.equal(north, old_north)
+            ):
+                return cycle
+        cycle = self._pressure_amg_preconditioner(diag, east, north, gauge_weight)
+        # These projection-local tensors are freshly assembled each step.
+        self._uniform_amg_cache = (diag, east, north, gauge, cycle)
+        return cycle
+
     def _projection_pressure(self, u_star, v_star, dt):
         """Chorin projection pressure solve for variable-density flow.
 
@@ -1429,7 +1459,7 @@ class TwoPhaseSolver:
             r = b.clone()
         precondition = None
         if self.tp.pressure_preconditioner == "amg":
-            precondition = self._pressure_amg_preconditioner(diag, ce_e, cn_n, gauge_weight)
+            precondition = self._step_amg_preconditioner(diag, ce_e, cn_n, gauge_weight)
         z = r / diag if precondition is None else precondition(r)
         direction, rz = z.clone(), torch.sum(r * z)
         target = max(norm * 1e-10, 1e-14)
