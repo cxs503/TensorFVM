@@ -10,7 +10,7 @@ from tensorfvm.twophase_gap.hysing_gate import HysingCase, bubble_metrics
 
 
 def make_hysing_solver(case_number, cpd, vof_scheme, *, bubble_units=False, conservative_stress=False,
-                       curvature="divergence", record_plic_fluxes=False):
+                       curvature="divergence", record_plic_fluxes=False, reconstruction="youngs"):
     # Hysing et al. 2009, Table I, DOI 10.1002/fld.1934. The common scales
     # are bubble diameter, liquid density, and the gravity velocity sqrt(gD).
     diameter, gravity, liquid_density, liquid_viscosity = .5, .98, 1000., 10.
@@ -20,7 +20,7 @@ def make_hysing_solver(case_number, cpd, vof_scheme, *, bubble_units=False, cons
     mesh = GridConfig(nx=2*cpd, ny=4*cpd, length=1/length, height=2/length)
     config = TwoPhaseConfig(enabled=True, top_atmosphere=False, sealed_pressure_gauge=True, hysing_walls=True,
         conservative_viscous_stress=conservative_stress, csf_curvature=curvature,
-        record_plic_fluxes=record_plic_fluxes,
+        record_plic_fluxes=record_plic_fluxes, plic_reconstruction=reconstruction,
         rho_liquid=liquid_density/density, rho_gas=gas_density/density,
         mu_liquid=liquid_viscosity/(density*velocity*length),
         mu_gas=gas_viscosity/(density*velocity*length), sigma=sigma/(density*velocity**2*length),
@@ -32,9 +32,9 @@ def make_hysing_solver(case_number, cpd, vof_scheme, *, bubble_units=False, cons
     return solver
 
 
-def compare(case_number, cpd, duration, vof_scheme, *, conservative_stress=False, curvature="divergence"):
+def compare(case_number, cpd, duration, vof_scheme, *, conservative_stress=False, curvature="divergence", reconstruction="youngs"):
     solvers = [make_hysing_solver(case_number, cpd, vof_scheme, bubble_units=scaled,
-                                  conservative_stress=conservative_stress, curvature=curvature)
+                                  conservative_stress=conservative_stress, curvature=curvature, reconstruction=reconstruction)
                for scaled in (False, True)]
     si, scaled = solvers
     diameter = 0.5
@@ -95,13 +95,14 @@ if __name__ == "__main__":
     parser.add_argument("--vof-scheme", choices=("donor_cell", "upwind", "plic"), default="donor_cell")
     parser.add_argument("--conservative-stress", action="store_true")
     parser.add_argument("--curvature", choices=("divergence", "height_function"), default="divergence")
+    parser.add_argument("--reconstruction", choices=("youngs", "elvira"), default="youngs")
     args = parser.parse_args()
     if not math.isfinite(args.duration) or args.duration <= 0:
         parser.error("duration must be finite and positive")
     runs = [compare(case, n, args.duration, args.vof_scheme, conservative_stress=args.conservative_stress,
-                    curvature=args.curvature) for case in (1, 2) for n in (8, 16)]
+                    curvature=args.curvature, reconstruction=args.reconstruction) for case in (1, 2) for n in (8, 16)]
     passed = all(row["passed"] for row in runs)
     report = dict(vof_scheme=args.vof_scheme, curvature=args.curvature,
-                  conservative_stress=args.conservative_stress, runs=runs, passed=passed)
+                  conservative_stress=args.conservative_stress, reconstruction=args.reconstruction, runs=runs, passed=passed)
     print(json.dumps(report, indent=2, allow_nan=False))
     raise SystemExit(0 if passed else 1)

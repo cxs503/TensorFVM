@@ -8,9 +8,9 @@ from tensorfvm.twophase_gap.hysing_gate import interface_geometry, gas_inventory
 from verify_hysing_units import make_hysing_solver
 
 
-def measure(cpd, *, curvature="divergence", stress=False):
+def measure(cpd, *, curvature="divergence", stress=False, reconstruction="youngs"):
     s = make_hysing_solver(2, cpd, "plic", curvature=curvature, conservative_stress=stress,
-                           record_plic_fluxes=True)
+                           record_plic_fluxes=True, reconstruction=reconstruction)
     row = round(SKIRT_CUT_M / s.dy)
     if row * s.dy != SKIRT_CUT_M:
         raise ValueError("a flux balance requires a horizontal mesh face at the cut")
@@ -48,8 +48,10 @@ if __name__ == "__main__":
     parser.add_argument("--cpd", type=int, choices=(8, 16, 32), nargs="+", default=[8, 16, 32])
     parser.add_argument("--curvature", choices=("divergence", "height_function"), default="divergence")
     parser.add_argument("--conservative-stress", action="store_true")
+    parser.add_argument("--reconstruction", choices=("youngs", "elvira"), default="youngs")
     args = parser.parse_args()
-    runs = [measure(n, curvature=args.curvature, stress=args.conservative_stress) for n in args.cpd]
+    runs = [measure(n, curvature=args.curvature, stress=args.conservative_stress,
+                    reconstruction=args.reconstruction) for n in args.cpd]
     path = Path(__file__).resolve().parents[1] / "docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/hysing_shape_reference.json"
     ref = json.loads(path.read_text())
     if ref["skirt_cut_m"] != SKIRT_CUT_M:
@@ -59,5 +61,6 @@ if __name__ == "__main__":
     for run in runs:
         area = run["samples"][-1]["gas_below_cut_m2"]
         run["final_signed_area_error_m2"] = {group: area - expected for group, expected in areas.items()}
-    print(json.dumps(dict(cut_m=SKIRT_CUT_M, reference_areas_m2=areas, curvature=args.curvature, conservative_stress=args.conservative_stress,
-                          runs=runs), indent=2, allow_nan=False))
+    report = dict(cut_m=SKIRT_CUT_M, reference_areas_m2=areas, curvature=args.curvature,
+                  conservative_stress=args.conservative_stress, reconstruction=args.reconstruction, runs=runs)
+    print(json.dumps(report, indent=2, allow_nan=False))

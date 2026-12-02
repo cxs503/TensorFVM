@@ -327,6 +327,44 @@ def plane_constant(
     return torch.where(a <= 0.5, lower + depth, upper - depth)
 
 
+def _elvira_normal(alpha):
+    """Fit line cuts to a 3x3 stencil in unit-cell coordinates.
+
+    Column and row sums supply forward, backward and centred slope candidates
+    (Pilliod & Puckett, JCP 199, 2004). Include the Youngs estimate as a
+    fallback when no single line describes the neighbourhood well.
+    """
+    youngs = youngs_normal(alpha)
+    active = (alpha > _EPS) & (alpha < 1.0 - _EPS)
+    if not active.any():
+        return youngs
+    patches = _pad_replicate(alpha).unfold(0, 3, 1).unfold(1, 3, 1)[active]
+    initial = youngs[active]
+
+    def slopes(heights):
+        left, middle, right = heights.unbind(dim=1)
+        return torch.stack((middle-left, 0.5*(right-left), right-middle), dim=1)
+
+    col_slope = slopes(patches.sum(dim=1))
+    row_slope = slopes(patches.sum(dim=2))
+    sign_x = torch.where(initial[:, :1] < 0, -1., 1.).expand_as(row_slope)
+    sign_y = torch.where(initial[:, 1:] < 0, -1., 1.).expand_as(col_slope)
+    candidates = torch.cat((initial[:, None, :], torch.stack((-col_slope, sign_y), dim=2),
+                            torch.stack((sign_x, -row_slope), dim=2)), dim=1)
+    candidates = candidates / candidates.norm(dim=2, keepdim=True)
+    offset = plane_constant(alpha[active][:, None], candidates)
+    nx, ny = candidates.unbind(dim=2)
+    shifts = torch.arange(-1, 2, dtype=alpha.dtype, device=alpha.device)
+    local = (offset[..., None, None] - nx[..., None, None]*shifts
+             - ny[..., None, None]*shifts[:, None])
+    area = cut_area(nx[..., None, None], ny[..., None, None], local)
+    error = (area - patches[:, None]).square().sum(dim=(-1, -2))
+    best = error.argmin(dim=1)
+    result = youngs.clone()
+    result[active] = candidates[torch.arange(len(best), device=alpha.device), best]
+    return result
+
+
 @capability('fvm.freesurface.plic_geometry',
             kind='free_surface',
             maturity='mature',
@@ -341,11 +379,16 @@ def plane_constant(
              'band_script': 'scripts/m23215_error_bands.py',
          })
 def reconstruct(
-    alpha: torch.Tensor, dx: float = 1.0, dy: float = 1.0
+    alpha: torch.Tensor, dx: float = 1.0, dy: float = 1.0, *, method: str = "youngs"
 ) -> tuple[torch.Tensor, torch.Tensor]:
-    """Return ``(normal, plane_constant)`` for every cell (Youngs + exact inverse)."""
+    """Return normals and offsets. ELVIRA fits the geometry in unit-cell coordinates."""
     validate_alpha(alpha, "alpha")
-    n = youngs_normal(alpha, dx, dy)
+    if method == "elvira":
+        n = _elvira_normal(alpha.to(torch.float64))
+    elif method == "youngs":
+        n = youngs_normal(alpha, dx, dy)
+    else:
+        raise ValueError(f"unknown PLIC reconstruction {method!r}")
     return n, plane_constant(alpha, n)
 
 
@@ -410,6 +453,7 @@ def _sweep_impl(
     axis: int,
     strict: bool,
     ledger: dict | None,
+    reconstruction: str,
 ) -> torch.Tensor:
     work = alpha if axis == 1 else alpha.T.contiguous()
     vel = face_velocity if axis == 1 else face_velocity.T.contiguous()
@@ -427,7 +471,7 @@ def _sweep_impl(
     if vel.shape != (ny, nx + 1):
         raise ValueError(f"face velocity shape {vel.shape} != {(ny, nx + 1)}")
     padded = torch.cat((work[:, -1:], work, work[:, :1]), dim=1)
-    n_p, c_p = reconstruct(padded, 1.0, 1.0)
+    n_p, c_p = reconstruct(padded, method=reconstruction)
     cour = vel.to(torch.float64) * float(dt) / float(h)
     cmax = float(cour.abs().max().item())
     if cmax > 1.0 + 1e-12:
@@ -471,6 +515,7 @@ def advect_plic(
     diagnostics: dict | None = None,
     split_compression: bool = False,
     flux_ledger: dict | None = None,
+    reconstruction: str = "youngs",
 ) -> torch.Tensor:
     """Advance ``alpha`` one step with PLIC geometric advection (dimensional split).
 
@@ -500,6 +545,8 @@ def advect_plic(
         For solenoidal velocities with conservative bounds, include the
         directional compression term with a phase indicator frozen for both
         sweeps. This preserves a pure phase under directional divergence.
+    reconstruction : {"youngs", "elvira"}, optional
+        Select the interface normal estimator for each directional sweep.
     flux_ledger : dict, optional
         Receive signed gas volumes crossing each face in one step, divided
         by cell volume (``gas_flux_x``, ``gas_flux_y``). Positive flux points
@@ -535,7 +582,8 @@ def advect_plic(
     moved = []
     for axis in (1, 0) if order == "xy" else (0, 1):
         faces, spacing = (uu, dx) if axis == 1 else (vv, dy)
-        swept = _sweep_impl(a, faces, dt, spacing, axis, strict=not conservative_bounds, ledger=ledger)
+        swept = _sweep_impl(a, faces, dt, spacing, axis, strict=not conservative_bounds,
+                            ledger=ledger, reconstruction=reconstruction)
         sweep_target = target
         if compression is not None or ledger is not None:
             divergence = faces.diff(dim=axis) * (dt/spacing)

@@ -188,8 +188,11 @@ class TwoPhaseConfig:
     # Full symmetric viscous stress, including wall tractions in the mixed-wall box.
     conservative_viscous_stress: bool = False
     record_plic_fluxes: bool = False
+    plic_reconstruction: str = "youngs"
 
     def __post_init__(self):
+        if self.plic_reconstruction not in ("youngs", "elvira"):
+            raise ValueError("plic_reconstruction must be youngs or elvira")
         if self.conservative_viscous_stress and not self.hysing_walls:
             raise ValueError("conservative_viscous_stress requires hysing_walls")
         if self.hysing_walls and not self.sealed_pressure_gauge:
@@ -1090,7 +1093,8 @@ class TwoPhaseSolver:
             self.alpha = advect_plic(
                 self.alpha, u, v, dt, self.dx, self.dy, order=order,
                 conservative_bounds=True, split_compression=self.tp.sealed_pressure_gauge,
-                diagnostics=self.plic_diagnostics, flux_ledger=self.plic_flux_ledger)
+                diagnostics=self.plic_diagnostics, flux_ledger=self.plic_flux_ledger,
+                reconstruction=self.tp.plic_reconstruction)
         else:
             self.alpha = self.vof.advect(self.alpha, self.u, self.v, dt)
         self._update_properties()
