@@ -69,8 +69,12 @@ Switch from divergence to five-column height curvature at 2.0 s, when the refere
 | 16 | 2.5 | 0.0094078 | 1.147163 | 4 | < 1e-12 | 0.00198 | 0.05289 |
 | 32 | 2.0 | 0.0143928 | 1.144967 | 2 | 0.00001 | 0.03586 | 0.07427 |
 | 32 | 2.5 | 0.0141679 | 1.145417 | 0 | < 1e-12 | 0.02264 | 0.15419 |
+| 64 | 2.0 | 0.0162479 | 1.142417 | 0 | < 1e-12 | < 1e-12 | < 1e-12 |
+| 64 | 2.5 | 0.0159500 | 1.142052 | 0 | < 1e-12 | < 1e-12 | < 1e-12 |
 
 At 16 cells the earlier switch improves overlap with FreeLIFE and MooNMD while retaining four detached contours. At 32 cells it changes the detached count from zero to two. Each loop has area 0.00001226 m², about 1/68 of the larger TP2D satellite observed on this mesh. FreeLIFE overlap increases, while MooNMD overlap falls from 0.15419 to 0.07427. [Reference measured on the same grid](HYSING-SAMPLED-CONTOURS.md)
+
+At 64 cells the earlier switch adds 0.0002979 m² of donor gas at 2.5 s. Both runs finish with zero detached contours and terminal skirt Jaccard below 10⁻¹² against each of the three references. The two-contour result on the 32-cell mesh does not persist on refinement.
 
 ## Reproduce
 
@@ -85,7 +89,7 @@ python scripts/verify_hysing_fragment_equilibrium.py --cpd 16 32 64 --curvature 
 # LETHE contains the reference contour revision 156cc051038a296fb16897f1a942c54d6b3b44ba.
 python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 32 64 --pressure-preconditioner amg --late-curvature adaptive_height --geometric-overlap
 python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 32 64 --pressure-preconditioner amg --late-curvature height_fourth --geometric-overlap
-python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 32 --pressure-preconditioner amg --late-curvature height_fourth --curvature-start 2 --geometric-overlap
+python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 32 64 --pressure-preconditioner amg --late-curvature height_fourth --curvature-start 2 --geometric-overlap
 python scripts/verify_hysing_units.py --duration .1 --vof-scheme plic --mass-momentum --conservative-stress --harmonic-vertex --pressure-preconditioner amg --curvature height_fourth
 ```
 
