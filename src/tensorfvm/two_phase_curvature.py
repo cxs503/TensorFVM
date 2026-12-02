@@ -212,7 +212,7 @@ def _variational_graph_curvature(heights, spacing):
     return -tangent.diff(dim=-1) / spacing
 
 
-def _parabolic_facet_fallback(fields, dx, dy, missing, fallback):
+def _parabolic_facet_fallback(fields, dx, dy, missing, fallback, bracketed=False):
     """Fit a quadratic to oriented PLIC facets around cells without a height graph."""
     h = min(dx, dy)
     nearby_length = torch.nn.functional.max_pool2d(fields[:1], 5, stride=1, padding=2)[
@@ -268,6 +268,11 @@ def _parabolic_facet_fallback(fields, dx, dy, missing, fallback):
     qz = weighted_sum(q * z + 2 * tangent * derivative_rhs)
     determinant = tt * qq - tq.square()
     valid = (determinant > 1.0e-6 * tt * qq) & (tt > 1.0e-6) & (qq > 1.0e-6)
+    if bracketed:
+        # Two-sided slope support within 45 degrees of the central normal.
+        support = (length > 0.) & (alignment >= 2.**-.5)
+        valid &= (support & (tangent <= -.5)).any((-2,-1))
+        valid &= (support & (tangent >= .5)).any((-2,-1))
     denominator = torch.where(valid, determinant, 1.0)
     slope = (qq * tz - tq * qz) / denominator
     second = 2.0 * (tt * qz - tq * tz) / denominator
@@ -278,7 +283,7 @@ def _parabolic_facet_fallback(fields, dx, dy, missing, fallback):
 
 
 def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=False, fourth_order=False,
-                              variational=False, coverage=None, parabola_fallback=False):
+                              variational=False, coverage=None, parabola_fallback=False, bracketed=False):
     """Use three neighbouring, single-interface heights where a monotone graph exists.
 
     Try the shortest complete, monotone column shared by all three heights.
@@ -292,7 +297,7 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
         raise ValueError("choose one graph differentiation rule")
     guide = smooth_alpha(alpha, smoothing)
     normal = _normal(guide, dx, dy)
-    if parabola_fallback:
+    if parabola_fallback or bracketed:
         fields = torch.stack(_facet_geometry(alpha,dx,dy,None,False))
         fallback = _fit_facet_normals(alpha,dx,dy,fields,smoothing,False,False,2)
     elif facet_fallback:
@@ -351,8 +356,13 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
     weight = wx+wy
     if coverage is not None:
         coverage.update(vertical=ok_y, horizontal=ok_x.T, used_graph=weight>0.)
-    if parabola_fallback:
-        fallback = _parabolic_facet_fallback(fields,dx,dy,weight<=0.,fallback)
+    if parabola_fallback or bracketed:
+        missing = weight <= 0.
+        if bracketed:
+            # A single pure-phase rim around the fit stencil encloses a whole
+            # component. Fitting its near side as an open arc is ambiguous.
+            missing &= ~_enclosed_interface(alpha, 3)
+        fallback = _parabolic_facet_fallback(fields,dx,dy,missing,fallback,bracketed)
     return torch.where(weight > 0., (wy*vertical + wx*horizontal.T)/weight.clamp_min(1.e-30),
                        fallback)
 

@@ -488,3 +488,26 @@ def test_parabolic_fallback_reduces_tip_error_and_preserves_valid_graphs():
     assert error(improved)<.6*error(baseline)
     transposed=adaptive_height_curvature((1.-gas).T,1./n,1./n,parabola_fallback=True)
     torch.testing.assert_close(transposed.T,improved,rtol=1.e-9,atol=1.e-9)
+
+
+def test_bracketed_curvature_keeps_underresolved_shifted_disk_near_laplace_jump():
+    from scripts.verify_hysing_fragment_equilibrium import run
+
+    radius = .01875
+    result = run(16, radius, .25, "height_bracketed", 1.)
+    assert abs(result["relative_jump_error"]) < .12
+    assert result["max_face_speed_m_s"] < .002
+
+
+def test_polygon_turn_measure_conserves_length_and_angle_on_nonuniform_edges():
+    import numpy as np
+    from scripts.verify_hysing_satellite_curvature import polygon_arc_measures
+
+    poly = np.array([[1.25, 1.75], [5.25, 1.75], [5.25, 2.75], [1.25, 2.75]])
+    for points in (poly, poly[::-1], np.vstack((poly,poly[0]))):
+        arc, turns, spread = polygon_arc_measures(points, 8)
+        np.testing.assert_allclose(arc.sum(), 10.)
+        for measure in (turns, spread):
+            np.testing.assert_allclose(measure.sum(), 2*np.pi)
+        assert np.count_nonzero(turns) == 4
+        assert np.all(spread[arc == 0.] == 0.)

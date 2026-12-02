@@ -12,10 +12,10 @@ from tensorfvm.twophase_gap.hysing_gate import interface_geometry
 from tensorfvm.vof_verification.geometry import circle_alpha
 if __package__:
     from .verify_hysing_units import make_hysing_solver
-    from .verify_hysing_featflow import records, SOURCE, polygon_gas_loop, satellite_offsets
+    from .verify_hysing_featflow import SOURCE, tp2d_left_satellite
 else:
     from verify_hysing_units import make_hysing_solver
-    from verify_hysing_featflow import records, SOURCE, polygon_gas_loop, satellite_offsets
+    from verify_hysing_featflow import SOURCE, tp2d_left_satellite
 
 
 class KnownCurvature(TwoPhaseSolver):
@@ -65,7 +65,7 @@ if __name__ == "__main__":
     parser.add_argument("--cpd", type=int, nargs="+", default=[16, 32, 64])
     parser.add_argument("--native-directory",type=Path,help="use the original left TP2D satellite polygon for the area target")
     parser.add_argument("--periods", type=float, default=1.)
-    parser.add_argument("--curvature", nargs="+", choices=("known", "divergence", "height_function", "adaptive_height", "facet_normal", "oriented_facet", "component_facet", "height_facet", "height_fourth", "height_variational", "height_parabola"),
+    parser.add_argument("--curvature", nargs="+", choices=("known", "divergence", "height_function", "adaptive_height", "facet_normal", "oriented_facet", "component_facet", "height_facet", "height_fourth", "height_variational", "height_parabola", "height_bracketed"),
                         default=["known", "divergence", "height_function", "adaptive_height"])
     parser.add_argument("--wall-drop", action="store_true", help="place the disk centre on the left wall")
     parser.add_argument("--right-angle-sidewalls", action="store_true", help="reflect phase across the sidewalls for CSF")
@@ -77,9 +77,8 @@ if __name__ == "__main__":
     area = ref["digitized_traces"][1]["chord_closed_area_m2"]
     source = dict(source=ref["source"])
     if args.native_directory:
-        _,_,outlines,hashes = next(r for r in records(args.native_directory,2) if r[0]=="TP2D")
-        loops = [polygon_gas_loop(poly) for poly in outlines]
-        area = satellite_offsets(loops,[])["left"]["reference"]["area_m2"]
+        _, satellite, hashes = tp2d_left_satellite(args.native_directory)
+        area = satellite["area_m2"]
         source = dict(source=SOURCE, files_sha256=hashes, satellite_side="left")
     radius = math.sqrt(area/math.pi)
     runs = [run(n, radius, shift, mode, args.periods, wall_drop=args.wall_drop,

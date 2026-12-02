@@ -13,17 +13,13 @@ from tensorfvm.vof_verification.geometry import circle_alpha, circle_cell_moment
 if __package__:
     from .verify_hysing_featflow import (
         SOURCE,
-        polygon_gas_loop,
-        records,
-        satellite_offsets,
+        tp2d_left_satellite,
     )
     from .verify_hysing_reference_grid import polygon_cell_moments
 else:
     from verify_hysing_featflow import (
         SOURCE,
-        polygon_gas_loop,
-        records,
-        satellite_offsets,
+        tp2d_left_satellite,
     )
     from verify_hysing_reference_grid import polygon_cell_moments
 
@@ -66,11 +62,8 @@ def fit_disk(fraction, moments):
 
 
 def measure(root, resolutions):
-    _, _, outlines, hashes = next(row for row in records(root, 2) if row[0] == "TP2D")
-    loops = [polygon_gas_loop(outline) for outline in outlines]
-    satellite = satellite_offsets(loops, [])["left"]["reference"]
-    polygon = np.array(outlines[loops.index(satellite)])
-    polygon -= [satellite["centroid_x_m"], satellite["centroid_y_m"]]
+    polygon, satellite, hashes = tp2d_left_satellite(root)
+    polygon = polygon - [satellite["centroid_x_m"], satellite["centroid_y_m"]]
     radius = math.sqrt(satellite["area_m2"] / math.pi)
     theta = np.arange(2048) * (2 * math.pi / 2048)
     circle = radius * np.stack([np.cos(theta), np.sin(theta)], axis=1)

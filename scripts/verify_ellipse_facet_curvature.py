@@ -59,11 +59,11 @@ def run(n,ratio,angle,vertices,include_heights=False):
                                            phase_moments=moments,align_moment_normals=aligned,facet_radius=radius)
         record(name,curvature)
     if include_heights:
-        for name in ("height_facet","height_variational","height_parabola"):
+        for name in ("height_facet","height_variational","height_parabola", "height_bracketed"):
             coverage = {}
             curvature = adaptive_height_curvature(1.-gas,1./n,1./n,facet_fallback=True,
                                                   variational=name=="height_variational",coverage=coverage,
-                                                  parabola_fallback=name=="height_parabola")
+                                                  parabola_fallback=name=="height_parabola", bracketed=name=="height_bracketed")
             record(name,curvature)
             graph = coverage["used_graph"].numpy()[arc]
             weighted = length[arc]*abs(curvature.numpy()[arc]-exact)/turn.sum()

@@ -53,3 +53,24 @@ python scripts/verify_moment_drop_release.py --full-cycle --mode-energy --cpd 16
 python scripts/verify_hysing_satellite_disk_fit.py "$FEATFLOW"
 python scripts/verify_hysing_fragment_equilibrium.py --native-directory "$FEATFLOW" --cpd 16 32 --curvature known height_facet component_facet height_parabola
 ```
+
+## Bracketing a local fit
+
+The optional `height_bracketed` closure accepts a quadratic when reconstructed segments extend at least half a minimum grid spacing on both sides of the evaluation facet along its tangent, with normals within 45° of its normal. A pure-phase rim enclosing the entire five-by-five stencil selects the existing normal fit. This avoids treating an unresolved closed drop as a single open arc. On the quarter-cell-shifted disk the pressure error falls from −91.65% to +9.49% at 16 cells per parent diameter and from +18.42% to +4.26% at 32. For the 4:1 ellipse rotated 31° on a 32-cell grid, the bracketed fit gives 29.29% instead of 19.27% for the unrestricted fit. [Static, ellipse, and original-contour measurements](artifacts/leg_hysing/bracketed_curvature.json)
+
+Measure local signed turning on the actual TP2D left-satellite polygon at 3 s. Split every edge at grid faces to integrate its length in each cell. Compare minus numerical liquid-fraction curvature times that length with the polygon turn, first concentrated at the vertices and then spread uniformly on their adjacent half-edges. Both reference measures integrate to 2π. Their cellwise difference quantifies sensitivity to where the polygon turns are assigned.
+
+| Parent cells per diameter | Centre offset (cells) | Height/facet | Quadratic | Bracketed | Reference difference |
+|---:|---:|---:|---:|---:|---:|
+| 16 | 0.25 | 1.68 | 7.01 | 1.68 | 0.024 |
+| 32 | 0.25 | 2.37 | 1.85 | 2.09 | 0.188 |
+| 64 | 0.25 | 1.06 | 0.86 | 0.97 | 0.178 |
+| 128 | 0.25 | 1.11 | 1.06 | 1.06 | 0.365 |
+
+All errors in this table are sums of absolute cell turn differences in radians. The last three numerical columns before the reference difference use the distributed polygon turn. The fine-grid gap between methods is smaller than the variation between the two polygon measurements at this offset.
+
+```sh
+python scripts/verify_hysing_satellite_curvature.py "$FEATFLOW" --cpd 16 32 64 128
+python scripts/verify_hysing_fragment_equilibrium.py --native-directory "$FEATFLOW" --curvature height_bracketed --cpd 16 32
+python scripts/verify_ellipse_facet_curvature.py --heights --ratios 1 4
+```

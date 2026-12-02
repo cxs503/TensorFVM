@@ -266,7 +266,7 @@ if __name__=="__main__":
     parser.add_argument("--checkpoint-dir",type=Path,help="resume complete common steps and share warm starts on this machine")
     parser.add_argument("--exact-start-moments",action="store_true",help="initialize transported gas moments from the exact Hysing disk at rest")
     parser.add_argument("--exact-disc",action="store_true",help="initialize the gas area by disk/cell intersection in the common warm start")
-    parser.add_argument("--phase-curvature",choices=("height_facet","height_variational","height_parabola"),default="height_facet",
+    parser.add_argument("--phase-curvature",choices=("height_facet","height_variational","height_parabola", "height_bracketed"),default="height_facet",
                         help="common curvature closure for the paired phase experiment")
     parser.add_argument("--paired-phase",action="store_true",help="compare native PLIC and moment transport with common height/facet curvature and momentum")
     parser.add_argument("--paired-momentum",action="store_true",help="compare corrected and donor momentum with identical phase and force schemes on common steps")

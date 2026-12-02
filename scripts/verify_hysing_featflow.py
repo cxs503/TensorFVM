@@ -413,6 +413,14 @@ def satellite_offsets(reference, numerical):
     return result
 
 
+def tp2d_left_satellite(directory):
+    """Read the native terminal polygon, area and provenance of the left satellite."""
+    _, _, outlines, hashes = next(row for row in records(directory, 2) if row[0] == "TP2D")
+    loops = [polygon_gas_loop(poly) for poly in outlines]
+    target = satellite_offsets(loops, [])["left"]["reference"]
+    return np.asarray(outlines[loops.index(target)], dtype=float), target, hashes
+
+
 def compare_satellite_centres(root, history):
     group, _, outlines, hashes = next(records(root, 2))
     reference = [polygon_gas_loop(line) for line in outlines]
