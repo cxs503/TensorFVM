@@ -320,3 +320,13 @@ def test_adaptive_height_rejects_double_crossing_in_thin_layer():
     expected = interface_curvature(smooth_alpha(a, 3), .1, .125)
     # No scan can start in pure gas and finish in pure liquid here.
     torch.testing.assert_close(adaptive_height_curvature(a, .1, .125), expected)
+
+
+def test_adaptive_height_refines_on_sinusoidal_material_graph():
+    from scripts.verify_capillary_wave_geometry import measure
+
+    coarse, fine = [measure(n, .137) for n in (32, 64)]
+    for row in (coarse, fine):
+        assert row["liquid_area_m2"] == pytest.approx(.5, abs=2.e-14)
+    field = "weighted_rms_per_m"
+    assert fine["errors"]["adaptive_height"][field] < coarse["errors"]["adaptive_height"][field]/3.
