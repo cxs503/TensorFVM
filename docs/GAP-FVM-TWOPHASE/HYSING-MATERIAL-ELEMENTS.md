@@ -28,8 +28,16 @@ Each run starts with the standard 2 s gas field. Inversion is the fraction of in
 | 16 | bicubic curl | 1 | 0.0065986 | 24.12% | 4.253 |
 | 16 | bicubic curl | 2 | 0.0059517 | 18.52% | 5.048 |
 | 16 | bicubic curl | 4 | 0.0061880 | 15.03% | 6.739 |
+| 32 | normal linear | 1 | 0.0024410 | 13.32% | 3.022 |
+| 32 | normal linear | 2 | 0.0019651 | 11.27% | 4.047 |
+| 32 | normal linear | 4 | 0.0019700 | 11.90% | 8.107 |
+| 32 | bicubic curl | 1 | 0.0022085 | 11.09% | 2.245 |
+| 32 | bicubic curl | 2 | 0.0019027 | 8.57% | 2.989 |
+| 32 | bicubic curl | 4 | 0.0018462 | 6.71% | 4.896 |
 
 At 16 cells the coupled PLIC field retains 0.0074862 m². With four subdivisions per axis, 15–17% of the initial gas mass lies in inverted elements for the two interpolants. The bicubic velocity recovers MAC face means within 4.3 × 10⁻¹² m/s. Reproducing the integrated flux and the rigid orbit does not resolve the strongly distorted material triangles in the bubble flow.
+
+At 32 cells the four-subdivision result leaves 0.0019700 m² below the cut with normal-linear velocities and 0.0018462 m² with continuous velocity. The PLIC value is 0.0013650 m². Continuous velocity reduces the inverted material mass share from 11.90% to 6.71%, leaving significant element distortion.
 
 ## Reproduce
 
@@ -37,7 +45,7 @@ At 16 cells the coupled PLIC field retains 0.0074862 m². With four subdivisions
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_hysing_material_transport.py --triangles --inventory-control --cpd 16 32 64 --subdivisions 1 2 4
 python scripts/verify_hysing_material_rotation.py --cpd 16 32 64 --subdivisions 1 2 4
-python scripts/verify_hysing_material_transport.py --triangles --cpd 16 --subdivisions 1 2 4 --substeps 1
-python scripts/verify_hysing_material_transport.py --triangles --smooth-velocity --cpd 16 --subdivisions 1 2 4 --substeps 1
+python scripts/verify_hysing_material_transport.py --triangles --cpd 16 32 --subdivisions 1 2 4 --substeps 1
+python scripts/verify_hysing_material_transport.py --triangles --smooth-velocity --cpd 16 32 --subdivisions 1 2 4 --substeps 1
 python -m pytest -q tests/test_vof_plic_interface.py
 ```
