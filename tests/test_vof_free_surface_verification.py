@@ -658,3 +658,14 @@ def test_five_mm_sealed_wave_resolves_stepwise_decay_and_frequency_over_three_pe
     assert abs(r["rigid_lid_relative_frequency_error"]) < .05
     assert abs(r["step_damping_per_s"]/r["analytic_damping_per_s"]-1.) < .1
     assert r["max_sampled_relative_liquid_area_drift"] < 1.e-10
+
+
+def test_standard_viscous_capillary_wave_against_published_amplitude_samples():
+    pytest.importorskip("pyamg")
+    from scripts.verify_prosperetti_capillary_wave import compare
+
+    r = compare(16)
+    assert r["sample_count"] == 738
+    assert r["max_reference_time_difference"] < .0001
+    assert r["normalized_rms"] < .04
+    assert r["absolute_mean_height_error"] < 1.e-11

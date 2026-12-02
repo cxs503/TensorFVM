@@ -60,6 +60,8 @@ At 20 × 240 in the inviscid sealed tank, flux correction raises retained energy
 
 The optional stepwise envelope uses the same complete lobes, initial release and logarithmic fit as the 20-sample estimator. Only the times eligible for a lobe maximum change. At 20 × 240 and 0.5 mm amplitude this changes the fitted rate from 0.00738 to 0.00562 s⁻¹. The legacy value alone falls inside the 10% damping tolerance. At the original 5 mm amplitude on 40 × 240, the 20-sample value is 0.00878 s⁻¹, 11.2% above theory. The same run measured at every solver step gives 0.00826 s⁻¹, 4.6% above theory. Both estimates use the release and five complete-lobe peaks. The 10% criterion depends on the observation method at this resolution and duration.
 
+A separate equal-density viscous test compares the full amplitude history against the published Prosperetti samples used by Basilisk and Gerris. [Independent capillary-wave history](PROSPERETTI-CAPILLARY-WAVE.md)
+
 ## Duration and time-step checks
 
 These physical-viscosity waves use 40 columns, sealed lids, component diffusion and the bounded momentum transport. Relative frequency is compared to the original single-liquid dispersion; each damping error uses the original weak-viscosity value 0.007896 s⁻¹. Halving the Courant limit from 0.2 to 0.1 leaves the time steps identical because the capillary stability limit is tighter. The six-period history samples a longer decay envelope. [Complete time histories and extracted peaks](artifacts/capillary_wave_duration.json)

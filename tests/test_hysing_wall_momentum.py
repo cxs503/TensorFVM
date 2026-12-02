@@ -15,12 +15,14 @@ def sealed_solver(n, **kwargs):
 
 
 @pytest.mark.parametrize("n", [8, 16, 32])
-def test_wall_diffusion_modes(n, monkeypatch):
-    s = sealed_solver(n)
+@pytest.mark.parametrize("free_slip_lids", [False, True])
+def test_wall_diffusion_modes(n, monkeypatch, free_slip_lids):
+    s = sealed_solver(n, free_slip_lids=free_slip_lids)
     y = (torch.arange(s.ny, dtype=s.u.dtype) + 0.5) * s.dy
     x = (torch.arange(s.nx, dtype=s.u.dtype) + 0.5) * s.dx
-    # Sine vanishes at the lids; cosine has zero derivative on the sides.
-    s.u[:, 1:-1] = torch.sin(math.pi * y[:, None] / 2.)
+    # Cosine has zero wall derivative, sine has zero wall value.
+    lid_mode = torch.cos if free_slip_lids else torch.sin
+    s.u[:, 1:-1] = lid_mode(math.pi * y[:, None] / 2.)
     s.v[1:-1, :] = torch.cos(math.pi * x[None, :])
     old_u, old_v = s.u.clone(), s.v.clone()
     dt = 0.1 * s.dx**2
@@ -425,3 +427,10 @@ def test_directional_momentum_matches_analytic_counterflow(axis, within_face, ra
     assert result["directional"]["maximum_m_s"] <= 1.
     expected_loss = .125 if within_face else .25/(ratio+1.)
     assert result["net"]["max_velocity_error_m_s"] == pytest.approx(expected_loss)
+
+
+def test_full_stress_free_slip_lids_have_zero_tangential_traction():
+    s = sealed_solver(12, free_slip_lids=True, conservative_viscous_stress=True)
+    s.u[:, 1:-1] = 1.
+    force, _ = s._hysing_stress_forces(s.u, s.v)
+    torch.testing.assert_close(force[:, 5], torch.zeros_like(force[:, 5]))

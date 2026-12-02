@@ -397,6 +397,7 @@ def _standing_wave_initial_state(c, gravity, sigma, curvature, right_angle_sidew
         top_atmosphere=not sealed,
         sealed_pressure_gauge=sealed,
         hysing_walls=sealed,
+        free_slip_lids=getattr(c, "free_slip_lids", False),
         conservative_viscous_stress=stress != "component",
         harmonic_vertex_viscosity=stress == "harmonic",
         momentum_advection=momentum != "none",
@@ -606,6 +607,7 @@ class CapillaryWaveConfig:
     sealed_lid: bool = False
     momentum_transport: str = "none"
     viscous_stress: str = "component"
+    free_slip_lids: bool = False
 
     def __post_init__(self):
         if self.viscous_stress not in ("component", "conservative", "harmonic"):

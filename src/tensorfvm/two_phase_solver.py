@@ -225,12 +225,16 @@ class TwoPhaseConfig:
     plic_gravity_potential: bool = False
     #: Include frozen-indicator compression on projected atmospheric PLIC cells below the top row.
     atmospheric_plic_compression: bool = False
+    #: Reflect tangential velocity evenly at both impermeable horizontal walls.
+    free_slip_lids: bool = False
 
     @property
     def uses_plic_momentum(self):
         return self.momentum_advection_scheme in ("plic_mass", "plic_fct")
 
     def __post_init__(self):
+        if self.free_slip_lids and not self.hysing_walls:
+            raise ValueError("free_slip_lids requires the sealed rectangular wall configuration")
         if self.pressure_preconditioner not in ("jacobi", "amg"):
             raise ValueError("pressure_preconditioner must be jacobi or amg")
         if self.pressure_preconditioner == "amg" and not (self.sealed_pressure_gauge or self.atmospheric_tank_walls):
@@ -990,6 +994,8 @@ class TwoPhaseSolver:
         else:
             vertex = 0.25 * (mu[:-1, :-1] + mu[1:, :-1] + mu[:-1, 1:] + mu[1:, 1:])
         lids = 0.5 * (mu[[0, -1], :-1] + mu[[0, -1], 1:])
+        if self.tp.free_slip_lids:
+            lids = torch.zeros_like(lids)
         return vertex, lids
 
     def _normal_viscosities(self):
@@ -1630,8 +1636,9 @@ class TwoPhaseSolver:
         if wall_faces:
             # Odd reflection enforces zero wall velocity. Even reflection gives
             # zero tangential derivative at the impermeable vertical sides.
-            upper = u_old[-1:] if self.tp.atmospheric_tank_walls else -u_old[-1:]
-            u_rows = torch.cat((-u_old[:1], u_old, upper), dim=0)
+            upper = u_old[-1:] if self.tp.atmospheric_tank_walls or self.tp.free_slip_lids else -u_old[-1:]
+            lower = u_old[:1] if self.tp.free_slip_lids else -u_old[:1]
+            u_rows = torch.cat((lower, u_old, upper), dim=0)
             v_cols = torch.cat((v_old[:, :1], v_old, v_old[:, -1:]), dim=1)
         else:
             u_rows, v_cols = u_old, v_old
