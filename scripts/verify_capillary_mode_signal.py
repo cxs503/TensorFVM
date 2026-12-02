@@ -1,14 +1,16 @@
 """Compare the signed mode of a horizontal wave to capillary-gravity dispersion."""
 import argparse
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import json
 import math
 
 from tensorfvm.vof_free_surface_verification import CapillaryWaveConfig, run_capillary_wave
 
 
-def measure(nx, ny, gravity, sigma, periods, *, pressure_preconditioner="jacobi", depth=.5, height=1., amplitude=.005, vof_scheme="upwind", atmospheric_plic_compression=False, curvature="adaptive_height", right_angle_sidewalls=False):
-    c = CapillaryWaveConfig(pressure_preconditioner=pressure_preconditioner, nx=nx, ny=ny, h=depth, H=height, amplitude=amplitude, vof_scheme=vof_scheme, atmospheric_plic_compression=atmospheric_plic_compression, n_periods=periods, g=gravity, sigma=sigma, curvature=curvature, right_angle_sidewalls=right_angle_sidewalls)
+def measure(nx, ny, gravity, sigma, periods, *, cfl=.2, inviscid=False, pressure_preconditioner="jacobi", depth=.5, height=1., amplitude=.005, vof_scheme="upwind", atmospheric_plic_compression=False, curvature="adaptive_height", right_angle_sidewalls=False):
+    c = CapillaryWaveConfig(cfl=cfl, pressure_preconditioner=pressure_preconditioner, nx=nx, ny=ny, h=depth, H=height, amplitude=amplitude, vof_scheme=vof_scheme, atmospheric_plic_compression=atmospheric_plic_compression, n_periods=periods, g=gravity, sigma=sigma, curvature=curvature, right_angle_sidewalls=right_angle_sidewalls)
+    if inviscid:
+        c = replace(c, nu=0., mu_liquid=0., mu_gas=0.)
     row = run_capillary_wave(c)
     omega = row["frequency_analytical"]
     measured = row["frequency_measured"]
@@ -35,12 +37,14 @@ if __name__ == "__main__":
     parser.add_argument("--vof-scheme", choices=("upwind","donor_cell","plic"), default="upwind")
     parser.add_argument("--atmospheric-plic-compression", action="store_true")
     parser.add_argument("--pressure-preconditioner", choices=("jacobi", "amg"), default="jacobi")
+    parser.add_argument("--inviscid", action="store_true", help="set both phase viscosities to zero for a decay control")
+    parser.add_argument("--cfl", type=float, default=.2, help="wave and advective time-step Courant limit")
     args = parser.parse_args()
     if min(args.ny) < 2 or args.nx < 2 or not math.isfinite(args.periods) or args.periods <= 0.:
         parser.error("positive finite duration and at least two cells per axis are required")
     if not math.isfinite(args.amplitude) or args.amplitude <= 0.:
         parser.error("use a positive finite amplitude")
-    options = dict(pressure_preconditioner=args.pressure_preconditioner, atmospheric_plic_compression=args.atmospheric_plic_compression, vof_scheme=args.vof_scheme, amplitude=args.amplitude, curvature=args.curvature, right_angle_sidewalls=args.right_angle_sidewalls)
+    options = dict(cfl=args.cfl, inviscid=args.inviscid, pressure_preconditioner=args.pressure_preconditioner, atmospheric_plic_compression=args.atmospheric_plic_compression, vof_scheme=args.vof_scheme, amplitude=args.amplitude, curvature=args.curvature, right_angle_sidewalls=args.right_angle_sidewalls)
     forces = ((0., .074),) if args.pure_capillary else ((9.81, .074), (9.81, 0.), (0., .074))
     result = dict(runs=[measure(args.nx, n, g, sigma, args.periods, **options) for n in args.ny for g, sigma in forces])
     if not args.pure_capillary:

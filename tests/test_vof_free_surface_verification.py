@@ -563,3 +563,14 @@ def test_pure_capillary_frequency_on_240_rows_with_atmospheric_plic_compression(
     assert len(wave["zero_crossings_s"]) >= 5
     assert wave["frequency_error"] < .05
     assert wave["max_sampled_relative_liquid_area_drift"] < 1.e-10
+
+
+def test_exact_envelope_control_recovers_decay_at_resolved_extrema():
+    from scripts.verify_capillary_envelope_sampling import sampling_control
+
+    omega, gamma = 4., .03
+    times = [(i*math.pi/(10.*omega), 0.) for i in range(101)]
+    result = sampling_control(dict(measured_omega_rad_s=omega, analytic_damping_per_s=gamma,
+                                   measured_damping_per_s=None, signed_mode_samples_s_m=times))
+    assert result["sampled_peaks"] == 10
+    assert result["sampled_exact_decay_per_s"] == pytest.approx(gamma, abs=1.e-12)

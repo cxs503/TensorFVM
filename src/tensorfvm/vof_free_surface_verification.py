@@ -554,10 +554,10 @@ class CapillaryWaveConfig:
     mu_gas: float = 1.0e-5
 
     atmospheric_plic_compression: bool = False
-    pressure_preconditioner: str = "jacobi"
     vof_scheme: str = "upwind"
     curvature: str = "adaptive_height"
     right_angle_sidewalls: bool = False
+    pressure_preconditioner: str = "jacobi"
 
     def __post_init__(self):
         if not math.isfinite(self.rho_liquid) or self.rho_liquid <= 0.:

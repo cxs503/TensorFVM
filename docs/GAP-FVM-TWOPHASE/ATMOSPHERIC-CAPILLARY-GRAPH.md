@@ -35,6 +35,10 @@ All runs below use right-angle wall reflection. The solver's historical `upwind`
 | 20 × 240 | 0.5 | graph_height | upwind | 6 | -2.86% | 0.00550 |
 | 20 × 30 | 0.5 | graph_height | plic + compression | 5 | -17.62% | 0.00662 |
 | 20 × 120 | 0.5 | graph_height | plic + compression | 6 | -2.59% | 0.02313 |
+| 20 × 240 | 0.5 | graph_height | plic + compression | 6 | -1.19% | 0.03181 |
+| 40 × 240 | 5.0 | graph_height | plic + compression (AMG) | 6 | -2.39% | 0.23262 |
+| 40 × 240 | 5.0 | graph_height | plic + compression | 6 | -2.39% | 0.23262 |
+| 40 × 240 | 0.5 | graph_height | upwind | 6 | -2.47% | 0.00378 |
 | 40 × 240 | 5.0 | graph_height | upwind | 6 | -8.04% | 0.08807 |
 
 The original 20 × 120 calculation with adaptive heights and the historical wall treatment has a frequency error of −58.36%. Comparing at the same 5 mm amplitude separates wall treatment, curvature and transport. The reduced-amplitude rows test the linear reference closer to its regime of validity.
@@ -42,6 +46,18 @@ The original 20 × 120 calculation with adaptive heights and the historical wall
 At 20 × 120 and 5 mm amplitude, adding atmospheric PLIC compression changes the frequency error from −10.04% to −5.21%. The fitted decay rate is 0.20903 s⁻¹, well above the 0.007896 s⁻¹ weak-viscosity reference. At 0.5 mm amplitude, blended transport with the graph estimator reaches a −2.86% frequency error on 20 × 240, with a fitted decay of 0.00550 s⁻¹. Neither pair meets both existing frequency and damping targets.
 
 At the original 5 mm amplitude, the compressed PLIC calculation on 20 × 240 gives six zero crossings and meets the 5% frequency criterion with a signed error of −2.80%. Its maximum sampled relative area drift is 1.89 × 10⁻¹⁵. The fitted decay of 0.22123 s⁻¹ is 28 times the theoretical rate and exceeds the 10% damping tolerance.
+
+## Damping controls
+
+Set both phase viscosities to zero and retain the original 5 mm release, geometric transport, reflected column curvature and atmospheric projection. Separately, evaluate an exact oscillator released from rest at the recorded sample times using the measured angular frequency and the analytical decay. Fit the same peak estimator to this exact signal to quantify sampling bias. Finite-amplitude oscillations can also transfer energy out of the measured fundamental mode, so these rates describe modal decay. [Inviscid wave histories](artifacts/atmospheric_capillary_inviscid.json)
+
+| Mesh | Courant limit | Steps | Inviscid modal decay (s⁻¹) | Exact-signal sampling bias (s⁻¹) |
+|---|---:|---:|---:|---:|
+| 20 × 30 | 0.2 | 541 | 0.02981 | +0.00086 |
+| 20 × 120 | 0.2 | 541 | 0.26280 | -0.00021 |
+| 20 × 240 | 0.2 | 721 | 0.37049 | +0.00017 |
+
+On the 20 × 240 mesh with physical viscosities, the exact sampled oscillator biases the fitted rate by +0.00119 s⁻¹. The measured excess over theory is 0.21333 s⁻¹. Removing both viscosities yields 0.37049 s⁻¹ at the original Courant limit. On 40 × 240 with physical viscosities, Jacobi and AMG both give 0.23262 s⁻¹ over 1,561 steps. Horizontal refinement from 20 to 40 columns leaves the damping discrepancy open.
 
 ## Atmospheric pressure projection
 
@@ -59,6 +75,9 @@ A coupled regression compares every sampled signed amplitude and sample time ove
 
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_capillary_mode_signal.py --nx 40 --ny 240 --periods 3 --right-angle-sidewalls --curvature graph_height --vof-scheme plic --pure-capillary --atmospheric-plic-compression --pressure-preconditioner amg
+python scripts/verify_capillary_mode_signal.py --ny 30 120 240 --periods 3 --right-angle-sidewalls --curvature graph_height --vof-scheme plic --pure-capillary --atmospheric-plic-compression --pressure-preconditioner amg --inviscid
+python scripts/verify_capillary_envelope_sampling.py docs/GAP-FVM-TWOPHASE/artifacts/atmospheric_capillary_inviscid.json
 python scripts/verify_atmospheric_pressure_amg.py  # requires tensorfvm[amg]
 python scripts/verify_capillary_release.py
 for c in adaptive_height graph_height; do
