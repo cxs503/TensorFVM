@@ -47,7 +47,8 @@ def measure(n, phase):
     mask[:, :4] = mask[:, -4:] = False  # exclude boundary closures
     weights = alpha[mask]*(1.-alpha[mask])
     errors = {}
-    for name, field in (("facet_normal", facet_normal_curvature(alpha, h, h)),
+    for name, field in (("height_facet", adaptive_height_curvature(alpha, h, h, facet_fallback=True)),
+                        ("facet_normal", facet_normal_curvature(alpha, h, h)),
                         ("adaptive_height", adaptive_height_curvature(alpha, h, h)),
                         ("height_function", height_function_curvature(alpha, h, h)),
                         ("divergence", interface_curvature(smooth_alpha(alpha, 3), h, h))):

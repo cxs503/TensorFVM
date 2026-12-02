@@ -331,10 +331,11 @@ def test_subcell_fragment_stays_in_known_laplace_equilibrium():
 
 
 @pytest.mark.parametrize("offset", [0., .25])
-def test_facet_curvature_pressure_on_two_cell_fragment(offset):
+@pytest.mark.parametrize("method", ["facet_normal", "height_facet"])
+def test_facet_curvature_pressure_on_two_cell_fragment(offset, method):
     from scripts.verify_hysing_fragment_equilibrium import run
 
-    result = run(32, .018233486171018613, offset, "facet_normal", 1.)
+    result = run(32, .018233486171018613, offset, method, 1.)
     assert abs(result["relative_jump_error"]) < .03
     assert result["max_face_speed_m_s"] < .00011
 

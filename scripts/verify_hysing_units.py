@@ -113,7 +113,7 @@ if __name__ == "__main__":
     parser.add_argument("--duration", type=float, default=.1, help="end time in seconds")
     parser.add_argument("--vof-scheme", choices=("donor_cell", "upwind", "plic"), default="donor_cell")
     parser.add_argument("--conservative-stress", action="store_true")
-    parser.add_argument("--curvature", choices=("divergence", "height_function", "adaptive_height", "facet_normal"), default="divergence")
+    parser.add_argument("--curvature", choices=("divergence", "height_function", "adaptive_height", "facet_normal", "height_facet"), default="divergence")
     parser.add_argument("--reconstruction", choices=("youngs", "elvira"), default="youngs")
     parser.add_argument("--exact-disc", action="store_true", help="use disk/cell intersections at initialization")
     parser.add_argument("--mass-momentum", action="store_true", help="advect momentum with the PLIC mass flux")

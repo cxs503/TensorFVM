@@ -180,6 +180,7 @@ class TwoPhaseConfig:
     #: ``docs/height-function-curvature/report.md``).
     #: The adaptive_height option accepts monotone phase-spanning graph stencils.
     #: facet_normal fits curvature to the positions and normals of local PLIC facets.
+    #: height_facet uses that fit where the adaptive height graph is unavailable.
     csf_curvature: str = "divergence"
     # Domain boundary type for two-phase (not using inlet/outlet channel)
     # "closed" = all walls except top atmosphere; "channel" = inlet+outlet

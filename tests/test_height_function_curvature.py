@@ -225,3 +225,13 @@ def test_facet_curvature_scales_with_length_and_sign():
     torch.testing.assert_close(3.*scaled, kappa)
     reflected = facet_normal_curvature(1.-alpha, .05, .0625)
     torch.testing.assert_close(reflected[mixed], -kappa[mixed], atol=1.e-9, rtol=1.e-9)
+
+
+def test_capillary_drop_mode_two_compared_with_inviscid_period():
+    from scripts.verify_capillary_drop_oscillation import measure
+
+    row = measure(16, 4, .04, "height_facet")
+    assert len(row["first_cycle_crossings_s"]) == 2
+    assert abs(row["period_relative_error"]) < .05
+    assert abs(row["relative_mass_drift"]) < 1.e-10
+    assert abs(row["initial_quadrupole"] - math.tanh(.08)) < .002

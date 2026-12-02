@@ -27,3 +27,5 @@ python scripts/verify_capillary_wave_geometry.py
 python scripts/verify_hysing_units.py --duration 3 --vof-scheme plic --mass-momentum --conservative-stress --harmonic-vertex --curvature facet_normal
 python scripts/compare_hysing_trajectory.py --cpd 8 16 --cases 2 --shape --mass-momentum --conservative-stress --harmonic-vertex --curvature facet_normal
 ```
+
+An oscillating liquid drop exposes extra zero crossings with the pure facet estimator. [Independent mode-two period, graph fallback and sensitivity controls](CAPILLARY-DROP-OSCILLATION.md)

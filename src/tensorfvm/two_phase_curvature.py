@@ -204,15 +204,17 @@ def height_function_curvature(
     return kappa
 
 
-def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3):
-    """Use three neighbouring, single-interface heights or a smoothed div(n) fallback.
+def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=False):
+    """Use three neighbouring, single-interface heights where a monotone graph exists.
 
     Try the shortest complete, monotone column shared by all three heights.
     An interface crossing a column twice cannot define a graph in that window.
+    Elsewhere use smoothed divergence or, when requested, a local facet fit.
     """
     guide = smooth_alpha(alpha, smoothing)
     normal = _normal(guide, dx, dy)
-    fallback = interface_curvature(guide, dx, dy)
+    fallback = (facet_normal_curvature(alpha, dx, dy, smoothing=smoothing) if facet_fallback
+                else interface_curvature(guide, dx, dy))
 
     def graph(field, along, across):
         rows, cols = field.shape
