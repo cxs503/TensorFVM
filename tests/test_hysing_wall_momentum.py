@@ -142,3 +142,16 @@ def test_stress_work_equals_interior_and_wall_dissipation():
     shear = s.u[:, 1:-1].diff(dim=0)/s.dy + s.v[1:-1].diff(dim=1)/s.dx
     wall = 2*(s.u[[0, -1], 1:-1]/s.dy).square().sum()
     torch.testing.assert_close(-work, normal + shear.square().sum() + wall, atol=1e-10, rtol=1e-14)
+
+
+@pytest.mark.parametrize("courant", [-0.25, 0.25])
+def test_density_contact_flux_control_matches_translated_momentum(courant):
+    from scripts.verify_density_contact import measure
+
+    result = measure(1000., courant, 1)
+    assert result["max_volume_fraction_error"] < 1e-14
+    assert result["flux_control_max_local_error_over_liquid_momentum"] < 1e-14
+    # Mixing velocities and then multiplying by density loses this cross
+    # term in each of the two cut cells for the component upwind predictor.
+    loss = 2*abs(courant)*(1.-abs(courant))*(1000.-1.)/(8.*1000.)
+    assert result["native_relative_total_momentum_error"] == pytest.approx(-loss)
