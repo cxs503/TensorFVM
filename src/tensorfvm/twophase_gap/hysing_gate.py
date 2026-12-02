@@ -384,12 +384,14 @@ def interface_bounds(alpha: torch.Tensor, dx: float, dy: float) -> dict:
 
 
 def bubble_metrics(alpha: torch.Tensor, dx: float, dy: float, *, vertical_face_velocity=None,
-                   compute_circularity: bool = True) -> dict:
+                   compute_circularity: bool = True, subcell_reconstruction: str | None = None) -> dict:
     """Compute bubble shape and position metrics from the liquid fraction field.
 
     The solver stores ``alpha = liquid fraction``, so the bubble is ``1 - alpha``.
     Optionally supply the staggered y-face velocity (ny+1, nx) to measure
     the gas-volume-weighted rise velocity. Empty gas has no mean velocity.
+    With subcell_reconstruction="youngs" or "elvira", integrate position and
+    linearly interpolated MAC vertical velocity over the reconstructed gas.
     Set compute_circularity=False to omit contour extraction and its result.
     """
     bubble = 1.0 - alpha
@@ -403,6 +405,13 @@ def bubble_metrics(alpha: torch.Tensor, dx: float, dy: float, *, vertical_face_v
     ys = (np.arange(bubble_np.shape[0]) + 0.5) * dy
     total = bubble_np.sum()
     metrics = {"volume": volume, "xc": 0.0, "yc": 0.0}
+    gas_moments = None
+    if subcell_reconstruction is not None:
+        from tensorfvm.vof_plic import cut_centered_moments, reconstruct
+
+        normal, _ = reconstruct(alpha, method=subcell_reconstruction, plane_tolerance=0.)
+        # The complete cell has zero centred moments, so gas is minus liquid.
+        gas_moments = -cut_centered_moments(alpha, normal).detach().cpu().numpy()
     if compute_circularity:
         metrics["circularity"] = 0.0
     if vertical_face_velocity is not None:
@@ -412,12 +421,17 @@ def bubble_metrics(alpha: torch.Tensor, dx: float, dy: float, *, vertical_face_v
         v = vertical_face_velocity.detach().cpu().numpy()
         metrics["rise_velocity"] = (float(np.sum(bubble_np*(v[:-1]+v[1:])*.5)/total)
                                     if total >= 1e-12 else None)
+        if gas_moments is not None and total >= 1e-12:
+            metrics["rise_velocity"] += float(np.sum(gas_moments[..., 1]*(v[1:]-v[:-1]))/total)
     if total < 1e-12:
         return metrics
 
     xc = float((bubble_np * xs[None, :]).sum() / total)
     yc = float((bubble_np * ys[:, None]).sum() / total)
 
+    if gas_moments is not None:
+        xc += dx*float(gas_moments[..., 0].sum()/total)
+        yc += dy*float(gas_moments[..., 1].sum()/total)
     metrics.update(xc=xc, yc=yc)
 
     # Hysing circularity is the equal-area circle perimeter divided by the

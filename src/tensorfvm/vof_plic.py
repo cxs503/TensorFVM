@@ -80,6 +80,7 @@ __all__ = [
     "validate_velocity",
     "validate_directional_speed",
     "cut_area",
+    "cut_centered_moments",
     "youngs_normal",
     "plane_constant",
     "reconstruct",
@@ -249,6 +250,39 @@ def cut_area(n1, n2, c) -> torch.Tensor:
     small_area = torch.where(depth < minor, triangle, trapezoid)
     area = torch.where(left <= right, small_area, 1.0 - small_area)
     return torch.where(major > 0, area, (c > 0).to(c.dtype))
+
+
+def cut_centered_moments(fraction, normal):
+    """First area moments about the unit-cell centre for the occupied PLIC half-plane.
+
+    The unit square has area one. Its occupied side satisfies n·x <= c, with
+    c determined by the supplied fraction. Return integrals of (x-.5,y-.5)
+    over that side, in unit-cell coordinates, without dividing by its area.
+    """
+    validate_alpha(fraction)
+    if normal.shape != (*fraction.shape, 2):
+        raise ValueError("normal must have two components for each cell")
+    nx, ny = normal.to(torch.float64).unbind(dim=-1)
+    major = nx.abs().maximum(ny.abs())
+    if not torch.isfinite(major).all() or (major == 0.).any():
+        raise ValueError("a PLIC normal must be finite and nonzero")
+    slope = nx.abs().minimum(ny.abs()) / major
+    alpha = fraction.to(torch.float64)
+    small = torch.minimum(alpha, 1. - alpha)
+    triangle = small < .5 * slope
+
+    # Reflect into the positive quadrant with the major normal axis first.
+    # A triangular cut has centroid at one third of each intercept.
+    major_leg = (2.*small*slope).sqrt()
+    minor_leg = (2.*small / torch.where(triangle, slope, 1.)).sqrt()
+    # Otherwise its width along the major axis is small + slope*(.5-v).
+    # Integrating width²/2 and v*width gives the two uncentred moments.
+    along = torch.where(triangle, small*major_leg/3., .5*small.square() + slope.square()/24.) - .5*small
+    across = torch.where(triangle, small*(minor_leg/3. - .5), -slope/12.)
+    # The reflected complement has the same centred moments as the small cut.
+    x_major = nx.abs() >= ny.abs()
+    return torch.stack((nx.sign()*torch.where(x_major, along, across),
+                        ny.sign()*torch.where(x_major, across, along)), dim=-1)
 
 
 def _pad_replicate(a: torch.Tensor) -> torch.Tensor:

@@ -551,3 +551,21 @@ def test_translated_disk_matches_analytic_corner_exit_split():
     area = math.pi * radius**2
     assert offset["exact_upper_m2"]/area == pytest.approx(expected_fraction)
     assert abs(offset["measured_upper_m2"]/area - expected_fraction) < .01
+
+
+@pytest.mark.parametrize("fraction, normal, moments", [
+    (.125, (1., 1.), (-1./24., -1./24.)),
+    (.5, (2., 1.), (-11./96., -1./24.)),
+    (.5, (-1., 2.), (1./24., -11./96.)),
+    (.25, (1., 0.), (-3./32., 0.)),
+    (.875, (-1., -1.), (1./24., 1./24.)),
+    (0., (3., 2.), (0., 0.)),
+    (1., (-3., 2.), (0., 0.)),
+])
+def test_cut_moments_for_triangles_trapezoids_and_complements(fraction, normal, moments):
+    from tensorfvm.vof_plic import cut_centered_moments
+
+    alpha = torch.tensor([[fraction]], dtype=torch.float64)
+    n = torch.tensor([[normal]], dtype=torch.float64)
+    torch.testing.assert_close(cut_centered_moments(alpha, n)[0, 0],
+                               torch.tensor(moments, dtype=torch.float64), atol=2.e-16, rtol=0.)

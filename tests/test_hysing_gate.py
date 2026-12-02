@@ -598,3 +598,23 @@ def test_initial_disk_control_distinguishes_net_area_from_local_cell_error():
     assert r["integrated_area_m2"] == pytest.approx(math.pi/16., abs=2.e-15, rel=0.)
     assert r["sampled_area_m2"] == 0.197021484375
     assert r["l1_difference_m2"] > abs(r["sampled_area_m2"] - r["integrated_area_m2"])
+
+
+@pytest.mark.parametrize("method", ["youngs", "elvira"])
+def test_subcell_centroid_and_linear_rise_speed_for_gas_layer(method):
+    import torch
+    from tensorfvm.twophase_gap.hysing_gate import bubble_metrics
+
+    dx, dy = .4, .2
+    # Gas fills the bottom row and the bottom quarter of the next row.
+    liquid = torch.ones((5, 4), dtype=torch.float64)
+    liquid[0] = 0.
+    liquid[1] = .75
+    y = dy*torch.arange(6, dtype=liquid.dtype)
+    velocity = (1. - 3.*y[:, None]).expand(-1, 4)
+    r = bubble_metrics(liquid, dx, dy, vertical_face_velocity=velocity,
+                       subcell_reconstruction=method, compute_circularity=False)
+    assert r["volume"] == pytest.approx(1.6*.25)
+    assert r["xc"] == pytest.approx(.8)
+    assert r["yc"] == pytest.approx(.125)
+    assert r["rise_velocity"] == pytest.approx(1.-3.*.125)
