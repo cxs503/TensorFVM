@@ -381,6 +381,8 @@ def run_stokes_wave(
         config = StokesWaveConfig()
 
     c = config
+    if not all(math.isfinite(v) and v > 0 for v in (c.cfl, c.n_periods, c.g, c.wavelength, c.h)):
+        raise ValueError("CFL, periods, gravity, wavelength and water depth must be positive and finite")
     dx = c.L / c.nx
     dy = c.H / c.ny
     k = 2.0 * math.pi / c.wavelength
@@ -407,6 +409,7 @@ def run_stokes_wave(
         sigma=0.0,
         surface_tension=False,
         gravity=c.g,
+        atmospheric_tank_walls=True,
         top_atmosphere=True,
         bottom_wall=True,
         side_outlet=False,
@@ -416,139 +419,56 @@ def run_stokes_wave(
 
     solver = TwoPhaseSolver(grid, tp)
 
-    # Initial condition: sinusoidal interface at rest
-    x = (torch.arange(c.nx, dtype=torch.float64) + 0.5) * dx
-    y = (torch.arange(c.ny, dtype=torch.float64) + 0.5) * dy
-    X, Y = torch.meshgrid(y, x, indexing='ij')
+    # A cosine released from rest in a reflecting tank excites a standing
+    # wave. Its frequency determines the phase speed omega/k of either
+    # travelling component. Use cell fractions to resolve sub-cell amplitudes.
+    x = (torch.arange(c.nx, dtype=torch.float64) + .5) * dx
+    bottom = torch.arange(c.ny, dtype=x.dtype)[:, None] * dy
+    offsets = ((torch.arange(16, dtype=x.dtype) + .5) / 16. - .5) * dx
+    surfaces = c.h + c.amplitude * torch.cos(k * (x[:, None] + offsets))
+    alpha = ((surfaces[None, :, :] - bottom[:, :, None]) / dy).clamp(0., 1.).mean(-1)
+    solver.set_alpha(alpha)
+    solver.initialize_hydrostatic_pressure(discrete=True)
+    mode = torch.cos(k*x)
+    mode = mode-mode.mean()
+    norm = mode.square().sum()
 
-    # Interface: y = h + a * cos(k * x)
-    # alpha = 1 where y < interface
-    interface_y = c.h + c.amplitude * torch.cos(k * X)
-    alpha0 = (Y < interface_y).double()
-    solver.set_alpha(alpha0)
+    def observe():
+        height = solver.alpha.sum(dim=0)*dy
+        coefficient = float(((height-height.mean())*mode).sum()/norm)
+        return height, coefficient
 
-    # Time stepping
-    dt = c.cfl * min(dx, dy) / c_theory
+    height, previous = observe()
+    initial_amplitude = abs(previous)
+    history = [(0., x, height)]
+    amplitudes = [(0., .5*float(height.max()-height.min()))]
+    crossings = []
+    next_sample = period/20.
+    steps = 0
+    while solver.time < t_end:
+        start = solver.time
+        dt = min(c.cfl*min(dx, dy)/c_theory, solver.stable_time_step(cfl=c.cfl),
+                 min(next_sample, t_end)-start)
+        solver.step(dt)
+        steps += 1
+        height, coefficient = observe()
+        if (previous > 0.) != (coefficient > 0.) and initial_amplitude > 1.e-12*c.h:
+            crossings.append(start + dt * previous/(previous-coefficient))
+        previous = coefficient
+        if solver.time >= next_sample or solver.time == t_end:
+            history.append((solver.time, x, height))
+            amplitudes.append((solver.time, .5*float(height.max()-height.min())))
+            next_sample += period/20.
 
-    # Track surface elevation at fixed x-locations
-    n_probes = min(16, c.nx)
-    probe_indices = torch.linspace(0, c.nx - 1, n_probes).long()
-    probe_x = x[probe_indices]
-
-    results = {
-        'wave_speed_measured': 0.0,
-        'wave_speed_analytical': c_theory,
-        'wave_speed_error': 0.0,
-        'surface_history': [],
-        'phase_error_deg': 0.0,
-        'period_analytical': period,
-        'amplitude_history': [],
-    }
-
-    t = 0.0
-    step_count = 0
-    snapshot_interval = max(1, int(period / (10 * dt)))
-    peak_times = []
-    peak_x = []
-
-    while t < t_end:
-        try:
-            info = solver.step(dt)
-        except RuntimeError:
-            break
-
-        t = solver.time
-        step_count += 1
-
-        # Record surface elevation periodically
-        if step_count % snapshot_interval == 0:
-            alpha = solver.alpha
-            eta = alpha.sum(dim=0) * dy  # (nx,) surface elevation
-            results['surface_history'].append((t, x.clone(), eta.clone()))
-
-            # Track amplitude (max - min of eta)
-            eta_max = float(eta.max())
-            eta_min = float(eta.min())
-            results['amplitude_history'].append((t, (eta_max - eta_min) / 2.0))
-
-        # Adaptive time step
-        u_max = max(
-            float(solver.u.abs().max()),
-            float(solver.v.abs().max()),
-            0.01
-        )
-        dt = min(dx, dy) * c.cfl / u_max
-        dt = min(dt, 0.002)
-
-    # Analyze wave speed from surface elevation time series
-    # Use cross-correlation of surface at two x-locations
-    if len(results['surface_history']) > 10:
-        # Build time series at two probe locations
-        i1 = c.nx // 4
-        i2 = 3 * c.nx // 4
-        dx_probe = float(x[i2] - x[i1])
-
-        times_arr = torch.tensor([s[0] for s in results['surface_history']])
-        eta1 = torch.stack([s[2][i1] for s in results['surface_history']])
-        eta2 = torch.stack([s[2][i2] for s in results['surface_history']])
-
-        # Cross-correlation to find time lag
-        eta1_centered = eta1 - eta1.mean()
-        eta2_centered = eta2 - eta2.mean()
-
-        # Normalize
-        norm = torch.sqrt(torch.sum(eta1_centered**2) * torch.sum(eta2_centered**2))
-        if norm > 1e-15:
-            # Find lag that maximizes correlation
-            n_t = len(times_arr)
-            max_corr = -1.0
-            best_lag_idx = 0
-            dt_snap = float(times_arr[1] - times_arr[0]) if len(times_arr) > 1 else dt
-
-            for lag in range(-n_t // 4, n_t // 4):
-                if lag >= 0:
-                    corr = torch.sum(eta1_centered[:n_t - lag] * eta2_centered[lag:]) / norm
-                else:
-                    corr = torch.sum(eta1_centered[-lag:] * eta2_centered[:n_t + lag]) / norm
-                if corr > max_corr:
-                    max_corr = corr
-                    best_lag_idx = lag
-
-            time_lag = best_lag_idx * dt_snap
-            if abs(time_lag) > 1e-15:
-                c_measured = abs(dx_probe / time_lag)
-            else:
-                c_measured = c_theory  # fallback
-        else:
-            c_measured = c_theory
-
-        results['wave_speed_measured'] = c_measured
-        results['wave_speed_error'] = abs(c_measured - c_theory) / c_theory
-
-        # Phase error: compare measured period from zero-crossings
-        # Find zero crossings of eta at mid-domain
-        i_mid = c.nx // 2
-        eta_mid = torch.stack([s[2][i_mid] for s in results['surface_history']])
-        eta_mid_centered = eta_mid - eta_mid.mean()
-        zero_crossings = []
-        for i in range(1, len(eta_mid_centered)):
-            if eta_mid_centered[i - 1] * eta_mid_centered[i] < 0:
-                # Linear interpolation
-                frac = -eta_mid_centered[i - 1] / (eta_mid_centered[i] - eta_mid_centered[i - 1])
-                t_cross = float(times_arr[i - 1]) + frac * dt_snap
-                zero_crossings.append(t_cross)
-
-        if len(zero_crossings) >= 3:
-            # Half-periods between consecutive zero crossings
-            half_periods = [zero_crossings[i + 1] - zero_crossings[i]
-                          for i in range(len(zero_crossings) - 1)]
-            measured_period = 2.0 * sum(half_periods) / len(half_periods)
-            phase_error_rad = 2 * math.pi * abs(measured_period - period) / period
-            results['phase_error_deg'] = math.degrees(phase_error_rad)
-            results['period_measured'] = measured_period
-
-    results['n_steps'] = step_count
-    return results
+    measured_period = (2.*(crossings[-1]-crossings[0])/(len(crossings)-1)
+                       if len(crossings) >= 2 else None)
+    speed = c.wavelength / measured_period if measured_period else None
+    return dict(wave_speed_measured=speed, wave_speed_analytical=c_theory,
+                wave_speed_error=abs(speed/c_theory-1.) if speed else None,
+                surface_history=history, amplitude_history=amplitudes, period_analytical=period,
+                period_measured=measured_period, zero_crossings_s=crossings,
+                phase_error_deg=360.*t_end*abs(1./measured_period-1./period) if measured_period else None,
+                final_time=solver.time, n_steps=steps)
 
 
 # ============================================================================
@@ -849,9 +769,10 @@ def verification_summary(results: Dict) -> Dict:
     summary['L2'] = {
         'wave_speed_error': L2['wave_speed_error'],
         'phase_error_deg': L2['phase_error_deg'],
-        'speed_pass': L2['wave_speed_error'] < 0.05,
-        'phase_pass': L2['phase_error_deg'] < 5.0,
-        'pass': L2['wave_speed_error'] < 0.05 and L2['phase_error_deg'] < 5.0,
+        'speed_pass': L2['wave_speed_error'] is not None and L2['wave_speed_error'] < 0.05,
+        'phase_pass': L2['phase_error_deg'] is not None and L2['phase_error_deg'] < 5.0,
+        'pass': (L2['wave_speed_error'] is not None and L2['wave_speed_error'] < 0.05
+                 and L2['phase_error_deg'] is not None and L2['phase_error_deg'] < 5.0),
     }
 
     # L3

@@ -36,3 +36,5 @@ python scripts/verify_hysing_fragment_equilibrium.py --curvature height_facet
 python scripts/compare_hysing_trajectory.py --cpd 8 16 --cases 2 --shape --mass-momentum --conservative-stress --harmonic-vertex --curvature height_facet
 python scripts/verify_hysing_units.py --duration 3 --vof-scheme plic --mass-momentum --conservative-stress --harmonic-vertex --curvature height_facet
 ```
+
+The atmospheric free-surface wave provides a separate finite-depth dispersion check. [Gravity-wave, bubble-rise and dam-break observables](VOF-BENCHMARK-OBSERVABLES.md)

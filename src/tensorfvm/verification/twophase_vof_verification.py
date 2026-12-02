@@ -53,6 +53,8 @@ import numpy as np
 import torch
 
 from ..two_phase_solver import GridConfig, TwoPhaseConfig, TwoPhaseSolver
+from ..vof_verification.geometry import circle_alpha
+from .bubble_rise import fan_tsuchiya_velocity
 
 # =========================================================================== #
 # 判据阈值（声明于运行前，不可事后修改）
@@ -221,7 +223,7 @@ def run_hydrostatic_verification(cfg: HydrostaticConfig) -> dict:
 
 # Koshizuka & Oka (1996) 溃坝实验参考数据
 # 水柱：宽 W=0.1m，高 H=0.2m (H/W=2)
-# 无量纲化：t* = t * sqrt(g/W), x* = x/W
+# 无量纲时间 t* = t * sqrt(g/W)。表中的波前从初始闸门处起算，t*=0 时位移为零。
 # 以下数据从文献图 8 数字化得到
 KO_SURGE_T_STAR = np.array([0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0])
 KO_SURGE_X_STAR = np.array([0.0, 0.85, 1.65, 2.35, 2.95, 3.50, 4.00, 4.45, 4.85, 5.20, 5.55, 5.85, 6.15])
@@ -253,6 +255,9 @@ class DamBreakConfig:
     device: str = "cpu"
 
     def __post_init__(self):
+        if not all(math.isfinite(v) and v > 0 for v in (self.cfl, self.max_time, self.gravity,
+                                                        self.column_width, self.column_height)):
+            raise ValueError("CFL, duration, gravity and initial column dimensions must be positive and finite")
         if self.vof_scheme not in ("plic", "upwind"):
             raise ValueError(f"vof_scheme must be 'plic' or 'upwind'")
 
@@ -293,7 +298,7 @@ def _extract_surge_front(alpha: np.ndarray, dx: float, threshold: float = 0.5) -
     wet_cols = np.where(col_max > threshold)[0]
     if len(wet_cols) == 0:
         return 0.0
-    return (wet_cols[-1] + 0.5) * dx
+    return float((wet_cols[-1] + 0.5) * dx)
 
 
 def _extract_column_height(alpha: np.ndarray, dy: float, threshold: float = 0.5) -> float:
@@ -310,7 +315,7 @@ def _extract_column_height(alpha: np.ndarray, dy: float, threshold: float = 0.5)
     wet_rows = np.where(row_max > threshold)[0]
     if len(wet_rows) == 0:
         return 0.0
-    return (wet_rows[-1] + 0.5) * dy
+    return float((wet_rows[-1] + 0.5) * dy)
 
 
 def run_dam_break_verification(cfg: DamBreakConfig) -> dict:
@@ -340,7 +345,7 @@ def run_dam_break_verification(cfg: DamBreakConfig) -> dict:
         mu_liquid=cfg.mu_liquid, mu_gas=cfg.mu_gas,
         sigma=cfg.sigma, surface_tension=cfg.sigma > 0,
         gravity=cfg.gravity,
-        top_atmosphere=True, bottom_wall=True, side_outlet=False,
+        top_atmosphere=True, bottom_wall=True, side_outlet=False, atmospheric_tank_walls=True,
         vof_scheme=cfg.vof_scheme,
         pressure_form="total",
         momentum_advection=True,
@@ -361,24 +366,11 @@ def run_dam_break_verification(cfg: DamBreakConfig) -> dict:
 
     t = 0.0
     step = 0
-    max_steps = 3000
-
-    while t < cfg.max_time and step < max_steps:
-        # 保守的时间步估计
-        u_max = max(float(solver.u.abs().max()), float(solver.v.abs().max()), 0.1)
-        dt = min(cfg.cfl * min(dx, dy) / u_max, cfg.max_time - t, 0.001)
-        if dt < 1e-6:
-            break
-
-        try:
-            solver.step(dt)
-        except (RuntimeError, ValueError) as e:
-            if "CFL" in str(e):
-                dt *= 0.5
-                if dt < 1e-6:
-                    break
-                continue
-            break
+    inertial_speed = math.sqrt(2.*cfg.gravity*cfg.column_height)
+    while t < cfg.max_time:
+        dt = min(solver.stable_time_step(cfl=cfg.cfl),
+                 cfg.cfl*min(dx, dy)/inertial_speed, cfg.max_time-t)
+        solver.step(dt)
 
         t = float(solver.time)
         step += 1
@@ -392,14 +384,15 @@ def run_dam_break_verification(cfg: DamBreakConfig) -> dict:
         t_star = t / t_scale
         x_star = x_front / cfg.column_width
 
-        # 与参考数据比较
+        travel_star = x_star - 1.0
+        # 表中参考数据以闸门为原点。
         if t_star >= 0.3:
             x_ref = ko_surge_reference(t_star)
             if x_ref > 0.1:
-                err = abs(x_star - x_ref) / x_ref
+                err = abs(travel_star - x_ref) / x_ref
                 front_errors.append(err)
 
-        surge_front.append({"t": t, "t_star": t_star, "x_front": x_front, "x_star": x_star})
+        surge_front.append({"t": t, "t_star": t_star, "x_front": x_front, "x_star": x_star, "travel_star": travel_star})
         column_height.append({"t": t, "t_star": t_star, "height": h_col})
         history.append({"t": t, "step": step, "dt": dt})
 
@@ -420,7 +413,8 @@ def run_dam_break_verification(cfg: DamBreakConfig) -> dict:
         "mass_drift": mass_drift,
         "steps": step,
         "final_time": t,
-        "pass_front": max_front_error < DAM_BREAK_FRONT_TOL,
+        "front_samples": len(front_errors),
+        "pass_front": bool(front_errors) and max_front_error < DAM_BREAK_FRONT_TOL,
         "pass_mass": mass_drift < MASS_CONSERVATION_TOL,
         "alpha_final": solver.alpha.detach().cpu().numpy(),
     }
@@ -480,8 +474,10 @@ class BubbleRiseConfig:
     csf_smoothing: int = 3
 
     def __post_init__(self):
-        if self.eotvos <= 0 or self.morton <= 0:
-            raise ValueError("Eotvos and Morton must be positive")
+        if not all(math.isfinite(v) and v > 0 for v in (self.eotvos, self.morton, self.end_time, self.viscosity_ratio)):
+            raise ValueError("Eotvos, Morton, viscosity ratio and end time must be finite and positive")
+        if not math.isfinite(self.density_ratio) or self.density_ratio <= 1:
+            raise ValueError("a rising gas bubble requires liquid/gas density ratio > 1")
         if self.cells_per_diameter < 8:
             raise ValueError("cells_per_diameter must be >= 8")
         if self.vof_scheme not in ("plic", "upwind"):
@@ -490,7 +486,7 @@ class BubbleRiseConfig:
     @property
     def sigma(self) -> float:
         """表面张力系数（气泡单位制：rho_l=g=d=1）。"""
-        return 1.0 / self.eotvos
+        return (1.0 - 1.0 / self.density_ratio) / self.eotvos
 
     @property
     def mu_liquid(self) -> float:
@@ -521,14 +517,8 @@ class BubbleRiseConfig:
 
 def _bubble_alpha(cfg: BubbleRiseConfig) -> torch.Tensor:
     """气泡初始 VOF 场（气体在液体中）。"""
-    opts = {"dtype": torch.float64, "device": "cpu"}
-    cx = (torch.arange(cfg.nx, **opts) + 0.5) * cfg.dx
-    cy = (torch.arange(cfg.ny, **opts) + 0.5) * cfg.dy
-    x, y = torch.meshgrid(cx, cy, indexing="xy")
-    # 气泡：alpha=1 表示气体
-    r2 = (x - 0.5 * cfg.domain_width) ** 2 + (y - cfg.start_y) ** 2
-    alpha = (r2 <= 0.25).to(torch.float64)  # 直径 d=1
-    return alpha
+    return circle_alpha(cfg.nx, cfg.ny, cfg.domain_width, cfg.domain_height,
+                        (.5*cfg.domain_width, cfg.start_y), .5)
 
 
 def _bubble_metrics(alpha: torch.Tensor, dx: float, dy: float) -> dict:
@@ -576,7 +566,9 @@ def run_bubble_rise_verification(cfg: BubbleRiseConfig) -> dict:
         mu_liquid=cfg.mu_liquid, mu_gas=cfg.mu_gas,
         sigma=cfg.sigma, surface_tension=True,
         gravity=1.0,  # 气泡单位制 g=1
-        top_atmosphere=False, bottom_wall=True, side_outlet=False,
+        top_atmosphere=False, bottom_wall=True, side_outlet=False, sealed_pressure_gauge=True,
+        hysing_walls=True, conservative_viscous_stress=True, harmonic_vertex_viscosity=True,
+        momentum_advection_scheme="plic_mass" if cfg.vof_scheme == "plic" else "upwind",
         vof_scheme=cfg.vof_scheme,
         pressure_form="reduced",
         momentum_advection=True,
@@ -592,64 +584,38 @@ def run_bubble_rise_verification(cfg: BubbleRiseConfig) -> dict:
     # 所以我们需要反转：alpha=0 表示气体（气泡），alpha=1 表示液体
     solver.set_alpha(1.0 - alpha0)
 
-    volume0 = float(solver.alpha.sum()) * dx * dy
-
-    centroid_history = []
-    velocities = []
-    t = 0.0
+    initial = _bubble_metrics(alpha0, dx, dy)
+    volume0 = initial["area"]
+    cx0, cy0 = initial["centroid"]
+    centroid_history = [dict(t=0., cx=cx0, cy=cy0, area=volume0)]
     step = 0
-    dt = 1e-3
-
-    while t < cfg.end_time and step < 5000:
-        # 自适应时间步
-        u_max = max(float(solver.u.abs().max()), float(solver.v.abs().max()), 0.01)
-        dt = min(0.4 * min(dx, dy) / u_max, cfg.end_time - t, 0.005)
-        if dt < 1e-6:
-            break
-
-        try:
-            solver.step(dt)
-        except (RuntimeError, ValueError) as e:
-            if "CFL" in str(e):
-                dt *= 0.5
-                if dt < 1e-6:
-                    break
-                continue
-            break
-
-        t = float(solver.time)
+    while solver.time < cfg.end_time:
+        dt = min(solver.stable_time_step(), cfg.end_time-solver.time)
+        solver.step(dt)
         step += 1
+        metrics = _bubble_metrics(1. - solver.alpha.detach().cpu(), dx, dy)
+        cx, cy = metrics["centroid"]
+        centroid_history.append(dict(t=solver.time, cx=cx, cy=cy, area=metrics["area"]))
 
-        # 气泡 alpha = 1 - solver.alpha
-        bubble_alpha = 1.0 - solver.alpha.detach().cpu()
-        metrics = _bubble_metrics(bubble_alpha, dx, dy)
-
-        centroid_history.append({
-            "t": t,
-            "cx": metrics["centroid"][0],
-            "cy": metrics["centroid"][1],
-            "area": metrics["area"],
-        })
-
-        # 计算速度（质心 y 方向差分）
-        if len(centroid_history) >= 2:
-            dt_hist = centroid_history[-1]["t"] - centroid_history[-2]["t"]
-            if dt_hist > 0:
-                vy = (centroid_history[-1]["cy"] - centroid_history[-2]["cy"]) / dt_hist
-                velocities.append(abs(vy))
-
-    # 终端速度：取最后 20% 时间的平均速度
-    if len(velocities) > 10:
-        n_tail = max(len(velocities) // 5, 10)
-        terminal_velocity = float(np.mean(velocities[-n_tail:]))
-    elif velocities:
-        terminal_velocity = velocities[-1]
-    else:
-        terminal_velocity = 0.0
+    # Signed centroid displacement over the final fifth of physical time.
+    # Interpolate the first endpoint because adaptive steps have unequal lengths.
+    times = [row["t"] for row in centroid_history]
+    heights = [row["cy"] for row in centroid_history]
+    tail_start = .8*cfg.end_time
+    tail_height = float(np.interp(tail_start, times, heights))
+    terminal_velocity = (heights[-1] - tail_height)/(cfg.end_time-tail_start)
+    tail_mid = .5*(tail_start + cfg.end_time)
+    mid_height = float(np.interp(tail_mid, times, heights))
+    tail_speeds = [(mid_height-tail_height)/(tail_mid-tail_start),
+                   (heights[-1]-mid_height)/(cfg.end_time-tail_mid)]
 
     # Grace 预测
     grace_vel = grace_terminal_velocity(cfg.eotvos, cfg.morton)
     grace_vel = grace_vel * cfg.mu_liquid
+
+    # Independent 3D ellipsoidal wave-analogy anchor in sqrt(g*d) units.
+    # The helper expects rho_liquid*g*d²/sigma, while cfg.eotvos uses delta_rho.
+    wave_anchor = fan_tsuchiya_velocity(1. / cfg.sigma)
 
     # 误差
     if grace_vel > 0:
@@ -658,7 +624,7 @@ def run_bubble_rise_verification(cfg: BubbleRiseConfig) -> dict:
         rel_error = 0.0
 
     # 质量漂移
-    volume1 = float(solver.alpha.sum()) * dx * dy
+    volume1 = centroid_history[-1]["area"]
     mass_drift = abs(volume1 - volume0) / volume0 if volume0 > 0 else 0.0
 
     # 气泡纵横比
@@ -669,11 +635,16 @@ def run_bubble_rise_verification(cfg: BubbleRiseConfig) -> dict:
         "config": asdict(cfg),
         "centroid_history": centroid_history,
         "terminal_velocity": terminal_velocity,
+        "tail_window": [tail_start, solver.time],
+        "tail_half_speeds": tail_speeds,
+        "initial_gas_area": volume0,
+        "wave_analogy_velocity": wave_anchor,
+        "wave_analogy_relative_error": abs(terminal_velocity/wave_anchor-1.),
         "grace_velocity": grace_vel,
         "relative_error": rel_error,
         "mass_drift": mass_drift,
         "steps": step,
-        "final_time": t,
+        "final_time": solver.time,
         "pass_velocity": rel_error < BUBBLE_VELOCITY_TOL,
         "pass_mass": mass_drift < MASS_CONSERVATION_TOL,
         "final_metrics": metrics_final,

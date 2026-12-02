@@ -202,6 +202,9 @@ class TwoPhaseConfig:
     # Evaluate normal stress using material lengths between MAC velocities.
     plic_normal_viscosity: bool = False
     planar_shear_viscosity: bool = False
+    #: Evolve wall-adjacent tangential momentum in a rectangular atmospheric
+    #: tank, with a no-slip floor, slip sides and zero top tangential gradient.
+    atmospheric_tank_walls: bool = False
 
     def __post_init__(self):
         if self.planar_shear_viscosity and not self.plic_vertex_fraction:
@@ -216,6 +219,10 @@ class TwoPhaseConfig:
             raise ValueError("plic_reconstruction must be youngs or elvira")
         if self.conservative_viscous_stress and not self.hysing_walls:
             raise ValueError("conservative_viscous_stress requires hysing_walls")
+        if self.atmospheric_tank_walls and not (
+                self.enabled and self.top_atmosphere and self.bottom_wall and
+                not self.side_outlet and self.domain_type == "closed"):
+            raise ValueError("atmospheric_tank_walls requires an atmospheric tank with closed sides and floor")
         if self.hysing_walls and not self.sealed_pressure_gauge:
             raise ValueError("hysing_walls requires sealed_pressure_gauge")
         if self.sealed_pressure_gauge and (not self.enabled or self.top_atmosphere or self.side_outlet
@@ -351,8 +358,8 @@ class TwoPhaseSolver:
         self.config = config
         self.tp = tp_config or TwoPhaseConfig()
         c = config
-        if self.tp.sealed_pressure_gauge and (c.cylinder_radius or c.inlet_velocity):
-            raise ValueError("sealed projection requires a rectangular fluid domain with zero imposed inlet flow")
+        if (self.tp.sealed_pressure_gauge or self.tp.atmospheric_tank_walls) and (c.cylinder_radius or c.inlet_velocity):
+            raise ValueError("tank projection requires a rectangular fluid domain with zero imposed inlet flow")
         self.dx, self.dy = c.length / c.nx, c.height / c.ny
         if self.tp.planar_shear_viscosity and not math.isclose(self.dx, self.dy, rel_tol=1e-12):
             raise ValueError("planar_shear_viscosity requires square cells")
@@ -412,7 +419,7 @@ class TwoPhaseSolver:
         self._u_active[:, 0] = False  # inlet prescribed (or zero)
         self._v_active = torch.ones((ny + 1, nx), dtype=torch.bool, device=c.device)
         self._v_active[0, :] = False  # bottom wall
-        if self.tp.sealed_pressure_gauge:
+        if self.tp.sealed_pressure_gauge or self.tp.atmospheric_tank_walls:
             self._u_active[:, -1] = False
         if self.tp.enabled:
             if not self.tp.top_atmosphere:
@@ -1410,13 +1417,15 @@ class TwoPhaseSolver:
         u_old, v_old = self.u.clone(), self.v.clone()
         # The normal boundary faces are prescribed. Tangential faces lie half
         # a cell inside the wall, so the mixed-wall box evolves those as well.
-        span = slice(None) if self.tp.hysing_walls else slice(1, -1)
+        wall_faces = self.tp.hysing_walls or self.tp.atmospheric_tank_walls
+        span = slice(None) if wall_faces else slice(1, -1)
         u = u_old[span, 1:-1]
         v = v_old[1:-1, span]
-        if self.tp.hysing_walls:
+        if wall_faces:
             # Odd reflection enforces zero wall velocity. Even reflection gives
             # zero tangential derivative at the impermeable vertical sides.
-            u_rows = torch.cat((-u_old[:1], u_old, -u_old[-1:]), dim=0)
+            upper = u_old[-1:] if self.tp.atmospheric_tank_walls else -u_old[-1:]
+            u_rows = torch.cat((-u_old[:1], u_old, upper), dim=0)
             v_cols = torch.cat((v_old[:, :1], v_old, v_old[:, -1:]), dim=1)
         else:
             u_rows, v_cols = u_old, v_old
@@ -1451,7 +1460,7 @@ class TwoPhaseSolver:
             v = v + inc_v
         elif self.tp.momentum_advection:
             order = 2 if self.tp.momentum_advection_scheme == "limited2" else 1
-            if self.tp.hysing_walls:
+            if wall_faces:
                 v_at_u = 0.25 * (v_old[:-1, :-1] + v_old[:-1, 1:] + v_old[1:, :-1] + v_old[1:, 1:])
                 u_at_v = 0.25 * (u_old[:-1, :-1] + u_old[:-1, 1:] + u_old[1:, :-1] + u_old[1:, 1:])
                 adv_u = (u * torch.where(u >= 0, u - uw, ue - u) / self.dx

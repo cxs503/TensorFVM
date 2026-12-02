@@ -131,7 +131,7 @@ class TestInitialFields:
         alpha = _bubble_alpha(cfg)
         expected_area = math.pi * 0.25  # π * (d/2)^2, d=1
         actual_area = float(alpha.sum()) * cfg.dx * cfg.dy
-        assert abs(actual_area - expected_area) / expected_area < 0.05
+        assert abs(actual_area - expected_area) / expected_area < 1.e-12
 
 
 # =========================================================================== #
@@ -260,7 +260,10 @@ class TestDamBreakVerification:
     def test_dam_break_completes(self, dam_result):
         """溃坝模拟应完成。"""
         assert dam_result["steps"] > 0
-        assert dam_result["final_time"] > 0
+        assert dam_result["final_time"] == dam_result["config"]["max_time"]
+        assert dam_result["front_samples"] > 0
+        for sample in dam_result["surge_front"]:
+            assert sample["travel_star"] == pytest.approx(sample["x_star"]-1.)
 
     def test_dam_break_front_advances(self, dam_result):
         """波前应向前推进。"""
@@ -309,7 +312,8 @@ class TestBubbleRiseVerification:
     def test_bubble_rise_completes(self, bubble_result):
         """气泡上升模拟应完成。"""
         assert bubble_result["steps"] > 0
-        assert bubble_result["final_time"] > 0
+        assert bubble_result["final_time"] == bubble_result["config"]["end_time"]
+        assert bubble_result["tail_window"] == [1.6, 2.0]
 
     def test_bubble_rise_centroid_moves_up(self, bubble_result):
         """气泡质心应向上移动。"""
@@ -367,3 +371,42 @@ class TestConfigValidation:
     def test_bubble_config_invalid_cells(self):
         with pytest.raises(ValueError):
             BubbleRiseConfig(eotvos=1.0, morton=1e-11, cells_per_diameter=4)
+
+
+def test_bubble_units_reproduce_density_contrast_eotvos_and_morton():
+    cfg = BubbleRiseConfig(density_ratio=4., eotvos=3., morton=.002)
+    contrast = 1. - 1./cfg.density_ratio
+    assert contrast/cfg.sigma == pytest.approx(cfg.eotvos)
+    assert cfg.mu_liquid**4 * contrast/cfg.sigma**3 == pytest.approx(cfg.morton)
+
+
+def test_atmospheric_tank_tangential_wall_modes(monkeypatch):
+    from tensorfvm.two_phase_solver import GridConfig, TwoPhaseConfig, TwoPhaseSolver
+
+    cfg = TwoPhaseConfig(enabled=True, atmospheric_tank_walls=True, gravity=0.,
+                         rho_liquid=1., rho_gas=1., mu_liquid=1., mu_gas=1.)
+    s = TwoPhaseSolver(GridConfig(nx=12, ny=16, length=1., height=1.), cfg)
+    y = (torch.arange(s.ny, dtype=s.u.dtype)+.5)*s.dy
+    x = (torch.arange(s.nx, dtype=s.v.dtype)+.5)*s.dx
+    s.u[:, 1:-1] = torch.sin(math.pi*y[:, None]/2.)
+    s.v[1:-1] = torch.cos(math.pi*x[None, :])
+    before_u, before_v = s.u.clone(), s.v.clone()
+    original = s._projection_pressure
+
+    def check(u, v, dt):
+        for after, before, sample, k, h in (
+                (u, before_u, ([0, -1], 5), math.pi/2., s.dy),
+                (v, before_v, (8, [0, -1]), math.pi, s.dx)):
+            eigenvalue = -4.*math.sin(.5*k*h)**2/h**2
+            torch.testing.assert_close((after[sample]-before[sample])/dt,
+                                       eigenvalue*before[sample], atol=2.e-12, rtol=0.)
+        return original(u, v, dt)
+
+    monkeypatch.setattr(s, "_projection_pressure", check)
+    s.step(.1*min(s.dx,s.dy)**2)
+
+
+def test_dam_run_before_first_reference_sample_has_no_front_pass():
+    row = run_dam_break_verification(DamBreakConfig(nx=24, ny=12, max_time=.001))
+    assert row["front_samples"] == 0
+    assert not row["pass_front"]

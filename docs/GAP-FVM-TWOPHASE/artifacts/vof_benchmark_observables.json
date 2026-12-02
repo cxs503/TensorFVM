@@ -1,0 +1,311 @@
+{
+  "dam": [
+    {
+      "config": {
+        "column_width": 0.1,
+        "column_height": 0.2,
+        "domain_length": 0.6,
+        "domain_height": 0.3,
+        "nx": 48,
+        "ny": 24,
+        "gravity": 9.81,
+        "rho_liquid": 1000.0,
+        "rho_gas": 1.2,
+        "mu_liquid": 0.001,
+        "mu_gas": 1.8e-05,
+        "sigma": 0.0,
+        "vof_scheme": "plic",
+        "max_time": 0.5,
+        "cfl": 0.4,
+        "device": "cpu"
+      },
+      "steps": 214,
+      "final_time": 0.5,
+      "mean_front_error": 0.2610223933631166,
+      "max_front_error": 0.9183006535947712,
+      "mass_drift": 1.7347234759768073e-16,
+      "pass_front": false,
+      "front_samples": 202,
+      "samples": [
+        {
+          "t": 0.002524093886730761,
+          "t_star": 0.024999999999999998,
+          "x_front": 0.09374999999999999,
+          "x_star": 0.9374999999999998,
+          "travel_star": -0.06250000000000022,
+          "height_m": 0.19374999999999998
+        },
+        {
+          "t": 0.1363010698834611,
+          "t_star": 1.35,
+          "x_front": 0.20625,
+          "x_star": 2.0624999999999996,
+          "travel_star": 1.0624999999999996,
+          "height_m": 0.13124999999999998
+        },
+        {
+          "t": 0.2726021397669216,
+          "t_star": 2.699999999999994,
+          "x_front": 0.39375,
+          "x_star": 3.9374999999999996,
+          "travel_star": 2.9374999999999996,
+          "height_m": 0.06874999999999999
+        },
+        {
+          "t": 0.40314718738070177,
+          "t_star": 3.992989221796175,
+          "x_front": 0.5812499999999999,
+          "x_star": 5.812499999999999,
+          "travel_star": 4.812499999999999,
+          "height_m": 0.031249999999999997
+        },
+        {
+          "t": 0.5,
+          "t_star": 4.9522722057657536,
+          "x_front": 0.59375,
+          "x_star": 5.9375,
+          "travel_star": 4.9375,
+          "height_m": 0.031249999999999997
+        }
+      ]
+    },
+    {
+      "config": {
+        "column_width": 0.1,
+        "column_height": 0.2,
+        "domain_length": 0.6,
+        "domain_height": 0.3,
+        "nx": 120,
+        "ny": 60,
+        "gravity": 9.81,
+        "rho_liquid": 1000.0,
+        "rho_gas": 1.2,
+        "mu_liquid": 0.001,
+        "mu_gas": 1.8e-05,
+        "sigma": 0.0,
+        "vof_scheme": "plic",
+        "max_time": 0.5,
+        "cfl": 0.4,
+        "device": "cpu"
+      },
+      "steps": 694,
+      "final_time": 0.5,
+      "mean_front_error": 0.18123724936608887,
+      "max_front_error": 0.8663101604278075,
+      "mass_drift": 2.0816681711721685e-15,
+      "pass_front": false,
+      "front_samples": 664,
+      "samples": [
+        {
+          "t": 0.0010096375546923043,
+          "t_star": 0.009999999999999998,
+          "x_front": 0.0975,
+          "x_star": 0.975,
+          "travel_star": -0.025000000000000022,
+          "height_m": 0.1975
+        },
+        {
+          "t": 0.17567693451646052,
+          "t_star": 1.7399999999999956,
+          "x_front": 0.2775,
+          "x_star": 2.775,
+          "travel_star": 1.775,
+          "height_m": 0.1125
+        },
+        {
+          "t": 0.3427571851904722,
+          "t_star": 3.3948537630905613,
+          "x_front": 0.5525,
+          "x_star": 5.5249999999999995,
+          "travel_star": 4.5249999999999995,
+          "height_m": 0.0475
+        },
+        {
+          "t": 0.4205209597292152,
+          "t_star": 4.165068521617864,
+          "x_front": 0.5975,
+          "x_star": 5.975,
+          "travel_star": 4.975,
+          "height_m": 0.0375
+        },
+        {
+          "t": 0.5,
+          "t_star": 4.9522722057657536,
+          "x_front": 0.5975,
+          "x_star": 5.975,
+          "travel_star": 4.975,
+          "height_m": 0.0275
+        }
+      ]
+    }
+  ],
+  "wave": [
+    {
+      "cells": 32,
+      "amplitude_m": 0.03,
+      "wave_speed_measured": 1.7632199579055943,
+      "wave_speed_analytical": 1.76379678369507,
+      "wave_speed_error": 0.00032703642211395767,
+      "period_analytical": 1.1339174776189893,
+      "period_measured": 1.1342884312491903,
+      "zero_crossings_s": [
+        0.2824662828944411,
+        0.8484079393915794,
+        1.3850545842609767,
+        1.9621198047734334,
+        2.551141778681928,
+        3.118187361017417
+      ],
+      "phase_error_deg": 0.35319933588312286,
+      "final_time": 3.401752432856968,
+      "n_steps": 377
+    },
+    {
+      "cells": 64,
+      "amplitude_m": 0.03,
+      "wave_speed_measured": 1.7566861044001811,
+      "wave_speed_analytical": 1.76379678369507,
+      "wave_speed_error": 0.004031461765109046,
+      "period_analytical": 1.1339174776189893,
+      "period_measured": 1.1385073263745649,
+      "zero_crossings_s": [
+        0.282423863976702,
+        0.8466552496545652,
+        1.401969523728673,
+        1.9791199981081995,
+        2.5623756417940706,
+        3.128692179913114
+      ],
+      "phase_error_deg": 4.3539787063177515,
+      "final_time": 3.401752432856968,
+      "n_steps": 661
+    }
+  ],
+  "bubble": [
+    {
+      "config": {
+        "eotvos": 1.23,
+        "morton": 2.63e-11,
+        "density_ratio": 1000.0,
+        "viscosity_ratio": 55.0,
+        "cells_per_diameter": 8,
+        "domain_width": 4.0,
+        "domain_height": 8.0,
+        "start_y": 2.0,
+        "end_time": 2.0,
+        "vof_scheme": "plic",
+        "csf_smoothing": 3
+      },
+      "terminal_velocity": 0.758157022974121,
+      "tail_window": [
+        1.6,
+        2.0
+      ],
+      "tail_half_speeds": [
+        0.7443537852574079,
+        0.771960260690834
+      ],
+      "initial_gas_area": 0.7853981633974483,
+      "wave_analogy_velocity": 1.497697419699857,
+      "wave_analogy_relative_error": 0.49378491743274955,
+      "grace_velocity": 0.04327659346025025,
+      "relative_error": 16.51887018719465,
+      "mass_drift": 2.2235611173076053e-13,
+      "steps": 205,
+      "final_time": 2.0,
+      "pass_velocity": false,
+      "pass_mass": true,
+      "final_metrics": {
+        "area": 0.7853981633972736,
+        "centroid": [
+          2.0000000000003966,
+          3.074582829523579
+        ]
+      }
+    },
+    {
+      "config": {
+        "eotvos": 1.23,
+        "morton": 2.63e-11,
+        "density_ratio": 1000.0,
+        "viscosity_ratio": 55.0,
+        "cells_per_diameter": 16,
+        "domain_width": 4.0,
+        "domain_height": 8.0,
+        "start_y": 2.0,
+        "end_time": 2.0,
+        "vof_scheme": "plic",
+        "csf_smoothing": 3
+      },
+      "terminal_velocity": 0.8379506470890299,
+      "tail_window": [
+        1.6,
+        2.0
+      ],
+      "tail_half_speeds": [
+        0.8244672950694245,
+        0.8514339991086353
+      ],
+      "initial_gas_area": 0.7853981633974484,
+      "wave_analogy_velocity": 1.497697419699857,
+      "wave_analogy_relative_error": 0.4405073841571031,
+      "grace_velocity": 0.04327659346025025,
+      "relative_error": 18.36267575817148,
+      "mass_drift": 1.766974823035287e-14,
+      "steps": 579,
+      "final_time": 2.0,
+      "pass_velocity": false,
+      "pass_mass": true,
+      "final_metrics": {
+        "area": 0.7853981633974623,
+        "centroid": [
+          2.000000000000055,
+          3.1541462395889006
+        ]
+      }
+    }
+  ],
+  "previous_revision": "c4c22b706f8773f9cffb16871d7341f9634eadfc",
+  "previous": {
+    "bubble": {
+      "steps": 0,
+      "final_time": 0.0,
+      "terminal_velocity": 0.0,
+      "grace_velocity": 0.0433090793316679,
+      "mass_drift": 0.0
+    },
+    "dam": {
+      "steps": 3000,
+      "final_time": 0.48069674720644007,
+      "mean_front_error": 0.15198962632482757,
+      "max_front_error": 1.0595073459093485,
+      "mass_drift": 1.734723475976807e-16
+    },
+    "column": [
+      {
+        "t": 0.001,
+        "t_star": 0.009904544411531506,
+        "height": 0.1975
+      },
+      {
+        "t": 0.48069674720644007,
+        "t_star": 4.761082281184919,
+        "height": 0.20750000000000002
+      }
+    ],
+    "front": [
+      {
+        "t": 0.001,
+        "t_star": 0.009904544411531506,
+        "x_front": 0.0975,
+        "x_star": 0.975
+      },
+      {
+        "t": 0.48069674720644007,
+        "t_star": 4.761082281184919,
+        "x_front": 0.5975,
+        "x_star": 5.975
+      }
+    ]
+  }
+}

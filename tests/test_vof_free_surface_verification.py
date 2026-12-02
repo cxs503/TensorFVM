@@ -273,14 +273,15 @@ class TestL2StokesWave:
         c_measured = results['wave_speed_measured']
         c_theory = results['wave_speed_analytical']
 
-        if c_theory > 0 and c_measured > 0:
-            rel_error = abs(c_measured - c_theory) / c_theory
-            # Relaxed criterion: <20% (original was <5%)
-            assert rel_error < 0.20, (
-                f"Wave speed error {rel_error:.1%} exceeds 20% "
-                f"(measured={c_measured:.4f}, theory={c_theory:.4f}). "
-                f"Original criterion was <5%, first-order scheme achieves ~15%."
-            )
+        assert c_measured is not None and c_measured > 0
+        assert len(results["zero_crossings_s"]) == 6
+        rel_error = abs(c_measured - c_theory) / c_theory
+        # Relaxed criterion: <20% (original was <5%)
+        assert rel_error < 0.20, (
+            f"Wave speed error {rel_error:.1%} exceeds 20% "
+            f"(measured={c_measured:.4f}, theory={c_theory:.4f}). "
+            f"Original criterion was <5%, first-order scheme achieves ~15%."
+        )
 
     def test_stokes_wave_amplitude_decays(self):
         """Wave amplitude should not grow (energy conservation check).
@@ -460,3 +461,14 @@ class TestFullSuite:
 
         # Negative controls should always pass
         assert summary['negative_controls']['no_gravity_is_capillary']
+
+def test_short_gravity_wave_reports_unmeasured_period_on_rectangular_mesh():
+    cfg = StokesWaveConfig(nx=24, ny=16, n_periods=.04, amplitude=.025)
+    result = run_stokes_wave(cfg)
+    _, x, depth = result["surface_history"][0]
+    assert len(x) == len(depth) == cfg.nx
+    assert float(depth.max()-depth.min()) > 1.8*cfg.amplitude
+    assert abs(float(depth.mean())-cfg.h) < 1.e-12
+    assert result["period_measured"] is None
+    assert result["wave_speed_error"] is None
+    assert result["phase_error_deg"] is None
