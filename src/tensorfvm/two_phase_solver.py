@@ -209,7 +209,7 @@ class TwoPhaseConfig:
     #: Evolve wall-adjacent tangential momentum in a rectangular atmospheric
     #: tank, with a no-slip floor, slip sides and zero top tangential gradient.
     atmospheric_tank_walls: bool = False
-    #: CPU sealed-box pressure PCG preconditioner. AMG uses the optional amg extra.
+    #: CPU rectangular-tank pressure PCG preconditioner. AMG uses the optional amg extra.
     pressure_preconditioner: str = "jacobi"
     #: Override the PLIC normal estimator only for geometric viscous stresses.
     stress_reconstruction: str | None = None
@@ -227,8 +227,8 @@ class TwoPhaseConfig:
     def __post_init__(self):
         if self.pressure_preconditioner not in ("jacobi", "amg"):
             raise ValueError("pressure_preconditioner must be jacobi or amg")
-        if self.pressure_preconditioner == "amg" and not self.sealed_pressure_gauge:
-            raise ValueError("the AMG pressure preconditioner requires a sealed pressure gauge")
+        if self.pressure_preconditioner == "amg" and not (self.sealed_pressure_gauge or self.atmospheric_tank_walls):
+            raise ValueError("the AMG pressure preconditioner requires a sealed or atmospheric rectangular tank")
         if self.planar_shear_viscosity and not self.plic_vertex_fraction:
             raise ValueError("planar_shear_viscosity requires plic_vertex_fraction")
         if self.plic_normal_viscosity and not self.conservative_viscous_stress:
@@ -1226,7 +1226,7 @@ class TwoPhaseSolver:
         self._update_properties()
 
     @staticmethod
-    def _sealed_amg_preconditioner(diag, east, north, gauge_weight):
+    def _pressure_amg_preconditioner(diag, east, north, gauge_weight):
         """Construct a symmetric V-cycle on this step's variable-density operator."""
         try:
             import pyamg
@@ -1242,10 +1242,17 @@ class TwoPhaseSolver:
         # Ground the auxiliary operator so the coarse solve is nonsingular.
         # For compatible RHS a grounded solution and a Neumann solution differ
         # only by a constant. Project on both sides to preserve symmetry.
-        diagonal[0] += float(gauge_weight)
+        if gauge_weight is not None:
+            diagonal[0] += float(gauge_weight)
         matrix = diags((vertical, horizontal, diagonal, horizontal, vertical),
                        (-nx, -1, 0, 1, nx), shape=(nx*ny, nx*ny), format="csr")
         cycle = pyamg.ruge_stuben_solver(matrix, max_coarse=50).aspreconditioner(cycle="V")
+
+        if gauge_weight is None:
+            # The atmospheric top face fixes absolute pressure, including its mean.
+            def apply_atmospheric(residual):
+                return torch.from_numpy(cycle @ residual.flatten().numpy()).reshape(ny, nx)
+            return apply_atmospheric
 
         def apply(residual):
             mean = residual.mean()
@@ -1263,7 +1270,7 @@ class TwoPhaseSolver:
         Returns the pressure *correction* φ (not the pressure): the caller
         updates p ← p + φ, so the scheme is the standard incremental-pressure
         projection.  The 1/ρ weighting is the key: it naturally handles density
-        jumps. PCG uses Jacobi by default or a CPU AMG cycle for sealed grids.
+        jumps. PCG uses Jacobi by default or a CPU AMG cycle for sealed or atmospheric tanks.
         """
         ny, nx = self.ny, self.nx
         # Face inverse density (harmonic mean for sharp interfaces)
@@ -1377,7 +1384,7 @@ class TwoPhaseSolver:
             r = b.clone()
         precondition = None
         if self.tp.pressure_preconditioner == "amg":
-            precondition = self._sealed_amg_preconditioner(diag, ce_e, cn_n, gauge_weight)
+            precondition = self._pressure_amg_preconditioner(diag, ce_e, cn_n, gauge_weight)
         z = r / diag if precondition is None else precondition(r)
         direction, rz = z.clone(), torch.sum(r * z)
         target = max(norm * 1e-10, 1e-14)

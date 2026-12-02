@@ -1,0 +1,74 @@
+[
+  {
+    "nx": 20,
+    "ny": 30,
+    "method": "jacobi",
+    "iterations": 255,
+    "converged": true,
+    "exact_mean_pa": 0.6366925002351741,
+    "pressure_mean_pa": 0.6366925002382174,
+    "pressure_max_error_pa": 4.5007553239884146e-10,
+    "velocity_max_error_m_s": 5.544231740373107e-12,
+    "divergence_max_s_inv": 8.729834910514711e-10
+  },
+  {
+    "nx": 20,
+    "ny": 30,
+    "method": "amg",
+    "iterations": 9,
+    "converged": true,
+    "exact_mean_pa": 0.6366925002351741,
+    "pressure_mean_pa": 0.6366925002307425,
+    "pressure_max_error_pa": 4.5353054645147495e-11,
+    "velocity_max_error_m_s": 2.1171953079601735e-12,
+    "divergence_max_s_inv": 4.869646158344289e-10
+  },
+  {
+    "nx": 20,
+    "ny": 120,
+    "method": "jacobi",
+    "iterations": 300,
+    "converged": true,
+    "exact_mean_pa": 0.6366243175185566,
+    "pressure_mean_pa": 0.6366243175191015,
+    "pressure_max_error_pa": 1.8762036368968893e-10,
+    "velocity_max_error_m_s": 3.254951863596034e-12,
+    "divergence_max_s_inv": 8.278266960815017e-10
+  },
+  {
+    "nx": 20,
+    "ny": 120,
+    "method": "amg",
+    "iterations": 9,
+    "converged": true,
+    "exact_mean_pa": 0.6366243175185566,
+    "pressure_mean_pa": 0.6366243175277206,
+    "pressure_max_error_pa": 7.046874195282271e-11,
+    "velocity_max_error_m_s": 1.0234035840994693e-12,
+    "divergence_max_s_inv": 3.4860114794810215e-10
+  },
+  {
+    "nx": 20,
+    "ny": 240,
+    "method": "jacobi",
+    "iterations": 405,
+    "converged": true,
+    "exact_mean_pa": 0.6366209086510662,
+    "pressure_mean_pa": 0.636620908653018,
+    "pressure_max_error_pa": 1.0583356413462752e-10,
+    "velocity_max_error_m_s": 2.482680727666775e-12,
+    "divergence_max_s_inv": 8.974865295385825e-10
+  },
+  {
+    "nx": 20,
+    "ny": 240,
+    "method": "amg",
+    "iterations": 11,
+    "converged": true,
+    "exact_mean_pa": 0.6366209086510662,
+    "pressure_mean_pa": 0.636620908468176,
+    "pressure_max_error_pa": 4.390052765756991e-10,
+    "velocity_max_error_m_s": 6.136157554292865e-12,
+    "divergence_max_s_inv": 2.411368124762784e-09
+  }
+]

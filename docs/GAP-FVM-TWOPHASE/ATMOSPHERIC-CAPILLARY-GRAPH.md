@@ -43,10 +43,23 @@ At 20 × 120 and 5 mm amplitude, adding atmospheric PLIC compression changes the
 
 At the original 5 mm amplitude, the compressed PLIC calculation on 20 × 240 gives six zero crossings and meets the 5% frequency criterion with a signed error of −2.80%. Its maximum sampled relative area drift is 1.89 × 10⁻¹⁵. The fitted decay of 0.22123 s⁻¹ is 28 times the theoretical rate and exceeds the 10% damping tolerance.
 
+## Atmospheric pressure projection
+
+The optional CPU algebraic multigrid (AMG) preconditioner uses the pressure fixed at the atmospheric top face. A discrete manufactured solution with pressure proportional to (1 + 0.25 cos(2πx/L)) cos(πy/(2H)) tests absolute pressure recovery across the liquid–gas density jump. The predicted velocity includes the top-face pressure gradient over half a cell. Its corrected value is analytically zero at every face.
+
+| Mesh | Jacobi iterations | AMG iterations | AMG maximum pressure error (Pa) | AMG maximum divergence (s⁻¹) |
+|---|---:|---:|---:|---:|
+| 20 × 30 | 255 | 9 | 4.54 × 10⁻¹¹ | 4.87 × 10⁻¹⁰ |
+| 20 × 120 | 300 | 9 | 7.05 × 10⁻¹¹ | 3.49 × 10⁻¹⁰ |
+| 20 × 240 | 405 | 11 | 4.39 × 10⁻¹⁰ | 2.41 × 10⁻⁹ |
+
+A coupled regression compares every sampled signed amplitude and sample time over the first tenth of a period against the Jacobi run with a 10⁻¹⁰ absolute tolerance. [Manufactured pressure and continuity measurements](artifacts/atmospheric_pressure_amg.json)
+
 ## Reproduce
 
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_atmospheric_pressure_amg.py  # requires tensorfvm[amg]
 python scripts/verify_capillary_release.py
 for c in adaptive_height graph_height; do
   python scripts/verify_capillary_mode_signal.py --ny 30 120 --periods 3 --right-angle-sidewalls --curvature "$c" --pure-capillary

@@ -44,8 +44,35 @@ def test_amg_cycle_keeps_the_constant_gauge_mode_and_is_symmetric_positive():
     east[:, -1] = north[-1] = 0.
     diag = east + east.roll(1, 1) + north + north.roll(1, 0)
     gauge = diag.mean()
-    apply = TwoPhaseSolver._sealed_amg_preconditioner(diag, east, north, gauge)
+    apply = TwoPhaseSolver._pressure_amg_preconditioner(diag, east, north, gauge)
     torch.testing.assert_close(apply(torch.ones_like(diag)), torch.ones_like(diag)/gauge)
     a, b = [torch.randn(shape, dtype=torch.float64, generator=generator) for _ in range(2)]
     assert float((a*apply(a)).sum()) > 0.
     torch.testing.assert_close((a*apply(b)).sum(), (b*apply(a)).sum(), rtol=1.e-12, atol=1.e-12)
+
+
+def test_atmospheric_amg_recovers_absolute_pressure_and_corrects_the_open_face():
+    pytest.importorskip("pyamg")
+    from scripts.verify_atmospheric_pressure_amg import manufactured
+
+    result = manufactured(20, 30, "amg")
+    assert result["converged"]
+    assert result["pressure_mean_pa"] == pytest.approx(result["exact_mean_pa"], abs=1.e-9)
+    assert result["pressure_max_error_pa"] < 1.e-8
+    assert result["velocity_max_error_m_s"] < 1.e-10
+    assert result["divergence_max_s_inv"] < 1.e-8
+
+
+def test_atmospheric_amg_preserves_coupled_capillary_wave_history():
+    pytest.importorskip("pyamg")
+    from scripts.verify_capillary_mode_signal import measure
+
+    options = dict(vof_scheme="plic", atmospheric_plic_compression=True,
+                   curvature="graph_height", right_angle_sidewalls=True)
+    reference = measure(20, 30, 0., .074, .1, **options)
+    actual = measure(20, 30, 0., .074, .1, pressure_preconditioner="amg", **options)
+    assert actual["steps"] == reference["steps"]
+    assert actual["steps"] > 1
+    assert len(actual["signed_mode_samples_s_m"]) == len(reference["signed_mode_samples_s_m"])
+    for sample, expected in zip(actual["signed_mode_samples_s_m"], reference["signed_mode_samples_s_m"]):
+        assert sample == pytest.approx(expected, abs=1.e-10, rel=0.)

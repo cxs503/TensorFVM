@@ -389,6 +389,7 @@ def _standing_wave_initial_state(c, gravity, sigma, curvature, right_angle_sidew
         csf_right_angle_sidewalls=right_angle_sidewalls,
         vof_scheme=vof_scheme,
         atmospheric_plic_compression=atmospheric_plic_compression,
+        pressure_preconditioner=getattr(c, "pressure_preconditioner", "jacobi"),
         atmospheric_tank_walls=True,
         top_atmosphere=True,
         bottom_wall=True,
@@ -553,6 +554,7 @@ class CapillaryWaveConfig:
     mu_gas: float = 1.0e-5
 
     atmospheric_plic_compression: bool = False
+    pressure_preconditioner: str = "jacobi"
     vof_scheme: str = "upwind"
     curvature: str = "adaptive_height"
     right_angle_sidewalls: bool = False
