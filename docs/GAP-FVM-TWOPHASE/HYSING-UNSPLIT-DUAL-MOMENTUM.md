@@ -78,3 +78,5 @@ On 118 identical steps from 2 to 3 s, the two momentum treatments first differ b
 |---|---:|---:|---:|---:|
 | Axis-corrected | 131.85 | 190.32 | 122.49 | 30.67 |
 | Unsplit | 127.71 | 184.37 | 122.47 | 29.11 |
+
+The separate donor/axis-corrected pair completed 121 common steps on the same 32-cell grid. The integrated field difference first reached one cell area between 2.0649 and 2.0716 s. Axis correction lowered TP2D full L1 from 164.84 to 130.56 cm², FreeLIFE from 209.00 to 189.16 cm², and MooNMD from 135.02 to 122.08 cm². Left and right satellite vertical offsets changed from +24.82/+27.58 to +17.67/+17.72 mm. Their half-fraction areas changed from 33.20%/47.76% to 16.88%/16.58% of the native TP2D areas. [Synchronized 32-cell donor and axis-corrected histories](artifacts/leg_hysing/corrected_momentum_history_32.json)

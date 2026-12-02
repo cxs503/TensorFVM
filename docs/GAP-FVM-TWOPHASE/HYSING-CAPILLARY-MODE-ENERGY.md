@@ -29,6 +29,9 @@ The kinetic norm in the full plane is πR⁴(ρᵢ + ρₒ)/4. Integrating the e
 | 8 | plic_height | 0.542 | 0.672 | 0.061 | 0.084 | 0.144 |
 | 8 | plic_component | 0.273 | 1.091 | 1.347 | 6.092 | 7.439 |
 | 8 | elvira | 0.168 | 1.106 | 1.018 | 5.302 | 6.319 |
+| 16 | plic_height | 0.144 | 0.924 | 0.061 | 0.014 | 0.075 |
+| 16 | plic_component | 1.788 | 6.609 | 3.578 | 28.533 | 32.111 |
+| 16 | elvira | 0.909 | 5.181 | 0.246 | 27.084 | 27.330 |
 
 The aligned and matched branches use transported phase moments. The height_facet and elvira branches transport the same moments while obtaining curvature from the volume fraction. The plic_height and plic_component controls use native PLIC phase transport with the same respective volume-fraction curvature and donor momentum. The energy partitions use equal positive face masses and sum to the directly measured total, to roundoff.
 
