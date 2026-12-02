@@ -61,6 +61,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cpd", type=int, nargs="+", default=[16, 32, 64])
     parser.add_argument("--periods", type=float, default=1.)
+    parser.add_argument("--curvature", nargs="+", choices=("known", "divergence", "height_function", "adaptive_height"),
+                        default=["known", "divergence", "height_function", "adaptive_height"])
     args = parser.parse_args()
     if any(n < 16 or n % 2 for n in args.cpd) or not math.isfinite(args.periods) or args.periods <= 0.:
         parser.error("use even grids of at least 16 cells per parent bubble and positive finite duration")
@@ -69,6 +71,6 @@ if __name__ == "__main__":
     area = ref["digitized_traces"][1]["chord_closed_area_m2"]
     radius = math.sqrt(area/math.pi)
     runs = [run(n, radius, shift, mode, args.periods) for n in args.cpd for shift in (0., .25)
-            for mode in ("known", "divergence", "height_function")]
+            for mode in args.curvature]
     print(json.dumps(dict(source=ref["source"], target_area_m2=area, radius_m=radius, runs=runs),
                      indent=2, allow_nan=False))

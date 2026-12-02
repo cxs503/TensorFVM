@@ -53,12 +53,13 @@ from __future__ import annotations
 
 import torch
 
-from .two_phase_vof import smooth_alpha
+from .two_phase_vof import interface_curvature, smooth_alpha
 
 __all__ = [
     "HEIGHT_FUNCTION_STENCIL",
     "height_function",
     "height_function_curvature",
+    "adaptive_height_curvature",
 ]
 
 #: half width (in cells) of the column-sum window used to sample the interface
@@ -200,3 +201,46 @@ def height_function_curvature(
     if scale > 0.0:
         kappa = torch.where(mag > 1e-8 * scale, kappa, torch.zeros_like(kappa))
     return kappa
+def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3):
+    """Use three neighbouring, single-interface heights or a smoothed div(n) fallback.
+
+    Try the shortest complete, monotone column shared by all three heights.
+    An interface crossing a column twice cannot define a graph in that window.
+    """
+    guide = smooth_alpha(alpha, smoothing)
+    normal = _normal(guide, dx, dy)
+    fallback = interface_curvature(guide, dx, dy)
+
+    def graph(field, along, across):
+        rows, cols = field.shape
+        valid = torch.zeros_like(field, dtype=torch.bool)
+        kappa = torch.zeros_like(field)
+        if cols < 3:
+            return kappa, valid
+        for half in range(1, min(HEIGHT_FUNCTION_STENCIL, (rows-1)//2)+1):
+            window = field.unfold(0, 2*half+1, 1)
+            first, last = window[..., 0], window[..., -1]
+            change = window.diff(dim=-1)
+            tol = 1.e-10
+            rising = (first <= tol) & (last >= 1.-tol) & (change.amin(-1) >= -tol)
+            falling = (first >= 1.-tol) & (last <= tol) & (change.amax(-1) <= tol)
+            consistent = (rising.unfold(1, 3, 1).all(-1) | falling.unfold(1, 3, 1).all(-1))
+            slot = (slice(half, -half), slice(1, -1))
+            use = consistent & ~valid[slot]
+            heights = window.sum(-1)*along
+            left, centre, right = heights[:, :-2], heights[:, 1:-1], heights[:, 2:]
+            slope = (right-left)/(2.*across)
+            curvature = -(right-2.*centre+left)/(across**2 * (1.+slope.square())**1.5)
+            kappa[slot] = torch.where(use, curvature, kappa[slot])
+            valid[slot] |= consistent
+        return kappa, valid
+
+    vertical, ok_y = graph(alpha, dy, dx)
+    horizontal, ok_x = graph(alpha.T, dx, dy)
+    # Equal-magnitude normals represent the crossing of two valid graph
+    # orientations. Blend the two estimates continuously by normal strength.
+    wy = normal[..., 1].square()*ok_y
+    wx = normal[..., 0].square()*ok_x.T
+    weight = wx+wy
+    return torch.where(weight > 0., (wy*vertical + wx*horizontal.T)/weight.clamp_min(1.e-30),
+                       fallback)

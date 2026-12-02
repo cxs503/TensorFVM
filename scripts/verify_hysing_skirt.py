@@ -97,7 +97,7 @@ def measure(cpd, *, curvature="divergence", stress=False, harmonic_vertex=False,
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cpd", type=int, choices=(8, 16, 32), nargs="+", default=[8, 16, 32])
-    parser.add_argument("--curvature", choices=("divergence", "height_function"), default="divergence")
+    parser.add_argument("--curvature", choices=("divergence", "height_function", "adaptive_height"), default="divergence")
     parser.add_argument("--conservative-stress", action="store_true")
     parser.add_argument("--reconstruction", choices=("youngs", "elvira"), default="youngs")
     parser.add_argument("--passive-reconstruction", choices=("youngs", "elvira"),

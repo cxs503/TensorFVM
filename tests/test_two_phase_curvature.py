@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import math
 
+import pytest
 import torch
 
 torch.set_default_dtype(torch.float64)
@@ -290,3 +291,32 @@ def test_height_function_anisotropic():
         assert abs(h_mean - 0.5) < 2.0 * dy, (
             f"anisotropic height function returned {h_mean:.4f}, expected ~0.5"
         )
+
+
+def test_adaptive_graph_curvature_at_parabolic_vertex_on_rectangle():
+    from tensorfvm.two_phase_curvature import adaptive_height_curvature
+
+    n, dx, dy = 11, .1, .15
+    x = (torch.arange(n, dtype=torch.float64) - n//2)*dx
+    # Near the vertex the interface lies inside the middle row. Integrate
+    # f(x) = height + x²/2 exactly across each cell rather than using f(xc).
+    fraction = .3 + (x.square()+dx**2/12.)/(2.*dy)
+    a = torch.zeros((n, n), dtype=x.dtype)
+    a[:n//2] = 1.
+    a[n//2] = fraction.clamp(0., 1.)
+    for field, sign in ((a, -1.), (1.-a, 1.)):
+        kappa = adaptive_height_curvature(field, dx, dy)
+        assert kappa[n//2, n//2].item() == pytest.approx(sign, abs=2.e-13)
+        torch.testing.assert_close(adaptive_height_curvature(field.T, dy, dx), kappa.T, atol=1.e-13, rtol=1.e-13)
+
+
+def test_adaptive_height_rejects_double_crossing_in_thin_layer():
+    from tensorfvm.two_phase_curvature import adaptive_height_curvature
+    from tensorfvm.two_phase_vof import interface_curvature, smooth_alpha
+
+    a = torch.ones((13, 15), dtype=torch.float64)
+    a[6, 4:11] = .03
+    a[5, 6:9] = .75
+    expected = interface_curvature(smooth_alpha(a, 3), .1, .125)
+    # No scan can start in pure gas and finish in pure liquid here.
+    torch.testing.assert_close(adaptive_height_curvature(a, .1, .125), expected)
