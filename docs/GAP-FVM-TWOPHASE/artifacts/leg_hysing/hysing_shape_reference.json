@@ -6,6 +6,18 @@
       "ZKR": {
         "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case1_contour_ZKR.csv",
         "samples": 234,
+        "contour_length_m": 1.8026379445211829,
+        "decimated": {
+          "2": {
+            "contour_length_m": 1.7162622654897512,
+            "circularity_at_initial_area": 0.9152425933845579
+          },
+          "4": {
+            "contour_length_m": 1.7106108327856178,
+            "circularity_at_initial_area": 0.9182663272609806
+          }
+        },
+        "circularity_at_initial_area": 0.8713875859370817,
         "bounds_m": {
           "x_min": 0.15772151898734177,
           "x_max": 0.8453164556962026,
@@ -14,6 +26,7 @@
         },
         "digitized_traces": [
           {
+            "chord_closed_length_m": 1.8026379445211829,
             "chord_closed_area_m2": 0.1975523726172433,
             "area_below_cut_m2": 0.0,
             "endpoint_gap_m": 0.006070826306914023
@@ -25,6 +38,18 @@
       "TP2D": {
         "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_TP2D.csv",
         "samples": 192,
+        "contour_length_m": 2.262575767449346,
+        "decimated": {
+          "2": {
+            "contour_length_m": 2.2479428699061406,
+            "circularity_at_initial_area": 0.6987705727861682
+          },
+          "4": {
+            "contour_length_m": 2.2133678304466815,
+            "circularity_at_initial_area": 0.7096860744008794
+          }
+        },
+        "circularity_at_initial_area": 0.6942513702273456,
         "bounds_m": {
           "x_min": 0.1696,
           "x_max": 0.83067,
@@ -33,16 +58,19 @@
         },
         "digitized_traces": [
           {
+            "chord_closed_length_m": 2.0201507517880812,
             "chord_closed_area_m2": 0.19471302615000013,
             "area_below_cut_m2": 0.0,
             "endpoint_gap_m": 0.024167939506710166
           },
           {
+            "chord_closed_length_m": 0.12128230095293799,
             "chord_closed_area_m2": 0.0010444539500000516,
             "area_below_cut_m2": 0.0010444539500000516,
             "endpoint_gap_m": 0.004223091284829142
           },
           {
+            "chord_closed_length_m": 0.1211427147083266,
             "chord_closed_area_m2": 0.0010419181500000221,
             "area_below_cut_m2": 0.0010419181500000221,
             "endpoint_gap_m": 0.00948538349251101
@@ -52,6 +80,18 @@
       "FreeLIFE": {
         "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_FreeLIFE.csv",
         "samples": 260,
+        "contour_length_m": 3.390039357564045,
+        "decimated": {
+          "2": {
+            "contour_length_m": 3.3049432698643666,
+            "circularity_at_initial_area": 0.47528692583560184
+          },
+          "4": {
+            "contour_length_m": 3.240482494862303,
+            "circularity_at_initial_area": 0.48474149429455377
+          }
+        },
+        "circularity_at_initial_area": 0.46335636879555636,
         "bounds_m": {
           "x_min": 0.165622843219712,
           "x_max": 0.834997471240601,
@@ -60,16 +100,19 @@
         },
         "digitized_traces": [
           {
+            "chord_closed_length_m": 2.545046168862232,
             "chord_closed_area_m2": 0.19120589689926576,
             "area_below_cut_m2": 0.0004632941997321366,
             "endpoint_gap_m": 0.010684539903484771
           },
           {
+            "chord_closed_length_m": 0.4634501763335772,
             "chord_closed_area_m2": 0.002511435301481235,
             "area_below_cut_m2": 0.002511435301481235,
             "endpoint_gap_m": 0.007800582713705494
           },
           {
+            "chord_closed_length_m": 0.3815430123682356,
             "chord_closed_area_m2": 0.002335986900746795,
             "area_below_cut_m2": 0.002335986900746795,
             "endpoint_gap_m": 0.012668738867192296
@@ -79,6 +122,18 @@
       "MooNMD": {
         "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_MooNMD.csv",
         "samples": 209,
+        "contour_length_m": 3.0732573677224657,
+        "decimated": {
+          "2": {
+            "contour_length_m": 3.0439221772998066,
+            "circularity_at_initial_area": 0.5160435238815185
+          },
+          "4": {
+            "contour_length_m": 3.027280725458197,
+            "circularity_at_initial_area": 0.5188802986076382
+          }
+        },
+        "circularity_at_initial_area": 0.5111177291210677,
         "bounds_m": {
           "x_min": 0.161131678,
           "x_max": 0.838140819,
@@ -87,6 +142,7 @@
         },
         "digitized_traces": [
           {
+            "chord_closed_length_m": 3.0732573677224657,
             "chord_closed_area_m2": 0.1968317994466062,
             "area_below_cut_m2": 0.002734874801781355,
             "endpoint_gap_m": 0.008191890928742005

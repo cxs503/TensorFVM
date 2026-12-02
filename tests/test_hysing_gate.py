@@ -383,3 +383,39 @@ def test_disk_intersections_preserve_gas_area_on_rectangular_cells():
         assert float(gas.min()) >= 0. and float(gas.max()) <= 1.
     outside = HysingCase(domain_width=1., diameter=0.5, start_y=3.)
     assert torch.all(outside.initial_alpha(16, 32, 1./16, 1./16, subcell=None) == 1.)
+
+
+def test_chord_closed_reference_counts_all_trace_lengths():
+    from scripts.extract_hysing_shape_reference import measure
+
+    # Two open digitized unit squares with a missing closing edge.
+    report = measure("x1,y1,x2,y2\n0,0,2,0\n1,0,3,0\n1,1,3,1\n0,1,2,1\n")
+    assert report["contour_length_m"] == pytest.approx(8.)
+    assert report["circularity_at_initial_area"] == pytest.approx(math.pi/16.)
+
+
+def test_raw_contour_length_on_anisotropic_grid_includes_open_traces():
+    import torch
+    from tensorfvm.twophase_gap.hysing_gate import interface_geometry
+
+    alpha = torch.tensor([[0., 0., 1., 1.]], dtype=torch.float64).repeat(6, 1)
+    result = interface_geometry(alpha, dx=.1, dy=.2)
+    assert result["open_traces"] == 1
+    assert result["contour_length_m"] == pytest.approx(1.)
+    assert result["circularity"] is None
+
+
+def test_raw_closed_diamond_perimeter_and_circularity():
+    import torch
+    from tensorfvm.twophase_gap.hysing_gate import interface_geometry
+
+    radius = 2.
+    i = torch.arange(-4, 5, dtype=torch.float64)
+    alpha = (.5 + .25*(i.abs()[:, None] + i.abs()[None, :] - radius)).clamp(0., 1.)
+    dx, dy = .2, .125
+    perimeter = 4 * radius * math.hypot(dx, dy)
+    result = interface_geometry(alpha, dx, dy)
+    assert result["open_traces"] == 0
+    assert result["contour_length_m"] == pytest.approx(perimeter)
+    area = float((1.-alpha).sum())*dx*dy
+    assert result["circularity"] == pytest.approx(2.*math.sqrt(math.pi*area)/perimeter)

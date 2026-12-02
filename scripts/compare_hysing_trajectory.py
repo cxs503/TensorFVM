@@ -23,7 +23,13 @@ def observables(solver):
 def compare_shape(solver, reference):
     geometry = interface_geometry(solver.alpha, solver.dx, solver.dy)
     bounds = geometry["bounds_m"]
-    return dict(**geometry, signed_error_m={
+    shape_errors = {}
+    for group, data in reference.items():
+        shape_errors[group] = dict(
+            length_m=geometry["contour_length_m"] - data["contour_length_m"],
+            circularity=(geometry["circularity"] - data["circularity_at_initial_area"]
+                         if geometry["circularity"] is not None else None))
+    return dict(**geometry, shape_error=shape_errors, signed_error_m={
         group: {k: value - data["bounds_m"][k] for k, value in bounds.items()}
         for group, data in reference.items()})
 

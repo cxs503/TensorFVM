@@ -344,8 +344,14 @@ def interface_geometry(alpha: torch.Tensor, dx: float, dy: float) -> dict:
             # Shift to a local origin before the shoelace sum for small fragments.
             xx, yy = (line - line[0]).T
             areas.append(float(0.5 * abs(xx[:-1] @ yy[1:] - yy[:-1] @ xx[1:])))
+    perimeter = sum(float(np.linalg.norm(np.diff(line, axis=0), axis=1).sum()) for line in lines)
+    open_traces = len(lines) - len(areas)
+    gas_area = float((1.-alpha).sum()) * dx * dy
+    circularity = (2.*math.sqrt(math.pi*gas_area)/perimeter
+                   if open_traces == 0 and perimeter > 0. else None)
     return dict(bounds_m=bounds, closed_loop_areas_m2=sorted(areas, reverse=True),
-                open_traces=len(lines) - len(areas))
+                contour_length_m=perimeter, gas_area_m2=gas_area, circularity=circularity,
+                open_traces=open_traces)
 
 
 def interface_bounds(alpha: torch.Tensor, dx: float, dy: float) -> dict:

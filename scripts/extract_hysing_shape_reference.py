@@ -17,6 +17,10 @@ def polygon_area(points):
                          in zip(points, points[1:] + points[:1])))
 
 
+def chord_closed_length(trace):
+    return sum(math.dist(start, end) for start, end in zip(trace, trace[1:] + trace[:1]))
+
+
 def area_below_cut(trace, cut):
     clipped = []
     for start, end in zip(trace, trace[1:] + trace[:1]):
@@ -44,9 +48,21 @@ def measure(contents):
         # Digitized traces may leave a small endpoint gap. Close it by a
         # straight chord and expose the gap alongside the enclosed area.
         area = polygon_area(trace)
-        summary.append(dict(chord_closed_area_m2=area, area_below_cut_m2=area_below_cut(trace, SKIRT_CUT_M),
+        perimeter = chord_closed_length(trace)
+        summary.append(dict(chord_closed_length_m=perimeter, chord_closed_area_m2=area, area_below_cut_m2=area_below_cut(trace, SKIRT_CUT_M),
                             endpoint_gap_m=math.dist(trace[0], trace[-1])))
-    return dict(samples=len(points),
+    perimeter = sum(loop["chord_closed_length_m"] for loop in summary)
+    # Hysing starts from a disk of diameter 0.5 m and conserves area.
+    circularity = math.pi * .5 / perimeter
+    # Retain both digitized endpoints of every trace when thinning vertices.
+    # The resulting decrease in polygon length measures sampling sensitivity.
+    decimated = {}
+    for stride in (2, 4):
+        length = sum(chord_closed_length(trace[:-1:stride] + trace[-1:]) for trace in traces.values())
+        decimated[str(stride)] = dict(contour_length_m=length,
+                                      circularity_at_initial_area=math.pi*.5/length)
+    return dict(samples=len(points), contour_length_m=perimeter, decimated=decimated,
+                circularity_at_initial_area=circularity,
                 bounds_m=dict(x_min=min(xs), x_max=max(xs), y_min=min(ys), y_max=max(ys)),
                 digitized_traces=sorted(summary, key=lambda v: -v["chord_closed_area_m2"]))
 
