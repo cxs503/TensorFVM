@@ -1,21 +1,21 @@
 """Extract 3 s contour measurements from a local checkout of Lethe."""
 import argparse
 import csv
+import io
 import json
 import math
 from pathlib import Path
 import subprocess
 
 
-def measure(path):
-    with path.open(newline="") as stream:
-        reader = csv.DictReader(stream)
-        traces = {col: [] for col in reader.fieldnames if col.startswith("x")}
-        for row in reader:
-            for col, trace in traces.items():
-                x, y = row[col], row["y" + col[1:]]
-                if x or y:
-                    trace.append((float(x), float(y)))
+def measure(contents):
+    reader = csv.DictReader(io.StringIO(contents))
+    traces = {col: [] for col in reader.fieldnames if col.startswith("x")}
+    for row in reader:
+        for col, trace in traces.items():
+            x, y = row[col], row["y" + col[1:]]
+            if x or y:
+                trace.append((float(x), float(y)))
     points = [point for trace in traces.values() for point in trace]
     xs, ys = zip(*points)
     summary = []
@@ -38,6 +38,7 @@ if __name__ == "__main__":
     cases = {"1": {}, "2": {}}
     for case, group in [("1", "ZKR"), ("2", "TP2D"), ("2", "FreeLIFE"), ("2", "MooNMD")]:
         path = Path(f"examples/multiphysics/rising-bubble/reference_contour/case{case}_contour_{group}.csv")
-        data = measure(root / path)
+        contents = subprocess.check_output(["git", "-C", str(root), "show", f"{commit}:{path}"], text=True)
+        data = measure(contents)
         cases[case][group] = dict(source=f"https://github.com/chaos-polymtl/lethe/blob/{commit}/{path}", **data)
     print(json.dumps(dict(time_s=3., cases=cases), indent=2, allow_nan=False))
