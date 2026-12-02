@@ -224,8 +224,11 @@ A carried moment and a moment reconstructed from the same fraction describe equa
 | 8 | Carried | 700.68 | 622.32 | 654.16 | 42.690 |
 | 8 | Half reconstructed | 620.19 | 542.79 | 572.28 | 40.807 |
 | 8 | Fully reconstructed | 643.81 | 594.06 | 575.61 | 40.399 |
+| 16 | Carried | 220.04 | 268.76 | 170.32 | 6.577 |
+| 16 | Half reconstructed | 183.35 | 254.39 | 179.04 | 6.976 |
+| 16 | Fully reconstructed | 169.91 | 232.15 | 162.76 | 6.986 |
 
-On these 22 shared steps, partial reconstruction produces the smallest error of the three moment treatments against all three terminal reference contours. The fully reconstructed donor gives a lower rise-speed RMS than the half-weight donor. [Common times, gas drift and reference comparisons](artifacts/leg_hysing/blended_donor_feedback.json)
+On these 22 shared steps, partial reconstruction produces the smallest error of the three moment treatments against all three terminal reference contours. The fully reconstructed donor gives a lower rise-speed RMS than the half-weight donor at eight cells. At 16 cells the half-weight branch has larger terminal errors than full reconstruction against every reference and its speed RMS improves by only 0.010 mm/s. [Common times, gas drift and reference comparisons](artifacts/leg_hysing/blended_donor_feedback.json)
 
 ### Separating height and shape at 32 cells per diameter
 
