@@ -192,6 +192,7 @@ def balanced_csf_face_forces(
     *,
     smoothing: int = 3,
     curvature: str = "divergence",
+    right_angle_sidewalls: bool = False,
 ) -> tuple:
     """Balanced-force (Francois et al. 2006) CSF force sampled on MAC faces.
 
@@ -208,7 +209,18 @@ def balanced_csf_face_forces(
     stencil as the pressure gradient, so for a uniform ``kappa`` the pressure
     field ``p = sigma*kappa*alpha`` cancels it exactly and the interface stays
     at rest to round-off (``docs/two-phase-csf-balance/``).
+    When right_angle_sidewalls is enabled, the phase field is reflected evenly
+    about each vertical wall for curvature reconstruction (90-degree contact).
+    The force is still applied on the original interior MAC faces.
     """
+    physical_alpha = alpha
+    if right_angle_sidewalls:
+        # Repeat the cell-centred even reflection for domains narrower than
+        # the stencil. Include smoothing and the following normal derivatives.
+        width = max(5, smoothing+3)
+        nx = alpha.shape[1]
+        columns = torch.arange(-width, nx+width, device=alpha.device).remainder(2*nx)
+        alpha = alpha.index_select(1, torch.minimum(columns, 2*nx-1-columns))
     if curvature == "facet_normal":
         from .two_phase_curvature import facet_normal_curvature
         kappa = facet_normal_curvature(alpha, dx, dy, smoothing=smoothing)
@@ -225,6 +237,9 @@ def balanced_csf_face_forces(
         raise ValueError(
             f"unknown curvature model {curvature!r}; "
             "expected 'divergence', 'height_function', 'adaptive_height', 'facet_normal', 'height_fourth' or 'height_facet'")
+    if right_angle_sidewalls:
+        kappa = kappa[:, width:width+nx]
+        alpha = physical_alpha
     f_u = sigma * 0.5 * (kappa[:, :-1] + kappa[:, 1:]) * (alpha[:, 1:] - alpha[:, :-1]) / dx
     f_v = sigma * 0.5 * (kappa[:-1, :] + kappa[1:, :]) * (alpha[1:, :] - alpha[:-1, :]) / dy
     return f_u, f_v

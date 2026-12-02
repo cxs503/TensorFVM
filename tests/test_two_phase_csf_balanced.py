@@ -142,3 +142,25 @@ def test_resolved_interface_reaches_the_gate_on_fine_grids():
     assert abs(errors[48]) < 0.03, errors
     assert abs(errors[64]) < 0.03, errors
     assert abs(errors[64]) < abs(errors[24]), errors
+
+def test_right_angle_wall_reproduces_interior_slice_of_evenly_tiled_field():
+    from scripts.verify_capillary_wave_geometry import cosine_fractions
+
+    n = 32
+    a = cosine_fractions(n, .03, 8.*math.pi)
+    tiled = torch.cat((a.flip((1,)), a, a.flip((1,))), dim=1)
+    for method in ("divergence", "height_function", "adaptive_height", "height_fourth", "facet_normal", "height_facet"):
+        x, y = balanced_csf_face_forces(a, 1.96, 1./n, 1./n, curvature=method, right_angle_sidewalls=True)
+        full_x, full_y = balanced_csf_face_forces(tiled, 1.96, 1./n, 1./n, curvature=method)
+        torch.testing.assert_close(x, full_x[:, n:2*n-1], atol=1.e-10, rtol=1.e-12)
+        torch.testing.assert_close(y, full_y[:, n:2*n], atol=1.e-10, rtol=1.e-12)
+
+
+def test_reflection_repeats_when_smoothing_stencil_is_wider_than_tank():
+    a = torch.tensor([[0., 0.], [.2,.6], [.8,.9], [1., 1.]], dtype=torch.float64)
+    pair = torch.cat((a, a.flip((1,))), dim=1)
+    tiled = pair.repeat(1, 9)
+    x, y = balanced_csf_face_forces(a, 1., .1, .1, smoothing=7, right_angle_sidewalls=True)
+    full_x, full_y = balanced_csf_face_forces(tiled, 1., .1, .1, smoothing=7)
+    torch.testing.assert_close(x, full_x[:, 16:17])
+    torch.testing.assert_close(y, full_y[:, 16:18])

@@ -216,6 +216,8 @@ class TwoPhaseConfig:
     plic_half_face_velocities: bool = False
     #: Upwind opposing mass transfers separately on staggered momentum cells.
     directional_plic_momentum: bool = False
+    #: Impose 90-degree contact at closed vertical walls in balanced CSF.
+    csf_right_angle_sidewalls: bool = False
 
     def __post_init__(self):
         if self.pressure_preconditioner not in ("jacobi", "amg"):
@@ -234,6 +236,8 @@ class TwoPhaseConfig:
             raise ValueError("stress_reconstruction must be youngs, elvira or None")
         if self.stress_reconstruction is not None and not (self.plic_vertex_fraction or self.plic_normal_viscosity):
             raise ValueError("stress_reconstruction requires geometric vertex or normal viscosity")
+        if self.csf_right_angle_sidewalls and (self.csf_balance != "balanced" or self.side_outlet or self.domain_type != "closed"):
+            raise ValueError("right-angle sidewalls require balanced CSF and closed sides")
         if self.directional_plic_momentum and not (self.plic_half_face_velocities and self.momentum_advection_scheme == "plic_mass"):
             raise ValueError("directional PLIC momentum requires plic_mass and half-face velocities")
         if self.plic_half_face_velocities and self.vof_scheme != "plic":
@@ -787,7 +791,8 @@ class TwoPhaseSolver:
             return balanced_csf_face_forces(
                 self.alpha, self.props.sigma, self.dx, self.dy,
                 smoothing=getattr(self.tp, 'csf_smoothing', 3),
-                curvature=getattr(self.tp, 'csf_curvature', 'divergence'))
+                curvature=getattr(self.tp, 'csf_curvature', 'divergence'),
+                right_angle_sidewalls=self.tp.csf_right_angle_sidewalls)
         f = self.props.csf(self.alpha, self.dx, self.dy)      # (ny, nx, 2)
         f_u = 0.5 * (f[:, :-1, 0] + f[:, 1:, 0])
         f_v = 0.5 * (f[:-1, :, 1] + f[1:, :, 1])

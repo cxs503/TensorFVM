@@ -24,16 +24,16 @@ class KnownCurvature(TwoPhaseSolver):
         return capillary_pressure.diff(dim=1)/self.dx, capillary_pressure.diff(dim=0)/self.dy
 
 
-def run(cpd, radius, offset, model, periods):
+def run(cpd, radius, offset, model, periods, *, wall_drop=False, right_angle_sidewalls=False):
     h = .5/cpd
     length = .25
     n = round(length/h)
     parent = make_hysing_solver(2, cpd, "plic", mass_momentum=True, conservative_stress=True,
                                 harmonic_vertex=True, curvature="divergence" if model == "known" else model)
     cls = KnownCurvature if model == "known" else TwoPhaseSolver
-    solver = cls(GridConfig(nx=n, ny=n, length=length, height=length), replace(parent.tp, gravity=0.))
+    solver = cls(GridConfig(nx=n, ny=n, length=length, height=length), replace(parent.tp, gravity=0., csf_right_angle_sidewalls=right_angle_sidewalls))
     solver.radius = radius
-    centre = (length/2.+offset*h, length/2.+offset*h)
+    centre = (0. if wall_drop else length/2.+offset*h, length/2.+offset*h)
     gas0 = circle_alpha(n, n, length, length, centre, radius)
     solver.set_alpha(1.-gas0)
     jump = solver.tp.sigma/radius
@@ -50,7 +50,8 @@ def run(cpd, radius, offset, model, periods):
     loops = (interface_geometry(solver.alpha, h, h)["gas_loop_areas_m2"]
              if float(gas.max()) > .5 else [])
     return dict(cells_per_diameter=cpd, fragment_diameter_cells=2*radius/h, offset_cells=offset,
-                curvature=model, capillary_time_s=clock, time_s=solver.time, steps=steps,
+                curvature=model, wall_drop=wall_drop, right_angle_sidewalls=right_angle_sidewalls,
+                initial_gas_m2=float(gas0.sum())*h*h, capillary_time_s=clock, time_s=solver.time, steps=steps,
                 analytic_jump_pa=jump, fitted_jump_pa=measured, relative_jump_error=measured/jump-1.,
                 max_face_speed_m_s=speed, peak_gas_before=float(gas0.max()), peak_gas_after=float(gas.max()),
                 relative_fraction_l1=float((gas-gas0).abs().sum()/gas0.sum()),
@@ -63,6 +64,8 @@ if __name__ == "__main__":
     parser.add_argument("--periods", type=float, default=1.)
     parser.add_argument("--curvature", nargs="+", choices=("known", "divergence", "height_function", "adaptive_height", "facet_normal", "height_facet", "height_fourth"),
                         default=["known", "divergence", "height_function", "adaptive_height"])
+    parser.add_argument("--wall-drop", action="store_true", help="place the disk centre on the left wall")
+    parser.add_argument("--right-angle-sidewalls", action="store_true", help="reflect phase across the sidewalls for CSF")
     args = parser.parse_args()
     if any(n < 16 or n % 2 for n in args.cpd) or not math.isfinite(args.periods) or args.periods <= 0.:
         parser.error("use even grids of at least 16 cells per parent bubble and positive finite duration")
@@ -70,7 +73,8 @@ if __name__ == "__main__":
     ref = json.loads((base/"hysing_shape_reference.json").read_text())["cases"]["2"]["TP2D"]
     area = ref["digitized_traces"][1]["chord_closed_area_m2"]
     radius = math.sqrt(area/math.pi)
-    runs = [run(n, radius, shift, mode, args.periods) for n in args.cpd for shift in (0., .25)
+    runs = [run(n, radius, shift, mode, args.periods, wall_drop=args.wall_drop,
+                right_angle_sidewalls=args.right_angle_sidewalls) for n in args.cpd for shift in (0., .25)
             for mode in args.curvature]
     print(json.dumps(dict(source=ref["source"], target_area_m2=area, radius_m=radius, runs=runs),
                      indent=2, allow_nan=False))

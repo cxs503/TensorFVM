@@ -11,12 +11,13 @@ else:
     from verify_hysing_interfacial_mode import mode_solver, potential_rate
 
 
-def history(n, mode, curvature, steepness=.04, max_dt=.001, times=(.025, .05, .10, .15)):
+def history(n, mode, curvature, steepness=.04, max_dt=.001, times=(.025, .05, .10, .15), *, right_angle_sidewalls=False):
     times = tuple(times)
     if (not math.isfinite(max_dt) or max_dt <= 0. or not times or times != tuple(sorted(set(times)))
             or not all(math.isfinite(t) and t > 0. for t in times)):
         raise ValueError("use a positive finite step and increasing positive observation times")
-    s, _, _ = mode_solver(n, mode, steepness, True, curvature, True, True, inviscid=True)
+    s, _, _ = mode_solver(n, mode, steepness, True, curvature, True, True, inviscid=True,
+                          right_angle_sidewalls=right_angle_sidewalls)
     k = mode*math.pi
     rate = potential_rate(k, s.tp.rho_liquid, s.tp.rho_gas, s.tp.gravity, s.tp.sigma, .5, .5)
     x = (torch.arange(n, dtype=s.alpha.dtype)+.5)*s.dx
@@ -39,7 +40,7 @@ def history(n, mode, curvature, steepness=.04, max_dt=.001, times=(.025, .05, .1
                          signed_ratio_error=observed-exact,
                          gas_area_change_m2=float((1.-s.alpha).sum())*s.dx*s.dy-initial_gas))
     return dict(cells=n, mode=mode, steepness=steepness, curvature=curvature, max_step_s=max_dt,
-                viscosity_pa_s=0., initial_mode_m=initial, linear_rate_s2=rate, samples=rows)
+                right_angle_sidewalls=right_angle_sidewalls, viscosity_pa_s=0., initial_mode_m=initial, linear_rate_s2=rate, samples=rows)
 
 
 if __name__ == "__main__":
@@ -50,6 +51,7 @@ if __name__ == "__main__":
                    default=["divergence","adaptive_height","height_fourth"])
     p.add_argument("--steepness", type=float, default=.04)
     p.add_argument("--max-step", type=float, default=.001)
+    p.add_argument("--right-angle-sidewalls", action="store_true")
     args = p.parse_args()
-    print(json.dumps([history(n,m,c,args.steepness,args.max_step) for n in args.cells for m in args.modes
+    print(json.dumps([history(n,m,c,args.steepness,args.max_step, right_angle_sidewalls=args.right_angle_sidewalls) for n in args.cells for m in args.modes
                       for c in args.curvature],indent=2,allow_nan=False))

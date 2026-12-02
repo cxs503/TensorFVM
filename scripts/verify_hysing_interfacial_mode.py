@@ -28,8 +28,8 @@ def sample_y(field, height, dy, offset):
     return torch.lerp(field[row,col], field[row+1,col], fractional-row)
 
 
-class KnownGraphCurvature(TwoPhaseSolver):
-    """Impulse control extending the initial signed graph curvature vertically onto faces."""
+class KnownGraphForces(TwoPhaseSolver):
+    """Impulse controls evaluating curvature and gravitational potential on the known interface."""
 
     def _csf_face_forces(self):
         def exact(x):
@@ -39,24 +39,51 @@ class KnownGraphCurvature(TwoPhaseSolver):
             return -curvature if self.inverted else curvature
 
         x = torch.arange(self.nx, dtype=self.alpha.dtype, device=self.alpha.device)*self.dx
-        sigma = self.tp.sigma
-        return (sigma*exact(x[1:])*self.alpha.diff(dim=1)/self.dx,
-                sigma*exact(x+.5*self.dx)*self.alpha.diff(dim=0)/self.dy)
+        if self.tp.csf_curvature == "known":
+            sigma = self.tp.sigma
+            fx = sigma*exact(x[1:])*self.alpha.diff(dim=1)/self.dx
+            fy = sigma*exact(x+.5*self.dx)*self.alpha.diff(dim=0)/self.dy
+        else:
+            fx, fy = super()._csf_face_forces()
+        if self.gravity_at_graph:
+            # Apply g*Y_interface*grad(rho) with the pressure transformed by
+            # adding rho*g*y. After subtracting the original gravity source,
+            # the extra face force is g*(Y_interface-y_face)*grad(rho).
+            y = torch.arange(self.ny, dtype=x.dtype, device=x.device)[:, None]*self.dy
+            amplitude = self.steepness/self.mode_k
+            surface_x = .5+amplitude*(self.mode_k*x[1:]).cos()
+            surface_y = .5+amplitude*(self.mode_k*(x+.5*self.dx)).cos()
+            buoyancy = self.tp.gravity*(self.tp.rho_liquid-self.tp.rho_gas)
+            bx = buoyancy*(surface_x-(y+.5*self.dy))*self.alpha.diff(dim=1)/self.dx
+            by = buoyancy*(surface_y-y[1:])*self.alpha.diff(dim=0)/self.dy
+            fx, fy = (bx, by) if fx is None else (fx+bx, fy+by)
+        return fx, fy
 
 
-def mode_solver(n, mode, steepness, inverted, curvature, gravity, capillarity, inviscid=False):
+def mode_solver(n, mode, steepness, inverted, curvature, gravity, capillarity, inviscid=False, right_angle_sidewalls=False, matched_density_ratio=None, gravity_at_graph=False):
     if mode < 1 or n < 2*mode or not 0. < steepness < .5:
         raise ValueError("use a resolved mode and small positive steepness")
     base = make_hysing_solver(2, 8, "plic", conservative_stress=True, harmonic_vertex=True,
                               mass_momentum=True, pressure_preconditioner="amg")
-    config = replace(base.tp, csf_curvature=curvature, gravity=base.tp.gravity if gravity else 0.,
+    config = replace(base.tp, csf_curvature=curvature, csf_right_angle_sidewalls=right_angle_sidewalls, gravity=base.tp.gravity if gravity else 0.,
                      surface_tension=capillarity, sigma=base.tp.sigma if capillarity else 0.)
+    if matched_density_ratio is not None:
+        if not math.isfinite(matched_density_ratio) or matched_density_ratio <= 1.:
+            raise ValueError("a matched density ratio must be finite and greater than one")
+        # Equal layer depths make the linear inertia proportional to the sum
+        # of densities. Hold both this sum and the buoyancy jump fixed.
+        total = config.rho_liquid+config.rho_gas
+        light = total/(1.+matched_density_ratio)
+        heavy = total-light
+        g = config.gravity*(config.rho_liquid-config.rho_gas)/(heavy-light)
+        config = replace(config, rho_liquid=heavy, rho_gas=light, gravity=g)
     if inviscid:
         config = replace(config, mu_liquid=0., mu_gas=0.)
     mesh = GridConfig(nx=n, ny=n, length=1., height=1.)
     k = mode*math.pi
-    if curvature == "known":
-        s = KnownGraphCurvature(mesh, config)
+    if curvature == "known" or gravity_at_graph:
+        s = KnownGraphForces(mesh, config)
+        s.gravity_at_graph = gravity_at_graph
         s.inverted, s.mode_k, s.steepness = inverted, k, steepness
     else:
         s = TwoPhaseSolver(mesh, config)
@@ -67,10 +94,12 @@ def mode_solver(n, mode, steepness, inverted, curvature, gravity, capillarity, i
     return s, bottom, phase
 
 
-def impulse(n, mode, steepness=.04, *, inverted=True, curvature="divergence", gravity=True, capillarity=True, dt=.0001):
+def impulse(n, mode, steepness=.04, *, inverted=True, curvature="divergence", gravity=True, capillarity=True, dt=.0001, right_angle_sidewalls=False, matched_density_ratio=None, gravity_at_graph=False):
     if not math.isfinite(dt) or dt <= 0.:
         raise ValueError("time step must be finite and positive")
-    s, bottom, phase = mode_solver(n, mode, steepness, inverted, curvature, gravity, capillarity)
+    s, bottom, phase = mode_solver(n, mode, steepness, inverted, curvature, gravity, capillarity,
+                                  right_angle_sidewalls=right_angle_sidewalls, matched_density_ratio=matched_density_ratio,
+                                  gravity_at_graph=gravity_at_graph)
     config = s.tp
     k = mode*math.pi
     amplitude = steepness/k
@@ -96,7 +125,7 @@ def impulse(n, mode, steepness=.04, *, inverted=True, curvature="divergence", gr
     expected = potential_rate(k, *densities, config.gravity, config.sigma, .5, .5)
     flat_velocity = sample_y(s.v, torch.full_like(heights, .5), s.dy, 0.)
     return dict(cells=n, mode=mode, k_per_m=k, amplitude_m=amplitude, steepness=steepness,
-                top_density_kg_m3=densities[0], bottom_density_kg_m3=densities[1], dt_s=dt,
+                gravity_at_graph=gravity_at_graph, right_angle_sidewalls=right_angle_sidewalls, top_density_kg_m3=densities[0], bottom_density_kg_m3=densities[1], dt_s=dt,
                 gravity_m_s2=config.gravity, sigma_n_m=config.sigma, curvature=curvature,
                 transported_height_rate_s2=flux_rate, initial_height_mode_m=initial_mode,
                 flat_face_rate_s2=float(2.*(basis*flat_velocity).mean())/(dt*amplitude),
@@ -109,8 +138,13 @@ if __name__ == "__main__":
     parser.add_argument("--cells", type=int, nargs="+", default=[32,64,128])
     parser.add_argument("--modes", type=int, nargs="+", default=[2,6,8])
     parser.add_argument("--steepness", type=float, default=.04)
+    parser.add_argument("--right-angle-sidewalls", action="store_true")
+    parser.add_argument("--matched-density-ratio", type=float, help="vary density contrast at fixed linear inertia and buoyancy jump")
+    parser.add_argument("--known-gravity-potential", action="store_true", help="evaluate the buoyancy jump on the analytic graph")
     args = parser.parse_args()
-    rows = [impulse(n, m, args.steepness, inverted=inverted, curvature=method, gravity=g, capillarity=c)
+    rows = [impulse(n, m, args.steepness, inverted=inverted, curvature=method, gravity=g, capillarity=c,
+                    right_angle_sidewalls=args.right_angle_sidewalls, matched_density_ratio=args.matched_density_ratio,
+                    gravity_at_graph=args.known_gravity_potential)
             for n in args.cells for m in args.modes for inverted in (True, False)
             for method, g, c in (("divergence",True,False), ("divergence",False,True),
                                  ("divergence",True,True), ("adaptive_height",False,True),

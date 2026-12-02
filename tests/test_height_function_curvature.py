@@ -297,3 +297,17 @@ def test_evolved_phase_distinguishes_growing_and_restoring_modes():
         assert (last["measured_amplitude_ratio"] > 1.) == (mode == 6)
         assert last["measured_amplitude_ratio"] == pytest.approx(last["exact_amplitude_ratio"], abs=.003)
         assert abs(last["gas_area_change_m2"]) < 1.e-12
+
+
+def test_matched_density_mode_keeps_the_linear_reference_and_known_graph_potential():
+    pytest.importorskip("pyamg")
+    from scripts.verify_hysing_interfacial_mode import impulse
+
+    def control(ratio):
+        return impulse(64, 8, curvature="known", right_angle_sidewalls=True,
+                       matched_density_ratio=ratio, gravity_at_graph=True)
+    low = control(2.)
+    high = control(1000.)
+    assert low["exact_rate_s2"] == pytest.approx(high["exact_rate_s2"])
+    assert low["top_density_kg_m3"] + low["bottom_density_kg_m3"] == pytest.approx(1001.)
+    assert high["transported_height_rate_s2"] == pytest.approx(high["exact_rate_s2"], rel=.04)

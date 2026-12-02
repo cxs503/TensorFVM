@@ -27,7 +27,7 @@ def viscosity_options(parser, args):
 
 def make_hysing_solver(case_number, cpd, vof_scheme, *, bubble_units=False, conservative_stress=False, harmonic_vertex=False, plic_vertex=False, plic_normal=False, planar_shear=False,
                        curvature="divergence", record_plic_fluxes=False, reconstruction="youngs", exact_disc=False,
-                       mass_momentum=False, solver_type=TwoPhaseSolver, pressure_preconditioner="jacobi", stress_reconstruction=None, half_face_velocities=False, directional_momentum=False):
+                       mass_momentum=False, solver_type=TwoPhaseSolver, pressure_preconditioner="jacobi", stress_reconstruction=None, half_face_velocities=False, directional_momentum=False, right_angle_sidewalls=False):
     # Hysing et al. 2009, Table I, DOI 10.1002/fld.1934. The common scales
     # are bubble diameter, liquid density, and the gravity velocity sqrt(gD).
     diameter, gravity, liquid_density, liquid_viscosity = .5, .98, 1000., 10.
@@ -40,7 +40,7 @@ def make_hysing_solver(case_number, cpd, vof_scheme, *, bubble_units=False, cons
         plic_vertex_fraction=plic_vertex or planar_shear, planar_shear_viscosity=planar_shear, plic_normal_viscosity=plic_normal, csf_curvature=curvature,
         momentum_advection_scheme="plic_mass" if mass_momentum else "upwind",
         record_plic_fluxes=record_plic_fluxes, plic_reconstruction=reconstruction, plic_half_face_velocities=half_face_velocities,
-        directional_plic_momentum=directional_momentum,
+        directional_plic_momentum=directional_momentum, csf_right_angle_sidewalls=right_angle_sidewalls,
         pressure_preconditioner=pressure_preconditioner, stress_reconstruction=stress_reconstruction,
         rho_liquid=liquid_density/density, rho_gas=gas_density/density,
         mu_liquid=liquid_viscosity/(density*velocity*length),
@@ -53,10 +53,10 @@ def make_hysing_solver(case_number, cpd, vof_scheme, *, bubble_units=False, cons
     return solver
 
 
-def compare(case_number, cpd, duration, vof_scheme, *, conservative_stress=False, harmonic_vertex=False, plic_vertex=False, plic_normal=False, planar_shear=False, curvature="divergence", reconstruction="youngs", exact_disc=False, mass_momentum=False, pressure_preconditioner="jacobi", stress_reconstruction=None, half_face_velocities=False, directional_momentum=False):
+def compare(case_number, cpd, duration, vof_scheme, *, conservative_stress=False, harmonic_vertex=False, plic_vertex=False, plic_normal=False, planar_shear=False, curvature="divergence", reconstruction="youngs", exact_disc=False, mass_momentum=False, pressure_preconditioner="jacobi", stress_reconstruction=None, half_face_velocities=False, directional_momentum=False, right_angle_sidewalls=False):
     solvers = [make_hysing_solver(case_number, cpd, vof_scheme, bubble_units=scaled,
                                   conservative_stress=conservative_stress, harmonic_vertex=harmonic_vertex, plic_vertex=plic_vertex, plic_normal=plic_normal, planar_shear=planar_shear, curvature=curvature, reconstruction=reconstruction, exact_disc=exact_disc, mass_momentum=mass_momentum,
-                                  pressure_preconditioner=pressure_preconditioner, stress_reconstruction=stress_reconstruction, half_face_velocities=half_face_velocities, directional_momentum=directional_momentum)
+                                  pressure_preconditioner=pressure_preconditioner, stress_reconstruction=stress_reconstruction, half_face_velocities=half_face_velocities, directional_momentum=directional_momentum, right_angle_sidewalls=right_angle_sidewalls)
                for scaled in (False, True)]
     si, scaled = solvers
     diameter = 0.5
@@ -125,6 +125,7 @@ if __name__ == "__main__":
     parser.add_argument("--stress-reconstruction", choices=("youngs", "elvira"))
     parser.add_argument("--half-face-velocities", action="store_true", help="linearly reconstruct PLIC half-face speeds")
     parser.add_argument("--directional-momentum", action="store_true", help="upwind positive and negative PLIC mass separately")
+    parser.add_argument("--right-angle-sidewalls", action="store_true", help="reflect phase at left and right walls for balanced CSF")
     args = parser.parse_args()
     viscosity = viscosity_options(parser, args)
     if args.mass_momentum and args.vof_scheme != "plic":
@@ -133,9 +134,9 @@ if __name__ == "__main__":
         parser.error("duration must be finite and positive")
     runs = [compare(case, n, args.duration, args.vof_scheme, conservative_stress=args.conservative_stress, **viscosity,
                     curvature=args.curvature, reconstruction=args.reconstruction, exact_disc=args.exact_disc, mass_momentum=args.mass_momentum,
-                    pressure_preconditioner=args.pressure_preconditioner, stress_reconstruction=args.stress_reconstruction, half_face_velocities=args.half_face_velocities, directional_momentum=args.directional_momentum) for case in (1, 2) for n in (8, 16)]
+                    pressure_preconditioner=args.pressure_preconditioner, stress_reconstruction=args.stress_reconstruction, half_face_velocities=args.half_face_velocities, directional_momentum=args.directional_momentum, right_angle_sidewalls=args.right_angle_sidewalls) for case in (1, 2) for n in (8, 16)]
     passed = all(row["passed"] for row in runs)
-    report = dict(directional_momentum=args.directional_momentum, half_face_velocities=args.half_face_velocities, stress_reconstruction=args.stress_reconstruction, vof_scheme=args.vof_scheme, curvature=args.curvature, pressure_preconditioner=args.pressure_preconditioner,
+    report = dict(right_angle_sidewalls=args.right_angle_sidewalls, directional_momentum=args.directional_momentum, half_face_velocities=args.half_face_velocities, stress_reconstruction=args.stress_reconstruction, vof_scheme=args.vof_scheme, curvature=args.curvature, pressure_preconditioner=args.pressure_preconditioner,
                   conservative_stress=args.conservative_stress, **viscosity, reconstruction=args.reconstruction, exact_disc=args.exact_disc, mass_momentum=args.mass_momentum, runs=runs, passed=passed)
     print(json.dumps(report, indent=2, allow_nan=False))
     raise SystemExit(0 if passed else 1)

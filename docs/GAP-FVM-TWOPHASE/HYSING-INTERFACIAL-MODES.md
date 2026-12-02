@@ -72,3 +72,5 @@ python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 32 --pressure-pr
 python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 32 --pressure-preconditioner amg --late-curvature height_fourth --geometric-overlap
 python scripts/verify_hysing_units.py --duration .1 --vof-scheme plic --mass-momentum --conservative-stress --harmonic-vertex --pressure-preconditioner amg --curvature height_fourth
 ```
+
+The [sidewall and matched-density controls](HYSING-SIDEWALL-POTENTIAL.md) quantify the effect of right-angle contact and of the chosen gravitational interface elevation.
