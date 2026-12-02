@@ -20,7 +20,7 @@ else:
     from verify_hysing_mac_characteristics import characteristic_step
 
 
-def limit_fluxes(f,face_data):
+def limit_fluxes(f,face_data,low_tangents=None):
     """Bound the high-order area correction with a shared limiter on each face."""
     low_f = f.clone()
     gain,loss = torch.zeros_like(f),torch.zeros_like(f)
@@ -45,14 +45,18 @@ def limit_fluxes(f,face_data):
         negative = add.narrow(axis,0,length).minimum(remove.narrow(axis,1,length))
         lam = torch.ones_like(extra)
         lam[interior] = torch.where(extra[interior]>0.,positive,torch.where(extra[interior]<0.,negative,1.))
-        limited.append((axis,low+lam*extra,lam*tangent,low))
+        first = lam*tangent
+        if low_tangents is not None:
+            first += (1.-lam)*low_tangents[axis]
+        limited.append((axis,low+lam*extra,first,low))
     return limited
 
 
-def trial(f,m,u,v,dt,h, *, compare_limiter=False, limited_fluxes=None):
+def trial(f,m,u,v,dt,h, *, compare_limiter=False, limited_fluxes=None, transport_donor_moment=False):
     """Unsplit face balance with the phase velocity source evaluated at the start."""
     source = torch.zeros_like(m)
     faces = []
+    low_tangents = {} if transport_donor_moment else None
     for axis,speed in ((1,u),(0,v)):
         displacement = (speed*dt/h)[...,None].expand(*speed.shape,2)
         led = moment_face_transfers(f,m,displacement,axis=axis)
@@ -62,6 +66,14 @@ def trial(f,m,u,v,dt,h, *, compare_limiter=False, limited_fluxes=None):
         tangent[interior] = (led["positive_donor_moment"]-led["negative_donor_moment"])[...,axis]
         c = speed[interior]*dt/h
         low[interior] = c*torch.where(c>=0.,f.narrow(axis,0,f.shape[axis]-1),f.narrow(axis,1,f.shape[axis]-1))
+        if low_tangents is not None:
+            # The upwind area flux withdraws the same fraction of every
+            # donor parcel. Its transverse moment uses that donor's centroid.
+            mt = m[...,axis]
+            transfer = torch.zeros_like(speed)
+            transfer[interior] = c*torch.where(c>=0.,mt.narrow(axis,0,f.shape[axis]-1),
+                                                mt.narrow(axis,1,f.shape[axis]-1))
+            low_tangents[axis] = transfer
         velocity = .5*(speed.narrow(axis,0,f.shape[axis])+speed.narrow(axis,1,f.shape[axis]))*f
         source[...,1-axis] = dt/h*(velocity+speed.diff(dim=axis)*m[...,1-axis])
         faces.append((axis,flux,tangent,low))
@@ -75,7 +87,7 @@ def trial(f,m,u,v,dt,h, *, compare_limiter=False, limited_fluxes=None):
     high = update(faces)
     if not compare_limiter and limited_fluxes is None:
         return high
-    bounded_faces = limit_fluxes(f,faces)
+    bounded_faces = limit_fluxes(f,faces,low_tangents)
     if limited_fluxes is not None:
         limited_fluxes.update({axis:flux for axis,flux,_,_ in bounded_faces})
     limited = update(bounded_faces)
@@ -107,7 +119,7 @@ def moved_traces(traces,u,v,h,dt,spacing):
     return [characteristic_step(p,u,v,h,h,dt).tolist() for p in refined_traces(traces,spacing)]
 
 
-def run(directory,n,repair_moments=False,closest=False):
+def run(directory,n,repair_moments=False,closest=False,donor_control=False):
     solver=terminal_solver(n)
     h=solver.dx
     u,v=solver.u,solver.v
@@ -129,6 +141,9 @@ def run(directory,n,repair_moments=False,closest=False):
             for label,initial_m in (("youngs",single),("native_moments",m)):
                 unlimited,limited,centred=trial(f,initial_m,u,v,dt,h,compare_limiter=True)
                 variants=[(label,unlimited),(label+"_limited",limited),(label+"_centred",centred)]
+                if donor_control and label=="native_moments":
+                    *_, donor = trial(f,initial_m,u,v,dt,h,compare_limiter=True,transport_donor_moment=True)
+                    variants.append((label+"_donor_tangent",donor))
                 if repair_moments and label=="native_moments" and factor==1.:
                     phase,before=centred
                     corrected,levels,pending=repair(phase.clamp(0.,1.),before,closest=closest)
@@ -165,7 +180,8 @@ if __name__=="__main__":
     parser.add_argument("--cpd",type=int,nargs="+",default=[16,32])
     parser.add_argument("--repair-moments",action="store_true",help="test conservative block repair at the full trial step")
     parser.add_argument("--closest-repair",action="store_true",help="minimize squared moment changes within feasible repair blocks")
+    parser.add_argument("--donor-tangent",action="store_true",help="compare transverse upwind donor moment on limited faces")
     args=parser.parse_args()
     if any(n<8 or n%8 for n in args.cpd):
         parser.error("use positive multiples of eight cells per diameter")
-    print(json.dumps([run(args.directory,n,args.repair_moments or args.closest_repair,args.closest_repair) for n in args.cpd],indent=2,allow_nan=False))
+    print(json.dumps([run(args.directory,n,args.repair_moments or args.closest_repair,args.closest_repair,args.donor_tangent) for n in args.cpd],indent=2,allow_nan=False))

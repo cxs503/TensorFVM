@@ -1829,3 +1829,21 @@ def test_satellite_window_counts_subthreshold_mass_and_contaminating_parent_gas(
     for row in diluted:
         assert row["gas_m2"] == pytest.approx(row["gas_below_half_fraction_m2"])
         assert row["gas_m2"]-row["reference_gas_m2"] == pytest.approx(row["excess_m2"]-row["missing_m2"])
+
+
+def test_upwind_tangent_uses_same_convex_weights_as_limited_phase_mass():
+    import torch
+    from scripts.verify_hysing_moment_step import limit_fluxes
+
+    f = torch.tensor([[.2, .98]], dtype=torch.float64)
+    hi = f.new_tensor([[0., .1, 0.]])
+    low = .1 * hi
+    # The high-order cut has transverse centroid .3, the upwind donor .2.
+    for reverse in (False, True):
+        fraction = f.flip([1]) if reverse else f
+        sign = -1. if reverse else 1.
+        _, mass, tangent, _ = limit_fluxes(
+            fraction, [(1, sign*hi, sign*.3*hi, sign*low)], {1: sign*.2*low}
+        )[0]
+        assert float(mass[0,1]) == pytest.approx(sign*.02)
+        assert float(tangent[0,1]) == pytest.approx(sign*(.03/9+.002*8/9))

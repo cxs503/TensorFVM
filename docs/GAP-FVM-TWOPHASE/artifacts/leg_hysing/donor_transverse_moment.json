@@ -1,0 +1,711 @@
+{
+  "frozen_velocity": [
+    {
+      "cpd": 8,
+      "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+      "velocity_time_s": 3.0,
+      "groups": {
+        "TP2D": {
+          "files_sha256": {
+            "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+            "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+          },
+          "runs": [
+            {
+              "dt_s": 0.04951132787704821,
+              "polygon_refinement_area_l1_m2": 0.0,
+              "polygon_refinement_moment_l1_m3": 0.0,
+              "traced_polygon_area_drift_m2": 3.076869512806232e-05,
+              "methods": {
+                "native_moments_centred": {
+                  "infeasible_moment_excess_m3": 7.5833753490657445e-06,
+                  "infeasible_moment_cells": 32,
+                  "area_l1_m2": 0.0011730347382236644,
+                  "moment_increment_l1_m3": 7.399716471869001e-05,
+                  "area_drift_m2": -1.3552527156068805e-18,
+                  "below_zero_m2": 4.235164736271502e-22,
+                  "above_capacity_m2": 3.6894098887074733e-14
+                },
+                "native_moments_donor_tangent": {
+                  "infeasible_moment_excess_m3": 6.671563593332797e-06,
+                  "infeasible_moment_cells": 32,
+                  "area_l1_m2": 0.0011730347382236644,
+                  "moment_increment_l1_m3": 7.140483360083775e-05,
+                  "area_drift_m2": -1.3552527156068805e-18,
+                  "below_zero_m2": 4.235164736271502e-22,
+                  "above_capacity_m2": 3.6894098887074733e-14
+                }
+              }
+            },
+            {
+              "dt_s": 0.024755663938524106,
+              "polygon_refinement_area_l1_m2": 0.0,
+              "polygon_refinement_moment_l1_m3": 0.0,
+              "traced_polygon_area_drift_m2": 1.0990867958477716e-05,
+              "methods": {
+                "native_moments_centred": {
+                  "infeasible_moment_excess_m3": 7.738653856112916e-07,
+                  "infeasible_moment_cells": 24,
+                  "area_l1_m2": 0.00048426655890951916,
+                  "moment_increment_l1_m3": 2.55247761379777e-05,
+                  "area_drift_m2": -1.463672932855431e-18,
+                  "below_zero_m2": 8.470329472543003e-22,
+                  "above_capacity_m2": 1.844531472006139e-14
+                },
+                "native_moments_donor_tangent": {
+                  "infeasible_moment_excess_m3": 7.746226957158878e-07,
+                  "infeasible_moment_cells": 24,
+                  "area_l1_m2": 0.00048426655890951916,
+                  "moment_increment_l1_m3": 2.5524783864511543e-05,
+                  "area_drift_m2": -1.463672932855431e-18,
+                  "below_zero_m2": 8.470329472543003e-22,
+                  "above_capacity_m2": 1.844531472006139e-14
+                }
+              }
+            },
+            {
+              "dt_s": 0.012377831969262053,
+              "polygon_refinement_area_l1_m2": 0.0,
+              "polygon_refinement_moment_l1_m3": 0.0,
+              "traced_polygon_area_drift_m2": 4.21911922403991e-06,
+              "methods": {
+                "native_moments_centred": {
+                  "infeasible_moment_excess_m3": 1.1083962494292758e-07,
+                  "infeasible_moment_cells": 16,
+                  "area_l1_m2": 0.00018637289030511058,
+                  "moment_increment_l1_m3": 9.28288482464342e-06,
+                  "area_drift_m2": -1.3823577699190182e-18,
+                  "below_zero_m2": 4.235164736271502e-22,
+                  "above_capacity_m2": 9.221789998292707e-15
+                },
+                "native_moments_donor_tangent": {
+                  "infeasible_moment_excess_m3": 1.1063131726703822e-07,
+                  "infeasible_moment_cells": 16,
+                  "area_l1_m2": 0.00018637289030511058,
+                  "moment_increment_l1_m3": 9.282888819185654e-06,
+                  "area_drift_m2": -1.3823577699190182e-18,
+                  "below_zero_m2": 4.235164736271502e-22,
+                  "above_capacity_m2": 9.221789998292707e-15
+                }
+              }
+            }
+          ]
+        },
+        "FreeLIFE": {
+          "files_sha256": {
+            "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+            "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+          },
+          "runs": [
+            {
+              "dt_s": 0.04951132787704821,
+              "polygon_refinement_area_l1_m2": 5.963111948670274e-19,
+              "polygon_refinement_moment_l1_m3": 2.0328790734103208e-20,
+              "traced_polygon_area_drift_m2": 4.525247707829388e-05,
+              "methods": {
+                "native_moments_centred": {
+                  "infeasible_moment_excess_m3": 8.797953937572508e-06,
+                  "infeasible_moment_cells": 29,
+                  "area_l1_m2": 0.0021863420282245485,
+                  "moment_increment_l1_m3": 0.00011792352755685356,
+                  "area_drift_m2": -2.3852447794681098e-18,
+                  "below_zero_m2": 2.117582368135751e-22,
+                  "above_capacity_m2": 4.083539062449404e-14
+                },
+                "native_moments_donor_tangent": {
+                  "infeasible_moment_excess_m3": 8.374947368522873e-06,
+                  "infeasible_moment_cells": 29,
+                  "area_l1_m2": 0.0021863420282245485,
+                  "moment_increment_l1_m3": 0.00011870097111834753,
+                  "area_drift_m2": -2.3852447794681098e-18,
+                  "below_zero_m2": 2.117582368135751e-22,
+                  "above_capacity_m2": 4.083539062449404e-14
+                }
+              }
+            },
+            {
+              "dt_s": 0.024755663938524106,
+              "polygon_refinement_area_l1_m2": 1.0842021724855044e-19,
+              "polygon_refinement_moment_l1_m3": 6.776263578034403e-21,
+              "traced_polygon_area_drift_m2": 3.20840329936847e-05,
+              "methods": {
+                "native_moments_centred": {
+                  "infeasible_moment_excess_m3": 1.2496377833282386e-06,
+                  "infeasible_moment_cells": 20,
+                  "area_l1_m2": 0.0007857762686403428,
+                  "moment_increment_l1_m3": 4.63600413627408e-05,
+                  "area_drift_m2": -2.520770051028798e-18,
+                  "below_zero_m2": 0.0,
+                  "above_capacity_m2": 2.0415960588771043e-14
+                },
+                "native_moments_donor_tangent": {
+                  "infeasible_moment_excess_m3": 1.2492290037854876e-06,
+                  "infeasible_moment_cells": 20,
+                  "area_l1_m2": 0.0007857762686403428,
+                  "moment_increment_l1_m3": 4.6357456602594415e-05,
+                  "area_drift_m2": -2.520770051028798e-18,
+                  "below_zero_m2": 0.0,
+                  "above_capacity_m2": 2.0415960588771043e-14
+                }
+              }
+            },
+            {
+              "dt_s": 0.012377831969262053,
+              "polygon_refinement_area_l1_m2": 3.0899761915836876e-18,
+              "polygon_refinement_moment_l1_m3": 7.623296525288703e-20,
+              "traced_polygon_area_drift_m2": 4.968113241756166e-06,
+              "methods": {
+                "native_moments_centred": {
+                  "infeasible_moment_excess_m3": 2.1225729598782523e-07,
+                  "infeasible_moment_cells": 16,
+                  "area_l1_m2": 0.0003708095502476047,
+                  "moment_increment_l1_m3": 2.1195388515136708e-05,
+                  "area_drift_m2": -1.2197274440461925e-18,
+                  "below_zero_m2": 0.0,
+                  "above_capacity_m2": 1.0207112932647533e-14
+                },
+                "native_moments_donor_tangent": {
+                  "infeasible_moment_excess_m3": 2.1228528716398617e-07,
+                  "infeasible_moment_cells": 16,
+                  "area_l1_m2": 0.0003708095502476047,
+                  "moment_increment_l1_m3": 2.1195267842789075e-05,
+                  "area_drift_m2": -1.2197274440461925e-18,
+                  "below_zero_m2": 0.0,
+                  "above_capacity_m2": 1.0207112932647533e-14
+                }
+              }
+            }
+          ]
+        },
+        "MooNMD": {
+          "files_sha256": {
+            "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+            "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+          },
+          "runs": [
+            {
+              "dt_s": 0.04951132787704821,
+              "polygon_refinement_area_l1_m2": 0.0,
+              "polygon_refinement_moment_l1_m3": 0.0,
+              "traced_polygon_area_drift_m2": -5.927231713013712e-06,
+              "methods": {
+                "native_moments_centred": {
+                  "infeasible_moment_excess_m3": 8.587888492660864e-06,
+                  "infeasible_moment_cells": 30,
+                  "area_l1_m2": 0.0012490917630909818,
+                  "moment_increment_l1_m3": 8.316643753411047e-05,
+                  "area_drift_m2": -1.4907779871675686e-18,
+                  "below_zero_m2": 6.776263578034403e-21,
+                  "above_capacity_m2": 3.6893231525336745e-14
+                },
+                "native_moments_donor_tangent": {
+                  "infeasible_moment_excess_m3": 7.675799345719141e-06,
+                  "infeasible_moment_cells": 30,
+                  "area_l1_m2": 0.0012490917630909818,
+                  "moment_increment_l1_m3": 8.057221360482113e-05,
+                  "area_drift_m2": -1.4907779871675686e-18,
+                  "below_zero_m2": 6.776263578034403e-21,
+                  "above_capacity_m2": 3.6893231525336745e-14
+                }
+              }
+            },
+            {
+              "dt_s": 0.024755663938524106,
+              "polygon_refinement_area_l1_m2": 0.0,
+              "polygon_refinement_moment_l1_m3": 0.0,
+              "traced_polygon_area_drift_m2": 9.470679355290138e-06,
+              "methods": {
+                "native_moments_centred": {
+                  "infeasible_moment_excess_m3": 8.907868845501164e-07,
+                  "infeasible_moment_cells": 22,
+                  "area_l1_m2": 0.0005056059905848039,
+                  "moment_increment_l1_m3": 3.1125442214457846e-05,
+                  "area_drift_m2": -1.6263032587282567e-19,
+                  "below_zero_m2": 0.0,
+                  "above_capacity_m2": 1.844531472006139e-14
+                },
+                "native_moments_donor_tangent": {
+                  "infeasible_moment_excess_m3": 8.901248060199003e-07,
+                  "infeasible_moment_cells": 22,
+                  "area_l1_m2": 0.0005056059905848039,
+                  "moment_increment_l1_m3": 3.112932562304838e-05,
+                  "area_drift_m2": -1.6263032587282567e-19,
+                  "below_zero_m2": 0.0,
+                  "above_capacity_m2": 1.844531472006139e-14
+                }
+              }
+            },
+            {
+              "dt_s": 0.012377831969262053,
+              "polygon_refinement_area_l1_m2": 0.0,
+              "polygon_refinement_moment_l1_m3": 0.0,
+              "traced_polygon_area_drift_m2": 1.650380638616896e-05,
+              "methods": {
+                "native_moments_centred": {
+                  "infeasible_moment_excess_m3": 1.1507082378162167e-07,
+                  "infeasible_moment_cells": 14,
+                  "area_l1_m2": 0.00019709621880796218,
+                  "moment_increment_l1_m3": 1.2966692871369734e-05,
+                  "area_drift_m2": -1.2197274440461925e-19,
+                  "below_zero_m2": 6.776263578034403e-21,
+                  "above_capacity_m2": 9.221789998292707e-15
+                },
+                "native_moments_donor_tangent": {
+                  "infeasible_moment_excess_m3": 1.1518777209882785e-07,
+                  "infeasible_moment_cells": 14,
+                  "area_l1_m2": 0.00019709621880796218,
+                  "moment_increment_l1_m3": 1.2966695932682871e-05,
+                  "area_drift_m2": -1.2197274440461925e-19,
+                  "below_zero_m2": 6.776263578034403e-21,
+                  "above_capacity_m2": 9.221789998292707e-15
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "cpd": 16,
+      "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+      "velocity_time_s": 3.0,
+      "groups": {
+        "TP2D": {
+          "files_sha256": {
+            "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+            "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+          },
+          "runs": [
+            {
+              "dt_s": 0.023981086126679447,
+              "polygon_refinement_area_l1_m2": 0.0,
+              "polygon_refinement_moment_l1_m3": 0.0,
+              "traced_polygon_area_drift_m2": -1.2069414271925787e-06,
+              "methods": {
+                "native_moments_centred": {
+                  "infeasible_moment_excess_m3": 1.4494524648924352e-06,
+                  "infeasible_moment_cells": 64,
+                  "area_l1_m2": 0.0005560873739761073,
+                  "moment_increment_l1_m3": 1.9272210695312117e-05,
+                  "area_drift_m2": 2.574980159653073e-19,
+                  "below_zero_m2": 1.6940658945086007e-21,
+                  "above_capacity_m2": 1.0693052346355536e-14
+                },
+                "native_moments_donor_tangent": {
+                  "infeasible_moment_excess_m3": 1.4407987186972712e-06,
+                  "infeasible_moment_cells": 66,
+                  "area_l1_m2": 0.0005560873739761073,
+                  "moment_increment_l1_m3": 1.9236156497440526e-05,
+                  "area_drift_m2": 2.574980159653073e-19,
+                  "below_zero_m2": 1.6940658945086007e-21,
+                  "above_capacity_m2": 1.0693052346355536e-14
+                }
+              }
+            },
+            {
+              "dt_s": 0.011990543063339723,
+              "polygon_refinement_area_l1_m2": 0.0,
+              "polygon_refinement_moment_l1_m3": 0.0,
+              "traced_polygon_area_drift_m2": -5.139921216707605e-07,
+              "methods": {
+                "native_moments_centred": {
+                  "infeasible_moment_excess_m3": 1.3873542485906297e-07,
+                  "infeasible_moment_cells": 49,
+                  "area_l1_m2": 0.00017076661362231752,
+                  "moment_increment_l1_m3": 5.395793831945257e-06,
+                  "area_drift_m2": 1.8973538018496328e-19,
+                  "below_zero_m2": 0.0,
+                  "above_capacity_m2": 5.345984072091525e-15
+                },
+                "native_moments_donor_tangent": {
+                  "infeasible_moment_excess_m3": 1.3919535130044192e-07,
+                  "infeasible_moment_cells": 53,
+                  "area_l1_m2": 0.00017076661362231752,
+                  "moment_increment_l1_m3": 5.399418503617832e-06,
+                  "area_drift_m2": 1.8973538018496328e-19,
+                  "below_zero_m2": 0.0,
+                  "above_capacity_m2": 5.345984072091525e-15
+                }
+              }
+            },
+            {
+              "dt_s": 0.005995271531669862,
+              "polygon_refinement_area_l1_m2": 0.0,
+              "polygon_refinement_moment_l1_m3": 0.0,
+              "traced_polygon_area_drift_m2": -7.646646897869637e-07,
+              "methods": {
+                "native_moments_centred": {
+                  "infeasible_moment_excess_m3": 1.548184267517384e-08,
+                  "infeasible_moment_cells": 31,
+                  "area_l1_m2": 7.122448423510542e-05,
+                  "moment_increment_l1_m3": 1.8776419739500774e-06,
+                  "area_drift_m2": -7.521652571618187e-19,
+                  "below_zero_m2": 4.235164736271502e-22,
+                  "above_capacity_m2": 2.671257312569786e-15
+                },
+                "native_moments_donor_tangent": {
+                  "infeasible_moment_excess_m3": 1.5697308504436155e-08,
+                  "infeasible_moment_cells": 32,
+                  "area_l1_m2": 7.122448423510542e-05,
+                  "moment_increment_l1_m3": 1.8778936055662522e-06,
+                  "area_drift_m2": -7.521652571618187e-19,
+                  "below_zero_m2": 4.235164736271502e-22,
+                  "above_capacity_m2": 2.671257312569786e-15
+                }
+              }
+            }
+          ]
+        },
+        "FreeLIFE": {
+          "files_sha256": {
+            "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+            "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+          },
+          "runs": [
+            {
+              "dt_s": 0.023981086126679447,
+              "polygon_refinement_area_l1_m2": 3.7725092467409105e-05,
+              "polygon_refinement_moment_l1_m3": 7.96967029760403e-07,
+              "traced_polygon_area_drift_m2": 6.595123147438495e-06,
+              "methods": {
+                "native_moments_centred": {
+                  "infeasible_moment_excess_m3": 1.970233349411592e-06,
+                  "infeasible_moment_cells": 49,
+                  "area_l1_m2": 0.0008068422133607041,
+                  "moment_increment_l1_m3": 2.967082274891442e-05,
+                  "area_drift_m2": -8.876905287225068e-19,
+                  "below_zero_m2": 0.0,
+                  "above_capacity_m2": 1.0790847382313729e-14
+                },
+                "native_moments_donor_tangent": {
+                  "infeasible_moment_excess_m3": 1.9123880838126355e-06,
+                  "infeasible_moment_cells": 52,
+                  "area_l1_m2": 0.0008068422133607041,
+                  "moment_increment_l1_m3": 2.954384245231547e-05,
+                  "area_drift_m2": -8.876905287225068e-19,
+                  "below_zero_m2": 0.0,
+                  "above_capacity_m2": 1.0790847382313729e-14
+                }
+              }
+            },
+            {
+              "dt_s": 0.011990543063339723,
+              "polygon_refinement_area_l1_m2": 2.0058523355197792e-05,
+              "polygon_refinement_moment_l1_m3": 4.1972797500726873e-07,
+              "traced_polygon_area_drift_m2": 1.9865149597129986e-06,
+              "methods": {
+                "native_moments_centred": {
+                  "infeasible_moment_excess_m3": 2.670929426101022e-07,
+                  "infeasible_moment_cells": 43,
+                  "area_l1_m2": 0.0003898528247347287,
+                  "moment_increment_l1_m3": 1.2123752504607789e-05,
+                  "area_drift_m2": 4.37069000783219e-19,
+                  "below_zero_m2": 0.0,
+                  "above_capacity_m2": 5.394556329418876e-15
+                },
+                "native_moments_donor_tangent": {
+                  "infeasible_moment_excess_m3": 2.6005901591752487e-07,
+                  "infeasible_moment_cells": 43,
+                  "area_l1_m2": 0.0003898528247347287,
+                  "moment_increment_l1_m3": 1.2117636435056763e-05,
+                  "area_drift_m2": 4.37069000783219e-19,
+                  "below_zero_m2": 0.0,
+                  "above_capacity_m2": 5.394556329418876e-15
+                }
+              }
+            },
+            {
+              "dt_s": 0.005995271531669862,
+              "polygon_refinement_area_l1_m2": 1.005757959993766e-05,
+              "polygon_refinement_moment_l1_m3": 2.1676418842791542e-07,
+              "traced_polygon_area_drift_m2": -5.482042752808901e-07,
+              "methods": {
+                "native_moments_centred": {
+                  "infeasible_moment_excess_m3": 2.4122087656128947e-08,
+                  "infeasible_moment_cells": 21,
+                  "area_l1_m2": 0.0001949794198603516,
+                  "moment_increment_l1_m3": 5.535056510733054e-06,
+                  "area_drift_m2": -5.488773498207866e-19,
+                  "below_zero_m2": 1.3234889800848443e-23,
+                  "above_capacity_m2": 2.6957602816679582e-15
+                },
+                "native_moments_donor_tangent": {
+                  "infeasible_moment_excess_m3": 2.411047105099835e-08,
+                  "infeasible_moment_cells": 21,
+                  "area_l1_m2": 0.0001949794198603516,
+                  "moment_increment_l1_m3": 5.535037397997668e-06,
+                  "area_drift_m2": -5.488773498207866e-19,
+                  "below_zero_m2": 1.3234889800848443e-23,
+                  "above_capacity_m2": 2.6957602816679582e-15
+                }
+              }
+            }
+          ]
+        },
+        "MooNMD": {
+          "files_sha256": {
+            "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+            "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+          },
+          "runs": [
+            {
+              "dt_s": 0.023981086126679447,
+              "polygon_refinement_area_l1_m2": 1.4746081098626191e-05,
+              "polygon_refinement_moment_l1_m3": 3.4438851923050647e-07,
+              "traced_polygon_area_drift_m2": 4.2047440053358715e-06,
+              "methods": {
+                "native_moments_centred": {
+                  "infeasible_moment_excess_m3": 1.3924083022213859e-06,
+                  "infeasible_moment_cells": 56,
+                  "area_l1_m2": 0.000943966284987365,
+                  "moment_increment_l1_m3": 2.476785139588751e-05,
+                  "area_drift_m2": -1.8973538018496328e-19,
+                  "below_zero_m2": 0.0,
+                  "above_capacity_m2": 1.0589619459100419e-14
+                },
+                "native_moments_donor_tangent": {
+                  "infeasible_moment_excess_m3": 1.3915231734864625e-06,
+                  "infeasible_moment_cells": 56,
+                  "area_l1_m2": 0.000943966284987365,
+                  "moment_increment_l1_m3": 2.4740531832887148e-05,
+                  "area_drift_m2": -1.8973538018496328e-19,
+                  "below_zero_m2": 0.0,
+                  "above_capacity_m2": 1.0589619459100419e-14
+                }
+              }
+            },
+            {
+              "dt_s": 0.011990543063339723,
+              "polygon_refinement_area_l1_m2": 2.0385733252571144e-05,
+              "polygon_refinement_moment_l1_m3": 3.8632748471664797e-07,
+              "traced_polygon_area_drift_m2": -1.2246248725088801e-06,
+              "methods": {
+                "native_moments_centred": {
+                  "infeasible_moment_excess_m3": 1.544036205093659e-07,
+                  "infeasible_moment_cells": 46,
+                  "area_l1_m2": 0.0003481579113968886,
+                  "moment_increment_l1_m3": 8.536058444847973e-06,
+                  "area_drift_m2": 2.981555974335137e-19,
+                  "below_zero_m2": 8.470329472543003e-22,
+                  "above_capacity_m2": 5.294159208246718e-15
+                },
+                "native_moments_donor_tangent": {
+                  "infeasible_moment_excess_m3": 1.5356907961555503e-07,
+                  "infeasible_moment_cells": 46,
+                  "area_l1_m2": 0.0003481579113968886,
+                  "moment_increment_l1_m3": 8.526378590876857e-06,
+                  "area_drift_m2": 2.981555974335137e-19,
+                  "below_zero_m2": 8.470329472543003e-22,
+                  "above_capacity_m2": 5.294159208246718e-15
+                }
+              }
+            },
+            {
+              "dt_s": 0.005995271531669862,
+              "polygon_refinement_area_l1_m2": 1.405057576242762e-05,
+              "polygon_refinement_moment_l1_m3": 2.658465669707636e-07,
+              "traced_polygon_area_drift_m2": -1.968240615783949e-06,
+              "methods": {
+                "native_moments_centred": {
+                  "infeasible_moment_excess_m3": 1.8541513987863228e-08,
+                  "infeasible_moment_cells": 24,
+                  "area_l1_m2": 0.00014753386490828763,
+                  "moment_increment_l1_m3": 3.3547617281421187e-06,
+                  "area_drift_m2": -1.260385025514399e-18,
+                  "below_zero_m2": 0.0,
+                  "above_capacity_m2": 2.645453300864631e-15
+                },
+                "native_moments_donor_tangent": {
+                  "infeasible_moment_excess_m3": 1.7633081101160357e-08,
+                  "infeasible_moment_cells": 24,
+                  "area_l1_m2": 0.00014753386490828763,
+                  "moment_increment_l1_m3": 3.352859494609381e-06,
+                  "area_drift_m2": -1.260385025514399e-18,
+                  "below_zero_m2": 0.0,
+                  "above_capacity_m2": 2.645453300864631e-15
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "translation": {
+    "16": {
+      "centred": {
+        "outbound": {
+          "relative_area_l1": 0.694596607751114,
+          "centred_moment_l1_cells": 0.17543034862643536,
+          "relative_mass_drift": 0.0,
+          "gas_below_half_fraction": 1.0
+        },
+        "returned": {
+          "relative_area_l1": 0.47850842435402235,
+          "centred_moment_l1_cells": 0.251609548618203,
+          "relative_mass_drift": 6.661338147750939e-16,
+          "gas_below_half_fraction": 1.0000000000000007
+        }
+      },
+      "donor_tangent": {
+        "outbound": {
+          "relative_area_l1": 0.7115571262168858,
+          "centred_moment_l1_cells": 0.17911654631821292,
+          "relative_mass_drift": 0.0,
+          "gas_below_half_fraction": 1.0
+        },
+        "returned": {
+          "relative_area_l1": 0.4942483223045029,
+          "centred_moment_l1_cells": 0.2554611387331079,
+          "relative_mass_drift": 0.0,
+          "gas_below_half_fraction": 1.0
+        }
+      },
+      "remapped_moments": {
+        "outbound": {
+          "relative_area_l1": 0.4535581698011988,
+          "centred_moment_l1_cells": 0.13044236055106218,
+          "relative_mass_drift": 1.1102230246251565e-15,
+          "gas_below_half_fraction": 0.5558268907726458
+        },
+        "returned": {
+          "relative_area_l1": 0.5179217440110017,
+          "centred_moment_l1_cells": 0.16333383074526076,
+          "relative_mass_drift": -2.220446049250313e-16,
+          "gas_below_half_fraction": 0.9999999999999998
+        }
+      },
+      "remapped_plic": {
+        "outbound": {
+          "relative_area_l1": 0.6198953884869416,
+          "centred_moment_l1_cells": 0.32436536288361467,
+          "relative_mass_drift": 8.881784197001252e-16,
+          "gas_below_half_fraction": 0.24239376914163044
+        },
+        "returned": {
+          "relative_area_l1": 0.44041616830867814,
+          "centred_moment_l1_cells": 0.24651236316590777,
+          "relative_mass_drift": 8.881784197001252e-16,
+          "gas_below_half_fraction": 0.34172444641098726
+        }
+      }
+    },
+    "32": {
+      "remapped_moments": {
+        "outbound": {
+          "relative_area_l1": 0.08636639350064752,
+          "centred_moment_l1_cells": 0.030125493882189915,
+          "relative_mass_drift": 2.220446049250313e-16,
+          "gas_below_half_fraction": 0.2709265403779126
+        },
+        "returned": {
+          "relative_area_l1": 0.13307773196395656,
+          "centred_moment_l1_cells": 0.045629185515905904,
+          "relative_mass_drift": -4.440892098500626e-16,
+          "gas_below_half_fraction": 0.28540317474250726
+        }
+      },
+      "remapped_plic": {
+        "outbound": {
+          "relative_area_l1": 0.22893046257906174,
+          "centred_moment_l1_cells": 0.0743662503254217,
+          "relative_mass_drift": 0.0,
+          "gas_below_half_fraction": 0.2777357780389951
+        },
+        "returned": {
+          "relative_area_l1": 0.25241498968751747,
+          "centred_moment_l1_cells": 0.09095996243064376,
+          "relative_mass_drift": 2.220446049250313e-16,
+          "gas_below_half_fraction": 0.26141015958981745
+        }
+      }
+    },
+    "64": {
+      "remapped_moments": {
+        "outbound": {
+          "relative_area_l1": 0.016259038299104783,
+          "centred_moment_l1_cells": 0.0061526712382976795,
+          "relative_mass_drift": 2.220446049250313e-16,
+          "gas_below_half_fraction": 0.13048550863700276
+        },
+        "returned": {
+          "relative_area_l1": 0.022184566720141245,
+          "centred_moment_l1_cells": 0.008011605173814313,
+          "relative_mass_drift": -2.220446049250313e-16,
+          "gas_below_half_fraction": 0.1300598874038611
+        }
+      },
+      "remapped_plic": {
+        "outbound": {
+          "relative_area_l1": 0.06423079663947988,
+          "centred_moment_l1_cells": 0.022404498353492695,
+          "relative_mass_drift": 2.220446049250313e-16,
+          "gas_below_half_fraction": 0.12885408030028797
+        },
+        "returned": {
+          "relative_area_l1": 0.11274938967140706,
+          "centred_moment_l1_cells": 0.0339945861997754,
+          "relative_mass_drift": 2.220446049250313e-16,
+          "gas_below_half_fraction": 0.135581315788009
+        }
+      }
+    }
+  },
+  "cycles": {
+    "8": {
+      "height_facet": {
+        "steps": 168,
+        "stretch": 0.04,
+        "quadrupole_rms": 0.42049809053827136,
+        "terminal_energy": {
+          "time_s": 0.160318728770233,
+          "deformation_rate_per_s": 0.7421246279137226,
+          "kinetic_over_initial_excess": 19.14994029573096,
+          "mode_over_initial_excess": 0.1861656407133078,
+          "residual_over_initial_excess": 18.963774655017655
+        }
+      },
+      "moment_donor_tangent": {
+        "steps": 168,
+        "stretch": 0.04,
+        "quadrupole_rms": 0.4204948516890449,
+        "terminal_energy": {
+          "time_s": 0.160318728770233,
+          "deformation_rate_per_s": 0.7421314497999763,
+          "kinetic_over_initial_excess": 19.149959290997042,
+          "mode_over_initial_excess": 0.18616906333698766,
+          "residual_over_initial_excess": 18.963790227660056
+        }
+      }
+    },
+    "16": {
+      "height_facet": {
+        "steps": 432,
+        "stretch": 0.04,
+        "quadrupole_rms": 0.52891852459539,
+        "terminal_energy": {
+          "time_s": 0.160318728770233,
+          "deformation_rate_per_s": 0.1346266870757844,
+          "kinetic_over_initial_excess": 50.36317548750942,
+          "mode_over_initial_excess": 0.006896551397362996,
+          "residual_over_initial_excess": 50.356278936112055
+        }
+      }
+    }
+  },
+  "hysing": {},
+  "translation_source": {
+    "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+    "files_sha256": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "satellite": {
+      "area_m2": 0.0011050826606691002,
+      "centroid_x_m": 0.20457772774512414,
+      "centroid_y_m": 0.6147377653458025
+    },
+    "shift_per_axis_m": 0.0625,
+    "courant_per_axis": 0.25
+  }
+}

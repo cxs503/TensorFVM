@@ -92,6 +92,7 @@ def compare(donor, corrected=None):
             "cpd",
             "exact_disc",
             "exact_start_moments",
+            "transport_donor_moment",
             "start_s",
             "end_s",
             "source",
@@ -173,6 +174,8 @@ def compare(donor, corrected=None):
                 dict(time_s=f["time_s"], **f[difference]) for f in hist
             ],
         )
+    if donor.get("transport_donor_moment"):
+        result["transport_donor_moment"] = True
     if phase:
         if donor.get("reference_holdout") is not None:
             result["reference_holdout"] = donor["reference_holdout"]

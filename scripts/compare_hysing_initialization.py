@@ -99,6 +99,8 @@ def compare_phase_runs(sampled, integrated, directory):
         "phase_curvature", "height_facet"
     ):
         raise ValueError("inconsistent phase curvature")
+    if sampled.get("transport_donor_moment", False) != integrated.get("transport_donor_moment", False):
+        raise ValueError("inconsistent transverse donor moment")
     controls = (
         "cpd",
         "start_s",
