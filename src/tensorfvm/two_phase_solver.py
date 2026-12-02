@@ -192,7 +192,12 @@ class TwoPhaseConfig:
     record_plic_fluxes: bool = False
     plic_reconstruction: str = "youngs"
 
+    # Interior shear viscosity at the intersection of four cell quadrants.
+    harmonic_vertex_viscosity: bool = False
+
     def __post_init__(self):
+        if self.harmonic_vertex_viscosity and not self.conservative_viscous_stress:
+            raise ValueError("harmonic_vertex_viscosity requires conservative_viscous_stress")
         if self.plic_reconstruction not in ("youngs", "elvira"):
             raise ValueError("plic_reconstruction must be youngs or elvira")
         if self.conservative_viscous_stress and not self.hysing_walls:
@@ -853,7 +858,14 @@ class TwoPhaseSolver:
     def _stress_viscosities(self):
         """Vertex viscosities inside the box and at its two no-slip lids."""
         mu = self.mu_field
-        vertex = 0.25 * (mu[:-1, :-1] + mu[1:, :-1] + mu[:-1, 1:] + mu[1:, 1:])
+        if self.tp.harmonic_vertex_viscosity:
+            quadrants = torch.stack((mu[:-1, :-1], mu[1:, :-1], mu[:-1, 1:], mu[1:, 1:]))
+            smallest = quadrants.amin(dim=0)
+            # Scale the reciprocals and take the zero-viscosity limit explicitly.
+            safe = torch.where(quadrants > 0, quadrants, 1.)
+            vertex = 4 * smallest / (smallest / safe).sum(dim=0).clamp_min(1.)
+        else:
+            vertex = 0.25 * (mu[:-1, :-1] + mu[1:, :-1] + mu[:-1, 1:] + mu[1:, 1:])
         lids = 0.5 * (mu[[0, -1], :-1] + mu[[0, -1], 1:])
         return vertex, lids
 

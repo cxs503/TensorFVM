@@ -101,9 +101,10 @@ def test_variable_viscosity_shear_supplies_body_acceleration(monkeypatch):
     s.step(dt)
 
 
-def test_stress_work_and_stable_step_on_heterogeneous_rectangle():
+@pytest.mark.parametrize("harmonic", [False, True])
+def test_stress_work_and_stable_step_on_heterogeneous_rectangle(harmonic):
     cfg = TwoPhaseConfig(enabled=True, top_atmosphere=False, sealed_pressure_gauge=True,
-                         hysing_walls=True, conservative_viscous_stress=True,
+                         hysing_walls=True, conservative_viscous_stress=True, harmonic_vertex_viscosity=harmonic,
                          mu_liquid=4., mu_gas=0.1, rho_liquid=100., rho_gas=1.)
     s = TwoPhaseSolver(GridConfig(nx=5, ny=4, length=2., height=1.), cfg)
     s.set_alpha(torch.rand(s.alpha.shape, generator=torch.Generator().manual_seed(32),
@@ -200,3 +201,37 @@ def test_split_dual_packet_preserves_momentum_and_extrema(order, flow):
         assert abs(component["relative_momentum_change"]) < 1e-14
         assert component["minimum"] >= -1e-14
         assert component["maximum"] <= 1. + 1e-14
+
+
+@pytest.mark.parametrize("ratio", [1., 10., 100.])
+@pytest.mark.parametrize("axis", ["x", "y"])
+@pytest.mark.parametrize("harmonic", [False, True])
+def test_layered_shear_transmits_uniform_traction(ratio, axis, harmonic):
+    # Two fluids transmit the same unit shear traction. Piecewise-linear
+    # tangential velocity is continuous at the cell-aligned material interface.
+    s = sealed_solver(16, conservative_viscous_stress=True, harmonic_vertex_viscosity=harmonic)
+    s.tp.mu_liquid = s.props.mu_liquid = ratio
+    n, h = (s.nx, s.dx) if axis == "x" else (s.ny, s.dy)
+    position = (torch.arange(n, dtype=s.u.dtype) + .5 - n/2) * h
+    velocity = torch.where(position > 0, position/ratio, position)
+    if axis == "x":
+        s.set_alpha((position > 0).expand_as(s.alpha).to(s.alpha))
+        s.v[:] = velocity
+    else:
+        s.set_alpha((position[:, None] > 0).expand_as(s.alpha).to(s.alpha))
+        s.u[:] = velocity[:, None]
+    fu, fv = s._hysing_stress_forces(s.u, s.v)
+    force = fv[s.ny//2-1, :] if axis == "x" else fu[:, s.nx//2-1]
+    # Integrate the discrete force from the adjacent pure cell to the interface.
+    defect = force[n//2-1].item() * h
+    expected = 0. if harmonic else (ratio-1.)**2 / (4.*ratio)
+    assert defect == pytest.approx(expected, abs=1e-13)
+    assert force[n//2].item() * h == pytest.approx(-expected, abs=1e-13)
+
+
+def test_harmonic_shear_has_finite_inviscid_limit():
+    s = sealed_solver(8, conservative_viscous_stress=True, harmonic_vertex_viscosity=True)
+    s.mu_field[:4] = 0.
+    vertex, _ = s._stress_viscosities()
+    assert torch.all(vertex[:4] == 0.)
+    assert torch.all(vertex[4:] == 1.)
