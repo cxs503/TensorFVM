@@ -41,3 +41,5 @@ The bounded and original unsplit branches ran from 2 to 3 s on 58 common steps w
 |---|---:|---:|---:|---:|
 | Unsplit FCT | 238.15 | 69.60 | 284.71 | 202.55 |
 | Bounded FCT | 238.30 | 69.57 | 285.95 | 202.74 |
+
+Repeating the coupled comparison at 32 cells per diameter gives zero difference in gas-field L1, gauge-independent pressure RMS and maximum face velocity at every one of the 119 observations (118 common steps). Both terminal TP2D full-field errors are 128.89 cm² and the skirt L1 is 29.37 cm². Bounding throughflow changed the 16-cell solution slightly and produced identical observed states on this finer mesh. [Refined paired histories and reference digests](artifacts/leg_hysing/throughflow_momentum_history_32.json)
