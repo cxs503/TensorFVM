@@ -362,9 +362,19 @@ def _elvira_normal(alpha):
              - ny[..., None, None]*shifts[:, None])
     area = cut_area(nx[..., None, None], ny[..., None, None], local)
     error = (area - patches[:, None]).square().sum(dim=(-1, -2))
+    # At a reflection-symmetric unresolved interface two distinct slopes
+    # may have indistinguishable 3x3 residuals. Preserve that symmetry when
+    # roundoff perturbs the squared residual instead of switching slopes.
+    minimum = error.amin(dim=1, keepdim=True)
+    residual_tol = 256.*torch.finfo(error.dtype).eps
+    tied = error <= minimum + residual_tol*(minimum.sqrt() + residual_tol)
+    mean = (candidates*tied.unsqueeze(-1)).sum(dim=1)
+    magnitude = mean.norm(dim=1, keepdim=True)
+    fitted = torch.where(magnitude > residual_tol, mean/magnitude.clamp_min(residual_tol), initial)
     best = error.argmin(dim=1)
+    selected = candidates[torch.arange(len(best), device=alpha.device), best]
     result = youngs.clone()
-    result[active] = candidates[torch.arange(len(best), device=alpha.device), best]
+    result[active] = torch.where((tied.sum(dim=1) > 1)[:, None], fitted, selected)
     return result
 
 

@@ -48,3 +48,16 @@ def test_elvira_transports_a_plane_at_noninteger_courant_numbers(order):
     moved = advect_plic(initial, u, v, 1., 1., 1., order=order, reconstruction="elvira")
     exact = clipped_plane(nx, ny, c + nx*0.31 - ny*0.27)
     torch.testing.assert_close(moved[3:-3, 3:-3], exact[3:-3, 3:-3], rtol=0., atol=3e-14)
+
+
+def test_mirrored_equal_residual_slopes_preserve_reflection():
+    from tensorfvm.vof_plic import reconstruct
+
+    # At this unresolved tip the best left and right ELVIRA slopes are
+    # opposite. Roundoff in an adjoining almost-full cell cannot resolve them.
+    alpha = torch.ones((7, 7), dtype=torch.float64)
+    alpha[3, 3], alpha[4, 3] = .99896580290765, .97399557834785
+    alpha[3, 2] -= 1.5e-15
+    for field in (alpha, alpha.flip(1)):
+        normal, _ = reconstruct(field, method="elvira")
+        torch.testing.assert_close(normal[3, 3], alpha.new_tensor([0., 1.]), rtol=0., atol=1.e-12)
