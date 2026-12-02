@@ -894,13 +894,15 @@ def _translate_band_region(n, lower, upper, x_cells, y_cells, weight=None, cross
 
 
 def translate_periodic_moments(fraction, moments, x_cells, y_cells, *, detect_bands=True, flux_ledger=None,
-                               face_fluxes=False):
+                               face_fluxes=False, uniform_residual=False):
     """Conservatively translate arbitrary realizable cell area and vector moments.
 
     A moment-aligned half-plane and its reflection have the same area and
     opposite moments. A convex mixture realizes any feasible moment on this
     radial line and has density between zero and one. When a straight band
     reproduces the measured moments, its two interfaces can be used instead.
+    With uniform_residual, mix the supporting half-plane with constant cell
+    density instead of its reflection where a fitted band is unavailable.
     Each occupied part is remapped into the receiving cell frame. An optional
     ledger records signed x and y periodic crossings in cell volumes. Set
     face_fluxes=True for the signed occupied-phase transfer on each staggered
@@ -914,7 +916,7 @@ def translate_periodic_moments(fraction, moments, x_cells, y_cells, *, detect_ba
     m = moments.to(dtype=f.dtype,device=f.device)
     if not bool(torch.isfinite(m).all()):
         raise ValueError("first moments must be finite")
-    regions = _moment_regions(f,m,detect_bands)
+    regions = _moment_regions(f,m,detect_bands,uniform_residual)
     if face_fluxes and (flux_ledger is None or max(abs(x_cells),abs(y_cells)) > 1.):
         raise ValueError("face fluxes require a ledger and displacement of at most one cell per axis")
     crossings = None if flux_ledger is None else f.new_zeros(2)
@@ -940,7 +942,7 @@ def translate_periodic_moments(fraction, moments, x_cells, y_cells, *, detect_ba
     return area.clamp(0.,1.),first
 
 
-def _moment_regions(f,m,detect_bands):
+def _moment_regions(f,m,detect_bands,uniform_residual=False):
     backup = f.new_tensor([1.,0.]).expand(*f.shape,2)
     normal = moment_aligned_normal(f,m,backup)
     extreme = cut_centered_moments(f,normal)
@@ -948,13 +950,12 @@ def _moment_regions(f,m,detect_bands):
     magnitude = m.norm(dim=-1)
     if bool((magnitude > maximum+64*torch.finfo(f.dtype).eps).any()):
         raise ValueError("vector first moment is outside the attainable range for this area")
-    mix = .5*(1.+(magnitude / maximum.clamp_min(torch.finfo(f.dtype).tiny)).clamp_max(1.))
+    radial = (magnitude / maximum.clamp_min(torch.finfo(f.dtype).tiny)).clamp_max(1.)
+    mix = radial if uniform_residual else .5*(1.+radial)
     mix = torch.where((f==0.) | (f==1.),1.,mix)
     low = normal.clamp_max(0.).sum(-1)
     high = plane_constant(f,normal,eps=0.)
     other = -normal
-    other_low = other.clamp_max(0.).sum(-1)
-    other_high = plane_constant(f,other,eps=0.)
     if detect_bands:
         est,valid = estimate_band_normal(f,m,periodic=True)
         if bool(valid.any()):
@@ -969,7 +970,13 @@ def _moment_regions(f,m,detect_bands):
             normal = torch.where(selected[...,None],est,normal)
             low[selected],high[selected] = lower[accept],upper[accept]
             mix[selected] = 1.
-    return (normal,low,high,mix),(other,other_low,other_high,1.-mix)
+    if uniform_residual:
+        # Mixing a supporting cut with constant density f preserves the
+        # prescribed area and scales its extreme moment by the radial weight.
+        residual = (backup,torch.zeros_like(f),torch.ones_like(f),f*(1.-mix))
+    else:
+        residual = (other,other.clamp_max(0.).sum(-1),plane_constant(f,other,eps=0.),1.-mix)
+    return (normal,low,high,mix),residual
 
 
 def _sheared_band_piece(normal, lower, upper, displacement, slope, shift):
@@ -1010,7 +1017,7 @@ def _sheared_band_piece(normal, lower, upper, displacement, slope, shift):
     return area,torch.stack((mx,my),dim=-1)
 
 
-def moment_face_transfers(fraction, moments, face_displacements, *, axis, detect_bands=True):
+def moment_face_transfers(fraction, moments, face_displacements, *, axis, detect_bands=True, uniform_residual=False):
     """Integrate two signed streams on interior MAC faces of an occupied phase.
 
     Displacements are normal Courant numbers at both endpoints, in increasing
@@ -1034,7 +1041,7 @@ def moment_face_transfers(fraction, moments, face_displacements, *, axis, detect
     first,last = disp[:,1:-1].unbind(-1)
     slope = last-first
     result = {}
-    regions = _moment_regions(f,m,detect_bands)
+    regions = _moment_regions(f,m,detect_bands,uniform_residual)
     for name,donor,shift in (("positive",slice(None,-1),1),("negative",slice(1,None),-1)):
         area = torch.zeros_like(first)
         moment = torch.zeros((*area.shape,2),dtype=f.dtype,device=f.device)
@@ -1053,7 +1060,7 @@ def moment_face_transfers(fraction, moments, face_displacements, *, axis, detect
 
 
 def shear_periodic_moments(fraction, moments, edge_displacements, *, axis=1, detect_bands=True, flux_ledger=None,
-                           face_fluxes=False):
+                           face_fluxes=False, uniform_residual=False):
     """Remap area and vector moments by a conservative piecewise-affine shear.
 
     For axis=1 the x displacement in cell units is specified on each of
@@ -1089,7 +1096,7 @@ def shear_periodic_moments(fraction, moments, edge_displacements, *, axis=1, det
     area = torch.zeros_like(f)
     moment = torch.zeros_like(m)
     cols = torch.arange(nx,device=f.device)
-    regions = _moment_regions(f,m,detect_bands)
+    regions = _moment_regions(f,m,detect_bands,uniform_residual)
     full = f==1.
     crossings = f.new_zeros(2) if flux_ledger is not None else None
     unit_n = torch.stack((torch.ones_like(left),torch.zeros_like(left)),dim=-1)
@@ -1145,6 +1152,7 @@ def rotate_periodic_moments(
     *,
     cell_size=(1.0, 1.0),
     max_edge_displacement=0.75,
+    uniform_residual=False,
     flux_ledger=None,
 ):
     """Transport area and centred unit-cell moments by rigid rotation in a padded periodic box.
@@ -1205,6 +1213,7 @@ def rotate_periodic_moments(
                     axis=axis,
                     flux_ledger=ledger,
                     face_fluxes=ledger is not None,
+                    uniform_residual=uniform_residual,
                 )
                 if ledger is not None:
                     for key in total:

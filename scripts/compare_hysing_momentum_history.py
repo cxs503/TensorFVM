@@ -93,6 +93,7 @@ def compare(donor, corrected=None):
             "exact_disc",
             "exact_start_moments",
             "transport_donor_moment",
+            "uniform_residual",
             "start_s",
             "end_s",
             "source",
@@ -174,6 +175,8 @@ def compare(donor, corrected=None):
                 dict(time_s=f["time_s"], **f[difference]) for f in hist
             ],
         )
+    if donor.get("uniform_residual"):
+        result["uniform_residual"] = True
     if donor.get("transport_donor_moment"):
         result["transport_donor_moment"] = True
     if phase:

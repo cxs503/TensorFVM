@@ -79,6 +79,39 @@ def window_inventory(gas, windows, h, moments=None):
     return result
 
 
+def window_step_fluxes(gas, windows, h, ledger=None):
+    """Record inward-positive gas volume at the four edges of fixed reference windows."""
+    rows = []
+    for region, _, info in windows:
+        row, col = region
+        inward = dict.fromkeys(("left","right","bottom","top"),0.)
+        if ledger is not None:
+            xflux,yflux = ledger["gas_flux_x"],ledger["gas_flux_y"]
+            faces = (xflux[row,col.start],-xflux[row,col.stop],
+                     yflux[row.start,col],-yflux[row.stop,col])
+            inward = {name:float(face.sum())*h*h for name,face in zip(inward,faces)}
+        rows.append(dict(side=info["side"],margin_radii=info["margin_radii"],
+                         gas_m2=float(gas[region].sum())*h*h,inward_m2=inward))
+    return rows
+
+
+def summarize_window_fluxes(history, method):
+    """Sum face transfers in time and compare each step with the observed gas change."""
+    first = history[0]["window_fluxes"][method]
+    result = []
+    for i, initial in enumerate(first):
+        rows = [frame["window_fluxes"][method][i] for frame in history]
+        inward = {face:sum(r["inward_m2"][face] for r in rows[1:]) for face in initial["inward_m2"]}
+        errors = [b["gas_m2"]-a["gas_m2"]-sum(b["inward_m2"].values()) for a,b in zip(rows,rows[1:])]
+        peak = max(range(len(rows)),key=lambda j:rows[j]["gas_m2"])
+        result.append(dict(side=initial["side"],margin_radii=initial["margin_radii"],
+                           initial_gas_m2=initial["gas_m2"],terminal_gas_m2=rows[-1]["gas_m2"],
+                           peak_gas_m2=rows[peak]["gas_m2"],peak_time_s=history[peak]["time_s"],
+                           inward_m2=inward,total_balance_residual_m2=sum(errors),
+                           max_step_residual_m2=max(map(abs,errors),default=0.)))
+    return result
+
+
 def sample(outlines, n, thresholds=(0.1, 0.5)):
     h = 0.5 / n
     # Each polygon keeps its identity even if thresholding joins it to its neighbour.

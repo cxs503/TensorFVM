@@ -52,14 +52,14 @@ def limit_fluxes(f,face_data,low_tangents=None):
     return limited
 
 
-def trial(f,m,u,v,dt,h, *, compare_limiter=False, limited_fluxes=None, transport_donor_moment=False):
+def trial(f,m,u,v,dt,h, *, compare_limiter=False, limited_fluxes=None, transport_donor_moment=False, uniform_residual=False):
     """Unsplit face balance with the phase velocity source evaluated at the start."""
     source = torch.zeros_like(m)
     faces = []
     low_tangents = {} if transport_donor_moment else None
     for axis,speed in ((1,u),(0,v)):
         displacement = (speed*dt/h)[...,None].expand(*speed.shape,2)
-        led = moment_face_transfers(f,m,displacement,axis=axis)
+        led = moment_face_transfers(f,m,displacement,axis=axis,uniform_residual=uniform_residual)
         interior = (slice(None),slice(1,-1)) if axis==1 else (slice(1,-1),slice(None))
         flux,tangent,low = (torch.zeros_like(speed) for _ in range(3))
         flux[interior] = led["positive"]-led["negative"]

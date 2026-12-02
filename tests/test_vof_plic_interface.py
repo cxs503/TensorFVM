@@ -1295,3 +1295,27 @@ def test_rigid_rotation_transports_physical_centroid_on_rectangular_cells(angle)
         assert ledger["shear_steps"]==0
         torch.testing.assert_close(a,gas)
         torch.testing.assert_close(b,m)
+
+
+def test_uniform_residual_preserves_exact_moments_and_transverse_flux():
+    from tensorfvm.vof_plic import moment_face_transfers, translate_periodic_moments
+
+    f=torch.zeros((5,7),dtype=torch.float64)
+    f[2,3]=.4
+    m=f.new_zeros((*f.shape,2))
+    m[2,3,0]=-.06
+    # Half of a left-aligned strip of width .4 plus a constant density .2.
+    # On the rightmost quarter strip only the constant background contributes.
+    ledger={}
+    new,first=translate_periodic_moments(f,m,.25,0.,uniform_residual=True,detect_bands=False,
+                                        flux_ledger=ledger,face_fluxes=True)
+    assert new[2,4].item()==pytest.approx(.05)
+    assert first[2,4,0].item()==pytest.approx(-.05*.375)
+    assert ledger["gas_flux_x"][2,4].item()==pytest.approx(.05)
+    stream=moment_face_transfers(f,m,f.new_full((5,8,2),.25),axis=1,
+                                 uniform_residual=True,detect_bands=False)
+    assert stream["positive"][2,3].item()==pytest.approx(.05)
+    assert stream["positive_donor_moment"][2,3,0].item()==pytest.approx(.05*.375)
+    unchanged,first=translate_periodic_moments(f,m,0.,0.,uniform_residual=True,detect_bands=False)
+    torch.testing.assert_close(unchanged,f)
+    torch.testing.assert_close(first,m)

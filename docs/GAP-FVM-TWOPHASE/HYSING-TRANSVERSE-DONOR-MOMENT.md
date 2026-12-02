@@ -81,3 +81,18 @@ On the 32-cell parent grid the PLIC centroid displacement error is 0.516 mm afte
 ```sh
 PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_hysing_satellite_rotation.py "$FEATFLOW" --cpd 16 32 64
 ```
+
+### Uniform-density residual in moment reconstruction
+
+An optional reconstruction `uniform_residual=True` mixes the supporting cut with the cell's mean fraction where a resolved band is unavailable. Both parts have the measured area. The uniform part has zero centred moment, so the mixing weight is the ratio of measured moment magnitude to the supporting cut's moment magnitude. The default mixture uses a reflected cut. Translation, shear, rotation and interior face transfer accept the option. An analytic regression checks mass leaving a partially occupied cell and the first moments about both its donor and receiver.
+
+For the rotated TP2D satellite this variation increases outbound/return area errors from 2.81%/3.20% to 3.07%/3.49% at 32 cells per parent diameter. At 64 cells the corresponding changes are 1.14%/1.39% to 1.16%/1.40%. At eight parent cells in coupled Hysing Case 2 it lowers the moment branch's terminal TP2D L1 from 701.36 to 695.29 cm², and the rise-speed RMS outside the reference range from 42.761 to 42.347 mm/s. These contrasting results support retaining the reconstruction as a controlled option. [Rotation at three resolutions](artifacts/leg_hysing/uniform_residual_rotation.json)
+
+### Boundary transfers of satellite gas
+
+With `--window-fluxes` the paired phase driver records gas storage and the inward-positive integrated transfers through each of the four boundaries of each fixed terminal-reference window at every accepted step. For the eight-cell left window expanded by two radii, baseline PLIC starts with 66.19 cm² and finishes with 37.92 cm². The net loss through its upper boundary is 28.26 cm². With transported moments, the corresponding upper-boundary loss is 4.82 cm² and the terminal storage is 62.19 cm². The maximum one-step balance residuals in this window are below 6×10⁻¹¹ cm². A window fixed at the terminal location measures local transport during breakup and can contain other gas earlier in the trajectory. [Both sides, all margins, original digests and terminal errors](artifacts/leg_hysing/satellite_window_fluxes_8.json)
+
+```sh
+python scripts/verify_hysing_satellite_rotation.py "$FEATFLOW" --uniform-residual --cpd 16 32 64
+python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 8 --start 2 --paired-phase --material-momentum --exact-disc --phase-curvature height_parabola --window-fluxes --uniform-residual
+```

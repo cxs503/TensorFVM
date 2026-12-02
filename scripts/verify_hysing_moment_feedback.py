@@ -18,7 +18,7 @@ if __package__:
     from .verify_hysing_moment_history import plic_moments
     from .verify_hysing_moment_step import trial
     from .verify_hysing_reference_grid import fraction_overlap, polygon_cell_moments
-    from .verify_hysing_satellite_sampling import satellite_windows, window_inventory
+    from .verify_hysing_satellite_sampling import satellite_windows, window_inventory, window_step_fluxes, summarize_window_fluxes
 else:
     import hysing_restart
     from verify_hysing_component_mass import component_inventory
@@ -29,10 +29,11 @@ else:
     from verify_hysing_moment_history import plic_moments
     from verify_hysing_moment_step import trial
     from verify_hysing_reference_grid import fraction_overlap, polygon_cell_moments
-    from verify_hysing_satellite_sampling import satellite_windows, window_inventory
+    from verify_hysing_satellite_sampling import satellite_windows, window_inventory, window_step_fluxes, summarize_window_fluxes
 
 
 class FeedbackSolver(TwoPhaseSolver):
+    uniform_residual = False
     transport_donor_moment = False
     mode = "baseline"
     moments = None
@@ -48,7 +49,7 @@ class FeedbackSolver(TwoPhaseSolver):
         if self.mode!="moments":
             return super()._advect_vof(dt)
         fluxes={}
-        _,_,(raw,target)=trial(1.-self.alpha,self.moments,self.u,self.v,dt,self.dx,limited_fluxes=fluxes,transport_donor_moment=self.transport_donor_moment)
+        _,_,(raw,target)=trial(1.-self.alpha,self.moments,self.u,self.v,dt,self.dx,limited_fluxes=fluxes,transport_donor_moment=self.transport_donor_moment,uniform_residual=self.uniform_residual)
         gas=raw.clamp(0.,1.)
         moments,_,pending=repair(gas,target,closest=True)
         if pending:
@@ -109,13 +110,19 @@ def fragment_areas(gas,h):
                  excluded_m2=row["excluded_gas_m2"]) for row in rows]
 
 
-def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2,surface_stress=False,match_work=False,paired_forces=False,sharp_jump=False,paired_momentum=False,multidimensional=False,throughflow=False,material_transport=False,paired_phase=False,exact_disc=False,exact_start_moments=False,checkpoint_dir=None,phase_curvature="height_facet",transport_donor_moment=False):
+def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2,surface_stress=False,match_work=False,paired_forces=False,sharp_jump=False,paired_momentum=False,multidimensional=False,throughflow=False,material_transport=False,paired_phase=False,exact_disc=False,exact_start_moments=False,checkpoint_dir=None,phase_curvature="height_facet",transport_donor_moment=False,window_fluxes=False,uniform_residual=False):
     import copy
     settings = dict(n=n,start=start,corrected=corrected,moment_curvature=moment_curvature,
                     align_moment_normals=align_moment_normals,facet_radius=facet_radius,surface_stress=surface_stress,
                     match_work=match_work,paired_forces=paired_forces,sharp_jump=sharp_jump,paired_momentum=paired_momentum,
                     multidimensional=multidimensional,throughflow=throughflow,material_transport=material_transport,
                     paired_phase=paired_phase,exact_disc=exact_disc,exact_start_moments=exact_start_moments)
+    if uniform_residual:
+        settings["uniform_residual"] = True
+    if window_fluxes:
+        if not paired_phase:
+            raise ValueError("window flux measurement requires paired phase transport")
+        settings["window_fluxes"] = True
     if transport_donor_moment:
         settings["transport_donor_moment"] = True
     if phase_curvature!="height_facet":
@@ -150,6 +157,7 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
     solvers={key:copy.deepcopy(base) for key in keys}
     for key,s in solvers.items():
         s.mode="moments" if key in ("balanced_moments","alternate_momentum") else key
+        s.uniform_residual = uniform_residual
         s.transport_donor_moment = transport_donor_moment
         s.corrected=(not corrected if key=="alternate_momentum" and not multidimensional else corrected)
         s.material_transport=material_transport and (key in ("moments","balanced_moments") or
@@ -185,6 +193,7 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
     if record_history:
         native_tp=next(traces for group,_,traces,_ in native_records if group=="TP2D")
         native=[polygon_gas_loop(points) for points in native_tp]
+    windows = satellite_windows(native_tp,reference["TP2D"][0][0],base.dx,reference["TP2D"][0][1]) if paired_phase else []
     def observe():
         state={}
         for key,s in solvers.items():
@@ -194,6 +203,9 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
                              detached_m2=sum(c["area_m2"] for c in row["components"][1:]),
                              satellites=satellite_offsets(native,row["components"])) for row in inventory]
         frame=dict(time_s=solvers["baseline"].time,methods=state)
+        if window_fluxes:
+            frame["window_fluxes"] = {key:window_step_fluxes(1.-s.alpha,windows,s.dx,
+                s.plic_flux_ledger if snapshots else None) for key,s in solvers.items() if key in ("plic_donor","moments")}
         if paired_phase:
             frame["bubble"] = {key:observe_bubble(s.alpha,s.dx,s.dy,s.v) for key,s in solvers.items()}
         if paired_momentum or paired_phase:
@@ -233,7 +245,6 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
             if path is not None and (steps%8==0 or solvers["baseline"].time==3.):
                 hysing_restart.write_checkpoint(path,dict(states={key:hysing_restart.pack(s) for key,s in solvers.items()},
                     history=json.dumps(snapshots,allow_nan=False), steps=steps,peak_divergence=peak_divergence))
-    windows = satellite_windows(native_tp,reference["TP2D"][0][0],base.dx,reference["TP2D"][0][1]) if paired_phase else []
     output={}
     for key,s in solvers.items():
         f=1.-s.alpha
@@ -246,6 +257,8 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
                          max_velocity_difference_from_baseline_m_s=max(float((getattr(s,k)-getattr(solvers["baseline"],k)).abs().max()) for k in ("u","v")))
         if paired_phase:
             output[key]["satellite_windows"] = window_inventory(f,windows,s.dx,m)
+            if window_fluxes and key in ("plic_donor","moments"):
+                output[key]["window_flux_budget"] = summarize_window_fluxes(snapshots,key)
     reference_holdout = None
     if paired_phase:
         histories = {g:history for g,history,_,_ in native_records}
@@ -253,7 +266,7 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
     for key,s in solvers.items():
         if s.match_work:
             output[key]["work_history"]=s.work_history
-    return dict(cpd=n,transport_donor_moment=transport_donor_moment,phase_curvature=phase_curvature if paired_phase else None,exact_start_moments=exact_start_moments,exact_disc=exact_disc,initial_gas_area_m2=initial_gas_area,paired_phase=paired_phase,reference_holdout=reference_holdout,material_transport=material_transport,throughflow=throughflow or material_transport,multidimensional=multidimensional or throughflow or material_transport,paired_momentum=paired_momentum,sharp_jump=sharp_jump,paired_history=snapshots,match_work=match_work,surface_stress=surface_stress,facet_radius=facet_radius,corrected_momentum=corrected,moment_curvature=moment_curvature or align_moment_normals,aligned_normals=align_moment_normals,start_s=start,end_s=solvers["baseline"].time,steps=steps,methods=output,
+    return dict(cpd=n,uniform_residual=uniform_residual,transport_donor_moment=transport_donor_moment,phase_curvature=phase_curvature if paired_phase else None,exact_start_moments=exact_start_moments,exact_disc=exact_disc,initial_gas_area_m2=initial_gas_area,paired_phase=paired_phase,reference_holdout=reference_holdout,material_transport=material_transport,throughflow=throughflow or material_transport,multidimensional=multidimensional or throughflow or material_transport,paired_momentum=paired_momentum,sharp_jump=sharp_jump,paired_history=snapshots,match_work=match_work,surface_stress=surface_stress,facet_radius=facet_radius,corrected_momentum=corrected,moment_curvature=moment_curvature or align_moment_normals,aligned_normals=align_moment_normals,start_s=start,end_s=solvers["baseline"].time,steps=steps,methods=output,
                 source=SOURCE,reference_fragments={g:fragment_areas(r[0][0],base.dx) for g,r in reference.items()},
                 files_sha256={g:r[1] for g,r in reference.items()})
 
@@ -263,6 +276,8 @@ if __name__=="__main__":
     parser.add_argument("directory",type=Path)
     parser.add_argument("--cpd",type=int,default=16)
     parser.add_argument("--start",type=float,default=2.95)
+    parser.add_argument("--uniform-residual",action="store_true",help="represent unresolved moment density with a uniform residual")
+    parser.add_argument("--window-fluxes",action="store_true",help="integrate signed boundary transfers around the original terminal satellites on every accepted step")
     parser.add_argument("--donor-tangent",action="store_true",help="carry transverse donor moments on the low-order part of limited phase fluxes")
     parser.add_argument("--corrected-momentum",action="store_true",help="apply bounded dual flux correction in both experimental branches")
     parser.add_argument("--moment-curvature",action="store_true",help="orient surface tension facets with the transported phase moments")
@@ -286,4 +301,4 @@ if __name__=="__main__":
     args=parser.parse_args()
     if args.cpd<8 or args.cpd%8 or not 0.<=args.start<3.:
         parser.error("use a multiple of eight cells per diameter and a start time in [0,3)")
-    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius,args.surface_stress,args.match_work,args.paired_forces,args.sharp_jump,args.paired_momentum,args.multidimensional_momentum,args.throughflow_momentum,args.material_momentum,args.paired_phase,args.exact_disc,args.exact_start_moments,args.checkpoint_dir,args.phase_curvature,args.donor_tangent),indent=2,allow_nan=False))
+    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius,args.surface_stress,args.match_work,args.paired_forces,args.sharp_jump,args.paired_momentum,args.multidimensional_momentum,args.throughflow_momentum,args.material_momentum,args.paired_phase,args.exact_disc,args.exact_start_moments,args.checkpoint_dir,args.phase_curvature,args.donor_tangent,args.window_fluxes,args.uniform_residual),indent=2,allow_nan=False))

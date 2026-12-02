@@ -22,8 +22,8 @@ else:
 
 def rotate(points, h, centre_offset, angle, method):
     """Use three affine shears per rotation and clip the rigidly rotated polygon independently."""
-    if method not in ("moments", "plic"):
-        raise ValueError("choose moments or plic")
+    if method not in ("moments", "plic", "uniform_residual"):
+        raise ValueError("unknown rotation method")
     theta = math.radians(angle)
     if not 0.0 < theta <= math.pi / 2:
         raise ValueError("choose a rotation between zero and 90 degrees")
@@ -40,9 +40,9 @@ def rotate(points, h, centre_offset, angle, method):
     for sign in (1.0, -1.0):
         previous = gas
         ledger = {}
-        if method == "moments":
+        if method != "plic":
             gas, m = rotate_periodic_moments(
-                gas, m, sign * theta, (pivot, pivot), flux_ledger=ledger
+                gas, m, sign * theta, (pivot, pivot), flux_ledger=ledger, uniform_residual=method=="uniform_residual"
             )
             steps = ledger["shear_steps"]
         else:
@@ -92,7 +92,7 @@ def rotate(points, h, centre_offset, angle, method):
         else:
             exact_points = initial
         exact, em = polygon_cell_moments([exact_points], n, n, 1.0, 1.0)
-        first = m if method == "moments" else plic_moments(1.0 - gas)
+        first = m if method != "plic" else plic_moments(1.0 - gas)
         y, x = torch.meshgrid(grid[:-1] + 0.5, grid[:-1] + 0.5, indexing="ij")
         xy = torch.stack((x, y), dim=-1)
         centroid = (gas[..., None] * xy + first).sum((0, 1)) / gas.sum()
@@ -120,6 +120,7 @@ if __name__ == "__main__":
     p.add_argument("directory", type=Path)
     p.add_argument("--cpd", type=int, nargs="+", default=[16, 32, 64])
     p.add_argument("--angle", type=float, default=30.0)
+    p.add_argument("--uniform-residual",action="store_true",help="also compare a uniform residual density in mixed cells")
     a = p.parse_args()
     if any(n < 1 for n in a.cpd):
         p.error("use positive resolutions")
@@ -130,7 +131,7 @@ if __name__ == "__main__":
     runs = {
         n: {
             m: rotate(relative, 0.5 / n, offset, a.angle, m)
-            for m in ("plic", "moments")
+            for m in (("plic","moments","uniform_residual") if a.uniform_residual else ("plic","moments"))
         }
         for n in a.cpd
     }

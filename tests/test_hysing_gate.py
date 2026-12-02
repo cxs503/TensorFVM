@@ -1871,3 +1871,29 @@ def test_window_distribution_distinguishes_dilution_displacement_and_empty_field
     empty, = window_inventory(area*0,window,h,m*0)
     assert empty["normalized_total_variation"] is None
     assert empty["centroid_offset_m"] is None
+
+
+def test_window_flux_budget_tracks_all_four_faces_and_peak_storage():
+    import torch
+    from scripts.verify_hysing_satellite_sampling import summarize_window_fluxes, window_step_fluxes
+
+    old=torch.full((5,7),.4,dtype=torch.float64)
+    gy=old.new_zeros((6,7))
+    gx=old.new_zeros((5,8))
+    region=(slice(1,4),slice(2,5))
+    gx[2,2],gx[3,5]=.2,.1
+    gy[1,4],gy[4,2]=-.05,-.15
+    ledger=dict(gas_flux_x=gx,gas_flux_y=gy)
+    new=old-gx.diff(dim=1)-gy.diff(dim=0)
+    windows=[(region,old[region],dict(side="left",margin_radii=1.))]
+    frames=[]
+    for t,gas,faces in [(0.,old,None),(.25,new,ledger),(.5,old,{k:-v for k,v in ledger.items()})]:
+        rows=window_step_fluxes(gas,windows,.1,faces)
+        frames.append(dict(time_s=t,window_fluxes={"moments":rows}))
+    assert frames[1]["window_fluxes"]["moments"][0]["inward_m2"] == pytest.approx(
+        dict(left=.002,right=-.001,bottom=-.0005,top=.0015))
+    summary,=summarize_window_fluxes(frames,"moments")
+    assert summary["peak_time_s"] == .25
+    assert summary["peak_gas_m2"] == pytest.approx(.038)
+    assert max(abs(x) for x in summary["inward_m2"].values()) == 0.
+    assert summary["max_step_residual_m2"] < 1.e-15
