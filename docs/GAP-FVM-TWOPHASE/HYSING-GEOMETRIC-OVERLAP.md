@@ -13,6 +13,8 @@ At 3 s, refinement from 16 to 32 cells per initial diameter increases whole-bubb
 
 The Youngs PLIC cut places gas on one side of a line in each mixed cell. The reference polygon union is split into horizontal trapezoids at vertices, line crossings and grid faces. Intersecting each trapezoid with the gas half-plane gives the common area I. For gas areas A and B, Jaccard is I/(A+B−I), and the symmetric difference is A+B−2I in m². Using the smaller gas fraction in each cell gives an upper bound on I. Regression cases include crossed and opposite half-cells, overlapping polygons and an analytical triangle intersection. [Machine-readable areas and pinned reference links](artifacts/leg_hysing/geometric_reference_overlap.json)
 
+The flux-corrected momentum variant has also been compared against all three terminal contours using this same integration. [Momentum transport and Hysing terminal shape](CAPILLARY-MOMENTUM-TRANSPORT.md#hysing-case-2-terminal-shape)
+
 ## Disagreement between the independent contours
 
 For each pair, integrate the union of both sets of digitized polygons and recover the common area by inclusion-exclusion. Grid faces split the integration intervals without approximating the polygon boundaries.

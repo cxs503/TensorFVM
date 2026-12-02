@@ -60,6 +60,17 @@ At 20 × 240 in the inviscid sealed tank, flux correction raises retained energy
 
 The optional stepwise envelope uses the same complete lobes, initial release and logarithmic fit as the 20-sample estimator. Only the times eligible for a lobe maximum change. At 20 × 240 and 0.5 mm amplitude this changes the fitted rate from 0.00738 to 0.00562 s⁻¹. The legacy value alone falls inside the 10% damping tolerance. At the original 5 mm amplitude on 40 × 240, the 20-sample value is 0.00878 s⁻¹, 11.2% above theory. The same run measured at every solver step gives 0.00826 s⁻¹, 4.6% above theory. Both estimates use the release and five complete-lobe peaks. The 10% criterion depends on the observation method at this resolution and duration.
 
+## Duration and time-step checks
+
+These physical-viscosity waves use 40 columns, sealed lids, component diffusion and the bounded momentum transport. Relative frequency is compared to the original single-liquid dispersion; each damping error uses the original weak-viscosity value 0.007896 s⁻¹. Halving the Courant limit from 0.2 to 0.1 leaves the time steps identical because the capillary stability limit is tighter. The six-period history samples a longer decay envelope. [Complete time histories and extracted peaks](artifacts/capillary_wave_duration.json)
+
+| Rows | Amplitude (mm) | Periods | Courant limit | Steps | Frequency error | Decay at 20 samples/period, s⁻¹ (error) | Decay at every step, s⁻¹ (error) |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 240 | 5 | 3 | 0.2 | 1561 | -3.47% | 0.00878 (+11.2%) | 0.00826 (+4.6%) |
+| 240 | 5 | 3 | 0.1 | 1561 | -3.47% | 0.00878 (+11.2%) | 0.00826 (+4.6%) |
+| 240 | 5 | 6 | 0.2 | 3120 | -3.39% | 0.00849 (+7.5%) | 0.00836 (+5.9%) |
+| 480 | 5 | 3 | 0.2 | 2041 | -2.90% | 0.00650 (-17.7%) | — |
+
 ## Two-layer dispersion
 
 A sealed two-fluid tank admits an independent inviscid normal-mode solution. Applying zero normal velocity at both lids gives potential-flow inertias ρₗ coth(khₗ) and ρᵤ coth(khᵤ). The linearized pressure jump gives squared angular frequency [(ρₗ−ρᵤ)gk + σk³] divided by the sum of those inertias. This benchmark uses a 0.04 m lower layer and 0.06 m upper layer, 0.1 m wavelength, 0.5 mm amplitude and zero gravity and viscosity. The lower density is 1,000 kg/m³. Only the upper density varies at each resolution. The historical single-liquid reference is 4.25634 rad/s for all three cases. [Measured zero crossings and two-layer frequencies](artifacts/rigid_lid_dispersion.json)
@@ -82,8 +93,13 @@ The comparison uses the original sampled disc, Youngs PLIC geometry, conservativ
 | 16 | TP2D | 0.81861 / 0.87907 | 0.00000 / 0.11336 |
 | 16 | FreeLIFE | 0.78752 / 0.84713 | 0.00262 / 0.09148 |
 | 16 | MooNMD | 0.81311 / 0.88565 | 0.05799 / 0.02302 |
+| 32 | TP2D | 0.94722 / 0.95668 | 0.00000 / 0.01943 |
+| 32 | FreeLIFE | 0.89781 / 0.90877 | 0.01961 / 0.01301 |
+| 32 | MooNMD | 0.94274 / 0.94583 | 0.13734 / 0.00812 |
 
 At 16 cells the corrected flux improves whole-bubble overlap with all three groups. Its skirt overlap improves for TP2D and FreeLIFE and decreases for MooNMD. These coarse-grid results leave the terminal breakup gate open.
+
+At 32 cells the corrected flux raises whole-bubble Jaccard against TP2D from 0.94722 to 0.95668. Its skirt Jaccard rises to 0.01943 for TP2D, decreases for the other two groups, and the terminal gas contour remains connected. The coarse-mesh skirt gains do not hold across references on refinement.
 
 ## Hysing early trajectory
 
@@ -117,6 +133,15 @@ Install the CPU AMG extra and run from the repository root.
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_capillary_projection_energy.py
 python scripts/verify_rigid_lid_capillary_wave.py
+for periods in 6 9; do
+  python scripts/verify_capillary_mode_signal.py --nx 40 --ny 240 --periods "$periods" --right-angle-sidewalls --curvature graph_height --vof-scheme plic --pure-capillary --sealed-lid --pressure-preconditioner amg --momentum-transport plic_fct --step-envelope
+done
+for cfl in .1 .04; do
+  python scripts/verify_capillary_mode_signal.py --nx 40 --ny 240 --periods 3 --cfl "$cfl" --right-angle-sidewalls --curvature graph_height --vof-scheme plic --pure-capillary --sealed-lid --pressure-preconditioner amg --momentum-transport plic_fct --step-envelope
+done
+for amplitude in .005 .0005; do
+  python scripts/verify_capillary_mode_signal.py --nx 40 --ny 480 --periods 3 --amplitude "$amplitude" --right-angle-sidewalls --curvature graph_height --vof-scheme plic --pure-capillary --sealed-lid --pressure-preconditioner amg --momentum-transport plic_fct
+done
 for nx in 20 40; do
   for amplitude in .005 .0005; do
     python scripts/verify_capillary_mode_signal.py --nx "$nx" --ny 240 --amplitude "$amplitude" --periods 3 --right-angle-sidewalls --curvature graph_height --vof-scheme plic --pure-capillary --sealed-lid --pressure-preconditioner amg --momentum-transport plic_fct --step-envelope
