@@ -232,6 +232,8 @@ A carried moment and a moment reconstructed from the same fraction describe equa
 
 On these 22 shared steps, partial reconstruction produces the smallest error of the three moment treatments against all three terminal reference contours. The fully reconstructed donor gives a lower rise-speed RMS than the half-weight donor at eight cells. At 16 cells the half-weight branch has larger terminal errors than full reconstruction against every reference and its speed RMS improves by only 0.010 mm/s. [Common times, gas drift and reference comparisons](artifacts/leg_hysing/blended_donor_feedback.json)
 
+At 32 cells the four branches reach 3 s in 120 common steps. The half-weight donor gives terminal errors of 98.22, 191.71 and 102.34 cm², compared with 92.17, 183.58 and 96.66 cm² for full reconstruction. Its speed RMS outside the independent envelope falls from 2.081 to 1.906 mm/s. Carried moments alone give 0.765 mm/s. Partial reconstruction improves the coarse-grid contours at eight cells, but increases all three errors against full reconstruction at both 16 and 32 cells. [Three-grid results with shared time steps](artifacts/leg_hysing/blended_donor_feedback.json)
+
 ### Separating height and shape at 32 cells per diameter
 
 As a diagnostic at 3 s, translate each published polygon vertically by the difference between its integrated centroid and the numerical centroid. Use the numerical gas first moments in the centroid calculation. The translation keeps every vertex inside the tank and preserves the reference area. Integrate the shifted polygon again on the original grid before computing cell-fraction L1. The shift is fixed by the centroid, without fitting the L1 error. The absolute-position errors remain the benchmark observations.
