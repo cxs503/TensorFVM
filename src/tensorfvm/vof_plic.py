@@ -396,16 +396,18 @@ def moment_aligned_normal(fraction, moments, fallback):
     small = f.minimum(1.-f)
     x,y = m.abs().unbind(-1)
     target = x.minimum(y)/x.maximum(y).clamp_min(torch.finfo(f.dtype).tiny)
-    lo,hi = torch.zeros_like(f),torch.ones_like(f)
-    for _ in range(48):
-        slope = .5*(lo+hi)
-        triangle = small < .5*slope
-        major = torch.where(triangle,small*(.5-(2.*small*slope).sqrt()/3.),
-                            .5*small*(1.-small)-slope.square()/24.)
-        minor = torch.where(triangle,small*(.5-(2.*small/slope).sqrt()/3.),slope/12.)
-        below = minor < target*major
-        lo,hi = torch.where(below,slope,lo),torch.where(below,hi,slope)
-    slope = .5*(lo+hi)
+    # With slope s in [0,1], the trapezoid moments satisfy
+    # target*s² + 2*s - 12*target*small*(1-small) = 0.
+    # Rationalize the positive root to retain near-axis directions.
+    product = 12. * small * (1. - small)
+    trapezoid = target * product / (1. + torch.sqrt(1. + product * target.square()))
+    # In the triangular corner the equation is quadratic in sqrt(s).
+    # Switch branches at s=2*small, where the two moment formulae agree.
+    scale = torch.sqrt(2. * small) / 3.
+    offset = .5 * (1. - target)
+    denominator = offset + torch.sqrt(offset.square() + 4. * target * scale.square())
+    triangle = (2. * scale / denominator.clamp_min(torch.finfo(f.dtype).tiny)).square()
+    slope = torch.where(trapezoid <= 2. * small, trapezoid, triangle).clamp(0., 1.)
     one = torch.ones_like(f)
     normal = -m.sign()*torch.stack((torch.where(x>=y,one,slope),torch.where(x>=y,slope,one)),dim=-1)
     usable = (small>0.) & (x.maximum(y)>8*torch.finfo(f.dtype).eps)

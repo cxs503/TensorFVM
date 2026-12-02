@@ -1190,3 +1190,21 @@ def test_phase_face_transfer_integrates_counterflow_donor_area_and_both_moments(
     assert result["opposed_faces_per_axis"] >= 64
     for run in result["runs"]:
         assert max(run[k] for k in ("max_area_error","max_normal_moment_error","max_tangent_moment_error")) < 1.e-13
+
+
+def test_closed_moment_direction_inversion_on_both_sides_of_cut_transition():
+    from tensorfvm.vof_plic import cut_centered_moments,moment_aligned_normal
+
+    fractions=torch.tensor([1e-7,.001,.12,.3,.499,.83,.9999],dtype=torch.float64)
+    transition=2.*torch.minimum(fractions,1.-fractions)
+    slopes=torch.stack((transition*(1.-1e-9),transition,transition*(1.+1e-9),
+                        torch.zeros_like(transition),torch.ones_like(transition)),dim=1).clamp_max(1.)
+    f=fractions[:,None].expand_as(slopes)
+    for sign in (-1.,1.):
+        for axis in (0,1):
+            n=torch.stack((torch.ones_like(slopes),sign*slopes),dim=-1).roll(axis,dims=-1)
+            n=torch.nn.functional.normalize(n,dim=-1)
+            for normal in (n,-n):
+                m=cut_centered_moments(f,normal)
+                result=moment_aligned_normal(f,m,torch.ones_like(normal))
+                torch.testing.assert_close(result,normal,rtol=2e-12,atol=2e-12)

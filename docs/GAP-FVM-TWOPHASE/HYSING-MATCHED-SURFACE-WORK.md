@@ -43,6 +43,9 @@ Start all branches at 2.95 s. Compare the matched branch to a separately run ali
 | 16 | TP2D | 3 | 0 | 0 | 27.25 | +0.0561 | +0.0288 |
 | 16 | FreeLIFE | 3 | 0 | 0 | 27.25 | +0.1197 | +0.0633 |
 | 16 | MooNMD | 3 | 0 | 0 | 27.25 | -0.0275 | -0.0462 |
+| 32 | TP2D | 8 | 6 | 0 | 28.53 | +0.0484 | -0.0016 |
+| 32 | FreeLIFE | 8 | 6 | 0 | 28.53 | +0.0237 | +0.0072 |
+| 32 | MooNMD | 8 | 6 | 0 | 28.53 | +0.0030 | +0.0093 |
 
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1

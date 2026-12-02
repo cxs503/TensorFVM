@@ -23,19 +23,40 @@ def aggregate_state(f, target):
     if length > (supporting*outward).sum()+2.e-14:
         return supporting,False
     q = target.abs()
+    ratio = float(q[other]/q[dominant])
+    small = torch.minimum(f,1.-f)
+    small = small[small>0.]
+    if small.numel()==0:
+        return supporting,bool(length<=2.e-14)
+    # Sum support moments directly in one octant. For every fixed fraction
+    # mx' = -s*my', so the aggregate residual has positive derivative.
+    base = .5*small*(1.-small)
+    scale = (2.*small).sqrt()/3.
     lo,hi = 0.,1.
-    n = torch.ones_like(target)
-    for _ in range(48):
-        slope = .5*(lo+hi)
-        n[dominant] = -1.
-        n[other] = -slope
-        extrema = cut_centered_moments(f,n.expand(*f.shape,2))
-        total = extrema.sum(dim=tuple(range(f.ndim)))
-        if total[other]*q[dominant] < total[dominant]*q[other]:
+    slope = ratio
+    for _ in range(56):
+        if slope==0. or slope==1.:
+            break
+        triangle = small<.5*slope
+        z = math.sqrt(slope)
+        mx = torch.where(triangle,small*(.5-scale*z),base-slope*slope/24.)
+        my = torch.where(triangle,small*(.5-scale/z),slope/12.)
+        residual = float(my.sum()-ratio*mx.sum())
+        derivative = float(torch.where(triangle,.5*(small/slope)*(scale/z),1./12.).sum())*(1.+ratio*slope)
+        if derivative==0.:
+            break
+        step = residual/derivative
+        if abs(step)<=2.e-15 or hi-lo<=4.e-15:
+            break
+        if residual<0.:
             lo=slope
         else:
             hi=slope
-    n[other] = -.5*(lo+hi)
+        candidate = slope-step
+        slope = candidate if lo<candidate<hi else .5*(lo+hi)
+    n = torch.ones_like(target)
+    n[dominant] = -1.
+    n[other] = -slope
     n *= target.sign()
     extrema = cut_centered_moments(f,n.expand(*f.shape,2))
     maximum = extrema.sum(dim=tuple(range(f.ndim))).norm()
@@ -50,20 +71,53 @@ def project_moments(f, target):
     small = np.minimum(f,1.-f)
     x,y = np.abs(target).T
     major,minor = np.maximum(x,y),np.minimum(x,y)
-    lo,hi = np.zeros_like(f),np.ones_like(f)
-    for _ in range(48):
-        slope = .5*(lo+hi)
-        triangle = small < .5*slope
-        mx = np.where(triangle,small*(.5-np.sqrt(2.*small*slope)/3.),
-                      .5*small*(1.-small)-slope*slope/24.)
-        my = np.where(triangle,small*(.5-np.sqrt(2.*small/slope)/3.),slope/12.)
-        # The residual at the nearest boundary point is parallel to the
-        # outward normal (1,slope), with the coordinate octant reflected.
-        below = (minor-my)>slope*(major-mx)
-        lo,hi = np.where(below,slope,lo),np.where(below,hi,slope)
-    bound = np.column_stack((np.where(x>=y,mx,my),np.where(x>=y,my,mx)))*np.sign(target)
-    outside = (major-mx)+slope*(minor-my)>0.
-    return np.where(outside[:,None],bound,target)
+    # The radial half-plane direction gives a fast inside test and brackets
+    # the closest boundary normal together with the target's own direction.
+    ratio = np.divide(minor,major,out=np.zeros_like(f),where=major>0.)
+    product = 12.*small*(1.-small)
+    trapezoid = ratio*product/(1.+np.sqrt(1.+product*ratio**2))
+    scale = np.sqrt(2.*small)/3.
+    offset = .5*(1.-ratio)
+    denominator = offset+np.sqrt(offset**2+4.*ratio*scale**2)
+    root = np.divide(2.*scale,denominator,out=np.zeros_like(f),where=denominator>0.)
+    radial = np.where(trapezoid<=2.*small,trapezoid,root**2)
+    cap = np.where(radial<=2.*small,.5*small*(1.-small)-radial**2/24.,
+                   small*(.5-scale*np.sqrt(radial)))
+    result = target.copy()
+    result[small==0.] = 0.
+    outside = (small>0.) & (major>cap)
+    if not outside.any():
+        return result
+    a,b = major[outside],minor[outside]
+    fsmall = small[outside]
+    scale = scale[outside]
+    base = .5*fsmall*(1.-fsmall)
+    lo = np.minimum(ratio[outside],radial[outside])
+    hi = np.maximum(ratio[outside],radial[outside])
+    slope = .5*(lo+hi)
+    for _ in range(64):
+        # The support curve has mx' = -s * my'. A Newton step normal
+        # to that curve gives the Euclidean projection of the outside point.
+        safe = np.maximum(slope,2.*fsmall)
+        z = np.sqrt(safe)
+        triangle = slope>2.*fsmall
+        mx = np.where(triangle,fsmall*(.5-scale*z),base-slope*slope/24.)
+        my = np.where(triangle,fsmall*(.5-scale/z),slope/12.)
+        residual = (b-my)-slope*(a-mx)
+        derivative = (a-mx)+(1.+slope**2)*np.where(triangle,.5*(fsmall/safe)*(scale/z),1./12.)
+        step = np.divide(residual,derivative,out=np.zeros_like(slope),where=derivative>0.)
+        settled = (residual==0.) | (hi-lo<=4.e-15) | ((derivative>0.) & (abs(step)<=2.e-15))
+        if settled.all():
+            break
+        lo = np.where(residual>0.,slope,lo)
+        hi = np.where(residual<=0.,slope,hi)
+        newton = slope+step
+        candidate = np.where((newton>lo)&(newton<hi)&(derivative>0.),newton,.5*(lo+hi))
+        slope = np.where(settled,slope,candidate)
+    first = np.where(x[outside]>=y[outside],mx,my)
+    second = np.where(x[outside]>=y[outside],my,mx)
+    result[outside] = np.column_stack((first,second))*np.sign(target[outside])
+    return result
 
 
 def closest_state(f,m,fallback):

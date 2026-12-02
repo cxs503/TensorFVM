@@ -1500,3 +1500,23 @@ def test_capillary_work_matching_keeps_separate_interfaces_and_skips_wall_contac
     fixed=matched_forces(alpha,base,target,h,h)
     for before,after in zip(base,fixed):
         torch.testing.assert_close(after[:,:19],before[:,:19])
+
+
+def test_block_moment_newton_projection_recovers_known_support_points_across_octants():
+    import numpy as np
+    import torch
+    from scripts.hysing_moment_repair import aggregate_state,project_moments
+    from tensorfvm.vof_plic import cut_centered_moments
+
+    f=torch.tensor([0.,1e-9,.017,.131,.37,.5,.68,.976,1.],dtype=torch.float64)
+    for angle in (-2.9,-1.58,-.74,-1e-8,.26,.78,1.4,1.91,3.12):
+        outward=f.new_tensor([np.cos(angle),np.sin(angle)])
+        boundary=cut_centered_moments(f,-outward.expand(len(f),2))
+        distance=f.new_tensor([.01,.03,.001,.19,.12,0.,.07,.5,.09])
+        external=boundary+distance[:,None]*outward
+        projected=project_moments(f.numpy(),external.numpy())
+        np.testing.assert_allclose(projected,boundary.numpy(),atol=5e-15,rtol=0.)
+        wanted=.83*boundary
+        obtained,ok=aggregate_state(f,wanted.sum(0))
+        assert ok
+        torch.testing.assert_close(obtained,wanted,rtol=2.e-13,atol=2.e-15)
