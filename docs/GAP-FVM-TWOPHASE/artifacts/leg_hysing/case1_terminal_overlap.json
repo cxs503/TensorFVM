@@ -235,5 +235,65 @@
         "unshared_within_cell_m2": 0.0
       }
     }
+  },
+  "64": {
+    "control": {
+      "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case1_contour_ZKR.csv",
+      "youngs": {
+        "full": {
+          "common_m2": 0.19745162960400287,
+          "union_m2": 0.19765174948110387,
+          "symmetric_difference_m2": 0.00020011987710100154,
+          "geometric_jaccard": 0.9989875127458958,
+          "grid_jaccard": 1.0,
+          "unshared_within_cell_m2": 0.00010005993855050077
+        },
+        "skirt": {
+          "common_m2": 0.0,
+          "union_m2": 0.0,
+          "symmetric_difference_m2": 0.0,
+          "geometric_jaccard": 1.0,
+          "grid_jaccard": 1.0,
+          "unshared_within_cell_m2": 0.0
+        }
+      },
+      "elvira": {
+        "full": {
+          "common_m2": 0.19745320101980543,
+          "union_m2": 0.1976501780653013,
+          "symmetric_difference_m2": 0.00019697704549587192,
+          "geometric_jaccard": 0.999003405676514,
+          "grid_jaccard": 1.0,
+          "unshared_within_cell_m2": 9.848852274793596e-05
+        },
+        "skirt": {
+          "common_m2": 0.0,
+          "union_m2": 0.0,
+          "symmetric_difference_m2": 0.0,
+          "geometric_jaccard": 1.0,
+          "grid_jaccard": 1.0,
+          "unshared_within_cell_m2": 0.0
+        }
+      }
+    },
+    "fct": {
+      "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case1_contour_ZKR.csv",
+      "full": {
+        "common_m2": 0.19498756086646224,
+        "union_m2": 0.19889896754328862,
+        "symmetric_difference_m2": 0.003911406676826379,
+        "geometric_jaccard": 0.9803347059809393,
+        "grid_jaccard": 0.9804051392266575,
+        "unshared_within_cell_m2": 7.073855534195372e-06
+      },
+      "skirt": {
+        "common_m2": 0.0,
+        "union_m2": 3.666595564492947e-15,
+        "symmetric_difference_m2": 3.666595564492947e-15,
+        "geometric_jaccard": 0.0,
+        "grid_jaccard": 0.0,
+        "unshared_within_cell_m2": 0.0
+      }
+    }
   }
 }

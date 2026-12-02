@@ -105,6 +105,7 @@ The independent ZKR outline encloses 0.197552 m² at 3 s. The two physical simul
 | 8 | 0.99307 | 0.75874 | 0.74753 | 0.054295 / 0.057181 |
 | 16 | 0.99640 | 0.91626 | 0.93012 | 0.017242 / 0.014284 |
 | 32 | 0.99776 | 0.97293 | 0.97554 | 0.005411 / 0.004882 |
+| 64 | 0.99899 | pending | 0.98033 | pending / 0.003911 |
 
 ## Reproduce
 
@@ -119,9 +120,9 @@ done
 python scripts/verify_hysing_contour_distance.py "$LETHE" --cpd 16 32 64 --plot /tmp/tp2d-satellites.png
 python scripts/verify_hysing_geometric_overlap.py "$LETHE" --cpd 16 32 --pressure-preconditioner jacobi
 python scripts/verify_hysing_geometric_overlap.py "$LETHE" --reference-pairs
-python scripts/verify_hysing_geometric_overlap.py "$LETHE" --case 1 --reference-control --cpd 8 16 32
-python scripts/verify_hysing_geometric_overlap.py "$LETHE" --case 1 --cpd 8 16 32
-python scripts/verify_hysing_geometric_overlap.py "$LETHE" --case 1 --cpd 8 16 32 --flux-corrected-momentum
+python scripts/verify_hysing_geometric_overlap.py "$LETHE" --case 1 --reference-control --cpd 8 16 32 64
+python scripts/verify_hysing_geometric_overlap.py "$LETHE" --case 1 --cpd 8 16 32 64
+python scripts/verify_hysing_geometric_overlap.py "$LETHE" --case 1 --cpd 8 16 32 64 --flux-corrected-momentum
 python scripts/verify_hysing_geometric_overlap.py "$LETHE" --reference-control --cpd 16 32 64 128
 python scripts/verify_hysing_geometric_overlap.py "$LETHE" --compare-initializations --cpd 64 --times 2 2.25 2.4 2.5 3
 ```
