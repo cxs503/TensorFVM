@@ -746,3 +746,11 @@ def test_gas_occupancy_distinguishes_same_area_distributed_across_cells():
     assert pure["gas_share_in_majority_cells"] == 1.
     assert spread["gas_share_in_majority_cells"] == 0.
     assert gas_occupancy(torch.zeros((1, 4)))["gas_share_in_majority_cells"] is None
+
+
+def test_late_drainage_time_refinement_rejects_invalid_factors():
+    from scripts.verify_hysing_late_drainage import drainage
+
+    for value in (0., -.5, 1.01, float("nan")):
+        with pytest.raises(ValueError, match="late dt factor"):
+            drainage(None, None, dt_factor=value)

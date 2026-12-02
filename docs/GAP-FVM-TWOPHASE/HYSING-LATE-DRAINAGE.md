@@ -111,3 +111,5 @@ python scripts/verify_hysing_geometric_overlap.py /path/to/lethe --cpd 64 --pres
 ```
 
 The 64-cell integrated-disk repeat reaches 3 s at 1.141890 m and 0.219110 m/s. There is one gas contour at each of the same six observations. The TP2D discrepancies are +0.003890 m and +0.002111 m/s. Skirt geometric Jaccard is below 1e-12 against TP2D and FreeLIFE, and 0.000181 against MooNMD. The area drift is +3.17 × 10⁻¹⁴ m². The initialization change fails to recover the satellites on this grid. The 32-cell mesh produced two satellites with sampling and four with integration. Reproduce by adding `--exact-disc` to both 64-cell commands above. [Integrated terminal overlaps](artifacts/leg_hysing/geometric_terminal_64_exact.json) · [Integrated donor budgets](artifacts/leg_hysing/late_drainage_exact_disc.json) · [Paired disk and trajectory errors on three grids](artifacts/leg_hysing/late_initialization_comparison.json)
+
+The [controlled spatial and time-step comparisons](HYSING-TRANSPORT-REFINEMENT.md) quantify the gas retained by coarse PLIC transport on the same fine velocity field and the effect of halving the final adaptive time step.

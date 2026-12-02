@@ -1,0 +1,79 @@
+"""Advect a coarsened Hysing field using conservative restrictions of the fine MAC velocities."""
+import argparse
+import json
+
+from tensorfvm.twophase_gap.hysing_gate import interface_geometry
+from tensorfvm.vof_plic import advect_plic, common_gas_fraction
+
+if __package__:
+    from .verify_hysing_geometric_overlap import advance, gas_occupancy, overlap_metrics, SKIRT_CUT_M
+    from .verify_hysing_units import make_hysing_solver
+else:
+    from verify_hysing_geometric_overlap import advance, gas_occupancy, overlap_metrics, SKIRT_CUT_M
+    from verify_hysing_units import make_hysing_solver
+
+
+def coarsen_cells(field):
+    """Area-average each 2 by 2 block."""
+    ny, nx = field.shape
+    if ny % 2 or nx % 2:
+        raise ValueError("both fine cell counts must be even")
+    return field.reshape(ny//2, 2, nx//2, 2).mean(dim=(1, 3))
+
+
+def coarsen_faces(u, v):
+    """Area-average the two coplanar fine faces on each coarse face."""
+    ny, nx = u.shape[0], v.shape[1]
+    if u.shape != (ny, nx+1) or v.shape != (ny+1, nx) or ny % 2 or nx % 2:
+        raise ValueError("expected even cell counts and matching staggered face shapes")
+    return .5*(u[::2, ::2] + u[1::2, ::2]), .5*(v[::2, ::2] + v[::2, 1::2])
+
+
+def replay(solver, end):
+    """Compare coarse PLIC transport to the restricted fine phase at matched times."""
+    start = solver.time
+    if end <= start:
+        raise ValueError("end must be later than the saved state")
+    coarse = coarsen_cells(solver.alpha)
+    dx, dy = 2*solver.dx, 2*solver.dy
+    row = round(SKIRT_CUT_M/dy)
+    method = solver.tp.plic_reconstruction
+    steps = 0
+    initial = float((1.-coarse).sum())*dx*dy
+    initial_skirt = float((1.-coarse[:row]).sum())*dx*dy
+    while solver.time < end:
+        dt = min(end-solver.time, solver.stable_time_step())
+        u, v = coarsen_faces(solver.u, solver.v)
+        solver.step(dt)
+        order = "xy" if solver.plic_flux_ledger["first_axis"] == 1 else "yx"
+        coarse = advect_plic(coarse, u, v, dt, dx, dy, order=order, split_compression=True,
+                             conservative_bounds=True, reconstruction=method)
+        steps += 1
+    fine_average = coarsen_cells(solver.alpha)
+    shared = common_gas_fraction(coarse, fine_average, reconstruction=method)
+    result = dict(start_s=start, end_s=solver.time, fine_steps=steps, reconstruction=method,
+                  fine_dx_m=solver.dx, fine_dy_m=solver.dy, initial_gas_m2=initial,
+                  initial_skirt_m2=initial_skirt,
+                  overlap=overlap_metrics(1.-fine_average, 1.-coarse, shared, dx, dy))
+    for name, alpha in (("restricted_fine", fine_average), ("coarse_transport", coarse)):
+        gas = 1.-alpha
+        result[name] = dict(skirt_m2=float(gas[:row].sum())*dx*dy, skirt_occupancy=gas_occupancy(gas[:row]),
+                            gas_drift_m2=float(gas.sum())*dx*dy-initial,
+                            gas_loops=interface_geometry(alpha, dx, dy)["gas_loops"])
+    return result
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cpd", type=int, default=64)
+    parser.add_argument("--start", type=float, default=2.4)
+    parser.add_argument("--end", type=float, default=2.5)
+    parser.add_argument("--exact-disc", action="store_true")
+    args = parser.parse_args()
+    if args.cpd < 16 or args.cpd % 16 or not 0. <= args.start < args.end <= 3.:
+        parser.error("use a positive multiple of 16 and times in increasing order from 0 to 3 s")
+    solver = make_hysing_solver(2, args.cpd, "plic", mass_momentum=True, conservative_stress=True,
+                                harmonic_vertex=True, record_plic_fluxes=True,
+                                pressure_preconditioner="amg", exact_disc=args.exact_disc)
+    advance(solver, args.start)
+    print(json.dumps(replay(solver, args.end), indent=2, allow_nan=False))

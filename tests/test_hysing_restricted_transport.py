@@ -1,0 +1,63 @@
+import pytest
+import torch
+
+from scripts.verify_hysing_restricted_transport import coarsen_cells, coarsen_faces, replay
+from scripts.verify_hysing_units import make_hysing_solver
+
+
+def test_face_restriction_preserves_integrated_flux_and_discrete_divergence():
+    rng = torch.Generator().manual_seed(128)
+    u = torch.randn((10, 15), generator=rng, dtype=torch.float64)
+    v = torch.randn((11, 14), generator=rng, dtype=torch.float64)
+    dx, dy = .12, .37
+    U, V = coarsen_faces(u, v)
+    div = (u[:, 1:] - u[:, :-1])/dx + (v[1:] - v[:-1])/dy
+    coarse_div = (U[:, 1:] - U[:, :-1])/(2*dx) + (V[1:] - V[:-1])/(2*dy)
+    torch.testing.assert_close(coarse_div, coarsen_cells(div), rtol=0., atol=3.e-15)
+    torch.testing.assert_close(2*dy*U.sum(dim=0), dy*u[:, ::2].sum(dim=0))
+    with pytest.raises(ValueError, match="even"):
+        coarsen_cells(u)
+
+
+def test_restricted_transport_retains_a_stationary_planar_interface():
+    solver = make_hysing_solver(2, 16, "plic", mass_momentum=True, conservative_stress=True,
+                                harmonic_vertex=True, record_plic_fluxes=True)
+    solver.tp.gravity = 0.
+    # For a plane there is no capillary curvature. A sealed cell contains
+    # uniform hydrostatic pressure even with a jump in material density at g=0.
+    solver.alpha[:] = 0.
+    solver.alpha[:15] = 1.
+    solver.alpha[15] = .25
+    solver.p.zero_()
+    solver._update_properties()
+    result = replay(solver, .0001)
+    assert result["overlap"]["full"]["geometric_jaccard"] == pytest.approx(1., abs=1.e-12)
+    for key in ("restricted_fine", "coarse_transport"):
+        assert abs(result[key]["gas_drift_m2"]) < 1.e-13
+        assert result[key]["skirt_m2"] == pytest.approx(result["initial_skirt_m2"], abs=1.e-12)
+
+
+def test_restricted_uniform_translation_matches_the_analytic_moving_slab():
+    from tensorfvm.vof_plic import advect_plic
+
+    n = 32
+    h = 1./n
+    dt = .3*h
+    left = torch.arange(n, dtype=torch.float64)*h
+
+    def slab(displacement):
+        a = torch.maximum(left, left.new_tensor(.18 + displacement))
+        b = torch.minimum(left+h, left.new_tensor(.62 + displacement))
+        return ((b-a).clamp_min(0.)/h)[None, :].repeat(n, 1)
+
+    fine = slab(0.)
+    coarse = coarsen_cells(fine)
+    u = fine.new_ones((n, n+1))
+    v = fine.new_zeros((n+1, n))
+    U, V = coarsen_faces(u, v)
+    for step in range(7):
+        order = "yx" if step % 2 else "xy"
+        fine = advect_plic(fine, u, v, dt, h, h, order=order, conservative_bounds=True, split_compression=True)
+        coarse = advect_plic(coarse, U, V, dt, 2*h, 2*h, order=order, conservative_bounds=True, split_compression=True)
+    torch.testing.assert_close(fine, slab(7*dt), rtol=0., atol=1.e-13)
+    torch.testing.assert_close(coarse, coarsen_cells(slab(7*dt)), rtol=0., atol=1.e-13)

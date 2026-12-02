@@ -1,0 +1,130 @@
+{
+  "sampled": {
+    "start_s": 2.400007992721553,
+    "end_s": 2.5,
+    "fine_steps": 1597,
+    "reconstruction": "youngs",
+    "fine_dx_m": 0.0078125,
+    "fine_dy_m": 0.0078125,
+    "initial_gas_m2": 0.19633483886721517,
+    "initial_skirt_m2": 0.0008413151323905144,
+    "overlap": {
+      "full": {
+        "common_m2": 0.195961213571202,
+        "union_m2": 0.19670846416322918,
+        "symmetric_difference_m2": 0.0007472505920271821,
+        "geometric_jaccard": 0.99620122807015,
+        "grid_jaccard": 0.9962382788174861,
+        "unshared_within_cell_m2": 3.6509647580174054e-06
+      },
+      "skirt": {
+        "common_m2": 9.503937089693371e-15,
+        "union_m2": 0.0003832027366565979,
+        "symmetric_difference_m2": 0.000383202736647094,
+        "geometric_jaccard": 2.4801328854314003e-11,
+        "grid_jaccard": 0.005462542138204973,
+        "unshared_within_cell_m2": 2.0818886823040545e-06
+      }
+    },
+    "restricted_fine": {
+      "skirt_m2": 8.702973229460185e-05,
+      "skirt_occupancy": {
+        "equivalent_full_cells": 0.3564737834786892,
+        "effective_occupied_cells": 3.83978462152754,
+        "peak_gas_fraction": 0.12457691065714527,
+        "majority_gas_cells": 0,
+        "gas_share_in_majority_cells": 0.0
+      },
+      "gas_drift_m2": 6.38378239159465e-16,
+      "gas_loops": [
+        {
+          "area_m2": 0.1961027682082488,
+          "centroid_x_m": 0.4999998713401901,
+          "centroid_y_m": 1.032506191803244
+        }
+      ]
+    },
+    "coarse_transport": {
+      "skirt_m2": 0.0002961730043715,
+      "skirt_occupancy": {
+        "equivalent_full_cells": 1.213124625905664,
+        "effective_occupied_cells": 6.8356173770011,
+        "peak_gas_fraction": 0.253057410355769,
+        "majority_gas_cells": 0,
+        "gas_share_in_majority_cells": 0.0
+      },
+      "gas_drift_m2": 1.942890293094024e-16,
+      "gas_loops": [
+        {
+          "area_m2": 0.19574101295562585,
+          "centroid_x_m": 0.499999896046455,
+          "centroid_y_m": 1.0327795880637172
+        }
+      ]
+    }
+  },
+  "exact": {
+    "start_s": 2.4000276023134584,
+    "end_s": 2.5,
+    "fine_steps": 1596,
+    "reconstruction": "youngs",
+    "fine_dx_m": 0.0078125,
+    "fine_dy_m": 0.0078125,
+    "initial_gas_m2": 0.19634954084938977,
+    "initial_skirt_m2": 0.000853578825260851,
+    "overlap": {
+      "full": {
+        "common_m2": 0.19597461388001067,
+        "union_m2": 0.19672446781876965,
+        "symmetric_difference_m2": 0.000749853938758982,
+        "geometric_jaccard": 0.9961883036356729,
+        "grid_jaccard": 0.996470855244131,
+        "unshared_within_cell_m2": 2.7841535807676676e-05
+      },
+      "skirt": {
+        "common_m2": 9.520380145340952e-15,
+        "union_m2": 0.00038728531623741973,
+        "symmetric_difference_m2": 0.00038728531622789935,
+        "geometric_jaccard": 2.4582342129141346e-11,
+        "grid_jaccard": 0.07178523449567509,
+        "unshared_within_cell_m2": 2.5939307930843364e-05
+      }
+    },
+    "restricted_fine": {
+      "skirt_m2": 8.867658322874895e-05,
+      "skirt_occupancy": {
+        "equivalent_full_cells": 0.3632192849049557,
+        "effective_occupied_cells": 3.4910692099352714,
+        "peak_gas_fraction": 0.12842039994031862,
+        "majority_gas_cells": 0,
+        "gas_share_in_majority_cells": 0.0
+      },
+      "gas_drift_m2": 7.216449660063518e-16,
+      "gas_loops": [
+        {
+          "area_m2": 0.1961132170136448,
+          "centroid_x_m": 0.5000000000000124,
+          "centroid_y_m": 1.0323026060178488
+        }
+      ]
+    },
+    "coarse_transport": {
+      "skirt_m2": 0.00029860873301819113,
+      "skirt_occupancy": {
+        "equivalent_full_cells": 1.2231013704425109,
+        "effective_occupied_cells": 6.89806854340587,
+        "peak_gas_fraction": 0.25372217065792646,
+        "majority_gas_cells": 0,
+        "gas_share_in_majority_cells": 0.0
+      },
+      "gas_drift_m2": 2.7755575615628914e-17,
+      "gas_loops": [
+        {
+          "area_m2": 0.19575435246576767,
+          "centroid_x_m": 0.5000000000000128,
+          "centroid_y_m": 1.0325732233631457
+        }
+      ]
+    }
+  }
+}

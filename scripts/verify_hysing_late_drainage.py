@@ -9,11 +9,13 @@ import torch
 from tensorfvm.twophase_gap.hysing_gate import bubble_metrics, interface_geometry
 
 if __package__:
+    from .verify_hysing_geometric_overlap import compare as geometric_overlap
     from .extract_hysing_shape_reference import donor_band_slices
     from .verify_hysing_reference_grid import fraction_overlap, reference_fields
     from .verify_hysing_return_flow import DonorBandBudget, window
     from .verify_hysing_units import make_hysing_solver
 else:
+    from verify_hysing_geometric_overlap import compare as geometric_overlap
     from extract_hysing_shape_reference import donor_band_slices
     from verify_hysing_reference_grid import fraction_overlap, reference_fields
     from verify_hysing_return_flow import DonorBandBudget, window
@@ -54,7 +56,11 @@ def terminal_trajectory_errors(snapshots):
     return result
 
 
-def drainage(solver, fields):
+def drainage(solver, fields, dt_factor=1.):
+    """Measure late gas transport with an optional refinement of the adaptive time step."""
+    if not 0. < dt_factor <= 1.:
+        raise ValueError("late dt factor must lie in (0, 1]")
+    steps = 0
     area = solver.dx*solver.dy
     rows, left, right = donor_band_slices(solver.dx, solver.dy)
     snapshots = [snapshot(solver)]
@@ -68,7 +74,8 @@ def drainage(solver, fields):
         budget = DonorBandBudget(solver)
         while solver.time < end:
             # Preserve the baseline time integration. Report actual observation times.
-            solver.step(min(3. - solver.time, solver.stable_time_step()))
+            solver.step(min(3. - solver.time, dt_factor*solver.stable_time_step()))
+            steps += 1
             ledger = solver.plic_flux_ledger
             budget.observe(ledger)
             for out, into, flux in zip(totals, incoming, outward_faces(ledger, rows, left, right)):
@@ -89,13 +96,15 @@ def drainage(solver, fields):
                                 skirt=fraction_overlap(simulated_gas, gas, solver.dx, solver.dy)["skirt"],
                                 band_overlap=float(torch.minimum(local, target).sum())/union if union else 1.,
                                 band_l1_m2=float((local-target).abs().sum())*area)
-    return dict(dx_m=solver.dx, dy_m=solver.dy, late_curvature=solver.tp.csf_curvature,
+    return dict(dx_m=solver.dx, dy_m=solver.dy, late_dt_factor=dt_factor, late_steps=steps,
+                late_curvature=solver.tp.csf_curvature,
                 late_reconstruction=solver.tp.plic_reconstruction,
                 windows=windows, snapshots=snapshots, references=references,
                 terminal_trajectory_errors=terminal_trajectory_errors(snapshots))
 
 
-def run(n, checkout, late_curvature, late_reconstruction="youngs", pressure_preconditioner="jacobi", exact_disc=False):
+def run(n, checkout, late_curvature, late_reconstruction="youngs", pressure_preconditioner="jacobi",
+        exact_disc=False, late_dt_factor=1., measure_overlap=False):
     solver = make_hysing_solver(2, n, "plic", mass_momentum=True, conservative_stress=True,
                                 harmonic_vertex=True, record_plic_fluxes=True, pressure_preconditioner=pressure_preconditioner,
                                 exact_disc=exact_disc)
@@ -104,7 +113,9 @@ def run(n, checkout, late_curvature, late_reconstruction="youngs", pressure_prec
         window(solver, end)
     solver.tp.csf_curvature = late_curvature
     solver.tp.plic_reconstruction = late_reconstruction
-    result = drainage(solver, reference_fields(checkout, n))
+    result = drainage(solver, reference_fields(checkout, n), late_dt_factor)
+    if measure_overlap:
+        result["geometric_overlap"] = geometric_overlap(solver.alpha, solver.dx, solver.dy, checkout, late_reconstruction)
     result["pressure_preconditioner"] = pressure_preconditioner
     result["initial_gas_m2"] = initial_gas
     result["exact_disc"] = exact_disc
@@ -141,11 +152,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("lethe_checkout", type=Path)
     parser.add_argument("--cpd", nargs="+", type=int, choices=(8, 16, 32, 64), default=[16, 32])
+    parser.add_argument("--geometric-overlap", action="store_true", help="intersect the final PLIC field with the reference polygons")
+    parser.add_argument("--late-dt-factor", type=float, default=1., help="fraction of the stable time step after 2.5 s")
     parser.add_argument("--late-curvature", choices=("divergence", "facet_normal"), default="divergence")
     parser.add_argument("--late-reconstruction", choices=("youngs", "elvira"), default="youngs")
     parser.add_argument("--pressure-preconditioner", choices=("jacobi", "amg"), default="jacobi")
     parser.add_argument("--exact-disc", action="store_true", help="integrate the initial disk over each cell")
     args = parser.parse_args()
+    if not 0. < args.late_dt_factor <= 1.:
+        parser.error("late dt factor must lie in (0, 1]")
     runs = {n: run(n, args.lethe_checkout, args.late_curvature, args.late_reconstruction,
-                   args.pressure_preconditioner, args.exact_disc) for n in args.cpd}
+                   args.pressure_preconditioner, args.exact_disc, args.late_dt_factor, args.geometric_overlap) for n in args.cpd}
     print(json.dumps(report(runs), indent=2, allow_nan=False))
