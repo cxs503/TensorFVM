@@ -22,8 +22,10 @@ Mode 8 has a linear period of 2.46381 s. Its first zero is at 0.61595 s and its 
 |---:|---|---:|---:|---:|---:|
 | 32 | standard | 0.53195 | -14.10% | -0.74485 | 0.36298 |
 | 32 | facet | 0.59066 | -5.86% | -0.95999 | 0.88675 |
+| 64 | standard | 0.58174 | -7.26% | -0.94649 | 0.86919 |
+| 64 | facet | 0.61477 | -0.98% | -0.98883 | 0.97881 |
 
-At 32 cells the baseline crosses zero 0.0840 s early and facet gravity crosses 0.0253 s early. The full-period amplitude deficit falls from 63.7% to 11.3%.
+At 32 and 64 cells, facet gravity reduces both the measured period error and the amplitude deficit at one theoretical period. On 64 cells the first zero occurs 0.00118 s before the analytical crossing.
 
 ## Circular release and unit conversion
 
@@ -48,6 +50,8 @@ Both columns use the sampled initial disk, Youngs reconstruction, mass-consisten
 | 16 | facet | 1.149332 | 0.221996 | 4 | < 1e-12 | 0.00089 | 0.04422 |
 
 The 16-cell run has four detached contours with either gravity treatment. Facet gravity reduces FreeLIFE and MooNMD skirt overlap on this mesh. The complete rising-bubble results therefore warrant retaining the new force as an opt-in control.
+
+At 32 cells both runs have two detached contours. Facet gravity gives each an area of 0.00000646 m², compared with 0.001044 m² for the larger digitized TP2D satellite. Its skirt overlap increases against TP2D and FreeLIFE but decreases against MooNMD. The slight TP2D overlap therefore provides limited evidence about the amount of detached gas. [Independent contour sampling](HYSING-SAMPLED-CONTOURS.md)
 
 ## Rising-bubble trajectory
 
@@ -74,8 +78,8 @@ for ratio in 2 1000; do
   python scripts/verify_hysing_interfacial_mode.py --modes 6 8 --right-angle-sidewalls --matched-density-ratio "$ratio" --plic-gravity-potential
 done
 python scripts/verify_interfacial_mode_history.py --right-angle-sidewalls --plic-gravity-potential
-python scripts/verify_interfacial_mode_history.py --cells 32 --modes 8 --curvature height_fourth --right-angle-sidewalls --period-fractions .25 .5 .75 1
-python scripts/verify_interfacial_mode_history.py --cells 32 --modes 8 --curvature height_fourth --right-angle-sidewalls --period-fractions .25 .5 .75 1 --plic-gravity-potential
+python scripts/verify_interfacial_mode_history.py --cells 32 64 --modes 8 --curvature height_fourth --right-angle-sidewalls --period-fractions .25 .5 .75 1
+python scripts/verify_interfacial_mode_history.py --cells 32 64 --modes 8 --curvature height_fourth --right-angle-sidewalls --period-fractions .25 .5 .75 1 --plic-gravity-potential
 python scripts/verify_hysing_subcell_observables.py --cpd 16 32 --end 1
 python scripts/verify_hysing_subcell_observables.py --cpd 16 32 --end 1 --plic-gravity-potential
 python scripts/verify_hysing_initial_buoyancy.py --width 2 --plic-gravity-potential
