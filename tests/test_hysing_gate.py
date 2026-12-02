@@ -843,3 +843,25 @@ def test_case_one_rise_and_centroid_at_independent_sample_times():
         assert row["bracket_s"][0] <= row["time_s"] <= row["bracket_s"][1]
         limit = .004 if row["observable"] == "centroid_y_m" else .008
         assert abs(row["signed_errors"]["cell_centre"]) < limit
+
+
+def test_public_hysing_trajectory_at_rest_and_at_an_existing_endpoint():
+    from tensorfvm.twophase_gap import compare_hysing_trajectory, make_hysing_solver
+
+    solver = make_hysing_solver(1, 8, "plic")
+    assert (solver.tp.rho_gas, solver.tp.mu_gas, solver.tp.sigma) == (100., 1., 24.5)
+    for current in (0., 3.):
+        solver.time = current
+        curves = {"control": {"centroid_y_m": [(current, .5)],
+                              "rise_velocity_m_s": [(current, 0.)]}}
+        rows = compare_hysing_trajectory(solver, curves, end=current, from_time=current)
+        assert len(rows) == 2 and solver.time == current
+        for row in rows:
+            assert row["bracket_s"] == [current, current]
+            assert abs(row["signed_errors"]["cell_centre"]) < 1.e-14
+    scaled = make_hysing_solver(2, 8, "plic", bubble_units=True)
+    assert scaled.tp.gravity == pytest.approx(1.)
+    assert scaled.tp.rho_gas == pytest.approx(.001)
+    assert scaled.tp.sigma == pytest.approx(.008)
+    with pytest.raises(ValueError, match="cells per diameter"):
+        make_hysing_solver(2, 0, "plic")

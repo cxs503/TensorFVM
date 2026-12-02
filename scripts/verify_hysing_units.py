@@ -5,8 +5,8 @@ import math
 
 import torch
 
-from tensorfvm.two_phase_solver import GridConfig, TwoPhaseConfig, TwoPhaseSolver
-from tensorfvm.twophase_gap.hysing_gate import HysingCase, bubble_metrics
+from tensorfvm.twophase_gap.hysing_standard import make_hysing_solver
+from tensorfvm.twophase_gap.hysing_gate import bubble_metrics
 
 
 def add_viscosity_arguments(parser):
@@ -23,39 +23,6 @@ def viscosity_options(parser, args):
         parser.error("geometric and harmonic viscosity options require --conservative-stress")
     return dict(harmonic_vertex=harmonic, plic_vertex=vertex, plic_normal=args.plic_normal,
                 planar_shear=args.planar_shear)
-
-
-def make_hysing_solver(case_number, cpd, vof_scheme, *, bubble_units=False, conservative_stress=False, harmonic_vertex=False, plic_vertex=False, plic_normal=False, planar_shear=False,
-                       curvature="divergence", record_plic_fluxes=False, reconstruction="youngs", exact_disc=False,
-                       mass_momentum=False, solver_type=TwoPhaseSolver, pressure_preconditioner="jacobi", stress_reconstruction=None, half_face_velocities=False, directional_momentum=False, right_angle_sidewalls=False, plic_gravity=False, flux_corrected_momentum=False):
-    if case_number not in (1, 2):
-        raise ValueError("Hysing case must be 1 or 2")
-    # Hysing et al. 2009, Table I, DOI 10.1002/fld.1934. The common scales
-    # are bubble diameter, liquid density, and the gravity velocity sqrt(gD).
-    diameter, gravity, liquid_density, liquid_viscosity = .5, .98, 1000., 10.
-    gas_density, gas_viscosity, sigma = (100., 1., 24.5) if case_number == 1 else (1., .1, 1.96)
-    speed = math.sqrt(gravity*diameter)
-    length, density, velocity = (diameter, liquid_density, speed) if bubble_units else (1., 1., 1.)
-    mesh = GridConfig(nx=2*cpd, ny=4*cpd, length=1/length, height=2/length)
-    scheme = "plic_mass" if mass_momentum else "upwind"
-    if flux_corrected_momentum:
-        scheme = "plic_fct"
-    config = TwoPhaseConfig(enabled=True, top_atmosphere=False, sealed_pressure_gauge=True, hysing_walls=True,
-        conservative_viscous_stress=conservative_stress, harmonic_vertex_viscosity=harmonic_vertex or plic_vertex or planar_shear,
-        plic_vertex_fraction=plic_vertex or planar_shear, planar_shear_viscosity=planar_shear, plic_normal_viscosity=plic_normal, csf_curvature=curvature,
-        momentum_advection_scheme=scheme,
-        record_plic_fluxes=record_plic_fluxes, plic_reconstruction=reconstruction, plic_half_face_velocities=half_face_velocities,
-        directional_plic_momentum=directional_momentum, csf_right_angle_sidewalls=right_angle_sidewalls, plic_gravity_potential=plic_gravity,
-        pressure_preconditioner=pressure_preconditioner, stress_reconstruction=stress_reconstruction,
-        rho_liquid=liquid_density/density, rho_gas=gas_density/density,
-        mu_liquid=liquid_viscosity/(density*velocity*length),
-        mu_gas=gas_viscosity/(density*velocity*length), sigma=sigma/(density*velocity**2*length),
-        gravity=gravity*length/velocity**2, surface_tension=True, momentum_advection=True, vof_scheme=vof_scheme)
-    solver = solver_type(mesh, config)
-    geometry = HysingCase(domain_width=mesh.length, domain_height=mesh.height,
-                          diameter=diameter/length, start_y=.5/length)
-    solver.set_alpha(geometry.initial_alpha(mesh.nx, mesh.ny, solver.dx, solver.dy, subcell=None if exact_disc else 4))
-    return solver
 
 
 def compare(case_number, cpd, duration, vof_scheme, *, conservative_stress=False, harmonic_vertex=False, plic_vertex=False, plic_normal=False, planar_shear=False, curvature="divergence", reconstruction="youngs", exact_disc=False, mass_momentum=False, pressure_preconditioner="jacobi", stress_reconstruction=None, half_face_velocities=False, directional_momentum=False, right_angle_sidewalls=False, plic_gravity=False, flux_corrected_momentum=False):

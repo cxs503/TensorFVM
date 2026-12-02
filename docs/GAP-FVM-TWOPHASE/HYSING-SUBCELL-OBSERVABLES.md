@@ -87,3 +87,13 @@ python scripts/verify_hysing_subcell_observables.py --case 1 --cpd 8 16 32 --end
 python scripts/verify_hysing_subcell_observables.py --case 1 --cpd 8 16 32 --end 3 --flux-corrected-momentum
 python -m pytest -q tests/test_hysing_gate.py -k case_one_rise
 ~~~
+
+## Installed solver interface
+
+The Python package exports `make_hysing_solver` and `compare_hysing_trajectory` from `tensorfvm.twophase_gap`. The console command accepts either published case in SI units and the reference JSON from this report. It records the source, the SHA-256 of the exact input bytes, the physical sample times, the integration brackets and signed errors for the three spatial observation rules.
+
+~~~sh
+tensorfvm-hysing-trajectory docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/hysing_trajectory_reference.json --case 1 --cpd 8 --end .5 --pressure amg --momentum plic_fct > case1.json
+~~~
+
+A clean wheel installation reproduced all 25 archived Case 1 samples through 0.5 s at 8 cells per diameter, including their integration brackets and signed errors. Substituting Case 2 in the same command produced 18 samples. The Jacobi pressure option runs with the standard solver dependencies. AMG uses the optional `tensorfvm[amg]` dependencies.

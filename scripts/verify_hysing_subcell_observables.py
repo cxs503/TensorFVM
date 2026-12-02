@@ -6,22 +6,12 @@ from pathlib import Path
 
 import torch
 
-from tensorfvm.twophase_gap.hysing_gate import bubble_metrics
+from tensorfvm.twophase_gap.hysing_standard import (
+    compare_hysing_trajectory as compare_window,
+    make_hysing_solver,
+    observations,
+)
 from tensorfvm.vof_verification.geometry import circle_alpha
-if __package__:
-    from .verify_hysing_units import make_hysing_solver
-else:
-    from verify_hysing_units import make_hysing_solver
-
-
-def observations(alpha, v, dx, dy):
-    result = {}
-    for method in (None, "youngs", "elvira"):
-        values = bubble_metrics(alpha, dx, dy, vertical_face_velocity=v,
-                                subcell_reconstruction=method, compute_circularity=False)
-        result[method or "cell_centre"] = dict(centroid_y_m=values["yc"], centroid_x_m=values["xc"],
-                                               rise_velocity_m_s=values["rise_velocity"])
-    return result
 
 
 def disk(n, radius):
@@ -34,40 +24,6 @@ def disk(n, radius):
     sampled = observations(1.-gas, v, h, h)
     return dict(radius_m=radius, diameter_cells=2.*radius/h, expected=expected,
                 errors={m:{k:v-expected[k] for k,v in r.items()} for m,r in sampled.items()})
-
-
-def compare_window(solver, curves, end, from_time=0., dt_factor=1.):
-    """Interpolate observables between the two actual steps enclosing each reference."""
-    if not 0. < dt_factor <= 1.:
-        raise ValueError("dt_factor must lie in (0, 1]")
-    start = max(from_time, solver.time)
-    events = {}
-    for group, quantities in curves.items():
-        for name, points in quantities.items():
-            for t, value in points:
-                if start <= t <= end:
-                    events.setdefault(t, []).append((group, name, value))
-    if not events:
-        return []
-    times = sorted(events)
-    index = 0
-    rows = []
-    while index < len(times):
-        previous, alpha, v = solver.time, solver.alpha, solver.v
-        solver.step(min(3.-previous, dt_factor*solver.stable_time_step()))
-        if times[index] > solver.time:
-            continue
-        before = observations(alpha, v, solver.dx, solver.dy)
-        after = observations(solver.alpha, solver.v, solver.dx, solver.dy)
-        while index < len(times) and times[index] <= solver.time:
-            t = times[index]
-            weight = (t-previous)/(solver.time-previous)
-            for group, name, expected in events[t]:
-                errors = {m:(1.-weight)*before[m][name]+weight*after[m][name]-expected for m in before}
-                rows.append(dict(group=group, observable=name, time_s=t, reference=expected,
-                                 bracket_s=[previous, solver.time], signed_errors=errors))
-            index += 1
-    return rows
 
 
 if __name__ == "__main__":

@@ -1,0 +1,68 @@
+"""Compare the published SI rising-bubble cases against independent trajectories."""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+from .hysing_standard import compare_hysing_trajectory, make_hysing_solver
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("reference", type=Path, help="Hysing trajectory reference JSON")
+    parser.add_argument("--case", type=int, choices=(1, 2), required=True)
+    parser.add_argument(
+        "--cpd", nargs="+", type=int, default=[16], help="cells per initial diameter"
+    )
+    parser.add_argument(
+        "--end", type=float, default=3.0, help="last reference time to include (s)"
+    )
+    parser.add_argument("--pressure", choices=("jacobi", "amg"), default="jacobi")
+    parser.add_argument(
+        "--momentum", choices=("plic_mass", "plic_fct"), default="plic_mass"
+    )
+    args = parser.parse_args(argv)
+    if min(args.cpd) < 4 or not 0.0 <= args.end <= 3.0:
+        parser.error(
+            "use at least four cells per diameter and an end time in [0, 3] seconds"
+        )
+    reference_bytes = args.reference.read_bytes()
+    reference = json.loads(reference_bytes)
+    curves = reference["cases"][str(args.case)]
+    runs = []
+    for cpd in args.cpd:
+        solver = make_hysing_solver(
+            args.case,
+            cpd,
+            "plic",
+            mass_momentum=True,
+            harmonic_vertex=True,
+            conservative_stress=True,
+            pressure_preconditioner=args.pressure,
+            flux_corrected_momentum=args.momentum == "plic_fct",
+        )
+        samples = compare_hysing_trajectory(solver, curves, args.end)
+        runs.append(
+            dict(cells_per_diameter=cpd, solver_time_s=solver.time, samples=samples)
+        )
+    print(
+        json.dumps(
+            dict(
+                case=args.case,
+                source=reference["source"],
+                reference_sha256=hashlib.sha256(reference_bytes).hexdigest(),
+                momentum=args.momentum,
+                pressure=args.pressure,
+                requested_end_s=args.end,
+                runs=runs,
+            ),
+            indent=2,
+            allow_nan=False,
+        )
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

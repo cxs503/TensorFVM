@@ -1,0 +1,181 @@
+"""Published two-dimensional rising-bubble cases of Hysing et al. (2009)."""
+
+import math
+from numbers import Integral
+
+from ..two_phase_solver import GridConfig, TwoPhaseConfig, TwoPhaseSolver
+from .hysing_gate import HysingCase, bubble_metrics
+
+
+def make_hysing_solver(
+    case_number,
+    cpd,
+    vof_scheme,
+    *,
+    bubble_units=False,
+    conservative_stress=False,
+    harmonic_vertex=False,
+    plic_vertex=False,
+    plic_normal=False,
+    planar_shear=False,
+    curvature="divergence",
+    record_plic_fluxes=False,
+    reconstruction="youngs",
+    exact_disc=False,
+    mass_momentum=False,
+    solver_type=TwoPhaseSolver,
+    pressure_preconditioner="jacobi",
+    stress_reconstruction=None,
+    half_face_velocities=False,
+    directional_momentum=False,
+    right_angle_sidewalls=False,
+    plic_gravity=False,
+    flux_corrected_momentum=False,
+):
+    """Initialize Hysing Case 1 or 2 at rest on a sealed rectangular MAC grid.
+
+    `cpd` is the initial bubble diameter in cells. By default length, time,
+    mass density, viscosity and surface tension use SI units. With
+    `bubble_units=True` use D, sqrt(gD), and liquid density as base scales.
+    The reference PLIC runs enable mass_momentum, conservative_stress and
+    harmonic_vertex. AMG is optional and requires the tensorfvm[amg] extra.
+    """
+    if case_number not in (1, 2):
+        raise ValueError("Hysing case must be 1 or 2")
+    if isinstance(cpd, bool) or not isinstance(cpd, Integral) or cpd < 1:
+        raise ValueError("cells per diameter must be a positive integer")
+    # Hysing et al. 2009, Table I, DOI 10.1002/fld.1934. The common scales
+    # are bubble diameter, liquid density, and the gravity velocity sqrt(gD).
+    diameter, gravity, liquid_density, liquid_viscosity = 0.5, 0.98, 1000.0, 10.0
+    gas_density, gas_viscosity, sigma = (
+        (100.0, 1.0, 24.5) if case_number == 1 else (1.0, 0.1, 1.96)
+    )
+    speed = math.sqrt(gravity * diameter)
+    length, density, velocity = (
+        (diameter, liquid_density, speed) if bubble_units else (1.0, 1.0, 1.0)
+    )
+    mesh = GridConfig(nx=2 * cpd, ny=4 * cpd, length=1 / length, height=2 / length)
+    scheme = "plic_mass" if mass_momentum else "upwind"
+    if flux_corrected_momentum:
+        scheme = "plic_fct"
+    config = TwoPhaseConfig(
+        enabled=True,
+        top_atmosphere=False,
+        sealed_pressure_gauge=True,
+        hysing_walls=True,
+        conservative_viscous_stress=conservative_stress,
+        harmonic_vertex_viscosity=harmonic_vertex or plic_vertex or planar_shear,
+        plic_vertex_fraction=plic_vertex or planar_shear,
+        planar_shear_viscosity=planar_shear,
+        plic_normal_viscosity=plic_normal,
+        csf_curvature=curvature,
+        momentum_advection_scheme=scheme,
+        record_plic_fluxes=record_plic_fluxes,
+        plic_reconstruction=reconstruction,
+        plic_half_face_velocities=half_face_velocities,
+        directional_plic_momentum=directional_momentum,
+        csf_right_angle_sidewalls=right_angle_sidewalls,
+        plic_gravity_potential=plic_gravity,
+        pressure_preconditioner=pressure_preconditioner,
+        stress_reconstruction=stress_reconstruction,
+        rho_liquid=liquid_density / density,
+        rho_gas=gas_density / density,
+        mu_liquid=liquid_viscosity / (density * velocity * length),
+        mu_gas=gas_viscosity / (density * velocity * length),
+        sigma=sigma / (density * velocity**2 * length),
+        gravity=gravity * length / velocity**2,
+        surface_tension=True,
+        momentum_advection=True,
+        vof_scheme=vof_scheme,
+    )
+    solver = solver_type(mesh, config)
+    geometry = HysingCase(
+        domain_width=mesh.length,
+        domain_height=mesh.height,
+        diameter=diameter / length,
+        start_y=0.5 / length,
+    )
+    solver.set_alpha(
+        geometry.initial_alpha(
+            mesh.nx, mesh.ny, solver.dx, solver.dy, subcell=None if exact_disc else 4
+        )
+    )
+    return solver
+
+
+def observations(alpha, v, dx, dy):
+    result = {}
+    for method in (None, "youngs", "elvira"):
+        values = bubble_metrics(
+            alpha,
+            dx,
+            dy,
+            vertical_face_velocity=v,
+            subcell_reconstruction=method,
+            compute_circularity=False,
+        )
+        result[method or "cell_centre"] = dict(
+            centroid_y_m=values["yc"],
+            centroid_x_m=values["xc"],
+            rise_velocity_m_s=values["rise_velocity"],
+        )
+    return result
+
+
+def compare_hysing_trajectory(solver, curves, end, from_time=0.0, dt_factor=1.0):
+    """Compare a standard SI solver with group-indexed SI trajectory samples.
+
+    `curves[group][observable]` holds (time, value) pairs. Interpolate
+    centroid coordinates and rise speed between enclosing accepted solver
+    steps. Each output row retains the reference, bracket and signed errors
+    of cell-centre, Youngs and ELVIRA observations. The solver advances in
+    place and can stop after the last requested sample, before `end`.
+    """
+    if not 0.0 <= from_time <= end <= 3.0:
+        raise ValueError("the Hysing observation interval must lie in [0, 3] seconds")
+    if not 0.0 < dt_factor <= 1.0:
+        raise ValueError("dt_factor must lie in (0, 1]")
+    start = max(from_time, solver.time)
+    events = {}
+    for group, quantities in curves.items():
+        for name, points in quantities.items():
+            for t, value in points:
+                if start <= t <= end:
+                    events.setdefault(t, []).append((group, name, value))
+    if not events:
+        return []
+    times = sorted(events)
+    index = 0
+    rows = []
+    while index < len(times):
+        previous, alpha, v = solver.time, solver.alpha, solver.v
+        if times[index] == previous:
+            before = after = observations(alpha, v, solver.dx, solver.dy)
+        else:
+            solver.step(min(3.0 - previous, dt_factor * solver.stable_time_step()))
+            if times[index] > solver.time:
+                continue
+            before = observations(alpha, v, solver.dx, solver.dy)
+            after = observations(solver.alpha, solver.v, solver.dx, solver.dy)
+        while index < len(times) and times[index] <= solver.time:
+            t = times[index]
+            weight = 0.0 if t == previous else (t - previous) / (solver.time - previous)
+            for group, name, expected in events[t]:
+                errors = {
+                    m: (1.0 - weight) * before[m][name]
+                    + weight * after[m][name]
+                    - expected
+                    for m in before
+                }
+                rows.append(
+                    dict(
+                        group=group,
+                        observable=name,
+                        time_s=t,
+                        reference=expected,
+                        bracket_s=[previous, solver.time],
+                        signed_errors=errors,
+                    )
+                )
+            index += 1
+    return rows
