@@ -44,7 +44,8 @@ from .two_phase_vof import (
     mixture_viscosity,
 )
 from .free_surface_bc import FreeSurfaceBC
-from .vof_plic import advect_plic, centreline_liquid_fractions, planar_shear_fraction, vertex_liquid_fraction
+from .vof_plic import (advect_plic, centreline_liquid_fractions, linear_half_face_velocities,
+                       planar_shear_fraction, vertex_liquid_fraction)
 from .registry import capability
 
 
@@ -210,6 +211,8 @@ class TwoPhaseConfig:
     pressure_preconditioner: str = "jacobi"
     #: Override the PLIC normal estimator only for geometric viscous stresses.
     stress_reconstruction: str | None = None
+    #: Tangential linear reconstruction of the two PLIC half-face transport speeds.
+    plic_half_face_velocities: bool = False
 
     def __post_init__(self):
         if self.pressure_preconditioner not in ("jacobi", "amg"):
@@ -228,6 +231,8 @@ class TwoPhaseConfig:
             raise ValueError("stress_reconstruction must be youngs, elvira or None")
         if self.stress_reconstruction is not None and not (self.plic_vertex_fraction or self.plic_normal_viscosity):
             raise ValueError("stress_reconstruction requires geometric vertex or normal viscosity")
+        if self.plic_half_face_velocities and self.vof_scheme != "plic":
+            raise ValueError("half-face velocities require PLIC transport")
         if self.plic_reconstruction not in ("youngs", "elvira"):
             raise ValueError("plic_reconstruction must be youngs or elvira")
         if self.conservative_viscous_stress and not self.hysing_walls:
@@ -1113,7 +1118,10 @@ class TwoPhaseSolver:
         rejects directional CFL > 1).
         """
         h = min(self.dx, self.dy)
-        umax = max(float(self.u.abs().max()), float(self.v.abs().max()))
+        u, v = self.u, self.v
+        if self.tp.plic_half_face_velocities:
+            u, v = linear_half_face_velocities(u, v)
+        umax = max(float(u.abs().max()), float(v.abs().max()))
         dt_cfl = cfl * h / umax if umax > 0.0 else math.inf
         dt_visc = math.inf
         if self.tp.conservative_viscous_stress:
@@ -1162,11 +1170,13 @@ class TwoPhaseSolver:
             order = "xy" if self._plic_sweeps % 2 == 0 else "yx"
             self._plic_sweeps += 1
             self.plic_diagnostics = {}
+            if self.tp.plic_half_face_velocities:
+                u, v = linear_half_face_velocities(u, v)
             self.alpha = advect_plic(
                 self.alpha, u, v, dt, self.dx, self.dy, order=order,
                 conservative_bounds=True, split_compression=self.tp.sealed_pressure_gauge,
                 diagnostics=self.plic_diagnostics, flux_ledger=self.plic_flux_ledger,
-                reconstruction=self.tp.plic_reconstruction)
+                reconstruction=self.tp.plic_reconstruction, half_face_velocities=self.tp.plic_half_face_velocities)
         else:
             self.alpha = self.vof.advect(self.alpha, self.u, self.v, dt)
         self._update_properties()

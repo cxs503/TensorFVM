@@ -60,3 +60,5 @@ export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 32 64 --pressure-preconditioner amg --late-reconstruction elvira --reconstruction-start 2 --geometric-overlap
 python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 32 64 --pressure-preconditioner amg --late-reconstruction elvira --reconstruction-start 2.5 --geometric-overlap
 ```
+
+The [half-face PLIC transport comparison](HYSING-HALF-FACE-TRANSPORT.md) measures how much of the local skirt error changes when each coarse face retains two normal speeds.

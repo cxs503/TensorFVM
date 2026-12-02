@@ -17,7 +17,7 @@ else:
     from verify_hysing_reference_grid import SKIRT_CUT_M, cell_fractions, reference_traces
 
 
-def run(traces, n, rate, reconstruction):
+def run(traces, n, rate, reconstruction, *, half_face_velocities=False):
     h = .5/n
     nx, ny = 2*n, 4*n
     # During the first second x is constant and y increases by rate*(x-.5).
@@ -32,25 +32,32 @@ def run(traces, n, rate, reconstruction):
     v = (rate*(x-.5)).expand(ny+1, nx)
     u = alpha.new_zeros((ny, nx+1))
     steps = max(1, math.ceil(float(v.abs().max())/(.4*h)))
+    if half_face_velocities:
+        # Evaluate the affine shear at the centroids of the two half-faces.
+        v = v[..., None] + v.new_tensor((-.25, .25))*rate*h
+        u = u[..., None].expand(-1, -1, 2)
     result = {}
     for label, sign, exact in (("stretched", 1., stretched), ("returned", -1., initial)):
         for _ in range(steps):
             alpha = advect_plic(alpha, u, sign*v, 1./steps, h, h, conservative_bounds=True,
-                                split_compression=True, reconstruction=reconstruction)
+                                split_compression=True, reconstruction=reconstruction,
+                                half_face_velocities=half_face_velocities)
         result[label] = compare(alpha, exact, h, SKIRT_CUT_M)
         result[label]["exact_skirt_m2"] = gas_inventory_below(exact, h, h, SKIRT_CUT_M)["gas_below_cut_m2"]
-    return dict(cells_per_diameter=n, strain=rate, steps_per_leg=steps, reconstruction=reconstruction, **result)
+    return dict(cells_per_diameter=n, strain=rate, steps_per_leg=steps, reconstruction=reconstruction,
+                half_face_velocities=half_face_velocities, **result)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("lethe_checkout", type=Path)
     parser.add_argument("--cpd", type=int, nargs="+", default=[16, 32, 64])
+    parser.add_argument("--half-face-velocities", action="store_true", help="evaluate shear at the two half-face centroids")
     args = parser.parse_args()
     if any(n < 8 or n % 8 for n in args.cpd):
         parser.error("use positive multiples of eight for the cut-aligned meshes")
     records = {}
     for group, ref, traces in reference_traces(args.lethe_checkout):
         records[group] = dict(source=ref["source"],
-                              runs=[run(traces, n, 1.5, method) for n in args.cpd for method in ("youngs", "elvira")])
+                              runs=[run(traces, n, 1.5, method, half_face_velocities=args.half_face_velocities) for n in args.cpd for method in ("youngs", "elvira")])
     print(json.dumps(records, indent=2, allow_nan=False))

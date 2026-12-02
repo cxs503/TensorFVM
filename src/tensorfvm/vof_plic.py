@@ -88,6 +88,7 @@ __all__ = [
     "reconstruct",
     "strip_volume",
     "advect_plic",
+    "linear_half_face_velocities",
     "translate_periodic_plic",
     "advect_1d_step",
     "interface_width_cells",
@@ -705,6 +706,30 @@ def _repair_bounds(a: torch.Tensor, target: float, rounds: int = 4) -> torch.Ten
     return a
 
 
+def linear_half_face_velocities(u: torch.Tensor, v: torch.Tensor):
+    """Estimate normal speeds at the two half-face centroids on a uniform MAC mesh.
+
+    A monotonized central slope along each face preserves its mean and resolves
+    affine shear. Use one-sided secants at the ends of each tangential row.
+    The two values are ordered by increasing tangential coordinate.
+    """
+    if u.ndim != 2 or v.shape != (u.shape[0]+1, u.shape[1]-1) or u.shape[0] < 1 or u.shape[1] < 2:
+        raise ValueError("expected a matching pair of 2-D staggered velocity fields")
+
+    def halves(values):
+        slope = torch.zeros_like(values)
+        if len(values) > 1:
+            delta = values.diff(dim=0)
+            slope[0], slope[-1] = delta[0], delta[-1]
+            left, right = delta[:-1], delta[1:]
+            central = .5*(left+right)
+            magnitude = torch.minimum(central.abs(), 2.*torch.minimum(left.abs(), right.abs()))
+            slope[1:-1] = torch.where(left*right > 0., central.sign()*magnitude, 0.)
+        return torch.stack((values-.25*slope, values+.25*slope), dim=-1)
+
+    return halves(u), halves(v.T).transpose(0, 1)
+
+
 def _sweep_impl(
     alpha: torch.Tensor,
     face_velocity: torch.Tensor,
@@ -714,6 +739,7 @@ def _sweep_impl(
     strict: bool,
     ledger: dict | None,
     reconstruction: str,
+    half_velocity: torch.Tensor | None = None,
 ) -> torch.Tensor:
     work = alpha if axis == 1 else alpha.T.contiguous()
     vel = face_velocity if axis == 1 else face_velocity.T.contiguous()
@@ -744,11 +770,25 @@ def _sweep_impl(
     ne, ce = n_p[:, 1:, :], c_p[:, 1:]  # east cell of each face
     # Signed flux: positive = crossing the face towards +x.  The magnitude is the
     # reconstructed liquid volume in the swept strip of the *upwind* cell.
-    flux = torch.where(
-        cour >= 0.0,
-        strip_volume(nw, cw, 1.0 - C, 1.0, axis=1),
-        -strip_volume(ne, ce, 0.0, C, axis=1),
-    )
+    if half_velocity is None:
+        flux = torch.where(
+            cour >= 0.0,
+            strip_volume(nw, cw, 1.0 - C, 1.0, axis=1),
+            -strip_volume(ne, ce, 0.0, C, axis=1),
+        )
+    else:
+        halves = half_velocity if axis == 1 else half_velocity.transpose(0, 1)
+        speed = halves.to(torch.float64) * (dt/h)
+        positive = speed >= 0.
+        width = speed.abs()
+        # Choose a donor per half-face, then integrate its PLIC plane over
+        # the corresponding half-height swept rectangle in local coordinates.
+        normal = torch.where(positive[..., None], nw.unsqueeze(-2), ne.unsqueeze(-2))
+        along, across = normal.unbind(dim=-1)
+        offset = torch.where(positive, cw[..., None], ce[..., None])
+        lower = speed.new_tensor((0., .5))
+        offset = offset - along*torch.where(positive, 1.-width, 0.) - across*lower
+        flux = (.5*speed*cut_area(along*width, .5*across, offset)).sum(dim=-1)
     if ledger is not None:
         gas_flux = cour - flux
         if axis == 1:
@@ -776,6 +816,8 @@ def advect_plic(
     split_compression: bool = False,
     flux_ledger: dict | None = None,
     reconstruction: str = "youngs",
+    *,
+    half_face_velocities: bool = False,
 ) -> torch.Tensor:
     """Advance ``alpha`` one step with PLIC geometric advection (dimensional split).
 
@@ -807,6 +849,11 @@ def advect_plic(
         sweeps. This preserves a pure phase under directional divergence.
     reconstruction : {"youngs", "elvira"}, optional
         Select the interface normal estimator for each directional sweep.
+    half_face_velocities : bool, optional
+        Supply two signed normal speeds per face as a final axis of length two,
+        ordered by increasing tangential coordinate. Each speed sweeps one
+        half-face rectangle. Their mean sets the mixture flux and compression.
+        Each half-face must satisfy the directional CFL limit.
     flux_ledger : dict, optional
         Receive signed gas volumes crossing each face in one step, divided
         by cell volume (``gas_flux_x``, ``gas_flux_y``). Positive flux points
@@ -827,7 +874,15 @@ def advect_plic(
     # is rejected; the ~1e-16 excursions a previous geometric step may leave are
     # projected, not used to mask an upstream error.
     validate_alpha(alpha, "alpha", tol=_ROUNDOFF)
-    validate_velocity(u, v, dt, dx, dy, cfl_limit=1.0)
+    half_u = half_v = None
+    if half_face_velocities:
+        if any(not isinstance(f, torch.Tensor) or f.ndim != 3 or f.shape[-1] != 2 for f in (u, v)):
+            raise ValueError("half-face velocities require two normal speeds per staggered face")
+        validate_velocity(u.abs().amax(dim=-1), v.abs().amax(dim=-1), dt, dx, dy)
+        half_u, half_v = u, v
+        u, v = u.to(torch.float64).mean(dim=-1), v.to(torch.float64).mean(dim=-1)
+    else:
+        validate_velocity(u, v, dt, dx, dy, cfl_limit=1.0)
     if order not in ("xy", "yx"):
         raise ValueError(f"order must be 'xy' or 'yx', got {order!r}")
     a = alpha.to(torch.float64)
@@ -845,7 +900,7 @@ def advect_plic(
     for axis in axes:
         faces, spacing = (uu, dx) if axis == 1 else (vv, dy)
         swept = _sweep_impl(a, faces, dt, spacing, axis, strict=not conservative_bounds,
-                            ledger=ledger, reconstruction=reconstruction)
+                            ledger=ledger, reconstruction=reconstruction, half_velocity=half_u if axis == 1 else half_v)
         sweep_target = target
         if compression is not None or ledger is not None:
             divergence = faces.diff(dim=axis) * (dt/spacing)

@@ -2,8 +2,10 @@
 import argparse
 import json
 
+import torch
+
 from tensorfvm.twophase_gap.hysing_gate import interface_geometry
-from tensorfvm.vof_plic import advect_plic, common_gas_fraction
+from tensorfvm.vof_plic import advect_plic, common_gas_fraction, linear_half_face_velocities
 
 if __package__:
     from .verify_hysing_geometric_overlap import advance, gas_occupancy, overlap_metrics, SKIRT_CUT_M
@@ -38,8 +40,10 @@ def skirt_transfer(ledger, row, area):
                 bounds=float(ledger["gas_bounds_change"][:row].sum())*area)
 
 
-def replay(solver, end, *, split_error=False):
+def replay(solver, end, *, split_error=False, half_face_velocities=False, linear_velocity=False):
     """Compare coarse PLIC transport to the restricted fine phase at matched times."""
+    if linear_velocity and half_face_velocities:
+        raise ValueError("choose one source for half-face speeds")
     start = solver.time
     if end <= start:
         raise ValueError("end must be later than the saved state")
@@ -53,12 +57,19 @@ def replay(solver, end, *, split_error=False):
     transfers = {name: {} for name in ("fine", "reset_coarse", "evolving_coarse")}
     while solver.time < end:
         dt = min(end-solver.time, solver.stable_time_step())
-        u, v = coarsen_faces(solver.u, solver.v)
+        if half_face_velocities:
+            u = torch.stack((solver.u[::2, ::2], solver.u[1::2, ::2]), dim=-1)
+            v = torch.stack((solver.v[::2, ::2], solver.v[::2, 1::2]), dim=-1)
+        else:
+            u, v = coarsen_faces(solver.u, solver.v)
+            if linear_velocity:
+                u, v = linear_half_face_velocities(u, v)
         if split_error:
             reset = coarsen_cells(solver.alpha)
         solver.step(dt)
         order = "xy" if solver.plic_flux_ledger["first_axis"] == 1 else "yx"
-        options = dict(order=order, split_compression=True, conservative_bounds=True, reconstruction=method)
+        options = dict(order=order, split_compression=True, conservative_bounds=True, reconstruction=method,
+                       half_face_velocities=half_face_velocities or linear_velocity)
         coarse_ledger = {} if split_error else None
         coarse = advect_plic(coarse, u, v, dt, dx, dy, flux_ledger=coarse_ledger, **options)
         if split_error:
@@ -83,6 +94,10 @@ def replay(solver, end, *, split_error=False):
         result[name] = dict(skirt_m2=float(gas[:row].sum())*dx*dy, skirt_occupancy=gas_occupancy(gas[:row]),
                             gas_drift_m2=float(gas.sum())*dx*dy-initial,
                             gas_loops=interface_geometry(alpha, dx, dy)["gas_loops"])
+    if linear_velocity:
+        result["linear_half_face_velocities"] = True
+    if half_face_velocities:
+        result["half_face_velocities"] = True
     if split_error:
         local = {k: v-transfers["fine"][k] for k, v in transfers["reset_coarse"].items()}
         history = {k: v-transfers["reset_coarse"][k] for k, v in transfers["evolving_coarse"].items()}
@@ -97,6 +112,9 @@ if __name__ == "__main__":
     parser.add_argument("--cpd", type=int, default=64)
     parser.add_argument("--start", type=float, default=2.4)
     parser.add_argument("--end", type=float, default=2.5)
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--linear-velocity", action="store_true", help="reconstruct half-face speeds using coarse MAC velocities alone")
+    source.add_argument("--half-face-velocities", action="store_true", help="retain each fine normal speed on its half of the coarse face")
     parser.add_argument("--split-error", action="store_true", help="reset a coarse copy at every step to separate local and accumulated phase errors")
     parser.add_argument("--exact-disc", action="store_true")
     args = parser.parse_args()
@@ -106,4 +124,4 @@ if __name__ == "__main__":
                                 harmonic_vertex=True, record_plic_fluxes=True,
                                 pressure_preconditioner="amg", exact_disc=args.exact_disc)
     advance(solver, args.start)
-    print(json.dumps(replay(solver, args.end, split_error=args.split_error), indent=2, allow_nan=False))
+    print(json.dumps(replay(solver, args.end, split_error=args.split_error, half_face_velocities=args.half_face_velocities, linear_velocity=args.linear_velocity), indent=2, allow_nan=False))

@@ -594,3 +594,76 @@ def test_common_gas_is_symmetric_bounded_and_volume_consistent(method):
     torch.testing.assert_close(common_gas_fraction(a, a, reconstruction=method), 1.-a, atol=2.e-14, rtol=0.)
     assert (common >= (1.-a-b).clamp_min(0.)-2.e-14).all()
     assert (common <= (1.-a).minimum(1.-b)+2.e-14).all()
+
+
+@pytest.mark.parametrize("axis", ["x", "y"])
+def test_half_face_plic_flux_resolves_counterflow_across_a_plane(axis):
+    # Vertical transport with gas on the left and liquid on the right of
+    # each mixed face. Transposition produces the horizontal transport case.
+    alpha = torch.tensor([[0., 0., .5, 1., 1.]]*5, dtype=torch.float64)
+    u = alpha.new_zeros((5, 6, 2))
+    v = alpha.new_zeros((6, 5, 2))
+    v[:, 2, 0], v[:, 2, 1] = 1., -1.
+    if axis == "x":
+        alpha = alpha.T
+        u, v = v.transpose(0, 1), u.transpose(0, 1)
+    ledger = {}
+    final = advect_plic(alpha, u, v, .25, 1., 1., flux_ledger=ledger, half_face_velocities=True)
+    gas = ledger["gas_flux_" + axis]
+    crossing = gas[2, :] if axis == "x" else gas[:, 2]
+    torch.testing.assert_close(crossing, torch.full_like(crossing, .125), rtol=0., atol=1.e-14)
+    torch.testing.assert_close(final, alpha, rtol=0., atol=1.e-14)
+    with pytest.raises(ValueError, match="CFL"):
+        advect_plic(alpha, u, v, 1.01, 1., 1., half_face_velocities=True)
+
+
+@pytest.mark.parametrize("reconstruction", ["youngs", "elvira"])
+def test_equal_half_face_speeds_recover_the_full_face_flux_in_both_sweeps(reconstruction):
+    generator = torch.Generator().manual_seed(375)
+    alpha = torch.rand((7, 11), generator=generator, dtype=torch.float64)
+    u = .2*torch.randn((7,12), generator=generator, dtype=alpha.dtype)
+    v = .1*torch.randn((8,11), generator=generator, dtype=alpha.dtype)
+    u[:, [0,-1]], v[[0,-1], :] = 0., 0.
+    args = dict(order="yx", conservative_bounds=True, split_compression=True, reconstruction=reconstruction)
+    full, half = {}, {}
+    a = advect_plic(alpha, u, v, .1, .5, .75, flux_ledger=full, **args)
+    b = advect_plic(alpha, u[..., None].expand(-1,-1,2), v[..., None].expand(-1,-1,2),
+                    .1, .5, .75, flux_ledger=half, half_face_velocities=True, **args)
+    torch.testing.assert_close(a, b, atol=1.e-14, rtol=0.)
+    for key in ("gas_flux_x", "gas_flux_y", "gas_compression", "gas_bounds_change"):
+        torch.testing.assert_close(full[key], half[key], atol=1.e-14, rtol=0.)
+
+
+def test_linear_half_faces_preserve_the_mean_and_resolve_tangential_shear():
+    from tensorfvm.vof_plic import linear_half_face_velocities
+
+    u = torch.arange(4, dtype=torch.float64)[:, None].expand(-1, 7)
+    v = (-2.*torch.arange(6, dtype=torch.float64))[None, :].expand(5, -1)
+    U, V = linear_half_face_velocities(u, v)
+    torch.testing.assert_close(U[..., 0], u-.25)
+    torch.testing.assert_close(V[..., 0], v+.5)
+    torch.testing.assert_close(U.mean(dim=-1), u)
+    torch.testing.assert_close(V.mean(dim=-1), v)
+    peaked = u.clone()
+    peaked[2] = 5.
+    sides, _ = linear_half_face_velocities(peaked, v)
+    torch.testing.assert_close(sides[2, :, 0], sides[2, :, 1])
+    single = u[:1]
+    halves, _ = linear_half_face_velocities(single, v[:2])
+    torch.testing.assert_close(halves[..., 0], single)
+
+
+def test_coupled_half_face_transport_uses_half_face_cfl_and_keeps_sealed_flux_zero():
+    from scripts.verify_hysing_units import make_hysing_solver
+    from tensorfvm.vof_plic import linear_half_face_velocities
+
+    s = make_hysing_solver(2, 8, "plic", mass_momentum=True, record_plic_fluxes=True,
+                           half_face_velocities=True)
+    s.u[:, 1:-1] = torch.linspace(-100., 100., s.ny)[:, None]
+    u, v = linear_half_face_velocities(s.u, s.v)
+    assert s.stable_time_step() <= .4*s.dx/float(u.abs().max())
+    s.step(.1*s.stable_time_step())
+    ledger = s.plic_flux_ledger
+    assert torch.count_nonzero(ledger["gas_flux_x"][:, [0, -1]]) == 0
+    assert torch.count_nonzero(ledger["gas_flux_y"][[0, -1]]) == 0
+    assert torch.isfinite(s.alpha).all()
