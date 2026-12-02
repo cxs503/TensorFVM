@@ -28,3 +28,28 @@ for method in height_facet height_variational height_parabola; do
     python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 16 --start 2 --paired-phase --material-momentum --exact-disc --phase-curvature "$method" > "$method.json"
 done
 ```
+
+## Capillary oscillation
+
+At 16 cells per diameter and initial log-axis stretch 0.04, native PLIC's normalized quadrupole RMS error over one analytic period is 0.1444 with height/facet, 0.1415 with variational height and 0.1410 with the quadratic fallback. Terminal kinetic energy divided by initial linear surface-energy excess is respectively 0.075, 0.070 and 0.086. With transported moments the variational and quadratic variants retain 48.71 and 20.07 times the initial excess. Improved terminal shape in Hysing is insufficient to establish dynamic energy accuracy. [Single-period samples and terminal energy](artifacts/leg_hysing/local_height_curvature.json)
+
+## Smallest detached bubble
+
+The original TP2D left satellite at 3 s encloses 0.00110508 m². Its area-equivalent disk has radius 18.755 mm and spans 1.20 cells on the 16-cells-per-parent-diameter grid. To test whether a round-droplet closure could represent this satellite, preserve the polygon area and fit only the disk centre to the cut-cell fractions. Compute a separate validation error with the withheld centred first moments. The control uses a 2,048-edge regular polygon integrated with the same polygon routine as the TP2D contour. The independently computed disk fractions and moments reproduce the control within 3×10⁻⁹ in the recorded normalized metrics.
+
+| Parent cells per diameter | Satellite disk diameter (cells) | Fraction L1 error / satellite area across three grid offsets |
+|---:|---:|---:|
+| 16 | 1.20 | 13.75–27.30% |
+| 32 | 2.40 | 24.96–27.30% |
+| 64 | 4.80 | 28.71–28.91% |
+| 128 | 9.60 | 29.29–29.50% |
+
+These measurements rule out an area-only circular representation for the terminal TP2D satellite. Its actual outline and an equal-area round drop serve distinct validation purposes. [Fit residuals, held-out moments, source and SHA-256 digests](artifacts/leg_hysing/native_satellite_disk_fit.json)
+
+The static control starts the equal-area circle at the analytic Laplace pressure. At one capillary time (0.05805 s), a quarter-cell shift gives signed jump errors of +9.49% with height/facet and −91.65% with quadratic fallback on the 16-cell parent grid. On the 32-cell parent grid the errors are +1.61% and +18.42%. The known-curvature control stays in equilibrium. This sensitivity motivates checking the available tangent support before accepting a quadratic fit. [Pressure, spurious speed, mass and fraction changes](artifacts/leg_hysing/native_satellite_coarse_pressure.json)
+
+```sh
+python scripts/verify_moment_drop_release.py --full-cycle --mode-energy --cpd 16 --box 4 --deformation .04 --models plic_height plic_variational moment_variational plic_parabola moment_parabola
+python scripts/verify_hysing_satellite_disk_fit.py "$FEATFLOW"
+python scripts/verify_hysing_fragment_equilibrium.py --native-directory "$FEATFLOW" --cpd 16 32 --curvature known height_facet component_facet height_parabola
+```

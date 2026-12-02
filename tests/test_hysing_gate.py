@@ -1790,3 +1790,24 @@ def test_hysing_checkpoint_restores_projection_and_sweep_order(tmp_path):
         torch.testing.assert_close(getattr(first,name),getattr(second,name),atol=0.,rtol=0.)
     assert first._plic_sweeps == second._plic_sweeps
     assert first.time == second.time
+
+
+def test_disk_fit_detects_shape_at_fixed_area_and_holds_out_first_moments():
+    import numpy as np
+    from scripts.verify_hysing_satellite_disk_fit import fit_disk
+    from scripts.verify_hysing_reference_grid import polygon_cell_moments
+
+    angle = np.arange(1024) * (2 * np.pi / 1024)
+    unit = np.column_stack((np.cos(angle), np.sin(angle)))
+    centre = np.array([4.25, 4.125])
+    for stretch in (1., 1.5):
+        points = centre + unit * [1.2 * stretch, 1.2 / stretch]
+        area, moments = polygon_cell_moments([points], 9, 9, 1., 1.)
+        fit = fit_disk(area.numpy(), moments.numpy())
+        if stretch == 1.:
+            assert fit["relative_fraction_l1"] < 1.e-7
+            assert fit["centred_moment_l1_cells"] < 1.e-7
+            np.testing.assert_allclose(fit["centre_cells"], centre, atol=1.e-7)
+        else:
+            assert fit["relative_fraction_l1"] > .1
+            assert fit["centred_moment_l1_cells"] > .02
