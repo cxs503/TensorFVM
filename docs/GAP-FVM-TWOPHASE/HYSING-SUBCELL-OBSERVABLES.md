@@ -80,11 +80,12 @@ Case 1 uses liquid and gas densities of 1000 and 100 kg/m³, dynamic viscosities
 | 16 | fct | 0.002578 | 0.003076 | 0.002527 | 0.002878 |
 | 32 | donor | 0.001323 | 0.001847 | 0.001070 | 0.001271 |
 | 32 | fct | 0.000707 | 0.000484 | 0.000358 | 0.000935 |
+| 64 | fct | 0.000753 | 0.001027 | 0.000938 | 0.001139 |
 
 ~~~sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
-python scripts/verify_hysing_subcell_observables.py --case 1 --cpd 8 16 32 --end 3
-python scripts/verify_hysing_subcell_observables.py --case 1 --cpd 8 16 32 --end 3 --flux-corrected-momentum
+python scripts/verify_hysing_subcell_observables.py --case 1 --cpd 8 16 32 64 --end 3
+python scripts/verify_hysing_subcell_observables.py --case 1 --cpd 8 16 32 64 --end 3 --flux-corrected-momentum
 python -m pytest -q tests/test_hysing_gate.py -k case_one_rise
 ~~~
 
