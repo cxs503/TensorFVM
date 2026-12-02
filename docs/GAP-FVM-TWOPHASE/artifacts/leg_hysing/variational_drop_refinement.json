@@ -1,0 +1,868 @@
+[
+  {
+    "cpd": 16,
+    "full_cycle": true,
+    "box_diameters": 4,
+    "log_axis_stretch": 0.04,
+    "radius_m": 0.125,
+    "reference_omega_per_s": 39.191835884530846,
+    "reference_acceleration_per_s2": -122.61852535469771,
+    "methods": {
+      "plic_variational": {
+        "steps": 432,
+        "analytic_period_s": 0.160318728770233,
+        "crossings_s": [
+          0.04273405512459373,
+          0.12612347544701166
+        ],
+        "period_s": 0.16677884064483586,
+        "period_relative_error": 0.04029542851391632,
+        "quadrupole_rms": 0.1415493332644993,
+        "quadrupole_samples": [
+          0.9703102282305536,
+          0.8798022332941994,
+          0.7344531562511133,
+          0.5445437532750625,
+          0.32512944379482234,
+          0.09157334205456286,
+          -0.13928884860697593,
+          -0.365960948730712,
+          -0.5711826544758194,
+          -0.7418815141403592,
+          -0.8660500717516019,
+          -0.9338221981776874,
+          -0.9418039629430646,
+          -0.8886996288052287,
+          -0.7779276033557703,
+          -0.6167649878221997,
+          -0.4189067527404495,
+          -0.19835373633457645,
+          0.02622849149110156,
+          0.24666920752607635,
+          0.4528975813255327,
+          0.6298099818976861,
+          0.766235326377288,
+          0.8538473270527877
+        ],
+        "relative_gas_area_drift": 2.7755575615628914e-14,
+        "initial_linear_surface_excess_J_m": 0.0009424777960769379,
+        "energy_samples": [
+          {
+            "time_s": 0.006679947032093042,
+            "deformation_rate_per_s": -0.3924712831824184,
+            "kinetic_over_initial_excess": 0.06043936091279917,
+            "mode_over_initial_excess": 0.058611850107648536,
+            "residual_over_initial_excess": 0.0018275108051506194
+          },
+          {
+            "time_s": 0.013359894064186084,
+            "deformation_rate_per_s": -0.7587526213492248,
+            "kinetic_over_initial_excess": 0.22559941311753853,
+            "mode_over_initial_excess": 0.21906352350751673,
+            "residual_over_initial_excess": 0.006535889610021815
+          },
+          {
+            "time_s": 0.020039841096279126,
+            "deformation_rate_per_s": -1.0751637987977565,
+            "kinetic_over_initial_excess": 0.45182888217085687,
+            "mode_over_initial_excess": 0.4398645131812444,
+            "residual_over_initial_excess": 0.011964368989612367
+          },
+          {
+            "time_s": 0.02671978812837217,
+            "deformation_rate_per_s": -1.3159333716649957,
+            "kinetic_over_initial_excess": 0.6776351727242702,
+            "mode_over_initial_excess": 0.6589272391378067,
+            "residual_over_initial_excess": 0.018707933586463443
+          },
+          {
+            "time_s": 0.03339973516046521,
+            "deformation_rate_per_s": -1.474130037466561,
+            "kinetic_over_initial_excess": 0.8472839168683894,
+            "mode_over_initial_excess": 0.8268776455943581,
+            "residual_over_initial_excess": 0.020406271274031343
+          },
+          {
+            "time_s": 0.04007968219255825,
+            "deformation_rate_per_s": -1.5381383185133732,
+            "kinetic_over_initial_excess": 0.92375702525236,
+            "mode_over_initial_excess": 0.9002444298011785,
+            "residual_over_initial_excess": 0.023512595451181343
+          },
+          {
+            "time_s": 0.046759629224651295,
+            "deformation_rate_per_s": -1.5128603364905187,
+            "kinetic_over_initial_excess": 0.8944384554841642,
+            "mode_over_initial_excess": 0.8708980808989907,
+            "residual_over_initial_excess": 0.023540374585173714
+          },
+          {
+            "time_s": 0.05343957625674434,
+            "deformation_rate_per_s": -1.3985361676288288,
+            "kinetic_over_initial_excess": 0.7676312427495903,
+            "mode_over_initial_excess": 0.7442469509821455,
+            "residual_over_initial_excess": 0.023384291767444804
+          },
+          {
+            "time_s": 0.06011952328883738,
+            "deformation_rate_per_s": -1.2054366578258877,
+            "kinetic_over_initial_excess": 0.572983713498303,
+            "mode_over_initial_excess": 0.5529150974452935,
+            "residual_over_initial_excess": 0.020068616053009372
+          },
+          {
+            "time_s": 0.06679947032093042,
+            "deformation_rate_per_s": -0.9421419517215968,
+            "kinetic_over_initial_excess": 0.35334142933254176,
+            "mode_over_initial_excess": 0.33775543388451584,
+            "residual_over_initial_excess": 0.015585995448025974
+          },
+          {
+            "time_s": 0.07347941735302346,
+            "deformation_rate_per_s": -0.6149028163217374,
+            "kinetic_over_initial_excess": 0.1576199742012556,
+            "mode_over_initial_excess": 0.14387410138295112,
+            "residual_over_initial_excess": 0.013745872818304502
+          },
+          {
+            "time_s": 0.0801593643851165,
+            "deformation_rate_per_s": -0.24114133267650908,
+            "kinetic_over_initial_excess": 0.03573590040398853,
+            "mode_over_initial_excess": 0.022126512796296863,
+            "residual_over_initial_excess": 0.013609387607691655
+          },
+          {
+            "time_s": 0.08683931141720953,
+            "deformation_rate_per_s": 0.14635415854069633,
+            "kinetic_over_initial_excess": 0.02212155575380328,
+            "mode_over_initial_excess": 0.008150416339834375,
+            "residual_over_initial_excess": 0.01397113941396891
+          },
+          {
+            "time_s": 0.09351925844930259,
+            "deformation_rate_per_s": 0.5284509223641929,
+            "kinetic_over_initial_excess": 0.12354757174984396,
+            "mode_over_initial_excess": 0.10626224335939616,
+            "residual_over_initial_excess": 0.017285328390447777
+          },
+          {
+            "time_s": 0.10019920548139565,
+            "deformation_rate_per_s": 0.8766504294335409,
+            "kinetic_over_initial_excess": 0.3160590789006965,
+            "mode_over_initial_excess": 0.2924304277676444,
+            "residual_over_initial_excess": 0.023628651133052018
+          },
+          {
+            "time_s": 0.10687915251348867,
+            "deformation_rate_per_s": 1.1559960069182365,
+            "kinetic_over_initial_excess": 0.5350279223056122,
+            "mode_over_initial_excess": 0.5084898959844794,
+            "residual_over_initial_excess": 0.02653802632113283
+          },
+          {
+            "time_s": 0.1135590995455817,
+            "deformation_rate_per_s": 1.3580556676400877,
+            "kinetic_over_initial_excess": 0.7306950894017196,
+            "mode_over_initial_excess": 0.7017861684988245,
+            "residual_over_initial_excess": 0.028908920902894954
+          },
+          {
+            "time_s": 0.12023904657767476,
+            "deformation_rate_per_s": 1.4694082702453997,
+            "kinetic_over_initial_excess": 0.854817778005716,
+            "mode_over_initial_excess": 0.8215890065749378,
+            "residual_over_initial_excess": 0.033228771430778056
+          },
+          {
+            "time_s": 0.1269189936097678,
+            "deformation_rate_per_s": 1.4869323989626968,
+            "kinetic_over_initial_excess": 0.8722084326592185,
+            "mode_over_initial_excess": 0.8413023629045135,
+            "residual_over_initial_excess": 0.030906069754704658
+          },
+          {
+            "time_s": 0.13359894064186084,
+            "deformation_rate_per_s": 1.4071301380857755,
+            "kinetic_over_initial_excess": 0.7801102660302739,
+            "mode_over_initial_excess": 0.7534218128141905,
+            "residual_over_initial_excess": 0.026688453216083395
+          },
+          {
+            "time_s": 0.14027888767395388,
+            "deformation_rate_per_s": 1.2430693610306518,
+            "kinetic_over_initial_excess": 0.6105234757043542,
+            "mode_over_initial_excess": 0.587977062379416,
+            "residual_over_initial_excess": 0.022546413324938043
+          },
+          {
+            "time_s": 0.14695883470604693,
+            "deformation_rate_per_s": 1.002573214573263,
+            "kinetic_over_initial_excess": 0.40624818987131345,
+            "mode_over_initial_excess": 0.3824739445267295,
+            "residual_over_initial_excess": 0.02377424534458401
+          },
+          {
+            "time_s": 0.15363878173813997,
+            "deformation_rate_per_s": 0.7124239041756041,
+            "kinetic_over_initial_excess": 0.21474144647353444,
+            "mode_over_initial_excess": 0.19312861493978725,
+            "residual_over_initial_excess": 0.021612831533747087
+          },
+          {
+            "time_s": 0.160318728770233,
+            "deformation_rate_per_s": 0.37672303203935026,
+            "kinetic_over_initial_excess": 0.07047158141441805,
+            "mode_over_initial_excess": 0.0540025173946982,
+            "residual_over_initial_excess": 0.01646906401971985
+          }
+        ],
+        "analytic_square_unit_rate_kinetic_J_m": 0.00038297589812108946,
+        "discrete_unit_rate_kinetic_J_m": 0.00035862518656883764
+      },
+      "moment_variational": {
+        "steps": 432,
+        "analytic_period_s": 0.160318728770233,
+        "crossings_s": [
+          0.04240302186279088,
+          0.10368047345216376
+        ],
+        "period_s": 0.12255490317874576,
+        "period_relative_error": -0.23555467212823233,
+        "quadrupole_rms": 0.4620728513964529,
+        "quadrupole_samples": [
+          0.9705328853447642,
+          0.8809394997844688,
+          0.7349082983629001,
+          0.5402562187667546,
+          0.3130265385975064,
+          0.07970441033962176,
+          -0.13231152849220004,
+          -0.27717779998708275,
+          -0.38567408221072647,
+          -0.4440983578497965,
+          -0.47895980672461747,
+          -0.4883575920236077,
+          -0.42813715475631897,
+          -0.28785640273392404,
+          -0.10230919341300306,
+          0.09714091455163464,
+          0.3066808715464144,
+          0.5322260181460495,
+          0.7711396704198488,
+          1.016815405562228,
+          1.2612971630821992,
+          1.4729192522174293,
+          1.6464637313944386,
+          1.8058389756599031
+        ],
+        "relative_gas_area_drift": 1.7763568394002505e-15,
+        "initial_linear_surface_excess_J_m": 0.0009424777960769379,
+        "energy_samples": [
+          {
+            "time_s": 0.006679947032093042,
+            "deformation_rate_per_s": -0.38571000942997274,
+            "kinetic_over_initial_excess": 0.05923103420194686,
+            "mode_over_initial_excess": 0.056609781453219814,
+            "residual_over_initial_excess": 0.0026212527487270414
+          },
+          {
+            "time_s": 0.013359894064186084,
+            "deformation_rate_per_s": -0.7495485773829156,
+            "kinetic_over_initial_excess": 0.22444253822130109,
+            "mode_over_initial_excess": 0.21378106103372552,
+            "residual_over_initial_excess": 0.010661477187575409
+          },
+          {
+            "time_s": 0.020039841096279126,
+            "deformation_rate_per_s": -1.0960657059263694,
+            "kinetic_over_initial_excess": 0.4878597134128531,
+            "mode_over_initial_excess": 0.4571332792145788,
+            "residual_over_initial_excess": 0.030726434198274324
+          },
+          {
+            "time_s": 0.02671978812837217,
+            "deformation_rate_per_s": -1.3528661370619373,
+            "kinetic_over_initial_excess": 0.8365927296543108,
+            "mode_over_initial_excess": 0.6964329530109383,
+            "residual_over_initial_excess": 0.14015977664337245
+          },
+          {
+            "time_s": 0.03339973516046521,
+            "deformation_rate_per_s": -1.5627851794853052,
+            "kinetic_over_initial_excess": 1.3917503844156767,
+            "mode_over_initial_excess": 0.9293262996911418,
+            "residual_over_initial_excess": 0.4624240847245348
+          },
+          {
+            "time_s": 0.04007968219255825,
+            "deformation_rate_per_s": -1.5755461281236065,
+            "kinetic_over_initial_excess": 2.675737916506763,
+            "mode_over_initial_excess": 0.9445651221659412,
+            "residual_over_initial_excess": 1.7311727943408217
+          },
+          {
+            "time_s": 0.046759629224651295,
+            "deformation_rate_per_s": -1.5071520035300123,
+            "kinetic_over_initial_excess": 5.224995416849474,
+            "mode_over_initial_excess": 0.8643383250660504,
+            "residual_over_initial_excess": 4.360657091783424
+          },
+          {
+            "time_s": 0.05343957625674434,
+            "deformation_rate_per_s": -1.3113341757257795,
+            "kinetic_over_initial_excess": 8.653263934677067,
+            "mode_over_initial_excess": 0.6543293777616503,
+            "residual_over_initial_excess": 7.998934556915419
+          },
+          {
+            "time_s": 0.06011952328883738,
+            "deformation_rate_per_s": -0.8611411381580542,
+            "kinetic_over_initial_excess": 11.10679128228027,
+            "mode_over_initial_excess": 0.2821748697057948,
+            "residual_over_initial_excess": 10.824616412574477
+          },
+          {
+            "time_s": 0.06679947032093042,
+            "deformation_rate_per_s": -0.17236250725598753,
+            "kinetic_over_initial_excess": 12.312393342825525,
+            "mode_over_initial_excess": 0.011304601707534844,
+            "residual_over_initial_excess": 12.30108874111799
+          },
+          {
+            "time_s": 0.07347941735302346,
+            "deformation_rate_per_s": 0.5954936069250453,
+            "kinetic_over_initial_excess": 18.062974342860848,
+            "mode_over_initial_excess": 0.1349347679431537,
+            "residual_over_initial_excess": 17.928039574917694
+          },
+          {
+            "time_s": 0.0801593643851165,
+            "deformation_rate_per_s": 1.320798028816423,
+            "kinetic_over_initial_excess": 24.11038392933434,
+            "mode_over_initial_excess": 0.6638080029128932,
+            "residual_over_initial_excess": 23.44657592642145
+          },
+          {
+            "time_s": 0.08683931141720953,
+            "deformation_rate_per_s": 1.5509064334915443,
+            "kinetic_over_initial_excess": 30.44316875700991,
+            "mode_over_initial_excess": 0.9152523545960491,
+            "residual_over_initial_excess": 29.52791640241387
+          },
+          {
+            "time_s": 0.09351925844930259,
+            "deformation_rate_per_s": 1.7323243524336946,
+            "kinetic_over_initial_excess": 37.828163408259485,
+            "mode_over_initial_excess": 1.1419000210512107,
+            "residual_over_initial_excess": 36.68626338720827
+          },
+          {
+            "time_s": 0.10019920548139565,
+            "deformation_rate_per_s": 1.8747052288748731,
+            "kinetic_over_initial_excess": 44.33181837947524,
+            "mode_over_initial_excess": 1.3373209285426906,
+            "residual_over_initial_excess": 42.99449745093254
+          },
+          {
+            "time_s": 0.10687915251348867,
+            "deformation_rate_per_s": 2.0250549288353525,
+            "kinetic_over_initial_excess": 43.64713056588515,
+            "mode_over_initial_excess": 1.5604263498578126,
+            "residual_over_initial_excess": 42.08670421602732
+          },
+          {
+            "time_s": 0.1135590995455817,
+            "deformation_rate_per_s": 1.9252310224652898,
+            "kinetic_over_initial_excess": 40.23703198548238,
+            "mode_over_initial_excess": 1.410377470938971,
+            "residual_over_initial_excess": 38.82665451454341
+          },
+          {
+            "time_s": 0.12023904657767476,
+            "deformation_rate_per_s": 1.7327835742796018,
+            "kinetic_over_initial_excess": 38.193414231607065,
+            "mode_over_initial_excess": 1.1425055138267834,
+            "residual_over_initial_excess": 37.05090871778029
+          },
+          {
+            "time_s": 0.1269189936097678,
+            "deformation_rate_per_s": 1.3031516956264904,
+            "kinetic_over_initial_excess": 38.31838610356856,
+            "mode_over_initial_excess": 0.6461890682731904,
+            "residual_over_initial_excess": 37.67219703529536
+          },
+          {
+            "time_s": 0.13359894064186084,
+            "deformation_rate_per_s": 0.7988070901574984,
+            "kinetic_over_initial_excess": 40.030544650139056,
+            "mode_over_initial_excess": 0.24280268317053,
+            "residual_over_initial_excess": 39.78774196696852
+          },
+          {
+            "time_s": 0.14027888767395388,
+            "deformation_rate_per_s": 0.1819473235143269,
+            "kinetic_over_initial_excess": 42.99300792306713,
+            "mode_over_initial_excess": 0.012596822289886274,
+            "residual_over_initial_excess": 42.980411100777246
+          },
+          {
+            "time_s": 0.14695883470604693,
+            "deformation_rate_per_s": -0.28401780087274886,
+            "kinetic_over_initial_excess": 46.34337006262134,
+            "mode_over_initial_excess": 0.03069451535496651,
+            "residual_over_initial_excess": 46.31267554726638
+          },
+          {
+            "time_s": 0.15363878173813997,
+            "deformation_rate_per_s": -0.6043735522113898,
+            "kinetic_over_initial_excess": 48.113963716189154,
+            "mode_over_initial_excess": 0.13898904213046043,
+            "residual_over_initial_excess": 47.974974674058686
+          },
+          {
+            "time_s": 0.160318728770233,
+            "deformation_rate_per_s": -0.6494152559410239,
+            "kinetic_over_initial_excess": 48.71025999574763,
+            "mode_over_initial_excess": 0.1604776785687856,
+            "residual_over_initial_excess": 48.549782317178845
+          }
+        ],
+        "analytic_square_unit_rate_kinetic_J_m": 0.00038297589812108946,
+        "discrete_unit_rate_kinetic_J_m": 0.00035862518656883764
+      }
+    }
+  },
+  {
+    "cpd": 32,
+    "full_cycle": true,
+    "box_diameters": 4,
+    "log_axis_stretch": 0.04,
+    "radius_m": 0.125,
+    "reference_omega_per_s": 39.191835884530846,
+    "reference_acceleration_per_s2": -122.61852535469771,
+    "methods": {
+      "plic_variational": {
+        "steps": 1176,
+        "analytic_period_s": 0.160318728770233,
+        "crossings_s": [
+          0.041402383767634124,
+          0.12384048517426725
+        ],
+        "period_s": 0.16487620281326626,
+        "period_relative_error": 0.028427583464468276,
+        "quadrupole_rms": 0.08101325948749943,
+        "quadrupole_samples": [
+          0.9683121448551225,
+          0.873957036433207,
+          0.723058201491608,
+          0.5259448708014437,
+          0.29581149685146296,
+          0.049097927262249944,
+          -0.19846961192451743,
+          -0.43494706383157683,
+          -0.6430357534562957,
+          -0.8085986287539696,
+          -0.9214553517160932,
+          -0.9745159372766169,
+          -0.9644200669308757,
+          -0.8920530342847781,
+          -0.7620275777222315,
+          -0.5832664127292667,
+          -0.36794932428799004,
+          -0.13061664315749405,
+          0.11124755603592584,
+          0.34737664933633483,
+          0.5617865508881333,
+          0.7392180863682198,
+          0.8683662935767676,
+          0.9412649093534047
+        ],
+        "relative_gas_area_drift": 4.8627768478581856e-14,
+        "initial_linear_surface_excess_J_m": 0.0009424777960769379,
+        "energy_samples": [
+          {
+            "time_s": 0.006679947032093042,
+            "deformation_rate_per_s": -0.39636612348306,
+            "kinetic_over_initial_excess": 0.06334785051328028,
+            "mode_over_initial_excess": 0.06136244780311703,
+            "residual_over_initial_excess": 0.0019854027101632267
+          },
+          {
+            "time_s": 0.013359894064186084,
+            "deformation_rate_per_s": -0.7675701586172248,
+            "kinetic_over_initial_excess": 0.23643335026008305,
+            "mode_over_initial_excess": 0.23011545157293034,
+            "residual_over_initial_excess": 0.006317898687152689
+          },
+          {
+            "time_s": 0.020039841096279126,
+            "deformation_rate_per_s": -1.0891123376440384,
+            "kinetic_over_initial_excess": 0.4730216404616124,
+            "mode_over_initial_excess": 0.46329218336821293,
+            "residual_over_initial_excess": 0.0097294570933993
+          },
+          {
+            "time_s": 0.02671978812837217,
+            "deformation_rate_per_s": -1.3403284047921356,
+            "kinetic_over_initial_excess": 0.7129725516379426,
+            "mode_over_initial_excess": 0.7016686290985862,
+            "residual_over_initial_excess": 0.011303922539356363
+          },
+          {
+            "time_s": 0.03339973516046521,
+            "deformation_rate_per_s": -1.5042971086333166,
+            "kinetic_over_initial_excess": 0.8953028491401887,
+            "mode_over_initial_excess": 0.8838465249766352,
+            "residual_over_initial_excess": 0.01145632416355327
+          },
+          {
+            "time_s": 0.04007968219255825,
+            "deformation_rate_per_s": -1.5697771469889914,
+            "kinetic_over_initial_excess": 0.9739237480977758,
+            "mode_over_initial_excess": 0.9624664990414712,
+            "residual_over_initial_excess": 0.011457249056304809
+          },
+          {
+            "time_s": 0.046759629224651295,
+            "deformation_rate_per_s": -1.5337740868590528,
+            "kinetic_over_initial_excess": 0.9308402773253119,
+            "mode_over_initial_excess": 0.9188241666990601,
+            "residual_over_initial_excess": 0.012016110626251467
+          },
+          {
+            "time_s": 0.05343957625674434,
+            "deformation_rate_per_s": -1.3990164482896255,
+            "kinetic_over_initial_excess": 0.7766022907098192,
+            "mode_over_initial_excess": 0.7644608663943039,
+            "residual_over_initial_excess": 0.012141424315515513
+          },
+          {
+            "time_s": 0.06011952328883738,
+            "deformation_rate_per_s": -1.1751182032571015,
+            "kinetic_over_initial_excess": 0.5500709830659477,
+            "mode_over_initial_excess": 0.5393525356337977,
+            "residual_over_initial_excess": 0.010718447432149862
+          },
+          {
+            "time_s": 0.06679947032093042,
+            "deformation_rate_per_s": -0.8774675424382802,
+            "kinetic_over_initial_excess": 0.30942328659508733,
+            "mode_over_initial_excess": 0.3007265271155108,
+            "residual_over_initial_excess": 0.008696759479576524
+          },
+          {
+            "time_s": 0.07347941735302346,
+            "deformation_rate_per_s": -0.5263939713917973,
+            "kinetic_over_initial_excess": 0.11541633172161796,
+            "mode_over_initial_excess": 0.10822595601339874,
+            "residual_over_initial_excess": 0.007190375708219176
+          },
+          {
+            "time_s": 0.0801593643851165,
+            "deformation_rate_per_s": -0.14201565832147955,
+            "kinetic_over_initial_excess": 0.015715409342008945,
+            "mode_over_initial_excess": 0.007877385148075212,
+            "residual_over_initial_excess": 0.00783802419393373
+          },
+          {
+            "time_s": 0.08683931141720953,
+            "deformation_rate_per_s": 0.25073436017215367,
+            "kinetic_over_initial_excess": 0.03532087401944861,
+            "mode_over_initial_excess": 0.024554852128511565,
+            "residual_over_initial_excess": 0.010766021890937052
+          },
+          {
+            "time_s": 0.09351925844930259,
+            "deformation_rate_per_s": 0.6260742816063078,
+            "kinetic_over_initial_excess": 0.16773468847975226,
+            "mode_over_initial_excess": 0.15309511908142362,
+            "residual_over_initial_excess": 0.014639569398328642
+          },
+          {
+            "time_s": 0.10019920548139565,
+            "deformation_rate_per_s": 0.959992918744448,
+            "kinetic_over_initial_excess": 0.37750201570104325,
+            "mode_over_initial_excess": 0.35995289953681286,
+            "residual_over_initial_excess": 0.017549116164230345
+          },
+          {
+            "time_s": 0.10687915251348867,
+            "deformation_rate_per_s": 1.2302840384621168,
+            "kinetic_over_initial_excess": 0.6096100519951727,
+            "mode_over_initial_excess": 0.5911809027484889,
+            "residual_over_initial_excess": 0.018429149246683884
+          },
+          {
+            "time_s": 0.1135590995455817,
+            "deformation_rate_per_s": 1.4211003456598157,
+            "kinetic_over_initial_excess": 0.8055760531237114,
+            "mode_over_initial_excess": 0.788785843053924,
+            "residual_over_initial_excess": 0.01679021006978742
+          },
+          {
+            "time_s": 0.12023904657767476,
+            "deformation_rate_per_s": 1.519056509971684,
+            "kinetic_over_initial_excess": 0.9145031102773208,
+            "mode_over_initial_excess": 0.9012753177311309,
+            "residual_over_initial_excess": 0.013227792546189686
+          },
+          {
+            "time_s": 0.1269189936097678,
+            "deformation_rate_per_s": 1.5194631526006257,
+            "kinetic_over_initial_excess": 0.9120151555717624,
+            "mode_over_initial_excess": 0.9017579146809529,
+            "residual_over_initial_excess": 0.01025724089080961
+          },
+          {
+            "time_s": 0.13359894064186084,
+            "deformation_rate_per_s": 1.4241502987263015,
+            "kinetic_over_initial_excess": 0.801889241160912,
+            "mode_over_initial_excess": 0.7921752467908858,
+            "residual_over_initial_excess": 0.009713994370026286
+          },
+          {
+            "time_s": 0.14027888767395388,
+            "deformation_rate_per_s": 1.2340618383658375,
+            "kinetic_over_initial_excess": 0.6053770711814961,
+            "mode_over_initial_excess": 0.5948171234121101,
+            "residual_over_initial_excess": 0.010559947769385881
+          },
+          {
+            "time_s": 0.14695883470604693,
+            "deformation_rate_per_s": 0.967039538720533,
+            "kinetic_over_initial_excess": 0.37442841335613236,
+            "mode_over_initial_excess": 0.36525660621658446,
+            "residual_over_initial_excess": 0.009171807139547837
+          },
+          {
+            "time_s": 0.15363878173813997,
+            "deformation_rate_per_s": 0.6400500790581777,
+            "kinetic_over_initial_excess": 0.16680036370347243,
+            "mode_over_initial_excess": 0.16000646419855746,
+            "residual_over_initial_excess": 0.006793899504914905
+          },
+          {
+            "time_s": 0.160318728770233,
+            "deformation_rate_per_s": 0.2754743472927672,
+            "kinetic_over_initial_excess": 0.03807414080779535,
+            "mode_over_initial_excess": 0.029639572996034848,
+            "residual_over_initial_excess": 0.00843456781176049
+          }
+        ],
+        "analytic_square_unit_rate_kinetic_J_m": 0.00038297589812108946,
+        "discrete_unit_rate_kinetic_J_m": 0.00036811265222661004
+      },
+      "moment_variational": {
+        "steps": 1176,
+        "analytic_period_s": 0.160318728770233,
+        "crossings_s": [
+          0.05758280700817858,
+          0.07615874839368761
+        ],
+        "period_s": 0.03715188277101805,
+        "period_relative_error": -0.7682623667490296,
+        "quadrupole_rms": 0.5722932342981293,
+        "quadrupole_samples": [
+          0.9687560084011465,
+          0.8760050760489102,
+          0.7351796951832992,
+          0.5229179328642217,
+          0.291247686971056,
+          0.17103361487673588,
+          0.09420136794214401,
+          0.03463737488120466,
+          -0.021135027319566384,
+          -0.05115159789011239,
+          -0.02667112562853811,
+          0.040356679003861376,
+          0.07522132954432993,
+          0.11782701076120917,
+          0.19958969423678743,
+          0.29976338451396134,
+          0.38553060921805066,
+          0.4773046131212187,
+          0.571832604810585,
+          0.6570539680401003,
+          0.7254133035430754,
+          0.7916345493651082,
+          0.8372239078869822,
+          0.8680542178041634
+        ],
+        "relative_gas_area_drift": -1.1102230246251565e-15,
+        "initial_linear_surface_excess_J_m": 0.0009424777960769379,
+        "energy_samples": [
+          {
+            "time_s": 0.006679947032093042,
+            "deformation_rate_per_s": -0.38862849157572105,
+            "kinetic_over_initial_excess": 0.06575258628675812,
+            "mode_over_initial_excess": 0.05899006722193974,
+            "residual_over_initial_excess": 0.006762519064818383
+          },
+          {
+            "time_s": 0.013359894064186084,
+            "deformation_rate_per_s": -0.7433876353697909,
+            "kinetic_over_initial_excess": 0.4123574590292679,
+            "mode_over_initial_excess": 0.21584415062740808,
+            "residual_over_initial_excess": 0.19651330840185974
+          },
+          {
+            "time_s": 0.020039841096279126,
+            "deformation_rate_per_s": -0.9573085922344297,
+            "kinetic_over_initial_excess": 6.357790380041234,
+            "mode_over_initial_excess": 0.35794271757214996,
+            "residual_over_initial_excess": 5.999847662469084
+          },
+          {
+            "time_s": 0.02671978812837217,
+            "deformation_rate_per_s": -1.1273204399279053,
+            "kinetic_over_initial_excess": 30.653602709539687,
+            "mode_over_initial_excess": 0.49636869103871806,
+            "residual_over_initial_excess": 30.15723401850097
+          },
+          {
+            "time_s": 0.03339973516046521,
+            "deformation_rate_per_s": -0.27859178049098765,
+            "kinetic_over_initial_excess": 33.50043372832495,
+            "mode_over_initial_excess": 0.030314207227842366,
+            "residual_over_initial_excess": 33.47011952109712
+          },
+          {
+            "time_s": 0.04007968219255825,
+            "deformation_rate_per_s": 0.15833884416971664,
+            "kinetic_over_initial_excess": 38.68930605909777,
+            "mode_over_initial_excess": 0.00979229656826889,
+            "residual_over_initial_excess": 38.6795137625295
+          },
+          {
+            "time_s": 0.046759629224651295,
+            "deformation_rate_per_s": -0.0491270598334512,
+            "kinetic_over_initial_excess": 41.79731744389716,
+            "mode_over_initial_excess": 0.0009426515013326297,
+            "residual_over_initial_excess": 41.79637479239582
+          },
+          {
+            "time_s": 0.05343957625674434,
+            "deformation_rate_per_s": -0.49824053016696485,
+            "kinetic_over_initial_excess": 45.76750831149297,
+            "mode_over_initial_excess": 0.09695890970499754,
+            "residual_over_initial_excess": 45.670549401787966
+          },
+          {
+            "time_s": 0.06011952328883738,
+            "deformation_rate_per_s": -0.41446539603245797,
+            "kinetic_over_initial_excess": 48.48560643496903,
+            "mode_over_initial_excess": 0.06709438416270155,
+            "residual_over_initial_excess": 48.41851205080632
+          },
+          {
+            "time_s": 0.06679947032093042,
+            "deformation_rate_per_s": 0.0839012863401017,
+            "kinetic_over_initial_excess": 50.34248277063616,
+            "mode_over_initial_excess": 0.002749456518134463,
+            "residual_over_initial_excess": 50.33973331411803
+          },
+          {
+            "time_s": 0.07347941735302346,
+            "deformation_rate_per_s": 0.6170934726810893,
+            "kinetic_over_initial_excess": 50.39167861494138,
+            "mode_over_initial_excess": 0.14873443313285606,
+            "residual_over_initial_excess": 50.24294418180852
+          },
+          {
+            "time_s": 0.0801593643851165,
+            "deformation_rate_per_s": 0.6152994980650758,
+            "kinetic_over_initial_excess": 48.05829874265648,
+            "mode_over_initial_excess": 0.14787090771918968,
+            "residual_over_initial_excess": 47.910427834937295
+          },
+          {
+            "time_s": 0.08683931141720953,
+            "deformation_rate_per_s": 0.4967752637917726,
+            "kinetic_over_initial_excess": 45.07548464412989,
+            "mode_over_initial_excess": 0.09638945894726,
+            "residual_over_initial_excess": 44.979095185182636
+          },
+          {
+            "time_s": 0.09351925844930259,
+            "deformation_rate_per_s": 0.64511370919886,
+            "kinetic_over_initial_excess": 46.121522431706985,
+            "mode_over_initial_excess": 0.16254819805319348,
+            "residual_over_initial_excess": 45.958974233653784
+          },
+          {
+            "time_s": 0.10019920548139565,
+            "deformation_rate_per_s": 0.6726063269722947,
+            "kinetic_over_initial_excess": 46.410727462363774,
+            "mode_over_initial_excess": 0.17669795112097572,
+            "residual_over_initial_excess": 46.234029511242795
+          },
+          {
+            "time_s": 0.10687915251348867,
+            "deformation_rate_per_s": 0.6137993297966569,
+            "kinetic_over_initial_excess": 46.70424336571442,
+            "mode_over_initial_excess": 0.14715073544627555,
+            "residual_over_initial_excess": 46.55709263026814
+          },
+          {
+            "time_s": 0.1135590995455817,
+            "deformation_rate_per_s": 0.4977141101669097,
+            "kinetic_over_initial_excess": 48.221602345868014,
+            "mode_over_initial_excess": 0.09675413252522888,
+            "residual_over_initial_excess": 48.124848213342794
+          },
+          {
+            "time_s": 0.12023904657767476,
+            "deformation_rate_per_s": 0.3976578279738411,
+            "kinetic_over_initial_excess": 46.560893357923725,
+            "mode_over_initial_excess": 0.06176304360125217,
+            "residual_over_initial_excess": 46.499130314322485
+          },
+          {
+            "time_s": 0.1269189936097678,
+            "deformation_rate_per_s": 0.13420901932263996,
+            "kinetic_over_initial_excess": 45.64375341072517,
+            "mode_over_initial_excess": 0.00703514451546587,
+            "residual_over_initial_excess": 45.63671826620971
+          },
+          {
+            "time_s": 0.13359894064186084,
+            "deformation_rate_per_s": 0.10832935304289282,
+            "kinetic_over_initial_excess": 44.76793870231593,
+            "mode_over_initial_excess": 0.00458354939795445,
+            "residual_over_initial_excess": 44.76335515291798
+          },
+          {
+            "time_s": 0.14027888767395388,
+            "deformation_rate_per_s": 0.03664482449582008,
+            "kinetic_over_initial_excess": 44.52436545893484,
+            "mode_over_initial_excess": 0.0005244872187621395,
+            "residual_over_initial_excess": 44.523840971716076
+          },
+          {
+            "time_s": 0.14695883470604693,
+            "deformation_rate_per_s": 0.027056302414885765,
+            "kinetic_over_initial_excess": 44.030505817241284,
+            "mode_over_initial_excess": 0.00028592129765451856,
+            "residual_over_initial_excess": 44.03021989594364
+          },
+          {
+            "time_s": 0.15363878173813997,
+            "deformation_rate_per_s": 0.06145552588386282,
+            "kinetic_over_initial_excess": 41.78972098624912,
+            "mode_over_initial_excess": 0.0014751340775796668,
+            "residual_over_initial_excess": 41.78824585217154
+          },
+          {
+            "time_s": 0.160318728770233,
+            "deformation_rate_per_s": 0.00026508492357082654,
+            "kinetic_over_initial_excess": 41.94458633450086,
+            "mode_over_initial_excess": 2.7446038865629468e-08,
+            "residual_over_initial_excess": 41.94458630705482
+          }
+        ],
+        "analytic_square_unit_rate_kinetic_J_m": 0.00038297589812108946,
+        "discrete_unit_rate_kinetic_J_m": 0.00036811265222661004
+      }
+    }
+  }
+]

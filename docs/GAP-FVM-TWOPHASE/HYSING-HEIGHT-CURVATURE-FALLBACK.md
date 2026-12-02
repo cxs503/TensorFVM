@@ -122,3 +122,18 @@ Refinement brings the PLIC period error down from 5.51% to 2.91%. The moment bra
 ## Donor-centroid transport at 32 cells per diameter
 
 Repeat the 16-cell quadratic-curvature pair with `--cpd 32`. Both runs contain the same 119 accepted time steps from 2 to 3 s. Transporting the donor centroid reduces terminal gas-field area L1 from 129.58 to 127.62 cm² against TP2D, 206.42 to 205.86 cm² against FreeLIFE and 101.64 to 100.69 cm² against MooNMD. The RMS rise-speed distance outside the three-group envelope drops from 0.828 to 0.815 mm/s. The native PLIC control reproduces the same contour errors and speed in both runs. The improvement on the moment branch is below 2 cm² for each reference. [Terminal areas, rise-speed envelope and satellite windows](artifacts/leg_hysing/quadratic_donor_transport_32.json)
+
+## Variational curvature in the independent drop-release control
+
+At 32 cells per diameter the variational moment branch stays within the Hysing rise-speed envelope over the final second. To test the same closure under a known restoring force, release a slightly elliptical drop of radius 0.125 m in the four-diameter box, with initial logarithmic stretch 0.04. The linear quadrupole period is 0.160319 s. Twice the interval between consecutive signed deformation zero crossings gives the numerical period.
+
+| Cells per diameter | Phase transport | Period error | Terminal nonmodal kinetic energy / initial excess surface energy |
+|---:|---|---:|---:|
+| 16 | Native PLIC | +4.03% | 0.0165 |
+| 32 | Native PLIC | +2.84% | 0.0084 |
+| 16 | Phase moments | −23.56% | 48.55 |
+| 32 | Phase moments | −76.83% | 41.94 |
+
+With phase moments the two crossings move closer together on refinement, and the remaining kinetic energy outside the quadrupole exceeds the initial excess surface energy by a factor of 41.94 on the finer grid. The native PLIC control resolves the period to 2.84% under the same curvature closure and grid. The moment branch still requires a capillary dynamics correction. [Physical inputs, crossings and sampled modal energy](artifacts/leg_hysing/variational_drop_refinement.json)
+
+Run `python scripts/verify_moment_drop_release.py --full-cycle --mode-energy --cpd 16 32 --box 4 --deformation .04 --models plic_variational moment_variational`.
