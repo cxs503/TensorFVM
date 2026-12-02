@@ -302,13 +302,17 @@ def integrated_history_errors(times, observations, histories):
     return result
 
 
-def summarize_phase_trajectories(methods, frames, histories):
+def summarize_phase_trajectories(methods, frames, histories, *, trajectory_start=None):
     """Summarize archived physical observations without advancing the coupled solvers."""
     if not frames or any("bubble" not in frame for frame in frames):
         raise ValueError("phase history does not contain whole-bubble observations")
     times = np.asarray([frame["time_s"] for frame in frames])
     start = max(times[0], *(table[0,0] for table in histories.values()))
     end = min(times[-1], *(table[-1,0] for table in histories.values()))
+    if trajectory_start is not None:
+        if not start <= trajectory_start < end:
+            raise ValueError("trajectory start must lie within the common reference interval")
+        start = trajectory_start
     if start >= end:
         raise ValueError("published and numerical histories need a shared time interval")
     covered = np.r_[start, times[(times>start) & (times<end)], end]

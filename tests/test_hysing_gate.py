@@ -1768,6 +1768,10 @@ def test_phase_summary_uses_common_published_window_from_rest():
     methods={"native":{}}
     summarize_phase_trajectories(methods,frames,tables)
     assert methods["native"]["trajectory_interval_s"] == [.12,1.]
+    with pytest.raises(ValueError, match="common reference interval"):
+        summarize_phase_trajectories(methods, frames, tables, trajectory_start=.05)
+    summarize_phase_trajectories(methods, frames, tables, trajectory_start=.23)
+    assert methods["native"]["trajectory_interval_s"] == [.23,1.]
     for data in methods["native"]["trajectory_errors"].values():
         assert data["centroid_y_m"]["rms"] < 1.e-15
 

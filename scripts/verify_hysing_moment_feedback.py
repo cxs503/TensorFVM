@@ -136,13 +136,15 @@ def fragment_areas(gas,h):
                  excluded_m2=row["excluded_gas_m2"]) for row in rows]
 
 
-def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2,surface_stress=False,match_work=False,paired_forces=False,sharp_jump=False,paired_momentum=False,multidimensional=False,throughflow=False,material_transport=False,paired_phase=False,exact_disc=False,exact_start_moments=False,checkpoint_dir=None,phase_curvature="height_facet",transport_donor_moment=False,window_fluxes=False,uniform_residual=False,affine_phase_velocity=False,affine_component=None,phase_subcycles=1):
+def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2,surface_stress=False,match_work=False,paired_forces=False,sharp_jump=False,paired_momentum=False,multidimensional=False,throughflow=False,material_transport=False,paired_phase=False,exact_disc=False,exact_start_moments=False,checkpoint_dir=None,phase_curvature="height_facet",transport_donor_moment=False,window_fluxes=False,uniform_residual=False,affine_phase_velocity=False,affine_component=None,phase_subcycles=1,trajectory_start=None):
     import copy
     settings = dict(n=n,start=start,corrected=corrected,moment_curvature=moment_curvature,
                     align_moment_normals=align_moment_normals,facet_radius=facet_radius,surface_stress=surface_stress,
                     match_work=match_work,paired_forces=paired_forces,sharp_jump=sharp_jump,paired_momentum=paired_momentum,
                     multidimensional=multidimensional,throughflow=throughflow,material_transport=material_transport,
                     paired_phase=paired_phase,exact_disc=exact_disc,exact_start_moments=exact_start_moments)
+    if trajectory_start is not None and (not paired_phase or not start <= trajectory_start < 3.):
+        raise ValueError("trajectory interval requires a paired phase run covering the requested start")
     if not isinstance(phase_subcycles, int) or phase_subcycles < 1:
         raise ValueError("phase subcycles must be a positive integer")
     if phase_subcycles != 1:
@@ -309,7 +311,7 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
     reference_holdout = None
     if paired_phase:
         histories = {g:history for g,history,_,_ in native_records}
-        reference_holdout = summarize_phase_trajectories(output, snapshots, histories)
+        reference_holdout = summarize_phase_trajectories(output, snapshots, histories, trajectory_start=trajectory_start)
     for key,s in solvers.items():
         if s.match_work:
             output[key]["work_history"]=s.work_history
@@ -323,6 +325,7 @@ if __name__=="__main__":
     parser.add_argument("directory",type=Path)
     parser.add_argument("--cpd",type=int,default=16)
     parser.add_argument("--start",type=float,default=2.95)
+    parser.add_argument("--trajectory-start", type=float, help="first time for paired trajectory error integration (s)")
     parser.add_argument("--phase-subcycles",type=int,default=1,help="moment-transport substeps per coupled pressure and momentum update")
     affine = parser.add_mutually_exclusive_group()
     affine.add_argument("--affine-component",choices=("faces","source"),help="isolate one affine term with the same endpoint CFL rule as the full model")
@@ -352,4 +355,4 @@ if __name__=="__main__":
     args=parser.parse_args()
     if args.cpd<8 or args.cpd%8 or not 0.<=args.start<3.:
         parser.error("use a multiple of eight cells per diameter and a start time in [0,3)")
-    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius,args.surface_stress,args.match_work,args.paired_forces,args.sharp_jump,args.paired_momentum,args.multidimensional_momentum,args.throughflow_momentum,args.material_momentum,args.paired_phase,args.exact_disc,args.exact_start_moments,args.checkpoint_dir,args.phase_curvature,args.donor_tangent,args.window_fluxes,args.uniform_residual,args.affine_phase_velocity,args.affine_component,args.phase_subcycles),indent=2,allow_nan=False))
+    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius,args.surface_stress,args.match_work,args.paired_forces,args.sharp_jump,args.paired_momentum,args.multidimensional_momentum,args.throughflow_momentum,args.material_momentum,args.paired_phase,args.exact_disc,args.exact_start_moments,args.checkpoint_dir,args.phase_curvature,args.donor_tangent,args.window_fluxes,args.uniform_residual,args.affine_phase_velocity,args.affine_component,args.phase_subcycles,args.trajectory_start),indent=2,allow_nan=False))

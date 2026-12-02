@@ -42,3 +42,22 @@ Pass `--checkpoint-dir DIRECTORY` to the feedback driver to retain numeric field
 The drop-oscillation driver accepts the same option and saves at its 24 observation times. The checkpoint includes the previous quadrupole, interpolated crossings, shape samples and energy samples.
 
 At 32 cells per diameter the integrated disk reduces area RMS outside the published range from 3.68028 to 0.01484 cm² on both phase branches. With native PLIC the TP2D full-field error increases from 80.26 to 87.36 cm², and the rise-speed RMS outside the range increases from 1.780 to 2.198 mm/s. With transported moments the corresponding changes are 166.80 to 169.27 cm² and 0.040 to 0.958 mm/s. The area correction is reproducible on both grids. Its impact on final shape changes with resolution. [Paired initialization controls and independent reference errors](artifacts/leg_hysing/initial_disk_phase_comparison_32.json)
+
+## Does the pre-breakup warm start affect the terminal comparison?
+
+At 32 cells per diameter, switch to the paired height/facet and material-momentum models either at rest or after the standard 2 s warm-up. Both runs use an integrated initial disk and PLIC-reconstructed initial moments when the moment branch starts. Integrate both rise-speed errors over exactly 2–3 s, interpolating the earlier run at the start of that interval. The two simulations may take different adaptive steps.
+
+| Branch start (s) | Transport | TP2D area L1 (cm²) | FreeLIFE | MooNMD | Speed RMS outside envelope (mm/s) |
+|---:|---|---:|---:|---:|---:|
+| 0 | PLIC | 114.64 | 202.52 | 103.02 | 2.860 |
+| 2 | PLIC | 87.36 | 181.17 | 94.90 | 2.198 |
+| 0 | Moments | 247.06 | 330.03 | 236.65 | 5.469 |
+| 2 | Moments | 169.27 | 224.04 | 141.80 | 0.958 |
+
+The error increases for both transports when the experimental branches evolve from rest. The longer run also changes the forces and momentum used before 2 s. The comparison measures the effect of that complete early evolution. [Endpoint errors, common-interval trajectories and native hashes](artifacts/leg_hysing/start_time_height_phase_32.json)
+
+```sh
+for start in 0 2; do
+    PYTHONPATH=src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 32 --paired-phase --material-momentum --exact-disc --start "$start" --trajectory-start 2
+done
+```
