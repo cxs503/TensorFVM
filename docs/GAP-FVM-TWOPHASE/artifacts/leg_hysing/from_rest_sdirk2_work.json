@@ -1,0 +1,314 @@
+[
+  {
+    "settings": {
+      "case": 1,
+      "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+      "reference_sha256": "99b77bc5ee041dd0bfc41ab6e00a5a0652e0477a1b02f72c6dc79a2bd5e668db",
+      "momentum": "plic_fct",
+      "curvature": "divergence",
+      "linear_face_flux": false,
+      "directional_momentum": false,
+      "reconstruct_counterflow": false,
+      "swept_mass_centroids": false,
+      "mixed_cell_weighting": false,
+      "pressure": "amg",
+      "implicit_viscosity": true,
+      "viscous_sdirk2": false,
+      "viscous_theta": 1.0,
+      "dt_factor": 1.0,
+      "requested_end_s": 3.0
+    },
+    "run": {
+      "cells_per_diameter": 8,
+      "solver_time_s": 3.0,
+      "steps": 151,
+      "viscous_solves": 151,
+      "viscous_cg_iterations": 1811
+    },
+    "mean_absolute_error": {
+      "centroid_y_m": {
+        "TP2D": 0.005767595052118332,
+        "FreeLIFE": 0.006106941744963331,
+        "MooNMD": 0.005670995127254025
+      },
+      "rise_velocity_m_s": {
+        "TP2D": 0.005853833892127321,
+        "FreeLIFE": 0.005674470007360933,
+        "MooNMD": 0.00585841376522329
+      }
+    }
+  },
+  {
+    "settings": {
+      "case": 1,
+      "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+      "reference_sha256": "99b77bc5ee041dd0bfc41ab6e00a5a0652e0477a1b02f72c6dc79a2bd5e668db",
+      "momentum": "plic_fct",
+      "curvature": "divergence",
+      "linear_face_flux": false,
+      "directional_momentum": false,
+      "reconstruct_counterflow": false,
+      "swept_mass_centroids": false,
+      "mixed_cell_weighting": false,
+      "pressure": "amg",
+      "implicit_viscosity": true,
+      "viscous_sdirk2": true,
+      "viscous_theta": 1.0,
+      "dt_factor": 1.0,
+      "requested_end_s": 3.0
+    },
+    "run": {
+      "cells_per_diameter": 8,
+      "solver_time_s": 3.0,
+      "steps": 151,
+      "viscous_solves": 302,
+      "viscous_cg_iterations": 2414
+    },
+    "mean_absolute_error": {
+      "centroid_y_m": {
+        "TP2D": 0.006203367935090086,
+        "FreeLIFE": 0.0065946656816398795,
+        "MooNMD": 0.006097169577921739
+      },
+      "rise_velocity_m_s": {
+        "TP2D": 0.005516793444616075,
+        "FreeLIFE": 0.005308536599376125,
+        "MooNMD": 0.005530524592498618
+      }
+    }
+  },
+  {
+    "settings": {
+      "case": 2,
+      "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+      "reference_sha256": "99b77bc5ee041dd0bfc41ab6e00a5a0652e0477a1b02f72c6dc79a2bd5e668db",
+      "momentum": "plic_fct",
+      "curvature": "divergence",
+      "linear_face_flux": false,
+      "directional_momentum": false,
+      "reconstruct_counterflow": false,
+      "swept_mass_centroids": false,
+      "mixed_cell_weighting": false,
+      "pressure": "amg",
+      "implicit_viscosity": true,
+      "viscous_sdirk2": false,
+      "viscous_theta": 1.0,
+      "dt_factor": 1.0,
+      "requested_end_s": 3.0
+    },
+    "run": {
+      "cells_per_diameter": 8,
+      "solver_time_s": 3.0,
+      "steps": 71,
+      "viscous_solves": 71,
+      "viscous_cg_iterations": 1592
+    },
+    "mean_absolute_error": {
+      "centroid_y_m": {
+        "TP2D": 0.008597359919766767,
+        "FreeLIFE": 0.005212599748868596,
+        "MooNMD": 0.00816775715442376
+      },
+      "rise_velocity_m_s": {
+        "TP2D": 0.015240664910471869,
+        "FreeLIFE": 0.012866518894037747,
+        "MooNMD": 0.014755194383874043
+      }
+    }
+  },
+  {
+    "settings": {
+      "case": 2,
+      "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+      "reference_sha256": "99b77bc5ee041dd0bfc41ab6e00a5a0652e0477a1b02f72c6dc79a2bd5e668db",
+      "momentum": "plic_fct",
+      "curvature": "divergence",
+      "linear_face_flux": false,
+      "directional_momentum": false,
+      "reconstruct_counterflow": false,
+      "swept_mass_centroids": false,
+      "mixed_cell_weighting": false,
+      "pressure": "amg",
+      "implicit_viscosity": true,
+      "viscous_sdirk2": true,
+      "viscous_theta": 1.0,
+      "dt_factor": 1.0,
+      "requested_end_s": 3.0
+    },
+    "run": {
+      "cells_per_diameter": 8,
+      "solver_time_s": 3.0,
+      "steps": 72,
+      "viscous_solves": 144,
+      "viscous_cg_iterations": 2391
+    },
+    "mean_absolute_error": {
+      "centroid_y_m": {
+        "TP2D": 0.007480455122771986,
+        "FreeLIFE": 0.004907232028689967,
+        "MooNMD": 0.00730216121159681
+      },
+      "rise_velocity_m_s": {
+        "TP2D": 0.015881241417530098,
+        "FreeLIFE": 0.013711181945829489,
+        "MooNMD": 0.015541368224440267
+      }
+    }
+  },
+  {
+    "settings": {
+      "case": 1,
+      "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+      "reference_sha256": "99b77bc5ee041dd0bfc41ab6e00a5a0652e0477a1b02f72c6dc79a2bd5e668db",
+      "momentum": "plic_fct",
+      "curvature": "divergence",
+      "linear_face_flux": false,
+      "directional_momentum": false,
+      "reconstruct_counterflow": false,
+      "swept_mass_centroids": false,
+      "mixed_cell_weighting": false,
+      "pressure": "amg",
+      "implicit_viscosity": true,
+      "viscous_sdirk2": false,
+      "viscous_theta": 1.0,
+      "dt_factor": 1.0,
+      "requested_end_s": 3.0
+    },
+    "run": {
+      "cells_per_diameter": 16,
+      "solver_time_s": 3.0,
+      "steps": 427,
+      "viscous_solves": 427,
+      "viscous_cg_iterations": 5971
+    },
+    "mean_absolute_error": {
+      "centroid_y_m": {
+        "TP2D": 0.002391021469890773,
+        "FreeLIFE": 0.0029366160956983503,
+        "MooNMD": 0.0022477418841894397
+      },
+      "rise_velocity_m_s": {
+        "TP2D": 0.0027833609898097423,
+        "FreeLIFE": 0.0024024053068401477,
+        "MooNMD": 0.0027985715709362875
+      }
+    }
+  },
+  {
+    "settings": {
+      "case": 1,
+      "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+      "reference_sha256": "99b77bc5ee041dd0bfc41ab6e00a5a0652e0477a1b02f72c6dc79a2bd5e668db",
+      "momentum": "plic_fct",
+      "curvature": "divergence",
+      "linear_face_flux": false,
+      "directional_momentum": false,
+      "reconstruct_counterflow": false,
+      "swept_mass_centroids": false,
+      "mixed_cell_weighting": false,
+      "pressure": "amg",
+      "implicit_viscosity": true,
+      "viscous_sdirk2": true,
+      "viscous_theta": 1.0,
+      "dt_factor": 1.0,
+      "requested_end_s": 3.0
+    },
+    "run": {
+      "cells_per_diameter": 16,
+      "solver_time_s": 3.0,
+      "steps": 427,
+      "viscous_solves": 854,
+      "viscous_cg_iterations": 7680
+    },
+    "mean_absolute_error": {
+      "centroid_y_m": {
+        "TP2D": 0.00255569596937578,
+        "FreeLIFE": 0.0031636285300582173,
+        "MooNMD": 0.002389006550944606
+      },
+      "rise_velocity_m_s": {
+        "TP2D": 0.0028822134496252158,
+        "FreeLIFE": 0.002505949542706088,
+        "MooNMD": 0.002894001154375742
+      }
+    }
+  },
+  {
+    "settings": {
+      "case": 2,
+      "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+      "reference_sha256": "99b77bc5ee041dd0bfc41ab6e00a5a0652e0477a1b02f72c6dc79a2bd5e668db",
+      "momentum": "plic_fct",
+      "curvature": "divergence",
+      "linear_face_flux": false,
+      "directional_momentum": false,
+      "reconstruct_counterflow": false,
+      "swept_mass_centroids": false,
+      "mixed_cell_weighting": false,
+      "pressure": "amg",
+      "implicit_viscosity": true,
+      "viscous_sdirk2": false,
+      "viscous_theta": 1.0,
+      "dt_factor": 1.0,
+      "requested_end_s": 3.0
+    },
+    "run": {
+      "cells_per_diameter": 16,
+      "solver_time_s": 3.0,
+      "steps": 147,
+      "viscous_solves": 147,
+      "viscous_cg_iterations": 6685
+    },
+    "mean_absolute_error": {
+      "centroid_y_m": {
+        "TP2D": 0.0021820965696361734,
+        "FreeLIFE": 0.002729403503159524,
+        "MooNMD": 0.002025200693695615
+      },
+      "rise_velocity_m_s": {
+        "TP2D": 0.005698588397605389,
+        "FreeLIFE": 0.0039846687486524346,
+        "MooNMD": 0.00559912251665473
+      }
+    }
+  },
+  {
+    "settings": {
+      "case": 2,
+      "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+      "reference_sha256": "99b77bc5ee041dd0bfc41ab6e00a5a0652e0477a1b02f72c6dc79a2bd5e668db",
+      "momentum": "plic_fct",
+      "curvature": "divergence",
+      "linear_face_flux": false,
+      "directional_momentum": false,
+      "reconstruct_counterflow": false,
+      "swept_mass_centroids": false,
+      "mixed_cell_weighting": false,
+      "pressure": "amg",
+      "implicit_viscosity": true,
+      "viscous_sdirk2": true,
+      "viscous_theta": 1.0,
+      "dt_factor": 1.0,
+      "requested_end_s": 3.0
+    },
+    "run": {
+      "cells_per_diameter": 16,
+      "solver_time_s": 3.0,
+      "steps": 146,
+      "viscous_solves": 292,
+      "viscous_cg_iterations": 9118
+    },
+    "mean_absolute_error": {
+      "centroid_y_m": {
+        "TP2D": 0.0016460986859938946,
+        "FreeLIFE": 0.003439532574724217,
+        "MooNMD": 0.0016187582016053748
+      },
+      "rise_velocity_m_s": {
+        "TP2D": 0.005940930892820159,
+        "FreeLIFE": 0.004105412868114793,
+        "MooNMD": 0.005998217024873187
+      }
+    }
+  }
+]

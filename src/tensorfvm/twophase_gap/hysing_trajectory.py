@@ -101,6 +101,9 @@ def main(argv=None):
                 cells_per_diameter=cpd,
                 solver_time_s=solver.time,
                 steps=len(solver.history),
+                viscous_solves=sum("viscous_iterations" in step for step in solver.history)
+                * (2 if solver.tp.viscous_sdirk2 else 1),
+                viscous_cg_iterations=sum(step.get("viscous_iterations", 0) for step in solver.history),
                 samples=samples,
             )
         )

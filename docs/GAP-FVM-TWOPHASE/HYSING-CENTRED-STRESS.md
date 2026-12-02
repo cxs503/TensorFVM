@@ -88,3 +88,41 @@ python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 8 --start 2 --
 
 [Manufactured decay and unit checks](artifacts/leg_hysing/sdirk2_viscous_stress.json) ·
 [Matched breakup histories and contour errors](artifacts/leg_hysing/breakup_sdirk2.json)
+
+### Full trajectories from rest and iterative work
+
+These runs start the bubble at rest and use divergence curvature. Each case
+has 60 equally spaced observations from 0.05 to 3 s against TP2D, FreeLIFE
+and MooNMD. Each error column is the largest group-specific mean absolute
+error for the cell-centred observation. Iterations count only the viscous
+CG solves, summed over both stages for SDIRK2.
+
+| Case | Cells/diameter | Integrator | Steps | CG iterations | Height MAE (mm) | Rise-speed MAE (mm/s) |
+|---:|---:|---|---:|---:|---:|---:|
+| 1 | 8 | Backward Euler | 151 | 1811 | 6.107 | 5.858 |
+| 1 | 8 | SDIRK2 | 151 | 2414 | 6.595 | 5.531 |
+| 1 | 16 | Backward Euler | 427 | 5971 | 2.937 | 2.799 |
+| 1 | 16 | SDIRK2 | 427 | 7680 | 3.164 | 2.894 |
+| 2 | 8 | Backward Euler | 71 | 1592 | 8.597 | 15.241 |
+| 2 | 8 | SDIRK2 | 72 | 2391 | 7.480 | 15.881 |
+| 2 | 16 | Backward Euler | 147 | 6685 | 2.729 | 5.699 |
+| 2 | 16 | SDIRK2 | 146 | 9118 | 3.440 | 5.998 |
+
+On the 16-cell grid SDIRK2 costs 29% more viscous CG iterations in Case 1
+and 36% more in Case 2. Both height and speed errors increase. In the
+separate matched 2–3 s breakup experiment on that grid, SDIRK2 reduces
+the rise-speed envelope RMS from 6.813 to 6.701 mm/s for native PLIC and
+from 6.580 to 6.568 mm/s for carried moments. All six terminal contour
+comparisons worsen. The breakup experiment uses a different curvature
+model and initialization from the full trajectories.
+
+~~~sh
+ref=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/featflow_trajectory_reference.json
+for c in 1 2; do
+  for integrator in --implicit-viscosity --sdirk2; do
+    python -m tensorfvm.twophase_gap.hysing_trajectory "$ref" --case "$c" --cpd 8 16 --momentum plic_fct --pressure amg "$integrator"
+  done
+done
+~~~
+
+[Per-group errors, solve counts and reference hashes](artifacts/leg_hysing/from_rest_sdirk2_work.json)
