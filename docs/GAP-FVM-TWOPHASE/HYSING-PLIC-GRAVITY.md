@@ -101,3 +101,11 @@ python scripts/verify_hysing_initial_buoyancy.py --width 2 --plic-gravity-potent
 python scripts/verify_hysing_units.py --duration .1 --vof-scheme plic --mass-momentum --conservative-stress --harmonic-vertex --pressure-preconditioner amg --plic-gravity-potential
 python scripts/verify_hysing_late_drainage.py "$LETHE_CHECKOUT" --cpd 16 32 64 --pressure-preconditioner amg --geometric-overlap --plic-gravity-potential
 ```
+
+## Gravity discretization during Case 2 breakup
+
+The four-grid terminal comparison found that most of the FreeLIFE discrepancy at 64 cells per diameter comes from how much gas occupies each horizontal row. To test the force acting in that direction, `--compare-facet-gravity` clones the native PLIC and carried-moment branches at 2 s. In each clone the discrete gravitational jump uses the reconstructed facet elevation. All four branches use the same warm state, curvature and time steps. [64-cell row budgets](artifacts/leg_hysing/height_aligned_contours_64.json)
+
+At eight cells per diameter and 22 common steps, facet gravity reduces speed RMS outside the published envelope from 37.874 to 36.032 mm/s for native PLIC and from 43.376 to 39.325 mm/s for carried moments. Against TP2D, FreeLIFE and MooNMD respectively, native PLIC terminal area errors increase from 618.81, 565.78 and 555.93 to 643.13, 583.50 and 578.85 cm². Carried-moment errors decrease from 708.67, 631.44 and 658.00 to 694.28, 617.05 and 641.40 cm². The contour response to the gravity discretization depends on the phase transport even at fixed accepted times. The production default remains the cell gravity scheme.
+
+Reproduce with `python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 8 --start 2 --paired-phase --material-momentum --exact-disc --phase-curvature height_parabola --window-fluxes --compare-facet-gravity`. [Accepted times, independent contour errors and flux balances](artifacts/leg_hysing/breakup_facet_gravity.json)

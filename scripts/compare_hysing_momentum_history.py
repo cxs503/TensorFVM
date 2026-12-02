@@ -107,6 +107,7 @@ def compare(donor, corrected=None):
             "transport_donor_moment",
             "uniform_residual",
             "compare_reconstructed_transport",
+            "compare_facet_gravity",
             "affine_phase_velocity",
             "start_s",
             "end_s",

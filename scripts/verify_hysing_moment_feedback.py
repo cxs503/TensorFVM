@@ -169,7 +169,7 @@ def fragment_areas(gas,h):
                  excluded_m2=row["excluded_gas_m2"]) for row in rows]
 
 
-def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2,surface_stress=False,match_work=False,paired_forces=False,sharp_jump=False,paired_momentum=False,multidimensional=False,throughflow=False,material_transport=False,paired_phase=False,exact_disc=False,exact_start_moments=False,checkpoint_dir=None,phase_curvature="height_facet",transport_donor_moment=False,window_fluxes=False,uniform_residual=False,affine_phase_velocity=False,affine_component=None,phase_subcycles=1,trajectory_start=None,compare_reconstructed_transport=False,donor_volume_fit=None,feedback_dt_factor=1.,reconstruction_weight=None,donor_relaxation_time_s=None):
+def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2,surface_stress=False,match_work=False,paired_forces=False,sharp_jump=False,paired_momentum=False,multidimensional=False,throughflow=False,material_transport=False,paired_phase=False,exact_disc=False,exact_start_moments=False,checkpoint_dir=None,phase_curvature="height_facet",transport_donor_moment=False,window_fluxes=False,uniform_residual=False,affine_phase_velocity=False,affine_component=None,phase_subcycles=1,trajectory_start=None,compare_reconstructed_transport=False,donor_volume_fit=None,feedback_dt_factor=1.,reconstruction_weight=None,donor_relaxation_time_s=None,compare_facet_gravity=False):
     import copy
     settings = dict(n=n,start=start,corrected=corrected,moment_curvature=moment_curvature,
                     align_moment_normals=align_moment_normals,facet_radius=facet_radius,surface_stress=surface_stress,
@@ -189,6 +189,10 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
             raise ValueError("donor volume fit requires lvira, elvira, height_quadratic or height_clipped")
         settings["donor_volume_fit"] = donor_volume_fit
         compare_reconstructed_transport = True
+    if compare_facet_gravity:
+        if not paired_phase:
+            raise ValueError("facet gravity comparison requires paired phase")
+        settings["compare_facet_gravity"] = True
     if donor_relaxation_time_s is not None:
         if reconstruction_weight is not None or not math.isfinite(donor_relaxation_time_s) or donor_relaxation_time_s <= 0:
             raise ValueError("select one positive finite donor relaxation time or a reconstruction weight")
@@ -296,6 +300,11 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
             if reconstruction_weight is not None:
                 solvers["blended_moments"].reconstruction_weight = reconstruction_weight
             solvers["blended_moments"].donor_relaxation_time_s = donor_relaxation_time_s
+    if compare_facet_gravity:
+        for name in ("plic_donor", "moments"):
+            facet = copy.deepcopy(solvers[name])
+            facet.tp.plic_gravity_potential = True
+            solvers[name + "_facet_gravity"] = facet
     native_records = list(records(directory,2))
     reference={g:(polygon_cell_moments(traces,base.nx,base.ny,base.dx,base.dy),hashes)
                for g,_,traces,hashes in native_records}
@@ -317,7 +326,7 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
         frame=dict(time_s=solvers["baseline"].time,methods=state)
         if window_fluxes:
             frame["window_fluxes"] = {key:window_step_fluxes(1.-s.alpha,windows,s.dx,
-                s.plic_flux_ledger if snapshots else None) for key,s in solvers.items() if key in ("plic_donor","moments","reconstructed_moments","volume_fit_moments","blended_moments")}
+                s.plic_flux_ledger if snapshots else None) for key,s in solvers.items() if s.mode in ("plic_donor", "moments")}
         if paired_phase:
             frame["bubble"] = {key:observe_bubble(s.alpha,s.dx,s.dy,s.v) for key,s in solvers.items()}
         if paired_momentum or paired_phase:
@@ -381,7 +390,7 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
             output[key]["terminal_rise_observations"] = terminal_rise_observations(
                 s.alpha, s.v, m, s.dx, s.dy, s.time, histories)
             output[key]["satellite_windows"] = window_inventory(f,windows,s.dx,m)
-            if window_fluxes and key in ("plic_donor","moments","reconstructed_moments","volume_fit_moments","blended_moments"):
+            if window_fluxes and s.mode in ("plic_donor", "moments"):
                 output[key]["window_flux_budget"] = summarize_window_fluxes(snapshots,key)
     reference_holdout = None
     if paired_phase:
@@ -389,7 +398,7 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
     for key,s in solvers.items():
         if s.match_work:
             output[key]["work_history"]=s.work_history
-    return dict(cpd=n,donor_relaxation_time_s=donor_relaxation_time_s,reconstruction_weight=reconstruction_weight,feedback_dt_factor=feedback_dt_factor,donor_volume_fit=donor_volume_fit,compare_reconstructed_transport=compare_reconstructed_transport,phase_subcycles=phase_subcycles,affine_component=affine_component,affine_phase_velocity=affine_phase_velocity,uniform_residual=uniform_residual,transport_donor_moment=transport_donor_moment,phase_curvature=phase_curvature if paired_phase else None,exact_start_moments=exact_start_moments,exact_disc=exact_disc,initial_gas_area_m2=initial_gas_area,paired_phase=paired_phase,reference_holdout=reference_holdout,material_transport=material_transport,throughflow=throughflow or material_transport,multidimensional=multidimensional or throughflow or material_transport,paired_momentum=paired_momentum,sharp_jump=sharp_jump,paired_history=snapshots,match_work=match_work,surface_stress=surface_stress,facet_radius=facet_radius,corrected_momentum=corrected,moment_curvature=moment_curvature or align_moment_normals,aligned_normals=align_moment_normals,start_s=start,end_s=solvers["baseline"].time,steps=steps,methods=output,
+    return dict(cpd=n,compare_facet_gravity=compare_facet_gravity,donor_relaxation_time_s=donor_relaxation_time_s,reconstruction_weight=reconstruction_weight,feedback_dt_factor=feedback_dt_factor,donor_volume_fit=donor_volume_fit,compare_reconstructed_transport=compare_reconstructed_transport,phase_subcycles=phase_subcycles,affine_component=affine_component,affine_phase_velocity=affine_phase_velocity,uniform_residual=uniform_residual,transport_donor_moment=transport_donor_moment,phase_curvature=phase_curvature if paired_phase else None,exact_start_moments=exact_start_moments,exact_disc=exact_disc,initial_gas_area_m2=initial_gas_area,paired_phase=paired_phase,reference_holdout=reference_holdout,material_transport=material_transport,throughflow=throughflow or material_transport,multidimensional=multidimensional or throughflow or material_transport,paired_momentum=paired_momentum,sharp_jump=sharp_jump,paired_history=snapshots,match_work=match_work,surface_stress=surface_stress,facet_radius=facet_radius,corrected_momentum=corrected,moment_curvature=moment_curvature or align_moment_normals,aligned_normals=align_moment_normals,start_s=start,end_s=solvers["baseline"].time,steps=steps,methods=output,
                 source=SOURCE,reference_fragments={g:fragment_areas(r[0][0],base.dx) for g,r in reference.items()},
                 files_sha256={g:r[1] for g,r in reference.items()})
 
@@ -405,6 +414,7 @@ if __name__=="__main__":
     relaxation.add_argument("--reconstruction-weight",type=float,help="compare an interior convex blend of carried and reconstructed donor moments")
     parser.add_argument("--feedback-dt-factor",type=float,default=1.,help="fraction of the common stable time step after the warm start")
     parser.add_argument("--donor-volume-fit",choices=("elvira","lvira","height_quadratic","height_clipped"),help="compare fitted donor moments with Youngs and transported moments on common steps")
+    parser.add_argument("--compare-facet-gravity",action="store_true",help="compare cell and facet gravity for each gas transport on identical steps from the warm state")
     parser.add_argument("--compare-reconstructed-transport",action="store_true",help="add a matched branch that rebuilds donor moments from current native PLIC fractions")
     parser.add_argument("--phase-subcycles",type=int,default=1,help="moment-transport substeps per coupled pressure and momentum update")
     affine = parser.add_mutually_exclusive_group()
@@ -435,4 +445,4 @@ if __name__=="__main__":
     args=parser.parse_args()
     if args.cpd<8 or args.cpd%8 or not 0.<=args.start<3.:
         parser.error("use a multiple of eight cells per diameter and a start time in [0,3)")
-    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius,args.surface_stress,args.match_work,args.paired_forces,args.sharp_jump,args.paired_momentum,args.multidimensional_momentum,args.throughflow_momentum,args.material_momentum,args.paired_phase,args.exact_disc,args.exact_start_moments,args.checkpoint_dir,args.phase_curvature,args.donor_tangent,args.window_fluxes,args.uniform_residual,args.affine_phase_velocity,args.affine_component,args.phase_subcycles,args.trajectory_start,args.compare_reconstructed_transport,args.donor_volume_fit,args.feedback_dt_factor,args.reconstruction_weight,args.donor_relaxation_time_s),indent=2,allow_nan=False))
+    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius,args.surface_stress,args.match_work,args.paired_forces,args.sharp_jump,args.paired_momentum,args.multidimensional_momentum,args.throughflow_momentum,args.material_momentum,args.paired_phase,args.exact_disc,args.exact_start_moments,args.checkpoint_dir,args.phase_curvature,args.donor_tangent,args.window_fluxes,args.uniform_residual,args.affine_phase_velocity,args.affine_component,args.phase_subcycles,args.trajectory_start,args.compare_reconstructed_transport,args.donor_volume_fit,args.feedback_dt_factor,args.reconstruction_weight,args.donor_relaxation_time_s,args.compare_facet_gravity),indent=2,allow_nan=False))

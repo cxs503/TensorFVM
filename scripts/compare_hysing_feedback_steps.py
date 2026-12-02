@@ -15,7 +15,11 @@ def compare(runs):
     if len(runs) < 2:
         raise ValueError("supply at least two time-step factors")
     first = runs[0]
-    branches = ("plic_donor", "moments", "reconstructed_moments")
+    branches = ("plic_donor", "moments")
+    if "reconstructed_moments" in first["methods"]:
+        branches += ("reconstructed_moments",)
+    if first.get("compare_facet_gravity"):
+        branches += ("plic_donor_facet_gravity", "moments_facet_gravity")
     if first.get("donor_volume_fit"):
         branches += ("volume_fit_moments",)
     if first.get("reconstruction_weight") is not None or first.get("donor_relaxation_time_s") is not None:
@@ -24,6 +28,7 @@ def compare(runs):
                "reference_fragments"}
     def settings(run):
         values = {key: value for key, value in run.items() if key not in outputs}
+        values.setdefault("compare_facet_gravity", False)
         values.setdefault("donor_volume_fit", None)
         values.setdefault("reconstruction_weight", None)
         values.setdefault("donor_relaxation_time_s", None)
