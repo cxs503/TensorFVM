@@ -59,6 +59,15 @@ Set both phase viscosities to zero and retain the original 5 mm release, geometr
 
 On the 20 × 240 mesh with physical viscosities, the exact sampled oscillator biases the fitted rate by +0.00119 s⁻¹. The measured excess over theory is 0.21333 s⁻¹. Removing both viscosities yields 0.37049 s⁻¹ at the original Courant limit. On 40 × 240 with physical viscosities, Jacobi and AMG both give 0.23262 s⁻¹ over 1,561 steps. Horizontal refinement from 20 to 40 columns leaves the damping discrepancy open.
 
+## Wave energy
+
+At each observation, integrate kinetic energy over staggered face volumes with phase density and measure surface excess energy from the piecewise linear column-height graph. Reflected sidewalls close each end of the graph. The analytical initial surface energy integrates the prescribed continuous cosine independently using 8,192 midpoint samples. Values refer to one metre of out-of-plane thickness. The final columns give fractions of initial discrete energy after three analytical periods. These diagnostics assume a single-valued free surface. [Energy components and signed mode histories](artifacts/atmospheric_wave_energy.json)
+
+| Mesh | Liquid ν (m²/s) | Initial energy (J/m) | Initial reference (J/m) | Final kinetic fraction | Final surface fraction | Final total fraction |
+|---|---:|---:|---:|---:|---:|---:|
+| 20 × 30 | 0.0e+00 | 0.00017647 | 0.00017934 | 0.4101 | 0.4415 | 0.8516 |
+| 20 × 30 | 1.0e-06 | 0.00017647 | 0.00017934 | 0.4041 | 0.4453 | 0.8494 |
+
 ## Atmospheric pressure projection
 
 The optional CPU algebraic multigrid (AMG) preconditioner uses the pressure fixed at the atmospheric top face. A discrete manufactured solution with pressure proportional to (1 + 0.25 cos(2πx/L)) cos(πy/(2H)) tests absolute pressure recovery across the liquid–gas density jump. The predicted velocity includes the top-face pressure gradient over half a cell. Its corrected value is analytically zero at every face.

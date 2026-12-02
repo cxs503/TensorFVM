@@ -413,7 +413,22 @@ def _standing_wave_initial_state(c, gravity, sigma, curvature, right_angle_sidew
     return solver, x
 
 
-def _standing_wave(c, gravity, sigma, period, c_theory, curvature="divergence", *, right_angle_sidewalls=False, vof_scheme="upwind", atmospheric_plic_compression=False):
+def _wave_energy(solver, height, gravity, sigma):
+    """MAC kinetic and column-graph potential energies per unit thickness (J/m)."""
+    dx, dy = solver.dx, solver.dy
+    u2, v2 = solver.u.square(), solver.v.square()
+    kinetic = .25*dx*dy*(solver.rho_field*(u2[:, :-1]+u2[:, 1:]+v2[:-1]+v2[1:])).sum()
+    # Between column centres, length minus dx = dh²/(hypot(dx,dh)+dx).
+    # Even extension at the reflecting sidewalls closes both half-cells.
+    dh = height.diff()
+    surface = sigma*(dh.square()/(torch.sqrt(dx*dx+dh.square())+dx)).sum()
+    density_jump = solver.tp.rho_liquid-solver.tp.rho_gas
+    gravitational = .5*gravity*density_jump*dx*(height-height.mean()).square().sum()
+    return dict(time_s=solver.time, kinetic_J_m=float(kinetic), surface_excess_J_m=float(surface),
+                gravitational_excess_J_m=float(gravitational), total_J_m=float(kinetic+surface+gravitational))
+
+
+def _standing_wave(c, gravity, sigma, period, c_theory, curvature="divergence", *, right_angle_sidewalls=False, vof_scheme="upwind", atmospheric_plic_compression=False, energy_history=None):
     """Integrate a cosine released from rest and observe its signed modal height."""
     solver, x = _standing_wave_initial_state(c, gravity, sigma, curvature, right_angle_sidewalls, vof_scheme, atmospheric_plic_compression)
     dx, dy = solver.dx, solver.dy
@@ -429,6 +444,8 @@ def _standing_wave(c, gravity, sigma, period, c_theory, curvature="divergence", 
         return height, coefficient
 
     height, previous = observe()
+    if energy_history is not None:
+        energy_history.append(_wave_energy(solver, height, gravity, sigma))
     initial_amplitude = abs(previous)
     history = [(0., x, height)]
     amplitudes = [(0., .5*float(height.max()-height.min()))]
@@ -453,6 +470,8 @@ def _standing_wave(c, gravity, sigma, period, c_theory, curvature="divergence", 
             crossings.append(start + dt * previous/(previous-coefficient))
         previous = coefficient
         if solver.time >= next_sample or solver.time == t_end:
+            if energy_history is not None:
+                energy_history.append(_wave_energy(solver, height, gravity, sigma))
             mode_history.append((solver.time, coefficient))
             history.append((solver.time, x, height))
             amplitudes.append((solver.time, .5*float(height.max()-height.min())))
@@ -668,15 +687,16 @@ def run_capillary_wave(
     # A zero-restoring-force control keeps the historical one-second
     # observation interval and has no theoretical oscillation frequency.
     period = math.tau/omega_theory if omega_theory > 0. else 1./c.n_periods
+    energy = []
     history, amplitudes, mode, crossings, steps, end = _standing_wave(
         c, g_eff, sigma_eff, period, omega_theory/k, c.curvature, right_angle_sidewalls=c.right_angle_sidewalls,
-        vof_scheme=c.vof_scheme, atmospheric_plic_compression=c.atmospheric_plic_compression)
+        vof_scheme=c.vof_scheme, atmospheric_plic_compression=c.atmospheric_plic_compression, energy_history=energy)
     measured, damping, peaks = _capillary_mode_rates(mode, crossings, 1.e-12*c.h)
 
     initial_height_sum = float(history[0][2].sum())
     drift = (max(abs(float(height.sum())/initial_height_sum-1.) for _, _, height in history)
              if initial_height_sum > 0. else None)
-    return dict(max_sampled_relative_liquid_area_drift=drift, frequency_analytical=omega_theory, frequency_measured=measured,
+    return dict(energy_history=energy, max_sampled_relative_liquid_area_drift=drift, frequency_analytical=omega_theory, frequency_measured=measured,
                 frequency_error=abs(measured/omega_theory-1.) if measured is not None and omega_theory > 0. else None,
                 damping_rate_analytical=gamma_theory, damping_rate_measured=damping,
                 damping_error=abs(damping/gamma_theory-1.) if damping is not None and gamma_theory > 0. else None,

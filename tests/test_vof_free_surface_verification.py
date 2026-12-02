@@ -574,3 +574,20 @@ def test_exact_envelope_control_recovers_decay_at_resolved_extrema():
                                    measured_damping_per_s=None, signed_mode_samples_s_m=times))
     assert result["sampled_peaks"] == 10
     assert result["sampled_exact_decay_per_s"] == pytest.approx(gamma, abs=1.e-12)
+
+
+def test_wave_energy_matches_uniform_velocity_and_small_cosine_surface():
+    from tensorfvm.vof_free_surface_verification import _standing_wave_initial_state, _wave_energy
+
+    cfg = CapillaryWaveConfig(nx=80, ny=30, amplitude=1.e-5)
+    solver, x = _standing_wave_initial_state(cfg, cfg.g, cfg.sigma, "graph_height", True)
+    solver.u.fill_(.125)
+    solver.v.fill_(-.5)
+    height = cfg.h + cfg.amplitude*torch.cos(math.tau*x/cfg.L)
+    e = _wave_energy(solver, height, cfg.g, cfg.sigma)
+    mass = cfg.L*(cfg.h*cfg.rho_liquid + (cfg.H-cfg.h)*cfg.rho_gas)
+    assert e["kinetic_J_m"] == pytest.approx(.5*mass*(.125**2+.5**2))
+    expected_surface = .25*cfg.sigma*cfg.L*(math.tau/cfg.L*cfg.amplitude)**2
+    assert e["surface_excess_J_m"] == pytest.approx(expected_surface, rel=.001)
+    expected_gravity = .25*cfg.g*(cfg.rho_liquid-cfg.rho_gas)*cfg.L*cfg.amplitude**2
+    assert e["gravitational_excess_J_m"] == pytest.approx(expected_gravity)

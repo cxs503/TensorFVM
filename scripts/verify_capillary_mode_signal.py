@@ -15,7 +15,7 @@ def measure(nx, ny, gravity, sigma, periods, *, cfl=.2, inviscid=False, pressure
     omega = row["frequency_analytical"]
     measured = row["frequency_measured"]
     mode = row["signed_mode_samples_s_m"]
-    return dict(config=asdict(c), k_dy=math.tau/c.wavelength*c.H/c.ny,
+    return dict(config=asdict(c), energy_history=row["energy_history"], k_dy=math.tau/c.wavelength*c.H/c.ny,
                 initial_mode_m=mode[0][1], final_mode_m=mode[-1][1],
                 max_sampled_relative_liquid_area_drift=row["max_sampled_relative_liquid_area_drift"],
                 steps=row["n_steps"], final_time_s=row["final_time"], signed_mode_samples_s_m=mode,
