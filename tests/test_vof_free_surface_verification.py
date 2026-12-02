@@ -611,3 +611,50 @@ def test_sealed_lid_phase_first_wave_uses_mass_transport_and_conserves_volume():
     assert 0. < r["signed_mode_samples_s_m"][-1][1] < r["initial_amplitude_m"]
     assert r["max_sampled_relative_liquid_area_drift"] < 1.e-12
     assert r["energy_history"][-1]["kinetic_J_m"] > 0.
+
+
+def test_stepwise_envelope_uses_same_complete_lobes_and_captures_their_maxima():
+    from scripts.verify_capillary_mode_signal import measure
+
+    wave = measure(12, 24, 0., .074, 3., sealed_lid=True, inviscid=True,
+                   vof_scheme="plic", momentum_transport="plic_fct", viscous_stress="harmonic",
+                   curvature="graph_height", right_angle_sidewalls=True, step_envelope=True)
+    coarse = wave["envelope_peaks_s_m"]
+    dense = wave["step_envelope_peaks_s_m"]
+    assert len(dense) == len(coarse) == len(wave["crossings_s"])
+    assert wave["step_damping_per_s"] is not None
+    assert all(d[1] >= c[1] for c, d in zip(coarse, dense))
+    assert any(d[1] > c[1] for c, d in zip(coarse, dense))
+
+
+def test_rigid_lid_dispersion_symmetric_layers_and_neutral_gravity():
+    from tensorfvm.vof_free_surface_verification import rigid_lid_interfacial_frequency_squared
+
+    k, h, sigma, rho = 3., .2, .074, 20.
+    exact = sigma*k**3*math.tanh(k*h)/(2*rho)
+    assert rigid_lid_interfacial_frequency_squared(9.81, k, h, h, sigma, rho, rho) == pytest.approx(exact)
+    assert rigid_lid_interfacial_frequency_squared(9.81, k, h, 2*h, 0., rho, rho) == 0.
+    assert rigid_lid_interfacial_frequency_squared(9.81, k, h, 2*h, 0., rho, 2*rho) < 0.
+
+
+def test_density_ratio_two_wave_tracks_two_layer_dispersion():
+    pytest.importorskip("pyamg")
+    from scripts.verify_rigid_lid_capillary_wave import compare
+
+    r = compare(20, 2.)
+    assert len(r["crossings_s"]) >= 4
+    assert abs(r["two_layer_relative_error"]) < .025
+    assert r["max_sampled_relative_area_drift"] < 1.e-11
+
+
+def test_five_mm_sealed_wave_resolves_stepwise_decay_and_frequency_over_three_periods():
+    pytest.importorskip("pyamg")
+    from scripts.verify_capillary_mode_signal import measure
+
+    r = measure(40, 240, 0., .074, 3., amplitude=.005, sealed_lid=True,
+                momentum_transport="plic_fct", vof_scheme="plic", pressure_preconditioner="amg",
+                right_angle_sidewalls=True, curvature="graph_height", step_envelope=True)
+    assert len(r["step_envelope_peaks_s_m"]) >= 5
+    assert abs(r["rigid_lid_relative_frequency_error"]) < .05
+    assert abs(r["step_damping_per_s"]/r["analytic_damping_per_s"]-1.) < .1
+    assert r["max_sampled_relative_liquid_area_drift"] < 1.e-10

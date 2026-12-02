@@ -104,17 +104,23 @@ def drainage(solver, fields, dt_factor=1.):
 
 
 def run(n, checkout, late_curvature, late_reconstruction="youngs", pressure_preconditioner="jacobi",
-        exact_disc=False, late_dt_factor=1., measure_overlap=False, reconstruction_start_s=2.5, half_face_velocities=False, directional_momentum=False, plic_gravity=False, curvature_start_s=2.5, flux_corrected_momentum=False):
+        exact_disc=False, late_dt_factor=1., measure_overlap=False, reconstruction_start_s=2.5, half_face_velocities=False, directional_momentum=False, plic_gravity=False, curvature_start_s=2.5, flux_corrected_momentum=False, momentum_start_s=0.):
+    if momentum_start_s not in (0., 1., 1.5, 2., 2.5) or (momentum_start_s and not flux_corrected_momentum):
+        raise ValueError("the momentum switch requires flux correction at an existing observation time")
+    if directional_momentum and flux_corrected_momentum:
+        raise ValueError("directional donors and flux correction are separate PLIC momentum options")
     if reconstruction_start_s not in (1., 1.5, 2., 2.5):
         raise ValueError("switch reconstruction at an existing observation time")
     if curvature_start_s not in (1., 1.5, 2., 2.5):
         raise ValueError("switch curvature at an existing observation time")
     solver = make_hysing_solver(2, n, "plic", mass_momentum=True, conservative_stress=True,
                                 harmonic_vertex=True, record_plic_fluxes=True, pressure_preconditioner=pressure_preconditioner,
-                                exact_disc=exact_disc, half_face_velocities=half_face_velocities, directional_momentum=directional_momentum, plic_gravity=plic_gravity, flux_corrected_momentum=flux_corrected_momentum)
+                                exact_disc=exact_disc, half_face_velocities=half_face_velocities, directional_momentum=directional_momentum, plic_gravity=plic_gravity, flux_corrected_momentum=flux_corrected_momentum and momentum_start_s == 0.)
     initial_gas = float((1. - solver.alpha).sum()) * solver.dx * solver.dy
     for end in (1., 1.5, 2., 2.5):
         window(solver, end)
+        if end == momentum_start_s:
+            solver.tp.momentum_advection_scheme = "plic_fct"
         if end == reconstruction_start_s:
             solver.tp.plic_reconstruction = late_reconstruction
         if end == curvature_start_s:
@@ -126,6 +132,7 @@ def run(n, checkout, late_curvature, late_reconstruction="youngs", pressure_prec
     result["curvature_start_s"] = curvature_start_s
     result["plic_gravity"] = plic_gravity
     result["flux_corrected_momentum"] = flux_corrected_momentum
+    result["momentum_start_s"] = momentum_start_s
     result["directional_momentum"] = directional_momentum
     result["half_face_velocities"] = half_face_velocities
     result["reconstruction_start_s"] = reconstruction_start_s
@@ -178,10 +185,12 @@ if __name__ == "__main__":
     parser.add_argument("--directional-momentum", action="store_true", help="upwind opposing PLIC mass transfers separately")
     parser.add_argument("--plic-gravity-potential", action="store_true")
     parser.add_argument("--flux-corrected-momentum", action="store_true", help="apply bounded dual momentum flux corrections throughout")
+    parser.add_argument("--momentum-start", choices=(0., 1., 1.5, 2., 2.5), type=float, default=0.,
+                        help="activate flux-corrected momentum at this time in seconds")
     args = parser.parse_args()
     if not 0. < args.late_dt_factor <= 1.:
         parser.error("late dt factor must lie in (0, 1]")
     runs = {n: run(n, args.lethe_checkout, args.late_curvature, args.late_reconstruction,
                    args.pressure_preconditioner, args.exact_disc, args.late_dt_factor, args.geometric_overlap,
-                   args.reconstruction_start, args.half_face_velocities, args.directional_momentum, args.plic_gravity_potential, args.curvature_start, args.flux_corrected_momentum) for n in args.cpd}
+                   args.reconstruction_start, args.half_face_velocities, args.directional_momentum, args.plic_gravity_potential, args.curvature_start, args.flux_corrected_momentum, args.momentum_start) for n in args.cpd}
     print(json.dumps(report(runs), indent=2, allow_nan=False))

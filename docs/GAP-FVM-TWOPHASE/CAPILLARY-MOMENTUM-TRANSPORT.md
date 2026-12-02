@@ -42,14 +42,36 @@ A compact cosine-to-the-fourth velocity pulse translates 0.1 domain lengths at C
 
 At 20 × 240 in the inviscid sealed tank, flux correction raises retained energy from 58.52% to 90.08% and reduces measured modal decay from 0.05987 to 0.01078 s⁻¹. The frequency error changes from −3.47% to −3.88%. With physical viscosities, compare the fitted rates to the weak-damping value of 0.007896 s⁻¹. [Physical-viscosity runs](artifacts/capillary_viscous_momentum.json)
 
-| Mesh | Momentum flux | Frequency error | Decay (s⁻¹) | Decay error |
-|---|---|---:|---:|---:|
-| 20 × 120 | plic_fct | -6.14% | 0.01484 | +88.0% |
-| 20 × 240 | plic_fct | -3.87% | 0.01176 | +49.0% |
-| 20 × 30 | plic_fct | -20.76% | 0.02509 | +217.8% |
-| 20 × 120 | plic_mass | -5.60% | 0.06931 | +777.8% |
-| 20 × 240 | plic_mass | -3.46% | 0.06103 | +673.0% |
+| Mesh | Amplitude (mm) | Momentum | Stress | Frequency error | Decay at 20 samples/period (s⁻¹) | Decay at every step (s⁻¹) |
+|---|---:|---|---|---:|---:|---:|
+| 20 × 30 | 5.0 | plic_fct | component | -20.76% | 0.02509 | — |
+| 20 × 30 | 5.0 | plic_mass | component | -20.40% | 0.06527 | — |
+| 20 × 120 | 5.0 | plic_fct | component | -6.14% | 0.01484 | — |
+| 20 × 120 | 5.0 | plic_fct | conservative | -6.11% | 0.01730 | — |
+| 20 × 120 | 5.0 | plic_fct | harmonic | -6.12% | 0.01703 | — |
+| 20 × 120 | 5.0 | plic_mass | component | -5.60% | 0.06931 | — |
+| 20 × 240 | 0.5 | plic_fct | component | -1.31% | 0.00738 | 0.00562 |
+| 20 × 240 | 5.0 | plic_fct | component | -3.87% | 0.01176 | 0.01213 |
+| 20 × 240 | 5.0 | plic_fct | conservative | -3.83% | 0.01605 | — |
+| 20 × 240 | 5.0 | plic_fct | harmonic | -3.83% | 0.01577 | — |
+| 20 × 240 | 5.0 | plic_mass | component | -3.46% | 0.06103 | — |
+| 40 × 240 | 0.5 | plic_fct | component | -0.86% | 0.00824 | 0.00551 |
+| 40 × 240 | 5.0 | plic_fct | component | -3.47% | 0.00878 | 0.00826 |
 
+The optional stepwise envelope uses the same complete lobes, initial release and logarithmic fit as the 20-sample estimator. Only the times eligible for a lobe maximum change. At 20 × 240 and 0.5 mm amplitude this changes the fitted rate from 0.00738 to 0.00562 s⁻¹. The legacy value alone falls inside the 10% damping tolerance. At the original 5 mm amplitude on 40 × 240, the 20-sample value is 0.00878 s⁻¹, 11.2% above theory. The same run measured at every solver step gives 0.00826 s⁻¹, 4.6% above theory. Both estimates use the release and five complete-lobe peaks. The 10% criterion depends on the observation method at this resolution and duration.
+
+## Two-layer dispersion
+
+A sealed two-fluid tank admits an independent inviscid normal-mode solution. Applying zero normal velocity at both lids gives potential-flow inertias ρₗ coth(khₗ) and ρᵤ coth(khᵤ). The linearized pressure jump gives squared angular frequency [(ρₗ−ρᵤ)gk + σk³] divided by the sum of those inertias. This benchmark uses a 0.04 m lower layer and 0.06 m upper layer, 0.1 m wavelength, 0.5 mm amplitude and zero gravity and viscosity. The lower density is 1,000 kg/m³. Only the upper density varies at each resolution. The historical single-liquid reference is 4.25634 rad/s for all three cases. [Measured zero crossings and two-layer frequencies](artifacts/rigid_lid_dispersion.json)
+
+| Cells per axis | Density ratio | Two-layer reference (rad/s) | Measured (rad/s) | Relative error |
+|---:|---:|---:|---:|---:|
+| 20 | 2 | 3.48225 | 3.41520 | -1.93% |
+| 20 | 10 | 4.06047 | 3.98711 | -1.81% |
+| 20 | 1000 | 4.25424 | 4.19123 | -1.48% |
+| 40 | 2 | 3.48225 | 3.44685 | -1.02% |
+| 40 | 10 | 4.06047 | 4.02755 | -0.81% |
+| 40 | 1000 | 4.25424 | 4.23476 | -0.46% |
 
 ## Hysing Case 2 terminal shape
 
@@ -63,6 +85,30 @@ The comparison uses the original sampled disc, Youngs PLIC geometry, conservativ
 
 At 16 cells the corrected flux improves whole-bubble overlap with all three groups. Its skirt overlap improves for TP2D and FreeLIFE and decreases for MooNMD. These coarse-grid results leave the terminal breakup gate open.
 
+## Hysing early trajectory
+
+Digitized TP2D, FreeLIFE and MooNMD observations are compared at their own sample times. Each window includes one reference value from each group within 0.025 s of its centre. The table gives the mean absolute error of the three comparisons, with the donor and corrected momentum schemes on the same grid. [Signed errors and reference values](artifacts/leg_hysing/flux_corrected_trajectory.json) · [Donor baseline](artifacts/leg_hysing/plic_gravity_trajectory.json)
+
+| Cells per diameter | Window centre (s) | Speed MAE, donor / corrected (m/s) | Centroid MAE, donor / corrected (m) |
+|---:|---:|---:|---:|
+| 16 | 0.50 | 0.00070 / 0.00210 | 0.00128 / 0.00178 |
+| 16 | 0.75 | 0.00245 / 0.00224 | 0.00055 / 0.00150 |
+| 16 | 1.00 | 0.00111 / 0.00350 | 0.00103 / 0.00133 |
+| 32 | 0.50 | 0.00116 / 0.00054 | 0.00124 / 0.00149 |
+| 32 | 0.75 | 0.00193 / 0.00169 | 0.00052 / 0.00098 |
+| 32 | 1.00 | 0.00129 / 0.00238 | 0.00102 / 0.00118 |
+
+At 32 cells the corrected flux reduces speed MAE in the first two windows but increases it at 1 s. Centroid MAE increases in all three windows. Terminal contour overlap and early trajectory errors therefore remain separate acceptance measures.
+
+## Timing of the Hysing momentum change
+
+Run the original donor transport through 2.5 s and activate the flux correction during the final 0.5 s. Gas inventory in the donor boxes at the instant of the switch agrees with the independent donor run to within 10⁻¹⁰ m². The paired run uses the correction throughout. Entries give terminal skirt geometric Jaccard against independent contours. [Late-switch budgets and contours](artifacts/leg_hysing/late_flux_corrected_momentum.json)
+
+| Cells per diameter | Activation time (s) | Gas in donor boxes at 2.5 s (m²) | TP2D | FreeLIFE | MooNMD |
+|---:|---:|---:|---:|---:|---:|
+| 16 | 2.5 | 0.0094078 | 0.00000 | 0.03556 | 0.19433 |
+| 16 | 0 | 0.0085460 | 0.11336 | 0.09148 | 0.02302 |
+
 ## Reproduce
 
 Install the CPU AMG extra and run from the repository root.
@@ -70,9 +116,20 @@ Install the CPU AMG extra and run from the repository root.
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_capillary_projection_energy.py
+python scripts/verify_rigid_lid_capillary_wave.py
+for nx in 20 40; do
+  for amplitude in .005 .0005; do
+    python scripts/verify_capillary_mode_signal.py --nx "$nx" --ny 240 --amplitude "$amplitude" --periods 3 --right-angle-sidewalls --curvature graph_height --vof-scheme plic --pure-capillary --sealed-lid --pressure-preconditioner amg --momentum-transport plic_fct --step-envelope
+  done
+done
+for stress in conservative harmonic; do
+  python scripts/verify_capillary_mode_signal.py --ny 120 240 --periods 3 --right-angle-sidewalls --curvature graph_height --vof-scheme plic --pure-capillary --sealed-lid --pressure-preconditioner amg --momentum-transport plic_fct --viscous-stress "$stress"
+done
 python scripts/verify_dual_momentum_advection.py
+python scripts/verify_hysing_subcell_observables.py --cpd 16 32 64 --end 1 --flux-corrected-momentum
 python scripts/verify_hysing_units.py --duration .1 --vof-scheme plic --conservative-stress --harmonic-vertex --pressure-preconditioner amg --flux-corrected-momentum
 python scripts/verify_hysing_late_drainage.py "$LETHE_CHECKOUT" --cpd 16 32 64 --geometric-overlap --pressure-preconditioner amg --flux-corrected-momentum
+python scripts/verify_hysing_late_drainage.py "$LETHE_CHECKOUT" --cpd 16 32 64 --geometric-overlap --pressure-preconditioner amg --flux-corrected-momentum --momentum-start 2.5
 for scheme in plic_mass plic_fct; do
   python scripts/verify_capillary_mode_signal.py --ny 30 120 240 --periods 3 --right-angle-sidewalls --curvature graph_height --vof-scheme plic --pure-capillary --sealed-lid --pressure-preconditioner amg --momentum-transport "$scheme"
 done

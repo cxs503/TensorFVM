@@ -378,6 +378,7 @@ def _standing_wave_initial_state(c, gravity, sigma, curvature, right_angle_sidew
     )
     sealed = getattr(c, "sealed_lid", False)
     momentum = getattr(c, "momentum_transport", "none")
+    stress = getattr(c, "viscous_stress", "component")
     tp = TwoPhaseConfig(
         enabled=True,
         rho_liquid=c.rho_liquid,
@@ -396,6 +397,8 @@ def _standing_wave_initial_state(c, gravity, sigma, curvature, right_angle_sidew
         top_atmosphere=not sealed,
         sealed_pressure_gauge=sealed,
         hysing_walls=sealed,
+        conservative_viscous_stress=stress != "component",
+        harmonic_vertex_viscosity=stress == "harmonic",
         momentum_advection=momentum != "none",
         momentum_advection_scheme="upwind" if momentum == "none" else momentum,
         bottom_wall=True,
@@ -438,7 +441,7 @@ def _wave_energy(solver, height, gravity, sigma):
                 gravitational_excess_J_m=float(gravitational), total_J_m=float(kinetic+surface+gravitational))
 
 
-def _standing_wave(c, gravity, sigma, period, c_theory, curvature="divergence", *, right_angle_sidewalls=False, vof_scheme="upwind", atmospheric_plic_compression=False, energy_history=None, initial_state=None):
+def _standing_wave(c, gravity, sigma, period, c_theory, curvature="divergence", *, right_angle_sidewalls=False, vof_scheme="upwind", atmospheric_plic_compression=False, energy_history=None, initial_state=None, step_mode=None):
     """Integrate a cosine released from rest and observe its signed modal height."""
     if initial_state is None:
         initial_state = _standing_wave_initial_state(c, gravity, sigma, curvature, right_angle_sidewalls, vof_scheme, atmospheric_plic_compression)
@@ -458,6 +461,8 @@ def _standing_wave(c, gravity, sigma, period, c_theory, curvature="divergence", 
     height, previous = observe()
     if energy_history is not None:
         energy_history.append(_wave_energy(solver, height, gravity, sigma))
+    if step_mode is not None:
+        step_mode.append((0., previous))
     initial_amplitude = abs(previous)
     history = [(0., x, height)]
     amplitudes = [(0., .5*float(height.max()-height.min()))]
@@ -478,6 +483,8 @@ def _standing_wave(c, gravity, sigma, period, c_theory, curvature="divergence", 
         solver.step(dt)
         steps += 1
         height, coefficient = observe()
+        if step_mode is not None:
+            step_mode.append((solver.time, coefficient))
         if (previous > 0.) != (coefficient > 0.) and initial_amplitude > 1.e-12*c.h:
             crossings.append(start + dt * previous/(previous-coefficient))
         previous = coefficient
@@ -566,6 +573,13 @@ class CapillaryWaveConfig:
         Phase transport scheme as in TwoPhaseConfig.
     atmospheric_plic_compression : bool
         Apply frozen-indicator split compression on PLIC cells below the top row.
+    sealed_lid : bool
+        Use a rigid upper wall and include the two-fluid interfacial dispersion reference.
+    momentum_transport : str
+        Select none, upwind, limited2, plic_mass or plic_fct. PLIC momentum uses the sealed tank.
+    viscous_stress : str
+        Select component diffusion, conservative symmetric stress, or symmetric stress
+        with harmonic vertex viscosity. The symmetric stress options use the sealed tank.
     """
     h: float = 0.5
     amplitude: float = 0.005  # small amplitude
@@ -591,8 +605,11 @@ class CapillaryWaveConfig:
     pressure_preconditioner: str = "jacobi"
     sealed_lid: bool = False
     momentum_transport: str = "none"
+    viscous_stress: str = "component"
 
     def __post_init__(self):
+        if self.viscous_stress not in ("component", "conservative", "harmonic"):
+            raise ValueError("viscous_stress must be component, conservative or harmonic")
         if not math.isfinite(self.rho_liquid) or self.rho_liquid <= 0.:
             raise ValueError("liquid density must be finite and positive")
         if self.nu is None:
@@ -612,6 +629,19 @@ def capillary_wave_frequency(
     ω² = (g·k + σ·k³/ρ) · tanh(k·h)
     """
     return math.sqrt((g * k + sigma * k**3 / rho) * math.tanh(k * h))
+
+
+def rigid_lid_interfacial_frequency_squared(g, k, lower_depth, upper_depth, sigma, rho_lower, rho_upper):
+    """Squared inviscid two-layer angular frequency with impermeable horizontal lids.
+
+    The velocity potentials satisfy zero normal flow at the bottom and lid.
+    The kinematic and pressure-jump conditions at the interface supply the
+    two depth-dependent inertia terms. A negative result describes growth.
+    """
+    if min(k, lower_depth, upper_depth, rho_lower, rho_upper) <= 0.:
+        raise ValueError("the two-layer reference requires positive k, depths and densities")
+    inertia = rho_lower/math.tanh(k*lower_depth) + rho_upper/math.tanh(k*upper_depth)
+    return ((rho_lower-rho_upper)*g*k + sigma*k**3)/inertia
 
 
 def capillary_damping_rate(nu: float, k: float) -> float:
@@ -656,6 +686,7 @@ def _capillary_mode_rates(mode, crossings, amplitude_floor):
 def run_capillary_wave(
     config: CapillaryWaveConfig | None = None,
     negative_control: str | None = None,
+    *, step_envelope: bool = False,
 ) -> Dict:
     """Run capillary wave damping simulation.
 
@@ -666,6 +697,8 @@ def run_capillary_wave(
     negative_control : str or None
         If "no_sigma", set σ=0 (should give gravity wave frequency).
         If "no_gravity", set g=0 (should give pure capillary frequency).
+    step_envelope : bool
+        Additionally fit decay using the peak of each complete lobe across all solver steps.
 
     Returns
     -------
@@ -702,15 +735,27 @@ def run_capillary_wave(
     # observation interval and has no theoretical oscillation frequency.
     period = math.tau/omega_theory if omega_theory > 0. else 1./c.n_periods
     energy = []
+    step_mode = [] if step_envelope else None
     history, amplitudes, mode, crossings, steps, end = _standing_wave(
         c, g_eff, sigma_eff, period, omega_theory/k, c.curvature, right_angle_sidewalls=c.right_angle_sidewalls,
-        vof_scheme=c.vof_scheme, atmospheric_plic_compression=c.atmospheric_plic_compression, energy_history=energy)
+        vof_scheme=c.vof_scheme, atmospheric_plic_compression=c.atmospheric_plic_compression, energy_history=energy, step_mode=step_mode)
     measured, damping, peaks = _capillary_mode_rates(mode, crossings, 1.e-12*c.h)
+
+    extra_observations = {}
+    if step_mode is not None:
+        _, step_decay, step_peaks = _capillary_mode_rates(step_mode, crossings, 1.e-12*c.h)
+        extra_observations = dict(step_damping_per_s=step_decay, step_envelope_peaks_s_m=step_peaks)
+
+    if c.sealed_lid:
+        omega2 = rigid_lid_interfacial_frequency_squared(g_eff, k, c.h, c.H-c.h, sigma_eff, c.rho_liquid, c.rho_gas)
+        extra_observations["rigid_lid_omega_squared_s2"] = omega2
+        extra_observations["rigid_lid_relative_frequency_error"] = (measured/math.sqrt(omega2)-1.
+                                                             if measured is not None and omega2 > 0. else None)
 
     initial_height_sum = float(history[0][2].sum())
     drift = (max(abs(float(height.sum())/initial_height_sum-1.) for _, _, height in history)
              if initial_height_sum > 0. else None)
-    return dict(energy_history=energy, max_sampled_relative_liquid_area_drift=drift, frequency_analytical=omega_theory, frequency_measured=measured,
+    return dict(**extra_observations, energy_history=energy, max_sampled_relative_liquid_area_drift=drift, frequency_analytical=omega_theory, frequency_measured=measured,
                 frequency_error=abs(measured/omega_theory-1.) if measured is not None and omega_theory > 0. else None,
                 damping_rate_analytical=gamma_theory, damping_rate_measured=damping,
                 damping_error=abs(damping/gamma_theory-1.) if damping is not None and gamma_theory > 0. else None,
