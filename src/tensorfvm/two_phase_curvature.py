@@ -60,6 +60,7 @@ __all__ = [
     "height_function",
     "height_function_curvature",
     "adaptive_height_curvature",
+    "facet_normal_curvature",
 ]
 
 #: half width (in cells) of the column-sum window used to sample the interface
@@ -201,6 +202,8 @@ def height_function_curvature(
     if scale > 0.0:
         kappa = torch.where(mag > 1e-8 * scale, kappa, torch.zeros_like(kappa))
     return kappa
+
+
 def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3):
     """Use three neighbouring, single-interface heights or a smoothed div(n) fallback.
 
@@ -244,3 +247,60 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3):
     weight = wx+wy
     return torch.where(weight > 0., (wy*vertical + wx*horizontal.T)/weight.clamp_min(1.e-30),
                        fallback)
+
+
+def facet_normal_curvature(alpha, dx, dy, *, smoothing=3):
+    """Fit the variation of PLIC unit normals with position on a local 5×5 patch.
+
+    On a circle the difference of two outward unit normals is exactly the
+    signed curvature times the displacement between their points. Subtracting
+    local weighted means removes the circle centre from the fit. On a line
+    all normals agree. Use smoothed divergence when the patch has insufficient
+    interfacial extent for the slope to be determined.
+    """
+    from .vof_plic import reconstruct
+
+    normal, cut = reconstruct(alpha, method="elvira")
+    nx, ny = normal.unbind(-1)
+    # Clip p + t*(-ny,nx) against both coordinate slabs of the unit cell.
+    px, py = cut * nx, cut * ny
+
+    def bounds(p, direction):
+        moving = direction != 0.
+        safe = torch.where(moving, direction, 1.)
+        a, b = -p / safe, (1. - p) / safe
+        return (torch.where(moving, a.minimum(b), -torch.inf),
+                torch.where(moving, a.maximum(b), torch.inf))
+
+    lx, hx = bounds(px, -ny)
+    ly, hy = bounds(py, nx)
+    lo, hi = lx.maximum(ly), hx.minimum(hy)
+    mid = .5 * (lo + hi)
+    # Scale distances by h before the regression, including on rectangular grids.
+    h = min(dx, dy)
+    sx, sy = dx / h, dy / h
+    mx = (px - mid * ny - .5) * sx
+    my = (py + mid * nx - .5) * sy
+    weight = (hi - lo).clamp_min(0.) * torch.hypot(ny * sx, nx * sy)
+    weight = torch.where((alpha > 1.e-12) & (alpha < 1. - 1.e-12), weight, 0.)
+    norm = torch.hypot(nx / sx, ny / sy)
+    fields = torch.stack((weight, mx, my, nx / (norm * sx), ny / (norm * sy)))
+    padded = torch.nn.functional.pad(fields, (2, 2, 2, 2))
+    w, x, y, u, v = padded.unfold(1, 5, 1).unfold(2, 5, 1).unbind(0)
+    shifts = torch.arange(-2, 3, dtype=x.dtype, device=x.device)
+    x = x + sx * shifts
+    y = y + sy * shifts[:, None]
+    dims = (-2, -1)
+    total = w.sum(dim=dims, keepdim=True)
+
+    def centred(value):
+        return value - (w * value).sum(dim=dims, keepdim=True) / total.clamp_min(1.e-30)
+
+    x, y = centred(x), centred(y)
+    spread = (w * (x.square() + y.square())).sum(dim=dims)
+    # Centred positions sum to zero, so the normal mean drops out.
+    covariance = (w * (x * u + y * v)).sum(dim=dims)
+    scale = total[..., 0, 0]
+    valid = (scale > 0.) & (spread > 1.e-8 * scale)
+    fallback = interface_curvature(smooth_alpha(alpha, smoothing), dx, dy)
+    return torch.where(valid, covariance / (spread.clamp_min(1.e-30) * h), fallback)

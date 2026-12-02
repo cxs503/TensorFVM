@@ -328,3 +328,36 @@ def test_subcell_fragment_stays_in_known_laplace_equilibrium():
     assert result["max_face_speed_m_s"] < 1.e-12
     assert abs(result["relative_jump_error"]) < 1.e-12
     assert result["relative_fraction_l1"] < 1.e-12
+
+
+@pytest.mark.parametrize("offset", [0., .25])
+def test_facet_curvature_pressure_on_two_cell_fragment(offset):
+    from scripts.verify_hysing_fragment_equilibrium import run
+
+    result = run(32, .018233486171018613, offset, "facet_normal", 1.)
+    assert abs(result["relative_jump_error"]) < .03
+    assert result["max_face_speed_m_s"] < .00011
+
+
+def test_downward_face_transfers_use_signed_flux_and_upstream_fraction():
+    from scripts.verify_hysing_return_flow import face_transfers
+
+    velocity = torch.tensor([1., -2., -1., 0.])
+    gas_flux = torch.tensor([.25, -.4, -.05, 0.])
+    donor = torch.tensor([0., .6, .4, 0.])
+    expected = torch.tensor([[0., .0625, .03125, 0.], [0., .0375, .0125, 0.],
+                             [0., .025, .003125, 0.]])
+    torch.testing.assert_close(face_transfers(velocity, gas_flux, donor, .0625, .5, .125), expected)
+
+
+def test_return_flow_symmetric_decomposition_and_empty_band():
+    from scripts.summarize_hysing_return_flow import contributions
+
+    result = contributions([.5, .2, .15], [.25, .08, .07])
+    assert result["carrier_m2"] == pytest.approx(-.0725)
+    assert result["donor_fraction_m2"] == pytest.approx(-.03)
+    assert result["reconstructed_strip_m2"] == pytest.approx(.0225)
+    assert result["gas_difference_m2"] == pytest.approx(-.08)
+    empty = contributions([0., 0., 0.], [.25, .08, .07])
+    assert "carrier_m2" not in empty
+    assert empty["gas_difference_m2"] == .07

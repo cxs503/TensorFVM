@@ -43,3 +43,5 @@ PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q \
     tests/test_hysing_gate.py tests/test_vof_plic_interface.py tests/test_vof_elvira.py \
     tests/test_vof_interface_tracking.py tests/test_height_function_curvature.py
 ```
+
+The facet-normal estimator also tests the same six static equilibria, smooth waves and coupled rise. [Facet curvature and measured errors](HYSING-FACET-NORMAL.md)

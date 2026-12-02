@@ -209,7 +209,10 @@ def balanced_csf_face_forces(
     field ``p = sigma*kappa*alpha`` cancels it exactly and the interface stays
     at rest to round-off (``docs/two-phase-csf-balance/``).
     """
-    if curvature == "adaptive_height":
+    if curvature == "facet_normal":
+        from .two_phase_curvature import facet_normal_curvature
+        kappa = facet_normal_curvature(alpha, dx, dy, smoothing=smoothing)
+    elif curvature == "adaptive_height":
         from .two_phase_curvature import adaptive_height_curvature
         kappa = adaptive_height_curvature(alpha, dx, dy, smoothing=smoothing)
     elif curvature in ("height_function", "hf"):
@@ -220,7 +223,7 @@ def balanced_csf_face_forces(
     else:
         raise ValueError(
             f"unknown curvature model {curvature!r}; "
-            "expected 'divergence', 'height_function' or 'adaptive_height'")
+            "expected 'divergence', 'height_function', 'adaptive_height' or 'facet_normal'")
     f_u = sigma * 0.5 * (kappa[:, :-1] + kappa[:, 1:]) * (alpha[:, 1:] - alpha[:, :-1]) / dx
     f_v = sigma * 0.5 * (kappa[:-1, :] + kappa[1:, :]) * (alpha[1:, :] - alpha[:-1, :]) / dy
     return f_u, f_v
