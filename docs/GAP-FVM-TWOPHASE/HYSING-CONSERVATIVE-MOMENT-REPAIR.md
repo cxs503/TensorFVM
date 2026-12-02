@@ -77,8 +77,9 @@ The coupled Case 2 trials use a common warm state at 2 s, an integrated initial 
 | 16 | 4 | 56 | 222.81 | 271.87 | 168.19 | 6.668 |
 | 32 | 1 | 119 | 129.58 | 206.42 | 101.64 | 0.828 |
 | 32 | 2 | 119 | 129.32 | 206.18 | 107.51 | 1.238 |
+| 32 | 4 | 119 | 129.59 | 206.65 | 105.89 | 1.100 |
 
-At 32 cells the 119 coupled step times match exactly. A second phase substep reduces TP2D and FreeLIFE contour errors by less than 0.3 cm² each, increases the MooNMD error by 5.87 cm² and increases the rise-speed RMS by 0.410 mm/s. Gas area changes by less than 1.3 × 10⁻¹³ m² in either run.
+At 32 cells the three runs have identical time stamps throughout the 119 coupled steps. A second phase substep reduces TP2D and FreeLIFE contour errors by less than 0.3 cm² each, increases the MooNMD error by 5.87 cm² and increases the rise-speed RMS by 0.410 mm/s. Four substeps increase all three terminal contour errors relative to one substep, with the largest increase against MooNMD (4.25 cm²). Speed RMS increases from 0.828 to 1.100 mm/s. Gas area changes by less than 1.3 × 10⁻¹³ m² in all three runs. The one-substep default retains the lowest speed error at this resolution.
 
 At 16 cells the speed RMS increases for both subcycled runs. Four substeps improve only the MooNMD contour error. At eight cells additional phase substeps slightly reduce the speed error while increasing the terminal contour error against each group. [Controls, flux balances and reference hashes](artifacts/leg_hysing/coupled_phase_subcycles.json)
 
