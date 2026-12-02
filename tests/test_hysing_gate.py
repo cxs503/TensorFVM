@@ -2014,3 +2014,26 @@ def test_height_error_splits_into_initial_rise_and_closure_on_unequal_grids():
     assert balances["reference"]["closure_residual_m"] == pytest.approx(0.)
     assert sum(balances["numerical"][k] - balances["reference"][k]
                for k in balances["reference"]) == pytest.approx(field["terminal_signed"])
+
+
+def test_drop_energy_bound_with_wall_contact_and_rectangular_cells():
+    from types import SimpleNamespace
+    import torch
+    from scripts.verify_moment_drop_release import terminal_drop_energy
+
+    alpha = torch.ones((5, 6), dtype=torch.float64)
+    s = SimpleNamespace(alpha=alpha, dx=.2, dy=.3, tp=SimpleNamespace(sigma=2.),
+                        rho_field=torch.ones_like(alpha), u=alpha.new_zeros(5, 7),
+                        v=alpha.new_zeros(6, 6))
+    alpha[2, 2] = 0.  # interior gas cell, circle has the minimum perimeter
+    initial_perimeter = 2 * (.2 + .3)
+    budget = terminal_drop_energy(s, initial_perimeter)
+    assert budget["minimum_surface_energy_J_m"] == pytest.approx(4 * math.sqrt(math.pi * .06))
+    assert budget["energy_creation_lower_bound_J_m"] < 0
+    alpha[0, 3] = .5
+    alpha[3, 0] = .75
+    budget = terminal_drop_energy(s, initial_perimeter)
+    assert budget["cut_length_upper_bound_m"] == pytest.approx(.5 * .2 + .25 * .3)
+    assert budget["inner_cell_gas_area_m2"] == pytest.approx(.06)
+    alpha.zero_()  # all gas, no fluid-fluid interface
+    assert terminal_drop_energy(s, initial_perimeter)["minimum_surface_energy_J_m"] == 0.

@@ -134,7 +134,31 @@ def mode_energy(solver, basis, scale):
                 residual_over_initial_excess=float(residual/scale))
 
 
-def oscillation(solver,omega,energy_reference=None,checkpoint=None):
+def terminal_drop_energy(solver, initial_perimeter_m):
+    """Lower bound on energy creation in a closed, quiescent release, per metre depth."""
+    gas = 1. - solver.alpha
+    area = float(gas.sum()) * solver.dx * solver.dy
+    boundary = torch.cat((gas[0], gas[-1], gas[:, 0], gas[:, -1]))
+    wall_fraction = float(boundary.max())
+    kinetic = float(_mac_kinetic_energy(solver, solver.u, solver.v))
+    # Clip on four lines in the outermost cell strips. By averaging across
+    # each strip there is a line whose intersection with gas has length at
+    # most strip gas area / strip width. Closing the clipped region costs at
+    # most the sum of these lengths. All non-boundary cells stay inside.
+    inner_area = float(gas[1:-1, 1:-1].sum()) * solver.dx * solver.dy
+    cut_length = float((gas[0].sum() + gas[-1].sum()) * solver.dx
+                       + (gas[:, 0].sum() + gas[:, -1].sum()) * solver.dy)
+    perimeter_floor = max(0., 2 * math.sqrt(math.pi * inner_area) - cut_length)
+    initial = solver.tp.sigma * initial_perimeter_m
+    minimum = solver.tp.sigma * perimeter_floor
+    return dict(gas_area_m2=area, max_wall_cell_gas_fraction=wall_fraction,
+                inner_cell_gas_area_m2=inner_area, cut_length_upper_bound_m=cut_length,
+                initial_surface_energy_J_m=initial, kinetic_energy_J_m=kinetic,
+                minimum_surface_energy_J_m=minimum,
+                energy_creation_lower_bound_J_m=kinetic + minimum - initial)
+
+
+def oscillation(solver,omega,energy_reference=None,checkpoint=None, *, initial_perimeter_m=None):
     period=2.*math.pi/omega
     centres=(torch.arange(solver.nx,dtype=solver.alpha.dtype)+.5)*solver.dx
     initial=previous=quadrupole(1.-solver.alpha,centres)
@@ -179,6 +203,8 @@ def oscillation(solver,omega,energy_reference=None,checkpoint=None):
                       analytic_square_unit_rate_kinetic_J_m=square_mode_kinetic_norm(
                           radius, solver.nx*solver.dx, solver.tp.rho_gas, solver.tp.rho_liquid),
                       discrete_unit_rate_kinetic_J_m=float(_mac_kinetic_energy(solver,*basis)))
+    if initial_perimeter_m is not None:
+        result["terminal_energy_budget"] = terminal_drop_energy(solver, initial_perimeter_m)
     return result
 
 
@@ -232,13 +258,17 @@ def run(cpd,box,epsilon,*,full_cycle=False,models=None,measure_energy=False,rele
                 raise ValueError("the prescribed initial ellipse only applies at release")
             excess = 1.5*math.pi*radius*cfg.sigma*epsilon**2
             reference = (radius, excess) if measure_energy else None
+            perimeter = (float(np.linalg.norm(points - np.roll(points, 1, axis=0), axis=1).sum())
+                         if measure_energy else None)
             if checkpoint_dir is None:
-                samples[name]=oscillation(solver,math.sqrt(reference_omega2),reference)
+                samples[name]=oscillation(solver,math.sqrt(reference_omega2),reference,
+                                          initial_perimeter_m=perimeter)
             else:
                 path=hysing_restart.checkpoint_path(checkpoint_dir,"drop",dict(version=1,cpd=cpd,box=box,
                     stretch=epsilon,model=name,energy=measure_energy))
                 with hysing_restart.checkpoint_lock(path):
-                    samples[name]=oscillation(solver,math.sqrt(reference_omega2),reference,path)
+                    samples[name]=oscillation(solver,math.sqrt(reference_omega2),reference,path,
+                                              initial_perimeter_m=perimeter)
             continue
         dt=solver.stable_time_step()
         solver.step(dt)
