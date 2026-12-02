@@ -70,6 +70,8 @@ All tensors are ``float64``.
 
 from __future__ import annotations
 
+import math
+
 import torch
 from .registry import capability
 
@@ -83,6 +85,7 @@ __all__ = [
     "reconstruct",
     "strip_volume",
     "advect_plic",
+    "translate_periodic_plic",
     "advect_1d_step",
     "interface_width_cells",
 ]
@@ -379,7 +382,8 @@ def _elvira_normal(alpha):
              'band_script': 'scripts/m23215_error_bands.py',
          })
 def reconstruct(
-    alpha: torch.Tensor, dx: float = 1.0, dy: float = 1.0, *, method: str = "youngs"
+    alpha: torch.Tensor, dx: float = 1.0, dy: float = 1.0, *, method: str = "youngs",
+    plane_tolerance: float = _EPS,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """Return normals and offsets. ELVIRA fits the geometry in unit-cell coordinates."""
     validate_alpha(alpha, "alpha")
@@ -389,7 +393,40 @@ def reconstruct(
         n = youngs_normal(alpha, dx, dy)
     else:
         raise ValueError(f"unknown PLIC reconstruction {method!r}")
-    return n, plane_constant(alpha, n)
+    return n, plane_constant(alpha, n, eps=plane_tolerance)
+
+
+def translate_periodic_plic(alpha, x_cells, y_cells, *, reconstruction="youngs"):
+    """Unsplit remap of a fraction field by a uniform displacement in cell units.
+
+    Periodic integer shifts are exact. The fractional shift transports one
+    reconstructed polygon into as many as four receiving cells.
+    """
+    validate_alpha(alpha)
+    if alpha.ndim != 2 or not alpha.is_floating_point():
+        raise ValueError("alpha must be a two-dimensional floating-point field")
+    if reconstruction not in ("youngs", "elvira"):
+        raise ValueError(f"unknown PLIC reconstruction {reconstruction!r}")
+    if not math.isfinite(x_cells) or not math.isfinite(y_cells):
+        raise ValueError("translation must be finite")
+    ix, iy = math.floor(x_cells), math.floor(y_cells)
+    fx, fy = x_cells-ix, y_cells-iy
+    ny, nx = alpha.shape
+    shifts = (iy % ny, ix % nx)
+    if fx == 0. and fy == 0.:
+        return torch.roll(alpha, shifts, dims=(0, 1))
+
+    halo = torch.nn.functional.pad(alpha[None, None], (1, 1, 1, 1), mode="circular")[0, 0]
+    normal, offset = reconstruct(halo, method=reconstruction, plane_tolerance=0.)
+    px, py = normal[1:-1, 1:-1].unbind(dim=-1)
+    c = offset[1:-1, 1:-1]
+    result = torch.zeros_like(c)
+    for j, (bottom, height) in enumerate(((0., 1.-fy), (1.-fy, fy))):
+        for i, (left, width) in enumerate(((0., 1.-fx), (1.-fx, fx))):
+            if width and height:
+                area = width*height*cut_area(px*width, py*height, c-px*left-py*bottom)
+                result += torch.roll(area, (shifts[0]+j, shifts[1]+i), dims=(0, 1))
+    return result.clamp(0., 1.).to(alpha.dtype)
 
 
 def centreline_liquid_fractions(alpha, *, method="youngs"):

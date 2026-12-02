@@ -463,3 +463,41 @@ def test_planar_viscosity_does_not_extrapolate_roundoff_slivers():
         for method in ("youngs", "elvira"):
             torch.testing.assert_close(planar_shear_fraction(phase, method=method),
                                        torch.full_like(phase[:-1, :-1], pure), atol=2.e-16, rtol=0.)
+
+
+@pytest.mark.parametrize("reconstruction", ["youngs", "elvira"])
+def test_unsplit_periodic_translation_across_both_boundaries(reconstruction):
+    from tensorfvm.vof_plic import translate_periodic_plic
+
+    alpha = torch.zeros((6, 9), dtype=torch.float64)
+    alpha[-1, 0] = 1.
+    moved = translate_periodic_plic(alpha, -9.25, 6.5, reconstruction=reconstruction)
+    expected = torch.zeros_like(alpha)
+    expected[[-1, 0], 0] = .375
+    expected[[-1, 0], -1] = .125
+    torch.testing.assert_close(moved, expected, rtol=0., atol=2.e-15)
+    torch.testing.assert_close(translate_periodic_plic(alpha, 2., -4.), alpha.roll((-4, 2), (0, 1)))
+
+
+@pytest.mark.parametrize("reconstruction", ["youngs", "elvira"])
+def test_unsplit_translation_of_mixed_diagonal_plane(reconstruction):
+    from tensorfvm.vof_plic import translate_periodic_plic
+
+    y, x = torch.meshgrid(torch.arange(19, dtype=torch.float64), torch.arange(15, dtype=torch.float64),
+                          indexing="ij")
+    def unit_square_fraction(offset):
+        return torch.where(offset < 1., .5*offset.clamp(0.,1.)**2,
+                           1.-.5*(2.-offset).clamp(0.,1.)**2)
+    alpha = unit_square_fraction(14.35-x-y)
+    moved = translate_periodic_plic(alpha, -.32, .75, reconstruction=reconstruction)
+    exact = unit_square_fraction(14.35-.32+.75-x-y)
+    torch.testing.assert_close(moved[3:-3, 3:-3], exact[3:-3, 3:-3], rtol=0., atol=2.e-14)
+    assert abs(float(moved.sum()-alpha.sum())) < 5.e-13
+
+
+def test_unsplit_remap_preserves_nearly_pure_fraction():
+    from tensorfvm.vof_plic import translate_periodic_plic
+
+    a = torch.full((3, 7), 2.e-13, dtype=torch.float64)
+    out = translate_periodic_plic(a, .375, -.8)
+    torch.testing.assert_close(out, a, rtol=0., atol=1.e-25)
