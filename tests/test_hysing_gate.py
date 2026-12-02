@@ -431,3 +431,24 @@ def test_closed_gas_loops_exclude_liquid_holes():
     result = interface_geometry(alpha, .125, .25)
     assert result["gas_loop_areas_m2"] == pytest.approx([48.5 * .125 * .25])
     assert result["liquid_loop_areas_m2"] == pytest.approx([8.5 * .125 * .25])
+
+
+def test_reference_cell_averages_use_even_odd_area_and_union():
+    from scripts.verify_hysing_reference_grid import cell_fractions
+    import torch
+
+    # The crossing is interior to the pixel. Its two lobes have total area
+    # 1/2 although their signed polygon areas cancel. A duplicate outline
+    # contributes gas only once. The second column touches the outer edge.
+    bow = [(0., 0.), (1., 1.), (0., 1.), (1., 0.)]
+    cells = cell_fractions([bow, bow[::-1]], 2, 2, 1., .5)
+    torch.testing.assert_close(cells, torch.tensor([[.5, 0.], [.5, 0.]], dtype=cells.dtype))
+
+
+def test_reference_cell_averages_clip_sloped_edge_on_rectangle():
+    from scripts.verify_hysing_reference_grid import cell_fractions
+    import torch
+
+    triangle = [(0., 0.), (1., 0.), (0., .5)]
+    cells = cell_fractions([triangle], 2, 2, .5, .25)
+    torch.testing.assert_close(cells, torch.tensor([[1., .5], [.5, 0.]], dtype=cells.dtype))

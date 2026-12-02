@@ -33,7 +33,7 @@ def area_below_cut(trace, cut):
     return polygon_area(clipped)
 
 
-def measure(contents):
+def read_traces(contents):
     reader = csv.DictReader(io.StringIO(contents))
     traces = {col: [] for col in reader.fieldnames if col.startswith("x")}
     for row in reader:
@@ -41,10 +41,15 @@ def measure(contents):
             x, y = row[col], row["y" + col[1:]]
             if x or y:
                 trace.append((float(x), float(y)))
-    points = [point for trace in traces.values() for point in trace]
+    return list(traces.values())
+
+
+def measure(contents):
+    traces = read_traces(contents)
+    points = [point for trace in traces for point in trace]
     xs, ys = zip(*points)
     summary = []
-    for trace in traces.values():
+    for trace in traces:
         # Digitized traces may leave a small endpoint gap. Close it by a
         # straight chord and expose the gap alongside the enclosed area.
         area = polygon_area(trace)
@@ -58,7 +63,7 @@ def measure(contents):
     # The resulting decrease in polygon length measures sampling sensitivity.
     decimated = {}
     for stride in (2, 4):
-        length = sum(chord_closed_length(trace[:-1:stride] + trace[-1:]) for trace in traces.values())
+        length = sum(chord_closed_length(trace[:-1:stride] + trace[-1:]) for trace in traces)
         decimated[str(stride)] = dict(contour_length_m=length,
                                       circularity_at_initial_area=math.pi*.5/length)
     return dict(samples=len(points), contour_length_m=perimeter, decimated=decimated,
