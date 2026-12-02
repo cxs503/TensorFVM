@@ -782,3 +782,35 @@ def test_facet_strain_in_an_affine_mac_field_on_rectangles(slope):
     exact_rate = (.8*dx**2-.8*(slope*dy)**2+.8*slope*dx*dy)/segment**2
     assert lengths[j,i] == pytest.approx(segment,abs=1.e-13)
     assert rates[j,i] == pytest.approx(exact_rate,abs=1.e-12)
+
+
+def test_material_quadrature_recovers_exact_plic_area_and_centroid_on_subdivision():
+    from scripts.verify_hysing_material_transport import gas_markers
+    from tensorfvm.vof_plic import cut_area, cut_centered_moments, reconstruct
+    edge = torch.arange(9,dtype=torch.float64)
+    alpha = cut_area(.4,1.,4.23-.4*edge[None,:]-edge[:,None])
+    normal, _ = reconstruct(alpha,plane_tolerance=0.)
+    gas = 1.-alpha
+    moments = cut_centered_moments(gas,-normal)
+    expected_x = float((gas*(edge[None,:]+.5)+moments[:,:,0]).sum())*.2/float(gas.sum())
+    expected_y = float((gas*(edge[:,None]+.5)+moments[:,:,1]).sum())*.3/float(gas.sum())
+    for m in (1,3,5):
+        points, weights = gas_markers(alpha,.2,.3,m)
+        assert weights.sum() == pytest.approx(float(gas.sum())*.2*.3, abs=1.e-13)
+        assert (points[:,0]*weights).sum()/weights.sum() == pytest.approx(expected_x, abs=1.e-13)
+        assert (points[:,1]*weights).sum()/weights.sum() == pytest.approx(expected_y, abs=1.e-13)
+
+
+def test_material_marker_step_converges_to_exact_extensional_trajectory():
+    import numpy as np
+    from scripts.verify_hysing_material_transport import transport
+    h = .1
+    edges = np.arange(11)*h
+    u = np.broadcast_to(edges-.5,(10,11))
+    v = np.broadcast_to((.5-edges)[:,None],(11,10))
+    start = np.array([[.32,.38],[.53,.62]])
+    t = .33
+    exact = .5+(start-.5)*np.array([np.exp(t),np.exp(-t)])
+    errs = [np.linalg.norm(transport(start,u,v,h,h,t,m)-exact) for m in (2,4,8)]
+    assert 3.7 < errs[0]/errs[1] < 4.3
+    assert 3.7 < errs[1]/errs[2] < 4.3

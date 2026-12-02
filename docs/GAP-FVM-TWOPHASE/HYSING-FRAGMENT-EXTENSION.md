@@ -36,6 +36,8 @@ Normal derivatives come directly from opposing faces. Cross derivatives are aver
 
 At 64 cells the selected donor interfaces change from extension at 2.0 and 2.25 s to shortening by 2.4 s. The skirt interfaces shorten at every sampled time and reach −7.95 s⁻¹ at 2.4 s. Both signs persist at the three phase-fraction cutoffs for these observations.
 
+Passive area-weighted markers also measure gas exiting this fixed skirt on the actual velocity history. [Material transport and spatial quadrature controls](HYSING-MATERIAL-TRANSPORT.md)
+
 ## Reproduce
 
 ```sh
