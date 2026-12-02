@@ -29,7 +29,9 @@ for ny in (30, 240):
 PYTHON
 ```
 
-Across the two-phase, VOF, Hysing, height-function and bubble verification suites, 640 tests pass. The original deep-tank frequency test is the one expected physical miss. Reproduce the combined selection from the repository root.
+With both restoring forces and both viscosities set to zero, an initially motionless cosine retains its signed amplitude throughout the historical one-second observation window. Its measured frequency and damping rate are unavailable.
+
+Across the two-phase, VOF, Hysing, height-function and bubble verification suites, 641 tests pass. The original deep-tank frequency test is the one expected physical miss. Reproduce the combined selection from the repository root.
 
 ```sh
 PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q -rx \

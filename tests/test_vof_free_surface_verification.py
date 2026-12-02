@@ -516,3 +516,14 @@ def test_capillary_wave_frequency_in_resolved_finite_depth_tank():
     assert result["frequency_measured"] is not None
     assert result["frequency_error"] < .15
     assert len(result["zero_crossings_s"]) >= 8
+
+
+def test_no_restoring_force_keeps_a_stationary_surface_without_frequency():
+    cfg = CapillaryWaveConfig(nx=12, ny=16, g=0., sigma=0., nu=0., mu_gas=0., n_periods=1.)
+    r = run_capillary_wave(cfg)
+    assert r["final_time"] == 1.
+    assert r["frequency_analytical"] == 0.
+    assert r["frequency_measured"] is None and r["frequency_error"] is None
+    assert r["damping_rate_measured"] is None
+    _, initial = r["signed_mode_samples_s_m"][0]
+    assert all(value == initial for _, value in r["signed_mode_samples_s_m"])

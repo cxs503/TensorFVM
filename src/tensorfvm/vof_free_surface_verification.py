@@ -426,8 +426,14 @@ def _standing_wave(c, gravity, sigma, period, c_theory, curvature="divergence"):
     steps = 0
     while solver.time < t_end:
         start = solver.time
-        dt = min(c.cfl*min(dx, dy)/c_theory, solver.stable_time_step(cfl=c.cfl),
-                 min(next_sample, t_end)-start)
+        dt = min(next_sample, t_end)-start
+        if c_theory > 0.:
+            dt = min(dt, c.cfl*min(dx, dy)/c_theory)
+        # A fully inviscid null control released from rest has no finite
+        # stability limit. Its observation interval is a valid explicit step.
+        if (c_theory > 0. or c.mu_liquid > 0. or c.mu_gas > 0. or
+                bool(solver.u.any()) or bool(solver.v.any())):
+            dt = min(dt, solver.stable_time_step(cfl=c.cfl))
         solver.step(dt)
         steps += 1
         height, coefficient = observe()
@@ -630,16 +636,17 @@ def run_capillary_wave(
 
     omega_theory = capillary_wave_frequency(g_eff, k, c.h, sigma_eff, c.rho_liquid)
     gamma_theory = capillary_damping_rate(c.nu, k)
-    period = 2.0 * math.pi / omega_theory if omega_theory > 0 else float('inf')
-
-    if not math.isfinite(period) or not all(math.isfinite(v) and v > 0 for v in (c.cfl, c.n_periods)):
-        raise ValueError("capillary-wave verification requires positive duration, CFL and a restoring force")
+    if not all(math.isfinite(v) and v > 0. for v in (c.cfl, c.n_periods)):
+        raise ValueError("capillary-wave verification requires positive finite duration and CFL")
+    # A zero-restoring-force control keeps the historical one-second
+    # observation interval and has no theoretical oscillation frequency.
+    period = math.tau/omega_theory if omega_theory > 0. else 1./c.n_periods
     _, amplitudes, mode, crossings, steps, end = _standing_wave(
         c, g_eff, sigma_eff, period, omega_theory/k, "adaptive_height")
     measured, damping, peaks = _capillary_mode_rates(mode, crossings, 1.e-12*c.h)
 
     return dict(frequency_analytical=omega_theory, frequency_measured=measured,
-                frequency_error=abs(measured/omega_theory-1.) if measured is not None else None,
+                frequency_error=abs(measured/omega_theory-1.) if measured is not None and omega_theory > 0. else None,
                 damping_rate_analytical=gamma_theory, damping_rate_measured=damping,
                 damping_error=abs(damping/gamma_theory-1.) if damping is not None and gamma_theory > 0. else None,
                 initial_amplitude_m=amplitudes[0][1], amplitude_history=amplitudes,
