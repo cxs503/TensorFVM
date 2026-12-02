@@ -63,3 +63,21 @@ export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_plic_moment_shear.py
 python scripts/verify_shear_material_contact.py --cells 16 32
 ```
+
+## Rigid rotation of the original satellite
+
+The installed `rotate_periodic_moments` transports area and centred vector moments through three affine shears per rotation of at most 90°. It accepts physical cell dimensions, an off-axis centre in cell units and either sign of angle. An optional ledger integrates gas and positive liquid transfers along the shear paths. A padded domain permits comparison with free-space rotation.
+
+Rotate the native left TP2D polygon 30° about an external centre, then reverse the motion. Re-clip the analytically rotated polygon at the first endpoint and use the original polygon at the return. Both transport methods use the same mesh and shear steps, each bounded by 0.75 cells. The area errors below are relative to the polygon area.
+
+| Cells per parent diameter | PLIC rotated | Moments rotated | PLIC returned | Moments returned |
+|---:|---:|---:|---:|---:|
+| 16 | 11.64% | 13.91% | 12.34% | 8.52% |
+| 32 | 10.75% | 2.81% | 13.19% | 3.20% |
+| 64 | 2.03% | 1.14% | 1.73% | 1.39% |
+
+On the 32-cell parent grid the PLIC centroid displacement error is 0.516 mm after rotation and 0.687 mm after return. Moment transport preserves the centroid within 10⁻⁶ mm in these runs. Its coarse-grid outbound shape error still exceeds the PLIC value. [Centroid errors, mass drift, cell balance and boundary gas](artifacts/leg_hysing/native_satellite_rotation.json)
+
+```sh
+PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_hysing_satellite_rotation.py "$FEATFLOW" --cpd 16 32 64
+```

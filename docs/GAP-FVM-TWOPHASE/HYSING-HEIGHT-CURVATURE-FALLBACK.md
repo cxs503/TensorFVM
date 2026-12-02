@@ -84,3 +84,16 @@ At 64 cells per parent diameter the area-equivalent disk spans 4.80 cells. After
 ## Refining the unrestricted quadratic fallback
 
 Use the integrated initial disk, material momentum and identical `height_parabola` curvature on both branches. From 2 to 3 s the branches share 57 accepted steps at 16 cells per initial diameter and 119 at 32. All three full-field errors fall on refinement. At 32 cells native PLIC gives 83.13, 180.77 and 99.23 cm² against TP2D, FreeLIFE and MooNMD respectively. Phase moments give 129.58, 206.42 and 101.64 cm². The rise-speed RMS outside the published range decreases from 6.814 to 1.909 mm/s with native PLIC and from 6.588 to 0.828 mm/s with phase moments. At half gas fraction the left satellite area falls to 18.02% and 11.94% of the original TP2D area respectively. Repeat the paired-phase command above at `--cpd 32` for this refinement. [Reference digests, trajectories, terminal polygons and satellite measurements](artifacts/leg_hysing/quadratic_phase_refinement.json)
+
+### Position and distribution of gas near the satellite
+
+Measure all gas in the cell-aligned reference window extending two equivalent radii beyond the original TP2D left satellite. Integrate its centroid with the centred first moments in each cell. For native PLIC, reconstruct those moments from its terminal field. Separately normalize the numerical and original local fractions by their respective total masses and sum half the absolute differences. This total variation ranges from zero for distributions proportional in every cell to one for disjoint occupied cells. An empty window has no normalized distribution or centroid. Both grids enclose 11.05 cm² of reference gas.
+
+| Cells per parent diameter | Transport | Local gas (cm²) | Centroid Δx (mm) | Centroid Δy (mm) | Total variation |
+|---:|---|---:|---:|---:|---:|
+| 16 | PLIC | 30.46 | −12.05 | +17.94 | 0.629 |
+| 16 | Phase moments | 23.63 | −6.69 | +35.58 | 0.738 |
+| 32 | PLIC | 6.47 | +16.01 | +5.94 | 0.928 |
+| 32 | Phase moments | 8.57 | +3.14 | +10.97 | 0.576 |
+
+The half-fraction threshold selects less satellite area on the refined moment branch than on the refined PLIC branch. Integrating all fractions shows that the moment branch retains more gas around the target and distributes that gas closer to the reference in total variation. Both branches still have a local deficit and a displaced centroid. [All margins, both satellites and source digests](artifacts/leg_hysing/quadratic_satellite_positions.json)

@@ -1847,3 +1847,27 @@ def test_upwind_tangent_uses_same_convex_weights_as_limited_phase_mass():
         )[0]
         assert float(mass[0,1]) == pytest.approx(sign*.02)
         assert float(tangent[0,1]) == pytest.approx(sign*(.03/9+.002*8/9))
+
+
+def test_window_distribution_distinguishes_dilution_displacement_and_empty_fields():
+    import torch
+    from scripts.verify_hysing_satellite_sampling import window_centroid, window_inventory
+
+    h = .1
+    area = torch.zeros((5,6),dtype=torch.float64)
+    area[2,3] = .4
+    m = area.new_zeros((*area.shape,2))
+    m[2,3,0] = .04
+    region = (slice(1,4),slice(2,6))
+    centre = window_centroid(area[region],m[region],region,h)
+    assert centre == pytest.approx([.36,.25])
+    window = [(region,area[region],dict(reference_centroid_m=centre))]
+    diluted, = window_inventory(.5*area,window,h,.5*m)
+    assert diluted["normalized_total_variation"] == 0.
+    assert diluted["centroid_offset_m"] == pytest.approx([0.,0.])
+    moved, = window_inventory(area.roll(1,1),window,h,m.roll(1,1))
+    assert moved["normalized_total_variation"] == pytest.approx(1.)
+    assert moved["centroid_offset_m"] == pytest.approx([h,0.])
+    empty, = window_inventory(area*0,window,h,m*0)
+    assert empty["normalized_total_variation"] is None
+    assert empty["centroid_offset_m"] is None

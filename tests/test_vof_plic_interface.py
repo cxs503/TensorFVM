@@ -1271,3 +1271,27 @@ def test_equal_opposed_shear_has_nonzero_throughput_and_zero_net_transfer():
     torch.testing.assert_close(ledger["liquid_positive_x"],torch.zeros_like(ledger["gas_flux_x"]))
     with pytest.raises(ValueError,match="one cell"):
         shear_periodic_moments(f,m,[2.,0.,0.,0.],flux_ledger={},face_fluxes=True)
+
+
+@pytest.mark.parametrize("angle", [0., .32, -.32])
+def test_rigid_rotation_transports_physical_centroid_on_rectangular_cells(angle):
+    import math
+    from tensorfvm.vof_plic import rotate_periodic_moments
+
+    gas = torch.zeros((18,24),dtype=torch.float64)
+    gas[9,13]=1.
+    m=gas.new_zeros((*gas.shape,2))
+    pivot=(10.5,8.5)
+    dx,dy=1.,1.5
+    ledger={}
+    a,b=rotate_periodic_moments(gas,m,angle,pivot,cell_size=(dx,dy),flux_ledger=ledger)
+    y,x=torch.meshgrid(torch.arange(18,dtype=a.dtype)+.5-pivot[1],
+                       torch.arange(24,dtype=a.dtype)+.5-pivot[0],indexing="ij")
+    actual=torch.stack((dx*(x*a+b[...,0]).sum(),dy*(y*a+b[...,1]).sum()))
+    c,s=math.cos(angle),math.sin(angle)
+    torch.testing.assert_close(actual,a.new_tensor([3*c-1.5*s,3*s+1.5*c]),rtol=0.,atol=1.e-8)
+    torch.testing.assert_close(a-gas,-ledger["gas_flux_x"].diff(dim=1)-ledger["gas_flux_y"].diff(dim=0),atol=2.e-14,rtol=0.)
+    if angle==0.:
+        assert ledger["shear_steps"]==0
+        torch.testing.assert_close(a,gas)
+        torch.testing.assert_close(b,m)

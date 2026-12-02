@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+import torch
 from scipy.ndimage import generate_binary_structure, label
 
 if __package__:
@@ -15,7 +16,20 @@ else:
     from verify_hysing_reference_grid import polygon_cell_moments
 
 
-def satellite_windows(outlines, combined, h):
+def window_centroid(local, moments, region, h):
+    """Integrate gas position from whole-cell area and centred unit-cell moments."""
+    mass = local.sum()
+    if float(mass) == 0.:
+        return None
+    rows, cols = region
+    x = torch.arange(cols.start, cols.stop, device=local.device, dtype=local.dtype) + .5
+    y = torch.arange(rows.start, rows.stop, device=local.device, dtype=local.dtype) + .5
+    mx = (local*x + moments[...,0]).sum()
+    my = (local*y[:,None] + moments[...,1]).sum()
+    return [float(h*mx/mass), float(h*my/mass)]
+
+
+def satellite_windows(outlines, combined, h, reference_moments=None):
     """Select whole grid cells around each original satellite and record all reference gas."""
     loops = [polygon_gas_loop(p) for p in outlines]
     targets = satellite_offsets(loops, [])
@@ -32,22 +46,36 @@ def satellite_windows(outlines, combined, h):
             x1,y1 = hi.tolist()
             region = (slice(y0,y1),slice(x0,x1))
             local = combined[region]
-            windows.append((region, local, dict(side=side, margin_radii=margin,
+            info = dict(side=side, margin_radii=margin,
                 bounds_m=[x0*h,x1*h,y0*h,y1*h], satellite_area_m2=target["area_m2"],
-                reference_gas_m2=float(local.sum())*h*h)))
+                reference_gas_m2=float(local.sum())*h*h)
+            if reference_moments is not None:
+                info["reference_centroid_m"] = window_centroid(local, reference_moments[region], region, h)
+            windows.append((region,local,info))
     return windows
 
 
-def window_inventory(gas, windows, h):
+def window_inventory(gas, windows, h, moments=None):
     """Integrate all numerical gas and separate missing from excess on the observation grid."""
     result = []
     for region, target, info in windows:
         local = gas[region]
         delta = local-target
-        result.append(dict(**info, gas_m2=float(local.sum())*h*h,
+        mass, reference_mass = local.sum(), target.sum()
+        # Normalize each local distribution to unit mass to isolate spatial disagreement.
+        tv = (float(.5*(local/mass-target/reference_mass).abs().sum())
+              if float(mass)>0. and float(reference_mass)>0. else None)
+        row = dict(**info, normalized_total_variation=tv, gas_m2=float(mass)*h*h,
                            missing_m2=float((-delta).clamp_min(0.).sum())*h*h,
                            excess_m2=float(delta.clamp_min(0.).sum())*h*h,
-                           gas_below_half_fraction_m2=float(local[local < .5].sum())*h*h))
+                           gas_below_half_fraction_m2=float(local[local < .5].sum())*h*h)
+        if moments is not None:
+            centre = window_centroid(local, moments[region], region, h)
+            row["numerical_centroid_m"] = centre
+            ref = info.get("reference_centroid_m")
+            row["centroid_offset_m"] = ([a-b for a,b in zip(centre,ref)]
+                                        if centre is not None and ref is not None else None)
+        result.append(row)
     return result
 
 

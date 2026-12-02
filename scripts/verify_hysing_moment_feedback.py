@@ -233,6 +233,7 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
             if path is not None and (steps%8==0 or solvers["baseline"].time==3.):
                 hysing_restart.write_checkpoint(path,dict(states={key:hysing_restart.pack(s) for key,s in solvers.items()},
                     history=json.dumps(snapshots,allow_nan=False), steps=steps,peak_divergence=peak_divergence))
+    windows = satellite_windows(native_tp,reference["TP2D"][0][0],base.dx,reference["TP2D"][0][1]) if paired_phase else []
     output={}
     for key,s in solvers.items():
         f=1.-s.alpha
@@ -243,11 +244,10 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
         output[key]=dict(errors=errors,fragments=fragment_areas(f,s.dx),peak_divergence_per_s=peak_divergence[key],
                          gas_area_delta_m2=float((base.alpha-s.alpha).sum())*s.dx**2,
                          max_velocity_difference_from_baseline_m_s=max(float((getattr(s,k)-getattr(solvers["baseline"],k)).abs().max()) for k in ("u","v")))
+        if paired_phase:
+            output[key]["satellite_windows"] = window_inventory(f,windows,s.dx,m)
     reference_holdout = None
     if paired_phase:
-        windows = satellite_windows(native_tp,reference["TP2D"][0][0],base.dx)
-        for key, solver in solvers.items():
-            output[key]["satellite_windows"] = window_inventory(1.-solver.alpha,windows,base.dx)
         histories = {g:history for g,history,_,_ in native_records}
         reference_holdout = summarize_phase_trajectories(output, snapshots, histories)
     for key,s in solvers.items():

@@ -1137,6 +1137,84 @@ def shear_periodic_moments(fraction, moments, edge_displacements, *, axis=1, det
     return area,moment
 
 
+def rotate_periodic_moments(
+    fraction,
+    moments,
+    angle,
+    centre_cells,
+    *,
+    cell_size=(1.0, 1.0),
+    max_edge_displacement=0.75,
+    flux_ledger=None,
+):
+    """Transport area and centred unit-cell moments by rigid rotation in a padded periodic box.
+
+    Angle is counterclockwise in radians, centre_cells is (x,y) from the lower
+    left grid corner in cell units, and cell_size is physical (dx,dy). Three
+    affine shears compose each rotation of at most a quarter turn. The ledger
+    accumulates transfers along the split shear paths, including repeated seam
+    faces and signed wraps. Material crossing the grid boundary wraps during
+    each shear. Use sufficient padding for free-space rotation.
+    """
+    validate_alpha(fraction)
+    if fraction.ndim != 2 or moments.shape != (*fraction.shape, 2):
+        raise ValueError("expected 2-D fractions and vector moments")
+    cx, cy = centre_cells
+    dx, dy = cell_size
+    if (
+        not all(
+            math.isfinite(v) for v in (angle, cx, cy, dx, dy, max_edge_displacement)
+        )
+        or min(dx, dy, max_edge_displacement) <= 0.0
+        or max_edge_displacement > 1.0
+    ):
+        raise ValueError(
+            "use a finite rotation, positive cell dimensions and a step limit in (0,1]"
+        )
+    area = fraction.to(torch.float64)
+    first = moments.to(device=area.device, dtype=area.dtype)
+    if not bool(torch.isfinite(first).all()):
+        raise ValueError("first moments must be finite")
+    ny, nx = area.shape
+    x = torch.arange(nx + 1, device=area.device, dtype=area.dtype) - cx
+    y = torch.arange(ny + 1, device=area.device, dtype=area.dtype) - cy
+    if flux_ledger is not None:
+        total = {"periodic_crossings": area.new_zeros(2)}
+        for key in ("gas_flux_", "gas_positive_", "liquid_positive_"):
+            total[key + "x"] = area.new_zeros((ny, nx + 1))
+            total[key + "y"] = area.new_zeros((ny + 1, nx))
+    count = max(1, math.ceil(abs(angle) / (math.pi / 2)))
+    theta = angle / count
+    along_x = -math.tan(theta / 2) * (dy / dx) * y
+    along_y = math.sin(theta) * (dx / dy) * x
+    steps = 0
+    for _ in range(count):
+        for axis, displacement in ((1, along_x), (0, along_y), (1, along_x)):
+            substeps = math.ceil(
+                float(displacement.abs().max()) / max_edge_displacement
+            )
+            if substeps == 0:
+                continue
+            increment = displacement / substeps
+            for _ in range(substeps):
+                ledger = {} if flux_ledger is not None else None
+                area, first = shear_periodic_moments(
+                    area,
+                    first,
+                    increment,
+                    axis=axis,
+                    flux_ledger=ledger,
+                    face_fluxes=ledger is not None,
+                )
+                if ledger is not None:
+                    for key in total:
+                        total[key] += ledger[key]
+            steps += substeps
+    if flux_ledger is not None:
+        flux_ledger.update(total, shear_steps=steps)
+    return area, first
+
+
 def extend_plic(alpha, x_stretch, centre_cells, *, reconstruction="youngs", outside_liquid_fraction=1.):
     """Remap PLIC under planar extension about (cx, cy) in cell coordinates.
 
