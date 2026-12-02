@@ -29,6 +29,7 @@ Design principles
 
 from __future__ import annotations
 
+import copy
 import math
 from dataclasses import dataclass
 
@@ -1344,6 +1345,44 @@ class TwoPhaseSolver:
             rz = new_rz
         self._last_dp = q
         return q
+
+    @torch.no_grad()
+    def projected_velocity_weights(self, weight_u, weight_v):
+        """Apply the transpose of the current sealed MAC projection to face weights.
+
+        For any tentative field f with zero wall-normal velocities, the dot
+        product of these weights with f equals that of the supplied weights
+        with the projected f. The density and gauge are those of this solver.
+        Wall-normal output weights vanish because those velocities are fixed.
+        """
+        if not self.tp.sealed_pressure_gauge:
+            raise ValueError("projected velocity weights require a sealed pressure gauge")
+        if weight_u.shape != self.u.shape or weight_v.shape != self.v.shape:
+            raise ValueError("weights must match the two staggered velocity shapes")
+        if not torch.isfinite(weight_u).all() or not torch.isfinite(weight_v).all():
+            raise ValueError("weights must be finite")
+        rho = self.rho_field
+        ru = .5*(rho[:, :-1]+rho[:, 1:])
+        rv = .5*(rho[:-1]+rho[1:])
+        u, v = torch.zeros_like(self.u), torch.zeros_like(self.v)
+        u[:, 1:-1] = weight_u[:, 1:-1].to(u)/ru
+        v[1:-1] = weight_v[1:-1].to(v)/rv
+        scale = torch.maximum(u.abs().max(), v.abs().max())
+        if scale == 0.:
+            return u, v
+        # M is the diagonal face-density matrix. The projection is
+        # M-orthogonal, hence P^T w = M P M^-1 w on the free faces.
+        u /= scale
+        v /= scale
+        aux = copy.copy(self)
+        aux._last_dp = None
+        dp = aux._projection_pressure(u, v, 1.)
+        if not aux.cg_diagnostics["converged"]:
+            raise RuntimeError("pressure projection of velocity weights did not converge")
+        u, v = aux._velocity_correction(u, v, dp, 1.)
+        u[:, 1:-1] *= ru*scale
+        v[1:-1] *= rv*scale
+        return u, v
 
     def _velocity_correction(self, u_star, v_star, dp, dt: float) -> tuple:
         """Return ``(u, v)`` after the projection correction with ``dp``.
