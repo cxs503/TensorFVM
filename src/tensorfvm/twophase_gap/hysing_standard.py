@@ -32,6 +32,7 @@ def make_hysing_solver(
     plic_gravity=False,
     flux_corrected_momentum=False,
     implicit_viscous_stress=False,
+    viscous_theta=1.0,
 ):
     """Initialize Hysing Case 1 or 2 at rest on a sealed rectangular MAC grid.
 
@@ -66,6 +67,7 @@ def make_hysing_solver(
         hysing_walls=True,
         conservative_viscous_stress=conservative_stress,
         implicit_viscous_stress=implicit_viscous_stress,
+        viscous_theta=viscous_theta,
         harmonic_vertex_viscosity=harmonic_vertex or plic_vertex or planar_shear,
         plic_vertex_fraction=plic_vertex or planar_shear,
         planar_shear_viscosity=planar_shear,

@@ -30,7 +30,17 @@ def main(argv=None):
     parser.add_argument(
         "--dt-factor", type=float, default=1.0, help="fraction of each stable step"
     )
+    parser.add_argument(
+        "--viscous-theta",
+        type=float,
+        default=1.0,
+        help="implicit stress weight (0.5 for Crank–Nicolson)",
+    )
     args = parser.parse_args(argv)
+    if not 0.5 <= args.viscous_theta <= 1.0 or (
+        args.viscous_theta != 1.0 and not args.implicit_viscosity
+    ):
+        parser.error("viscous-theta in [0.5, 1) requires --implicit-viscosity")
     if not 0.0 < args.dt_factor <= 1.0:
         parser.error("dt-factor must lie in (0, 1]")
     if min(args.cpd) < 4 or not 0.0 <= args.end <= 3.0:
@@ -47,6 +57,7 @@ def main(argv=None):
             cpd,
             "plic",
             implicit_viscous_stress=args.implicit_viscosity,
+            viscous_theta=args.viscous_theta,
             mass_momentum=True,
             harmonic_vertex=True,
             conservative_stress=True,
@@ -73,6 +84,7 @@ def main(argv=None):
                 momentum=args.momentum,
                 pressure=args.pressure,
                 implicit_viscosity=args.implicit_viscosity,
+                viscous_theta=args.viscous_theta,
                 dt_factor=args.dt_factor,
                 requested_end_s=args.end,
                 runs=runs,

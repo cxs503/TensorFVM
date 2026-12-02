@@ -229,12 +229,16 @@ class TwoPhaseConfig:
     free_slip_lids: bool = False
     #: Backward Euler for the full symmetric stress in a sealed MAC predictor.
     implicit_viscous_stress: bool = False
+    #: Implicit fraction of frozen viscous stress (0.5 is Crank–Nicolson).
+    viscous_theta: float = 1.
 
     @property
     def uses_plic_momentum(self):
         return self.momentum_advection_scheme in ("plic_mass", "plic_fct")
 
     def __post_init__(self):
+        if not .5 <= self.viscous_theta <= 1. or (self.viscous_theta != 1. and not self.implicit_viscous_stress):
+            raise ValueError("viscous_theta must be in [0.5, 1] and requires implicit stress when below 1")
         if self.implicit_viscous_stress and not self.conservative_viscous_stress:
             raise ValueError("implicit_viscous_stress requires conservative_viscous_stress")
         if self.free_slip_lids and not self.hysing_walls:
@@ -1750,10 +1754,13 @@ class TwoPhaseSolver:
         vs, vn = v_old[:-2, span], v_old[2:, span]
         rho_u = 0.5 * (rho[span, :-1] + rho[span, 1:])
         rho_v = 0.5 * (rho[:-1, span] + rho[1:, span])
-        if self.tp.implicit_viscous_stress:
+        if self.tp.implicit_viscous_stress and self.tp.viscous_theta == 1.:
             visc_u = visc_v = 0.
         elif self.tp.conservative_viscous_stress:
             visc_u, visc_v = self._hysing_stress_forces(u_old, v_old)
+            if self.tp.implicit_viscous_stress:
+                visc_u *= 1. - self.tp.viscous_theta
+                visc_v *= 1. - self.tp.viscous_theta
         else:
             lap_u = (uw - 2*u + ue) / self.dx**2 + (us - 2*u + un) / self.dy**2
             lap_v = (vw - 2*v + ve) / self.dx**2 + (vs - 2*v + vn) / self.dy**2
@@ -1799,7 +1806,7 @@ class TwoPhaseSolver:
 
         if self.tp.implicit_viscous_stress:
             self.u, self.v, stress_iterations = self._implicit_stress_predictor(
-                self.u, self.v, rho_u, rho_v, dt)
+                self.u, self.v, rho_u, rho_v, self.tp.viscous_theta*dt)
         self._boundaries(projection=True)
 
         # --- Step 2: Solve pressure-correction Poisson ---

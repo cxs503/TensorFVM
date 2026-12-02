@@ -1,4 +1,4 @@
-"""Measure a backward-Euler MAC vortex against exact space and time decay rates."""
+"""Measure a time-weighted viscous MAC vortex against exact space and time decay rates."""
 
 import argparse
 import json
@@ -11,7 +11,12 @@ from tensorfvm.twophase_gap import make_hysing_solver
 from tensorfvm.two_phase_solver import GridConfig, TwoPhaseConfig, TwoPhaseSolver
 
 
-def decay(n, steps, end=0.2):
+def decay(n, steps, end=0.2, theta=1.0, mode=1):
+    if not 1 <= mode < n:
+        raise ValueError(
+            "vortex mode must lie between one and the cell count minus one"
+        )
+    wave = mode * math.pi
     grid = GridConfig(nx=n, ny=2 * n, length=1.0, height=2.0)
     viscosity = 0.1
     config = TwoPhaseConfig(
@@ -22,6 +27,7 @@ def decay(n, steps, end=0.2):
         free_slip_lids=True,
         conservative_viscous_stress=True,
         implicit_viscous_stress=True,
+        viscous_theta=theta,
         rho_liquid=1.0,
         rho_gas=1.0,
         mu_liquid=viscosity,
@@ -34,7 +40,7 @@ def decay(n, steps, end=0.2):
     x = torch.arange(n + 1, dtype=solver.u.dtype) * solver.dx
     y = torch.arange(2 * n + 1, dtype=solver.v.dtype) * solver.dy
     # Vertex streamfunction vanishes on the walls. Its MAC curl is exactly solenoidal.
-    psi = torch.sin(math.pi * x) * torch.sin(math.pi * y[:, None])
+    psi = torch.sin(wave * x) * torch.sin(wave * y[:, None])
     psi[:, [0, -1]] = psi[[0, -1], :] = 0.0
     solver.u = psi.diff(dim=0) / solver.dy
     solver.v = -psi.diff(dim=1) / solver.dx
@@ -46,15 +52,23 @@ def decay(n, steps, end=0.2):
     for _ in range(steps):
         solver.step(dt)
     discrete_rate = viscosity * sum(
-        (2.0 * math.sin(0.5 * math.pi * h) / h) ** 2 for h in (solver.dx, solver.dy)
+        (2.0 * math.sin(0.5 * wave * h) / h) ** 2 for h in (solver.dx, solver.dy)
     )
-    discrete_amplitude = (1.0 + dt * discrete_rate) ** (-steps)
-    exact = math.exp(-2.0 * viscosity * math.pi**2 * end)
+    discrete_amplitude = (
+        (1.0 - (1.0 - theta) * dt * discrete_rate) / (1.0 + theta * dt * discrete_rate)
+    ) ** steps
+    semidiscrete = math.exp(-discrete_rate * end)
+    exact = math.exp(-2.0 * viscosity * wave**2 * end)
     amplitude = float(
         (solver.u * initial_u).sum() + (solver.v * initial_v).sum()
     ) / float(initial_u.square().sum() + initial_v.square().sum())
     return dict(
         cells_x=n,
+        mode=mode,
+        viscous_theta=theta,
+        semidiscrete_relative_error=amplitude / semidiscrete - 1.0
+        if semidiscrete
+        else None,
         steps=steps,
         time_s=solver.time,
         dt_s=dt,
@@ -62,7 +76,7 @@ def decay(n, steps, end=0.2):
         discrete_amplitude=discrete_amplitude,
         continuum_amplitude=exact,
         measured_amplitude=amplitude,
-        continuum_relative_error=amplitude / exact - 1.0,
+        continuum_relative_error=amplitude / exact - 1.0 if exact else None,
         discrete_field_max_error=max(
             float((solver.u - initial_u * discrete_amplitude).abs().max()),
             float((solver.v - initial_v * discrete_amplitude).abs().max()),
@@ -105,7 +119,21 @@ if __name__ == "__main__":
     parser.add_argument(
         "--timing", action="store_true", help="measure CPU cost through 0.5 s of Case 2"
     )
+    parser.add_argument(
+        "--viscous-theta",
+        type=float,
+        default=1.0,
+        help="implicit stress weight for the decay experiment",
+    )
+    parser.add_argument(
+        "--mode",
+        type=int,
+        default=1,
+        help="vortex wavenumber as a multiple of pi per metre",
+    )
     args = parser.parse_args()
+    if args.timing and (args.viscous_theta != 1.0 or args.mode != 1):
+        parser.error("the timing comparison uses backward Euler")
     if min(args.cells) < 4 or min(args.steps) < 1:
         parser.error("use at least four cells and positive step counts")
     if args.timing:
@@ -117,5 +145,9 @@ if __name__ == "__main__":
             for implicit in (False, True, True, False)
         ]
     else:
-        result = [decay(n, steps) for n in args.cells for steps in args.steps]
+        result = [
+            decay(n, steps, theta=args.viscous_theta, mode=args.mode)
+            for n in args.cells
+            for steps in args.steps
+        ]
     print(json.dumps(result, indent=2, allow_nan=False))

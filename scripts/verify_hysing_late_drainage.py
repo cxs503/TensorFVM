@@ -104,7 +104,7 @@ def drainage(solver, fields, dt_factor=1.):
 
 
 def run(n, checkout, late_curvature, late_reconstruction="youngs", pressure_preconditioner="jacobi",
-        exact_disc=False, late_dt_factor=1., measure_overlap=False, reconstruction_start_s=2.5, half_face_velocities=False, directional_momentum=False, plic_gravity=False, curvature_start_s=2.5, flux_corrected_momentum=False, momentum_start_s=0., implicit_viscous_stress=False, dt_factor=1.):
+        exact_disc=False, late_dt_factor=1., measure_overlap=False, reconstruction_start_s=2.5, half_face_velocities=False, directional_momentum=False, plic_gravity=False, curvature_start_s=2.5, flux_corrected_momentum=False, momentum_start_s=0., implicit_viscous_stress=False, dt_factor=1., viscous_theta=1.):
     if momentum_start_s not in (0., 1., 1.5, 2., 2.5) or (momentum_start_s and not flux_corrected_momentum):
         raise ValueError("the momentum switch requires flux correction at an existing observation time")
     if directional_momentum and flux_corrected_momentum:
@@ -115,7 +115,7 @@ def run(n, checkout, late_curvature, late_reconstruction="youngs", pressure_prec
         raise ValueError("switch curvature at an existing observation time")
     solver = make_hysing_solver(2, n, "plic", mass_momentum=True, conservative_stress=True,
                                 harmonic_vertex=True, record_plic_fluxes=True, pressure_preconditioner=pressure_preconditioner,
-                                implicit_viscous_stress=implicit_viscous_stress,
+                                implicit_viscous_stress=implicit_viscous_stress, viscous_theta=viscous_theta,
                                 exact_disc=exact_disc, half_face_velocities=half_face_velocities, directional_momentum=directional_momentum, plic_gravity=plic_gravity, flux_corrected_momentum=flux_corrected_momentum and momentum_start_s == 0.)
     initial_gas = float((1. - solver.alpha).sum()) * solver.dx * solver.dy
     for end in (1., 1.5, 2., 2.5):
@@ -138,6 +138,7 @@ def run(n, checkout, late_curvature, late_reconstruction="youngs", pressure_prec
     result["half_face_velocities"] = half_face_velocities
     result["reconstruction_start_s"] = reconstruction_start_s
     result["implicit_viscous_stress"] = implicit_viscous_stress
+    result["viscous_theta"] = viscous_theta
     result["dt_factor"] = dt_factor
     result["total_steps"] = len(solver.history)
     result["initial_gas_m2"] = initial_gas
@@ -193,10 +194,11 @@ if __name__ == "__main__":
                         help="activate flux-corrected momentum at this time in seconds")
     parser.add_argument("--implicit-viscosity", action="store_true", help="integrate the symmetric viscous stress by backward Euler")
     parser.add_argument("--dt-factor", type=float, default=1., help="scale the stable step throughout the run")
+    parser.add_argument("--viscous-theta", type=float, default=1., help="implicit stress weight (0.5 for Crank–Nicolson)")
     args = parser.parse_args()
     if not (0. < args.late_dt_factor <= 1. and 0. < args.dt_factor <= 1.):
         parser.error("time step factors must lie in (0, 1]")
     runs = {n: run(n, args.lethe_checkout, args.late_curvature, args.late_reconstruction,
                    args.pressure_preconditioner, args.exact_disc, args.late_dt_factor, args.geometric_overlap,
-                   args.reconstruction_start, args.half_face_velocities, args.directional_momentum, args.plic_gravity_potential, args.curvature_start, args.flux_corrected_momentum, args.momentum_start, implicit_viscous_stress=args.implicit_viscosity, dt_factor=args.dt_factor) for n in args.cpd}
+                   args.reconstruction_start, args.half_face_velocities, args.directional_momentum, args.plic_gravity_potential, args.curvature_start, args.flux_corrected_momentum, args.momentum_start, implicit_viscous_stress=args.implicit_viscosity, dt_factor=args.dt_factor, viscous_theta=args.viscous_theta) for n in args.cpd}
     print(json.dumps(report(runs), indent=2, allow_nan=False))

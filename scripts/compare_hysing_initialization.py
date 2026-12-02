@@ -48,6 +48,7 @@ def compare(sampled, integrated):
             a.get("implicit_viscous_stress", False) != b.get("implicit_viscous_stress", False) or
             a.get("flux_corrected_momentum", False) != b.get("flux_corrected_momentum", False) or
             a.get("momentum_start_s", 0.) != b.get("momentum_start_s", 0.) or
+            a.get("viscous_theta", 1.) != b.get("viscous_theta", 1.) or
             a.get("dt_factor", 1.) != b.get("dt_factor", 1.) or
             a.get("late_dt_factor", 1.) != b.get("late_dt_factor", 1.) or
             any(r["snapshots"][-1]["time_s"] != 3. for r in (a, b))):

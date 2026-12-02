@@ -1,0 +1,52 @@
+# Time weighting of viscous stress in the sealed MAC predictor
+
+Set `implicit_viscous_stress=True` and `viscous_theta=0.5` for Crank–Nicolson stress. The method adds (1−θ)Δt L(uⁿ) to the explicit predictor momentum and solves with M−θΔt L. Both stresses use the same phase viscosities frozen at the predictor stage. The pressure projection, momentum advection and phase transport keep their existing time discretizations. The backward-Euler option uses θ = 1.
+
+## Decay and stiffness controls
+
+The smooth free-slip test has viscosity 0.1 m²/s and streamfunction sin(πx)sin(πy). For the frozen discrete viscous rate λ, the predicted amplification over one step is [1−(1−θ)λΔt]/[1+θλΔt]. On a 32 × 64 grid through 0.2 s, using 2, 4, 8 and 16 centred steps gives relative errors of −0.12855%, −0.03201%, −0.00799% and −0.00200% against exp(−λt). The error decreases fourfold per time-step halving as expected for this isolated stress operator. Comparison to the continuous-space solution also includes spatial discretization error.
+
+The higher mode sin(4πx)sin(4πy) has a positive continuum amplitude of 0.001806 at 0.2 s. One centred step on the 16 × 32 grid gives −0.49990 while backward Euler gives +0.14289. The centred result reverses sign at this stiff step. Refining to four steps gives +0.000418 and +0.025616 respectively. The full Hysing runs require independent time refinement. Both physical cases pass the SI/bubble-unit comparison at 8 and 16 cells per diameter through 0.1 s. [Amplification, field errors and unit checks](artifacts/leg_hysing/centred_viscous_stress.json)
+
+## Measured Hysing response
+
+Both schemes compare with the same Lethe trajectory samples in SI units. Each entry gives the worst group mean absolute error for backward Euler / Crank–Nicolson. The flux-corrected PLIC momentum scheme and harmonic vertex viscosity are identical. The step factor multiplies each solver's own stable time step.
+
+| Case | Cells per diameter | Step factor | Centroid MAE (mm), BE / CN | Speed MAE (mm/s), BE / CN |
+|---:|---:|---:|---:|---:|
+| 1 | 16 | 1 | 2.382 / 2.480 | 2.984 / 3.000 |
+| 2 | 16 | 1 | 2.856 / 3.459 | 5.731 / 5.744 |
+| 1 | 16 | 0.5 | 2.324 / 2.371 | 2.628 / 2.631 |
+| 2 | 16 | 0.5 | 3.738 / 4.058 | 5.644 / 5.714 |
+| 1 | 32 | 1 | 0.695 / 0.707 | 0.865 / 0.902 |
+| 2 | 32 | 1 | 5.219 / 5.569 | 3.848 / 3.845 |
+| 1 | 32 | 0.5 | 0.651 / 0.657 | 0.872 / 0.889 |
+| 2 | 32 | 0.5 | 5.456 / 5.641 | 3.617 / 3.592 |
+
+The centred runs below use the original drainage schedule and compare the physical gas region at 3 s with the three digitized reference skirts. [Backward-Euler geometry controls](HYSING-IMPLICIT-STRESS.md#terminal-gas-distribution-in-case-2)
+
+| Cells per diameter | Step factor | Steps | TP2D | FreeLIFE | MooNMD |
+|---:|---:|---:|---:|---:|---:|
+| 16 | 1 | 148 | 0.05633 | 0.12476 | 0.13277 |
+| 16 | 0.5 | 288 | 0.04610 | 0.12435 | 0.09071 |
+| 32 | 1 | 351 | 0.00000 | 0.00708 | 0.04778 |
+| 32 | 0.5 | 700 | 0.00000 | 0.01185 | 0.01978 |
+| 64 | 1 | 966 | 0.00000 | 0.00170 | 0.00000 |
+
+## Reproduce
+
+~~~sh
+export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+ref=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/hysing_trajectory_reference.json
+python scripts/verify_hysing_implicit_stress.py --viscous-theta .5
+for theta in 1 .5; do
+  python scripts/verify_hysing_implicit_stress.py --cells 16 --steps 1 2 4 --mode 4 --viscous-theta "$theta"
+done
+python scripts/verify_hysing_units.py --duration .1 --vof-scheme plic --conservative-stress --harmonic-vertex --pressure-preconditioner amg --flux-corrected-momentum --implicit-viscosity --viscous-theta .5
+for factor in 1 .5; do
+  for c in 1 2; do
+    python -m tensorfvm.twophase_gap.hysing_trajectory "$ref" --case "$c" --cpd 16 32 64 --pressure amg --momentum plic_fct --implicit-viscosity --viscous-theta .5 --dt-factor "$factor"
+  done
+  python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 32 64 --pressure-preconditioner amg --geometric-overlap --flux-corrected-momentum --implicit-viscosity --viscous-theta .5 --dt-factor "$factor"
+done
+~~~

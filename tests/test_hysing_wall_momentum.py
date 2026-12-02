@@ -485,3 +485,21 @@ def test_implicit_variable_viscosity_predictor_matches_discrete_dissipation():
     assert steps > 0
     torch.testing.assert_close(torch.cat((actual_u[:, 1:-1].flatten(), actual_v[1:-1].flatten())),
                                exact, atol=1.e-9, rtol=1.e-9)
+
+
+def test_time_centred_viscous_stress_has_second_order_temporal_decay():
+    from scripts.verify_hysing_implicit_stress import decay
+
+    coarse, fine = [decay(16, steps, theta=.5) for steps in (4, 8)]
+    for result in (coarse, fine):
+        assert result["discrete_field_max_error"] < 1.e-9
+        assert result["maximum_divergence_s_inv"] < 1.e-9
+    ratio = coarse["semidiscrete_relative_error"] / fine["semidiscrete_relative_error"]
+    assert 3.95 < ratio < 4.05
+
+
+@pytest.mark.parametrize("weight,implicit", [(0.49, True), (1.1, True), (.5, False)])
+def test_viscous_stress_rejects_incompatible_time_weight(weight, implicit):
+    with pytest.raises(ValueError, match="viscous_theta"):
+        sealed_solver(8, conservative_viscous_stress=True, implicit_viscous_stress=implicit,
+                      viscous_theta=weight)
