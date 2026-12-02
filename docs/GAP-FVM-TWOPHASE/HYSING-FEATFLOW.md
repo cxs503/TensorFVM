@@ -137,6 +137,7 @@ The trajectory comparison samples all three original histories on the same 60 ti
 | 2 | 32 | explicit | 5.512 | 3.228 |
 | 2 | 32 | implicit | 4.947 | 3.618 |
 | 2 | 32 | oriented | 5.985 | 4.084 |
+| 2 | 64 | explicit | 4.531 | 3.663 |
 | 2 | 64 | implicit | 4.351 | 3.530 |
 | 2 | 64 | oriented | 5.638 | 3.628 |
 

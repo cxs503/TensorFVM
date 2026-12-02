@@ -11,8 +11,13 @@ Two independent comparisons answer different questions. Weighted material marker
 | 16 | 3 | TP2D | 231.76 | 233.38 | 0.0002231 | 0.0002248 |
 | 16 | 3 | FreeLIFE | 257.86 | 260.94 | 0.0002954 | 0.0002888 |
 | 16 | 3 | MooNMD | 183.88 | 188.50 | 0.000209 | 0.0002113 |
+| 32 | 6 | 4 × 4 markers | 139.53 | 138.19 | 0.0002347 | 0.0002315 |
+| 32 | 6 | 8 × 8 markers | 82.29 | 80.04 | 0.0001042 | 0.0001012 |
+| 32 | 6 | TP2D | 87.81 | 86.46 | 3.936e-05 | 4.032e-05 |
+| 32 | 6 | FreeLIFE | 181.55 | 180.16 | 7.601e-05 | 7.647e-05 |
+| 32 | 6 | MooNMD | 90.74 | 90.36 | 4.504e-05 | 4.358e-05 |
 
-On the 16-grid run the replay reduces both errors against both marker samplings. Its area error increases against each of the three benchmark contours. This short history therefore supports a transport check and leaves the coupled breakup criterion open.
+On the 16-grid run the replay reduces both errors against both marker samplings. Its area error increases against each of the three benchmark contours. At 32 cells per diameter the replay reduces area error against all three benchmark contours. Moment errors increase for TP2D and FreeLIFE and decrease for MooNMD. This short history therefore supports a transport check and leaves the coupled breakup criterion open.
 
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1

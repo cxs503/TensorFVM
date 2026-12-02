@@ -8162,6 +8162,26 @@
     {
       "case": 2,
       "cpd": 64,
+      "method": "explicit",
+      "per_group_mae": {
+        "TP2D": {
+          "centroid_y_m": 0.0005704889341551426,
+          "rise_velocity_m_s": 0.001982680177739052
+        },
+        "FreeLIFE": {
+          "centroid_y_m": 0.004530622938230835,
+          "rise_velocity_m_s": 0.003663283958754271
+        },
+        "MooNMD": {
+          "centroid_y_m": 0.0006308878546055386,
+          "rise_velocity_m_s": 0.0011806032368505324
+        }
+      },
+      "steps": 47664
+    },
+    {
+      "case": 2,
+      "cpd": 64,
       "method": "implicit",
       "per_group_mae": {
         "TP2D": {
