@@ -35,3 +35,35 @@ export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_hysing_subcell_observables.py
 python scripts/verify_hysing_subcell_observables.py --cpd 64 --from-time .48 --end .5
 ```
+
+## Time step and initial disk controls
+
+On each of the 16- and 32-cell grids the entire calculation from rest was repeated with half and a quarter of the instantaneous stable step. The table uses the original cell-centre observable and the same TP2D samples.
+
+| Cells per diameter | Stable-step factor | Height error at 0.493 s (m) | Speed error at 0.498 s (m/s) |
+|---:|---:|---:|---:|
+| 16 | 1 / ½ / ¼ | +0.000903 / +0.000947 / +0.000969 | −0.001206 / −0.001270 / −0.001303 |
+| 32 | 1 / ½ / ¼ | +0.000864 / +0.000875 / +0.000881 | −0.001861 / −0.001877 / −0.001886 |
+
+At 32 cells the second halving changes the rise speed by −0.00000844 m/s, roughly half the first change. Both changes increase the deficit. At 64 cells, keeping the nominal time step and integrating the initial disk exactly changes the Youngs-weighted speed error from −0.002287 to −0.002341 m/s. The published speeds are digitized to three decimal places; these smaller changes quantify sensitivity of the calculated fields. [Half steps](artifacts/leg_hysing/subcell_observables_halfstep.json) · [Quarter steps](artifacts/leg_hysing/subcell_observables_quarterstep.json) · [Integrated initial disk at 64 cells](artifacts/leg_hysing/subcell_observables_64_exact.json)
+
+## Displacement and integrated speed during breakup
+
+In a sealed box the change of the cell-centred vertical gas moment equals the sum of interior signed vertical gas transfers times the cell height, plus the first moment of the cell compression and bounds corrections. Impermeable walls eliminate boundary terms. For the standard Case 2 the five windows between 2.5 and 3 s close within 2.21×10⁻¹⁶ m³ per unit depth. This verifies the discrete transport accounting. The continuum kinematic comparison separately integrates the gas-weighted rising speed by the trapezoidal rule at every accepted time step.
+
+| Cells per diameter | Observation | Centroid rise (m) | Rise minus speed integral (m) |
+|---:|---|---:|---:|
+| 16 | Cell centre | 0.110718 | +0.001901 |
+| 16 | Youngs moments | 0.110977 | +0.002099 |
+| 32 | Cell centre | 0.110468 | +0.000116 |
+| 32 | Youngs moments | 0.110454 | +0.000083 |
+
+The 32-cell subcell mismatch is 0.075% of the displacement over this window. Accurate total rise can coexist with a large satellite area deficit. A manufactured translating gas layer tests the moment budget, analytical centroid displacement and reported constant velocity independently. [Per-window transfers and speed integrals](artifacts/leg_hysing/late_centroid_transport.json)
+
+```sh
+export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_hysing_subcell_observables.py --dt-factor .5
+python scripts/verify_hysing_subcell_observables.py --dt-factor .25
+python scripts/verify_hysing_subcell_observables.py --cpd 64 --from-time .48 --end .5 --exact-disc
+python scripts/verify_hysing_centroid_transport.py
+```

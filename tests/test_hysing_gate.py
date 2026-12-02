@@ -618,3 +618,52 @@ def test_subcell_centroid_and_linear_rise_speed_for_gas_layer(method):
     assert r["xc"] == pytest.approx(.8)
     assert r["yc"] == pytest.approx(.125)
     assert r["rise_velocity"] == pytest.approx(1.-3.*.125)
+
+
+def test_vertical_moment_closure_and_rise_for_translating_planar_gas_layer():
+    import torch
+    from scripts.verify_hysing_centroid_transport import vertical_moment_change
+    from tensorfvm.twophase_gap.hysing_gate import bubble_metrics
+    from tensorfvm.vof_plic import advect_plic
+
+    ny, nx, dx, dy = 12, 5, .14, .1
+    y = torch.arange(ny+1, dtype=torch.float64)*dy
+    lo, hi = .225, .615
+    gas = (y[1:].clamp_max(hi) - y[:-1].clamp_min(lo)).clamp_min(0.)/dy
+    alpha = (1.-gas[:, None]).expand(ny, nx).clone().clamp(0., 1.)
+    u, v = alpha.new_zeros(ny, nx+1), alpha.new_ones(ny+1, nx)
+    v[[0,-1]] = 0.
+    dt = .025
+    ledger = {}
+    after = advect_plic(alpha, u, v, dt, dx, dy, conservative_bounds=True,
+                        split_compression=True, flux_ledger=ledger)
+    yc = .5*(y[:-1]+y[1:])
+    face, correction = vertical_moment_change(ledger, yc, dx, dy)
+    exact_change = float(((alpha-after)*yc[:, None]).sum())*dx*dy
+    assert face+correction == pytest.approx(exact_change, abs=2.e-15, rel=0.)
+    for field, expected in ((alpha, .5*(lo+hi)), (after, .5*(lo+hi)+dt)):
+        result = bubble_metrics(field, dx, dy, subcell_reconstruction="youngs",
+                                compute_circularity=False, vertical_face_velocity=v)
+        assert result["yc"] == pytest.approx(expected)
+        assert result["rise_velocity"] == pytest.approx(1.)
+
+
+def test_subcell_trajectory_comparison_uses_reference_times_without_clipping_solver_steps():
+    from scripts.verify_hysing_subcell_observables import compare_window
+    from scripts.verify_hysing_units import make_hysing_solver
+
+    def solver():
+        return make_hysing_solver(2, 8, "plic", mass_momentum=True,
+                                  conservative_stress=True, harmonic_vertex=True)
+
+    a, b = solver(), solver()
+    dt = a.stable_time_step()
+    curves = {"control": {"centroid_y_m": [[0., .5], [.2*dt, .5], [.8*dt, .5]]}}
+    row, = compare_window(a, curves, dt, from_time=.5*dt)
+    assert row["time_s"] == .8*dt
+    assert row["bracket_s"] == [0., dt]
+    row, = compare_window(b, curves, dt, from_time=.5*dt, dt_factor=.5)
+    assert row["bracket_s"][0] == .5*dt
+    assert row["bracket_s"][0] < row["time_s"] <= row["bracket_s"][1]
+    with pytest.raises(ValueError, match="dt_factor"):
+        compare_window(b, curves, dt, dt_factor=0.)

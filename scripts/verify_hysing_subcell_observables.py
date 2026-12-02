@@ -36,8 +36,10 @@ def disk(n, radius):
                 errors={m:{k:v-expected[k] for k,v in r.items()} for m,r in sampled.items()})
 
 
-def compare_window(solver, curves, end, from_time=0.):
+def compare_window(solver, curves, end, from_time=0., dt_factor=1.):
     """Interpolate observables between the two actual steps enclosing each reference."""
+    if not 0. < dt_factor <= 1.:
+        raise ValueError("dt_factor must lie in (0, 1]")
     start = max(from_time, solver.time)
     events = {}
     for group, quantities in curves.items():
@@ -52,7 +54,7 @@ def compare_window(solver, curves, end, from_time=0.):
     rows = []
     while index < len(times):
         previous, alpha, v = solver.time, solver.alpha, solver.v
-        solver.step(min(3.-previous, solver.stable_time_step()))
+        solver.step(min(3.-previous, dt_factor*solver.stable_time_step()))
         if times[index] > solver.time:
             continue
         before = observations(alpha, v, solver.dx, solver.dy)
@@ -73,6 +75,8 @@ if __name__ == "__main__":
     parser.add_argument("--cpd", type=int, nargs="+", default=[16, 32])
     parser.add_argument("--end", type=float, default=.5)
     parser.add_argument("--from-time", type=float, default=0., help="first reference time to include")
+    parser.add_argument("--dt-factor", type=float, default=1., help="fraction of each stable time step")
+    parser.add_argument("--exact-disc", action="store_true", help="use disk–cell intersections at initialization")
     args = parser.parse_args()
     if not 0. <= args.from_time < args.end <= 3. or min(args.cpd) < 4:
         parser.error("use at least four cells per bubble diameter and 0 <= from-time < end <= 3 s")
@@ -83,8 +87,8 @@ if __name__ == "__main__":
     runs = {}
     for n in args.cpd:
         solver = make_hysing_solver(2, n, "plic", mass_momentum=True, harmonic_vertex=True,
-                                    conservative_stress=True, pressure_preconditioner="amg")
+                                    conservative_stress=True, pressure_preconditioner="amg", exact_disc=args.exact_disc)
         runs[n] = dict(disks=[disk(n, r) for r in (.25, radius)],
-                       trajectory=compare_window(solver, ref["cases"]["2"], args.end, args.from_time))
-    print(json.dumps(dict(source=ref["source"], satellite_source=shape["source"], runs=runs),
+                       trajectory=compare_window(solver, ref["cases"]["2"], args.end, args.from_time, args.dt_factor))
+    print(json.dumps(dict(source=ref["source"], satellite_source=shape["source"], dt_factor=args.dt_factor, exact_disc=args.exact_disc, runs=runs),
                      indent=2, allow_nan=False))
