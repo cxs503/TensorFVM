@@ -8,11 +8,47 @@ import numpy as np
 from scipy.ndimage import generate_binary_structure, label
 
 if __package__:
-    from .verify_hysing_featflow import SOURCE, polygon_gas_loop, records
+    from .verify_hysing_featflow import SOURCE, polygon_gas_loop, records, satellite_offsets
     from .verify_hysing_reference_grid import polygon_cell_moments
 else:
-    from verify_hysing_featflow import SOURCE, polygon_gas_loop, records
+    from verify_hysing_featflow import SOURCE, polygon_gas_loop, records, satellite_offsets
     from verify_hysing_reference_grid import polygon_cell_moments
+
+
+def satellite_windows(outlines, combined, h):
+    """Select whole grid cells around each original satellite and record all reference gas."""
+    loops = [polygon_gas_loop(p) for p in outlines]
+    targets = satellite_offsets(loops, [])
+    ny, nx = combined.shape
+    windows = []
+    for side, match in targets.items():
+        target = match["reference"]
+        points = np.asarray(outlines[loops.index(target)])
+        radius = np.sqrt(target["area_m2"] / np.pi)
+        for margin in (0., 1., 2.):
+            lo = np.maximum(0, np.floor((points.min(axis=0)-margin*radius)/h)).astype(int)
+            hi = np.minimum([nx,ny], np.ceil((points.max(axis=0)+margin*radius)/h)).astype(int)
+            x0,y0 = lo.tolist()
+            x1,y1 = hi.tolist()
+            region = (slice(y0,y1),slice(x0,x1))
+            local = combined[region]
+            windows.append((region, local, dict(side=side, margin_radii=margin,
+                bounds_m=[x0*h,x1*h,y0*h,y1*h], satellite_area_m2=target["area_m2"],
+                reference_gas_m2=float(local.sum())*h*h)))
+    return windows
+
+
+def window_inventory(gas, windows, h):
+    """Integrate all numerical gas and separate missing from excess on the observation grid."""
+    result = []
+    for region, target, info in windows:
+        local = gas[region]
+        delta = local-target
+        result.append(dict(**info, gas_m2=float(local.sum())*h*h,
+                           missing_m2=float((-delta).clamp_min(0.).sum())*h*h,
+                           excess_m2=float(delta.clamp_min(0.).sum())*h*h,
+                           gas_below_half_fraction_m2=float(local[local < .5].sum())*h*h))
+    return result
 
 
 def sample(outlines, n, thresholds=(0.1, 0.5)):

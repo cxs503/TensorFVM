@@ -60,3 +60,16 @@ python scripts/compare_hysing_momentum_history.py phase.json
 At 16 cells per diameter the centroid lies within the reference range throughout the final second on both branches. The rise speed lies inside it for 61.16% of the interval with native PLIC and 67.62% with transported moments. Both branches begin this interval with 0.19702148 m² of gas. The analytic initial disk has area π(0.25 m)² = 0.19634954 m², a difference of 6.72 cm². The factory's four-by-four subcell initialization is shared by the two branches. The `--exact-disc` option repeats the entire warm start with disk/cell intersection areas.
 
 On refinement from 16 to 32 cells per diameter, full-field area errors decrease against all three sources. At 32 cells the left component at half fraction contains only 15.97% of the original TP2D satellite area with PLIC and 14.81% with transported moments. The improved bulk rise speed and reduced terminal field error coexist with substantial missing detached gas at this threshold.
+
+## Gas near the original satellite at 32 cells per diameter
+
+Integrate every numerical gas fraction in a window enclosing the original terminal satellite, enlarged by zero, one or two area-equivalent satellite radii on all sides and rounded outwards to grid faces. Integrate the combined native polygons in precisely the same cells to include any nearby reference gas. Within each window integrate the positive and negative parts of the numerical-minus-reference gas fraction separately. The tight window and both expanded windows contain 11.05 cm² of original gas on the left side at this resolution.
+
+| Method | Margin in radii | Numerical gas (cm²) | Missing (cm²) | Excess (cm²) | Gas in cells below half fraction (cm²) |
+|---|---:|---:|---:|---:|---:|
+| PLIC | 0 | 1.41 | 11.05 | 1.40 | 1.41 |
+| PLIC | 2 | 4.90 | 11.05 | 4.90 | 3.14 |
+| Phase moments | 0 | 5.70 | 7.04 | 1.69 | 4.07 |
+| Phase moments | 2 | 8.27 | 7.04 | 4.26 | 6.63 |
+
+The half-fraction component metric reports similarly small satellite areas for both branches. The all-fraction measurement distinguishes them. Even two radii beyond the native bounds, PLIC recovers only 4.90 cm² of local gas. The moment branch recovers 8.27 cm² there, of which 6.63 cm² lies below the segmentation threshold. Run the paired phase driver shown above with `--cpd 32` to reproduce these measurements for both satellites. [Window bounds, reference areas and both terminal balances](artifacts/leg_hysing/terminal_satellite_windows.json)

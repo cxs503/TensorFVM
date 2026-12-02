@@ -18,6 +18,7 @@ if __package__:
     from .verify_hysing_moment_history import plic_moments
     from .verify_hysing_moment_step import trial
     from .verify_hysing_reference_grid import fraction_overlap, polygon_cell_moments
+    from .verify_hysing_satellite_sampling import satellite_windows, window_inventory
 else:
     import hysing_restart
     from verify_hysing_component_mass import component_inventory
@@ -28,6 +29,7 @@ else:
     from verify_hysing_moment_history import plic_moments
     from verify_hysing_moment_step import trial
     from verify_hysing_reference_grid import fraction_overlap, polygon_cell_moments
+    from verify_hysing_satellite_sampling import satellite_windows, window_inventory
 
 
 class FeedbackSolver(TwoPhaseSolver):
@@ -239,6 +241,9 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
                          max_velocity_difference_from_baseline_m_s=max(float((getattr(s,k)-getattr(solvers["baseline"],k)).abs().max()) for k in ("u","v")))
     reference_holdout = None
     if paired_phase:
+        windows = satellite_windows(native_tp,reference["TP2D"][0][0],base.dx)
+        for key, solver in solvers.items():
+            output[key]["satellite_windows"] = window_inventory(1.-solver.alpha,windows,base.dx)
         histories = {g:history for g,history,_,_ in native_records}
         reference_holdout = summarize_phase_trajectories(output, snapshots, histories)
     for key,s in solvers.items():

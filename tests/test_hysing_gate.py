@@ -1811,3 +1811,21 @@ def test_disk_fit_detects_shape_at_fixed_area_and_holds_out_first_moments():
         else:
             assert fit["relative_fraction_l1"] > .1
             assert fit["centred_moment_l1_cells"] > .02
+
+
+def test_satellite_window_counts_subthreshold_mass_and_contaminating_parent_gas():
+    import torch
+    from scripts.verify_hysing_satellite_sampling import satellite_windows, window_inventory
+    from scripts.verify_hysing_reference_grid import polygon_cell_moments
+
+    satellite = [[.105,.105],[.125,.105],[.125,.125],[.105,.125]]
+    parent = [[.14,.1],[.6,.1],[.6,.3],[.14,.3]]
+    ref,_ = polygon_cell_moments([parent,satellite],32,32,1/32,1/32)
+    windows = satellite_windows([parent,satellite], ref, 1/32)
+    identical = window_inventory(ref, windows, 1/32)
+    assert all(r["missing_m2"] == r["excess_m2"] == 0. for r in identical)
+    assert identical[-1]["reference_gas_m2"] > identical[-1]["satellite_area_m2"]
+    diluted = window_inventory(torch.zeros_like(ref)+.1, windows, 1/32)
+    for row in diluted:
+        assert row["gas_m2"] == pytest.approx(row["gas_below_half_fraction_m2"])
+        assert row["gas_m2"]-row["reference_gas_m2"] == pytest.approx(row["excess_m2"]-row["missing_m2"])

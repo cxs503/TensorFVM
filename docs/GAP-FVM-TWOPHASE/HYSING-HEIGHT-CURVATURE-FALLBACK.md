@@ -74,3 +74,5 @@ python scripts/verify_hysing_satellite_curvature.py "$FEATFLOW" --cpd 16 32 64 1
 python scripts/verify_hysing_fragment_equilibrium.py --native-directory "$FEATFLOW" --curvature height_bracketed --cpd 16 32
 python scripts/verify_ellipse_facet_curvature.py --heights --ratios 1 4
 ```
+
+With bracketed fits and an integrated initial disk at 16 cells per diameter, native PLIC gives terminal full-field errors of 205.98, 225.09 and 150.08 cm² against TP2D, FreeLIFE and MooNMD. The moment branch gives 225.86, 268.42 and 166.97 cm². Their rise-speed RMS outside the reference range is 6.75 and 6.61 mm/s respectively. Bracketing improves local equilibrium on a shifted coarse drop, while the best full-field closure depends on the reference group.
