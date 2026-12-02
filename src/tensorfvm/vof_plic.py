@@ -1394,12 +1394,14 @@ def extend_plic(alpha, x_stretch, centre_cells, *, reconstruction="youngs", outs
     return result.clamp(0., 1.).to(alpha.dtype)
 
 
-def interface_height_offsets(alpha, dy, *, method="youngs"):
+def interface_height_offsets(alpha, dy, *, method="youngs", length_weighted=False, dx=None):
     """Height of the adjacent PLIC facets relative to each interior MAC face.
 
     Return signed vertical displacements in physical units. Average the
     segment midpoints when both neighbours are mixed. An unresolved jump
-    between pure cells is placed on their shared face.
+    between pure cells is placed on their shared face. With length_weighted,
+    integrate elevation along both segments using their physical lengths.
+    Supply dx for rectangular cells (the default assumes dx equals dy).
     """
     normal, cut = reconstruct(alpha, method=method)
     nx, ny = normal.unbind(dim=-1)
@@ -1411,8 +1413,19 @@ def interface_height_offsets(alpha, dy, *, method="youngs"):
     midpoint = torch.where(ny != 0., .5*(y0+y1), .5)
     weight = ((alpha > _EPS) & (alpha < 1.-_EPS)).to(midpoint.dtype)
 
+    if length_weighted:
+        if dx is None:
+            dx = dy
+        divisor_x = torch.where(nx != 0., nx, 1.)
+        x0 = (cut/divisor_x).clamp(0., 1.)
+        x1 = ((cut-ny)/divisor_x).clamp(0., 1.)
+        span_x = torch.where(nx != 0., (x1-x0).abs(), 1.)
+        span_y = torch.where(ny != 0., (y1-y0).abs(), 1.)
+        weight = weight * torch.hypot(dx*span_x, dy*span_y)
+
     def average(a, wa, b, wb):
-        return dy*(wa*a+wb*b)/(wa+wb).clamp_min(1.)
+        total = wa + wb
+        return dy*(wa*a+wb*b)/torch.where(total > 0., total, 1.)
 
     x_offset = average(midpoint[:, :-1]-.5, weight[:, :-1], midpoint[:, 1:]-.5, weight[:, 1:])
     y_offset = average(midpoint[:-1]-1., weight[:-1], midpoint[1:], weight[1:])

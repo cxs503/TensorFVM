@@ -146,7 +146,8 @@ if __name__ == "__main__":
     parser.add_argument("--right-angle-sidewalls", action="store_true")
     parser.add_argument("--matched-density-ratio", type=float, help="vary density contrast at fixed linear inertia and buoyancy jump")
     parser.add_argument("--known-gravity-potential", action="store_true", help="evaluate the buoyancy jump on the analytic graph")
-    parser.add_argument("--plic-gravity-potential", action="store_true")
+    parser.add_argument("--plic-gravity-potential", nargs="?", const=True, default=False, choices=("length_weighted",),
+                        help="use facet gravity, optionally integrating facet elevation by physical length")
     args = parser.parse_args()
     rows = [impulse(n, m, args.steepness, inverted=inverted, curvature=method, gravity=g, capillarity=c,
                     right_angle_sidewalls=args.right_angle_sidewalls, matched_density_ratio=args.matched_density_ratio,

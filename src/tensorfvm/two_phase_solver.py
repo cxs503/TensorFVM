@@ -32,6 +32,7 @@ from __future__ import annotations
 import copy
 import math
 from dataclasses import dataclass
+from typing import Literal
 
 import torch
 
@@ -231,7 +232,7 @@ class TwoPhaseConfig:
     #: Impose 90-degree contact at closed vertical walls in balanced CSF.
     csf_right_angle_sidewalls: bool = False
     #: Evaluate the gravity jump at reconstructed facet elevations in a sealed PLIC projection.
-    plic_gravity_potential: bool = False
+    plic_gravity_potential: bool | Literal["length_weighted"] = False
     #: Include frozen-indicator compression on projected atmospheric PLIC cells below the top row.
     atmospheric_plic_compression: bool = False
     #: Reflect tangential velocity evenly at both impermeable horizontal walls.
@@ -282,6 +283,8 @@ class TwoPhaseConfig:
             raise ValueError("stress_reconstruction requires geometric vertex or normal viscosity")
         if self.atmospheric_plic_compression and not (self.atmospheric_tank_walls and self.vof_scheme == "plic"):
             raise ValueError("atmospheric PLIC compression requires atmospheric tank walls and PLIC transport")
+        if self.plic_gravity_potential not in (False, True, "length_weighted"):
+            raise ValueError("plic_gravity_potential must be a boolean or length_weighted")
         if self.plic_gravity_potential and not (self.sealed_pressure_gauge and self.vof_scheme == "plic"):
             raise ValueError("PLIC gravity potential requires sealed PLIC projection")
         if self.csf_right_angle_sidewalls and (self.csf_balance != "balanced" or self.side_outlet or self.domain_type != "closed"):
@@ -820,7 +823,9 @@ class TwoPhaseSolver:
 
     def _interface_gravity_correction(self):
         """Correction to the original gravity force density on interior faces."""
-        delta_y_x, delta_y_y = interface_height_offsets(self.alpha, self.dy, method=self.tp.plic_reconstruction)
+        delta_y_x, delta_y_y = interface_height_offsets(
+            self.alpha, self.dy, method=self.tp.plic_reconstruction, dx=self.dx,
+            length_weighted=self.tp.plic_gravity_potential == "length_weighted")
         factor = self.tp.gravity*(self.tp.rho_liquid-self.tp.rho_gas)
         return (factor*delta_y_x*self.alpha.diff(dim=1)/self.dx,
                 factor*delta_y_y*self.alpha.diff(dim=0)/self.dy)

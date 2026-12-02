@@ -692,10 +692,11 @@ def test_interface_height_offsets_for_horizontal_and_vertical_cuts(method):
 
 
 @pytest.mark.parametrize("pressure_form", ["total", "reduced"])
-def test_interface_potential_balances_an_off_face_hydrostatic_layer(pressure_form):
+@pytest.mark.parametrize("potential", [True, "length_weighted"])
+def test_interface_potential_balances_an_off_face_hydrostatic_layer(pressure_form, potential):
     from scripts.verify_hysing_units import make_hysing_solver
 
-    s = make_hysing_solver(2, 8, "plic", mass_momentum=True, plic_gravity=True)
+    s = make_hysing_solver(2, 8, "plic", mass_momentum=True, plic_gravity=potential)
     s.tp.pressure_form = pressure_form
     layer = torch.zeros_like(s.alpha)
     layer[:11] = 1.
@@ -1319,3 +1320,37 @@ def test_uniform_residual_preserves_exact_moments_and_transverse_flux():
     unchanged,first=translate_periodic_moments(f,m,0.,0.,uniform_residual=True,detect_bands=False)
     torch.testing.assert_close(unchanged,f)
     torch.testing.assert_close(first,m)
+
+@pytest.mark.parametrize("complement", [False, True])
+def test_length_weighted_gravity_elevation_integrates_oblique_facets(complement):
+    from tensorfvm.vof_plic import interface_height_offsets
+    # y = 0.6 x + 0.35 in cell coordinates. Integrate its clipped column
+    # height exactly via the antiderivative of clamp(y, 0, 1).
+    x = torch.arange(10, dtype=torch.float64)
+    j = torch.arange(7, dtype=x.dtype)[:, None]
+    z = .6*x + .35 - j
+    primitive = (z.clamp_min(0).square() - (z-1).clamp_min(0).square()) / 1.2
+    alpha = primitive.diff(dim=1).clamp(0., 1.)
+    if complement:
+        alpha = 1. - alpha
+    dx, dy = .31, .17
+    horizontal, vertical = interface_height_offsets(alpha, dy, dx=dx, length_weighted=True, method="elvira")
+    # Across x=3, the two pieces run from y=2 to 2.75 in row 2.
+    assert float(horizontal[2, 2]) == pytest.approx((2.375 - 2.5)*dy, abs=2.e-13)
+    # Across y=2 at column 2 the pieces span y=1.55 to 2.15.
+    assert float(vertical[1, 2]) == pytest.approx((1.85 - 2.)*dy, abs=2.e-13)
+
+
+def test_gravity_facet_weights_use_physical_length_on_rectangular_cells(monkeypatch):
+    import tensorfvm.vof_plic as plic
+
+    # A horizontal segment y=1/4 followed by the diagonal x+y=1.
+    # Their elevations relative to the horizontal-velocity face are -dy/4 and zero.
+    alpha = torch.tensor([[.25, .5]], dtype=torch.float64)
+    normal = alpha.new_tensor([[[0., 1.], [1., 1.]]])
+    cut = alpha.new_tensor([[.25, 1.]])
+    monkeypatch.setattr(plic, "reconstruct", lambda *args, **kwargs: (normal, cut))
+    dx, dy = .12, .36
+    offset, _ = plic.interface_height_offsets(alpha, dy, dx=dx, length_weighted=True)
+    expected = -.25*dy*dx/(dx + (dx**2 + dy**2)**.5)
+    assert float(offset[0, 0]) == pytest.approx(expected, abs=1.e-15)

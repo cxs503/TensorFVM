@@ -192,7 +192,9 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
     if compare_facet_gravity:
         if not paired_phase:
             raise ValueError("facet gravity comparison requires paired phase")
-        settings["compare_facet_gravity"] = True
+        if compare_facet_gravity not in (True, "length_weighted"):
+            raise ValueError("unknown facet gravity comparison")
+        settings["compare_facet_gravity"] = compare_facet_gravity
     if donor_relaxation_time_s is not None:
         if reconstruction_weight is not None or not math.isfinite(donor_relaxation_time_s) or donor_relaxation_time_s <= 0:
             raise ValueError("select one positive finite donor relaxation time or a reconstruction weight")
@@ -305,6 +307,10 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
             facet = copy.deepcopy(solvers[name])
             facet.tp.plic_gravity_potential = True
             solvers[name + "_facet_gravity"] = facet
+            if compare_facet_gravity == "length_weighted":
+                weighted = copy.deepcopy(facet)
+                weighted.tp.plic_gravity_potential = "length_weighted"
+                solvers[name + "_length_gravity"] = weighted
     native_records = list(records(directory,2))
     reference={g:(polygon_cell_moments(traces,base.nx,base.ny,base.dx,base.dy),hashes)
                for g,_,traces,hashes in native_records}
@@ -414,7 +420,8 @@ if __name__=="__main__":
     relaxation.add_argument("--reconstruction-weight",type=float,help="compare an interior convex blend of carried and reconstructed donor moments")
     parser.add_argument("--feedback-dt-factor",type=float,default=1.,help="fraction of the common stable time step after the warm start")
     parser.add_argument("--donor-volume-fit",choices=("elvira","lvira","height_quadratic","height_clipped"),help="compare fitted donor moments with Youngs and transported moments on common steps")
-    parser.add_argument("--compare-facet-gravity",action="store_true",help="compare cell and facet gravity for each gas transport on identical steps from the warm state")
+    parser.add_argument("--compare-facet-gravity", nargs="?", const=True, default=False, choices=("length_weighted",),
+                        help="compare cell and facet gravity from the same warm state, optionally adding length-weighted facets")
     parser.add_argument("--compare-reconstructed-transport",action="store_true",help="add a matched branch that rebuilds donor moments from current native PLIC fractions")
     parser.add_argument("--phase-subcycles",type=int,default=1,help="moment-transport substeps per coupled pressure and momentum update")
     affine = parser.add_mutually_exclusive_group()

@@ -20,6 +20,8 @@ def compare(runs):
         branches += ("reconstructed_moments",)
     if first.get("compare_facet_gravity"):
         branches += ("plic_donor_facet_gravity", "moments_facet_gravity")
+        if first["compare_facet_gravity"] == "length_weighted":
+            branches += ("plic_donor_length_gravity", "moments_length_gravity")
     if first.get("donor_volume_fit"):
         branches += ("volume_fit_moments",)
     if first.get("reconstruction_weight") is not None or first.get("donor_relaxation_time_s") is not None:
