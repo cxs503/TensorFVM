@@ -105,3 +105,16 @@ For Case 2, integrate the distance of the computed rise speed from the three pub
 At 64 cells the centroid stays within the reference envelope throughout the short interval. Rise-speed error increases from 32 to 64 cells for both phase schemes. Holding out TP2D, FreeLIFE and MooNMD in turn gives speed RMS distances of 2.105, 0.571 and 2.848 mm/s from the other two codes. Terminal contours require the complete 3 s solution. [Bracketing observations, source hashes and envelope integrals](artifacts/leg_hysing/early_window_four_grids.json)
 
 Recompute from each complete run with `python scripts/compare_hysing_momentum_history.py RUN.json --reference-directory "$FEATFLOW" --trajectory-start 2 --trajectory-end 2.1`. For the archived early observations alone, pass each grid's observations and the three published history tables to `summarize_phase_trajectories` with the same start and end.
+
+## Reconstructing donor geometry from the current volume fractions
+
+In the Case 2 feedback driver `--compare-reconstructed-transport` adds a copy of the moment solver at the warm start. Before each momentum step this copy obtains centered gas moments from the native PLIC reconstruction of the current volume fractions. Both moment solvers use the same unsplit geometric transfer, limiter, moment repair, momentum scheme and curvature formula. All branches take the minimum stable time step together. The terminal contour L1 is measured in cm² against each group's original polygon; the rise-speed RMS outside the published envelope is in mm/s.
+
+| Cells per diameter | Common steps, 2–3 s | Donor geometry | TP2D | FreeLIFE | MooNMD | Speed RMS |
+|---:|---:|---|---:|---:|---:|---:|
+| 8 | 22 | Transported moments | 699.85 | 620.83 | 652.60 | 42.690 |
+| 8 | 22 | Reconstructed moments | 643.76 | 593.74 | 575.53 | 40.394 |
+| 16 | 57 | Transported moments | 220.04 | 268.76 | 170.32 | 6.577 |
+| 16 | 57 | Reconstructed moments | 169.91 | 232.15 | 162.76 | 6.986 |
+
+Reconstruction improves every terminal contour error on both grids. At 16 cells its speed RMS increases by 0.409 mm/s. The option remains a benchmark comparison while its effect on finer-grid dynamics is evaluated. Reproduce with `python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 16 --start 2 --paired-phase --material-momentum --exact-disc --phase-curvature height_parabola --window-fluxes --compare-reconstructed-transport`. [Common times, shared controls, reference hashes and per-branch flux and error budgets](artifacts/leg_hysing/paired_reconstructed_transport.json)

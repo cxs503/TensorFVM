@@ -60,6 +60,46 @@ def normal_acceleration_spectrum(solver, a, b, dt, scale, vertices=4096):
                 nonquadrupole_rms=float(np.sqrt(np.mean(residual**2))))
 
 
+class DropWorkSolver(FeedbackSolver):
+    """Accepted-step impulse work for the inviscid equal-density closed drop."""
+
+    def __init__(self, grid, config):
+        super().__init__(grid, config)
+        self.step_work = dict(capillary_J_m=0., momentum_transport_J_m=0.,
+                              pressure_J_m=0., max_step_closure_error_J_m=0.)
+
+    def _csf_face_forces(self):
+        self.capillary_force = super()._csf_face_forces()
+        return self.capillary_force
+
+    def _plic_momentum_increment(self, u, v, dt, rho_u, rho_v):
+        self.transport_increment = super()._plic_momentum_increment(u, v, dt, rho_u, rho_v)
+        return self.transport_increment
+
+    def step(self, dt):
+        # The mass-transport step replaces velocity arrays before any writes.
+        old_u, old_v = self.u, self.v
+        result = super().step(dt)
+        mid_u = .5 * (old_u[:, 1:-1] + self.u[:, 1:-1])
+        mid_v = .5 * (old_v[1:-1] + self.v[1:-1])
+
+        def work(x, y):
+            return float((mid_u * x).sum() + (mid_v * y).sum()) * self.dx * self.dy
+
+        capillary = dt * work(*self.capillary_force)
+        transport = self.tp.rho_liquid * work(*self.transport_increment)
+        pressure = -dt * work(self.p.diff(dim=1)/self.dx, self.p.diff(dim=0)/self.dy)
+        change = float(_mac_kinetic_energy(self, self.u, self.v) -
+                       _mac_kinetic_energy(self, old_u, old_v))
+        self.step_work["capillary_J_m"] += capillary
+        self.step_work["momentum_transport_J_m"] += transport
+        self.step_work["pressure_J_m"] += pressure
+        error = abs(change - capillary - transport - pressure)
+        self.step_work["max_step_closure_error_J_m"] = max(
+            self.step_work["max_step_closure_error_J_m"], error)
+        return result
+
+
 class AnalyticEllipseForce(FeedbackSolver):
     """Prescribe the exact initial ellipse curvature at the nearest interface point."""
     def _csf_face_forces(self):
@@ -158,7 +198,7 @@ def terminal_drop_energy(solver, initial_perimeter_m):
                 energy_creation_lower_bound_J_m=kinetic + minimum - initial)
 
 
-def oscillation(solver,omega,energy_reference=None,checkpoint=None, *, initial_perimeter_m=None):
+def oscillation(solver,omega,energy_reference=None,checkpoint=None, *, initial_perimeter_m=None, static=False):
     period=2.*math.pi/omega
     centres=(torch.arange(solver.nx,dtype=solver.alpha.dtype)+.5)*solver.dx
     initial=previous=quadrupole(1.-solver.alpha,centres)
@@ -174,6 +214,8 @@ def oscillation(solver,omega,energy_reference=None,checkpoint=None, *, initial_p
         saved = hysing_restart.read_checkpoint(checkpoint)
         if saved is not None:
             hysing_restart.restore(solver,saved["solver"])
+            if isinstance(solver, DropWorkSolver):
+                solver.step_work = saved["step_work"]
             previous, steps = saved["previous"], saved["steps"]
             crossings, samples, energy_samples = saved["crossings"], saved["samples"], saved["energy"]
     for i in range(len(samples)+1,25):
@@ -182,33 +224,43 @@ def oscillation(solver,omega,energy_reference=None,checkpoint=None, *, initial_p
             start=solver.time
             solver.step(min(end-start,solver.stable_time_step()))
             current=quadrupole(1.-solver.alpha,centres)
-            if (current>0.)!=(previous>0.):
+            if not static and (current>0.)!=(previous>0.):
                 crossings.append(start+(solver.time-start)*previous/(previous-current))
             previous=current
             steps+=1
-        samples.append(previous/initial)
+        samples.append(previous if static else previous/initial)
         if energy_reference is not None:
             energy_samples.append(mode_energy(solver, basis, scale))
         if checkpoint is not None:
             hysing_restart.write_checkpoint(checkpoint, dict(solver=hysing_restart.pack(solver),
-                previous=previous, steps=steps, crossings=crossings, samples=samples, energy=energy_samples))
-    exact=np.cos(2.*np.pi*np.arange(1,25)/24.)
-    measured=2.*(crossings[1]-crossings[0]) if len(crossings)==2 else None
-    result = dict(steps=steps,analytic_period_s=period,crossings_s=crossings,period_s=measured,
-                period_relative_error=None if measured is None else measured/period-1.,
-                quadrupole_rms=float(np.sqrt(np.mean((samples-exact)**2))),quadrupole_samples=samples,
-                relative_gas_area_drift=float((1.-solver.alpha).sum())/gas0-1.)
+                previous=previous, steps=steps, crossings=crossings, samples=samples, energy=energy_samples,
+                step_work=getattr(solver, "step_work", None)))
+    result = dict(steps=steps, quadrupole_samples=samples,
+                  relative_gas_area_drift=float((1.-solver.alpha).sum())/gas0-1.)
+    if static:
+        result.update(observation_s=period, initial_quadrupole=initial,
+                      peak_absolute_quadrupole=max(map(abs, samples)))
+    else:
+        exact = np.cos(2.*np.pi*np.arange(1,25)/24.)
+        measured = 2.*(crossings[1]-crossings[0]) if len(crossings)==2 else None
+        result.update(analytic_period_s=period, crossings_s=crossings, period_s=measured,
+                      period_relative_error=None if measured is None else measured/period-1.,
+                      quadrupole_rms=float(np.sqrt(np.mean((samples-exact)**2))))
     if energy_reference is not None:
         result.update(initial_linear_surface_excess_J_m=scale,energy_samples=energy_samples,
                       analytic_square_unit_rate_kinetic_J_m=square_mode_kinetic_norm(
                           radius, solver.nx*solver.dx, solver.tp.rho_gas, solver.tp.rho_liquid),
                       discrete_unit_rate_kinetic_J_m=float(_mac_kinetic_energy(solver,*basis)))
+    if isinstance(solver, DropWorkSolver):
+        result["impulse_work"] = dict(solver.step_work)
     if initial_perimeter_m is not None:
         result["terminal_energy_budget"] = terminal_drop_energy(solver, initial_perimeter_m)
     return result
 
 
-def run(cpd,box,epsilon,*,full_cycle=False,models=None,measure_energy=False,release_spectrum=False,checkpoint_dir=None):
+def run(cpd,box,epsilon,*,full_cycle=False,models=None,measure_energy=False,release_spectrum=False,checkpoint_dir=None,step_work=False):
+    if epsilon == 0. and not full_cycle:
+        raise ValueError("the circular rest control requires a full observation period")
     radius=.125
     a,b=radius*math.exp(epsilon),radius*math.exp(-epsilon)
     n=cpd*box
@@ -233,7 +285,7 @@ def run(cpd,box,epsilon,*,full_cycle=False,models=None,measure_energy=False,rele
         curvature = "component_facet"
         if name in ("height_facet","plic_height","moment_donor_tangent"):
             curvature = "height_facet"
-        elif name in ("moment_variational","plic_variational"):
+        elif name in ("moment_variational","moment_reconstructed_variational","plic_variational"):
             curvature = "height_variational"
         elif name in ("moment_parabola","plic_parabola"):
             curvature = "height_parabola"
@@ -242,14 +294,18 @@ def run(cpd,box,epsilon,*,full_cycle=False,models=None,measure_energy=False,rele
         config=replace(cfg,csf_facet_radius=1 if name=="compact" else 2,
                        csf_balance={"stress":"facet_stress","sharp":"sharp_facet"}.get(name,"balanced"),
                        csf_curvature=curvature)
-        solver=(AnalyticEllipseForce if name in ("analytic","sharp_analytic") else FeedbackSolver)(grid,config)
+        solver_type = DropWorkSolver if step_work else FeedbackSolver
+        if name in ("analytic", "sharp_analytic"):
+            solver_type = AnalyticEllipseForce
+        solver = solver_type(grid, config)
+        solver.reconstruct_transport_moments = name=="moment_reconstructed_variational"
         solver.transport_donor_moment = name=="moment_donor_tangent"
         solver.axes=(a,b)
         solver.sharp=name=="sharp_analytic"
         solver.set_alpha(1.-gas)
         solver.mode="plic_donor" if name in ("plic_height","plic_component","plic_variational","plic_parabola","plic_bracketed") else "moments"
         solver.moments=m.clone()
-        solver.moment_curvature=name not in ("elvira","height_facet","moment_donor_tangent","plic_height","plic_component","moment_variational","plic_variational","moment_parabola","plic_parabola","moment_bracketed","plic_bracketed")
+        solver.moment_curvature=name not in ("elvira","height_facet","moment_donor_tangent","plic_height","plic_component","moment_variational","moment_reconstructed_variational","plic_variational","moment_parabola","plic_parabola","moment_bracketed","plic_bracketed")
         solver.align_moment_normals=solver.moment_curvature
         solver.match_work=name=="matched"
         solver.p=cfg.sigma/radius*(gas-gas.mean())
@@ -257,18 +313,18 @@ def run(cpd,box,epsilon,*,full_cycle=False,models=None,measure_energy=False,rele
             if name in ("analytic","sharp_analytic"):
                 raise ValueError("the prescribed initial ellipse only applies at release")
             excess = 1.5*math.pi*radius*cfg.sigma*epsilon**2
-            reference = (radius, excess) if measure_energy else None
+            reference = (radius, excess) if measure_energy and epsilon > 0 else None
             perimeter = (float(np.linalg.norm(points - np.roll(points, 1, axis=0), axis=1).sum())
-                         if measure_energy else None)
+                         if measure_energy or epsilon == 0 else None)
             if checkpoint_dir is None:
                 samples[name]=oscillation(solver,math.sqrt(reference_omega2),reference,
-                                          initial_perimeter_m=perimeter)
+                                          initial_perimeter_m=perimeter, static=epsilon == 0.)
             else:
-                path=hysing_restart.checkpoint_path(checkpoint_dir,"drop",dict(version=1,cpd=cpd,box=box,
+                path=hysing_restart.checkpoint_path(checkpoint_dir,"drop",dict(version=2 if step_work else 1,cpd=cpd,box=box,
                     stretch=epsilon,model=name,energy=measure_energy))
                 with hysing_restart.checkpoint_lock(path):
                     samples[name]=oscillation(solver,math.sqrt(reference_omega2),reference,path,
-                                              initial_perimeter_m=perimeter)
+                                              initial_perimeter_m=perimeter, static=epsilon == 0.)
             continue
         dt=solver.stable_time_step()
         solver.step(dt)
@@ -290,13 +346,18 @@ if __name__=="__main__":
     p.add_argument("--full-cycle",action="store_true",help="track the material quadrupole over a theoretical period")
     p.add_argument("--checkpoint-dir",type=Path,help="resume a full cycle at a completed observation time")
     p.add_argument("--release-spectrum",action="store_true",help="resolve angular harmonics of the initial normal acceleration")
+    p.add_argument("--step-work",action="store_true",help="sum actual capillary, transport and pressure impulse work")
     p.add_argument("--mode-energy",action="store_true",help="project the full-cycle velocities on the analytic circular mode")
-    p.add_argument("--models",nargs="+",choices=("analytic","sharp_analytic","elvira","aligned","compact","stress","matched","sharp","height_facet","plic_height","plic_component","moment_variational","plic_variational","moment_parabola","plic_parabola","moment_bracketed","plic_bracketed","moment_donor_tangent"))
+    p.add_argument("--models",nargs="+",choices=("analytic","sharp_analytic","elvira","aligned","compact","stress","matched","sharp","height_facet","plic_height","plic_component","moment_variational","moment_reconstructed_variational","plic_variational","moment_parabola","plic_parabola","moment_bracketed","plic_bracketed","moment_donor_tangent"))
     args=p.parse_args()
+    if 0. in args.deformation and not args.full_cycle:
+        p.error("zero deformation requires --full-cycle")
     if args.release_spectrum and args.full_cycle:
         p.error("--release-spectrum requires the initial release")
+    if args.step_work and not args.full_cycle:
+        p.error("--step-work requires --full-cycle")
     if args.mode_energy and not args.full_cycle:
         p.error("--mode-energy requires --full-cycle")
-    if min(args.cpd)<4 or min(args.box)<2 or not all(0.<e<.2 for e in args.deformation):
-        p.error("use at least four cells per diameter, box widths of two diameters or more, and 0 < deformation < .2")
-    print(json.dumps([run(n,box,e,full_cycle=args.full_cycle,models=args.models,measure_energy=args.mode_energy,release_spectrum=args.release_spectrum,checkpoint_dir=args.checkpoint_dir) for n in args.cpd for box in args.box for e in args.deformation],indent=2,allow_nan=False))
+    if min(args.cpd)<4 or min(args.box)<2 or not all(0.<=e<.2 for e in args.deformation):
+        p.error("use at least four cells per diameter, box widths of two diameters or more, and 0 <= deformation < .2")
+    print(json.dumps([run(n,box,e,full_cycle=args.full_cycle,models=args.models,measure_energy=args.mode_energy,release_spectrum=args.release_spectrum,checkpoint_dir=args.checkpoint_dir,step_work=args.step_work) for n in args.cpd for box in args.box for e in args.deformation],indent=2,allow_nan=False))

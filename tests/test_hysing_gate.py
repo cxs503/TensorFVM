@@ -2037,3 +2037,41 @@ def test_drop_energy_bound_with_wall_contact_and_rectangular_cells():
     assert budget["inner_cell_gas_area_m2"] == pytest.approx(.06)
     alpha.zero_()  # all gas, no fluid-fluid interface
     assert terminal_drop_energy(s, initial_perimeter)["minimum_surface_energy_J_m"] == 0.
+
+
+def test_circular_drop_work_closes_and_survives_restart(tmp_path):
+    from scripts.verify_moment_drop_release import run
+    options = dict(full_cycle=True, models=["plic_variational"], step_work=True, checkpoint_dir=tmp_path)
+    direct = run(4, 2, 0., **options)["methods"]["plic_variational"]
+    resumed = run(4, 2, 0., **options)["methods"]["plic_variational"]
+    assert direct == resumed
+    assert len(direct["quadrupole_samples"]) == 24
+    assert "period_relative_error" not in direct
+    terms = direct["impulse_work"]
+    final_energy = direct["terminal_energy_budget"]["kinetic_energy_J_m"]
+    assert sum(terms[k] for k in ("capillary_J_m", "momentum_transport_J_m", "pressure_J_m")) == pytest.approx(
+        final_energy, abs=1e-12)
+    assert terms["max_step_closure_error_J_m"] < 1e-12
+
+
+def test_fraction_reconstructed_transport_uses_current_alpha_and_shared_face_fluxes():
+    import torch
+    from tensorfvm.twophase_gap import make_hysing_solver
+    from scripts.verify_hysing_moment_feedback import FeedbackSolver, advance_phase_moments, plic_moments
+
+    solver = make_hysing_solver(2, 8, "plic", solver_type=FeedbackSolver, mass_momentum=True)
+    solver.mode = "moments"
+    solver.reconstruct_transport_moments = True
+    solver.u[:, 1:-1] = .01
+    dt = .05 * solver.dx
+    gas = 1. - solver.alpha
+    restored = plic_moments(solver.alpha)
+    solver.moments = torch.zeros_like(restored)
+    expected, first, flux = advance_phase_moments(gas, restored, solver.u, solver.v, dt, solver.dx, 1)
+    solver.plic_flux_ledger = {}
+    solver._advect_vof(dt)
+    torch.testing.assert_close(1. - solver.alpha, expected)
+    torch.testing.assert_close(solver.moments, first)
+    torch.testing.assert_close(solver.plic_flux_ledger["gas_flux_x"], flux[1])
+    torch.testing.assert_close(solver.plic_flux_ledger["gas_flux_y"], flux[0])
+    torch.testing.assert_close(expected.sum(), gas.sum())

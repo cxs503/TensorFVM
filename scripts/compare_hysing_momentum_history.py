@@ -98,6 +98,7 @@ def compare(donor, corrected=None):
             "exact_start_moments",
             "transport_donor_moment",
             "uniform_residual",
+            "compare_reconstructed_transport",
             "affine_phase_velocity",
             "start_s",
             "end_s",
@@ -186,6 +187,8 @@ def compare(donor, corrected=None):
         result["affine_component"] = donor["affine_component"]
     if donor.get("affine_phase_velocity"):
         result["affine_phase_velocity"] = True
+    if donor.get("compare_reconstructed_transport"):
+        result["compare_reconstructed_transport"] = True
     if donor.get("uniform_residual"):
         result["uniform_residual"] = True
     if donor.get("transport_donor_moment"):
@@ -204,6 +207,12 @@ def compare(donor, corrected=None):
         if "reference_envelope" in donor["methods"][donor_key]:
             result["native_plic"]["reference_envelope"] = donor["methods"][donor_key]["reference_envelope"]
             result["phase_moments"]["reference_envelope"] = donor["methods"][corr_key]["reference_envelope"]
+        if donor.get("compare_reconstructed_transport"):
+            key = "reconstructed_moments"
+            result[key] = branch(donor, key)
+            for metric in ("trajectory_errors", "reference_envelope"):
+                if metric in donor["methods"][key]:
+                    result[key][metric] = donor["methods"][key][metric]
         result["material_transport"] = donor.get("material_transport", False)
         result["throughflow"] = donor.get("throughflow", False)
     elif donor.get("material_transport"):
