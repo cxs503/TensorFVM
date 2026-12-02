@@ -119,6 +119,8 @@ The coupled runs start from the common 2 s warm state with an exactly integrated
 | 16 | Affine | 242.49 | 270.70 | 181.74 | 7.03 |
 | 32 | Normal-linear | 129.58 | 206.42 | 101.64 | 0.83 |
 | 32 | Uniform residual | 130.29 | 206.07 | 103.45 | 0.76 |
+| 32 | Face profile only | 140.06 | 223.42 | 104.10 | 0.88 |
+| 32 | Transverse source only | 131.56 | 207.83 | 98.49 | 0.25 |
 | 32 | Affine | 127.16 | 204.17 | 99.40 | 0.67 |
 
 The 8- and 16-cell coupled grids give larger errors with affine transport. At 32 cells the affine model reduces all three full-field errors and the speed RMS, yet the left satellite window (two-radius margin) retains only 7.33 cm² against 8.57 cm² for normal-linear transport and 11.05 cm² in TP2D. The two runs start this window at 19.09 cm² and lose 11.07 and 10.03 cm² respectively through its upper boundary over 2 to 3 s. The option remains experimental. The [coupled record](artifacts/leg_hysing/coupled_affine_window_comparison.json) also contains the uniform-residual control, PLIC controls and all signed window transfers.
