@@ -1418,3 +1418,31 @@ def test_moment_curvature_reduces_static_pressure_and_velocity_error():
     assert trial["dt_s"]==base["dt_s"]
     assert trial["relative_jump_error"]<.2*base["relative_jump_error"]
     assert trial["spurious_speed_m_s"]<.1*base["spurious_speed_m_s"]
+
+
+def test_direction_alignment_preserves_static_drop_accuracy_across_eight_steps():
+    pytest.importorskip("pyamg")
+    from scripts.verify_facet_moment_curvature import pressure_step
+
+    data=pressure_step(32,1024,steps=8)
+    base=data["methods"]["elvira"]
+    aligned=data["methods"]["aligned"]
+    assert data["steps"]==8 and data["end_s"]>0.
+    for metric in ("relative_jump_error","spurious_speed_m_s","shape_l1_m2"):
+        assert aligned[metric]<base[metric]
+
+
+def test_opposed_moment_normals_recover_volume_fraction_curvature():
+    import torch
+    from tensorfvm.two_phase_curvature import facet_normal_curvature
+    from tensorfvm.vof_plic import cut_centered_moments,reconstruct
+
+    row,col=torch.meshgrid(torch.arange(16,dtype=torch.float64),torch.arange(20,dtype=torch.float64),indexing="ij")
+    alpha=(.5+.7*torch.sin(.3*row+.6*col)).clamp(0.,1.)
+    normal,_=reconstruct(alpha,method="elvira")
+    opposed=-cut_centered_moments(alpha,normal)
+    reference=facet_normal_curvature(alpha,.04,.06)
+    observed=facet_normal_curvature(alpha,.04,.06,phase_moments=opposed,align_moment_normals=True)
+    torch.testing.assert_close(observed,reference,atol=2.e-12,rtol=1.e-12)
+    with pytest.raises(ValueError,match="requires phase moments"):
+        facet_normal_curvature(alpha,.04,.06,align_moment_normals=True)

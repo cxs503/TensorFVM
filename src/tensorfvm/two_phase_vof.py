@@ -195,6 +195,7 @@ def balanced_csf_face_forces(
     right_angle_sidewalls: bool = False,
     mixed_cell_weighting: bool = False,
     phase_moments: torch.Tensor | None = None,
+    align_moment_normals: bool = False,
 ) -> tuple:
     """Balanced-force (Francois et al. 2006) CSF force sampled on MAC faces.
 
@@ -218,8 +219,12 @@ def balanced_csf_face_forces(
     alpha*(1-alpha). If both cells are pure, use their arithmetic mean.
     Facet models optionally use phase_moments[..., 0:2], the centred unit-cell
     first moments of the alpha phase, to orient the reconstructed facets.
+    align_moment_normals reduces the influence of directions that disagree
+    with the volume-fraction reconstruction.
     """
     physical_alpha = alpha
+    if align_moment_normals and phase_moments is None:
+        raise ValueError("moment-normal alignment requires phase moments")
     if phase_moments is not None:
         if curvature not in ("facet_normal", "oriented_facet", "component_facet"):
             raise ValueError("phase moments require a facet curvature model")
@@ -244,7 +249,8 @@ def balanced_csf_face_forces(
         from .two_phase_curvature import facet_normal_curvature
         kappa = facet_normal_curvature(alpha, dx, dy, smoothing=smoothing,
                                       oriented=curvature == "oriented_facet",
-                                      preserve_enclosed=curvature == "component_facet", phase_moments=phase_moments)
+                                      preserve_enclosed=curvature == "component_facet", phase_moments=phase_moments,
+                                      align_moment_normals=align_moment_normals)
     elif curvature in ("adaptive_height", "height_facet", "height_fourth"):
         from .two_phase_curvature import adaptive_height_curvature
         kappa = adaptive_height_curvature(alpha, dx, dy, smoothing=smoothing,

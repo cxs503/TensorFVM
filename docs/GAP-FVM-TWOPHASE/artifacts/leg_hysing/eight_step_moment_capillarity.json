@@ -1,0 +1,109 @@
+[
+  {
+    "nx": 32,
+    "radius_m": 0.213,
+    "vertices": 4096,
+    "steps": 8,
+    "end_s": 0.19912099510633607,
+    "analytic_jump_pa": 9.2018779342723,
+    "methods": {
+      "known": {
+        "dt_s": 0.02489012438829201,
+        "pressure_jump_pa": 9.2018779342723,
+        "relative_jump_error": 0.0,
+        "spurious_speed_m_s": 4.025066363023001e-17,
+        "shape_l1_m2": 1.0418505251227894e-18
+      },
+      "elvira": {
+        "dt_s": 0.02489012438829201,
+        "pressure_jump_pa": 9.136853769919027,
+        "relative_jump_error": 0.0070664015343098185,
+        "spurious_speed_m_s": 0.0023741171038115854,
+        "shape_l1_m2": 6.566075503166117e-05
+      },
+      "moments": {
+        "dt_s": 0.02489012438829201,
+        "pressure_jump_pa": 5.844964067686207,
+        "relative_jump_error": 0.36480747631777444,
+        "spurious_speed_m_s": 0.013933884918684782,
+        "shape_l1_m2": 0.000464809559215689
+      },
+      "aligned": {
+        "dt_s": 0.02489012438829201,
+        "pressure_jump_pa": 9.205822979280123,
+        "relative_jump_error": 0.0004287217278908795,
+        "spurious_speed_m_s": 0.00011279640193529331,
+        "shape_l1_m2": 2.0130503495000506e-06
+      }
+    }
+  },
+  {
+    "nx": 64,
+    "radius_m": 0.213,
+    "vertices": 4096,
+    "steps": 8,
+    "end_s": 0.0703999029581518,
+    "analytic_jump_pa": 9.2018779342723,
+    "methods": {
+      "known": {
+        "dt_s": 0.008799987869768974,
+        "pressure_jump_pa": 9.2018779342723,
+        "relative_jump_error": 0.0,
+        "spurious_speed_m_s": 2.5245919515607774e-17,
+        "shape_l1_m2": 3.439615510342502e-19
+      },
+      "elvira": {
+        "dt_s": 0.008799987869768974,
+        "pressure_jump_pa": 9.137974577548993,
+        "relative_jump_error": 0.006944599480645075,
+        "spurious_speed_m_s": 0.0012952444898226272,
+        "shape_l1_m2": 1.319919592241047e-05
+      },
+      "moments": {
+        "dt_s": 0.008799987869768974,
+        "pressure_jump_pa": 6.463162796865153,
+        "relative_jump_error": 0.2976256756467971,
+        "spurious_speed_m_s": 0.01510360920122324,
+        "shape_l1_m2": 8.266187319065043e-05
+      },
+      "aligned": {
+        "dt_s": 0.008799987869768974,
+        "pressure_jump_pa": 9.203409558070067,
+        "relative_jump_error": 0.00016644687190026097,
+        "spurious_speed_m_s": 2.7858352253221837e-05,
+        "shape_l1_m2": 2.682755224734673e-07
+      }
+    }
+  },
+  {
+    "nx": 128,
+    "radius_m": 0.213,
+    "vertices": 4096,
+    "steps": 8,
+    "end_s": 0.02489012438829201,
+    "analytic_jump_pa": 9.2018779342723,
+    "methods": {
+      "known": {
+        "dt_s": 0.003111265548536501,
+        "pressure_jump_pa": 9.2018779342723,
+        "relative_jump_error": 0.0,
+        "spurious_speed_m_s": 1.468989582361258e-17,
+        "shape_l1_m2": 1.8898760891121534e-19
+      },
+      "elvira": {
+        "dt_s": 0.003111265548536501,
+        "pressure_jump_pa": 9.122262050563384,
+        "relative_jump_error": 0.008652134301019965,
+        "spurious_speed_m_s": 0.0006253616179649583,
+        "shape_l1_m2": 1.2239205851833126e-06
+      },
+      "moments": {
+        "dt_s": 0.003111265548536501,
+        "pressure_jump_pa": 6.732337365499956,
+        "relative_jump_error": 0.26837354140230063,
+        "spurious_speed_m_s": 0.01998248156314306,
+        "shape_l1_m2": 2.6368294689041438e-05
+      }
+    }
+  }
+]

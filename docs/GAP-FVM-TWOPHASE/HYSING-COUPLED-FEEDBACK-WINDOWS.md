@@ -15,6 +15,9 @@ Each row subtracts the matched PLIC error from the moment-transport error. Negat
 | 16 | 2.50 | 23 | donor | TP2D | +26.982 | +3.549 | +1.5e-05 |
 | 16 | 2.50 | 23 | donor | FreeLIFE | +23.801 | +1.628 | +1.65e-05 |
 | 16 | 2.50 | 23 | donor | MooNMD | +10.578 | -9.734 | +1.78e-05 |
+| 32 | 2.50 | 57 | donor | TP2D | +14.495 | -5.149 | +1.01e-05 |
+| 32 | 2.50 | 57 | donor | FreeLIFE | -4.171 | -2.150 | +9.08e-06 |
+| 32 | 2.50 | 57 | donor | MooNMD | +2.872 | -0.415 | +1.29e-06 |
 
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1

@@ -314,7 +314,8 @@ def _enclosed_interface(alpha, radius):
     return liquid | gas
 
 
-def facet_normal_curvature(alpha, dx, dy, *, smoothing=3, oriented=False, preserve_enclosed=False, phase_moments=None):
+def facet_normal_curvature(alpha, dx, dy, *, smoothing=3, oriented=False, preserve_enclosed=False, phase_moments=None,
+                           align_moment_normals=False):
     """Fit the variation of PLIC unit normals with position on a local 5×5 patch.
 
     On a circle the difference of two outward unit normals is exactly the
@@ -328,12 +329,24 @@ def facet_normal_curvature(alpha, dx, dy, *, smoothing=3, oriented=False, preser
     surrounded by a single pure phase on the rim of a 13 × 13 neighbourhood.
     Optional phase_moments are the integrals of (x-.5,y-.5) over the alpha
     phase in unit-cell coordinates. They orient the facets where identifiable.
+    align_moment_normals weights their direction by squared positive alignment
+    with the ELVIRA normal before fitting the surface curvature.
     """
     from .vof_plic import moment_aligned_normal, plane_constant, reconstruct
 
+    if align_moment_normals and phase_moments is None:
+        raise ValueError("moment-normal alignment requires phase moments")
     normal, cut = reconstruct(alpha, method="elvira")
     if phase_moments is not None:
-        normal = moment_aligned_normal(alpha, phase_moments, normal)
+        fitted = moment_aligned_normal(alpha, phase_moments, normal)
+        if align_moment_normals:
+            # A single facet cannot represent opposed interface directions.
+            # Weight the moment normal by positive alignment with the volume
+            # reconstruction, as in the oriented patch fit below.
+            alignment = (normal * fitted).sum(dim=-1, keepdim=True).clamp(0., 1.)
+            normal = torch.nn.functional.normalize(torch.lerp(normal, fitted, alignment.square()), dim=-1)
+        else:
+            normal = fitted
         cut = plane_constant(alpha, normal)
     nx, ny = normal.unbind(-1)
     # Clip p + t*(-ny,nx) against both coordinate slabs of the unit cell.

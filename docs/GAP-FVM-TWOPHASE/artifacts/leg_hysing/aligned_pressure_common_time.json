@@ -1,0 +1,78 @@
+[
+  {
+    "nx": 32,
+    "radius_m": 0.213,
+    "vertices": 4096,
+    "steps": 3,
+    "end_s": 0.07,
+    "analytic_jump_pa": 9.2018779342723,
+    "methods": {
+      "known": {
+        "dt_s": 0.020219751223415988,
+        "pressure_jump_pa": 9.2018779342723,
+        "relative_jump_error": 0.0,
+        "spurious_speed_m_s": 3.0431348000638475e-17,
+        "shape_l1_m2": 1.0418505251227894e-18
+      },
+      "elvira": {
+        "dt_s": 0.020219751223415988,
+        "pressure_jump_pa": 9.135794489091179,
+        "relative_jump_error": 0.0071815172569279495,
+        "spurious_speed_m_s": 0.0011684443759347077,
+        "shape_l1_m2": 8.225620218884175e-06
+      },
+      "moments": {
+        "dt_s": 0.020219751223415988,
+        "pressure_jump_pa": 6.7383049046377,
+        "relative_jump_error": 0.2677250282204948,
+        "spurious_speed_m_s": 0.006149008431832841,
+        "shape_l1_m2": 2.5405480153417024e-05
+      },
+      "aligned": {
+        "dt_s": 0.020219751223415988,
+        "pressure_jump_pa": 9.208427589521722,
+        "relative_jump_error": 0.0007117737592483575,
+        "spurious_speed_m_s": 4.389691973534561e-05,
+        "shape_l1_m2": 2.455748689749414e-07
+      }
+    }
+  },
+  {
+    "nx": 64,
+    "radius_m": 0.213,
+    "vertices": 4096,
+    "steps": 8,
+    "end_s": 0.07,
+    "analytic_jump_pa": 9.2018779342723,
+    "methods": {
+      "known": {
+        "dt_s": 0.008400084911617187,
+        "pressure_jump_pa": 9.2018779342723,
+        "relative_jump_error": 0.0,
+        "spurious_speed_m_s": 2.5245919515607774e-17,
+        "shape_l1_m2": 3.439615510342502e-19
+      },
+      "elvira": {
+        "dt_s": 0.008400084911617187,
+        "pressure_jump_pa": 9.137963613075783,
+        "relative_jump_error": 0.006945791027988868,
+        "spurious_speed_m_s": 0.0012920376400907638,
+        "shape_l1_m2": 1.3077127033243073e-05
+      },
+      "moments": {
+        "dt_s": 0.008400084911617187,
+        "pressure_jump_pa": 6.469268818354191,
+        "relative_jump_error": 0.29696211310742715,
+        "spurious_speed_m_s": 0.01510360920122324,
+        "shape_l1_m2": 8.157073976276017e-05
+      },
+      "aligned": {
+        "dt_s": 0.008400084911617187,
+        "pressure_jump_pa": 9.203410711374955,
+        "relative_jump_error": 0.00016657220554372465,
+        "spurious_speed_m_s": 2.7782662945115676e-05,
+        "shape_l1_m2": 2.6580734144254545e-07
+      }
+    }
+  }
+]

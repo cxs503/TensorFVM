@@ -32,7 +32,7 @@ def run(n,vertices,aspect):
                 relative_polygon_area_error=abs(float(gas.sum())*dx*dy/(np.pi*radius**2)-1.),methods=result)
 
 
-def pressure_step(n,vertices):
+def pressure_step(n,vertices,steps=1,*,end_time=None):
     from dataclasses import replace
     from tensorfvm.two_phase_solver import GridConfig
     from tensorfvm.twophase_gap import make_hysing_solver
@@ -47,7 +47,8 @@ def pressure_step(n,vertices):
     template=make_hysing_solver(2,8,"plic",mass_momentum=True,conservative_stress=True,
                                 harmonic_vertex=True,implicit_viscous_stress=True,pressure_preconditioner="amg")
     output={}
-    for name in ("known","elvira","moments"):
+    solvers={}
+    for name in ("known","elvira","moments","aligned"):
         cls=KnownCurvature if name=="known" else FeedbackSolver
         config=replace(template.tp,gravity=0.,csf_curvature="component_facet")
         solver=cls(GridConfig(nx=n,ny=n,length=1.,height=1.),config)
@@ -56,16 +57,29 @@ def pressure_step(n,vertices):
         if name!="known":
             solver.mode="moments"
             solver.moments=gas_m.clone()
-            solver.moment_curvature=name=="moments"
+            solver.moment_curvature=name!="elvira"
+            solver.align_moment_normals=name=="aligned"
         jump=config.sigma/radius
         centred=gas-gas.mean()
         solver.p=jump*centred
-        dt=solver.stable_time_step()
-        solver.step(dt)
+        solvers[name]=solver
+    peak=dict.fromkeys(solvers,0.)
+    count=0
+    while (count<steps if end_time is None else solvers["known"].time<end_time):
+        dt=min(solver.stable_time_step() for solver in solvers.values())
+        if end_time is not None:
+            dt=min(dt,end_time-solvers["known"].time)
+        count+=1
+        for name,solver in solvers.items():
+            solver.step(dt)
+            peak[name]=max(peak[name],float(solver.u.abs().max()),float(solver.v.abs().max()))
+    for name,solver in solvers.items():
+        final=1.-solver.alpha
+        centred=final-final.mean()
         fitted=float(((solver.p-solver.p.mean())*centred).sum()/centred.square().sum())
         output[name]=dict(dt_s=dt,pressure_jump_pa=fitted,relative_jump_error=abs(fitted/jump-1.),
-                          spurious_speed_m_s=max(float(solver.u.abs().max()),float(solver.v.abs().max())))
-    return dict(nx=n,radius_m=radius,vertices=vertices,analytic_jump_pa=jump,methods=output)
+                          spurious_speed_m_s=peak[name],shape_l1_m2=float((final-gas).abs().sum())*dx*dy)
+    return dict(nx=n,radius_m=radius,vertices=vertices,steps=count,end_s=solver.time,analytic_jump_pa=jump,methods=output)
 
 
 if __name__=="__main__":
@@ -74,9 +88,14 @@ if __name__=="__main__":
     p.add_argument("--vertices",nargs="+",type=int,default=[2048,4096])
     p.add_argument("--aspect",nargs="+",type=float,default=[1.,1.5])
     p.add_argument("--pressure-step",action="store_true",help="advance one static Young-Laplace step on square grids")
+    duration=p.add_mutually_exclusive_group()
+    duration.add_argument("--end-time",type=float,help="common physical endpoint in seconds for the static comparison")
+    duration.add_argument("--steps",type=int,default=1,help="matched stable projection steps in the static pressure comparison")
     args=p.parse_args()
-    if min(args.cells)<8 or min(args.vertices)<8 or not all(0.<v<=2. for v in args.aspect):
+    if args.end_time is not None and (not np.isfinite(args.end_time) or args.end_time<=0.):
+        p.error("supply a positive finite physical endpoint")
+    if args.steps<1 or min(args.cells)<8 or min(args.vertices)<8 or not all(0.<v<=2. for v in args.aspect):
         p.error("use at least eight cells and vertices and aspect ratios in (0,2]")
-    results=([pressure_step(n,v) for n in args.cells for v in args.vertices] if args.pressure_step else
+    results=([pressure_step(n,v,args.steps,end_time=args.end_time) for n in args.cells for v in args.vertices] if args.pressure_step else
              [run(n,v,a) for n in args.cells for v in args.vertices for a in args.aspect])
     print(json.dumps(results,indent=2,allow_nan=False))
