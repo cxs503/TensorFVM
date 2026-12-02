@@ -2119,3 +2119,20 @@ def test_feedback_time_refinement_keeps_physical_controls_and_warm_start():
         compare([old, dict(new, cpd=16)])
     with pytest.raises(ValueError, match="warm-start"):
         compare([old, dict(new, paired_history=[{"time_s": 2.}, *new["paired_history"][1:]])])
+
+
+def test_contour_height_alignment_recovers_fractional_cell_translation():
+    import numpy as np
+    from scripts.verify_hysing_height_alignment import aligned_error
+    from scripts.verify_hysing_reference_grid import polygon_cell_moments
+
+    # Independent exact rectangle centroid. The translated horizontal edges
+    # each lie inside a cell and neither shift is an integer cell width.
+    bounds = np.array([[.12, .18], [.39, .18], [.39, .57], [.12, .57]])
+    h = .1
+    ref, _ = polygon_cell_moments([bounds], 6, 9, h, h)
+    gas, moment = polygon_cell_moments([bounds + [0., .071]], 6, 9, h, h)
+    row = aligned_error(gas, moment, h, [bounds], ref, (.18+.57)/2)
+    assert row["vertical_shift_m"] == pytest.approx(.071, abs=1.e-14)
+    assert row["raw_l1_m2"] == pytest.approx(2*.27*.071)
+    assert row["aligned_l1_m2"] < 1.e-14

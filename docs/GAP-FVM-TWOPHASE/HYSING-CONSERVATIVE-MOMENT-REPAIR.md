@@ -226,3 +226,21 @@ A carried moment and a moment reconstructed from the same fraction describe equa
 | 8 | Fully reconstructed | 643.81 | 594.06 | 575.61 | 40.399 |
 
 On these 22 shared steps, partial reconstruction produces the smallest error of the three moment treatments against all three terminal reference contours. The fully reconstructed donor gives a lower rise-speed RMS than the half-weight donor. [Common times, gas drift and reference comparisons](artifacts/leg_hysing/blended_donor_feedback.json)
+
+### Separating height and shape at 32 cells per diameter
+
+As a diagnostic at 3 s, translate each published polygon vertically by the difference between its integrated centroid and the numerical centroid. Use the numerical gas first moments in the centroid calculation. The translation keeps every vertex inside the tank and preserves the reference area. Integrate the shifted polygon again on the original grid before computing cell-fraction L1. The shift is fixed by the centroid, without fitting the L1 error. The absolute-position errors remain the benchmark observations.
+
+| Donor | Reference | Vertical shift (mm) | Absolute-position error (cm²) | Height-aligned error (cm²) |
+|---|---|---:|---:|---:|
+| Native PLIC | TP2D | +4.90 | 88.29 | 76.18 |
+| Native PLIC | FreeLIFE | +17.34 | 182.11 | 243.64 |
+| Native PLIC | MooNMD | +4.47 | 96.15 | 103.35 |
+| Carried moments | TP2D | +3.12 | 128.57 | 92.45 |
+| Carried moments | FreeLIFE | +15.56 | 205.10 | 190.69 |
+| Carried moments | MooNMD | +2.68 | 100.82 | 84.65 |
+| Youngs moments | TP2D | +5.32 | 92.17 | 82.74 |
+| Youngs moments | FreeLIFE | +17.76 | 183.58 | 245.96 |
+| Youngs moments | MooNMD | +4.89 | 96.66 | 109.25 |
+
+With Youngs donors, matching the FreeLIFE centroid raises the contour error by 62.38 cm². Bulk height correction alone cannot reconcile those outlines. Carried moments give a closer height-aligned shape against FreeLIFE and MooNMD, although their error at the original position was larger. Reproduce with `python scripts/verify_hysing_height_alignment.py "$FEATFLOW" RUN.json COUPLED_CHECKPOINT.pt`. The comparison verifies the original source digests, terminal observations and unshifted contour errors. [Full state comparisons and integrated reference areas](artifacts/leg_hysing/height_aligned_contours_32.json)
