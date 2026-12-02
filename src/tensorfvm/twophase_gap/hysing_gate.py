@@ -335,14 +335,19 @@ def gas_inventory_below(alpha, dx, dy, cut):
                 peak_gas_fraction_below_cut=float(gas[below].max()))
 
 
-def interface_geometry(alpha: torch.Tensor, dx: float, dy: float) -> dict:
-    """Measure the cell-centred 0.5 contour, retaining each closed loop."""
+def interface_contours(alpha: torch.Tensor, dx: float, dy: float):
+    """Return every cell-centred 0.5 contour in physical coordinates."""
     from contourpy import contour_generator
 
     ny, nx = alpha.shape
     x = (np.arange(nx) + 0.5) * dx
     y = (np.arange(ny) + 0.5) * dy
-    lines = contour_generator(x=x, y=y, z=alpha.detach().cpu().numpy()).lines(0.5)
+    return contour_generator(x=x, y=y, z=alpha.detach().cpu().numpy()).lines(0.5)
+
+
+def interface_geometry(alpha: torch.Tensor, dx: float, dy: float) -> dict:
+    """Measure the cell-centred 0.5 contour, retaining each closed loop."""
+    lines = interface_contours(alpha, dx, dy)
     if not lines:
         raise ValueError("no bubble interface at level 0.5")
     points = np.concatenate(lines)

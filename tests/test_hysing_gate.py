@@ -790,3 +790,20 @@ def test_paired_initialization_rejects_different_late_transport_settings(key, ch
     variant[key] = changed
     with pytest.raises(ValueError, match="only the initial disk"):
         compare({16:control}, {16:variant})
+
+
+def test_directed_polyline_distance_uses_segment_interiors_and_arc_weights():
+    import numpy as np
+    from scripts.verify_hysing_contour_distance import directed_distance
+
+    target = [np.array([[0., 0.], [2., 0.]])]
+    traces = [np.array([[.2, 1.], [.2, 1.], [1.2, 1.]]), np.array([[0., 3.], [2., 3.]])]
+    result = directed_distance(traces, target, .07)
+    assert abs(result["mean_m"]-7./3.) < 1.e-12
+    assert result["maximum_m"] == 3.
+    # On a vertical segment intersecting the target, the true distance
+    # increases linearly to one at the tip.
+    ramp = directed_distance([np.array([[1., 0.], [1., 1.]])], target, .08)
+    assert abs(ramp["mean_m"]-.5) < 1.e-12
+    assert ramp["maximum_m"] < 1. <= ramp["maximum_upper_m"]+1.e-14
+    assert ramp["maximum_upper_m"]-ramp["maximum_m"] <= .04

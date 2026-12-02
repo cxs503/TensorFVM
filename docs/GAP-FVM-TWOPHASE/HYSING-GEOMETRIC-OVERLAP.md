@@ -15,6 +15,26 @@ The Youngs PLIC cut places gas on one side of a line in each mixed cell. The ref
 
 The flux-corrected momentum variant has also been compared against all three terminal contours using this same integration. [Momentum transport and Hysing terminal shape](CAPILLARY-MOMENTUM-TRANSPORT.md#hysing-case-2-terminal-shape)
 
+## Distance between terminal contours
+
+At 3 s, measure the shortest Euclidean distance from each sampled point on one outline to any segment of the other. The solver outline includes every component of the cell-centred liquid-fraction 0.5 contour. Each reference uses its digitized traces with the same straight closing chords used for overlap. Segment midpoints are at most 0.5 mm apart; their contributions to the mean are weighted by arc length. For a source subsegment of length ℓ the maximum cannot exceed its midpoint distance plus ℓ/2, so the sampled maximum is within 0.25 mm of the continuous directed maximum for these polylines.
+
+The last column puts the reference itself through exact cell averaging on the solver grid, then extracts its 0.5 contour. This measures how much the observation can shift a correctly located reference interface. The matched-grid control uses each group's own outline. All table entries are in millimetres. [Per-trace means, maximum-distance bounds, coordinates and source links](artifacts/leg_hysing/interface_distances.json)
+
+| Cells per diameter | Reference | Mean reference to solver | Maximum reference to solver | Maximum solver to reference | Maximum reference to own grid contour |
+|---:|---|---:|---:|---:|---:|
+| 16 | TP2D | 25.19 | 117.55 | 136.98 | 60.14 |
+| 16 | FreeLIFE | 35.14 | 150.45 | 61.41 | 173.04 |
+| 16 | MooNMD | 23.70 | 89.39 | 56.44 | 290.65 |
+| 32 | TP2D | 12.53 | 72.91 | 39.47 | 43.68 |
+| 32 | FreeLIFE | 35.70 | 150.65 | 23.00 | 69.64 |
+| 32 | MooNMD | 32.97 | 150.91 | 14.76 | 103.61 |
+| 64 | TP2D | 38.22 | 348.24 | 6.92 | 36.53 |
+| 64 | FreeLIFE | 90.70 | 379.28 | 9.88 | 12.36 |
+| 64 | MooNMD | 58.59 | 288.58 | 17.38 | 20.97 |
+
+At 64 cells, the two TP2D satellite boundaries are on average 327.88 and 327.29 mm from the closest numerical interface. The corresponding means for their own grid-sampled contours are 0.64 and 0.68 mm. The main TP2D boundary has a mean distance of only 3.50 mm to the numerical interface. The reverse maximum, 6.92 mm over the entire numerical contour, illustrates why checking only the computed interface can miss the absent satellites.
+
 ## Disagreement between the independent contours
 
 For each pair, integrate the union of both sets of digitized polygons and recover the common area by inclusion-exclusion. Grid faces split the integration intervals without approximating the polygon boundaries.
@@ -64,6 +84,7 @@ Use the Lethe checkout at revision `156cc051038a296fb16897f1a942c54d6b3b44ba`. S
 
 ```sh
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_hysing_contour_distance.py "$LETHE" --cpd 16 32 64
 python scripts/verify_hysing_geometric_overlap.py "$LETHE" --cpd 16 32 --pressure-preconditioner jacobi
 python scripts/verify_hysing_geometric_overlap.py "$LETHE" --reference-pairs
 python scripts/verify_hysing_geometric_overlap.py "$LETHE" --reference-control --cpd 16 32 64 128
