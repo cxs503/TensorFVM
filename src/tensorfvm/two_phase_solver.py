@@ -241,12 +241,16 @@ class TwoPhaseConfig:
     reconstruct_counterflow: bool = False
     #: Use phase-weighted swept centroids for the two opposed donor traces.
     swept_mass_centroids: bool = False
+    #: Radius in cells of the local facet curvature fit (one or two).
+    csf_facet_radius: int = 2
 
     @property
     def uses_plic_momentum(self):
         return self.momentum_advection_scheme in ("plic_mass", "plic_fct")
 
     def __post_init__(self):
+        if type(self.csf_facet_radius) is not int or self.csf_facet_radius not in (1, 2):
+            raise ValueError("csf_facet_radius must be one or two cells")
         if not .5 <= self.viscous_theta <= 1. or (self.viscous_theta != 1. and not self.implicit_viscous_stress):
             raise ValueError("viscous_theta must be in [0.5, 1] and requires implicit stress when below 1")
         if self.implicit_viscous_stress and not self.conservative_viscous_stress:
@@ -924,7 +928,8 @@ class TwoPhaseSolver:
                 smoothing=getattr(self.tp, 'csf_smoothing', 3),
                 curvature=getattr(self.tp, 'csf_curvature', 'divergence'),
                 right_angle_sidewalls=self.tp.csf_right_angle_sidewalls,
-                mixed_cell_weighting=self.tp.csf_mixed_cell_weighting)
+                mixed_cell_weighting=self.tp.csf_mixed_cell_weighting,
+                facet_radius=self.tp.csf_facet_radius)
         f = self.props.csf(self.alpha, self.dx, self.dy)      # (ny, nx, 2)
         f_u = 0.5 * (f[:, :-1, 0] + f[:, 1:, 0])
         f_v = 0.5 * (f[:-1, :, 1] + f[1:, :, 1])

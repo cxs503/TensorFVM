@@ -315,8 +315,8 @@ def _enclosed_interface(alpha, radius):
 
 
 def facet_normal_curvature(alpha, dx, dy, *, smoothing=3, oriented=False, preserve_enclosed=False, phase_moments=None,
-                           align_moment_normals=False):
-    """Fit the variation of PLIC unit normals with position on a local 5×5 patch.
+                           align_moment_normals=False, facet_radius=2):
+    """Fit the variation of PLIC unit normals on a 3×3 or 5×5 patch.
 
     On a circle the difference of two outward unit normals is exactly the
     signed curvature times the displacement between their points. Subtracting
@@ -334,6 +334,8 @@ def facet_normal_curvature(alpha, dx, dy, *, smoothing=3, oriented=False, preser
     """
     from .vof_plic import moment_aligned_normal, plane_constant, reconstruct
 
+    if type(facet_radius) is not int or facet_radius not in (1, 2):
+        raise ValueError("facet_radius must be one or two cells")
     if align_moment_normals and phase_moments is None:
         raise ValueError("moment-normal alignment requires phase moments")
     normal, cut = reconstruct(alpha, method="elvira")
@@ -372,9 +374,10 @@ def facet_normal_curvature(alpha, dx, dy, *, smoothing=3, oriented=False, preser
     weight = torch.where((alpha > 1.e-12) & (alpha < 1. - 1.e-12), weight, 0.)
     norm = torch.hypot(nx / sx, ny / sy)
     fields = torch.stack((weight, mx, my, nx / (norm * sx), ny / (norm * sy)))
-    padded = torch.nn.functional.pad(fields, (2, 2, 2, 2))
-    w, x, y, u, v = padded.unfold(1, 5, 1).unfold(2, 5, 1).unbind(0)
-    shifts = torch.arange(-2, 3, dtype=x.dtype, device=x.device)
+    width = 2 * facet_radius + 1
+    padded = torch.nn.functional.pad(fields, (facet_radius,) * 4)
+    w, x, y, u, v = padded.unfold(1, width, 1).unfold(2, width, 1).unbind(0)
+    shifts = torch.arange(-facet_radius, facet_radius + 1, dtype=x.dtype, device=x.device)
     x = x + sx * shifts
     y = y + sy * shifts[:, None]
     if oriented or preserve_enclosed:

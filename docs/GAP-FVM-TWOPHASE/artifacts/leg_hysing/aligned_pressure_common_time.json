@@ -74,5 +74,43 @@
         "shape_l1_m2": 2.6580734144254545e-07
       }
     }
+  },
+  {
+    "nx": 128,
+    "radius_m": 0.213,
+    "vertices": 4096,
+    "steps": 23,
+    "end_s": 0.07,
+    "analytic_jump_pa": 9.2018779342723,
+    "methods": {
+      "known": {
+        "dt_s": 0.0015521579321969708,
+        "pressure_jump_pa": 9.2018779342723,
+        "relative_jump_error": 0.0,
+        "spurious_speed_m_s": 1.482204550059274e-17,
+        "shape_l1_m2": 1.8898760891121534e-19
+      },
+      "elvira": {
+        "dt_s": 0.0015521579321969708,
+        "pressure_jump_pa": 9.143273191702256,
+        "relative_jump_error": 0.00636878069766289,
+        "spurious_speed_m_s": 0.000726779261682292,
+        "shape_l1_m2": 5.238845099159699e-06
+      },
+      "moments": {
+        "dt_s": 0.0015521579321969708,
+        "pressure_jump_pa": 7.069146654477191,
+        "relative_jump_error": 0.2317713074471216,
+        "spurious_speed_m_s": 0.03595123972117449,
+        "shape_l1_m2": 0.00013935449884973122
+      },
+      "aligned": {
+        "dt_s": 0.0015521579321969708,
+        "pressure_jump_pa": 9.202224245710585,
+        "relative_jump_error": 3.7634865487135016e-05,
+        "spurious_speed_m_s": 1.0908183447195634e-05,
+        "shape_l1_m2": 1.1036158199197999e-07
+      }
+    }
   }
 ]

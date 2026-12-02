@@ -1446,3 +1446,15 @@ def test_opposed_moment_normals_recover_volume_fraction_curvature():
     torch.testing.assert_close(observed,reference,atol=2.e-12,rtol=1.e-12)
     with pytest.raises(ValueError,match="requires phase moments"):
         facet_normal_curvature(alpha,.04,.06,align_moment_normals=True)
+
+
+def test_analytic_ellipse_reference_and_compact_curvature_fit():
+    import numpy as np
+    from scripts.verify_ellipse_facet_curvature import ellipse_arcs,run
+
+    _,length,turn=ellipse_arcs(64,(.28,.28),.37)
+    np.testing.assert_allclose(length.sum(),2.*np.pi*.28,rtol=2.e-14)
+    np.testing.assert_allclose(turn,length/.28,atol=1.e-14)
+    report=run(64,4.,31.,2048)
+    assert abs(report["integrated_turn_rad"]-2.*np.pi)<1.e-12
+    assert report["methods"]["aligned_local"]["relative_l1"]<.6*report["methods"]["aligned"]["relative_l1"]

@@ -17,6 +17,7 @@ The known-curvature control supplies analytic surface tension. ELVIRA infers the
 | 128 | 0.02489 | known | 0 | 1.469e-17 | 1.8899e-15 |
 | 128 | 0.02489 | elvira | 0.86521 | 0.00062536 | 0.012239 |
 | 128 | 0.02489 | moments | 26.837 | 0.019982 | 0.26368 |
+| 128 | 0.02489 | aligned | 0.0043958 | 7.9161e-06 | 0.00024768 |
 
 On the 32 grid the direct moment method loses the initial equilibrium accuracy over the eight steps. The first-step circle result alone therefore understates the accumulated pressure and shape error.
 
@@ -40,6 +41,10 @@ Repeat the static test with a final truncated step on every mesh to reach exactl
 | 64 | 8 | elvira | 0.69458 | 0.001292 | 0.13077 |
 | 64 | 8 | moments | 29.696 | 0.015104 | 0.81571 |
 | 64 | 8 | aligned | 0.016657 | 2.7783e-05 | 0.0026581 |
+| 128 | 23 | known | 0 | 1.4822e-17 | 1.8899e-15 |
+| 128 | 23 | elvira | 0.63688 | 0.00072678 | 0.052388 |
+| 128 | 23 | moments | 23.177 | 0.035951 | 1.3935 |
+| 128 | 23 | aligned | 0.0037635 | 1.0908e-05 | 0.0011036 |
 
 [Measurements](artifacts/leg_hysing/aligned_pressure_common_time.json)
 
@@ -53,5 +58,8 @@ Apply the same directional weighting to the Case 2 moment feedback branch from 2
 | 16 | TP2D | 233.3582 | 71.5916 | 0.00022411 |
 | 16 | FreeLIFE | 260.7383 | 58.6941 | 0.0002882 |
 | 16 | MooNMD | 188.5885 | 58.3914 | 0.00021058 |
+| 32 | TP2D | 86.0964 | 38.2808 | 4.0268e-05 |
+| 32 | FreeLIFE | 179.8514 | 64.3318 | 7.636e-05 |
+| 32 | MooNMD | 90.1681 | 34.1381 | 4.3232e-05 |
 
 [Measurements](artifacts/leg_hysing/aligned_capillary_hysing.json)
