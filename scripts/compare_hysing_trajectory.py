@@ -32,7 +32,8 @@ class VolumeFluxControl(TwoPhaseSolver):
     """Phase-first projection with identical dual-grid donors and volume weighting."""
 
     def _plic_momentum_increment(self, u, v, dt, rho_u, rho_v):
-        return self._dual_upwind_increment(u, v, u*(dt/self.dx), v*(dt/self.dy), 1., 1.)
+        return self._split_dual_increment(u, v, u*(dt/self.dx), v*(dt/self.dy),
+                                          self.alpha.new_ones(self.alpha.shape), 1., 1.)
 
 
 def compare(case, cpd, references, shape_reference=None, *, conservative_stress=False, curvature="divergence",

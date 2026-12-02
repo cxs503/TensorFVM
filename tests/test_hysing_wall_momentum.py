@@ -188,3 +188,15 @@ def test_failed_mass_projection_can_be_retried(monkeypatch):
     assert s.plic_flux_ledger == {}
     s.step(dt)
     assert s.time == dt and s._plic_sweeps == 1
+
+
+@pytest.mark.parametrize("order", ["xy", "yx"])
+@pytest.mark.parametrize("flow", ["diagonal", "vortex"])
+def test_split_dual_packet_preserves_momentum_and_extrema(order, flow):
+    from scripts.verify_density_contact import transported_packet
+
+    packet = transported_packet(order, flow)
+    for component in packet["components"].values():
+        assert abs(component["relative_momentum_change"]) < 1e-14
+        assert component["minimum"] >= -1e-14
+        assert component["maximum"] <= 1. + 1e-14

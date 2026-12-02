@@ -101,6 +101,8 @@ if __name__ == "__main__":
     parser.add_argument("--exact-disc", action="store_true", help="use disk/cell intersections at initialization")
     parser.add_argument("--mass-momentum", action="store_true", help="advect momentum with the PLIC mass flux")
     args = parser.parse_args()
+    if args.mass_momentum and args.vof_scheme != "plic":
+        parser.error("--mass-momentum requires --vof-scheme plic")
     if not math.isfinite(args.duration) or args.duration <= 0:
         parser.error("duration must be finite and positive")
     runs = [compare(case, n, args.duration, args.vof_scheme, conservative_stress=args.conservative_stress,

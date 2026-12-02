@@ -552,7 +552,8 @@ def advect_plic(
         by cell volume (``gas_flux_x``, ``gas_flux_y``). Positive flux points
         along the positive coordinate. The local gas change equals minus
         their discrete differences plus ``gas_compression`` and
-        ``gas_bounds_change``. All four arrays refer to this step.
+        ``gas_bounds_change``. The ledger also records ``first_axis`` and
+        ``first_sweep_alpha`` for momentum transport on the same sweeps.
     diagnostics : dict, optional
         Filled with ``sweeps`` (per-sweep clipped volume, ``|ΔV|/Σα``) and
         ``final_imbalance`` when ``conservative_bounds`` is on.
@@ -580,7 +581,8 @@ def advect_plic(
     compression = (a >= .5).to(a.dtype) if split_compression else None
     target = float(a.sum()) if conservative_bounds else None
     moved = []
-    for axis in (1, 0) if order == "xy" else (0, 1):
+    axes = (1, 0) if order == "xy" else (0, 1)
+    for axis in axes:
         faces, spacing = (uu, dx) if axis == 1 else (vv, dy)
         swept = _sweep_impl(a, faces, dt, spacing, axis, strict=not conservative_bounds,
                             ledger=ledger, reconstruction=reconstruction)
@@ -603,6 +605,9 @@ def advect_plic(
             a = bounded
         else:
             a = swept
+        if ledger is not None and axis == axes[0]:
+            ledger["first_axis"] = axis
+            ledger["first_sweep_alpha"] = a
     if conservative_bounds and diagnostics is not None:
         diagnostics["sweeps"] = moved
         diagnostics["final_imbalance"] = abs(float(a.sum()) - target) / max(target, 1e-300)

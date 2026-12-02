@@ -1293,30 +1293,48 @@ class TwoPhaseSolver:
         mx = liquid * (u * (dt/self.dx) - gx) + gas * gx
         my = liquid * (v * (dt/self.dy) - gy) + gas * gy
 
-        return self._dual_upwind_increment(u, v, mx, my, rho_u, rho_v)
+        alpha_mid = self.plic_flux_ledger["first_sweep_alpha"]
+        mid = mixture_density(alpha_mid, liquid, gas)
+        return self._split_dual_increment(u, v, mx, my, mid, rho_u, rho_v)
 
-    @staticmethod
-    def _dual_upwind_increment(u, v, mx, my, rho_u, rho_v):
-        """Convert integrated primal fluxes to donor increments on both dual grids."""
-        def influx(left, right, west, centre, east):
-            return left.clamp_min(0.)*(west-centre) - right.clamp_max(0.)*(east-centre)
+    def _split_dual_increment(self, u, v, mx, my, mid, rho_u, rho_v):
+        """Use the PLIC sweep order and intermediate face masses for the donors."""
+        first = self.plic_flux_ledger["first_axis"]
+        mid_u = 0.5*(mid[:, :-1] + mid[:, 1:])
+        mid_v = 0.5*(mid[:-1] + mid[1:])
+        # A dual face lies midway between two primal faces. The average of
+        # their integrated mass fluxes is shared by both adjacent dual cells.
+        dual_u = (0.5*(my[:, :-1]+my[:, 1:]), 0.5*(mx[:, :-1]+mx[:, 1:]))
+        dual_v = (0.5*(my[:-1]+my[1:]), 0.5*(mx[:-1]+mx[1:]))
 
-        # u volumes join two x-adjacent half cells, v volumes two y-adjacent
-        # halves. The normal mass flux vanishes along each impermeable wall.
-        ux = 0.5 * (mx[:, :-1] + mx[:, 1:])
-        uy = 0.5 * (my[:, :-1] + my[:, 1:])
-        vx = 0.5 * (mx[:-1] + mx[1:])
-        vy = 0.5 * (my[:-1] + my[1:])
-        uc, vc = u[:, 1:-1], v[1:-1]
-        us = torch.cat((uc[:1], uc[:-1]), dim=0)
-        un = torch.cat((uc[1:], uc[-1:]), dim=0)
-        vw = torch.cat((vc[:, :1], vc[:, :-1]), dim=1)
-        ve = torch.cat((vc[:, 1:], vc[:, -1:]), dim=1)
-        du = influx(ux[:, :-1], ux[:, 1:], u[:, :-2], uc, u[:, 2:])
-        du += influx(uy[:-1], uy[1:], us, uc, un)
-        dv = influx(vx[:, :-1], vx[:, 1:], vw, vc, ve)
-        dv += influx(vy[:-1], vy[1:], v[:-2], vc, v[2:])
-        return du / rho_u, dv / rho_v
+        def transport(field, component, fluxes, mass_mid, mass_final):
+            interior = (slice(None), slice(1, -1)) if component == 1 else (slice(1, -1), slice(None))
+
+            def donor_influx(state, axis):
+                flux = fluxes[axis].transpose(0, axis)
+                centre = state[interior].transpose(0, axis)
+                if axis == component:
+                    full = state.transpose(0, axis)
+                    lower, upper = full[:-2], full[2:]
+                else:
+                    lower = torch.cat((centre[:1], centre[:-1]), dim=0)
+                    upper = torch.cat((centre[1:], centre[-1:]), dim=0)
+                return (flux[:-1].clamp_min(0.)*(lower-centre)
+                        - flux[1:].clamp_max(0.)*(upper-centre)).transpose(0, axis)
+
+            delta = donor_influx(field, first) / mass_mid
+            interim = field.clone()
+            interim[interior] = field[interior] + delta
+            second = 1-first
+            # Directional mass sources carry the step-start velocity in
+            # both sweeps so their momentum cancels for solenoidal flow.
+            source = mass_final - mass_mid + fluxes[second].diff(dim=second)
+            # Reconstruct the actual rounded intermediate velocity change.
+            delta = interim[interior] - field[interior]
+            return delta + (donor_influx(interim, second) - source*delta)/mass_final
+
+        return (transport(u, 1, dual_u, mid_u, rho_u),
+                transport(v, 0, dual_v, mid_v, rho_v))
 
     def _projection_step(self, dt: float) -> dict:
         """Chorin projection step for two-phase flow on staggered MAC grid.

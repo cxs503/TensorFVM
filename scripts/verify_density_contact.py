@@ -89,10 +89,53 @@ def coupled_predictor(ratio, courant, axis):
                 max_local_error_over_liquid_momentum=float(error.abs().max()/ratio))
 
 
+def transported_packet(order, flow):
+    """Test the dual transport operator with prescribed divergence-free phase fluxes."""
+    n = 20
+    config = TwoPhaseConfig(enabled=True, rho_liquid=1000., rho_gas=1., top_atmosphere=False,
+                            sealed_pressure_gauge=True, hysing_walls=True, vof_scheme="plic",
+                            momentum_advection=True, momentum_advection_scheme="plic_mass")
+    solver = TwoPhaseSolver(GridConfig(nx=n, ny=n), config)
+    a = torch.zeros_like(solver.alpha)
+    a[6:14, 6:14] = 1.
+    if flow == "diagonal":
+        u, v = torch.ones_like(solver.u), torch.ones_like(solver.v)
+    else:
+        nodes = torch.arange(n+1, dtype=a.dtype) * (torch.pi/n)
+        psi = nodes.sin().square()[:, None] * nodes.sin().square()[None, :]
+        u, v = psi.diff(dim=0)/solver.dy, -psi.diff(dim=1)/solver.dx
+    dt = 0.35*solver.dx/max(u.abs().max().item(), v.abs().max().item())
+    ledger = solver.plic_flux_ledger
+    moved = advect_plic(a, u, v, dt, solver.dx, solver.dy, order=order,
+                        conservative_bounds=True, split_compression=True, flux_ledger=ledger)
+    mx = 1000.*(u*(dt/solver.dx) - ledger["gas_flux_x"]) + ledger["gas_flux_x"]
+    my = 1000.*(v*(dt/solver.dy) - ledger["gas_flux_y"]) + ledger["gas_flux_y"]
+    mid = 1. + 999.*ledger["first_sweep_alpha"]
+    rho, rho0 = 1.+999.*moved, 1.+999.*a
+    ru, rv = 0.5*(rho[:, :-1]+rho[:, 1:]), 0.5*(rho[:-1]+rho[1:])
+    # Compact velocity data keep both open cross-section momentum fluxes
+    # zero. A checkerboard excites both donor directions at the material jump.
+    y, x = torch.meshgrid(torch.arange(n), torch.arange(n), indexing="ij")
+    packet = (x+y).remainder(2) * (x>=3) * (x<n-3) * (y>=3) * (y<n-3)
+    pu, pv = torch.zeros_like(u), torch.zeros_like(v)
+    pu[:, :-1], pv[:-1] = packet, packet
+    du, dv = solver._split_dual_increment(pu, pv, mx, my, mid, ru, rv)
+    rows = {}
+    for name, old, delta, mass, old_mass in (
+            ("u", pu[:, 1:-1], du, ru, 0.5*(rho0[:, :-1]+rho0[:, 1:])),
+            ("v", pv[1:-1], dv, rv, 0.5*(rho0[:-1]+rho0[1:]))):
+        new = old + delta
+        before = (old_mass*old).sum()
+        rows[name] = dict(minimum=float(new.min()), maximum=float(new.max()),
+                          relative_momentum_change=float((mass*new).sum()/before - 1.))
+    return dict(order=order, flow=flow, components=rows)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.parse_args()
     runs = [measure(r, c, order) for r in (1., 10., 1000.) for c in (-0.25, 0.25) for order in (1, 2)]
     coupled = [coupled_predictor(r, c, axis) for r in (1., 10., 1000.)
                for c in (-0.25, 0.25) for axis in ("x", "y")]
-    print(json.dumps(dict(runs=runs, plic_mass_predictor=coupled), indent=2, allow_nan=False))
+    packets = [transported_packet(order, flow) for order in ("xy", "yx") for flow in ("diagonal", "vortex")]
+    print(json.dumps(dict(runs=runs, plic_mass_predictor=coupled, packets=packets), indent=2, allow_nan=False))
