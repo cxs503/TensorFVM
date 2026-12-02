@@ -2136,3 +2136,27 @@ def test_contour_height_alignment_recovers_fractional_cell_translation():
     assert row["vertical_shift_m"] == pytest.approx(.071, abs=1.e-14)
     assert row["raw_l1_m2"] == pytest.approx(2*.27*.071)
     assert row["aligned_l1_m2"] < 1.e-14
+
+
+def test_physical_donor_relaxation_agrees_for_subdivided_frozen_interval():
+    import copy
+    import math
+    import torch
+    from tensorfvm.twophase_gap import make_hysing_solver
+    from scripts.verify_hysing_moment_feedback import FeedbackSolver, plic_moments
+
+    solver = make_hysing_solver(2, 8, "plic", solver_type=FeedbackSolver, mass_momentum=True)
+    solver.mode = "moments"
+    solver.reconstruct_transport_moments = True
+    solver.donor_relaxation_time_s = .025
+    target = plic_moments(solver.alpha)
+    assert target.abs().max() > 0.
+    solver.moments = torch.zeros_like(target)
+    initial = solver.alpha.clone()
+    for steps in ((.02,), (.003, .007, .01)):
+        branch = copy.deepcopy(solver)
+        branch.plic_flux_ledger = {}
+        for dt in steps:
+            branch._advect_vof(dt)
+        torch.testing.assert_close(branch.alpha, initial, atol=1.e-14, rtol=0.)
+        torch.testing.assert_close(branch.moments, (1 - math.exp(-.8))*target, atol=1.e-13, rtol=0.)

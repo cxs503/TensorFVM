@@ -247,3 +247,9 @@ As a diagnostic at 3 s, translate each published polygon vertically by the diffe
 | Youngs moments | MooNMD | +4.89 | 96.66 | 109.25 |
 
 With Youngs donors, matching the FreeLIFE centroid raises the contour error by 62.38 cm². Bulk height correction alone cannot reconcile those outlines. Carried moments give a closer height-aligned shape against FreeLIFE and MooNMD, although their error at the original position was larger. Reproduce with `python scripts/verify_hysing_height_alignment.py "$FEATFLOW" RUN.json COUPLED_CHECKPOINT.pt`. The comparison verifies the original source digests, terminal observations and unshifted contour errors. [Full state comparisons and integrated reference areas](artifacts/leg_hysing/height_aligned_contours_32.json)
+
+### Donor relaxation in physical time
+
+A fixed reconstruction weight is applied once per coupled step. To keep the relaxation rate fixed when changing step size, use `--donor-relaxation-time-s TAU`. For an accepted step of duration Δt the reconstructed fraction of the donor moment is 1 − exp(−Δt/τ). For a frozen target, subdividing the time interval gives exactly the same final moment. A regression checks that result through the geometric phase transport with zero advection. The choice τ = 0.025 s serves as a sensitivity control.
+
+At eight cells per diameter, the 22 accepted steps from 2 to 3 s give weights between 0.757 and 0.871. The resulting TP2D, FreeLIFE and MooNMD errors are 625.31, 572.99 and 586.14 cm², compared with 643.76, 593.74 and 575.53 cm² for full reconstruction on the same steps. The rise-speed RMS increases from 40.394 to 41.782 mm/s. [Accepted times, reference errors and flux budgets](artifacts/leg_hysing/relaxed_donor_feedback.json)

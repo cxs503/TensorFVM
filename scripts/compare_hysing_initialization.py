@@ -102,6 +102,8 @@ def compare_phase_runs(sampled, integrated, directory):
         raise ValueError("inconsistent phase curvature")
     if sampled.get("phase_subcycles", 1) != integrated.get("phase_subcycles", 1):
         raise ValueError("inconsistent number of phase subcycles")
+    if sampled.get("donor_relaxation_time_s") != integrated.get("donor_relaxation_time_s"):
+        raise ValueError("inconsistent donor relaxation time")
     if sampled.get("reconstruction_weight") != integrated.get("reconstruction_weight"):
         raise ValueError("inconsistent donor reconstruction weight")
     if sampled.get("donor_volume_fit") != integrated.get("donor_volume_fit"):
