@@ -20,6 +20,7 @@ All runs use flux-corrected PLIC momentum, Youngs reconstruction and AMG pressur
 | 1 | 16 | explicit | 1 | 424 | 2.578 | 3.076 |
 | 1 | 16 | implicit | 1 | 424 | 2.382 | 2.984 |
 | 1 | 16 | implicit | 0.5 | 847 | 2.324 | 2.628 |
+| 1 | 32 | explicit | 1 | 1338 | 0.707 | 0.935 |
 | 1 | 32 | implicit | 1 | 1197 | 0.695 | 0.865 |
 | 1 | 32 | implicit | 0.5 | 2394 | 0.651 | 0.872 |
 | 2 | 8 | explicit | 1 | 776 | 8.949 | 21.376 |
@@ -28,8 +29,10 @@ All runs use flux-corrected PLIC momentum, Youngs reconstruction and AMG pressur
 | 2 | 16 | explicit | 1 | 3007 | 4.480 | 5.349 |
 | 2 | 16 | implicit | 1 | 147 | 2.856 | 5.731 |
 | 2 | 16 | implicit | 0.5 | 286 | 3.738 | 5.644 |
+| 2 | 32 | explicit | 1 | 11881 | 5.761 | 3.508 |
 | 2 | 32 | implicit | 1 | 350 | 5.219 | 3.848 |
 | 2 | 32 | implicit | 0.5 | 697 | 5.456 | 3.617 |
+| 2 | 64 | implicit | 1 | 965 | 4.632 | 4.144 |
 
 ## CPU cost to 0.5 s in Case 2
 
@@ -43,7 +46,7 @@ Each solver advances exactly to 0.5 s. Times are mean process CPU seconds on one
 
 ## Terminal gas distribution in Case 2
 
-Skirt Jaccard is the common gas area divided by the union area below y = 0.8125 m at 3 s. The three digitized reference regions are integrated independently. The smaller implicit step uses half the stable step throughout. The contour comparisons use the scheduled observation times of the drainage benchmark. Agreement of bulk trajectories alone cannot resolve the satellite positions.
+Skirt Jaccard is the common gas area divided by the union area below y = 0.8125 m at 3 s. The three digitized reference regions are integrated independently. The reduced implicit steps use the indicated fraction of the stable step throughout. The contour comparisons use the scheduled observation times of the drainage benchmark. Agreement of bulk trajectories alone cannot resolve the satellite positions.
 
 | Cells per diameter | Explicit or implicit step factor | TP2D | FreeLIFE | MooNMD |
 |---:|---|---:|---:|---:|
@@ -53,7 +56,9 @@ Skirt Jaccard is the common gas area divided by the union area below y = 0.8125 
 | 32 | explicit | 0.01943 | 0.01301 | 0.00812 |
 | 32 | 1 | 0.00000 | 0.01164 | 0.05799 |
 | 32 | 0.5 | 0.00000 | 0.01372 | 0.03382 |
+| 32 | 0.25 | 0.00000 | 0.01199 | 0.02125 |
 | 64 | 1 | 0.00000 | 0.00000 | 0.00000 |
+| 64 | 0.5 | 0.00000 | 0.00000 | 0.00000 |
 
 ## Reproduce
 
@@ -71,7 +76,7 @@ for c in 1 2; do
     python -m tensorfvm.twophase_gap.hysing_trajectory "$ref" --case "$c" --cpd 8 16 32 64 --pressure amg --momentum plic_fct --implicit-viscosity --dt-factor "$factor"
   done
 done
-for factor in 1 .5; do
+for factor in 1 .5 .25; do
   python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 32 64 --pressure-preconditioner amg --geometric-overlap --flux-corrected-momentum --implicit-viscosity --dt-factor "$factor"
 done
 python -m pytest -q tests/test_hysing_wall_momentum.py tests/test_hysing_gate.py tests/test_two_phase_pressure_amg.py
