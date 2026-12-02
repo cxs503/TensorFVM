@@ -1772,6 +1772,11 @@ def test_phase_summary_uses_common_published_window_from_rest():
         summarize_phase_trajectories(methods, frames, tables, trajectory_start=.05)
     summarize_phase_trajectories(methods, frames, tables, trajectory_start=.23)
     assert methods["native"]["trajectory_interval_s"] == [.23,1.]
+    summarize_phase_trajectories(methods, frames, tables, trajectory_start=.23, trajectory_end=.79)
+    assert methods["native"]["trajectory_interval_s"] == [.23,.79]
+    for invalid in (.23, 1.01):
+        with pytest.raises(ValueError, match="trajectory end"):
+            summarize_phase_trajectories(methods, frames, tables, trajectory_start=.23, trajectory_end=invalid)
     for data in methods["native"]["trajectory_errors"].values():
         assert data["centroid_y_m"]["rms"] < 1.e-15
 

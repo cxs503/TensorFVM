@@ -90,3 +90,18 @@ for steps in 1 2 4; do
     python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 8 --start 2 --paired-phase --material-momentum --exact-disc --phase-curvature height_parabola --window-fluxes --phase-subcycles "$steps"
 done
 ```
+
+## Four-grid comparison immediately after the 2 s warm start
+
+For Case 2, integrate the distance of the computed rise speed from the three published speed histories over the common interval [2.0, 2.1] s. Use linear interpolation at the two endpoints and split the integral at reference crossings. All runs use the native time step, exact initial disc, material momentum transport, height/parabola curvature and one phase substep. The 64-cell observations come from accepted coupled steps saved during the longer run.
+
+| Cells per initial diameter | Moment transport speed RMS (mm/s) | Native PLIC speed RMS (mm/s) | Moment transport centroid height RMS (mm) |
+|---:|---:|---:|---:|
+| 8 | 31.301 | 31.559 | 8.822 |
+| 16 | 15.529 | 15.307 | 0.000 |
+| 32 | 0.659 | 0.256 | 0.320 |
+| 64 | 1.567 | 0.900 | 0.000 |
+
+At 64 cells the centroid stays within the reference envelope throughout the short interval. Rise-speed error increases from 32 to 64 cells for both phase schemes. Holding out TP2D, FreeLIFE and MooNMD in turn gives speed RMS distances of 2.105, 0.571 and 2.848 mm/s from the other two codes. Terminal contours require the complete 3 s solution. [Bracketing observations, source hashes and envelope integrals](artifacts/leg_hysing/early_window_four_grids.json)
+
+Recompute from each complete run with `python scripts/compare_hysing_momentum_history.py RUN.json --reference-directory "$FEATFLOW" --trajectory-start 2 --trajectory-end 2.1`. For the archived early observations alone, pass each grid's observations and the three published history tables to `summarize_phase_trajectories` with the same start and end.
