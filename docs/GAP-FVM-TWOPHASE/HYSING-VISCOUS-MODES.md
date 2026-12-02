@@ -37,8 +37,10 @@ Keep facet gravity and Youngs phase transport fixed. Replace the harmonic vertex
 | 32 | 8 | -0.012351 | -0.009555 | -0.009555 |
 | 64 | 6 | +0.001348 | -0.000114 | -0.000114 |
 | 64 | 8 | -0.004173 | -0.002208 | -0.002208 |
+| 128 | 6 | +0.000738 | +0.000099 | +0.000099 |
+| 128 | 8 | -0.001417 | -0.000486 | -0.000486 |
 
-At 64 cells geometric stresses reduce the restoring-mode discrepancy from −0.004173 to −0.002208. For the growing mode they change the error from +0.001348 to −0.000114. On the coarser mesh they increase the growing-mode error. The two stress reconstructions agree to the displayed precision for these smooth perturbations.
+On the 64- and 128-cell meshes geometric stresses reduce both modal errors in magnitude. At 128 cells the restoring-mode error decreases from −0.001417 to −0.000486. Both reconstruction choices agree to the displayed precision for these smooth waves. The 32-cell growing mode gives a larger error under geometric stresses.
 
 ## Reproduce
 

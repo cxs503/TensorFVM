@@ -29,12 +29,16 @@ Normal derivatives come directly from opposing faces. Cross derivatives are aver
 | 16 | 2.2509 | 0.2946 | -0.975 | 0.7424 | +0.096 |
 | 16 | 2.4001 | 0.4256 | -2.137 | 0.7223 | +0.798 |
 | 16 | 2.5000 | 0.5273 | -2.225 | 0.7370 | +0.506 |
+| 32 | 2.0000 | 0.2554 | +1.608 | 0.9983 | -1.054 |
+| 32 | 2.2501 | 0.2493 | +1.768 | 0.7001 | -4.442 |
+| 32 | 2.4001 | 0.4222 | -4.198 | 0.4025 | -1.326 |
+| 32 | 2.5000 | 0.4140 | -4.352 | 0.3883 | -1.640 |
 | 64 | 2.0000 | 0.2579 | +1.720 | 0.9953 | -1.593 |
 | 64 | 2.2500 | 0.2547 | +1.283 | 0.5331 | -5.126 |
 | 64 | 2.4000 | 0.3650 | -0.162 | 0.2184 | -7.952 |
 | 64 | 2.5000 | 0.4007 | -5.176 | 0.1074 | -0.664 |
 
-At 64 cells the selected donor interfaces change from extension at 2.0 and 2.25 s to shortening by 2.4 s. The skirt interfaces shorten at every sampled time and reach −7.95 s⁻¹ at 2.4 s. Both signs persist at the three phase-fraction cutoffs for these observations.
+At 32 and 64 cells, the selected donor interfaces stretch through 2.25 s and shorten by 2.4 s. At 2.4 s the skirt shortening rate changes from −1.33 s⁻¹ on the 32-cell mesh to −7.95 s⁻¹ on the 64-cell mesh. The 16-cell skirt is stretching at this time. These samples show sensitivity to spatial resolution during the retreat.
 
 Passive area-weighted markers also measure gas exiting this fixed skirt on the actual velocity history. [Material transport and spatial quadrature controls](HYSING-MATERIAL-TRANSPORT.md)
 
@@ -45,6 +49,6 @@ export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_hysing_fragment_extension.py
 python scripts/verify_hysing_fragment_extension.py --remap
 python scripts/verify_hysing_fragment_extension.py --remap --steps-per-doubling 1
-python scripts/verify_hysing_interface_strain.py --cpd 16 64
+python scripts/verify_hysing_interface_strain.py --cpd 16 32 64
 python -m pytest -q tests/test_vof_plic_interface.py
 ```
