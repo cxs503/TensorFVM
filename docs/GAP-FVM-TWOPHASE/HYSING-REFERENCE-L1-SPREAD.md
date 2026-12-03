@@ -237,3 +237,27 @@ ref=reference-ff/src/assets/files/bubble2
 python scripts/verify_hysing_pressure_link_history.py "$ref" --case 2 --cpd 48 --mirrored-half --end 3 --terminal-shape --check-against "$d/half_tank_case2_48.json" >/dev/null
 python scripts/verify_hysing_polygon_consensus.py "$ref" "$d/half_tank_case2_48.json" --integration-grid 16 --check-against "$d/half_tank_polygon_consensus_48.json"
 ```
+
+
+## Effect of a one-cell pressure strip on the Case 2 skirt
+
+Restart each mirrored half tank from the same quiescent disk, varying only the interior-face density rule. Integrate speed on the common 0.01–3 s interval. Use reconstructed final contours at 3 s for the skirt below the published cut. Report equal-weight comparisons to the three original FEATFLOW groups, and independently integrate the reference polygons on two partitions.
+
+| Cells/diameter | Pressure link | Steps | Speed RMS to group mean (mm/s) | Mean skirt difference (cm²) | Excess at fixed area (cm²) |
+|---:|---|---:|---:|---:|---:|
+| 24 | arithmetic | 6648 | 2.3815 | 47.595 | 13.567 |
+| 24 | one cell | 6638 | 2.7800 | 55.356 | 23.122 |
+| 32 | arithmetic | 11791 | 3.3374 | 41.724 | 13.547 |
+| 32 | one cell | 11818 | 2.9700 | 37.545 | 7.636 |
+
+[Full trajectories for the pressure-strip runs](artifacts/leg_hysing/half_tank_case2_finite24_32.json) · [Reference-area and placement errors](artifacts/leg_hysing/half_tank_case2_pressure_strip_consensus.json) · [Time-integrated physical observables](artifacts/leg_hysing/half_tank_case2_pressure_strip_spread.json).
+
+Use the reference checkout above. Run once for each resolution.
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+for n in 24 32; do
+  python scripts/verify_hysing_pressure_link_history.py reference-ff/src/assets/files/bubble2 --case 2 --cpd "$n" --mirrored-half --end 3 --terminal-shape --pressure-link-width 1 --check-against "$d/half_tank_case2_finite24_32.json" >/dev/null || exit 1
+done
+```
