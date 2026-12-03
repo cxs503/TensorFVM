@@ -261,3 +261,42 @@ for n in 24 32; do
   python scripts/verify_hysing_pressure_link_history.py reference-ff/src/assets/files/bubble2 --case 2 --cpd "$n" --mirrored-half --end 3 --terminal-shape --pressure-link-width 1 --check-against "$d/half_tank_case2_finite24_32.json" >/dev/null || exit 1
 done
 ```
+
+
+## Three-grid verification of the Case 2 skirt pressure response
+
+Restart each mirrored half tank from the same quiescent disk, varying only the interior-face density rule. Integrate speed on the common 0.01–3 s interval. Use reconstructed final contours at 3 s for the skirt below the published cut. Report equal-weight comparisons to the three original FEATFLOW groups, and independently integrate the reference polygons on two partitions.
+
+| Cells/diameter | Pressure link | Steps | Speed RMS to group mean (mm/s) | Mean skirt difference (cm²) | Excess at fixed area (cm²) |
+|---:|---|---:|---:|---:|---:|
+| 24 | arithmetic | 6648 | 2.3815 | 47.595 | 13.567 |
+| 24 | one cell | 6638 | 2.7800 | 55.356 | 23.122 |
+| 32 | arithmetic | 11791 | 3.3374 | 41.724 | 13.547 |
+| 32 | one cell | 11818 | 2.9700 | 37.545 | 7.636 |
+| 48 | arithmetic | 26648 | 2.9248 | 33.949 | 3.753 |
+| 48 | one cell | 26654 | 3.7331 | 33.199 | 1.603 |
+
+[48-cell pressure-strip trajectory](artifacts/leg_hysing/half_tank_case2_finite48.json) · [Reference-area and placement errors](artifacts/leg_hysing/half_tank_case2_pressure_strip_consensus48.json) · [Time-integrated physical observables](artifacts/leg_hysing/half_tank_case2_pressure_strip_spread48.json).
+
+Use the reference checkout above. Run once for each resolution.
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+for n in 48; do
+  python scripts/verify_hysing_pressure_link_history.py reference-ff/src/assets/files/bubble2 --case 2 --cpd "$n" --mirrored-half --end 3 --terminal-shape --pressure-link-width 1 --check-against "$d/half_tank_case2_finite48.json" >/dev/null || exit 1
+done
+```
+
+At 48 cells per diameter, compare [equal physical windows](artifacts/leg_hysing/half_tank_case2_pressure_strip_late48.json). Each cell in the table gives the signed solver-minus-reference error in centroid speed and gas speed (mm/s).
+
+| Link | Interval (s) | TP2D | FreeLIFE | MooNMD |
+|---|---|---:|---:|---:|
+| arithmetic | 2.25–3 | +4.9761 / +1.6257 | +14.4819 / +10.4277 | +3.9941 / +4.3037 |
+| arithmetic | 2.625–3 | +4.4862 / +2.3190 | +15.7287 / +11.9004 | +4.4811 / +4.8862 |
+| one cell | 2.25–3 | -0.7477 / -4.2109 | +8.7580 / +4.5912 | -1.7298 / -1.5328 |
+| one cell | 2.625–3 | -1.7259 / -3.9802 | +9.5167 / +5.6011 | -1.7309 / -1.4131 |
+
+```bash
+python scripts/compare_hysing_late_windows.py reference-ff/src/assets/files/bubble2 "$d/half_tank_case2_48.json" "$d/half_tank_case2_finite48.json" --check-against "$d/half_tank_case2_pressure_strip_late48.json"
+```
