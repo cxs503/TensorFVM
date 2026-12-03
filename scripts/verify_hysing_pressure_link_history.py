@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from tensorfvm.twophase_gap.hysing_gate import bubble_metrics
+from tensorfvm.twophase_gap.hysing_gate import bubble_metrics, interface_geometry
 from tensorfvm.twophase_gap.hysing_standard import make_hysing_solver, reflect_hysing_half_fields
 if __package__:
     from .verify_hysing_featflow import SOURCE, integrated_history_errors, records
@@ -18,7 +18,7 @@ else:
     from verify_hysing_reference_grid import cell_fractions
 
 
-def run(directory, case, n, width, end, *, terminal_shape=False, mirrored_half=False, curvature="height_parabola"):
+def run(directory, case, n, width, end, *, terminal_shape=False, mirrored_half=False, curvature="height_parabola", raw_contours=False):
     if terminal_shape and (end != 3. or n % 8):
         raise ValueError("terminal outlines require t = 3 s and a grid aligned with the skirt cut")
     solver = make_hysing_solver(case, n, "plic", exact_disc=True, material_momentum=True,
@@ -27,6 +27,7 @@ def run(directory, case, n, width, end, *, terminal_shape=False, mirrored_half=F
                                 symmetry_half_domain=mirrored_half, plic_reflect_x_walls=mirrored_half,
                                 material_right_symmetry=mirrored_half)
     times, observations = [], []
+    raw_history = []
     while True:
         alpha, _, v = (reflect_hysing_half_fields(solver.alpha, solver.u, solver.v) if mirrored_half
                        else (solver.alpha, solver.u, solver.v))
@@ -34,6 +35,10 @@ def run(directory, case, n, width, end, *, terminal_shape=False, mirrored_half=F
         times.append(solver.time)
         observations.append(dict(area_m2=metrics["volume"], centroid_y_m=metrics["yc"],
                                  circularity=metrics["circularity"], rise_velocity_m_s=metrics["rise_velocity"]))
+        if raw_contours:
+            geom = interface_geometry(alpha, solver.dx, solver.dy)
+            raw_history.append(dict(perimeter_m=geom["contour_length_m"], circularity=geom["circularity"],
+                                    gas_loops=len(geom["gas_loop_areas_m2"]), open_traces=geom["open_traces"]))
         if solver.time >= end:
             break
         solver.step(min(solver.stable_time_step(), end-solver.time))
@@ -54,6 +59,8 @@ def run(directory, case, n, width, end, *, terminal_shape=False, mirrored_half=F
     index = int(np.searchsorted(times, start, side="right"))
     errors = integrated_history_errors([start, *times[index:]], [first, *observations[index:]], tables)
     extras = {"terminal_shape": shapes} if terminal_shape else {}
+    if raw_contours:
+        extras["raw_contours"] = raw_history
     if curvature != "height_parabola":
         extras["curvature"] = curvature
     if mirrored_half:
@@ -72,17 +79,18 @@ if __name__ == "__main__":
     p.add_argument("--terminal-shape", action="store_true", help="compare the 3 s PLIC field with all original outlines")
     p.add_argument("--curvature", default="height_parabola", help="balanced CSF curvature reconstruction")
     p.add_argument("--mirrored-half", action="store_true", help="use half-tank local phase and material mirrors and reconstruct the whole bubble")
+    p.add_argument("--raw-contours", action="store_true", help="also record unsmoothed half-fraction contours at every accepted time")
     p.add_argument("--check-against", type=Path)
     a = p.parse_args()
     if not .01 < a.end <= 3.:
         p.error("require an end time after 0.01 s and at or before 3 s")
-    result = run(a.directory, a.case, a.cpd, a.pressure_link_width, a.end, terminal_shape=a.terminal_shape, mirrored_half=a.mirrored_half, curvature=a.curvature)
+    result = run(a.directory, a.case, a.cpd, a.pressure_link_width, a.end, terminal_shape=a.terminal_shape, mirrored_half=a.mirrored_half, curvature=a.curvature, raw_contours=a.raw_contours)
     if a.check_against:
         from check_hysing_centroid_feedback import compare
         archived = json.loads(a.check_against.read_text())
         matches = [r for r in archived if (r["case"], r["cpd"], r["pressure_link_width"],
-                   r["time_s"][-1], "terminal_shape" in r, r.get("mirrored_half", False), r.get("curvature", "height_parabola")) ==
-                   (a.case, a.cpd, a.pressure_link_width, a.end, a.terminal_shape, a.mirrored_half, a.curvature)]
+                   r["time_s"][-1], "terminal_shape" in r, r.get("mirrored_half", False), r.get("curvature", "height_parabola"), "raw_contours" in r) ==
+                   (a.case, a.cpd, a.pressure_link_width, a.end, a.terminal_shape, a.mirrored_half, a.curvature, a.raw_contours)]
         if len(matches) != 1:
             p.error("expected one archive row matching case, grid, width, end time and shape option")
         compare(result, matches[0])

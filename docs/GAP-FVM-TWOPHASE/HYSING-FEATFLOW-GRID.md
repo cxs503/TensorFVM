@@ -76,3 +76,32 @@ python scripts/compare_hysing_peak_sampling.py "$ref" "${files[@]}" --check-agai
 python scripts/compare_hysing_terminal_observer.py "$ref" "${files[@]}" --check-against "$d/terminal_observer_48.json"
 python -m pytest -q tests/test_hysing_peak_sampling.py
 ```
+
+## Case 2 circularity at every accepted step
+
+The bubble starts from rest in the mirrored half tank. Both observers see the same reconstructed full-tank liquid fractions. The raw observer sums the lengths of all cell-centred 0.5 contours. The production observer smooths the fractions before measuring the perimeter. Both use the conserved gas area in the numerator. Time is in seconds and circularity is dimensionless. The two independent replays reproduced every previous accepted time, production observation and terminal shape metric exactly.
+
+| Cells per diameter | Steps | Raw minimum (time in s) | Production minimum (time in s) | Reference group | Raw history RMS | Production history RMS |
+|---:|---:|---:|---:|---|---:|---:|
+| 8 | 751 | 0.629450 (3.0000) | 0.810735 (1.6035) | TP2D | 0.081986 | 0.221490 |
+| 8 | 751 | 0.629450 (3.0000) | 0.810735 (1.6035) | FreeLIFE | 0.122828 | 0.284081 |
+| 8 | 751 | 0.629450 (3.0000) | 0.810735 (1.6035) | MooNMD | 0.098928 | 0.258551 |
+| 16 | 2962 | 0.636124 (2.0865) | 0.753235 (1.8110) | TP2D | 0.056484 | 0.129215 |
+| 16 | 2962 | 0.636124 (2.0865) | 0.753235 (1.8110) | FreeLIFE | 0.110742 | 0.191753 |
+| 16 | 2962 | 0.636124 (2.0865) | 0.753235 (1.8110) | MooNMD | 0.087372 | 0.166327 |
+
+On the eight-cell grid the production terminal value exceeds unity (1.06756). The conserved numerator uses the volume fractions while the smoothed perimeter belongs to a different outline, so the isoperimetric bound for a single geometric shape does not apply to that measurement.
+
+RMS integrates piecewise-linear differences over 0.01–3 s. Each group supplies a scalar time history and a terminal polygon. Only the terminal polygon supports remeasuring the reference with both operators. The [summary](artifacts/leg_hysing/paired_contour_minima.json) records terminal differences under matched observation, group-specific minima and the largest count of raw gas loops. The [trajectories](artifacts/leg_hysing/paired_contour_histories.json) retain the perimeter in metres and loop counts at every step.
+
+From the repository root with the pinned FeatFlow checkout:
+
+```bash
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+ref=reference-ff/src/assets/files/bubble2
+for n in 8 16; do
+  python scripts/verify_hysing_pressure_link_history.py "$ref" --case 2 --cpd "$n" --end 3 --mirrored-half --terminal-shape --raw-contours --check-against "$d/paired_contour_histories.json" > /dev/null || exit 1
+done
+python scripts/compare_hysing_contour_minima.py "$ref" "$d/paired_contour_histories.json" --check-against "$d/paired_contour_minima.json"
+```

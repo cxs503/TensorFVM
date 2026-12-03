@@ -1,7 +1,7 @@
-from types import SimpleNamespace
-
 import pytest
 import torch
+
+from tensorfvm.twophase_gap.hysing_standard import make_hysing_solver
 
 from scripts.verify_hysing_midpoint_slab import experiment
 from scripts.verify_hysing_moment_feedback import FeedbackSolver, prepare_midpoint_carrier
@@ -18,8 +18,7 @@ def test_accelerating_slab(acceleration):
 def test_both_phase_fluxes_use_predicted_carrier_and_advect_old_momentum(monkeypatch):
     s = FeedbackSolver.__new__(FeedbackSolver)
     s.mode, s.material_transport = "moments", True
-    s.tp = SimpleNamespace(rho_liquid=1000., rho_gas=1., momentum_advection_scheme="plic_material_fct",
-                           directional_plic_momentum=False)
+    s.tp = make_hysing_solver(2, 8, "plic", material_momentum=True).tp
     s.dx, s.dy = .4, .2
     s.alpha = torch.full((3,4), .7)
     u, v = torch.zeros(3,5), torch.zeros(4,4)
