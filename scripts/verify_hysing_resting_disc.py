@@ -11,9 +11,9 @@ from tensorfvm.twophase_gap.hysing_rt0 import make_hysing_rt0_solver
 from tensorfvm.twophase_gap.hysing_standard import HysingUnitScales
 
 
-def run(case, cells, refinement, density_unit, tension, steps=40):
+def run(case, cells, refinement, density_unit, tension, steps=40, *, formulation="rt0_matched_specific_clock"):
     solver = make_hysing_rt0_solver(
-        case, cells, pressure_refinement=refinement, formulation="rt0_matched_specific_clock",
+        case, cells, pressure_refinement=refinement, formulation=formulation,
         canonical_material_units=True, unit_scales=HysingUnitScales(1., 1., density_unit))
     solver.tp.gravity = 0.
     solver.props.surface_tension = tension
@@ -44,15 +44,15 @@ def run(case, cells, refinement, density_unit, tension, steps=40):
     return history
 
 
-def measure(cells):
+def measure(cells, *, formulation="rt0_matched_specific_clock"):
     rows = []
     for case, sigma in ((1, 24.5), (2, 1.96)):
         expected = sigma / .25
         for n in cells:
             for refinement in (1, 2):
-                history = run(case, n, refinement, 1., True)
-                scaled = run(case, n, refinement, 999., True)
-                control = run(case, n, refinement, 1., False)
+                history = run(case, n, refinement, 1., True, formulation=formulation)
+                scaled = run(case, n, refinement, 999., True, formulation=formulation)
+                control = run(case, n, refinement, 1., False, formulation=formulation)
                 for a, b, off in zip(history, scaled, control, strict=True):
                     for key in ('jump_pa', 'peak_face_speed_m_s', 'gas_area_change_m2'):
                         if not math.isclose(a[key], b[key], rel_tol=1e-11, abs_tol=1e-11):
@@ -63,15 +63,20 @@ def measure(cells):
                                  reference_jump_pa=expected, reference_speed_m_s=0.,
                                  terminal_jump_error_percent=100*(history[-1]['jump_pa']/expected-1),
                                  physical=history, density_unit_999=scaled, no_tension=control))
-    return dict(radius_m=.25, gravity_m_s2=0., dt_s=.00025, steps=40, rows=rows)
+    result = dict(radius_m=.25, gravity_m_s2=0., dt_s=.00025, steps=40, rows=rows)
+    if formulation != "rt0_matched_specific_clock":
+        result["formulation"] = formulation
+    return result
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cells", nargs="+", type=int, default=[8, 16, 24])
+    parser.add_argument("--formulation", choices=("rt0_matched_specific_clock", "rt0_matched_specific_jump"),
+                        default="rt0_matched_specific_clock", help="face work or reconstructed interface traction")
     parser.add_argument("--check-against", type=Path)
     args = parser.parse_args()
-    result = measure(args.cells)
+    result = measure(args.cells, formulation=args.formulation)
     if args.check_against:
         compare(result, json.loads(args.check_against.read_text()))
     print(json.dumps(result, indent=2, allow_nan=False))
