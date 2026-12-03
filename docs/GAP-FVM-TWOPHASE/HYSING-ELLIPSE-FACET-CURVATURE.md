@@ -151,3 +151,28 @@ d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
 python scripts/verify_hysing_units.py --duration 3 --vof-scheme plic --exact-disc --material-momentum --curvature height_weighted_parabola --conservative-stress --harmonic-vertex --continue-on-step-mismatch --audit-fields --check-against "$d/full_tank_weighted_frame_units.json" > /tmp/full-frame-units.json
 python scripts/compare_hysing_shape_units.py /tmp/full-frame-units.json reference-ff/src/assets/files/bubble2 --include-failed --check-against "$d/full_tank_weighted_frame_references.json"
 ```
+
+
+## Finer full-tank Case 1 unit audit
+
+Use the same full-tank setup above and repeat each curvature model at 24 and 32 cells per diameter. The unit driver accepts selected material cases and grid resolutions. Convert bubble-unit fields to SI before recording each maximum over the entire integration. Reference velocities below compare the SI terminal observable against TP2D. The full archives also give FreeLIFE and MooNMD.
+
+| Frame | Cells/diameter | Steps | Time (s) | Unit gate | Peak phase discrepancy | Peak velocity discrepancy (m/s) | Terminal speed − TP2D (mm/s) |
+|---|---:|---:|---:|---|---:|---:|---:|
+| nearest | 8 | 151 | 3 | False | 4.2877e-05 | 7.7002e-05 | -2.7324 |
+| nearest | 16 | 427 | 3 | False | 8.5511e-07 | 3.7183e-05 | +2.253 |
+| nearest | 24 | 805 | 3 | False | 3.4762e-07 | 3.1656e-06 | +1.2153 |
+| nearest | 32 | 1349 | 3 | False | 2.8054e-07 | 1.8045e-06 | +0.37342 |
+| weighted | 8 | 151 | 3 | False | 7.68e-05 | 0.00038737 | +1.039 |
+| weighted | 16 | 427 | 3 | False | 2.8482e-08 | 5.1346e-07 | +2.1289 |
+| weighted | 24 | 805 | 3 | False | 6.7406e-08 | 3.6034e-07 | +1.2239 |
+| weighted | 32 | 1349 | 3 | False | 5.9378e-08 | 3.4272e-07 | +0.40229 |
+
+[Eight combinations and their first field crossings](artifacts/leg_hysing/case1_full_frame_unit_grids.json) · [Fine nearest-frame audit](artifacts/leg_hysing/fine_case1_nearest_units.json) · [Fine weighted-frame audit](artifacts/leg_hysing/fine_case1_weighted_units.json) · [Nearest-frame references](artifacts/leg_hysing/fine_case1_nearest_references.json) · [Weighted-frame references](artifacts/leg_hysing/fine_case1_weighted_references.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+python scripts/verify_hysing_units.py --cases 1 --cells-per-diameter 24 32 --duration 3 --vof-scheme plic --exact-disc --material-momentum --curvature height_weighted_parabola --conservative-stress --harmonic-vertex --continue-on-step-mismatch --audit-fields --check-against "$d/fine_case1_weighted_units.json" > /tmp/fine-frame.json
+python scripts/compare_hysing_shape_units.py /tmp/fine-frame.json reference-ff/src/assets/files/bubble2 --include-failed --check-against "$d/fine_case1_weighted_references.json"
+```

@@ -172,6 +172,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--unit-scales", nargs=3, type=float, metavar=("L_M","U_M_S","RHO_KG_M3"),
                         help="SI values of one computational length, velocity and density unit")
+    parser.add_argument("--cases", type=int, nargs="+", choices=(1, 2), default=[1, 2],
+                        help="Hysing material cases to compare")
+    parser.add_argument("--cells-per-diameter", type=int, nargs="+", default=[8, 16],
+                        help="initial bubble resolutions for the paired integrations")
     parser.add_argument("--check-against", type=Path, help="compare the complete report against an archived run")
     parser.add_argument("--material-fraction-rms-floor", type=float, default=0., help="regularize the fit of material slip velocities using gas mass-fraction contrast")
     parser.add_argument("--audit-fields", action="store_true", help="locate first field threshold crossings in SI coordinates")
@@ -208,6 +212,8 @@ if __name__ == "__main__":
     parser.add_argument("--viscous-theta", type=float, default=1., help="implicit fraction of the viscous stress")
     parser.add_argument("--sdirk2", action="store_true")
     args = parser.parse_args()
+    if min(args.cells_per_diameter) < 1:
+        parser.error("cells per diameter must be positive")
     unit_scales = HysingUnitScales(*args.unit_scales) if args.unit_scales else None
     viscosity = viscosity_options(parser, args)
     if (args.mass_momentum or args.flux_corrected_momentum or args.unsplit_momentum or args.bound_throughflow or args.material_momentum) and args.vof_scheme != "plic":
@@ -217,7 +223,7 @@ if __name__ == "__main__":
     runs = [compare(case, n, args.duration, args.vof_scheme, conservative_stress=args.conservative_stress, **viscosity,
                     unit_scales=unit_scales, pressure_rtol=args.pressure_rtol, continue_on_step_mismatch=args.continue_on_step_mismatch,
                     material_right_symmetry=args.material_right_symmetry, plic_reflect_x_walls=args.plic_reflect_x_walls, symmetry_half_domain=args.symmetry_half_domain, time_step_factor=args.time_step_factor, audit_fields=args.audit_fields, pressure_link_width=args.pressure_link_width, material_fraction_rms_floor=args.material_fraction_rms_floor, curvature=args.curvature, reconstruction=args.reconstruction, exact_disc=args.exact_disc, mass_momentum=args.mass_momentum,
-                    pressure_preconditioner=args.pressure_preconditioner, stress_reconstruction=args.stress_reconstruction, half_face_velocities=args.half_face_velocities, linear_face_flux=args.linear_face_flux, directional_momentum=args.directional_momentum, reconstruct_counterflow=args.reconstruct_counterflow, swept_mass_centroids=args.swept_mass_centroids, right_angle_sidewalls=args.right_angle_sidewalls, plic_gravity=args.plic_gravity_potential, unsplit_momentum=args.unsplit_momentum, bound_throughflow=args.bound_throughflow, material_momentum=args.material_momentum, flux_corrected_momentum=args.flux_corrected_momentum, implicit_viscous_stress=args.implicit_viscosity or args.sdirk2, viscous_theta=args.viscous_theta, viscous_sdirk2=args.sdirk2) for case in (1, 2) for n in (8, 16)]
+                    pressure_preconditioner=args.pressure_preconditioner, stress_reconstruction=args.stress_reconstruction, half_face_velocities=args.half_face_velocities, linear_face_flux=args.linear_face_flux, directional_momentum=args.directional_momentum, reconstruct_counterflow=args.reconstruct_counterflow, swept_mass_centroids=args.swept_mass_centroids, right_angle_sidewalls=args.right_angle_sidewalls, plic_gravity=args.plic_gravity_potential, unsplit_momentum=args.unsplit_momentum, bound_throughflow=args.bound_throughflow, material_momentum=args.material_momentum, flux_corrected_momentum=args.flux_corrected_momentum, implicit_viscous_stress=args.implicit_viscosity or args.sdirk2, viscous_theta=args.viscous_theta, viscous_sdirk2=args.sdirk2) for case in args.cases for n in args.cells_per_diameter]
     passed = all(row["passed"] for row in runs)
     report = dict(viscous_sdirk2=args.sdirk2, viscous_theta=args.viscous_theta, implicit_viscous_stress=args.implicit_viscosity or args.sdirk2, unsplit_momentum=args.unsplit_momentum, bound_throughflow=args.bound_throughflow, material_momentum=args.material_momentum, flux_corrected_momentum=args.flux_corrected_momentum, plic_gravity=args.plic_gravity_potential, right_angle_sidewalls=args.right_angle_sidewalls, directional_momentum=args.directional_momentum, reconstruct_counterflow=args.reconstruct_counterflow, swept_mass_centroids=args.swept_mass_centroids, half_face_velocities=args.half_face_velocities, linear_face_flux=args.linear_face_flux, stress_reconstruction=args.stress_reconstruction, vof_scheme=args.vof_scheme, curvature=args.curvature, pressure_preconditioner=args.pressure_preconditioner,
                   conservative_stress=args.conservative_stress, **viscosity, reconstruction=args.reconstruction, exact_disc=args.exact_disc, mass_momentum=args.mass_momentum, runs=runs, passed=passed)
