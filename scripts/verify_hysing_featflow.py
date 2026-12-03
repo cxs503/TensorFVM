@@ -225,18 +225,21 @@ def reference_envelope_errors(times, observations, histories):
         distance = np.maximum(np.maximum(lower - observed, observed - upper), 0.0)
         # Interior midpoints classify open intervals even when an endpoint is a crossing.
         mid = 0.5 * (observed[:-1] + observed[1:])
-        inside = (mid >= 0.5 * (lower[:-1] + lower[1:])) & (
-            mid <= 0.5 * (upper[:-1] + upper[1:])
-        )
+        below = mid < 0.5 * (lower[:-1] + lower[1:])
+        above = mid > 0.5 * (upper[:-1] + upper[1:])
+        inside = ~(below | above)
         dt = np.diff(nodes)
         a, b = distance[:-1], distance[1:]
+        square_integral = dt * (a*a + a*b + b*b) / 3.0
         peak = int(np.argmax(distance))
         result[field] = dict(
             reference_groups=groups,
             within_reference_fraction=float(dt[inside].sum() / (end - start)),
-            outside_rms=float(
-                np.sqrt(np.sum(dt * (a * a + a * b + b * b)) / (3.0 * (end - start)))
-            ),
+            below_reference_fraction=float(dt[below].sum() / (end-start)),
+            above_reference_fraction=float(dt[above].sum() / (end-start)),
+            below_rms=float(np.sqrt(square_integral[below].sum() / (end-start))),
+            above_rms=float(np.sqrt(square_integral[above].sum() / (end-start))),
+            outside_rms=float(np.sqrt(square_integral.sum() / (end-start))),
             peak_distance=float(distance[peak]),
             peak_time_s=float(nodes[peak]),
             terminal_distance=float(distance[-1]),

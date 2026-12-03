@@ -307,3 +307,33 @@ On 120 matched steps from 2 to 3 s, replacing Youngs donor reconstruction with L
 Entries are rise-speed RMS distances in mm/s from the envelope of the three published trajectories. At 64 cells reconstructing donor moments reduces this early speed error by 0.697 mm/s relative to carrying them. All three centroid heights remain inside the published envelope during this interval. From 32 to 64 cells the speed error increases with all three transports. These measurements cover the first tenth of a second after the common warm start. The 64-cell Youngs terminal contour requires the full 3 s result.
 
 Reproduce the runs with `verify_hysing_moment_feedback.py` using `--start 2 --paired-phase --material-momentum --exact-disc --phase-curvature height_parabola --window-fluxes --compare-reconstructed-transport`. Run `python scripts/compare_hysing_momentum_history.py RUN.json --reference-directory "$FEATFLOW" --trajectory-start 2 --trajectory-end 2.1`. The stored samples include the first step bracketing 2.1 s and the reference checksums used to identify each run. [Bracketing samples, reference holdouts and integrated errors](artifacts/leg_hysing/early_reconstructed_four_grids.json)
+
+### Direction of the rise-speed error during 2.0–2.5 s
+
+The trajectory diagnostic integrates squared distances below and above the
+three-code envelope separately. Both RMS values use the full 0.5 s
+denominator; their squares sum to the squared outside-envelope RMS.
+Each grid's two time-step factors start with identical bubble observations.
+The integration splits at the endpoints and all crossings of the interpolated
+curves. All values below refer to native PLIC and are in mm/s.
+
+| Cells per diameter | Step factor | Below RMS | Above RMS | Time inside envelope |
+|---:|---:|---:|---:|---:|
+| 8 | 1 | 40.691 | 0 | 0.00% |
+| 8 | 0.5 | 41.581 | 0 | 0.00% |
+| 16 | 1 | 9.514 | 0 | 22.76% |
+| 16 | 0.5 | 9.419 | 0 | 19.62% |
+| 32 | 1 | 0.113 | 0.280 | 75.64% |
+| 32 | 0.5 | 0.123 | 0.252 | 79.50% |
+
+Both coarse grids underpredict the speed whenever it leaves the reference
+range. At 32 cells all three transport branches cross both sides. Halving
+the step raises the above-envelope RMS for carried moments from 0.334 to
+0.446 mm/s while reducing it for native PLIC. A uniform increase in buoyant
+acceleration based only on the coarse-grid deficit would therefore have
+the wrong sign over part of this interval on the finer grid.
+
+Use the feedback reproduction command above with 8, 16 and 32 cells and
+`--feedback-dt-factor 1` or `0.5`. Re-integrate the saved observations with
+`scripts/compare_hysing_momentum_history.py RUN --reference-directory REF --trajectory-start 2 --trajectory-end 2.5`.
+[Accepted samples, source hashes, per-branch directional RMS and duration fractions](artifacts/leg_hysing/directional_feedback_to_2p5s.json)

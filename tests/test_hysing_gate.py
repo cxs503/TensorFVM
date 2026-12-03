@@ -1733,6 +1733,14 @@ def test_reference_envelope_resolves_interior_crossings():
     assert result["outside_rms"] == pytest.approx(math.sqrt(2.*.25**3/3.))
     assert result["peak_distance"] == pytest.approx(.25)
     assert result["peak_time_s"] == 2.5
+    assert result["below_rms"] == 0.
+    assert result["above_rms"] == pytest.approx(result["outside_rms"])
+    ramp = [dict.fromkeys(HISTORY_FIELDS, v) for v in (0., 1.)]
+    crossing = reference_envelope_errors(t, ramp, {"constant": refs["constant"]})["circularity"]
+    for side in ("below", "above"):
+        assert crossing[f"{side}_reference_fraction"] == pytest.approx(.5)
+        assert crossing[f"{side}_rms"] == pytest.approx(math.sqrt(1/24))
+    assert crossing["outside_rms"]**2 == pytest.approx(1/12)
     held_out = reference_trajectory_spread(refs, 2., 3.)
     assert held_out["constant"]["circularity"]["within_reference_fraction"] == pytest.approx(1.)
 
