@@ -21,7 +21,7 @@ D2           dam break column height vs Martin & Moyce (1952): ``<= 15 %``    ``
 D3           dam break liquid volume drift ``<= 1 %``                          ``volume_drift``
 D4           dam break boundedness ``<= 1e-10``                                ``bound_violation``
 D5           zero-gravity control: a resting interface must not move (``<=1e-14``)  ``control_max_abs_change``
-B1           Hysing bubble terminal velocity vs ref (Eo=10, M=1e-3): ``<= 10 %``  ``terminal_velocity_rel_error``
+B1           Legacy bubble window-mean velocity vs campaign target: ``<= 10 %``  ``terminal_velocity_rel_error``
 B2           Hysing bubble minimum circularity vs ref: ``<= 10 %``             ``circularity_rel_error``
 B3           Hysing bubble mass conservation: ``<= 1e-6``                      ``worst_step_drift``
 B4           Hysing bubble convergence: order ``>= 0.5``                       ``convergence_order``

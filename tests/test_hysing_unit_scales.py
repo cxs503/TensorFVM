@@ -53,3 +53,16 @@ def test_density_rescaling_in_atmospheric_column_and_viscous_time_step():
     torch.testing.assert_close(scale * p, expected, atol=1e-9, rtol=1e-9)
     u, v = solver._velocity_correction(solver.u, v, p, .01)
     assert max(u.abs().max(), v.abs().max()) < 1e-10
+
+
+def test_campaign_report_identifies_legacy_material_for_old_records(tmp_path):
+    from tensorfvm.twophase_gap.campaign import render_report
+    from tensorfvm.twophase_gap.hysing_gate import run_hysing_leg
+
+    record = run_hysing_leg(4, end_time=.001)["record"]
+    assert record["material_case"] == "legacy_campaign"
+    assert (record["density_ratio"], record["viscosity_ratio"]) == (1000., 10.)
+    del record["material_case"]
+    path = render_report(dict(legs={"legacy": record}, gates=[], all_passed=False),
+                         tmp_path / "report.md")
+    assert "historical campaign targets" in path.read_text()

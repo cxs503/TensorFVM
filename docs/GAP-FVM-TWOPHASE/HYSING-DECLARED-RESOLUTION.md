@@ -2,6 +2,26 @@
 
 The original SI histories and three-second contours of all three benchmark groups are now available for both published material cases. In Case 2, converting the independent 3 s centroids to bubble diameters gives 2.250–2.276, and the first speed peaks divided by √(gD) give 0.357–0.361. The historical gate lists 1.984 and 0.2342. The SI comparisons use the individual group's original series and observation times. [Published reference values and independent solver comparisons](HYSING-FEATFLOW.md)
 
+### Matching the declared leg’s observation window
+
+The legacy material has Eo = 10, ρₗ/ρg = 1000 and μₗ/μg = 10. The published cases have (10, 10, 10) and (125, 1000, 100) respectively in the same order. For a clock comparison using the paper’s D = 0.5 m and √(gD) = 0.7 m/s, the archived run ends at 2.142857 s. The last 986 of 3946 accepted samples cover 0.653494–2.142857 s. Their centroid slope is 0.216548 bubble velocity units, equivalent to 0.151584 m/s under that scale. A quarter of the accepted samples can span more than a quarter of the elapsed time.
+
+| Published case | Group | Mean centroid slope in the matched window (m/s) | Instantaneous rise speed at its end (m/s) | Rise speed at 3 s (m/s) |
+|---:|---|---:|---:|---:|
+| 1 | TP2D | 0.221082 | 0.194634 | 0.193793 |
+| 1 | FreeLIFE | 0.220625 | 0.195004 | 0.194098 |
+| 1 | MooNMD | 0.221227 | 0.194599 | 0.193798 |
+| 2 | TP2D | 0.234148 | 0.240727 | 0.216815 |
+| 2 | FreeLIFE | 0.231622 | 0.233736 | 0.205356 |
+| 2 | MooNMD | 0.233366 | 0.236939 | 0.213172 |
+
+These rows align the observation clocks while retaining each material set’s identity. Independent physical accuracy for the published cases is measured with matching parameters. [Original groups and physical comparisons](HYSING-FEATFLOW.md) · [Machine-readable clock comparison](artifacts/leg_hysing/legacy_clock_comparison.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_hysing_legacy_clock.py reference-ff/src/assets/files/bubble2 --check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/legacy_clock_comparison.json
+```
+
 The historical `min_circularity` values in this report used `4*pi*A/P²`.
 The current leg uses the equal-area perimeter ratio `2*sqrt(pi*A)/P` and
 also samples the gas-volume-weighted vertical velocity on every step.
@@ -27,7 +47,7 @@ shape values alongside them, are in the [observable verification record](artifac
 
 ## 2. Gate-by-gate result at the declared resolution
 
-| quantity | got | ref (Hysing 2009, Case 2) | rel. error | gate | verdict |
+| quantity | got | historical campaign target | rel. error | gate | verdict |
 |---|---|---|---|---|---|
 | peak rise velocity max dY_c/dt | 0.2815 | 0.2342 | 20.2 % | 10 % | **FAIL** |
 | window-mean velocity (legacy B1 metric) | 0.2165 | 0.2342 | 7.5 % | 10 % | PASS |

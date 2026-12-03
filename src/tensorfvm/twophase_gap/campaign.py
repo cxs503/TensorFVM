@@ -34,6 +34,7 @@ from .hysing_gate import (
     CIRCULARITY_MAX,
     CONVERGENCE_MAX as HYSING_CONVERGENCE_MAX,
     MASS_DRIFT_MAX as HYSING_MASS_DRIFT_MAX,
+    HYSING_REF_UT,
     TERMINAL_VELOCITY_MAX,
     convergence_order as hysing_convergence_order,
     run_hysing_leg,
@@ -415,7 +416,11 @@ def render_report(summary: dict, path: str | Path) -> Path:
     # Hysing table
     hysing_legs = {k: v for k, v in legs.items() if v["case"] == "hysing"}
     if hysing_legs:
-        lines.append("## Hysing rising bubble (Case 2: Eo=10, M=1e-3)")
+        lines.append("## Legacy rising-bubble campaign (bubble units)")
+        lines.append("")
+        lines.append("B1 uses the centroid slope over the last quarter of accepted samples. "
+                     "B1 and B2 use historical campaign targets with unresolved provenance. "
+                     "Published SI Cases 1 and 2 use separate material sets and reference histories.")
         lines.append("")
         lines.append("| cpd | terminal_velocity | ut_ref | ut_err | "
                      "min_circularity | circ_ref | circ_err | volume_drift |")
@@ -456,11 +461,11 @@ def write_figures(out: str | Path) -> list[Path]:
             xs.append(r["cells_per_diameter"])
             ys.append(r["terminal_velocity"])
         ax.plot(xs, ys, "o-", label="TensorFVM PLIC-VOF")
-        ax.axhline(0.2342, color="r", ls="--", label="Hysing ref (0.2342)")
+        ax.axhline(HYSING_REF_UT, color="r", ls="--", label=f"Legacy campaign target ({HYSING_REF_UT})")
         ax.set_xlabel("cells per diameter")
-        ax.set_ylabel("terminal velocity")
+        ax.set_ylabel("window-mean centroid velocity (bubble units)")
         ax.legend()
-        ax.set_title("Hysing bubble: terminal velocity vs resolution")
+        ax.set_title("Legacy rising bubble: window-mean velocity vs resolution")
         p = out / "figures" / "fig_hysing_terminal_velocity.png"
         p.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(p, dpi=150)
