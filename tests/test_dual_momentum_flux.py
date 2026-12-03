@@ -214,3 +214,29 @@ def test_periodic_material_contact_preserves_phase_velocities_across_the_seam(ax
     for row in result["components"]:
         assert row["periodic_linf_m_s"] < 5.e-12
     assert result["max_fraction_error"] < 1.e-12
+
+
+def test_regularized_material_fit_slip_and_mass_weighted_momentum():
+    from tensorfvm.material_momentum import phase_velocities
+
+    fraction = torch.tensor([[0., .25, .5, .75, 1.]], dtype=torch.float64)
+    mixture = 2*fraction-1
+    floor = .125
+    gas, liquid = phase_velocities(mixture, fraction, fraction_rms_floor=floor)
+    assert (gas-liquid)[0, 2].item() == pytest.approx(2.)
+    nonlinear = torch.tensor([[-2., -.5, 0., .75, 2.]], dtype=torch.float64)
+    adjusted = phase_velocities(nonlinear, fraction, fraction_rms_floor=floor)
+    # Three neighbours on each side contribute to the centre stencil.
+    variation = 6 * .25**2
+    covariance = 3 * .25 * (.5 + .75)
+    speed_variation = 3 * (.5**2 + .75**2)
+    residual = 1. - covariance**2 / (variation * speed_variation)
+    expected = covariance / (variation + 8*floor**2*residual)
+    assert (adjusted[0]-adjusted[1])[0, 2].item() == pytest.approx(expected)
+    torch.testing.assert_close(fraction*adjusted[0]+(1-fraction)*adjusted[1], nonlinear)
+    torch.testing.assert_close(fraction*gas+(1-fraction)*liquid, mixture)
+    for value in (gas, liquid):
+        assert value.min() >= -1 and value.max() <= 1
+    for invalid in (-.1, float("nan"), 1.1):
+        with pytest.raises(ValueError):
+            phase_velocities(mixture, fraction, fraction_rms_floor=invalid)

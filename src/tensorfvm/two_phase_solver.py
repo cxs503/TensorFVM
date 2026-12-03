@@ -258,6 +258,8 @@ class TwoPhaseConfig:
 
     #: Optional sealed pressure-density strip width in cells, from a line (0) to a dual volume (1).
     pressure_link_width: float | None = None
+    #: RMS gas mass-fraction contrast used to regularize the material slip fit.
+    material_fraction_rms_floor: float = 0.
 
     @property
     def uses_plic_momentum(self):
@@ -331,6 +333,10 @@ class TwoPhaseConfig:
         if self.vof_scheme not in ("upwind", "donor_cell", "plic"):
             raise ValueError(
                 f"vof_scheme must be 'upwind', 'donor_cell' or 'plic', got {self.vof_scheme!r}")
+        if not 0. <= self.material_fraction_rms_floor <= 1.:
+            raise ValueError("material mass-fraction RMS floor must lie in [0, 1]")
+        if self.material_fraction_rms_floor and self.momentum_advection_scheme != "plic_material_fct":
+            raise ValueError("mass-fraction RMS floor requires material momentum")
         if self.pressure_link_width is not None and not 0. <= self.pressure_link_width <= 1.:
             raise ValueError("pressure-link width must lie in [0, 1]")
         if self.pressure_link_width is not None and (self.vof_scheme != "plic" or not self.sealed_pressure_gauge or self.top_atmosphere):
@@ -1939,8 +1945,9 @@ class TwoPhaseSolver:
             carrier_u, carrier_v = self._material_carrier_velocity(u, v)
             args = (ledger["old_gas_fraction"], 1.-self.alpha, (gx, gy),
                     (carrier_u*(dt/self.dx)-gx, carrier_v*(dt/self.dy)-gy), gas, liquid)
-            return (phase_increment(u, 1, *args, forward=forward),
-                    phase_increment(v, 0, *args, forward=forward))
+            floor = self.tp.material_fraction_rms_floor
+            return (phase_increment(u, 1, *args, forward=forward, fraction_rms_floor=floor),
+                    phase_increment(v, 0, *args, forward=forward, fraction_rms_floor=floor))
         mx = liquid * (u * (dt/self.dx) - gx) + gas * gx
         my = liquid * (v * (dt/self.dy) - gy) + gas * gy
 
