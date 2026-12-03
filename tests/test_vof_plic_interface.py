@@ -1354,3 +1354,33 @@ def test_gravity_facet_weights_use_physical_length_on_rectangular_cells(monkeypa
     offset, _ = plic.interface_height_offsets(alpha, dy, dx=dx, length_weighted=True)
     expected = -.25*dy*dx/(dx + (dx**2 + dy**2)**.5)
     assert float(offset[0, 0]) == pytest.approx(expected, abs=1.e-15)
+
+
+@pytest.mark.parametrize("axis", ["x", "y"])
+@pytest.mark.parametrize("count", [1, 2, 3, 7, 16, 64])
+def test_subface_flux_matches_piecewise_constant_profile_integral(axis, count):
+    from scripts.verify_quadratic_subface_flux import measure, primitive
+
+    expected = dict(liquid_positive=0., gas_positive=0., gas_flux=0.)
+    for i in range(count):
+        lo, hi = i/count, (i+1)/count
+        speed = (primitive(hi)-primitive(lo))*count
+        wet = max(0., min(.3, hi) - lo)
+        dry = hi-lo-wet
+        expected["liquid_positive"] += max(speed, 0.)*wet
+        expected["gas_positive"] += max(speed, 0.)*dry
+        expected["gas_flux"] += speed*dry
+    result = measure(count, axis)
+    assert result["computed"] == pytest.approx(expected, abs=2.e-14, rel=0)
+    if count == 64:
+        assert max(result["absolute_errors"].values()) < 7.e-6
+
+
+def test_subface_validation_applies_cfl_to_each_strip():
+    a = torch.ones((3, 4), dtype=torch.float64)*.5
+    u, v = a.new_zeros((3, 5, 4)), a.new_zeros((4, 4, 4))
+    u[1, 2] = torch.tensor([-1.1, 0., 0., 1.1])
+    with pytest.raises(ValueError, match="CFL"):
+        advect_plic(a, u, v, 1., 1., 1., subface_velocities=True)
+    with pytest.raises(ValueError, match="strip count"):
+        advect_plic(a, u, v[..., :2], .1, 1., 1., subface_velocities=True)

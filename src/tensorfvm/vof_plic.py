@@ -1711,19 +1711,20 @@ def _sweep_impl(
         speed = halves.to(torch.float64) * (dt/h)
         positive = speed >= 0.
         width = speed.abs()
-        # Choose a donor per half-face, then integrate its PLIC plane over
-        # the corresponding half-height swept rectangle in local coordinates.
+        # Each equal-width strip selects its own donor from the local normal speed.
         normal = torch.where(positive[..., None], nw.unsqueeze(-2), ne.unsqueeze(-2))
         along, across = normal.unbind(dim=-1)
         offset = torch.where(positive, cw[..., None], ce[..., None])
-        lower = speed.new_tensor((0., .5))
+        count = speed.shape[-1]
+        height = 1. / count
+        lower = torch.arange(count, dtype=speed.dtype, device=speed.device) * height
         offset = offset - along*torch.where(positive, 1.-width, 0.) - across*lower
-        half_liquid = .5*speed*cut_area(along*width, .5*across, offset)
-        flux = half_liquid.sum(dim=-1)
+        strip_liquid = height*speed*cut_area(along*width, height*across, offset)
+        flux = strip_liquid.sum(dim=-1)
         if ledger is not None:
             tag = "x" if axis == 1 else "y"
-            gas_positive = (.5*speed-half_liquid).clamp_min(0.).sum(dim=-1)
-            liquid_positive = half_liquid.clamp_min(0.).sum(dim=-1)
+            gas_positive = (height*speed-strip_liquid).clamp_min(0.).sum(dim=-1)
+            liquid_positive = strip_liquid.clamp_min(0.).sum(dim=-1)
             ledger["gas_positive_"+tag] = gas_positive if axis == 1 else gas_positive.T.contiguous()
             ledger["liquid_positive_"+tag] = liquid_positive if axis == 1 else liquid_positive.T.contiguous()
     if ledger is not None:
@@ -1761,6 +1762,7 @@ def advect_plic(
     half_face_velocities: bool = False,
     linear_face_flux: bool = False,
     swept_depth_moments: bool = False,
+    subface_velocities: bool = False,
 ) -> torch.Tensor:
     """Advance ``alpha`` one step with PLIC geometric advection (dimensional split).
 
@@ -1798,6 +1800,9 @@ def advect_plic(
         ordered by increasing tangential coordinate. Each speed sweeps one
         half-face rectangle. Their mean sets the mixture flux and compression.
         Each half-face must satisfy the directional CFL limit.
+    subface_velocities : bool, optional
+        Supply means on N equal-width strips per face (N ≥ 1), in increasing
+        tangential order. Every strip has its own donor and CFL check.
     linear_face_flux : bool, optional
         Supply the two endpoint velocities on each face. Integrate the affine
         velocity profile against each donor plane, splitting at sign changes.
@@ -1829,10 +1834,16 @@ def advect_plic(
     half_u = half_v = None
     if swept_depth_moments and (not linear_face_flux or flux_ledger is None):
         raise ValueError("swept depth moments require affine face flux and a flux ledger")
+    if subface_velocities and (linear_face_flux or half_face_velocities):
+        raise ValueError("select one face velocity representation")
     if linear_face_flux and half_face_velocities:
         raise ValueError("choose endpoint or half-face centroid velocities")
-    if half_face_velocities or linear_face_flux:
-        if any(not isinstance(f, torch.Tensor) or f.ndim != 3 or f.shape[-1] != 2 for f in (u, v)):
+    if half_face_velocities or linear_face_flux or subface_velocities:
+        if subface_velocities:
+            if (any(not isinstance(f, torch.Tensor) or f.ndim != 3 or f.shape[-1] < 1 for f in (u, v))
+                    or u.shape[-1] != v.shape[-1]):
+                raise ValueError("supply the same positive strip count for both staggered components")
+        elif any(not isinstance(f, torch.Tensor) or f.ndim != 3 or f.shape[-1] != 2 for f in (u, v)):
             raise ValueError("half-face velocities require two normal speeds per staggered face")
         validate_velocity(u.abs().amax(dim=-1), v.abs().amax(dim=-1), dt, dx, dy)
         half_u, half_v = u, v

@@ -64,3 +64,14 @@ def test_hysing_diagnostic_removes_manufactured_gradient_and_keeps_walls():
     result = measure(u*0, v*0, np.zeros((16, 8)), h, 2)
     assert result["mixed_face_count"] == 0
     assert all(m["interface_rms_m_s"] is None and m["all_rms_m_s"] == 0 for m in result["profiles"].values())
+
+
+@pytest.mark.parametrize("count", [1, 2, 3, 8])
+def test_equal_strip_fluxes_sum_to_mac_means(count):
+    psi = np.random.default_rng(25).normal(size=(6, 9))
+    dx, dy = .1, .25
+    u, v = -np.diff(psi, axis=0)/dy, np.diff(psi, axis=1)/dx
+    field = MACStreamFunction(u, v, dx, dy)
+    for parts, original in zip(field.subface_means(count), (u, v)):
+        assert parts.shape == (*original.shape, count)
+        np.testing.assert_allclose(parts.mean(axis=-1), original, atol=2.e-13)

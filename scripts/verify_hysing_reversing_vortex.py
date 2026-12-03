@@ -18,10 +18,10 @@ else:
 METHODS = ("carried", "reconstructed", "split_plic")
 
 
-PROFILE_METHODS = ("split_plic_halves", "split_plic_linear", "split_plic_spline_halves")
+PROFILE_METHODS = ("split_plic_halves", "split_plic_linear", "split_plic_spline_halves", "split_plic_spline")
 
 
-def run(cells, duration=8.0, methods=METHODS, *, reference_vertices=None, max_courant=.25):
+def run(cells, duration=8.0, methods=METHODS, *, reference_vertices=None, max_courant=.25, spline_subfaces=4):
     if cells < 4 or not (math.isfinite(duration) and duration > 0):
         raise ValueError("expected at least four cells and positive finite duration")
     case = single_vortex_case(T=duration)
@@ -50,18 +50,20 @@ def run(cells, duration=8.0, methods=METHODS, *, reference_vertices=None, max_co
             if name == "split_plic" or name in PROFILE_METHODS:
                 linear = name == "split_plic_linear"
                 halves = name == "split_plic_halves"
-                if name == "split_plic_spline_halves":
+                multi = name == "split_plic_spline"
+                if name == "split_plic_spline_halves" or multi:
                     import torch
                     from tensorfvm.vof_verification.stream_function import MACStreamFunction
 
                     field = MACStreamFunction(u.numpy(), v.numpy(), h, h)
-                    u, v = (torch.from_numpy(component) for component in field.half_face_means())
-                    halves = True
+                    profiles = field.subface_means(spline_subfaces if multi else 2)
+                    u, v = (torch.from_numpy(component) for component in profiles)
+                    halves = not multi
                 elif linear or halves:
                     u, v = linear_half_face_velocities(u, v, endpoints=linear)
                 gas = 1 - advect_plic(1 - gas, u, v, dt, h, h, order="xy" if j % 2 == 0 else "yx",
                                      split_compression=True, conservative_bounds=True,
-                                     half_face_velocities=halves, linear_face_flux=linear)
+                                     half_face_velocities=halves, linear_face_flux=linear, subface_velocities=multi)
             else:
                 donor = moments if name == "carried" else reconstruct_gas_moments(1 - gas)
                 gas, moments, _ = advance_phase_moments(gas, donor, u, v, dt, h, 1)
@@ -75,6 +77,8 @@ def run(cells, duration=8.0, methods=METHODS, *, reference_vertices=None, max_co
                     samples[-1]["shape_error_m2"] = float((gas-exact).abs().sum())*h**2
         runs[name] = dict(samples=samples, terminal_area_error_m2=samples[-1]["distance_to_initial_m2"],
                           relative_return_error=samples[-1]["distance_to_initial_m2"] / area)
+    if "split_plic_spline" in runs:
+        runs["split_plic_spline"]["subfaces_per_face"] = spline_subfaces
     return dict(cells_per_side=cells, duration_s=duration, actual_courant=dt*case.speed_scale/h, steps=steps, dt_s=dt, radius_m=radius,
                 centre_m=case.metadata["centre"], analytic_disk_area_m2=area,
                 grid_disk_area_m2=float(initial.sum()) * h**2, methods=runs, **evidence)
@@ -86,5 +90,6 @@ if __name__ == "__main__":
     parser.add_argument("--methods", choices=METHODS + PROFILE_METHODS, nargs="+", default=METHODS)
     parser.add_argument("--reference-vertices", type=int, help="compare intermediate shapes with an advected material contour")
     parser.add_argument("--max-courant", type=float, default=.25, help="upper bound on dt times speed scale divided by cell width")
+    parser.add_argument("--spline-subfaces", type=int, default=4, help="equal strips per face for split_plic_spline")
     args = parser.parse_args()
-    print(json.dumps([run(n, methods=args.methods, reference_vertices=args.reference_vertices, max_courant=args.max_courant) for n in args.cells], indent=2, allow_nan=False))
+    print(json.dumps([run(n, methods=args.methods, reference_vertices=args.reference_vertices, max_courant=args.max_courant, spline_subfaces=args.spline_subfaces) for n in args.cells], indent=2, allow_nan=False))

@@ -1,0 +1,666 @@
+{
+  "quadratic_counterflow": [
+    {
+      "strips": 1,
+      "axis": "x",
+      "computed": {
+        "liquid_positive": 0.004448000000000002,
+        "gas_positive": 0.010378666666666675,
+        "gas_flux": 0.010378666666666675
+      },
+      "exact": {
+        "liquid_positive": 0.01403613333333334,
+        "gas_positive": 0.018477333333333335,
+        "gas_flux": 0.0016986666666666712
+      },
+      "absolute_errors": {
+        "liquid_positive": 0.009588133333333337,
+        "gas_positive": 0.00809866666666666,
+        "gas_flux": 0.008680000000000004
+      }
+    },
+    {
+      "strips": 1,
+      "axis": "y",
+      "computed": {
+        "liquid_positive": 0.004448000000000002,
+        "gas_positive": 0.010378666666666675,
+        "gas_flux": 0.010378666666666675
+      },
+      "exact": {
+        "liquid_positive": 0.01403613333333334,
+        "gas_positive": 0.018477333333333335,
+        "gas_flux": 0.0016986666666666712
+      },
+      "absolute_errors": {
+        "liquid_positive": 0.009588133333333337,
+        "gas_positive": 0.00809866666666666,
+        "gas_flux": 0.008680000000000004
+      }
+    },
+    {
+      "strips": 2,
+      "axis": "x",
+      "computed": {
+        "liquid_positive": 0.002648000000000001,
+        "gas_positive": 0.012178666666666674,
+        "gas_flux": 0.012178666666666674
+      },
+      "exact": {
+        "liquid_positive": 0.01403613333333334,
+        "gas_positive": 0.018477333333333335,
+        "gas_flux": 0.0016986666666666712
+      },
+      "absolute_errors": {
+        "liquid_positive": 0.011388133333333338,
+        "gas_positive": 0.006298666666666661,
+        "gas_flux": 0.010480000000000003
+      }
+    },
+    {
+      "strips": 2,
+      "axis": "y",
+      "computed": {
+        "liquid_positive": 0.002648000000000001,
+        "gas_positive": 0.012178666666666674,
+        "gas_flux": 0.012178666666666674
+      },
+      "exact": {
+        "liquid_positive": 0.01403613333333334,
+        "gas_positive": 0.018477333333333335,
+        "gas_flux": 0.0016986666666666712
+      },
+      "absolute_errors": {
+        "liquid_positive": 0.011388133333333338,
+        "gas_positive": 0.006298666666666661,
+        "gas_flux": 0.010480000000000003
+      }
+    },
+    {
+      "strips": 4,
+      "axis": "x",
+      "computed": {
+        "liquid_positive": 0.013956666666666671,
+        "gas_positive": 0.018456666666666677,
+        "gas_flux": 0.0027786666666666706
+      },
+      "exact": {
+        "liquid_positive": 0.01403613333333334,
+        "gas_positive": 0.018477333333333335,
+        "gas_flux": 0.0016986666666666712
+      },
+      "absolute_errors": {
+        "liquid_positive": 7.946666666666831e-05,
+        "gas_positive": 2.0666666666658423e-05,
+        "gas_flux": 0.0010799999999999994
+      }
+    },
+    {
+      "strips": 4,
+      "axis": "y",
+      "computed": {
+        "liquid_positive": 0.013956666666666671,
+        "gas_positive": 0.018456666666666677,
+        "gas_flux": 0.0027786666666666706
+      },
+      "exact": {
+        "liquid_positive": 0.01403613333333334,
+        "gas_positive": 0.018477333333333335,
+        "gas_flux": 0.0016986666666666712
+      },
+      "absolute_errors": {
+        "liquid_positive": 7.946666666666831e-05,
+        "gas_positive": 2.0666666666658423e-05,
+        "gas_flux": 0.0010799999999999994
+      }
+    },
+    {
+      "strips": 8,
+      "axis": "x",
+      "computed": {
+        "liquid_positive": 0.013956666666666671,
+        "gas_positive": 0.018456666666666677,
+        "gas_flux": 0.002228666666666672
+      },
+      "exact": {
+        "liquid_positive": 0.01403613333333334,
+        "gas_positive": 0.018477333333333335,
+        "gas_flux": 0.0016986666666666712
+      },
+      "absolute_errors": {
+        "liquid_positive": 7.946666666666831e-05,
+        "gas_positive": 2.0666666666658423e-05,
+        "gas_flux": 0.000530000000000001
+      }
+    },
+    {
+      "strips": 8,
+      "axis": "y",
+      "computed": {
+        "liquid_positive": 0.013956666666666671,
+        "gas_positive": 0.018456666666666677,
+        "gas_flux": 0.002228666666666672
+      },
+      "exact": {
+        "liquid_positive": 0.01403613333333334,
+        "gas_positive": 0.018477333333333335,
+        "gas_flux": 0.0016986666666666712
+      },
+      "absolute_errors": {
+        "liquid_positive": 7.946666666666831e-05,
+        "gas_positive": 2.0666666666658423e-05,
+        "gas_flux": 0.000530000000000001
+      }
+    },
+    {
+      "strips": 16,
+      "axis": "x",
+      "computed": {
+        "liquid_positive": 0.013956666666666671,
+        "gas_positive": 0.018456666666666677,
+        "gas_flux": 0.0017974166666666676
+      },
+      "exact": {
+        "liquid_positive": 0.01403613333333334,
+        "gas_positive": 0.018477333333333335,
+        "gas_flux": 0.0016986666666666712
+      },
+      "absolute_errors": {
+        "liquid_positive": 7.946666666666831e-05,
+        "gas_positive": 2.0666666666658423e-05,
+        "gas_flux": 9.874999999999641e-05
+      }
+    },
+    {
+      "strips": 16,
+      "axis": "y",
+      "computed": {
+        "liquid_positive": 0.013956666666666671,
+        "gas_positive": 0.018456666666666677,
+        "gas_flux": 0.0017974166666666676
+      },
+      "exact": {
+        "liquid_positive": 0.01403613333333334,
+        "gas_positive": 0.018477333333333335,
+        "gas_flux": 0.0016986666666666712
+      },
+      "absolute_errors": {
+        "liquid_positive": 7.946666666666831e-05,
+        "gas_positive": 2.0666666666658423e-05,
+        "gas_flux": 9.874999999999641e-05
+      }
+    },
+    {
+      "strips": 32,
+      "axis": "x",
+      "computed": {
+        "liquid_positive": 0.014009934895833336,
+        "gas_positive": 0.018456666666666677,
+        "gas_flux": 0.0017337447916666703
+      },
+      "exact": {
+        "liquid_positive": 0.01403613333333334,
+        "gas_positive": 0.018477333333333335,
+        "gas_flux": 0.0016986666666666712
+      },
+      "absolute_errors": {
+        "liquid_positive": 2.6198437500003086e-05,
+        "gas_positive": 2.0666666666658423e-05,
+        "gas_flux": 3.5078124999999086e-05
+      }
+    },
+    {
+      "strips": 32,
+      "axis": "y",
+      "computed": {
+        "liquid_positive": 0.014009934895833336,
+        "gas_positive": 0.018456666666666677,
+        "gas_flux": 0.0017337447916666703
+      },
+      "exact": {
+        "liquid_positive": 0.01403613333333334,
+        "gas_positive": 0.018477333333333335,
+        "gas_flux": 0.0016986666666666712
+      },
+      "absolute_errors": {
+        "liquid_positive": 2.6198437500003086e-05,
+        "gas_positive": 2.0666666666658423e-05,
+        "gas_flux": 3.5078124999999086e-05
+      }
+    },
+    {
+      "strips": 64,
+      "axis": "x",
+      "computed": {
+        "liquid_positive": 0.014032250976562504,
+        "gas_positive": 0.018470926106770813,
+        "gas_flux": 0.0017043502604166712
+      },
+      "exact": {
+        "liquid_positive": 0.01403613333333334,
+        "gas_positive": 0.018477333333333335,
+        "gas_flux": 0.0016986666666666712
+      },
+      "absolute_errors": {
+        "liquid_positive": 3.882356770835288e-06,
+        "gas_positive": 6.407226562522156e-06,
+        "gas_flux": 5.683593749999938e-06
+      }
+    },
+    {
+      "strips": 64,
+      "axis": "y",
+      "computed": {
+        "liquid_positive": 0.014032250976562504,
+        "gas_positive": 0.018470926106770813,
+        "gas_flux": 0.0017043502604166712
+      },
+      "exact": {
+        "liquid_positive": 0.01403613333333334,
+        "gas_positive": 0.018477333333333335,
+        "gas_flux": 0.0016986666666666712
+      },
+      "absolute_errors": {
+        "liquid_positive": 3.882356770835288e-06,
+        "gas_positive": 6.407226562522156e-06,
+        "gas_flux": 5.683593749999938e-06
+      }
+    }
+  ],
+  "vortex": {
+    "4": [
+      {
+        "cells_per_side": 16,
+        "duration_s": 8.0,
+        "actual_courant": 0.25,
+        "steps": 512,
+        "dt_s": 0.015625,
+        "radius_m": 0.15,
+        "centre_m": [
+          0.5,
+          0.75
+        ],
+        "analytic_disk_area_m2": 0.07068583470577035,
+        "grid_disk_area_m2": 0.07068583470577033,
+        "methods": {
+          "split_plic_spline": {
+            "samples": [
+              {
+                "time_s": 2.0,
+                "distance_to_initial_m2": 0.12608561185256673,
+                "peak_area_drift_m2": 7.311859451242242e-16,
+                "shape_error_m2": 0.07602244980211902
+              },
+              {
+                "time_s": 4.0,
+                "distance_to_initial_m2": 0.08569805842725206,
+                "peak_area_drift_m2": 1.1188966420050406e-15,
+                "shape_error_m2": 0.09679539761826134
+              },
+              {
+                "time_s": 6.0,
+                "distance_to_initial_m2": 0.1346161631982966,
+                "peak_area_drift_m2": 1.3513495877859327e-15,
+                "shape_error_m2": 0.09943714957281205
+              },
+              {
+                "time_s": 8.0,
+                "distance_to_initial_m2": 0.1091426678684905,
+                "peak_area_drift_m2": 1.8145207558717402e-15,
+                "shape_error_m2": 0.1091426678684905
+              }
+            ],
+            "terminal_area_error_m2": 0.1091426678684905,
+            "relative_return_error": 1.5440528972006435,
+            "subfaces_per_face": 4
+          }
+        },
+        "material_contour_refinement": [
+          {
+            "time_s": 2.0,
+            "vertices": 4096,
+            "polygon_area_m2": 0.0706852315175606,
+            "grid_area_m2": 0.07068523151756062,
+            "doubled_vertex_difference_m2": 5.533137825705864e-06,
+            "area_error_m2": 6.031882097273789e-07
+          },
+          {
+            "time_s": 4.0,
+            "vertices": 4096,
+            "polygon_area_m2": 0.0706846553916709,
+            "grid_area_m2": 0.070684655391671,
+            "doubled_vertex_difference_m2": 1.0259746353658417e-05,
+            "area_error_m2": 1.1793140993476836e-06
+          }
+        ]
+      },
+      {
+        "cells_per_side": 32,
+        "duration_s": 8.0,
+        "actual_courant": 0.25,
+        "steps": 1024,
+        "dt_s": 0.0078125,
+        "radius_m": 0.15,
+        "centre_m": [
+          0.5,
+          0.75
+        ],
+        "analytic_disk_area_m2": 0.07068583470577035,
+        "grid_disk_area_m2": 0.07068583470577036,
+        "methods": {
+          "split_plic_spline": {
+            "samples": [
+              {
+                "time_s": 2.0,
+                "distance_to_initial_m2": 0.11620071379600863,
+                "peak_area_drift_m2": 1.111090386363145e-15,
+                "shape_error_m2": 0.030384351024573007
+              },
+              {
+                "time_s": 4.0,
+                "distance_to_initial_m2": 0.12143231976618415,
+                "peak_area_drift_m2": 1.9112315896574472e-15,
+                "shape_error_m2": 0.06972600543393237
+              },
+              {
+                "time_s": 6.0,
+                "distance_to_initial_m2": 0.11408423311335851,
+                "peak_area_drift_m2": 2.424709738546582e-15,
+                "shape_error_m2": 0.07265009395845079
+              },
+              {
+                "time_s": 8.0,
+                "distance_to_initial_m2": 0.06398372474386234,
+                "peak_area_drift_m2": 3.0875909468042195e-15,
+                "shape_error_m2": 0.06398372474386234
+              }
+            ],
+            "terminal_area_error_m2": 0.06398372474386234,
+            "relative_return_error": 0.9051845395926139,
+            "subfaces_per_face": 4
+          }
+        },
+        "material_contour_refinement": [
+          {
+            "time_s": 2.0,
+            "vertices": 4096,
+            "polygon_area_m2": 0.0706852315175606,
+            "grid_area_m2": 0.07068523151756062,
+            "doubled_vertex_difference_m2": 7.589167635455103e-06,
+            "area_error_m2": 6.031882097273789e-07
+          },
+          {
+            "time_s": 4.0,
+            "vertices": 4096,
+            "polygon_area_m2": 0.0706846553916709,
+            "grid_area_m2": 0.07068465539167099,
+            "doubled_vertex_difference_m2": 1.8115584723980757e-05,
+            "area_error_m2": 1.1793140993615614e-06
+          }
+        ]
+      },
+      {
+        "cells_per_side": 64,
+        "duration_s": 8.0,
+        "actual_courant": 0.25,
+        "steps": 2048,
+        "dt_s": 0.00390625,
+        "radius_m": 0.15,
+        "centre_m": [
+          0.5,
+          0.75
+        ],
+        "analytic_disk_area_m2": 0.07068583470577035,
+        "grid_disk_area_m2": 0.07068583470577035,
+        "methods": {
+          "split_plic_spline": {
+            "samples": [
+              {
+                "time_s": 2.0,
+                "distance_to_initial_m2": 0.11862793171691152,
+                "peak_area_drift_m2": 7.318364664277155e-16,
+                "shape_error_m2": 0.005928235977737739
+              },
+              {
+                "time_s": 4.0,
+                "distance_to_initial_m2": 0.11497387591026184,
+                "peak_area_drift_m2": 1.777657882007233e-15,
+                "shape_error_m2": 0.01655892855365989
+              },
+              {
+                "time_s": 6.0,
+                "distance_to_initial_m2": 0.11858846082482026,
+                "peak_area_drift_m2": 2.557849765327802e-15,
+                "shape_error_m2": 0.019925532637237772
+              },
+              {
+                "time_s": 8.0,
+                "distance_to_initial_m2": 0.01336298327398203,
+                "peak_area_drift_m2": 2.9196209252319028e-15,
+                "shape_error_m2": 0.01336298327398203
+              }
+            ],
+            "terminal_area_error_m2": 0.01336298327398203,
+            "relative_return_error": 0.18904754155631637,
+            "subfaces_per_face": 4
+          }
+        },
+        "material_contour_refinement": [
+          {
+            "time_s": 2.0,
+            "vertices": 4096,
+            "polygon_area_m2": 0.0706852315175606,
+            "grid_area_m2": 0.07068523151756062,
+            "doubled_vertex_difference_m2": 8.393392562245591e-06,
+            "area_error_m2": 6.031882097273789e-07
+          },
+          {
+            "time_s": 4.0,
+            "vertices": 4096,
+            "polygon_area_m2": 0.0706846553916709,
+            "grid_area_m2": 0.07068465539167099,
+            "doubled_vertex_difference_m2": 2.2520898921128853e-05,
+            "area_error_m2": 1.1793140993615614e-06
+          }
+        ]
+      }
+    ],
+    "8": [
+      {
+        "cells_per_side": 16,
+        "duration_s": 8.0,
+        "actual_courant": 0.25,
+        "steps": 512,
+        "dt_s": 0.015625,
+        "radius_m": 0.15,
+        "centre_m": [
+          0.5,
+          0.75
+        ],
+        "analytic_disk_area_m2": 0.07068583470577035,
+        "grid_disk_area_m2": 0.07068583470577033,
+        "methods": {
+          "split_plic_spline": {
+            "samples": [
+              {
+                "time_s": 2.0,
+                "distance_to_initial_m2": 0.12594164666881388,
+                "peak_area_drift_m2": 7.268491364342822e-16,
+                "shape_error_m2": 0.0761273925122387
+              },
+              {
+                "time_s": 4.0,
+                "distance_to_initial_m2": 0.08505666070132754,
+                "peak_area_drift_m2": 1.096345236817342e-15,
+                "shape_error_m2": 0.09725539395344987
+              },
+              {
+                "time_s": 6.0,
+                "distance_to_initial_m2": 0.13452948934158615,
+                "peak_area_drift_m2": 1.3287981825982342e-15,
+                "shape_error_m2": 0.09927527763024405
+              },
+              {
+                "time_s": 8.0,
+                "distance_to_initial_m2": 0.10913479879046864,
+                "peak_area_drift_m2": 1.7832957333041577e-15,
+                "shape_error_m2": 0.10913479879046864
+              }
+            ],
+            "terminal_area_error_m2": 0.10913479879046864,
+            "relative_return_error": 1.543941572519332,
+            "subfaces_per_face": 8
+          }
+        },
+        "material_contour_refinement": [
+          {
+            "time_s": 2.0,
+            "vertices": 4096,
+            "polygon_area_m2": 0.0706852315175606,
+            "grid_area_m2": 0.07068523151756062,
+            "doubled_vertex_difference_m2": 5.533137825705864e-06,
+            "area_error_m2": 6.031882097273789e-07
+          },
+          {
+            "time_s": 4.0,
+            "vertices": 4096,
+            "polygon_area_m2": 0.0706846553916709,
+            "grid_area_m2": 0.070684655391671,
+            "doubled_vertex_difference_m2": 1.0259746353658417e-05,
+            "area_error_m2": 1.1793140993476836e-06
+          }
+        ]
+      },
+      {
+        "cells_per_side": 32,
+        "duration_s": 8.0,
+        "actual_courant": 0.25,
+        "steps": 1024,
+        "dt_s": 0.0078125,
+        "radius_m": 0.15,
+        "centre_m": [
+          0.5,
+          0.75
+        ],
+        "analytic_disk_area_m2": 0.07068583470577035,
+        "grid_disk_area_m2": 0.07068583470577036,
+        "methods": {
+          "split_plic_spline": {
+            "samples": [
+              {
+                "time_s": 2.0,
+                "distance_to_initial_m2": 0.11621020299620302,
+                "peak_area_drift_m2": 1.1444838132756985e-15,
+                "shape_error_m2": 0.03034149115496689
+              },
+              {
+                "time_s": 4.0,
+                "distance_to_initial_m2": 0.12158759945674688,
+                "peak_area_drift_m2": 1.968911145233676e-15,
+                "shape_error_m2": 0.0697774918998825
+              },
+              {
+                "time_s": 6.0,
+                "distance_to_initial_m2": 0.1141314552382284,
+                "peak_area_drift_m2": 2.482389294122811e-15,
+                "shape_error_m2": 0.07254744892360399
+              },
+              {
+                "time_s": 8.0,
+                "distance_to_initial_m2": 0.06398132247530178,
+                "peak_area_drift_m2": 3.19601116405277e-15,
+                "shape_error_m2": 0.06398132247530178
+              }
+            ],
+            "terminal_area_error_m2": 0.06398132247530178,
+            "relative_return_error": 0.9051505544445207,
+            "subfaces_per_face": 8
+          }
+        },
+        "material_contour_refinement": [
+          {
+            "time_s": 2.0,
+            "vertices": 4096,
+            "polygon_area_m2": 0.0706852315175606,
+            "grid_area_m2": 0.07068523151756062,
+            "doubled_vertex_difference_m2": 7.589167635455103e-06,
+            "area_error_m2": 6.031882097273789e-07
+          },
+          {
+            "time_s": 4.0,
+            "vertices": 4096,
+            "polygon_area_m2": 0.0706846553916709,
+            "grid_area_m2": 0.07068465539167099,
+            "doubled_vertex_difference_m2": 1.8115584723980757e-05,
+            "area_error_m2": 1.1793140993615614e-06
+          }
+        ]
+      },
+      {
+        "cells_per_side": 64,
+        "duration_s": 8.0,
+        "actual_courant": 0.25,
+        "steps": 2048,
+        "dt_s": 0.00390625,
+        "radius_m": 0.15,
+        "centre_m": [
+          0.5,
+          0.75
+        ],
+        "analytic_disk_area_m2": 0.07068583470577035,
+        "grid_disk_area_m2": 0.07068583470577035,
+        "methods": {
+          "split_plic_spline": {
+            "samples": [
+              {
+                "time_s": 2.0,
+                "distance_to_initial_m2": 0.11862886232147771,
+                "peak_area_drift_m2": 7.253312533928025e-16,
+                "shape_error_m2": 0.005940650735287873
+              },
+              {
+                "time_s": 4.0,
+                "distance_to_initial_m2": 0.1149775301039224,
+                "peak_area_drift_m2": 1.8041124150158794e-15,
+                "shape_error_m2": 0.01663660325233444
+              },
+              {
+                "time_s": 6.0,
+                "distance_to_initial_m2": 0.11858983187438651,
+                "peak_area_drift_m2": 2.6088072674346208e-15,
+                "shape_error_m2": 0.019874090433763685
+              },
+              {
+                "time_s": 8.0,
+                "distance_to_initial_m2": 0.013305138877266306,
+                "peak_area_drift_m2": 2.9743189248337965e-15,
+                "shape_error_m2": 0.013305138877266306
+              }
+            ],
+            "terminal_area_error_m2": 0.013305138877266306,
+            "relative_return_error": 0.18822921074142962,
+            "subfaces_per_face": 8
+          }
+        },
+        "material_contour_refinement": [
+          {
+            "time_s": 2.0,
+            "vertices": 4096,
+            "polygon_area_m2": 0.0706852315175606,
+            "grid_area_m2": 0.07068523151756062,
+            "doubled_vertex_difference_m2": 8.393392562245591e-06,
+            "area_error_m2": 6.031882097273789e-07
+          },
+          {
+            "time_s": 4.0,
+            "vertices": 4096,
+            "polygon_area_m2": 0.0706846553916709,
+            "grid_area_m2": 0.07068465539167099,
+            "doubled_vertex_difference_m2": 2.2520898921128853e-05,
+            "area_error_m2": 1.1793140993615614e-06
+          }
+        ]
+      }
+    ]
+  }
+}
