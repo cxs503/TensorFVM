@@ -134,3 +134,28 @@ python scripts/verify_hysing_moment_feedback.py reference-ff/src/assets/files/bu
 python scripts/verify_hysing_moment_feedback.py reference-ff/src/assets/files/bubble2 --cpd 16 --case 2 --feedback-dt-factor .5 --start 2 --exact-disc --paired-phase --material-momentum --phase-curvature height_parabola --donor-tangent --affine-phase-velocity --checkpoint-dir .hysing-coupled-cache --window-fluxes --compare-centroid-bands --compare-midpoint-carrier > case2-16-.5.json
 python scripts/verify_hysing_carrier_time_refinement.py reference-ff/src/assets/files/bubble2 case2-16-1.json case2-16-.5.json --archive docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/carrier_time_refinement_case2_16.json
 ```
+
+## Three adaptive factors during Case 2 breakup
+
+Start at the same 2 s state on each mesh. Use the full, half and quarter stability factors through 3 s. On the union of accepted times evaluate successive changes (half minus full, quarter minus half). Two Gauss points per interval integrate both the squared norms and the signed inner product of linearly interpolated changes exactly. The cosine divides that inner product by both norms. A negative value indicates opposing changes averaged over the window. Each level is also compared independently to the three FEATFLOW groups.
+
+| Cells / diameter | Carrier | Accepted steps | Speed RMS changes (mm/s) | Successive RMS ratio | Cosine |
+|---:|---|---:|---:|---:|---:|
+| 8 | centroid_bands | 23 / 44 / 88 | 1.4241 / 0.5424 | 0.381 | +0.812 |
+| 8 | midpoint_carrier | 23 / 44 / 88 | 1.3345 / 0.4516 | 0.338 | +0.928 |
+| 16 | centroid_bands | 56 / 115 / 233 | 1.1964 / 0.4795 | 0.401 | +0.780 |
+| 16 | midpoint_carrier | 56 / 115 / 233 | 0.6020 / 0.3472 | 0.577 | +0.790 |
+
+The ratios describe whole-window changes under adaptive stability factors. The underlying step sequences and reconstruction can change across runs. A temporal order of accuracy would require additional asymptotic evidence.
+
+[All changes, independent errors and hashes](artifacts/leg_hysing/breakup_quarter_time_steps.json) · [Three accepted-time histories per grid](artifacts/leg_hysing/breakup_three_step_histories.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+for n in 8 16; do
+  for f in 1 .5 .25; do
+    python scripts/verify_hysing_moment_feedback.py reference-ff/src/assets/files/bubble2 --case 2 --cpd "$n" --feedback-dt-factor "$f" --start 2 --exact-disc --paired-phase --material-momentum --phase-curvature height_parabola --donor-tangent --affine-phase-velocity --checkpoint-dir .hysing-coupled-cache --window-fluxes --compare-centroid-bands --compare-midpoint-carrier > "/tmp/bubble-$n-$f.json" || exit 1
+  done
+  python scripts/verify_hysing_carrier_time_refinement.py reference-ff/src/assets/files/bubble2 "/tmp/bubble-$n-1.json" "/tmp/bubble-$n-.5.json" --quarter "/tmp/bubble-$n-.25.json" --archive docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/breakup_quarter_time_steps.json || exit 1
+done
+```
