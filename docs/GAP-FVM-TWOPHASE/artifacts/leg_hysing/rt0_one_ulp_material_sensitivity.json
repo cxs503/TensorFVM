@@ -1,0 +1,186 @@
+[
+  {
+    "cells_per_diameter": 8,
+    "time_s": 3.0,
+    "accepted_shared_steps": 766,
+    "changed": "rho_gas",
+    "coefficients": {
+      "rho_gas": [
+        "0x1.0624dd2f1a9fcp-10",
+        "0x1.0624dd2f1a9fbp-10"
+      ],
+      "mu_gas": [
+        "0x1.a36e2eb1c432dp-14",
+        "0x1.a36e2eb1c432dp-14"
+      ],
+      "mu_liquid": [
+        "0x1.47ae147ae147bp-7",
+        "0x1.47ae147ae147bp-7"
+      ],
+      "sigma": [
+        "0x1.00e6afcce1c58p-9",
+        "0x1.00e6afcce1c58p-9"
+      ]
+    },
+    "peak": {
+      "fraction": 6.801477825391089e-09,
+      "velocity_m_s": 6.146557451902623e-08,
+      "pressure_Pa": 3.988281738198651e-05
+    },
+    "endpoint": {
+      "fraction": 5.600816255224572e-09,
+      "velocity_m_s": 1.726794707224144e-09,
+      "pressure_Pa": 4.519120633261764e-07
+    },
+    "first_fraction_difference_above_1e_8": null
+  },
+  {
+    "cells_per_diameter": 8,
+    "time_s": 3.0,
+    "accepted_shared_steps": 766,
+    "changed": "mu_gas",
+    "coefficients": {
+      "rho_gas": [
+        "0x1.0624dd2f1a9fcp-10",
+        "0x1.0624dd2f1a9fcp-10"
+      ],
+      "mu_gas": [
+        "0x1.a36e2eb1c432dp-14",
+        "0x1.a36e2eb1c432cp-14"
+      ],
+      "mu_liquid": [
+        "0x1.47ae147ae147bp-7",
+        "0x1.47ae147ae147bp-7"
+      ],
+      "sigma": [
+        "0x1.00e6afcce1c58p-9",
+        "0x1.00e6afcce1c58p-9"
+      ]
+    },
+    "peak": {
+      "fraction": 2.1952499706934248e-08,
+      "velocity_m_s": 6.719805545341018e-08,
+      "pressure_Pa": 3.999045339320162e-05
+    },
+    "endpoint": {
+      "fraction": 1.9064580913941143e-08,
+      "velocity_m_s": 7.2761425773393285e-09,
+      "pressure_Pa": 2.9892086583771516e-06
+    },
+    "first_fraction_difference_above_1e_8": {
+      "step": 611,
+      "time_s": 2.392500706575132
+    }
+  },
+  {
+    "cells_per_diameter": 8,
+    "time_s": 3.0,
+    "accepted_shared_steps": 766,
+    "changed": "mu_liquid",
+    "coefficients": {
+      "rho_gas": [
+        "0x1.0624dd2f1a9fcp-10",
+        "0x1.0624dd2f1a9fcp-10"
+      ],
+      "mu_gas": [
+        "0x1.a36e2eb1c432dp-14",
+        "0x1.a36e2eb1c432dp-14"
+      ],
+      "mu_liquid": [
+        "0x1.47ae147ae147bp-7",
+        "0x1.47ae147ae147ap-7"
+      ],
+      "sigma": [
+        "0x1.00e6afcce1c58p-9",
+        "0x1.00e6afcce1c58p-9"
+      ]
+    },
+    "peak": {
+      "fraction": 1.8092076004005975e-08,
+      "velocity_m_s": 5.5692990774680595e-08,
+      "pressure_Pa": 3.9970306953129864e-05
+    },
+    "endpoint": {
+      "fraction": 1.5980966772133343e-08,
+      "velocity_m_s": 6.198270896540237e-09,
+      "pressure_Pa": 2.528042997163027e-06
+    },
+    "first_fraction_difference_above_1e_8": {
+      "step": 618,
+      "time_s": 2.4195001470815263
+    }
+  },
+  {
+    "cells_per_diameter": 8,
+    "time_s": 3.0,
+    "accepted_shared_steps": 766,
+    "changed": "sigma",
+    "coefficients": {
+      "rho_gas": [
+        "0x1.0624dd2f1a9fcp-10",
+        "0x1.0624dd2f1a9fcp-10"
+      ],
+      "mu_gas": [
+        "0x1.a36e2eb1c432dp-14",
+        "0x1.a36e2eb1c432dp-14"
+      ],
+      "mu_liquid": [
+        "0x1.47ae147ae147bp-7",
+        "0x1.47ae147ae147bp-7"
+      ],
+      "sigma": [
+        "0x1.00e6afcce1c58p-9",
+        "0x1.00e6afcce1c57p-9"
+      ]
+    },
+    "peak": {
+      "fraction": 3.9704695087294795e-09,
+      "velocity_m_s": 1.195750387594785e-08,
+      "pressure_Pa": 4.73192618422047e-06
+    },
+    "endpoint": {
+      "fraction": 1.5011789589181035e-09,
+      "velocity_m_s": 3.7935388164100914e-10,
+      "pressure_Pa": 1.6694023940999614e-07
+    },
+    "first_fraction_difference_above_1e_8": null
+  },
+  {
+    "cells_per_diameter": 8,
+    "time_s": 3.0,
+    "accepted_shared_steps": 766,
+    "changed": "all",
+    "coefficients": {
+      "rho_gas": [
+        "0x1.0624dd2f1a9fcp-10",
+        "0x1.0624dd2f1a9fbp-10"
+      ],
+      "mu_gas": [
+        "0x1.a36e2eb1c432dp-14",
+        "0x1.a36e2eb1c432cp-14"
+      ],
+      "mu_liquid": [
+        "0x1.47ae147ae147bp-7",
+        "0x1.47ae147ae147ap-7"
+      ],
+      "sigma": [
+        "0x1.00e6afcce1c58p-9",
+        "0x1.00e6afcce1c57p-9"
+      ]
+    },
+    "peak": {
+      "fraction": 1.3063933490542468e-08,
+      "velocity_m_s": 7.242083921443765e-08,
+      "pressure_Pa": 3.993808017632716e-05
+    },
+    "endpoint": {
+      "fraction": 7.758032105620316e-09,
+      "velocity_m_s": 3.829801142885003e-09,
+      "pressure_Pa": 1.3098994111615525e-06
+    },
+    "first_fraction_difference_above_1e_8": {
+      "step": 517,
+      "time_s": 2.020169679445774
+    }
+  }
+]
