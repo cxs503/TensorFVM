@@ -93,3 +93,5 @@ python scripts/verify_hysing_affine_rise.py reference-ff/src/assets/files/bubble
 ```
 
 [Measured speeds, per-group errors, analytic controls and reference digests](artifacts/leg_hysing/affine_gas_rise.json)
+
+[Midpoint carrier in gas and liquid transport](HYSING-MIDPOINT-MATERIAL-CARRIER.md) compares a projected half-step against the original step-start velocity.
