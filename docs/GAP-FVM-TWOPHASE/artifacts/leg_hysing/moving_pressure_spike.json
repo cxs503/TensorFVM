@@ -1,0 +1,54 @@
+{
+  "time_s": 1.9953209911004262,
+  "dt_s": 0.0036707259551885837,
+  "tentative": {
+    "max_speed_m_s": 0.6611421812657019,
+    "energy_J_per_m": 37.24364836799433,
+    "energy_ratio": 1.0,
+    "max_divergence_per_s": 1.058582343141093
+  },
+  "orthogonal_reference": {
+    "max_speed_m_s": 0.6556945860840654,
+    "energy_J_per_m": 37.2303235122331,
+    "energy_ratio": 0.9996422247458258,
+    "max_divergence_per_s": 4.579669976578771e-16
+  },
+  "fits": [
+    {
+      "order": 1,
+      "unbounded": {
+        "max_speed_m_s": 1.7387524866953012,
+        "energy_J_per_m": 45.29449933914366,
+        "energy_ratio": 1.2161670868439383,
+        "max_divergence_per_s": 1.0007550343971161e-12
+      },
+      "bounded": {
+        "max_speed_m_s": 0.6556611906575474,
+        "energy_J_per_m": 37.243648367994325,
+        "energy_ratio": 0.9999999999999998,
+        "max_divergence_per_s": 8.912870441690757e-13
+      },
+      "weight": 0.010626723172712287,
+      "reference_weight": 0.010626723172728588,
+      "max_velocity_error_m_s": 3.499978085130806e-14
+    },
+    {
+      "order": 2,
+      "unbounded": {
+        "max_speed_m_s": 18.10776997817343,
+        "energy_J_per_m": 1101.6114001358023,
+        "energy_ratio": 29.578503943842463,
+        "max_divergence_per_s": 1.311139807835815e-10
+      },
+      "bounded": {
+        "max_speed_m_s": 0.6644938847988359,
+        "energy_J_per_m": 37.243648367994325,
+        "energy_ratio": 0.9999999999999998,
+        "max_divergence_per_s": 4.229727679216921e-12
+      },
+      "weight": 0.030073947233988194,
+      "reference_weight": 0.030073947233988582,
+      "max_velocity_error_m_s": 3.441691376337985e-14
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import torch
 
 from scripts.compare_hysing_shape_units import summarize
 from scripts.verify_hysing_units import compare
+from tensorfvm.bounded_plic_pressure import project_bounded_plic_velocity
 from tensorfvm.plic_pressure import project_plic_velocity
 from tensorfvm.twophase_gap.hysing_standard import HysingUnitScales
 from tensorfvm.two_phase_solver import TwoPhaseSolver
@@ -16,9 +17,10 @@ from tensorfvm.two_phase_solver import TwoPhaseSolver
 class MovingPressureTrial(TwoPhaseSolver):
     """Sealed explicit benchmark, using the original momentum and capillary forces."""
 
-    def __init__(self, *args, normalize_density=False, **kwargs):
+    def __init__(self, *args, normalize_density=False, projection=project_plic_velocity, **kwargs):
         super().__init__(*args, **kwargs)
         self.normalize_density = normalize_density
+        self.projection = projection
 
     def _projection_step(self, dt):
         # A total-pressure projection needs a pressure-free predictor.
@@ -35,7 +37,7 @@ class MovingPressureTrial(TwoPhaseSolver):
 
     def _projection_pressure(self, u_star, v_star, dt):
         scale = self.props.rho_liquid if self.normalize_density else 1.
-        result = project_plic_velocity(
+        result = self.projection(
             u_star.numpy(), v_star.numpy(), dt, self.dx, self.alpha,
             (self.props.rho_gas / scale, self.props.rho_liquid / scale), order=2,
         )
@@ -53,7 +55,8 @@ class MovingPressureTrial(TwoPhaseSolver):
 
 def study(reference, cells, duration, model):
     solver_type = TwoPhaseSolver if model == "arithmetic" else partial(
-        MovingPressureTrial, normalize_density=(model == "plic_normalized")
+        MovingPressureTrial, normalize_density=(model == "plic_normalized"),
+        projection=project_bounded_plic_velocity if model == "plic_bounded" else project_plic_velocity,
     )
     row = compare(
         2, cells, duration, "plic", exact_disc=True, material_momentum=True,
@@ -71,7 +74,7 @@ if __name__ == "__main__":
     parser.add_argument("reference", type=Path)
     parser.add_argument("--cells", required=True, type=int)
     parser.add_argument("--duration", required=True, type=float)
-    parser.add_argument("--model", required=True, choices=("arithmetic", "plic", "plic_normalized"))
+    parser.add_argument("--model", required=True, choices=("arithmetic", "plic", "plic_normalized", "plic_bounded"))
     parser.add_argument("--check-against", type=Path)
     args = parser.parse_args()
     result = study(args.reference, args.cells, args.duration, args.model)
