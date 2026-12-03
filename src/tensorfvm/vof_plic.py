@@ -270,13 +270,14 @@ def cut_area(n1, n2, c) -> torch.Tensor:
     return torch.where(major > 0, area, (c > 0).to(c.dtype))
 
 
-def cut_centered_moments(fraction, normal, *, include_xy=False):
+def cut_centered_moments(fraction, normal, *, include_xy=False, include_second=False):
     """First area moments about the unit-cell centre for the occupied PLIC half-plane.
 
     The unit square has area one. Its occupied side satisfies n·x <= c, with
     c determined by the supplied fraction. Return integrals of (x-.5,y-.5)
     over that side, in unit-cell coordinates, without dividing by its area.
     With include_xy also return the centred xy product integral as a second tensor.
+    With include_second return first moments and all three integrals (xx, xy, yy).
     """
     validate_alpha(fraction)
     if normal.shape != (*fraction.shape, 2):
@@ -302,7 +303,7 @@ def cut_centered_moments(fraction, normal, *, include_xy=False):
     x_major = nx.abs() >= ny.abs()
     first = torch.stack((nx.sign()*torch.where(x_major, along, across),
                          ny.sign()*torch.where(x_major, across, along)), dim=-1)
-    if not include_xy:
+    if not (include_xy or include_second):
         return first
     # For a triangle E[uv] = a*b/12 on intercepts a,b. For the
     # trapezoid integrate (v-.5)*(width²-width)/2 over the full height.
@@ -311,7 +312,17 @@ def cut_centered_moments(fraction, normal, *, include_xy=False):
     # Reflecting either coordinate reverses the sign. A 180-degree
     # rotation preserves the product, and the full cell integral is zero.
     xy = nx.sign()*ny.sign()*torch.where(alpha > .5, -xy, xy)
-    return first, xy
+    if not include_second:
+        return first, xy
+    # E[u²]=a²/6 for a triangular intercept a. For a trapezoid of
+    # width w(v), integrate (w³/3 - w²/2 + w/4) across v.
+    along2 = torch.where(triangle, small*(major_leg.square()/6. - major_leg/3. + .25),
+                         small*(small.square()/3. - small/2. + .25) + slope.square()*(2.*small-1.)/24.)
+    across2 = torch.where(triangle, small*(minor_leg.square()/6. - minor_leg/3. + .25), small/12.)
+    xx = torch.where(x_major, along2, across2)
+    yy = torch.where(x_major, across2, along2)
+    return first, torch.stack((torch.where(alpha > .5, 1./12.-xx, xx), xy,
+                               torch.where(alpha > .5, 1./12.-yy, yy)), dim=-1)
 
 
 def _pad_replicate(a: torch.Tensor) -> torch.Tensor:
