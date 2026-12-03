@@ -17,3 +17,14 @@ def test_independent_unit_clocks_restore_pressure_and_velocity():
 def test_invalid_duration(duration):
     with pytest.raises(ValueError, match="duration"):
         run(8, duration, 1000.)
+
+
+@pytest.mark.parametrize(("length", "speed"), [(.5, .5), (.5, 1.), (1., .5)])
+def test_independent_length_velocity_scaling_restores_dimensional_fields(length, speed):
+    # Powers of two preserve the ratios before advancing either copy.
+    row = run(8, .02, 1., model="rt0_specific_clock", length_unit=length, velocity_unit=speed)
+    assert row["converted_endpoint_time_s"] == .02
+    assert row["si_steps"] == row["converted_steps"]
+    assert row["final_fraction_difference"] < 1e-12
+    assert row["final_velocity_difference_m_s"] < 1e-12
+    assert row["final_pressure_difference_Pa"] < 1e-8
