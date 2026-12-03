@@ -529,3 +529,12 @@ def test_static_satellite_resumes_pressure_velocity_and_peak_after_interruption(
             run(*args, checkpoint_dir=tmp_path)
     assert reference["steps"] > 8
     assert run(*args, checkpoint_dir=tmp_path) == reference
+
+
+def test_ellipse_turn_when_whole_eccentric_orbit_is_inside_one_cell():
+    import numpy as np
+    from scripts.verify_ellipse_facet_curvature import ellipse_arcs
+
+    _, _, turn = ellipse_arcs(8, (.002, .0001), .3)
+    assert np.count_nonzero(turn) == 1
+    np.testing.assert_allclose(turn.sum(), 2*np.pi, atol=1e-14, rtol=0.)
