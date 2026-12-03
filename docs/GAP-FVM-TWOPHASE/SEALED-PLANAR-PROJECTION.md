@@ -22,3 +22,5 @@ export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python -m pytest -q tests/test_planar_pressure.py tests/test_sealed_planar_projection.py
 python scripts/verify_sealed_planar_projection.py --check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/sealed_planar_projection.json
 ```
+
+[Initial Hysing disk with curved pressure transmission](HYSING-CIRCULAR-PRESSURE-TRANSMISSION.md)

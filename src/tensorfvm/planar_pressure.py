@@ -29,6 +29,28 @@ def solve_planar_pressure(
     Order 1 reproduces affine transmission fields. Order 2 also fits quadratic
     fields wherever the stencil resolves both phase curvatures. The matrix can be nonsymmetric and uses a sparse direct solve.
     """
+    return _solve_interface_pressure(
+        boundary_pressure,
+        source,
+        spacing,
+        interface_point,
+        normal,
+        densities,
+        order,
+        None,
+    )
+
+
+def _solve_interface_pressure(
+    boundary_pressure,
+    source,
+    spacing,
+    interface_point,
+    normal,
+    densities,
+    order,
+    circle,
+):
     if isinstance(order, bool) or order not in (1, 2):
         raise ValueError("transmission fit order must be 1 or 2")
     rim = (
@@ -55,17 +77,16 @@ def solve_planar_pressure(
         or not np.all(np.isfinite(rho) & (rho > 0))
     ):
         raise ValueError("spacing and both densities must be positive and finite")
-    if (
-        origin.shape != (2,)
-        or direction.shape != (2,)
-        or not np.isfinite([origin, direction]).all()
-    ):
-        raise ValueError("interface point and normal must be finite 2D vectors")
-    length = np.hypot(*direction)
-    if length == 0 or not np.isfinite(length):
-        raise ValueError("interface normal must have positive finite length")
-    direction = direction / length
-    tangent = np.array([-direction[1], direction[0]])
+    if origin.shape != (2,) or not np.isfinite(origin).all():
+        raise ValueError("interface point must be a finite 2D vector")
+    if circle is None:
+        if direction.shape != (2,) or not np.isfinite(direction).all():
+            raise ValueError("interface normal must be a finite 2D vector")
+        length = np.hypot(*direction)
+        if length == 0 or not np.isfinite(length):
+            raise ValueError("interface normal must have positive finite length")
+        direction = direction / length
+        tangent = np.array([-direction[1], direction[0]])
     ny, nx = rhs.shape
     ids = np.arange(rhs.size).reshape(rhs.shape)
     boundary = np.zeros(rhs.shape, dtype=bool)
@@ -88,7 +109,10 @@ def solve_planar_pressure(
             raise ValueError("boundary pressure and interior source must be finite")
     interior = ids[~boundary]
     y, x = (np.indices(rhs.shape) + 0.5) * spacing
-    distance = (x - origin[0]) * direction[0] + (y - origin[1]) * direction[1]
+    if circle is None:
+        distance = (x - origin[0]) * direction[0] + (y - origin[1]) * direction[1]
+    else:
+        distance = np.hypot(x - origin[0], y - origin[1]) - circle.radius
     cell_rho = np.where(distance <= 0, rho[0], rho[1])
 
     def flux_matrix(axis):
@@ -98,17 +122,8 @@ def solve_planar_pressure(
         mobility = 2 / (cell_rho.ravel()[left] + cell_rho.ravel()[right])
         grad = mobility / spacing
         rows, cols, values = [face_id, face_id], [left, right], [grad, -grad]
-        dist = (distance.ravel()[left] + distance.ravel()[right]) / 2
-        reaches = 0.5 * spacing * max(abs(direction))
-        crossed = np.flatnonzero(abs(dist) <= reaches) if rho[0] != rho[1] else []
-        for k in crossed:
-            j, i = np.unravel_index(right[k], rhs.shape)
-            size = min(2 * order + 1, nx, ny)
-            j0, i0 = (
-                min(max(j - size // 2, 0), ny - size),
-                min(max(i - size // 2, 0), nx - size),
-            )
-            patch = ids[j0 : j0 + size, i0 : i0 + size].ravel()
+
+        def planar_patch(k, patch):
             # Work relative to the face centre to avoid a distant tangential origin.
             dx = x.ravel()[patch] - 0.5 * (x.ravel()[left[k]] + x.ravel()[right[k]])
             dy = y.ravel()[patch] - 0.5 * (y.ravel()[left[k]] + y.ravel()[right[k]])
@@ -133,10 +148,6 @@ def solve_planar_pressure(
                     -tangent[axis] * parallel / spacing,
                     -direction[axis] / (max(rho) * spacing),
                 ]
-            )
-            li, ri = (
-                np.flatnonzero(patch == left[k])[0],
-                np.flatnonzero(patch == right[k])[0],
             )
             if order == 2:
                 # Quadratic traces share their value and normal mobility at all
@@ -171,6 +182,32 @@ def solve_planar_pressure(
                         (hi - lo) * 2 * d_mid * direction[axis] / rho[phase]
                     )
                 exact = np.r_[exact, -moment / spacing]
+            return basis, exact
+
+        if circle is None:
+            dist = (distance.ravel()[left] + distance.ravel()[right]) / 2
+            reaches = 0.5 * spacing * max(abs(direction))
+            crossed = np.flatnonzero(abs(dist) <= reaches)
+            make_patch = planar_patch
+        else:
+            crossed, make_patch = circle.patches(
+                axis, spacing, x, y, origin, distance, cell_rho, rho, left, right, order
+            )
+        if rho[0] == rho[1]:
+            crossed = ()
+        for k in crossed:
+            j, i = np.unravel_index(right[k], rhs.shape)
+            size = min(2 * order + 1, nx, ny)
+            j0, i0 = (
+                min(max(j - size // 2, 0), ny - size),
+                min(max(i - size // 2, 0), nx - size),
+            )
+            patch = ids[j0 : j0 + size, i0 : i0 + size].ravel()
+            basis, exact = make_patch(k, patch)
+            li, ri = (
+                np.flatnonzero(patch == left[k])[0],
+                np.flatnonzero(patch == right[k])[0],
+            )
             # Retain the two-point flux on the reconstruction residual.
             defect = exact - grad[k] * (basis[li] - basis[ri])
             # Scale pressure residuals by local density for the quadratic
@@ -178,7 +215,7 @@ def solve_planar_pressure(
             # acceleration effect in the light phase.
             scale = (
                 min(rho) / cell_rho.ravel()[patch]
-                if order == 2
+                if order == 2 or circle is not None
                 else np.ones(len(patch))
             )
             weights, _, rank, _ = np.linalg.lstsq(
@@ -223,7 +260,7 @@ def solve_planar_pressure(
         operator[:, interior].tocsc(), rhs.ravel()[interior] - operator @ pressure
     )
     if not np.all(np.isfinite(pressure)):
-        raise ArithmeticError("planar transmission pressure solve failed")
+        raise ArithmeticError("interface pressure solve failed")
     if rim is None:
         datum = -pressure.mean()
     return PlanarPressureResult(
@@ -249,6 +286,16 @@ def project_planar_velocity(
     The outer normal velocities must vanish. Return new velocities and the
     zero-mean pressure increment. The inputs are left available for reuse.
     """
+
+    def pressure_solve(source):
+        return solve_planar_pressure(
+            None, source, spacing, interface_point, normal, densities, order=order
+        )
+
+    return _project_velocity(u, v, dt, spacing, pressure_solve)
+
+
+def _project_velocity(u, v, dt, spacing, pressure_solve):
     u = np.asarray(u, dtype=float)
     v = np.asarray(v, dtype=float)
     if (
@@ -268,9 +315,7 @@ def project_planar_velocity(
     # The summed divergence telescopes for sealed face data. Remove its
     # floating-point mean before solving the compatible Neumann system.
     source = -(divergence - divergence.mean()) / dt
-    correction = solve_planar_pressure(
-        None, source, spacing, interface_point, normal, densities, order=order
-    )
+    correction = pressure_solve(source)
     u = u.copy()
     v = v.copy()
     u[:, 1:-1] += dt * correction.acceleration_x
