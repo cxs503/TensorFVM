@@ -64,8 +64,8 @@ def four_cell_control():
     return dict(reference=str(exact),gain=actual)
 
 
-def measure(case, cpd, rule):
-    solver = make_hysing_solver(case,cpd,"plic",exact_disc=True,
+def measure(case, cpd, rule, *, energy_bound=None):
+    solver = make_hysing_solver(case,cpd,"plic",exact_disc=True, pressure_link_energy_bound=energy_bound,
                                 pressure_link_width=None if rule=="arithmetic" else 1.,
                                 pressure_parallel_paths=rule=="parallel")
     rho = solver.rho_field
