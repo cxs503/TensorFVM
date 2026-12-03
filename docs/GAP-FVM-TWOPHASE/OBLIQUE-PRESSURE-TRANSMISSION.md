@@ -23,3 +23,5 @@ As a separate reconstruction control, give the exact plane to a nine-cell patch.
 export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_oblique_pressure_transmission.py --check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/oblique_pressure_transmission.json
 ```
+
+[Conservative global pressure solution on the same interface](PLANAR-PRESSURE-SOLVE.md)
