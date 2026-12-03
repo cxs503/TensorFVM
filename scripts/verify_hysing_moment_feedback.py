@@ -15,6 +15,7 @@ from tensorfvm.twophase_gap.hysing_gate import bubble_metrics
 
 if __package__:
     from .verify_hysing_reference_spread import area_envelope_budget, row_constrained_area_budget, SKIRT_CUT_M
+    from .hysing_vertical_transport import vertical_transport_distance
     from .hysing_motion_budget import motion_observation, motion_budget
     from . import hysing_restart
     from .verify_hysing_component_mass import component_inventory
@@ -28,6 +29,7 @@ if __package__:
     from .verify_hysing_satellite_sampling import satellite_windows, window_inventory, window_step_fluxes, summarize_window_fluxes
 else:
     from verify_hysing_reference_spread import area_envelope_budget, row_constrained_area_budget, SKIRT_CUT_M
+    from hysing_vertical_transport import vertical_transport_distance
     from hysing_motion_budget import motion_observation, motion_budget
     import hysing_restart
     from verify_hysing_component_mass import component_inventory
@@ -471,6 +473,13 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
         output[key]=dict(errors=errors,fragments=fragment_areas(f,s.dx),peak_divergence_per_s=peak_divergence[key],
                          gas_area_delta_m2=float((base.alpha-s.alpha).sum())*s.dx**2,
                          max_velocity_difference_from_baseline_m_s=max(float((getattr(s,k)-getattr(solvers["baseline"],k)).abs().max()) for k in ("u","v")))
+        if compare_midpoint_carrier and key in ("centroid_bands", "midpoint_carrier"):
+            rows = f.sum(dim=1).detach().cpu().numpy()
+            output[key]["vertical_gas_area_by_row_m2"] = (rows*s.dx*s.dy).tolist()
+            output[key]["vertical_transport"] = {
+                group: vertical_transport_distance(rows, target.sum(dim=1).detach().cpu().numpy(), s.dy)
+                for group, ((target, _), _) in reference.items()
+            }
         output[key]["terminal_area_envelope"] = {
             "full": area_envelope_budget(f, ordered, s.dx*s.dy),
             "skirt": area_envelope_budget(f[:skirt_rows], ordered[:, :skirt_rows], s.dx*s.dy),
@@ -498,7 +507,12 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
     for key,s in solvers.items():
         if s.match_work:
             output[key]["work_history"]=s.work_history
-    return dict(cpd=n,**case_settings,**pressure_options,compare_viscous_sdirk2=compare_viscous_sdirk2,compare_facet_gravity=compare_facet_gravity,donor_relaxation_time_s=donor_relaxation_time_s,reconstruction_weight=reconstruction_weight,feedback_dt_factor=feedback_dt_factor,donor_volume_fit=donor_volume_fit,compare_reconstructed_transport=compare_reconstructed_transport,phase_subcycles=phase_subcycles,affine_component=affine_component,affine_phase_velocity=affine_phase_velocity,uniform_residual=uniform_residual,transport_donor_moment=transport_donor_moment,phase_curvature=phase_curvature if paired_phase else None,exact_start_moments=exact_start_moments,exact_disc=exact_disc,initial_gas_area_m2=initial_gas_area,paired_phase=paired_phase,reference_holdout=reference_holdout,material_transport=material_transport,throughflow=throughflow or material_transport,multidimensional=multidimensional or throughflow or material_transport,paired_momentum=paired_momentum,sharp_jump=sharp_jump,paired_history=snapshots,match_work=match_work,surface_stress=surface_stress,facet_radius=facet_radius,corrected_momentum=corrected,moment_curvature=moment_curvature or align_moment_normals,aligned_normals=align_moment_normals,start_s=start,end_s=solvers["baseline"].time,steps=steps,methods=output,
+    profile_output = {}
+    if compare_midpoint_carrier:
+        profile_output["reference_gas_area_by_row_m2"] = {
+            group: (target.sum(dim=1)*base.dx*base.dy).tolist() for group, ((target, _), _) in reference.items()
+        }
+    return dict(cpd=n,**case_settings,**profile_output,**pressure_options,compare_viscous_sdirk2=compare_viscous_sdirk2,compare_facet_gravity=compare_facet_gravity,donor_relaxation_time_s=donor_relaxation_time_s,reconstruction_weight=reconstruction_weight,feedback_dt_factor=feedback_dt_factor,donor_volume_fit=donor_volume_fit,compare_reconstructed_transport=compare_reconstructed_transport,phase_subcycles=phase_subcycles,affine_component=affine_component,affine_phase_velocity=affine_phase_velocity,uniform_residual=uniform_residual,transport_donor_moment=transport_donor_moment,phase_curvature=phase_curvature if paired_phase else None,exact_start_moments=exact_start_moments,exact_disc=exact_disc,initial_gas_area_m2=initial_gas_area,paired_phase=paired_phase,reference_holdout=reference_holdout,material_transport=material_transport,throughflow=throughflow or material_transport,multidimensional=multidimensional or throughflow or material_transport,paired_momentum=paired_momentum,sharp_jump=sharp_jump,paired_history=snapshots,match_work=match_work,surface_stress=surface_stress,facet_radius=facet_radius,corrected_momentum=corrected,moment_curvature=moment_curvature or align_moment_normals,aligned_normals=align_moment_normals,start_s=start,end_s=solvers["baseline"].time,steps=steps,methods=output,
                 source=SOURCE,reference_fragments={g:fragment_areas(r[0][0],base.dx) for g,r in reference.items()},
                 files_sha256={g:r[1] for g,r in reference.items()})
 
