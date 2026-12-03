@@ -1,5 +1,6 @@
 """Smooth velocity reconstruction from solenoidal face means on a rectangular MAC mesh."""
 import math
+import operator
 
 import numpy as np
 from scipy.interpolate import RectBivariateSpline
@@ -44,9 +45,18 @@ class MACStreamFunction:
 
     def half_face_means(self):
         """Return the exact normal speed means on each lower/upper or left/right half-face."""
-        psi = self._spline(self._x, self._y).T
-        middle_y = self._spline(self._x, .5*(self._y[1:] + self._y[:-1])).T
-        middle_x = self._spline(.5*(self._x[1:] + self._x[:-1]), self._y).T
-        u = -2/self._y[1] * np.stack((middle_y-psi[:-1], psi[1:]-middle_y), axis=-1)
-        v = 2/self._x[1] * np.stack((middle_x-psi[:, :-1], psi[:, 1:]-middle_x), axis=-1)
-        return u, v
+        return self.subface_means(2)
+
+    def subface_means(self, count):
+        """Integrate the normal speed on each of count equal-width strips per face."""
+        count = operator.index(count)
+        if count < 1:
+            raise ValueError("count must be positive")
+        nx, ny = len(self._x)-1, len(self._y)-1
+        xs = np.linspace(0., self.extent[0], nx*count+1)
+        ys = np.linspace(0., self.extent[1], ny*count+1)
+        vertical = self._spline(self._x, ys).T
+        horizontal = self._spline(xs, self._y).T
+        u = -np.diff(vertical, axis=0).reshape(ny, count, nx+1).transpose(0, 2, 1)
+        v = np.diff(horizontal, axis=1).reshape(ny+1, nx, count)
+        return u*(count/self._y[1]), v*(count/self._x[1])

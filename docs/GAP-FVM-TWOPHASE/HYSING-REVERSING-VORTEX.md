@@ -216,3 +216,30 @@ python -m pytest -q tests/test_mac_stream_function.py tests/test_vortex_mac_traj
 ```
 
 [Paired contours, integrator sensitivity and split transport results](artifacts/leg_hysing/reversing_vortex_bicubic_stream.json)
+
+## Refining the velocity within a PLIC face
+
+With `subface_velocities=True`, the normal speeds supplied to `advect_plic` have a final axis of N equal-width strips, ordered by increasing transverse coordinate. Their arithmetic mean provides the mixture flux and the directional compression term. Each strip uses the local sign to select its donor and intersects the donor PLIC plane with its swept rectangle. The directional CFL bound applies to every strip. The ledger retains the positive gas and liquid transfers as well as the net gas transfer.
+
+For an independent counterflow control, wet the lower 30% of a unit face. The signed Courant profile is C(y) = 0.8(y − 0.23)(y − 0.74). Each strip receives the exact mean of this polynomial. For the continuous profile, the positive liquid transfer integrates C from 0 to 0.23, the positive gas transfer from 0.74 to 1, and the signed gas transfer from 0.3 to 1. The transfers are fractions of one cell area. The analytical integrals are respectively 0.014036133, 0.018477333, 0.001698667. Both face orientations agree. At 2 strips the signed gas error is 0.0104800 cell areas, falling to 0.0010800 at 4 and 0.000005684 at 64. Finite strip refinement can place a zero or the phase boundary inside a strip, so successive errors need not decrease strictly.
+
+In the vortex, use the same bicubic stream function, grid, exact initial circle, continuous material contour and Courant bound (0.25) for each run. Only the partition of each face changes. The table reports shape errors as percentages of the initial disk area.
+
+| Grid | 4 s, 2 strips | 4 s, 4 strips | 4 s, 8 strips | 8 s, 2 strips | 8 s, 4 strips | 8 s, 8 strips |
+|---:|---:|---:|---:|---:|---:|---:|
+| 16 | 136.177 | 136.937 | 137.588 | 155.211 | 154.405 | 154.394 |
+| 32 | 99.346 | 98.642 | 98.715 | 91.762 | 90.518 | 90.515 |
+| 64 | 22.849 | 23.426 | 23.536 | 18.728 | 18.905 | 18.823 |
+
+The coupled Hysing trajectory requires its own comparison when selecting a face partition.
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_quadratic_subface_flux.py
+for n in 4 8; do
+  python scripts/verify_hysing_reversing_vortex.py --cells 16 32 64 --reference-vertices 4096 --methods split_plic_spline --spline-subfaces "$n"
+done
+python -m pytest -q tests/test_vof_plic_interface.py tests/test_mac_stream_function.py tests/test_hysing_reversing_vortex.py tests/test_vortex_mac_trajectories.py
+```
+
+[Analytical counterflow and vortex refinement data](artifacts/leg_hysing/equal_subface_plic.json) · [Two-strip baseline](artifacts/leg_hysing/reversing_vortex_bicubic_stream.json)
