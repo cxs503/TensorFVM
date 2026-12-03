@@ -1,4 +1,4 @@
-"""Measure Case 2 SI trajectories with independent time stepping and all three skirt outlines."""
+"""Measure Hysing SI trajectories with independent time stepping and all three terminal outlines."""
 import argparse
 import json
 from pathlib import Path
@@ -8,9 +8,9 @@ from scripts.verify_hysing_moving_pressure import trial_solver
 from scripts.verify_hysing_pressure_link_history import run
 
 
-def measure(directory, cells, model, *, relative_momentum=False, transport_reconstruction="youngs",
+def measure(directory, cells, model, *, case=2, relative_momentum=False, transport_reconstruction="youngs",
             compare_shape_reconstructions=False, include_terminal_field=False, time_refinement=None):
-    history = run(directory, 2, cells, None, 3., terminal_shape=True, solver_type=trial_solver(model),
+    history = run(directory, case, cells, None, 3., terminal_shape=True, solver_type=trial_solver(model),
                   relative_material_momentum=relative_momentum, transport_reconstruction=transport_reconstruction,
                   compare_shape_reconstructions=compare_shape_reconstructions,
                   include_terminal_field=include_terminal_field, time_refinement=time_refinement)
@@ -27,12 +27,13 @@ if __name__ == "__main__":
                         help="multiply the stable step for accepted starts in [START, STOP), in seconds")
     parser.add_argument("--include-terminal-field", action="store_true",
                         help="include the final full-tank liquid fractions for spatial diagnostics")
+    parser.add_argument("--case", type=int, choices=(1, 2), default=2)
     parser.add_argument("--cells", type=int, required=True)
     parser.add_argument("--model", choices=("arithmetic", "plic_bounded", "rt0", "rt0_subcells2", "rt0_matched_capillary", "rt0_capillary", "rt0_subcells2_capillary", "rt0_stokes", "rt0_subcells2_stokes", "rt0_specific_stokes", "rt0_specific_clock", "rt0_matched_specific_clock", "rt0_planar_stokes"), required=True)
     parser.add_argument("--relative-momentum", action="store_true")
     parser.add_argument("--check-against", type=Path)
     args = parser.parse_args()
-    result = measure(args.reference, args.cells, args.model, relative_momentum=args.relative_momentum,
+    result = measure(args.reference, args.cells, args.model, case=args.case, relative_momentum=args.relative_momentum,
                      transport_reconstruction=args.transport_reconstruction,
                      compare_shape_reconstructions=args.compare_shape_reconstructions,
                      include_terminal_field=args.include_terminal_field, time_refinement=args.time_refinement)
