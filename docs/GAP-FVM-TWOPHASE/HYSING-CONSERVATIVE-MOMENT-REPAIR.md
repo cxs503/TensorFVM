@@ -363,3 +363,17 @@ breakup contour. Run `scripts/compare_hysing_spatial_trajectories.py` on the
 archived grid observations to reproduce the comparison.
 [Physical observations and reference-envelope errors](artifacts/leg_hysing/reconstructed_grids_2p1_to_2p2.json) ·
 [Successive-grid errors for all four observables](artifacts/leg_hysing/spatial_differences_2p1_to_2p2.json)
+
+### Full breakup window at 32 cells per diameter under time refinement
+
+For the 2–3 s window, the nominal and half-step runs take 120 and 236
+steps from matching warm-start observations. Halving the step decreases
+the rise-speed envelope RMS from 1.961 to 1.645 mm/s for native PLIC
+and from 2.081 to 1.776 mm/s for reconstructed Youngs moments. For
+carried moments it increases from 0.765 to 1.047 mm/s. The RMS speed
+differences between the two trajectories are 0.389, 0.456 and 0.448 mm/s
+respectively. All nine terminal area errors against the three published
+contours increase. For carried moments the increases are 4.20, 6.06 and
+5.01 cm². Temporal refinement changes which observable improves.
+
+[Step settings, reference hashes, and per-method errors](artifacts/leg_hysing/feedback_dt_32.json)
