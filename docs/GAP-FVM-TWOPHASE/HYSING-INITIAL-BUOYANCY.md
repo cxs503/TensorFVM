@@ -238,3 +238,42 @@ At 8 cells per diameter the full-width link improves the velocity RMS against TP
 [Accepted histories, file hashes and polygon comparisons](artifacts/leg_hysing/three_second_strip_case2_histories.json) · [Errors and regional areas](artifacts/leg_hysing/three_second_strip_case2_errors.json) · [Original FEATFLOW data](https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2)
 
 Repeat the preceding reproduction loop with case 2, both grids and both pressure settings. Use `--end 3 --terminal-shape` and select `docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/three_second_strip_case2_histories.json` for `--check-against`.
+
+## Three-grid pressure-link comparison in Case 2
+
+Refine the previous two trajectories to 32 cells per initial diameter. Use the same 3 s benchmark, original FEATFLOW time series, geometric overlap measure and horizontal skirt cut as above. Independently running the histories with shape analysis disabled gives identical accepted times and observations. The comparison below includes every pressure link and reference before interpreting refinement trends.
+
+| Cells/diameter | Link | Reference | Integrated rise-speed RMS (mm/s) | Whole contour Jaccard | Skirt Jaccard |
+|---:|---|---|---:|---:|---:|
+| 8 | arithmetic | TP2D | 23.4373 | 0.727915 | 0.000074 |
+| 8 | arithmetic | FreeLIFE | 19.8368 | 0.710193 | 0.068361 |
+| 8 | arithmetic | MooNMD | 21.2388 | 0.745001 | 0.074489 |
+| 8 | full width | TP2D | 16.8512 | 0.690714 | 0.131327 |
+| 8 | full width | FreeLIFE | 13.5774 | 0.662268 | 0.132175 |
+| 8 | full width | MooNMD | 15.2844 | 0.680984 | 0.006073 |
+| 16 | arithmetic | TP2D | 5.7841 | 0.893710 | 0.209702 |
+| 16 | arithmetic | FreeLIFE | 4.9223 | 0.847529 | 0.015265 |
+| 16 | arithmetic | MooNMD | 4.2113 | 0.889389 | 0.000000 |
+| 16 | full width | TP2D | 4.7155 | 0.911483 | 0.106351 |
+| 16 | full width | FreeLIFE | 5.5310 | 0.865803 | 0.000000 |
+| 16 | full width | MooNMD | 3.3867 | 0.916527 | 0.000000 |
+| 32 | arithmetic | TP2D | 1.9353 | 0.939946 | 0.000000 |
+| 32 | arithmetic | FreeLIFE | 5.8568 | 0.897556 | 0.031366 |
+| 32 | arithmetic | MooNMD | 3.2276 | 0.942251 | 0.017356 |
+| 32 | full width | TP2D | 4.4049 | 0.942334 | 0.011860 |
+| 32 | full width | FreeLIFE | 4.4630 | 0.922458 | 0.008827 |
+| 32 | full width | MooNMD | 1.9852 | 0.933835 | 0.010572 |
+
+[32-cell raw observations, input digests and overlap areas](artifacts/leg_hysing/three_second_strip_case2_32_histories.json) · [Three-grid errors broken down by reference and region](artifacts/leg_hysing/three_second_strip_case2_grid_study.json)
+
+Use the pinned FEATFLOW checkout above. Reproduce both 32-cell runs with the matching archived pressure setting.
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+for mode in base full; do
+  set --
+  if [ "$mode" = full ]; then set -- --pressure-link-width 1; fi
+  python scripts/verify_hysing_pressure_link_history.py reference-ff/src/assets/files/bubble2 --case 2 --cpd 32 "$@" --end 3 --terminal-shape --check-against "$d/three_second_strip_case2_32_histories.json" > /dev/null || exit 1
+done
+```
