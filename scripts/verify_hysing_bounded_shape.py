@@ -8,8 +8,9 @@ from scripts.verify_hysing_moving_pressure import trial_solver
 from scripts.verify_hysing_pressure_link_history import run
 
 
-def measure(directory, cells, model):
-    history = run(directory, 2, cells, None, 3., terminal_shape=True, solver_type=trial_solver(model))
+def measure(directory, cells, model, *, relative_momentum=False):
+    history = run(directory, 2, cells, None, 3., terminal_shape=True, solver_type=trial_solver(model),
+                  relative_material_momentum=relative_momentum)
     return dict(model=model, **history)
 
 
@@ -17,10 +18,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path)
     parser.add_argument("--cells", type=int, required=True)
-    parser.add_argument("--model", choices=("arithmetic", "plic_bounded", "rt0", "rt0_subcells2", "rt0_capillary", "rt0_subcells2_capillary", "rt0_stokes", "rt0_subcells2_stokes"), required=True)
+    parser.add_argument("--model", choices=("arithmetic", "plic_bounded", "rt0", "rt0_subcells2", "rt0_capillary", "rt0_subcells2_capillary", "rt0_stokes", "rt0_subcells2_stokes", "rt0_specific_stokes", "rt0_specific_clock"), required=True)
+    parser.add_argument("--relative-momentum", action="store_true")
     parser.add_argument("--check-against", type=Path)
     args = parser.parse_args()
-    result = measure(args.reference, args.cells, args.model)
+    result = measure(args.reference, args.cells, args.model, relative_momentum=args.relative_momentum)
     if args.check_against:
         compare(result, json.loads(args.check_against.read_text()))
     print(json.dumps(result, indent=2, allow_nan=False))
