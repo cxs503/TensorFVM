@@ -1,0 +1,77 @@
+"""Measure Young–Laplace pressure and parasitic velocity in the coupled Hysing solver."""
+import argparse
+import json
+import math
+from pathlib import Path
+
+import torch
+
+from scripts.check_hysing_centroid_feedback import compare
+from tensorfvm.twophase_gap.hysing_rt0 import make_hysing_rt0_solver
+from tensorfvm.twophase_gap.hysing_standard import HysingUnitScales
+
+
+def run(case, cells, refinement, density_unit, tension, steps=40):
+    solver = make_hysing_rt0_solver(
+        case, cells, pressure_refinement=refinement, formulation="rt0_matched_specific_clock",
+        canonical_material_units=True, unit_scales=HysingUnitScales(1., 1., density_unit))
+    solver.tp.gravity = 0.
+    solver.props.surface_tension = tension
+    solver.clock_properties.surface_tension = tension
+    # Gauge-independent bulk pressure difference. Both masks are separated
+    # from the exact interface of radius 0.25 m by at least 0.10 m.
+    ny, nx = solver.alpha.shape
+    x = (torch.arange(nx, dtype=torch.float64) + .5) * solver.dx - .5
+    y = (torch.arange(ny, dtype=torch.float64) + .5) * solver.dy - .5
+    r2 = (y[:, None] ** 2 + x ** 2)
+    gas, liquid = r2 <= .15**2, r2 >= .35**2
+    dt = .00025
+    area0 = float((1. - solver.alpha).sum()) * solver.dx * solver.dy
+    peak = 0.
+    history = []
+    for step in range(1, steps + 1):
+        if dt > solver.stable_time_step():
+            raise ValueError("requested step exceeds the stable physical step")
+        solver.step(dt)
+        peak = max(peak, float(solver.u.abs().max()), float(solver.v.abs().max()))
+        if step in (1, steps):
+            if solver.alpha[gas].max() > 1e-10 or solver.alpha[liquid].min() < 1. - 1e-10:
+                raise ValueError("pressure mask intersects a mixed cell")
+            jump = float(solver.p[gas].mean() - solver.p[liquid].mean()) * density_unit
+            area = float((1. - solver.alpha).sum()) * solver.dx * solver.dy
+            history.append(dict(step=step, time_s=solver.time, jump_pa=jump,
+                                peak_face_speed_m_s=peak, gas_area_change_m2=area-area0))
+    return history
+
+
+def measure(cells):
+    rows = []
+    for case, sigma in ((1, 24.5), (2, 1.96)):
+        expected = sigma / .25
+        for n in cells:
+            for refinement in (1, 2):
+                history = run(case, n, refinement, 1., True)
+                scaled = run(case, n, refinement, 999., True)
+                control = run(case, n, refinement, 1., False)
+                for a, b, off in zip(history, scaled, control, strict=True):
+                    for key in ('jump_pa', 'peak_face_speed_m_s', 'gas_area_change_m2'):
+                        if not math.isclose(a[key], b[key], rel_tol=1e-11, abs_tol=1e-11):
+                            raise ValueError(f"density-unit mismatch in {key}")
+                        if abs(off[key]) > 1e-12:
+                            raise ValueError(f"unforced resting disc drifted in {key}")
+                rows.append(dict(case=case, cells=n, pressure_refinement=refinement,
+                                 reference_jump_pa=expected, reference_speed_m_s=0.,
+                                 terminal_jump_error_percent=100*(history[-1]['jump_pa']/expected-1),
+                                 physical=history, density_unit_999=scaled, no_tension=control))
+    return dict(radius_m=.25, gravity_m_s2=0., dt_s=.00025, steps=40, rows=rows)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cells", nargs="+", type=int, default=[8, 16, 24])
+    parser.add_argument("--check-against", type=Path)
+    args = parser.parse_args()
+    result = measure(args.cells)
+    if args.check_against:
+        compare(result, json.loads(args.check_against.read_text()))
+    print(json.dumps(result, indent=2, allow_nan=False))
