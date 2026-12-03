@@ -19,7 +19,7 @@ else:
     from verify_hysing_reference_grid import cell_fractions
 
 
-def run(directory, case, n, width, end, *, pressure_link_energy_bound=None, terminal_shape=False, mirrored_half=False, curvature="height_parabola", raw_contours=False, pressure_parallel_paths=False, advect_material_slip=False, relative_material_momentum=False, solver_type=TwoPhaseSolver, transport_reconstruction="youngs", compare_shape_reconstructions=False):
+def run(directory, case, n, width, end, *, pressure_link_energy_bound=None, terminal_shape=False, mirrored_half=False, curvature="height_parabola", raw_contours=False, pressure_parallel_paths=False, advect_material_slip=False, relative_material_momentum=False, solver_type=TwoPhaseSolver, transport_reconstruction="youngs", compare_shape_reconstructions=False, include_terminal_field=False):
     if terminal_shape and (end != 3. or n % 8):
         raise ValueError("terminal outlines require t = 3 s and a grid aligned with the skirt cut")
     solver = make_hysing_solver(case, n, "plic", solver_type=solver_type, reconstruction=transport_reconstruction, exact_disc=True, material_momentum=True,
@@ -64,6 +64,8 @@ def run(directory, case, n, width, end, *, pressure_link_energy_bound=None, term
     index = int(np.searchsorted(times, start, side="right"))
     errors = integrated_history_errors([start, *times[index:]], [first, *observations[index:]], tables)
     extras = {"terminal_shape": shapes} if terminal_shape else {}
+    if include_terminal_field:
+        extras["terminal_liquid_fraction"] = alpha.tolist()
     if elvira_shapes:
         extras["terminal_shape_elvira"] = elvira_shapes
     if transport_reconstruction != "youngs":
