@@ -243,3 +243,28 @@ python -m pytest -q tests/test_vof_plic_interface.py tests/test_mac_stream_funct
 ```
 
 [Analytical counterflow and vortex refinement data](artifacts/leg_hysing/equal_subface_plic.json) · [Two-strip baseline](artifacts/leg_hysing/reversing_vortex_bicubic_stream.json)
+
+## Integrating a continuous quadratic face profile
+
+Set `quadratic_face_flux=True` and supply the normal speeds at transverse coordinates 0, 0.5 and 1 on each face. The resulting parabola can reverse direction twice inside one face. Simpson's rule gives its exact mean mixture flux. The CFL check includes the parabola's interior extremum. For each direction of transport the liquid interval lies between the face, the swept strip boundary, and the donor PLIC plane. Partition the face at all real intersections of these boundaries. On each interval the wet width is at most quadratic and two Gauss points integrate it exactly. The signed flux and the two positive-direction phase transfers are recorded separately.
+
+For the preceding wet-face example with two internal velocity zeros, the largest error across both orientations and all three analytical fluxes is 2.429e-17 cell areas. The eight-strip signed gas error was 5.30e-4 cell areas. Oblique donor cuts, degenerate linear cases in the root calculation, and an interior CFL peak are exercised by the regression suite.
+
+Hold the bicubic stream function and MAC grid fixed in the full vortex. Its normal speed is quadratic along each face. Compare eight strip means with direct integration of the continuous profile. Errors are percentages of initial disk area.
+
+| Grid | 4 s, 8 strips | 4 s, quadratic | 8 s, 8 strips | 8 s, quadratic |
+|---:|---:|---:|---:|---:|
+| 16 | 137.5882 | 137.7602 | 154.3942 | 154.1796 |
+| 32 | 98.7150 | 98.6825 | 90.5151 | 90.6549 |
+| 64 | 23.5360 | 23.5355 | 18.8229 | 18.9090 |
+
+Exact integration removes the local face quadrature error for the prescribed parabola and donor plane. The whole-vortex result still includes repeated interface reconstruction and directional splitting.
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_quadratic_subface_flux.py --quadratic
+python scripts/verify_hysing_reversing_vortex.py --cells 16 32 64 --methods split_plic_quadratic --reference-vertices 4096
+python -m pytest -q tests/test_vof_plic_interface.py tests/test_mac_stream_function.py tests/test_hysing_reversing_vortex.py tests/test_vortex_mac_trajectories.py
+```
+
+[Analytical control and three grid histories](artifacts/leg_hysing/quadratic_face_plic.json)

@@ -549,20 +549,23 @@ def band_plane_constants(fraction, normal, projected_moment):
     return plane_constant(beta,n,eps=0.), plane_constant((beta+f).clamp_max(1.),n,eps=0.)
 
 
+def _quadratic_roots(a, b, c, missing):
+    """Real roots of a quadratic or linear field, using the given endpoint for absent roots."""
+    disc = b.square()-4*a*c
+    # A signed radical avoids cancellation. Recover the second root from the product.
+    q = -.5*(b + torch.copysign(disc.clamp_min(0.).sqrt(), b))
+    curved = (a != 0.) & (disc >= 0.)
+    linear = -c / torch.where(b != 0., b, 1.)
+    first = torch.where(curved, q / torch.where(a != 0., a, 1.),
+                        torch.where((a == 0.) & (b != 0.), linear, missing))
+    second = torch.where(curved & (q != 0.), c / torch.where(q != 0., q, 1.), missing)
+    return first, second
+
+
 def _clipped_quadratic_integrals(offset, slope, quadratic):
     """Area, centered moments and d(area)/d(offset) of a clipped height graph."""
     def crossings(level):
-        constant = offset - quadratic / 12 - level
-        discriminant = slope.square() - 4 * quadratic * constant
-        # The second root uses the product of roots to avoid cancellation.
-        radical = discriminant.clamp_min(0.).sqrt()
-        q = -0.5 * (slope + torch.copysign(radical, slope))
-        root1 = q / torch.where(quadratic != 0, quadratic, 1.)
-        root2 = constant / torch.where(q != 0, q, 1.)
-        linear = -constant / torch.where(slope != 0, slope, 1.)
-        real = (quadratic != 0) & (discriminant >= 0)
-        return (torch.where(real, root1, torch.where((quadratic == 0) & (slope != 0), linear, .5)),
-                torch.where(real & (q != 0), root2, .5))
+        return _quadratic_roots(quadratic, slope, offset - quadratic / 12 - level, .5)
 
     edge = torch.full_like(offset, .5)
     breaks = torch.stack((-edge, *crossings(0.), *crossings(1.), edge), -1).clamp(-.5, .5).sort().values
@@ -1644,6 +1647,46 @@ def _linear_face_transfer(first, last, normal, cut, *, forward, moments=False):
     return liquid, total, depth
 
 
+def _quadratic_coefficients(values):
+    first, middle, last = values.unbind(-1)
+    square = 2.*(last - middle + first - middle)
+    return square, last - first - square, first
+
+
+def _quadratic_peak(values):
+    a, b, c = _quadratic_coefficients(values)
+    vertex = (-.5*b / torch.where(a != 0., a, 1.)).clamp(0., 1.)
+    return torch.maximum(values.abs().amax(-1), ((a*vertex+b)*vertex+c).abs())
+
+
+def _quadratic_face_transfer(profile, normal, cut, *, forward):
+    """Positive swept liquid and total area of a parabolic strip clipped by a PLIC plane."""
+    a, b, c = _quadratic_coefficients(profile)
+    nx, across = normal.unbind(-1)
+    along, intercept = (-nx, cut-nx) if forward else (nx, cut)
+    # At depth d from this face the donor liquid obeys
+    # along*d <= intercept - across*y. Split where the velocity, the
+    # face-plane distance, or the distance at the outer strip boundary vanishes.
+    plane = (intercept / torch.where(across != 0., across, 1.)).clamp(0., 1.)
+    plane = torch.where(across != 0., plane, 0.)
+    knots = torch.stack((torch.zeros_like(c), *_quadratic_roots(a, b, c, 0.), plane,
+                         *_quadratic_roots(along*a, along*b+across, along*c-intercept, 0.),
+                         torch.ones_like(c))).clamp(0., 1.).sort(dim=0).values
+    half = .5*knots.diff(dim=0)
+    mid = knots[:-1]+half
+    liquid, total = torch.zeros_like(c), torch.zeros_like(c)
+    # Inside each interval the wet and total widths are at most quadratic.
+    for y in (mid-half/math.sqrt(3.), mid+half/math.sqrt(3.)):
+        width = ((a*y+b)*y+c).clamp_min(0.)
+        level = intercept-across*y
+        edge = (level / torch.where(along != 0., along, 1.)).clamp_min(0.).minimum(width)
+        wet = torch.where(along > 0., edge, width-edge)
+        wet = torch.where(along == 0., torch.where(level >= 0., width, 0.), wet)
+        liquid += (half*wet).sum(dim=0)
+        total += (half*width).sum(dim=0)
+    return liquid, total
+
+
 def _sweep_impl(
     alpha: torch.Tensor,
     face_velocity: torch.Tensor,
@@ -1656,6 +1699,7 @@ def _sweep_impl(
     half_velocity: torch.Tensor | None = None,
     linear_face_flux: bool = False,
     swept_depth_moments: bool = False,
+    quadratic_face_flux: bool = False,
 ) -> torch.Tensor:
     work = alpha if axis == 1 else alpha.T.contiguous()
     vel = face_velocity if axis == 1 else face_velocity.T.contiguous()
@@ -1692,6 +1736,17 @@ def _sweep_impl(
             strip_volume(nw, cw, 1.0 - C, 1.0, axis=1),
             -strip_volume(ne, ce, 0.0, C, axis=1),
         )
+    elif quadratic_face_flux:
+        profile = half_velocity if axis == 1 else half_velocity.transpose(0, 1)
+        profile = profile.to(torch.float64)*(dt/h)
+        eastward, total = _quadratic_face_transfer(profile, nw, cw, forward=True)
+        westward, _ = _quadratic_face_transfer(-profile, ne, ce, forward=False)
+        flux = eastward-westward
+        if ledger is not None:
+            tag = "x" if axis == 1 else "y"
+            gas = (total-eastward).clamp_min(0.)
+            ledger["gas_positive_"+tag] = gas if axis == 1 else gas.T.contiguous()
+            ledger["liquid_positive_"+tag] = eastward if axis == 1 else eastward.T.contiguous()
     elif linear_face_flux:
         endpoints = half_velocity if axis == 1 else half_velocity.transpose(0, 1)
         first, last = (endpoints.to(torch.float64) * (dt/h)).unbind(-1)
@@ -1731,7 +1786,8 @@ def _sweep_impl(
         if half_velocity is not None:
             # Stored on the physical MAC faces, including the transposed sweep.
             tag = "x" if axis == 1 else "y"
-            ledger["peak_courant_"+tag] = half_velocity.abs().amax(dim=-1) * (dt/h)
+            peak = _quadratic_peak(half_velocity) if quadratic_face_flux else half_velocity.abs().amax(dim=-1)
+            ledger["peak_courant_"+tag] = peak * (dt/h)
         gas_flux = cour - flux
         if axis == 1:
             ledger["gas_flux_x"] = gas_flux
@@ -1763,6 +1819,7 @@ def advect_plic(
     linear_face_flux: bool = False,
     swept_depth_moments: bool = False,
     subface_velocities: bool = False,
+    quadratic_face_flux: bool = False,
 ) -> torch.Tensor:
     """Advance ``alpha`` one step with PLIC geometric advection (dimensional split).
 
@@ -1806,6 +1863,10 @@ def advect_plic(
     linear_face_flux : bool, optional
         Supply the two endpoint velocities on each face. Integrate the affine
         velocity profile against each donor plane, splitting at sign changes.
+    quadratic_face_flux : bool, optional
+        Supply speeds at the two endpoints and the midpoint, in the order
+        lower, middle, upper. Integrate the quadratic profile over each donor
+        PLIC cut and enforce the CFL bound at any interior extremum.
     swept_depth_moments : bool, optional
         Record the integrals of inward distance from the face for liquid and
         gas in each signed affine sweep, in unit-cell coordinates.
@@ -1834,11 +1895,20 @@ def advect_plic(
     half_u = half_v = None
     if swept_depth_moments and (not linear_face_flux or flux_ledger is None):
         raise ValueError("swept depth moments require affine face flux and a flux ledger")
+    if quadratic_face_flux and (linear_face_flux or half_face_velocities or subface_velocities):
+        raise ValueError("select one face velocity representation")
     if subface_velocities and (linear_face_flux or half_face_velocities):
         raise ValueError("select one face velocity representation")
     if linear_face_flux and half_face_velocities:
         raise ValueError("choose endpoint or half-face centroid velocities")
-    if half_face_velocities or linear_face_flux or subface_velocities:
+    if quadratic_face_flux:
+        if any(not isinstance(f, torch.Tensor) or f.ndim != 3 or f.shape[-1] != 3 for f in (u, v)):
+            raise ValueError("quadratic face flux requires lower, middle and upper speeds")
+        half_u, half_v = u.to(torch.float64), v.to(torch.float64)
+        validate_velocity(_quadratic_peak(half_u), _quadratic_peak(half_v), dt, dx, dy)
+        u = (half_u[..., 0] + 4*half_u[..., 1] + half_u[..., 2])/6
+        v = (half_v[..., 0] + 4*half_v[..., 1] + half_v[..., 2])/6
+    elif half_face_velocities or linear_face_flux or subface_velocities:
         if subface_velocities:
             if (any(not isinstance(f, torch.Tensor) or f.ndim != 3 or f.shape[-1] < 1 for f in (u, v))
                     or u.shape[-1] != v.shape[-1]):
@@ -1876,7 +1946,8 @@ def advect_plic(
         faces, spacing = (uu, dx) if axis == 1 else (vv, dy)
         swept = _sweep_impl(a, faces, dt, spacing, axis, strict=not conservative_bounds,
                             ledger=ledger, reconstruction=reconstruction, half_velocity=half_u if axis == 1 else half_v,
-                            linear_face_flux=linear_face_flux, swept_depth_moments=swept_depth_moments)
+                            linear_face_flux=linear_face_flux, swept_depth_moments=swept_depth_moments,
+                            quadratic_face_flux=quadratic_face_flux)
         sweep_target = target
         if compression is not None or ledger is not None:
             divergence = faces.diff(dim=axis) * (dt/spacing)

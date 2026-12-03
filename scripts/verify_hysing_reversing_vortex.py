@@ -18,7 +18,7 @@ else:
 METHODS = ("carried", "reconstructed", "split_plic")
 
 
-PROFILE_METHODS = ("split_plic_halves", "split_plic_linear", "split_plic_spline_halves", "split_plic_spline")
+PROFILE_METHODS = ("split_plic_halves", "split_plic_linear", "split_plic_spline_halves", "split_plic_spline", "split_plic_quadratic")
 
 
 def run(cells, duration=8.0, methods=METHODS, *, reference_vertices=None, max_courant=.25, spline_subfaces=4):
@@ -51,19 +51,22 @@ def run(cells, duration=8.0, methods=METHODS, *, reference_vertices=None, max_co
                 linear = name == "split_plic_linear"
                 halves = name == "split_plic_halves"
                 multi = name == "split_plic_spline"
-                if name == "split_plic_spline_halves" or multi:
+                quadratic = name == "split_plic_quadratic"
+                if name == "split_plic_spline_halves" or multi or quadratic:
                     import torch
                     from tensorfvm.vof_verification.stream_function import MACStreamFunction
 
                     field = MACStreamFunction(u.numpy(), v.numpy(), h, h)
-                    profiles = field.subface_means(spline_subfaces if multi else 2)
+                    profiles = (field.quadratic_face_samples() if quadratic else
+                                field.subface_means(spline_subfaces if multi else 2))
                     u, v = (torch.from_numpy(component) for component in profiles)
-                    halves = not multi
+                    halves = not (multi or quadratic)
                 elif linear or halves:
                     u, v = linear_half_face_velocities(u, v, endpoints=linear)
                 gas = 1 - advect_plic(1 - gas, u, v, dt, h, h, order="xy" if j % 2 == 0 else "yx",
                                      split_compression=True, conservative_bounds=True,
-                                     half_face_velocities=halves, linear_face_flux=linear, subface_velocities=multi)
+                                     half_face_velocities=halves, linear_face_flux=linear, subface_velocities=multi,
+                                     quadratic_face_flux=quadratic)
             else:
                 donor = moments if name == "carried" else reconstruct_gas_moments(1 - gas)
                 gas, moments, _ = advance_phase_moments(gas, donor, u, v, dt, h, 1)

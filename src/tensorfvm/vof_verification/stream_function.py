@@ -60,3 +60,13 @@ class MACStreamFunction:
         u = -np.diff(vertical, axis=0).reshape(ny, count, nx+1).transpose(0, 2, 1)
         v = np.diff(horizontal, axis=1).reshape(ny+1, nx, count)
         return u*(count/self._y[1]), v*(count/self._x[1])
+
+    def quadratic_face_samples(self):
+        """Normal speed at the two ends and midpoint of each face, in tangential order."""
+        xmid = .5*(self._x[:-1]+self._x[1:])
+        ymid = .5*(self._y[:-1]+self._y[1:])
+        at_u = -self._spline(self._x, self._y, dy=1).T
+        at_v = self._spline(self._x, self._y, dx=1).T
+        u = np.stack((at_u[:-1], -self._spline(self._x, ymid, dy=1).T, at_u[1:]), axis=-1)
+        v = np.stack((at_v[:, :-1], self._spline(xmid, self._y, dx=1).T, at_v[:, 1:]), axis=-1)
+        return u, v
