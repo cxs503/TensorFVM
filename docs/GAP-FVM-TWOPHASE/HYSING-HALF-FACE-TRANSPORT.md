@@ -114,3 +114,16 @@ done
 [Paired runs and the complete skirt budgets](artifacts/leg_hysing/restricted_skirt_quadratic_evolving.json)
 
 The [native-grid overlap measurement](HYSING-NATIVE-GRID-OVERLAP.md) repeats the half-face comparison using the fine interface on its own grid and measures shape loss at fixed phase volumes.
+
+### 64-cell replay with the native fine interface
+
+Both coarse phases start from the same fine gas restriction at 2.400027602 s and use 1596 accepted steps to reach 2.5 s. At that time the reference gas area below 0.8125 m is 0.88677 cm². The replayed fine fractions, velocities and pressure agree exactly with the independently saved 2.5 s fine state. Changing from two half-face means to continuous integration reduces the skirt excess from +1.16395 to +0.96279 cm². The native skirt Jaccard is only 1.73e-11 and 1.90e-11 respectively. Thus the smaller area discrepancy still accompanies almost disjoint skirt geometries. Whole-field Jaccard is 0.996502 and 0.996489.
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+for profile in --spline-velocity --quadratic-velocity; do
+  python scripts/verify_hysing_restricted_transport.py --cpd 64 --exact-disc --split-error --native-overlap "$profile"
+done
+```
+
+[Matched native geometry, local transfer budgets and fine-state check](artifacts/leg_hysing/native_skirt_flux64.json)
