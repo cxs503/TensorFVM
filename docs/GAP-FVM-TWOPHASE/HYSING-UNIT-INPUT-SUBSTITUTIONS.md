@@ -19,3 +19,23 @@ At step 58 the incoming fraction accounts for about 97.7% of the signed pressure
 export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python scripts/verify_hysing_unit_inputs.py --check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/half_second_input_substitutions.json
 ```
+
+## Pressure response to the fraction-only substitution
+
+Keep the Case 1 grid and four accepted steps above. Replace only the incoming fraction and integrate the production step to form two SI predictors. Compare their differences in the actual material-transport increment, the capillary force multiplied by the time step and divided by its post-transport face density, and the remaining predictor terms. The last category includes the viscous and old-pressure-gradient increments. Independently select the native or substituted post-transport density for the variable-coefficient pressure solve. All 16 combinations use the same pressure datum and cold solve. Record the pressure at the cell with the largest absolute difference between the two phase-only endpoint runs. Average each signed difference over all 24 replacement orders. The two endpoints equal the earlier eight-input experiment’s unmodified and fraction-only corners bitwise at all four probes.
+
+| Step | Pressure response (mPa) | Material transport (mPa) | Capillary increment (mPa) | Remaining predictor (mPa) | Density in the pressure solve (mPa) |
+|---:|---:|---:|---:|---:|---:|
+| 47 | -0.006244 | +0.000004 | -0.006454 | +0.000206 | +0.000001 |
+| 56 | -0.877397 | -0.872480 | -0.005195 | +0.000277 | +0.000001 |
+| 58 | -1.614057 | -1.573103 | -0.042717 | +0.001754 | +0.000009 |
+| 61 | -0.149711 | +0.000304 | -0.157233 | +0.007187 | +0.000032 |
+
+The worst response occurs at cell (row 15, column 24) in all four probes. At step 58 the material-transport contribution is −1.57310 mPa of the −1.61406 mPa total. At steps 47 and 61 the capillary contribution has the largest magnitude. A change targeted only at the transport fit therefore addresses one observed amplification mechanism. Verification of the physical trajectory still uses the independent FEATFLOW histories linked above.
+
+[All sixteen recomputed pressures, signed allocations, and closure residual](artifacts/leg_hysing/phase_only_pressure_terms.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python scripts/verify_hysing_phase_pressure_terms.py --check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/phase_only_pressure_terms.json
+```
