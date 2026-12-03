@@ -92,6 +92,7 @@ __all__ = [
     "plane_constant",
     "band_plane_constants",
     "estimate_band_normal",
+    "centroid_band_normal",
     "moment_aligned_normal",
     "reconstruct",
     "strip_volume",
@@ -415,6 +416,44 @@ def moment_aligned_normal(fraction, moments, fallback):
     normal = -m.sign()*torch.stack((torch.where(x>=y,one,slope),torch.where(x>=y,slope,one)),dim=-1)
     usable = (small>0.) & (x.maximum(y)>8*torch.finfo(f.dtype).eps)
     return torch.nn.functional.normalize(torch.where(usable[...,None],normal,backup),dim=-1)
+
+
+def centroid_band_normal(fraction, moments, fallback):
+    """Fit a band normal perpendicular to the local line of occupied centroids.
+
+    A weighted orthogonal regression uses the area and centred first moment of
+    each nonempty cell in a 3 x 3 stencil. Coordinates are in cell units.
+    Outside-domain cells carry zero weight. Return a unit normal and a mask
+    identifying stencils with a resolved principal direction.
+    """
+    validate_alpha(fraction)
+    if fraction.ndim != 2 or moments.shape != (*fraction.shape, 2) or fallback.shape != moments.shape:
+        raise ValueError("supply a 2-D fraction and two moment/normal components per cell")
+    f = fraction.to(torch.float64)
+    m = moments.to(f)
+    backup = fallback.to(f)
+    if not torch.isfinite(m).all() or not torch.isfinite(backup).all() or (backup.abs().amax(-1) == 0.).any():
+        raise ValueError("moments and fallback normals must be finite with nonzero fallback normals")
+
+    def patch(values):
+        return torch.nn.functional.pad(values, (1, 1, 1, 1)).unfold(0, 3, 1).unfold(1, 3, 1)
+
+    weight = patch(f)
+    offsets = torch.arange(-1, 2, dtype=f.dtype, device=f.device)
+    denominator = torch.where(f > 0., f, 1.)
+    x = patch(m[..., 0]/denominator) + offsets
+    y = patch(m[..., 1]/denominator) + offsets[:, None]
+    total = weight.sum(dim=(-1, -2), keepdim=True)
+    weight = weight / torch.where(total > 0., total, 1.)
+    x = x - (weight*x).sum(dim=(-1, -2), keepdim=True)
+    y = y - (weight*y).sum(dim=(-1, -2), keepdim=True)
+    xx = (weight*x.square()).sum(dim=(-1, -2))
+    yy = (weight*y.square()).sum(dim=(-1, -2))
+    xy = (weight*x*y).sum(dim=(-1, -2))
+    angle = .5*torch.atan2(2.*xy, xx-yy)
+    resolved = torch.hypot(xx-yy, 2.*xy) > 64*torch.finfo(f.dtype).eps*(xx+yy)
+    normal = torch.stack((-angle.sin(), angle.cos()), dim=-1)
+    return torch.where(resolved[..., None], normal, torch.nn.functional.normalize(backup, dim=-1)), resolved
 
 
 def estimate_band_normal(fraction, moments, *, periodic=False, tolerance=1.e-8, local_tangent=False):

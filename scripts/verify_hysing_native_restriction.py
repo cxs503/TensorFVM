@@ -4,7 +4,7 @@ import json
 
 import torch
 
-from tensorfvm.vof_plic import (moment_aligned_normal, nested_band_gas_fraction, nested_common_gas_fraction,
+from tensorfvm.vof_plic import (centroid_band_normal, moment_aligned_normal, nested_band_gas_fraction, nested_common_gas_fraction,
                                 reconstruct, reconstruct_gas_moments, restrict_centered_moments)
 from verify_hysing_geometric_overlap import advance, overlap_metrics
 from verify_hysing_units import make_hysing_solver
@@ -26,10 +26,12 @@ def measure(solver, factors, *, compare_bands=False):
         if compare_bands:
             youngs, _ = reconstruct(parent, plane_tolerance=0.)
             aligned = moment_aligned_normal(parent, liquid_moments, youngs)
+            centroid_normal, _ = centroid_band_normal(gas, moments, aligned)
             axis_x = torch.zeros_like(youngs)
             axis_x[..., 0] = 1.
             for name, direction in (("band_x", axis_x), ("band_y", axis_x.flip(-1)),
-                                    ("band_youngs", youngs), ("band_moment_aligned", aligned)):
+                                    ("band_youngs", youngs), ("band_moment_aligned", aligned),
+                                    ("band_centroid_fit", centroid_normal)):
                 common = nested_band_gas_fraction(gas, direction, (moments*direction).sum(dim=-1), fine,
                                                   fine_reconstruction=solver.tp.plic_reconstruction)
                 regions = overlap_metrics(gas, gas, common, factor*solver.dx, factor*solver.dy)
