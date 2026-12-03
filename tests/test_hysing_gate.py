@@ -2232,3 +2232,20 @@ def test_row_inventory_and_lateral_penalties_match_constrained_linear_programs()
     assert result["row_inventory_penalty_m2"] > 0 and result["lateral_placement_penalty_m2"] > 0
     assert (result["fixed_total_floor_m2"] + result["row_inventory_penalty_m2"] +
             result["lateral_placement_penalty_m2"]) == pytest.approx(observed)
+
+
+def test_spatial_trajectory_difference_uses_fine_knots_and_clipped_endpoints():
+    from scripts.compare_hysing_spatial_trajectories import compare
+    from scripts.verify_hysing_featflow import HISTORY_FIELDS
+
+    def grid(values):
+        return dict(methods={"plic": {}}, bracketing_samples=[
+            dict(time_s=t, bubble={"plic": dict.fromkeys(HISTORY_FIELDS, v)}) for t,v in values])
+    coarse = grid([(0., 1.), (2., 1.)])
+    fine = grid([(0., 0.), (1., 1.), (2., 0.)])
+    source = dict(start_s=.5, end_s=1.5, grids={"8": coarse, "16": fine})
+    err = compare(source)["comparisons"][0]["methods"]["plic"]["rise_velocity_m_s"]
+    assert err["rms"] == pytest.approx(math.sqrt(1/12))
+    assert err["signed_mean"] == pytest.approx(.25)
+    with pytest.raises(ValueError, match="bracket"):
+        compare({**source, "end_s": 3.})

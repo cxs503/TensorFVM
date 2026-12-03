@@ -337,3 +337,29 @@ Use the feedback reproduction command above with 8, 16 and 32 cells and
 `--feedback-dt-factor 1` or `0.5`. Re-integrate the saved observations with
 `scripts/compare_hysing_momentum_history.py RUN --reference-directory REF --trajectory-start 2 --trajectory-end 2.5`.
 [Accepted samples, source hashes, per-branch directional RMS and duration fractions](artifacts/leg_hysing/directional_feedback_to_2p5s.json)
+
+### Spatial sensitivity during 2.1–2.2 s
+
+The two finest grids can both lie near the published speed range while
+still producing distinguishable trajectories. On the 64-cell grid the
+rise-speed RMS outside the TP2D, FreeLIFE and MooNMD envelope is 0.080,
+0.203 and 0.062 mm/s for native PLIC, carried moments and reconstructed
+Youngs moments, respectively. All three 64-cell centroid heights remain
+inside the reference envelope throughout this interval.
+
+| Grid pair (cells per diameter) | Native PLIC | Carried moments | Reconstructed moments |
+|---|---:|---:|---:|
+| 8 and 16 | 26.884 | 27.383 | 26.896 |
+| 16 and 32 | 15.152 | 13.393 | 15.766 |
+| 32 and 64 | 0.223 | 0.746 | 0.343 |
+
+Entries are RMS rise-speed differences between adjacent numerical grids in
+mm/s. The 32-to-64 centroid-height differences are 1.641, 1.536 and
+1.678 mm. Each simulation uses its own accepted time grid and mesh-specific
+warm state. The postprocessor clips to the common interval and integrates
+piecewise-linear differences on both sets of knots. These figures quantify
+refinement sensitivity over 0.1 s. They give no order estimate for a final
+breakup contour. Run `scripts/compare_hysing_spatial_trajectories.py` on the
+archived grid observations to reproduce the comparison.
+[Physical observations and reference-envelope errors](artifacts/leg_hysing/reconstructed_grids_2p1_to_2p2.json) ·
+[Successive-grid errors for all four observables](artifacts/leg_hysing/spatial_differences_2p1_to_2p2.json)
