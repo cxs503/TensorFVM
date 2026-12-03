@@ -68,7 +68,7 @@ def _subdivide(alpha, normal, cut, u, v, refinement):
 
 
 def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_acceleration=(0., 0.), refinement=1,
-                         face_force_density=None, dynamic_viscosities=None, no_slip_lids=True):
+                         face_force_density=None, dynamic_viscosities=None, no_slip_lids=True, interface_pressure_jump=None):
     """Project MAC velocities in the consistent RT0 kinetic energy on a square-cell grid.
 
     Supply zero outer normal velocity, liquid volume fractions and (gas, liquid)
@@ -80,6 +80,9 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
     Optional face_force_density supplies force per unit volume on the two
     interior parent face arrays. Its work pairs with the parent face mean;
     the transpose of that averaging lifts it to the refined momentum space.
+    Optional interface_pressure_jump specifies liquid-minus-gas pressure on
+    the parent vertices. Its bilinear extension loads the PLIC phase boundary
+    with q grad(alpha) in the distributional sense.
     Supplying dynamic_viscosities=(gas, liquid) advances backward-Euler
     Newtonian stress simultaneously with pressure. Tangential side traction
     vanishes. Horizontal lids are no-slip by default or free-slip on request.
@@ -116,6 +119,13 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
 
     if isinstance(refinement, bool) or not isinstance(refinement, Integral) or refinement < 1:
         raise ValueError("refinement must be a positive integer")
+    if interface_pressure_jump is not None:
+        from .rt0_interface import jump_force, subdivide_nodes
+        nodes = np.asarray(interface_pressure_jump, dtype=float)
+        if nodes.shape != (ny + 1, nx + 1) or not np.isfinite(nodes).all():
+            raise ValueError("interface pressure jump must be finite on all parent vertices")
+        if refinement > 1:
+            nodes = subdivide_nodes(nodes, refinement)
     normal, cut = reconstruct(alpha, method="elvira", plane_tolerance=0.)
     parent_ny, parent_nx = ny, nx
     if refinement > 1:
@@ -123,6 +133,8 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
         ny, nx = alpha.shape
         spacing /= refinement
     first, second = cut_centered_moments(alpha, normal, include_second=True)
+    if interface_pressure_jump is not None:
+        jump_u, jump_v = jump_force(nodes, alpha.numpy(), first.numpy(), second[..., 1].numpy(), spacing)
     gas, liquid = rho / rho.max()
     contrast = liquid - gas
     average = gas * (1. - alpha.numpy()) + liquid * alpha.numpy()
@@ -135,6 +147,8 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
     mass = block_diag((mx, my[y_order][:, y_order]), format="csr")
     faces = np.r_[u[:, 1:-1].ravel(), v[1:-1].ravel()]
     momentum = mass @ faces + dt * np.r_[force[0] * fx.ravel(), force[1] * fy.T.ravel()]
+    if interface_pressure_jump is not None:
+        momentum += (dt / rho.max()) * np.r_[jump_u.ravel(), jump_v.ravel()]
     if face_force_density is not None:
         if refinement > 1:
             # Fine cell area is parent area/r². Each coarse face mean uses
