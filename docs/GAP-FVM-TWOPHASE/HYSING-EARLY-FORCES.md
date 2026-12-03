@@ -80,3 +80,24 @@ export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python scripts/verify_hysing_link_adjoint.py --check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/plic_link_adjoint_after.json
 python -m pytest -q tests/test_two_phase_adjoint_projection.py tests/test_two_phase_projection_operator_matrix.py
 ```
+
+
+## Deceleration after the first speed maximum in Case 1
+
+Use the standard full tank and integrate from the at-rest exact disk. Compare arithmetic and one-cell-wide pressure links with PLIC material momentum, nearest-frame height-parabola curvature, conservative stress and harmonic vertex viscosity. For the window 0.95–1.5 s, integrate the corrected projected acceleration contributions and the changing gas-fraction weights over each accepted interval, using only its overlap with the window. Independently interpolate both endpoints in the archived uninterrupted SI trajectories and the three original reference velocity series. The reference velocity changes are −23.007 (TP2D), −22.794 (FreeLIFE) and −22.950 (MooNMD) mm/s.
+
+| Cells/diameter | Pressure link | Δrise speed (mm/s) | Gravity | Viscosity | Capillarity | Advection | Gas-weight change | Δspeed − TP2D |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| 8 | arithmetic | -16.9237 | +186.5542 | -93.6732 | +38.8245 | -53.1688 | -95.4604 | +6.0833 |
+| 8 | one cell | -19.3170 | +188.7863 | -95.9156 | +39.7325 | -54.2635 | -97.6567 | +3.6900 |
+| 16 | arithmetic | -22.7155 | +196.4234 | -113.2312 | +47.8950 | -54.2211 | -99.5815 | +0.2915 |
+| 16 | one cell | -22.5423 | +197.3365 | -114.6446 | +47.5571 | -53.5148 | -99.2764 | +0.4647 |
+| 32 | arithmetic | -23.2561 | +201.6115 | -122.4887 | +49.2323 | -52.6113 | -98.9999 | -0.2491 |
+| 32 | one cell | -22.8995 | +201.8970 | -123.4720 | +48.5943 | -51.6476 | -98.2711 | +0.1075 |
+
+All impulse columns are in mm/s. The previous-pressure and old-velocity projection terms are retained in the [complete budgets](artifacts/leg_hysing/case1_postpeak_pressure_impulses.json). Across these six runs, the largest difference between the integrated budget and the measured change is below 3 × 10⁻¹² m/s. The change in rise speed sums large opposing contributions, including the change in the gas fraction used to weight the observable. [Matched native trajectories](artifacts/leg_hysing/case1_three_grid_plic_pressure_histories.json) · [Reference files and unit conventions](HYSING-FEATFLOW.md)
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python scripts/verify_hysing_postpeak_impulse.py reference-ff/src/assets/files/bubble2 --check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/case1_postpeak_pressure_impulses.json
+```
