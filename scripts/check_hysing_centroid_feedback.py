@@ -1,0 +1,59 @@
+"""Check a Hysing coupled-centroid run against its archived terminal observations."""
+import argparse
+import json
+import math
+from pathlib import Path
+
+ARCHIVE = (Path(__file__).resolve().parents[1] / "docs/GAP-FVM-TWOPHASE/artifacts"
+           / "leg_hysing/coupled_centroid_feedback.json")
+
+
+def observations(run):
+    first = run["paired_history"][0]
+    assert first["time_s"] == run["start_s"] == 2.0
+    assert run["end_s"] == run["paired_history"][-1]["time_s"] == 3.0
+    assert len(run["paired_history"]) == run["steps"] + 1
+    for field in ("bubble", "window_fluxes", "methods"):
+        assert first[field]["moments"] == first[field]["centroid_bands"], field
+    row = {key: run[key] for key in ("cpd", "feedback_dt_factor", "start_s", "end_s", "steps",
+                                       "source", "files_sha256", "initial_gas_area_m2")}
+    row["methods"] = {}
+    for key in ("moments", "centroid_bands"):
+        arm = run["methods"][key]
+        row["methods"][key] = {name: arm[name] for name in
+                               ("errors", "terminal_rise_observations", "fragments",
+                                "peak_divergence_per_s", "gas_area_delta_m2", "window_flux_budget")}
+        assert abs(arm["gas_area_delta_m2"]) < 1e-10, key
+        assert all(abs(w["total_balance_residual_m2"]) < 1e-10 for w in arm["window_flux_budget"]), key
+    row["difference_from_moments"] = run["methods"]["centroid_bands"]["difference_from_moments"]
+    return row
+
+
+def compare(actual, expected, path="run"):
+    if isinstance(expected, dict):
+        assert actual.keys() == expected.keys(), path
+        for key, value in expected.items():
+            compare(actual[key], value, f"{path}.{key}")
+    elif isinstance(expected, list):
+        assert len(actual) == len(expected), path
+        for i, value in enumerate(expected):
+            compare(actual[i], value, f"{path}[{i}]")
+    elif isinstance(expected, float):
+        assert math.isclose(actual, expected, abs_tol=1e-10, rel_tol=1e-7), (path, actual, expected)
+    else:
+        assert actual == expected, (path, actual, expected)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("runs", type=Path, nargs="+")
+    args = parser.parse_args()
+    archive = json.loads(ARCHIVE.read_text())
+    for file in args.runs:
+        row = observations(json.loads(file.read_text()))
+        matches = [entry for entry in archive if (entry["cpd"], entry["feedback_dt_factor"]) ==
+                   (row["cpd"], row["feedback_dt_factor"])]
+        if len(matches) != 1:
+            parser.error(f"No unique archived grid and time step match for {file}")
+        compare(row, matches[0])
+        print(f"{file}: terminal measures, source digests and window balances match")
