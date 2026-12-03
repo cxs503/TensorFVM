@@ -83,7 +83,7 @@ def _subdivide(alpha, normal, cut, u, v, refinement, previous_velocity=None):
 def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_acceleration=(0., 0.), refinement=1,
                          face_force_density=None, dynamic_viscosities=None, no_slip_lids=True, interface_pressure_jump=None,
                          planar_viscous_stress=False, retain_subfaces=False,
-                         previous_velocity=None, retain_refined_velocity=False):
+                         previous_velocity=None, retain_refined_velocity=False, pressure_reconstruction="elvira"):
     """Project MAC velocities in the consistent RT0 kinetic energy on a square-cell grid.
 
     Supply zero outer normal velocity, liquid volume fractions and (gas, liquid)
@@ -91,7 +91,9 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
     the two phases, including the basis support next to the walls. The
     pressure has zero cell mean. Optional integer refinement subdivides the
     pressure grid inside the original PLIC geometry, preserving the RT0 input
-    field. Return parent face averages and parent cell-mean pressure.
+    field. pressure_reconstruction selects the PLIC normal used for phase mass,
+    body acceleration and interface jump work before subdivision.
+    Return parent face averages and parent cell-mean pressure.
     With retain_subfaces=True, also return each child normal velocity on the
     parent faces. Their arithmetic mean is the usual conservative face flux.
     Use previous_velocity from a prior refined solve to carry child velocities
@@ -152,7 +154,7 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
             raise ValueError("interface pressure jump must be finite on all parent vertices")
         if refinement > 1:
             nodes = subdivide_nodes(nodes, refinement)
-    normal, cut = reconstruct(alpha, method="elvira", plane_tolerance=0.)
+    normal, cut = reconstruct(alpha, method=pressure_reconstruction, plane_tolerance=0.)
     parent_ny, parent_nx = ny, nx
     if refinement > 1:
         alpha, normal, u, v = _subdivide(alpha, normal, cut, u, v, refinement, previous_velocity)
