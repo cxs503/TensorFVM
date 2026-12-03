@@ -440,3 +440,7 @@ The [prescribed reversing-vortex control](HYSING-REVERSING-VORTEX.md)
 uses the same carried- and reconstructed-moment gas updates in a flow whose
 terminal disk is known analytically. It measures shape error separately
 from total gas-area drift without coupling to momentum or pressure.
+
+The [complete 2–3 s four-grid comparison](HYSING-FULL-BREAKUP-GRIDS.md)
+reports all three transport methods against the published trajectories
+and terminal contours, including the 64-cell reconstructed-moment run.
