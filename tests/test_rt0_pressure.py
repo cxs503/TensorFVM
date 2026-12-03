@@ -58,3 +58,38 @@ def test_rejects_invalid_fractions_and_nonsealed_walls():
     u[1, 0] = .1
     with pytest.raises(ValueError, match="wall"):
         project_rt0_velocity(u, v, .01, .1, a, (1., 2.))
+
+
+def test_refined_projection_matches_independent_mixed_solution_on_parent_faces():
+    for row in measure(refinement=2):
+        assert row["reference_velocity_error_m_s"] < 1e-10
+        assert row["reference_pressure_error_Pa"] < 1e-7
+        assert row["hydrostatic_pressure_error_Pa"] < 1e-10
+        assert row["hydrostatic_speed_m_s"] < 1e-12
+        assert row["divergence_per_s"] < 1e-11
+
+
+def test_subdivision_preserves_parent_phase_volume_and_velocity_trace():
+    import torch
+    from tensorfvm.rt0_pressure import _subdivide
+    from tensorfvm.vof_plic import reconstruct
+
+    rng = np.random.default_rng(439)
+    a = torch.tensor(rng.uniform(size=(5, 8)))
+    a[0, :3] = torch.tensor([0., 1., 1e-14], dtype=a.dtype)
+    u, v = rng.normal(size=(5, 9)), rng.normal(size=(6, 8))
+    n, c = reconstruct(a, method="elvira", plane_tolerance=0.)
+    sub, _, uf, vf = _subdivide(a, n, c, u, v, 3)
+    torch.testing.assert_close(sub.reshape(5, 3, 8, 3).mean(dim=(1, 3)), a, atol=3e-15, rtol=0)
+    np.testing.assert_allclose(uf[:, ::3].reshape(5, 3, 9).mean(axis=1), u, atol=1e-15)
+    np.testing.assert_allclose(vf[::3].reshape(6, 8, 3).mean(axis=2), v, atol=1e-15)
+    parent_div = np.diff(u, axis=1) + np.diff(v, axis=0)
+    fine_div = 3 * (np.diff(uf, axis=1) + np.diff(vf, axis=0))
+    np.testing.assert_allclose(fine_div, np.repeat(np.repeat(parent_div, 3, axis=0), 3, axis=1), atol=3e-15)
+
+
+@pytest.mark.parametrize("refinement", [0, 1.5, True])
+def test_invalid_refinement(refinement):
+    with pytest.raises(ValueError, match="refinement"):
+        project_rt0_velocity(np.zeros((3, 5)), np.zeros((4, 4)), .01, .1,
+                             np.zeros((3, 4)), (1., 1000.), refinement=refinement)

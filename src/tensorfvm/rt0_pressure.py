@@ -1,6 +1,7 @@
 """Sealed Cartesian RT0 projection with kinetic energy integrated over PLIC phases."""
 
 from functools import lru_cache
+from numbers import Integral
 
 import numpy as np
 from scipy.sparse import block_diag, coo_matrix
@@ -8,7 +9,7 @@ from scipy.sparse.linalg import spsolve
 import torch
 
 from .planar_pressure import PlanarProjectionResult
-from .vof_plic import cut_centered_moments, reconstruct
+from .vof_plic import cut_area, cut_centered_moments, reconstruct
 
 
 @lru_cache(maxsize=4)
@@ -43,13 +44,38 @@ def _component_mass(average, first, second):
     return matrix, load
 
 
-def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_acceleration=(0., 0.)):
+def _subdivide(alpha, normal, cut, u, v, refinement):
+    # Clip the original half-plane by each child square. Its normal is the
+    # parent normal, so subdivision introduces no new interface reconstruction.
+    ny, nx = alpha.shape
+    sub = torch.arange(refinement, dtype=alpha.dtype)
+    x, y = normal.unbind(dim=-1)
+    local_cut = (refinement * cut[:, None, :, None]
+                 - x[:, None, :, None] * sub - y[:, None, :, None] * sub[None, :, None, None])
+    fine_alpha = cut_area(x[:, None, :, None], y[:, None, :, None], local_cut)
+    fine_alpha = fine_alpha.reshape(ny * refinement, nx * refinement)
+    fine_normal = normal.repeat_interleave(refinement, dim=0).repeat_interleave(refinement, dim=1)
+
+    def interpolate_faces(faces):
+        positions = np.arange((faces.shape[1] - 1) * refinement + 1)
+        index, remainder = np.divmod(positions, refinement)
+        weight = remainder / refinement
+        field = ((1. - weight) * faces[:, index]
+                 + weight * faces[:, np.minimum(index + 1, faces.shape[1] - 1)])
+        return np.repeat(field, refinement, axis=0)
+
+    return fine_alpha, fine_normal, interpolate_faces(u), interpolate_faces(v.T).T
+
+
+def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_acceleration=(0., 0.), refinement=1):
     """Project MAC velocities in the consistent RT0 kinetic energy on a square-cell grid.
 
     Supply zero outer normal velocity, liquid volume fractions and (gas, liquid)
     densities. A uniform body acceleration is optional and is integrated over
     the two phases, including the basis support next to the walls. The
-    pressure has zero cell mean. All input arrays are retained by the caller.
+    pressure has zero cell mean. Optional integer refinement subdivides the
+    pressure grid inside the original PLIC geometry, preserving the RT0 input
+    field. Return parent face averages and parent cell-mean pressure.
     """
     u, v = np.asarray(u, dtype=float), np.asarray(v, dtype=float)
     alpha = torch.as_tensor(liquid_fraction, dtype=torch.float64, device="cpu").detach()
@@ -69,7 +95,14 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
     if not np.isfinite([dt, spacing]).all() or min(dt, spacing) <= 0.:
         raise ValueError("time step and spacing must be positive and finite")
 
-    normal, _ = reconstruct(alpha, method="elvira")
+    if isinstance(refinement, bool) or not isinstance(refinement, Integral) or refinement < 1:
+        raise ValueError("refinement must be a positive integer")
+    normal, cut = reconstruct(alpha, method="elvira", plane_tolerance=0.)
+    parent_ny, parent_nx = ny, nx
+    if refinement > 1:
+        alpha, normal, u, v = _subdivide(alpha, normal, cut, u, v, refinement)
+        ny, nx = alpha.shape
+        spacing /= refinement
     first, second = cut_centered_moments(alpha, normal, include_second=True)
     gas, liquid = rho / rho.max()
     contrast = liquid - gas
@@ -99,4 +132,8 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
     pressure = np.zeros((ny, nx))
     pressure[1:, 0] = np.cumsum(y_jump[:, 0])
     pressure[:, 1:] = pressure[:, :1] + np.cumsum(x_jump, axis=1)
+    if refinement > 1:
+        u_new = u_new[:, ::refinement].reshape(parent_ny, refinement, parent_nx + 1).mean(axis=1)
+        v_new = v_new[::refinement].reshape(parent_ny + 1, parent_nx, refinement).mean(axis=2)
+        pressure = pressure.reshape(parent_ny, refinement, parent_nx, refinement).mean(axis=(1, 3))
     return PlanarProjectionResult(u_new, v_new, pressure - pressure.mean())

@@ -55,7 +55,8 @@ class MovingPressureTrial(TwoPhaseSolver):
 
 
 class RT0PressureTrial(MovingPressureTrial):
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, refinement=1, **kwargs):
+        self.refinement = refinement
         super().__init__(*args, projection=self._project_rt0, **kwargs)
 
     def _project_rt0(self, u, v, dt, spacing, fraction, densities, *, order):
@@ -64,14 +65,14 @@ class RT0PressureTrial(MovingPressureTrial):
         tentative = v.copy()
         tentative[1:-1] += dt * self.tp.gravity
         return project_rt0_velocity(u, tentative, dt, spacing, fraction, densities,
-                                    body_acceleration=(0., -self.tp.gravity))
+                                    body_acceleration=(0., -self.tp.gravity), refinement=self.refinement)
 
 
 def trial_solver(model):
     if model == "arithmetic":
         return TwoPhaseSolver
-    if model == "rt0":
-        return RT0PressureTrial
+    if model in ("rt0", "rt0_subcells2"):
+        return partial(RT0PressureTrial, refinement=2 if model == "rt0_subcells2" else 1)
     return partial(
         MovingPressureTrial, normalize_density=(model == "plic_normalized"),
         projection=project_bounded_plic_velocity if model == "plic_bounded" else project_plic_velocity,
@@ -95,7 +96,7 @@ if __name__ == "__main__":
     parser.add_argument("reference", type=Path)
     parser.add_argument("--cells", required=True, type=int)
     parser.add_argument("--duration", required=True, type=float)
-    parser.add_argument("--model", required=True, choices=("arithmetic", "plic", "plic_normalized", "plic_bounded", "rt0"))
+    parser.add_argument("--model", required=True, choices=("arithmetic", "plic", "plic_normalized", "plic_bounded", "rt0", "rt0_subcells2"))
     parser.add_argument("--check-against", type=Path)
     args = parser.parse_args()
     result = study(args.reference, args.cells, args.duration, args.model)

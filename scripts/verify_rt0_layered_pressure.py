@@ -41,7 +41,7 @@ def independent_layer(u, v, h, dt, interface, densities, force):
     return sol[:nf], p - p.mean(), mass
 
 
-def measure():
+def measure(refinement=1):
     rows = []
     for nx, ny in ((5, 7), (9, 8)):
         h, dt = 1. / nx, .007
@@ -50,27 +50,46 @@ def measure():
                 y = np.arange(ny)[:, None] * h
                 alpha = np.broadcast_to(np.clip((y + h - interface) / h, 0., 1.), (ny, nx)).copy()
                 u, v = np.zeros((ny, nx + 1)), np.zeros((ny + 1, nx))
-                static = project_rt0_velocity(u, v, dt, h, alpha, (gas, liquid), body_acceleration=(0., -.98))
+                static = project_rt0_velocity(u, v, dt, h, alpha, (gas, liquid), body_acceleration=(0., -.98),
+                                              refinement=refinement)
                 # Mean hydrostatic pressure in each cell, continuous across the layer.
                 primitive = ((np.maximum(y+h-interface, 0.)**2 - np.maximum(y-interface, 0.)**2)
                              / (2.*h))
                 pressure = -.98 * (gas * (y + .5*h) + (liquid-gas) * primitive)
                 rng = np.random.default_rng(175)
                 u[:, 1:-1], v[1:-1] = rng.normal(size=(ny, nx-1)), rng.normal(size=(ny-1, nx))
-                result = project_rt0_velocity(u, v, dt, h, alpha, (gas, liquid))
+                result = project_rt0_velocity(u, v, dt, h, alpha, (gas, liquid), refinement=refinement)
                 z = np.r_[result.u[:, 1:-1].ravel(), result.v[1:-1].ravel()]
-                w = np.r_[u[:, 1:-1].ravel(), v[1:-1].ravel()]
-                z_ref, p_ref, mass = independent_layer(u, v, h, dt, interface, (gas, liquid), (0., 0.))
+                def prolong(field):
+                    coords = np.arange((field.shape[1]-1) * refinement + 1) / refinement
+                    samples = [np.interp(coords, np.arange(field.shape[1]), line) for line in field]
+                    return np.repeat(samples, refinement, axis=0)
+                uf, vf = prolong(u), prolong(v.T).T
+                w = np.r_[uf[:, 1:-1].ravel(), vf[1:-1].ravel()]
+                fine, pressure_fine, mass = independent_layer(
+                    uf, vf, h / refinement, dt, interface, (gas, liquid), (0., 0.)
+                )
+                split = uf[:, 1:-1].size
+                ref_u, ref_v = np.zeros_like(uf), np.zeros_like(vf)
+                ref_u[:, 1:-1] = fine[:split].reshape(uf[:, 1:-1].shape)
+                ref_v[1:-1] = fine[split:].reshape(vf[1:-1].shape)
+                ref_u = ref_u[:, ::refinement].reshape(ny, refinement, nx+1).mean(axis=1)
+                ref_v = ref_v[::refinement].reshape(ny+1, nx, refinement).mean(axis=2)
+                z_ref = np.r_[ref_u[:, 1:-1].ravel(), ref_v[1:-1].ravel()]
+                p_ref = pressure_fine.reshape(ny, refinement, nx, refinement).mean(axis=(1,3))
                 def norm2(q):
                     return float(q @ mass @ q)
-                rows.append(dict(cells=[nx,ny],gas_density=gas,liquid_density=liquid,
+                rows.append(dict(**({"pressure_refinement": refinement} if refinement > 1 else {}),
+                                 cells=[nx,ny],gas_density=gas,liquid_density=liquid,
                                  interface_y_m=interface, dt_s=dt,
                                  hydrostatic_pressure_error_Pa=float(abs(static.pressure-(pressure-pressure.mean())).max()),
                                  hydrostatic_speed_m_s=float(max(abs(static.u).max(),abs(static.v).max())),
                                  reference_velocity_error_m_s=float(abs(z-z_ref).max()),
                                  reference_pressure_error_Pa=float(abs(result.pressure-p_ref).max()),
-                                 relative_energy_balance=abs(norm2(w)-norm2(z)-norm2(w-z))/norm2(w),
-                                 projected_energy_ratio=norm2(z)/norm2(w),
+                                 **(dict(reference_fine_energy_balance=abs(norm2(w)-norm2(fine)-norm2(w-fine))/norm2(w),
+                                         reference_fine_energy_ratio=norm2(fine)/norm2(w)) if refinement > 1 else
+                                    dict(relative_energy_balance=abs(norm2(w)-norm2(z)-norm2(w-z))/norm2(w),
+                                         projected_energy_ratio=norm2(z)/norm2(w))),
                                  divergence_per_s=float(abs(np.diff(result.u, axis=1)+np.diff(result.v, axis=0)).max()/h)))
     return rows
 
@@ -78,8 +97,9 @@ def measure():
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--check-against", type=Path)
+    p.add_argument("--refinement", choices=(1, 2), type=int, default=1)
     args = p.parse_args()
-    rows = measure()
+    rows = measure(args.refinement)
     if args.check_against:
         from scripts.check_hysing_centroid_feedback import compare
         compare(rows, json.loads(args.check_against.read_text()))
