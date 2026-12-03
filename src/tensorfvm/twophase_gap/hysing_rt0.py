@@ -166,6 +166,7 @@ class CanonicalMaterialTrial(SpecificClockTrial):
 
 
 # Names used by the archived full-tank comparisons and the installed CLI.
+SPECIFIC_CLOCK_MODELS = ("rt0_specific_clock", "rt0_matched_specific_clock")
 RT0_PRESSURE_TRIALS = {
     "rt0_subcells2": partial(RT0PressureTrial, refinement=2),
     "rt0_capillary": CapillaryWorkTrial,
@@ -187,17 +188,21 @@ def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None,
     with ELVIRA and transport-matched pressure normals respectively. These
     three formulations use the original material momentum and explicit stress.
     transport_reconstruction selects the Youngs, ELVIRA or LVIRA PLIC normal.
-    Matched capillary pressure uses the selected transport normal as well.
+    The matched formulations use the selected transport normal in pressure geometry.
+    rt0_matched_specific_clock combines this geometry with relative material
+    momentum, implicit viscous work and liquid-specific timestep coefficients.
     """
-    relative = formulation == "rt0_specific_clock"
+    relative = formulation in SPECIFIC_CLOCK_MODELS
     if not relative and formulation not in RT0_PRESSURE_TRIALS:
         raise ValueError(f"unknown Hysing RT0 formulation {formulation!r}")
     if not relative and (canonical_material_units or planar_viscous_stress):
-        raise ValueError("canonical material units and planar viscous stress require rt0_specific_clock")
+        raise ValueError("canonical material units and planar viscous stress require rt0_specific_clock or rt0_matched_specific_clock")
     factory = SpecificClockTrial if relative else RT0_PRESSURE_TRIALS[formulation]
     if canonical_material_units:
         factory = partial(CanonicalMaterialTrial, materials_si=hysing_si_materials(case_number),
                           scales=unit_scales or HysingUnitScales(1., 1., 1.))
+    if formulation == "rt0_matched_specific_clock":
+        factory = partial(factory, match_transport_normal=True)
     return make_hysing_solver(
         case_number, cells_per_diameter, "plic", solver_type=partial(factory, planar_viscous_stress=planar_viscous_stress),
         exact_disc=True, material_momentum=True, relative_material_momentum=relative,
@@ -224,7 +229,7 @@ def main(argv=None):
     parser.add_argument("--velocity-unit", type=float, default=1.)
     parser.add_argument("--transport-reconstruction", choices=("youngs", "elvira", "lvira"), default="youngs",
                         help="method used to reconstruct transported phase fractions")
-    parser.add_argument("--formulation", choices=("rt0_specific_clock", *RT0_PRESSURE_TRIALS),
+    parser.add_argument("--formulation", choices=(*SPECIFIC_CLOCK_MODELS, *RT0_PRESSURE_TRIALS),
                         default="rt0_specific_clock", help="select a verified trajectory formulation")
     parser.add_argument("--planar-viscous-stress", action="store_true", help="reconstruct planar traction viscosities")
     parser.add_argument("--canonical-material-units", action="store_true",
@@ -233,8 +238,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.cpd < 4 or not 0. <= args.end <= 3.:
         parser.error("use at least four cells per diameter and an end time in [0, 3] s")
-    if args.formulation != "rt0_specific_clock" and (args.planar_viscous_stress or args.canonical_material_units):
-        parser.error("--planar-viscous-stress and --canonical-material-units require rt0_specific_clock")
+    if args.formulation not in SPECIFIC_CLOCK_MODELS and (args.planar_viscous_stress or args.canonical_material_units):
+        parser.error("--planar-viscous-stress and --canonical-material-units require rt0_specific_clock or rt0_matched_specific_clock")
     scales = HysingUnitScales(args.length_unit, args.velocity_unit, args.density_unit)
     raw = args.reference.read_bytes()
     reference = json.loads(raw)

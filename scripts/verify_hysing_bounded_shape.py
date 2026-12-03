@@ -28,7 +28,7 @@ if __name__ == "__main__":
     parser.add_argument("--include-terminal-field", action="store_true",
                         help="include the final full-tank liquid fractions for spatial diagnostics")
     parser.add_argument("--cells", type=int, required=True)
-    parser.add_argument("--model", choices=("arithmetic", "plic_bounded", "rt0", "rt0_subcells2", "rt0_matched_capillary", "rt0_capillary", "rt0_subcells2_capillary", "rt0_stokes", "rt0_subcells2_stokes", "rt0_specific_stokes", "rt0_specific_clock", "rt0_planar_stokes"), required=True)
+    parser.add_argument("--model", choices=("arithmetic", "plic_bounded", "rt0", "rt0_subcells2", "rt0_matched_capillary", "rt0_capillary", "rt0_subcells2_capillary", "rt0_stokes", "rt0_subcells2_stokes", "rt0_specific_stokes", "rt0_specific_clock", "rt0_matched_specific_clock", "rt0_planar_stokes"), required=True)
     parser.add_argument("--relative-momentum", action="store_true")
     parser.add_argument("--check-against", type=Path)
     args = parser.parse_args()

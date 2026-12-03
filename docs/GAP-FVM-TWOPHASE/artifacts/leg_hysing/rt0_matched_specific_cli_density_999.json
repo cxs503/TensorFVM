@@ -1,0 +1,1188 @@
+{
+  "case": 2,
+  "cells_per_diameter": 8,
+  "requested_end_s": 3.0,
+  "unit_scales": {
+    "length_m": 1.0,
+    "velocity_m_s": 1.0,
+    "density_kg_m3": 999.0
+  },
+  "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/rising-bubble.py#L94-L128",
+  "reference_sha256": "c22ccad4d0d1feb89f82eb5b912577ad3f860c8b9510bf5d4b38273dd0224c4f",
+  "accepted_steps": 766,
+  "solver_time_s": 3.0,
+  "samples": [
+    {
+      "group": "TP2D",
+      "observable": "rise_velocity_m_s",
+      "time_s": 0.0,
+      "reference": 0.001,
+      "bracket_s": [
+        0.0,
+        0.0
+      ],
+      "signed_errors": {
+        "cell_centre": -0.001,
+        "youngs": -0.001,
+        "elvira": -0.001
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "observable": "rise_velocity_m_s",
+      "time_s": 0.0,
+      "reference": 0.001,
+      "bracket_s": [
+        0.0,
+        0.0
+      ],
+      "signed_errors": {
+        "cell_centre": -0.001,
+        "youngs": -0.001,
+        "elvira": -0.001
+      }
+    },
+    {
+      "group": "TP2D",
+      "observable": "centroid_y_m",
+      "time_s": 0.002,
+      "reference": 0.501,
+      "bracket_s": [
+        0.0,
+        0.004770720471422379
+      ],
+      "signed_errors": {
+        "cell_centre": -0.0010000000000000009,
+        "youngs": -0.0010000000000000009,
+        "elvira": -0.0010000000000000009
+      }
+    },
+    {
+      "group": "MooNMD",
+      "observable": "centroid_y_m",
+      "time_s": 0.002,
+      "reference": 0.501,
+      "bracket_s": [
+        0.0,
+        0.004770720471422379
+      ],
+      "signed_errors": {
+        "cell_centre": -0.0010000000000000009,
+        "youngs": -0.0010000000000000009,
+        "elvira": -0.0010000000000000009
+      }
+    },
+    {
+      "group": "MooNMD",
+      "observable": "rise_velocity_m_s",
+      "time_s": 0.002,
+      "reference": 0.001,
+      "bracket_s": [
+        0.0,
+        0.004770720471422379
+      ],
+      "signed_errors": {
+        "cell_centre": 0.0002577270488033558,
+        "youngs": 0.00025879814116102967,
+        "elvira": 0.0002587389355490396
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "observable": "centroid_y_m",
+      "time_s": 0.005,
+      "reference": 0.501,
+      "bracket_s": [
+        0.004770720471422379,
+        0.00953642030319448
+      ],
+      "signed_errors": {
+        "cell_centre": -0.0009993419043070606,
+        "youngs": -0.000999310579081869,
+        "elvira": -0.0009993105772123645
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "observable": "rise_velocity_m_s",
+      "time_s": 0.244,
+      "reference": 0.138,
+      "bracket_s": [
+        0.2423150086596582,
+        0.24631892588072232
+      ],
+      "signed_errors": {
+        "cell_centre": 0.0014218604822028025,
+        "youngs": 0.0018543967992639965,
+        "elvira": 0.0018293740482246135
+      }
+    },
+    {
+      "group": "TP2D",
+      "observable": "rise_velocity_m_s",
+      "time_s": 0.245,
+      "reference": 0.139,
+      "bracket_s": [
+        0.2423150086596582,
+        0.24631892588072232
+      ],
+      "signed_errors": {
+        "cell_centre": 0.0009301857665787172,
+        "youngs": 0.0013654831146329427,
+        "elvira": 0.0013398536781091264
+      }
+    },
+    {
+      "group": "TP2D",
+      "observable": "centroid_y_m",
+      "time_s": 0.246,
+      "reference": 0.517,
+      "bracket_s": [
+        0.2423150086596582,
+        0.24631892588072232
+      ],
+      "signed_errors": {
+        "cell_centre": 0.00038443570439139485,
+        "youngs": 0.000594644687727186,
+        "elvira": 0.0005915724400052946
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "observable": "centroid_y_m",
+      "time_s": 0.246,
+      "reference": 0.517,
+      "bracket_s": [
+        0.2423150086596582,
+        0.24631892588072232
+      ],
+      "signed_errors": {
+        "cell_centre": 0.00038443570439139485,
+        "youngs": 0.000594644687727186,
+        "elvira": 0.0005915724400052946
+      }
+    },
+    {
+      "group": "MooNMD",
+      "observable": "centroid_y_m",
+      "time_s": 0.246,
+      "reference": 0.517,
+      "bracket_s": [
+        0.2423150086596582,
+        0.24631892588072232
+      ],
+      "signed_errors": {
+        "cell_centre": 0.00038443570439139485,
+        "youngs": 0.000594644687727186,
+        "elvira": 0.0005915724400052946
+      }
+    },
+    {
+      "group": "MooNMD",
+      "observable": "rise_velocity_m_s",
+      "time_s": 0.246,
+      "reference": 0.137,
+      "bracket_s": [
+        0.2423150086596582,
+        0.24631892588072232
+      ],
+      "signed_errors": {
+        "cell_centre": 0.0034385110509546346,
+        "youngs": 0.0038765694300018916,
+        "elvira": 0.003850333307993642
+      }
+    },
+    {
+      "group": "MooNMD",
+      "observable": "rise_velocity_m_s",
+      "time_s": 0.487,
+      "reference": 0.226,
+      "bracket_s": [
+        0.48654803302635546,
+        0.49063301906435236
+      ],
+      "signed_errors": {
+        "cell_centre": 0.007593496600098476,
+        "youngs": 0.00856193276934128,
+        "elvira": 0.008519963005063053
+      }
+    },
+    {
+      "group": "TP2D",
+      "observable": "centroid_y_m",
+      "time_s": 0.493,
+      "reference": 0.563,
+      "bracket_s": [
+        0.49063301906435236,
+        0.4947002026962316
+      ],
+      "signed_errors": {
+        "cell_centre": 0.0021035172849583894,
+        "youngs": 0.0024049741089338106,
+        "elvira": 0.0023993985241088644
+      }
+    },
+    {
+      "group": "MooNMD",
+      "observable": "centroid_y_m",
+      "time_s": 0.493,
+      "reference": 0.563,
+      "bracket_s": [
+        0.49063301906435236,
+        0.4947002026962316
+      ],
+      "signed_errors": {
+        "cell_centre": 0.0021035172849583894,
+        "youngs": 0.0024049741089338106,
+        "elvira": 0.0023993985241088644
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "observable": "rise_velocity_m_s",
+      "time_s": 0.496,
+      "reference": 0.229,
+      "bracket_s": [
+        0.4947002026962316,
+        0.49874919826370423
+      ],
+      "signed_errors": {
+        "cell_centre": 0.0067149764573644355,
+        "youngs": 0.007657803755754727,
+        "elvira": 0.007614863032401498
+      }
+    },
+    {
+      "group": "TP2D",
+      "observable": "rise_velocity_m_s",
+      "time_s": 0.498,
+      "reference": 0.23,
+      "bracket_s": [
+        0.4947002026962316,
+        0.49874919826370423
+      ],
+      "signed_errors": {
+        "cell_centre": 0.006177869331459224,
+        "youngs": 0.007112591519272932,
+        "elvira": 0.007069413025074606
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "observable": "centroid_y_m",
+      "time_s": 0.498,
+      "reference": 0.563,
+      "bracket_s": [
+        0.4947002026962316,
+        0.49874919826370423
+      ],
+      "signed_errors": {
+        "cell_centre": 0.003267245352538861,
+        "youngs": 0.0035845504402964856,
+        "elvira": 0.003577491536602695
+      }
+    },
+    {
+      "group": "MooNMD",
+      "observable": "rise_velocity_m_s",
+      "time_s": 0.735,
+      "reference": 0.25,
+      "bracket_s": [
+        0.7321066689161606,
+        0.7359407875396503
+      ],
+      "signed_errors": {
+        "cell_centre": 0.0020274601099589673,
+        "youngs": 0.003177393573801701,
+        "elvira": 0.0031615092079916307
+      }
+    },
+    {
+      "group": "TP2D",
+      "observable": "centroid_y_m",
+      "time_s": 0.736,
+      "reference": 0.623,
+      "bracket_s": [
+        0.7359407875396503,
+        0.7397574220533506
+      ],
+      "signed_errors": {
+        "cell_centre": 0.003181142924593594,
+        "youngs": 0.0031619978005883453,
+        "elvira": 0.00312688148851592
+      }
+    },
+    {
+      "group": "MooNMD",
+      "observable": "centroid_y_m",
+      "time_s": 0.736,
+      "reference": 0.623,
+      "bracket_s": [
+        0.7359407875396503,
+        0.7397574220533506
+      ],
+      "signed_errors": {
+        "cell_centre": 0.003181142924593594,
+        "youngs": 0.0031619978005883453,
+        "elvira": 0.00312688148851592
+      }
+    },
+    {
+      "group": "TP2D",
+      "observable": "rise_velocity_m_s",
+      "time_s": 0.748,
+      "reference": 0.253,
+      "bracket_s": [
+        0.7476029573176044,
+        0.7515274222054896
+      ],
+      "signed_errors": {
+        "cell_centre": -0.001425437180452127,
+        "youngs": -0.0005653076665304568,
+        "elvira": -0.0005748782192895319
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "observable": "rise_velocity_m_s",
+      "time_s": 0.748,
+      "reference": 0.252,
+      "bracket_s": [
+        0.7476029573176044,
+        0.7515274222054896
+      ],
+      "signed_errors": {
+        "cell_centre": -0.0004254371804521262,
+        "youngs": 0.00043469233346954406,
+        "elvira": 0.000425121780710469
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "observable": "centroid_y_m",
+      "time_s": 0.75,
+      "reference": 0.625,
+      "bracket_s": [
+        0.7476029573176044,
+        0.7515274222054896
+      ],
+      "signed_errors": {
+        "cell_centre": 0.004720197650270874,
+        "youngs": 0.004708866508708387,
+        "elvira": 0.004723681328751783
+      }
+    },
+    {
+      "group": "MooNMD",
+      "observable": "rise_velocity_m_s",
+      "time_s": 0.986,
+      "reference": 0.239,
+      "bracket_s": [
+        0.9849755280054138,
+        0.9889588297980217
+      ],
+      "signed_errors": {
+        "cell_centre": -0.005940678342836236,
+        "youngs": -0.004687731032361475,
+        "elvira": -0.004891487277770334
+      }
+    },
+    {
+      "group": "TP2D",
+      "observable": "centroid_y_m",
+      "time_s": 0.988,
+      "reference": 0.685,
+      "bracket_s": [
+        0.9849755280054138,
+        0.9889588297980217
+      ],
+      "signed_errors": {
+        "cell_centre": 0.0027608298877970228,
+        "youngs": 0.002822866004091651,
+        "elvira": 0.002842361802366744
+      }
+    },
+    {
+      "group": "MooNMD",
+      "observable": "centroid_y_m",
+      "time_s": 0.988,
+      "reference": 0.685,
+      "bracket_s": [
+        0.9849755280054138,
+        0.9889588297980217
+      ],
+      "signed_errors": {
+        "cell_centre": 0.0027608298877970228,
+        "youngs": 0.002822866004091651,
+        "elvira": 0.002842361802366744
+      }
+    },
+    {
+      "group": "TP2D",
+      "observable": "rise_velocity_m_s",
+      "time_s": 0.992,
+      "reference": 0.242,
+      "bracket_s": [
+        0.9889588297980217,
+        0.9929280749760631
+      ],
+      "signed_errors": {
+        "cell_centre": -0.009332302577069074,
+        "youngs": -0.008163068582935806,
+        "elvira": -0.008351512306594866
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "observable": "rise_velocity_m_s",
+      "time_s": 0.998,
+      "reference": 0.239,
+      "bracket_s": [
+        0.9968828892357313,
+        1.0008236518125566
+      ],
+      "signed_errors": {
+        "cell_centre": -0.006709148546548138,
+        "youngs": -0.005647799111545726,
+        "elvira": -0.005815419698744079
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "observable": "centroid_y_m",
+      "time_s": 1.0,
+      "reference": 0.685,
+      "bracket_s": [
+        0.9968828892357313,
+        1.0008236518125566
+      ],
+      "signed_errors": {
+        "cell_centre": 0.005568120815997113,
+        "youngs": 0.005648163904436787,
+        "elvira": 0.005671518029029654
+      }
+    },
+    {
+      "group": "MooNMD",
+      "observable": "rise_velocity_m_s",
+      "time_s": 1.231,
+      "reference": 0.226,
+      "bracket_s": [
+        1.2309976326817016,
+        1.2349363043164832
+      ],
+      "signed_errors": {
+        "cell_centre": -0.010432076947053864,
+        "youngs": -0.010085201349893352,
+        "elvira": -0.010059554226088396
+      }
+    },
+    {
+      "group": "TP2D",
+      "observable": "centroid_y_m",
+      "time_s": 1.233,
+      "reference": 0.741,
+      "bracket_s": [
+        1.2309976326817016,
+        1.2349363043164832
+      ],
+      "signed_errors": {
+        "cell_centre": 0.002367190944260744,
+        "youngs": 0.002349493965068894,
+        "elvira": 0.0023390849182992612
+      }
+    },
+    {
+      "group": "MooNMD",
+      "observable": "centroid_y_m",
+      "time_s": 1.233,
+      "reference": 0.741,
+      "bracket_s": [
+        1.2309976326817016,
+        1.2349363043164832
+      ],
+      "signed_errors": {
+        "cell_centre": 0.002367190944260744,
+        "youngs": 0.002349493965068894,
+        "elvira": 0.0023390849182992612
+      }
+    },
+    {
+      "group": "TP2D",
+      "observable": "rise_velocity_m_s",
+      "time_s": 1.243,
+      "reference": 0.229,
+      "bracket_s": [
+        1.2427576878668163,
+        1.2466380683645928
+      ],
+      "signed_errors": {
+        "cell_centre": -0.013791530744079156,
+        "youngs": -0.01326827443105763,
+        "elvira": -0.013247845522927681
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "observable": "rise_velocity_m_s",
+      "time_s": 1.245,
+      "reference": 0.227,
+      "bracket_s": [
+        1.2427576878668163,
+        1.2466380683645928
+      ],
+      "signed_errors": {
+        "cell_centre": -0.011836120901241393,
+        "youngs": -0.011283948171949137,
+        "elvira": -0.011262571041037756
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "observable": "centroid_y_m",
+      "time_s": 1.246,
+      "reference": 0.742,
+      "bracket_s": [
+        1.2427576878668163,
+        1.2466380683645928
+      ],
+      "signed_errors": {
+        "cell_centre": 0.00421685013334494,
+        "youngs": 0.004219680263104486,
+        "elvira": 0.004198367439171902
+      }
+    },
+    {
+      "group": "MooNMD",
+      "observable": "rise_velocity_m_s",
+      "time_s": 1.482,
+      "reference": 0.222,
+      "bracket_s": [
+        1.4783619988210779,
+        1.482201100687382
+      ],
+      "signed_errors": {
+        "cell_centre": 0.008297488217604954,
+        "youngs": 0.009881695818214159,
+        "elvira": 0.009765860467799425
+      }
+    },
+    {
+      "group": "TP2D",
+      "observable": "centroid_y_m",
+      "time_s": 1.485,
+      "reference": 0.796,
+      "bracket_s": [
+        1.482201100687382,
+        1.486025125792319
+      ],
+      "signed_errors": {
+        "cell_centre": 0.004609553612338502,
+        "youngs": 0.0048013694428017395,
+        "elvira": 0.004624777472899133
+      }
+    },
+    {
+      "group": "MooNMD",
+      "observable": "centroid_y_m",
+      "time_s": 1.485,
+      "reference": 0.796,
+      "bracket_s": [
+        1.482201100687382,
+        1.486025125792319
+      ],
+      "signed_errors": {
+        "cell_centre": 0.004609553612338502,
+        "youngs": 0.0048013694428017395,
+        "elvira": 0.004624777472899133
+      }
+    },
+    {
+      "group": "TP2D",
+      "observable": "rise_velocity_m_s",
+      "time_s": 1.496,
+      "reference": 0.226,
+      "bracket_s": [
+        1.4936208475579433,
+        1.4973926475670305
+      ],
+      "signed_errors": {
+        "cell_centre": 0.0053853380302562315,
+        "youngs": 0.00711762840491309,
+        "elvira": 0.007042957760629381
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "observable": "rise_velocity_m_s",
+      "time_s": 1.496,
+      "reference": 0.224,
+      "bracket_s": [
+        1.4936208475579433,
+        1.4973926475670305
+      ],
+      "signed_errors": {
+        "cell_centre": 0.007385338030256233,
+        "youngs": 0.009117628404913092,
+        "elvira": 0.009042957760629383
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "observable": "centroid_y_m",
+      "time_s": 1.499,
+      "reference": 0.797,
+      "bracket_s": [
+        1.4973926475670305,
+        1.5011471588509402
+      ],
+      "signed_errors": {
+        "cell_centre": 0.0070032242123575505,
+        "youngs": 0.00715964110714129,
+        "elvira": 0.006986833617771526
+      }
+    },
+    {
+      "group": "MooNMD",
+      "observable": "rise_velocity_m_s",
+      "time_s": 1.728,
+      "reference": 0.228,
+      "bracket_s": [
+        1.7275696534618832,
+        1.7313207796968095
+      ],
+      "signed_errors": {
+        "cell_centre": 0.018143073596703724,
+        "youngs": 0.021650279095398434,
+        "elvira": 0.021614599882555485
+      }
+    },
+    {
+      "group": "TP2D",
+      "observable": "centroid_y_m",
+      "time_s": 1.729,
+      "reference": 0.853,
+      "bracket_s": [
+        1.7275696534618832,
+        1.7313207796968095
+      ],
+      "signed_errors": {
+        "cell_centre": 0.007813054384578466,
+        "youngs": 0.008254462599788237,
+        "elvira": 0.008219949927840697
+      }
+    },
+    {
+      "group": "MooNMD",
+      "observable": "centroid_y_m",
+      "time_s": 1.729,
+      "reference": 0.853,
+      "bracket_s": [
+        1.7275696534618832,
+        1.7313207796968095
+      ],
+      "signed_errors": {
+        "cell_centre": 0.007813054384578466,
+        "youngs": 0.008254462599788237,
+        "elvira": 0.008219949927840697
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "observable": "rise_velocity_m_s",
+      "time_s": 1.747,
+      "reference": 0.232,
+      "bracket_s": [
+        1.7462974784444196,
+        1.7500383739074958
+      ],
+      "signed_errors": {
+        "cell_centre": 0.013537143268297552,
+        "youngs": 0.01716623179909807,
+        "elvira": 0.01648203819103966
+      }
+    },
+    {
+      "group": "TP2D",
+      "observable": "rise_velocity_m_s",
+      "time_s": 1.748,
+      "reference": 0.232,
+      "bracket_s": [
+        1.7462974784444196,
+        1.7500383739074958
+      ],
+      "signed_errors": {
+        "cell_centre": 0.013475631509146602,
+        "youngs": 0.01710584830395656,
+        "elvira": 0.016429387802747025
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "observable": "centroid_y_m",
+      "time_s": 1.75,
+      "reference": 0.853,
+      "bracket_s": [
+        1.7462974784444196,
+        1.7500383739074958
+      ],
+      "signed_errors": {
+        "cell_centre": 0.01326273078430873,
+        "youngs": 0.0136607780998379,
+        "elvira": 0.013465590342594758
+      }
+    },
+    {
+      "group": "MooNMD",
+      "observable": "rise_velocity_m_s",
+      "time_s": 1.973,
+      "reference": 0.238,
+      "bracket_s": [
+        1.9702610449628106,
+        1.9739918675424246
+      ],
+      "signed_errors": {
+        "cell_centre": -0.018261759693586815,
+        "youngs": -0.015139566905017277,
+        "elvira": -0.015255694099633121
+      }
+    },
+    {
+      "group": "TP2D",
+      "observable": "centroid_y_m",
+      "time_s": 1.975,
+      "reference": 0.909,
+      "bracket_s": [
+        1.9739918675424246,
+        1.977726932825371
+      ],
+      "signed_errors": {
+        "cell_centre": 0.013987725678295648,
+        "youngs": 0.014410741184049392,
+        "elvira": 0.014230412186957864
+      }
+    },
+    {
+      "group": "MooNMD",
+      "observable": "centroid_y_m",
+      "time_s": 1.975,
+      "reference": 0.909,
+      "bracket_s": [
+        1.9739918675424246,
+        1.977726932825371
+      ],
+      "signed_errors": {
+        "cell_centre": 0.013987725678295648,
+        "youngs": 0.014410741184049392,
+        "elvira": 0.014230412186957864
+      }
+    },
+    {
+      "group": "TP2D",
+      "observable": "rise_velocity_m_s",
+      "time_s": 1.994,
+      "reference": 0.243,
+      "bracket_s": [
+        1.9927098748045358,
+        1.9964664170754687
+      ],
+      "signed_errors": {
+        "cell_centre": -0.026069188162457624,
+        "youngs": -0.023210042833513772,
+        "elvira": -0.023127054563969685
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "observable": "rise_velocity_m_s",
+      "time_s": 1.999,
+      "reference": 0.244,
+      "bracket_s": [
+        1.9964664170754687,
+        2.0004056443497813
+      ],
+      "signed_errors": {
+        "cell_centre": -0.02762714898343227,
+        "youngs": -0.024899610608715705,
+        "elvira": -0.02487991633015968
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "observable": "centroid_y_m",
+      "time_s": 2.0,
+      "reference": 0.912,
+      "bracket_s": [
+        1.9964664170754687,
+        2.0004056443497813
+      ],
+      "signed_errors": {
+        "cell_centre": 0.017050978716485754,
+        "youngs": 0.017409538248455703,
+        "elvira": 0.01704546247301908
+      }
+    },
+    {
+      "group": "TP2D",
+      "observable": "centroid_y_m",
+      "time_s": 2.226,
+      "reference": 0.968,
+      "bracket_s": [
+        2.2252833804838086,
+        2.2289831520428227
+      ],
+      "signed_errors": {
+        "cell_centre": 0.010146572735094006,
+        "youngs": 0.010364165247853552,
+        "elvira": 0.010344780729942382
+      }
+    },
+    {
+      "group": "MooNMD",
+      "observable": "centroid_y_m",
+      "time_s": 2.226,
+      "reference": 0.968,
+      "bracket_s": [
+        2.2252833804838086,
+        2.2289831520428227
+      ],
+      "signed_errors": {
+        "cell_centre": 0.010146572735094006,
+        "youngs": 0.010364165247853552,
+        "elvira": 0.010344780729942382
+      }
+    },
+    {
+      "group": "MooNMD",
+      "observable": "rise_velocity_m_s",
+      "time_s": 2.226,
+      "reference": 0.231,
+      "bracket_s": [
+        2.2252833804838086,
+        2.2289831520428227
+      ],
+      "signed_errors": {
+        "cell_centre": -0.03423351394739679,
+        "youngs": -0.032960898519036524,
+        "elvira": -0.033571314478859
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "observable": "rise_velocity_m_s",
+      "time_s": 2.243,
+      "reference": 0.225,
+      "bracket_s": [
+        2.2402485631446916,
+        2.2441391466260128
+      ],
+      "signed_errors": {
+        "cell_centre": -0.029116702188378613,
+        "youngs": -0.027473370311291906,
+        "elvira": -0.027902668033413014
+      }
+    },
+    {
+      "group": "TP2D",
+      "observable": "rise_velocity_m_s",
+      "time_s": 2.245,
+      "reference": 0.232,
+      "bracket_s": [
+        2.2441391466260128,
+        2.2480160633499993
+      ],
+      "signed_errors": {
+        "cell_centre": -0.036210142899128134,
+        "youngs": -0.03453842336937116,
+        "elvira": -0.0348698604685517
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "observable": "centroid_y_m",
+      "time_s": 2.247,
+      "reference": 0.969,
+      "bracket_s": [
+        2.2441391466260128,
+        2.2480160633499993
+      ],
+      "signed_errors": {
+        "cell_centre": 0.013719272245016456,
+        "youngs": 0.013761240460309243,
+        "elvira": 0.013571686038192365
+      }
+    },
+    {
+      "group": "TP2D",
+      "observable": "centroid_y_m",
+      "time_s": 2.471,
+      "reference": 1.024,
+      "bracket_s": [
+        2.469702136405111,
+        2.4736759544810885
+      ],
+      "signed_errors": {
+        "cell_centre": 0.0037997659994630784,
+        "youngs": 0.004111955613449014,
+        "elvira": 0.0039897323702680065
+      }
+    },
+    {
+      "group": "MooNMD",
+      "observable": "centroid_y_m",
+      "time_s": 2.471,
+      "reference": 1.024,
+      "bracket_s": [
+        2.469702136405111,
+        2.4736759544810885
+      ],
+      "signed_errors": {
+        "cell_centre": 0.0037997659994630784,
+        "youngs": 0.004111955613449014,
+        "elvira": 0.0039897323702680065
+      }
+    },
+    {
+      "group": "MooNMD",
+      "observable": "rise_velocity_m_s",
+      "time_s": 2.471,
+      "reference": 0.218,
+      "bracket_s": [
+        2.469702136405111,
+        2.4736759544810885
+      ],
+      "signed_errors": {
+        "cell_centre": -0.02260874823473788,
+        "youngs": -0.022594524985802972,
+        "elvira": -0.02278484061383501
+      }
+    },
+    {
+      "group": "TP2D",
+      "observable": "rise_velocity_m_s",
+      "time_s": 2.495,
+      "reference": 0.22,
+      "bracket_s": [
+        2.493364120918423,
+        2.4972645846231583
+      ],
+      "signed_errors": {
+        "cell_centre": -0.024628946693540127,
+        "youngs": -0.024778310924943064,
+        "elvira": -0.024730132915387365
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "observable": "centroid_y_m",
+      "time_s": 2.496,
+      "reference": 1.023,
+      "bracket_s": [
+        2.493364120918423,
+        2.4972645846231583
+      ],
+      "signed_errors": {
+        "cell_centre": 0.009941193840757867,
+        "youngs": 0.010077395838183678,
+        "elvira": 0.010106752605266722
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "observable": "rise_velocity_m_s",
+      "time_s": 2.496,
+      "reference": 0.212,
+      "bracket_s": [
+        2.493364120918423,
+        2.4972645846231583
+      ],
+      "signed_errors": {
+        "cell_centre": -0.016621009588649954,
+        "youngs": -0.01677454395862993,
+        "elvira": -0.01672571227109748
+      }
+    },
+    {
+      "group": "MooNMD",
+      "observable": "rise_velocity_m_s",
+      "time_s": 2.715,
+      "reference": 0.215,
+      "bracket_s": [
+        2.7149003867200983,
+        2.7188022657555817
+      ],
+      "signed_errors": {
+        "cell_centre": -0.01198687321671671,
+        "youngs": -0.011840077672850668,
+        "elvira": -0.011752424477572937
+      }
+    },
+    {
+      "group": "TP2D",
+      "observable": "centroid_y_m",
+      "time_s": 2.717,
+      "reference": 1.077,
+      "bracket_s": [
+        2.7149003867200983,
+        2.7188022657555817
+      ],
+      "signed_errors": {
+        "cell_centre": 0.0007030426138423529,
+        "youngs": 0.0015039709092481424,
+        "elvira": 0.0017014990648369643
+      }
+    },
+    {
+      "group": "MooNMD",
+      "observable": "centroid_y_m",
+      "time_s": 2.717,
+      "reference": 1.077,
+      "bracket_s": [
+        2.7149003867200983,
+        2.7188022657555817
+      ],
+      "signed_errors": {
+        "cell_centre": 0.0007030426138423529,
+        "youngs": 0.0015039709092481424,
+        "elvira": 0.0017014990648369643
+      }
+    },
+    {
+      "group": "TP2D",
+      "observable": "rise_velocity_m_s",
+      "time_s": 2.746,
+      "reference": 0.217,
+      "bracket_s": [
+        2.7424772125142494,
+        2.7464152337285825
+      ],
+      "signed_errors": {
+        "cell_centre": -0.013640087290121616,
+        "youngs": -0.013397964792000866,
+        "elvira": -0.013528590017079706
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "observable": "rise_velocity_m_s",
+      "time_s": 2.747,
+      "reference": 0.208,
+      "bracket_s": [
+        2.7464152337285825,
+        2.7503365221485474
+      ],
+      "signed_errors": {
+        "cell_centre": -0.004620809988743008,
+        "youngs": -0.004374574775853651,
+        "elvira": -0.0045091566032320896
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "observable": "centroid_y_m",
+      "time_s": 2.748,
+      "reference": 1.073,
+      "bracket_s": [
+        2.7464152337285825,
+        2.7503365221485474
+      ],
+      "signed_errors": {
+        "cell_centre": 0.011543950800038338,
+        "youngs": 0.012039208285235858,
+        "elvira": 0.01224154691029411
+      }
+    },
+    {
+      "group": "TP2D",
+      "observable": "rise_velocity_m_s",
+      "time_s": 2.999,
+      "reference": 0.217,
+      "bracket_s": [
+        2.9985568327572,
+        3.0
+      ],
+      "signed_errors": {
+        "cell_centre": -0.007875511687305048,
+        "youngs": -0.00724220985917598,
+        "elvira": -0.007488117744669509
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "observable": "rise_velocity_m_s",
+      "time_s": 2.999,
+      "reference": 0.205,
+      "bracket_s": [
+        2.9985568327572,
+        3.0
+      ],
+      "signed_errors": {
+        "cell_centre": 0.004124488312694963,
+        "youngs": 0.004757790140824031,
+        "elvira": 0.004511882255330502
+      }
+    },
+    {
+      "group": "MooNMD",
+      "observable": "rise_velocity_m_s",
+      "time_s": 2.999,
+      "reference": 0.213,
+      "bracket_s": [
+        2.9985568327572,
+        3.0
+      ],
+      "signed_errors": {
+        "cell_centre": -0.0038755116873050444,
+        "youngs": -0.0032422098591759763,
+        "elvira": -0.0034881177446695055
+      }
+    },
+    {
+      "group": "TP2D",
+      "observable": "centroid_y_m",
+      "time_s": 3.0,
+      "reference": 1.138,
+      "bracket_s": [
+        2.9985568327572,
+        3.0
+      ],
+      "signed_errors": {
+        "cell_centre": 0.0018402967046020624,
+        "youngs": 0.00261253886116819,
+        "elvira": 0.0025295918102756776
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "observable": "centroid_y_m",
+      "time_s": 3.0,
+      "reference": 1.125,
+      "bracket_s": [
+        2.9985568327572,
+        3.0
+      ],
+      "signed_errors": {
+        "cell_centre": 0.014840296704601963,
+        "youngs": 0.01561253886116809,
+        "elvira": 0.015529591810275578
+      }
+    },
+    {
+      "group": "MooNMD",
+      "observable": "centroid_y_m",
+      "time_s": 3.0,
+      "reference": 1.138,
+      "bracket_s": [
+        2.9985568327572,
+        3.0
+      ],
+      "signed_errors": {
+        "cell_centre": 0.0018402967046020624,
+        "youngs": 0.00261253886116819,
+        "elvira": 0.0025295918102756776
+      }
+    }
+  ],
+  "formulation": "rt0_matched_specific_clock",
+  "canonical_material_units": true
+}

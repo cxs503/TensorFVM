@@ -23,3 +23,18 @@ def test_formulation_options_are_checked():
         make_hysing_rt0_solver(1, 8, formulation="missing")
     with pytest.raises(ValueError, match="require rt0_specific_clock"):
         make_hysing_rt0_solver(2, 8, formulation="rt0_capillary", canonical_material_units=True)
+
+
+@pytest.mark.parametrize("case", [1, 2])
+def test_specific_pressure_can_share_transport_normals_in_canonical_units(case):
+    options = dict(formulation="rt0_matched_specific_clock", canonical_material_units=True)
+    si = make_hysing_rt0_solver(case, 8, **options)
+    scaled = make_hysing_rt0_solver(case, 8, unit_scales=HysingUnitScales(1., 1., 999.), **options)
+    assert si.match_transport_normal
+    for _ in range(3):
+        si.step(si.stable_time_step())
+        scaled.step(scaled.stable_time_step())
+    assert si.time == scaled.time
+    for key in ("u","v","alpha"):
+        torch.testing.assert_close(getattr(si,key), getattr(scaled,key), rtol=0., atol=0.)
+    torch.testing.assert_close(si.p, 999.*scaled.p, rtol=1e-12, atol=1e-10)
