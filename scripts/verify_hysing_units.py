@@ -61,7 +61,7 @@ def record_crossings(crossings, fields, solver, step):
 
 
 def compare(case_number, cpd, duration, vof_scheme, *, conservative_stress=False, harmonic_vertex=False, plic_vertex=False, plic_normal=False, planar_shear=False, curvature="divergence", reconstruction="youngs", exact_disc=False, mass_momentum=False, pressure_preconditioner="jacobi", stress_reconstruction=None, half_face_velocities=False, linear_face_flux=False, directional_momentum=False, reconstruct_counterflow=False, swept_mass_centroids=False, right_angle_sidewalls=False, plic_gravity=False, flux_corrected_momentum=False, unsplit_momentum=False, bound_throughflow=False, material_momentum=False, implicit_viscous_stress=False, viscous_theta=1., viscous_sdirk2=False, pressure_link_width=None, audit_fields=False, material_fraction_rms_floor=0., time_step_factor=1., symmetry_half_domain=False, plic_reflect_x_walls=False, material_right_symmetry=False, pressure_rtol=1e-10, continue_on_step_mismatch=False, unit_scales=None, relative_material_momentum=False, material_affine_background=False, pressure_parallel_paths=False,
-            pressure_face_flux_matvec=False, audit_symmetry=False):
+            pressure_face_flux_matvec=False, audit_symmetry=False, pressure_link_energy_bound=None):
     symmetry_audit = None
     if audit_symmetry:
         if symmetry_half_domain:
@@ -73,7 +73,7 @@ def compare(case_number, cpd, duration, vof_scheme, *, conservative_stress=False
         symmetry_audit = ReflectionAudit(duration)
     if not 0. < time_step_factor <= 1.:
         raise ValueError("time-step factor must lie in (0, 1]")
-    solvers = [make_hysing_solver(case_number, cpd, vof_scheme, bubble_units=scaled and unit_scales is None, unit_scales=unit_scales if scaled else None, material_affine_background=material_affine_background, relative_material_momentum=relative_material_momentum, pressure_rtol=pressure_rtol, material_right_symmetry=material_right_symmetry, plic_reflect_x_walls=plic_reflect_x_walls, symmetry_half_domain=symmetry_half_domain, pressure_link_width=pressure_link_width, pressure_parallel_paths=pressure_parallel_paths, pressure_face_flux_matvec=pressure_face_flux_matvec, material_fraction_rms_floor=material_fraction_rms_floor,
+    solvers = [make_hysing_solver(case_number, cpd, vof_scheme, bubble_units=scaled and unit_scales is None, unit_scales=unit_scales if scaled else None, pressure_link_energy_bound=pressure_link_energy_bound, material_affine_background=material_affine_background, relative_material_momentum=relative_material_momentum, pressure_rtol=pressure_rtol, material_right_symmetry=material_right_symmetry, plic_reflect_x_walls=plic_reflect_x_walls, symmetry_half_domain=symmetry_half_domain, pressure_link_width=pressure_link_width, pressure_parallel_paths=pressure_parallel_paths, pressure_face_flux_matvec=pressure_face_flux_matvec, material_fraction_rms_floor=material_fraction_rms_floor,
                                   conservative_stress=conservative_stress, harmonic_vertex=harmonic_vertex, plic_vertex=plic_vertex, plic_normal=plic_normal, planar_shear=planar_shear, curvature=curvature, reconstruction=reconstruction, exact_disc=exact_disc, mass_momentum=mass_momentum,
                                   pressure_preconditioner=pressure_preconditioner, stress_reconstruction=stress_reconstruction, half_face_velocities=half_face_velocities, linear_face_flux=linear_face_flux, directional_momentum=directional_momentum, reconstruct_counterflow=reconstruct_counterflow, swept_mass_centroids=swept_mass_centroids, right_angle_sidewalls=right_angle_sidewalls, plic_gravity=plic_gravity, flux_corrected_momentum=flux_corrected_momentum, unsplit_momentum=unsplit_momentum, bound_throughflow=bound_throughflow, material_momentum=material_momentum, implicit_viscous_stress=implicit_viscous_stress, viscous_theta=viscous_theta, viscous_sdirk2=viscous_sdirk2)
                for scaled in (False, True)]
@@ -188,6 +188,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--material-affine-background", action="store_true", help="remove a common velocity gradient from the phase slip fit")
     parser.add_argument("--relative-material-momentum", action="store_true", help="transport momentum increments in the receiving face frame")
+    parser.add_argument("--pressure-link-energy-bound",type=float,help="bound the largest projected kinetic-energy ratio")
     parser.add_argument("--unit-scales", nargs=3, type=float, metavar=("L_M","U_M_S","RHO_KG_M3"),
                         help="SI values of one computational length, velocity and density unit")
     parser.add_argument("--cases", type=int, nargs="+", choices=(1, 2), default=[1, 2],
@@ -246,7 +247,7 @@ if __name__ == "__main__":
     if not math.isfinite(args.duration) or args.duration <= 0:
         parser.error("duration must be finite and positive")
     runs = [compare(case, n, args.duration, args.vof_scheme, conservative_stress=args.conservative_stress, **viscosity,
-                    unit_scales=unit_scales, material_affine_background=args.material_affine_background, relative_material_momentum=args.relative_material_momentum, pressure_rtol=args.pressure_rtol, continue_on_step_mismatch=args.continue_on_step_mismatch,
+                    pressure_link_energy_bound=args.pressure_link_energy_bound, unit_scales=unit_scales, material_affine_background=args.material_affine_background, relative_material_momentum=args.relative_material_momentum, pressure_rtol=args.pressure_rtol, continue_on_step_mismatch=args.continue_on_step_mismatch,
                     material_right_symmetry=args.material_right_symmetry, plic_reflect_x_walls=args.plic_reflect_x_walls, symmetry_half_domain=args.symmetry_half_domain, time_step_factor=args.time_step_factor, audit_fields=args.audit_fields, audit_symmetry=args.audit_symmetry, pressure_link_width=args.pressure_link_width, pressure_parallel_paths=args.parallel_paths, pressure_face_flux_matvec=args.pressure_face_flux_matvec, material_fraction_rms_floor=args.material_fraction_rms_floor, curvature=args.curvature, reconstruction=args.reconstruction, exact_disc=args.exact_disc, mass_momentum=args.mass_momentum,
                     pressure_preconditioner=args.pressure_preconditioner, stress_reconstruction=args.stress_reconstruction, half_face_velocities=args.half_face_velocities, linear_face_flux=args.linear_face_flux, directional_momentum=args.directional_momentum, reconstruct_counterflow=args.reconstruct_counterflow, swept_mass_centroids=args.swept_mass_centroids, right_angle_sidewalls=args.right_angle_sidewalls, plic_gravity=args.plic_gravity_potential, unsplit_momentum=args.unsplit_momentum, bound_throughflow=args.bound_throughflow, material_momentum=args.material_momentum, flux_corrected_momentum=args.flux_corrected_momentum, implicit_viscous_stress=args.implicit_viscosity or args.sdirk2, viscous_theta=args.viscous_theta, viscous_sdirk2=args.sdirk2) for case in args.cases for n in args.cells_per_diameter]
     passed = all(row["passed"] for row in runs)
@@ -254,6 +255,8 @@ if __name__ == "__main__":
                   conservative_stress=args.conservative_stress, **viscosity, reconstruction=args.reconstruction, exact_disc=args.exact_disc, mass_momentum=args.mass_momentum, runs=runs, passed=passed)
     if args.pressure_face_flux_matvec:
         report["pressure_face_flux_matvec"] = True
+    if args.pressure_link_energy_bound is not None:
+        report["pressure_link_energy_bound"] = args.pressure_link_energy_bound
     if args.parallel_paths:
         report["pressure_parallel_paths"] = True
     if args.pressure_link_width is not None:

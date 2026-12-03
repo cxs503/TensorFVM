@@ -273,6 +273,9 @@ class TwoPhaseConfig:
     pressure_parallel_paths: bool = False
     pressure_face_flux_matvec: bool = False  # assemble sealed pressure residuals from face jumps
 
+    #: Upper bound on the sealed projection energy ratio in the dual-volume mass norm.
+    pressure_link_energy_bound: float | None = None
+
     @property
     def uses_plic_momentum(self):
         return self.momentum_advection_scheme in ("plic_mass", "plic_fct", "plic_unsplit_fct", "plic_bounded_fct", "plic_material_fct")
@@ -362,6 +365,11 @@ class TwoPhaseConfig:
             raise ValueError("mass-fraction RMS floor requires material momentum")
         if self.pressure_face_flux_matvec and not self.sealed_pressure_gauge:
             raise ValueError("pressure_face_flux_matvec requires a sealed pressure gauge")
+        if self.pressure_link_energy_bound is not None:
+            if not math.isfinite(self.pressure_link_energy_bound) or self.pressure_link_energy_bound < 1.:
+                raise ValueError("pressure-link energy bound must be finite and at least one")
+            if self.pressure_link_width is None:
+                raise ValueError("pressure-link energy bound requires a pressure-link width")
         if self.pressure_parallel_paths and self.pressure_link_width is None:
             raise ValueError("parallel pressure paths require a pressure-link width")
         if self.pressure_link_width is not None and not 0. <= self.pressure_link_width <= 1.:
@@ -828,10 +836,23 @@ class TwoPhaseSolver:
             self._link_densities = tuple(mixture_density(f, self.props.rho_liquid, self.props.rho_gas)
                                          for f in lengths)
 
+        if self.tp.pressure_link_energy_bound is not None:
+            # The pressure projection is orthogonal in its own face masses.
+            # Bounding the ratio of the two metrics controls the largest
+            # possible energy gain measured with dual-volume density.
+            bound = self.tp.pressure_link_energy_bound
+            factor = math.sqrt(bound) + math.sqrt(bound - 1.)
+            bulk = self._dual_volume_face_densities()
+            self._link_densities = tuple(link.clamp(min=mass/factor, max=mass*factor)
+                                         for link, mass in zip(self._link_densities, bulk))
+
     def _projection_face_densities(self):
         """Face masses defining both the MAC projection and its transpose."""
         if self.tp.pressure_link_width is not None:
             return self._link_densities
+        return self._dual_volume_face_densities()
+
+    def _dual_volume_face_densities(self):
         rho = self.rho_field
         return .5*(rho[:, :-1]+rho[:, 1:]), .5*(rho[:-1]+rho[1:])
 
