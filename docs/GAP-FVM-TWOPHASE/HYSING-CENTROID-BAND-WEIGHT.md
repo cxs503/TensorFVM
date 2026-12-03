@@ -52,3 +52,15 @@ export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_hysing_evolving_moment_bands.py --cpd 16 --anisotropic-bands > evolving-weighted-16.json
 python scripts/check_hysing_evolving_moment_bands.py evolving-weighted-16.json
 ```
+
+## Repeat on the 32-to-16 grid
+
+The fine solution reaches 2.400115269 s before restriction. Use its next 400 accepted velocities through 2.5 s. The reference is the terminal fine solution restricted to the same sixteen-cell-per-diameter mesh. Verify the three flux histories against the independent spline replay inventories with the preceding procedure and change the fine-grid argument to `--cpd 32`.
+
+| Method | Full area L1 (cm²) | Lower area L1 (cm²) | Lower net error (cm²) | Lower moment error x / y (cm³) |
+|---|---:|---:|---:|---:|
+| Original moments | 23.01158 | 6.29791 | -0.60856 | 4.23963 / 12.90416 |
+| Centroid strip | 20.38396 | 4.93490 | -0.81955 | 3.25212 / 9.72644 |
+| Weighted strip | 21.01328 | 5.08174 | -0.87779 | 3.11328 / 9.94931 |
+
+[All three histories and flux closure](artifacts/leg_hysing/evolving_weighted_moment_bands32.json)
