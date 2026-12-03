@@ -40,3 +40,27 @@ python scripts/verify_hysing_units.py --duration 3 --vof-scheme plic --mass-mome
 ```
 
 The atmospheric free-surface wave provides a separate finite-depth dispersion check. [Gravity-wave, bubble-rise and dam-break observables](VOF-BENCHMARK-OBSERVABLES.md)
+
+## Rotating the mode relative to the grid
+
+Use the same sealed box, equal densities and inviscid height/facet method with ε = 0.04. Rotate the area-preserving ellipse through θ. Analytic disk/edge intersections give its cell fractions. Independent vertical-chord quadrature checks tilted mixed cells. From the reconstructed PLIC covariance C, project the vector (Cxx − Cyy, 2Cxy)/tr(C) onto (cos 2θ, sin 2θ) and its perpendicular. The continuum ellipse starts at Q∥ = tanh(2ε) = 0.079830 and Q⊥ = 0. Normalise both time series by the measured initial Q∥. The infinite-domain, linear two-fluid reference gives T = 0.160319 s and Q∥(t)/Q∥(0) = cos(2πt/T). Report a period only for two crossings in the reference window.
+
+| Cells/diameter | θ (°) | Initial Q∥ | Crossings | Period error | Aligned RMS error | Peak sampled abs(Q⊥/Q∥₀) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 8 | 0 | 0.079695 | 1 | unresolved | 0.5387 | 5.9843e-15 |
+| 8 | 22.5 | 0.079784 | 2 | +30.29% | 0.5625 | 0.28149 |
+| 8 | 45 | 0.079721 | 1 | unresolved | 0.8103 | 0.0027493 |
+| 16 | 0 | 0.079819 | 2 | +4.35% | 0.1430 | 2.574e-14 |
+| 16 | 22.5 | 0.079838 | 2 | +5.90% | 0.1310 | 0.11154 |
+| 16 | 45 | 0.079817 | 2 | +9.09% | 0.1694 | 0.0002779 |
+
+At 16 cells the period is long at every orientation and the diagonal error is largest. The 22.5° run exhibits the strongest transverse response at both resolutions. The sealed square, discretisation and finite deformation can all affect this comparison with unbounded linear theory. The results quantify directional sensitivity of the capillary model used in the Hysing studies. Rising-bubble trajectory and satellite area require separate coupled comparisons.
+
+[Two-component histories and zero crossings](artifacts/leg_hysing/rotated_capillary_modes.json)
+
+```sh
+export PYTHONPATH=.:src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_capillary_drop_oscillation.py --cpd 8 16 --curvature height_facet --angle-deg 0 22.5 45 > /tmp/modes.json
+python scripts/check_rotated_capillary_modes.py /tmp/modes.json
+python -m pytest -q tests/test_rotated_ellipse_geometry.py
+```

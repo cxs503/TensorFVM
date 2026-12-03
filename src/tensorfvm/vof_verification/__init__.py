@@ -40,7 +40,7 @@ from .cases import (
     zalesak_case,
     Transport,
 )
-from .geometry import analytic_area, circle_alpha, disk_rect_area, zalesak_alpha
+from .geometry import analytic_area, circle_alpha, disk_rect_area, ellipse_alpha, zalesak_alpha
 from .hydrostatic import hydrostatic_state, run_hydrostatic
 from .metrics import field_metrics, gci, observed_order, triple_summary
 
@@ -55,6 +55,7 @@ __all__ = [
     "face_divergence",
     "disk_rect_area",
     "circle_alpha",
+    "ellipse_alpha",
     "zalesak_alpha",
     "analytic_area",
     "field_metrics",
