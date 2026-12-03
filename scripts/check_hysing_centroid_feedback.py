@@ -20,12 +20,21 @@ def observations(run):
         assert all(first[field]["moments"] == first[field][key] for key in methods), field
     row = {key: run[key] for key in ("cpd", "feedback_dt_factor", "start_s", "end_s", "steps",
                                        "source", "files_sha256", "initial_gas_area_m2")}
+    if "case_number" in run:
+        row["case_number"] = run["case_number"]
     row["methods"] = {}
     for key in methods:
         arm = run["methods"][key]
         row["methods"][key] = {name: arm[name] for name in
                                ("errors", "terminal_rise_observations", "fragments",
                                 "peak_divergence_per_s", "gas_area_delta_m2", "window_flux_budget")}
+        if run.get("case_number", 2) == 1:
+            terminal = run["paired_history"][-1]["bubble"][key]
+            row["methods"][key]["circularity"] = terminal["circularity"]
+            row["methods"][key]["circularity_reference"] = {
+                group: history["circularity"]["terminal_reference"]
+                for group, history in arm["trajectory_errors"].items()
+            }
         if "motion_budget" in arm:
             budget = arm["motion_budget"]
             assert abs(budget["mass_balance_defect_m"]) < 1e-10, key
@@ -66,8 +75,8 @@ if __name__ == "__main__":
     archive = json.loads(args.archive.read_text())
     for file in args.runs:
         row = observations(json.loads(file.read_text()))
-        matches = [entry for entry in archive if (entry["cpd"], entry["feedback_dt_factor"]) ==
-                   (row["cpd"], row["feedback_dt_factor"])]
+        matches = [entry for entry in archive if (entry.get("case_number", 2), entry["cpd"], entry["feedback_dt_factor"]) ==
+                   (row.get("case_number", 2), row["cpd"], row["feedback_dt_factor"])]
         if len(matches) != 1:
             parser.error(f"No unique archived grid and time step match for {file}")
         compare(row, matches[0])

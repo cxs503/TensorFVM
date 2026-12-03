@@ -217,12 +217,16 @@ def state_difference(a, b):
                 peak_face_velocity_m_s=max(float((getattr(a,k)-getattr(b,k)).abs().max()) for k in ("u","v")))
 
 
-def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2,surface_stress=False,match_work=False,paired_forces=False,sharp_jump=False,paired_momentum=False,multidimensional=False,throughflow=False,material_transport=False,paired_phase=False,exact_disc=False,exact_start_moments=False,checkpoint_dir=None,phase_curvature="height_facet",transport_donor_moment=False,window_fluxes=False,uniform_residual=False,affine_phase_velocity=False,affine_component=None,phase_subcycles=1,trajectory_start=None,compare_reconstructed_transport=False,donor_volume_fit=None,feedback_dt_factor=1.,reconstruction_weight=None,donor_relaxation_time_s=None,compare_facet_gravity=False,compare_viscous_sdirk2=False,feedback_pressure_rtol=1e-10,compare_centroid_bands=False,motion_balance=False,compare_midpoint_carrier=False):
+def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2,surface_stress=False,match_work=False,paired_forces=False,sharp_jump=False,paired_momentum=False,multidimensional=False,throughflow=False,material_transport=False,paired_phase=False,exact_disc=False,exact_start_moments=False,checkpoint_dir=None,phase_curvature="height_facet",transport_donor_moment=False,window_fluxes=False,uniform_residual=False,affine_phase_velocity=False,affine_component=None,phase_subcycles=1,trajectory_start=None,compare_reconstructed_transport=False,donor_volume_fit=None,feedback_dt_factor=1.,reconstruction_weight=None,donor_relaxation_time_s=None,compare_facet_gravity=False,compare_viscous_sdirk2=False,feedback_pressure_rtol=1e-10,compare_centroid_bands=False,motion_balance=False,compare_midpoint_carrier=False,case_number=2):
     settings = dict(n=n,start=start,corrected=corrected,moment_curvature=moment_curvature,
                     align_moment_normals=align_moment_normals,facet_radius=facet_radius,surface_stress=surface_stress,
                     match_work=match_work,paired_forces=paired_forces,sharp_jump=sharp_jump,paired_momentum=paired_momentum,
                     multidimensional=multidimensional,throughflow=throughflow,material_transport=material_transport,
                     paired_phase=paired_phase,exact_disc=exact_disc,exact_start_moments=exact_start_moments)
+    if case_number not in (1, 2):
+        raise ValueError("choose Hysing case 1 or 2")
+    case_settings = {"case_number": case_number} if case_number != 2 else {}
+    settings.update(case_settings)
     if compare_midpoint_carrier:
         if not (compare_centroid_bands and material_transport):
             raise ValueError("midpoint carrier requires centroid bands and material momentum transport")
@@ -297,13 +301,13 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
     if paired_phase and any((paired_momentum, paired_forces, match_work, sharp_jump, surface_stress,
                              moment_curvature, align_moment_normals)):
         raise ValueError("paired phase transport uses common height/facet curvature and momentum")
-    base=make_hysing_solver(2,n,"plic",solver_type=FeedbackSolver,mass_momentum=True,exact_disc=exact_disc,conservative_stress=True,
+    base=make_hysing_solver(case_number,n,"plic",solver_type=FeedbackSolver,mass_momentum=True,exact_disc=exact_disc,conservative_stress=True,
                             harmonic_vertex=True,flux_corrected_momentum=True,implicit_viscous_stress=True,
                             pressure_preconditioner="amg")
     initial_gas_area = float((1.-base.alpha).sum())*base.dx*base.dy
     restart_format = 1
     if checkpoint_dir is not None:
-        hysing_restart.warm_start(base,start,checkpoint_dir,dict(cpd=n,exact_disc=exact_disc,version=restart_format))
+        hysing_restart.warm_start(base,start,checkpoint_dir,dict(cpd=n,exact_disc=exact_disc,version=restart_format,**case_settings))
     else:
         for boundary in (1.5,2.,2.5):
             if boundary<=start:
@@ -389,7 +393,7 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
             trial_solver = copy.deepcopy(solvers[name])
             trial_solver.tp.viscous_sdirk2 = True
             solvers[name + "_sdirk2"] = trial_solver
-    native_records = list(records(directory,2))
+    native_records = list(records(directory,case_number))
     reference={g:(polygon_cell_moments(traces,base.nx,base.ny,base.dx,base.dy),hashes)
                for g,_,traces,hashes in native_records}
     histories = {group: history for group, history, _, _ in native_records}
@@ -494,7 +498,7 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
     for key,s in solvers.items():
         if s.match_work:
             output[key]["work_history"]=s.work_history
-    return dict(cpd=n,**pressure_options,compare_viscous_sdirk2=compare_viscous_sdirk2,compare_facet_gravity=compare_facet_gravity,donor_relaxation_time_s=donor_relaxation_time_s,reconstruction_weight=reconstruction_weight,feedback_dt_factor=feedback_dt_factor,donor_volume_fit=donor_volume_fit,compare_reconstructed_transport=compare_reconstructed_transport,phase_subcycles=phase_subcycles,affine_component=affine_component,affine_phase_velocity=affine_phase_velocity,uniform_residual=uniform_residual,transport_donor_moment=transport_donor_moment,phase_curvature=phase_curvature if paired_phase else None,exact_start_moments=exact_start_moments,exact_disc=exact_disc,initial_gas_area_m2=initial_gas_area,paired_phase=paired_phase,reference_holdout=reference_holdout,material_transport=material_transport,throughflow=throughflow or material_transport,multidimensional=multidimensional or throughflow or material_transport,paired_momentum=paired_momentum,sharp_jump=sharp_jump,paired_history=snapshots,match_work=match_work,surface_stress=surface_stress,facet_radius=facet_radius,corrected_momentum=corrected,moment_curvature=moment_curvature or align_moment_normals,aligned_normals=align_moment_normals,start_s=start,end_s=solvers["baseline"].time,steps=steps,methods=output,
+    return dict(cpd=n,**case_settings,**pressure_options,compare_viscous_sdirk2=compare_viscous_sdirk2,compare_facet_gravity=compare_facet_gravity,donor_relaxation_time_s=donor_relaxation_time_s,reconstruction_weight=reconstruction_weight,feedback_dt_factor=feedback_dt_factor,donor_volume_fit=donor_volume_fit,compare_reconstructed_transport=compare_reconstructed_transport,phase_subcycles=phase_subcycles,affine_component=affine_component,affine_phase_velocity=affine_phase_velocity,uniform_residual=uniform_residual,transport_donor_moment=transport_donor_moment,phase_curvature=phase_curvature if paired_phase else None,exact_start_moments=exact_start_moments,exact_disc=exact_disc,initial_gas_area_m2=initial_gas_area,paired_phase=paired_phase,reference_holdout=reference_holdout,material_transport=material_transport,throughflow=throughflow or material_transport,multidimensional=multidimensional or throughflow or material_transport,paired_momentum=paired_momentum,sharp_jump=sharp_jump,paired_history=snapshots,match_work=match_work,surface_stress=surface_stress,facet_radius=facet_radius,corrected_momentum=corrected,moment_curvature=moment_curvature or align_moment_normals,aligned_normals=align_moment_normals,start_s=start,end_s=solvers["baseline"].time,steps=steps,methods=output,
                 source=SOURCE,reference_fragments={g:fragment_areas(r[0][0],base.dx) for g,r in reference.items()},
                 files_sha256={g:r[1] for g,r in reference.items()})
 
@@ -503,6 +507,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory",type=Path)
     parser.add_argument("--feedback-pressure-rtol", type=float, default=1e-10, help="relative pressure residual tolerance after the common warm start")
+    parser.add_argument("--case", type=int, choices=(1, 2), default=2, help="Hysing material properties and independent reference group")
     parser.add_argument("--cpd",type=int,default=16)
     parser.add_argument("--start",type=float,default=2.95)
     parser.add_argument("--trajectory-start", type=float, help="first time for paired trajectory error integration (s)")
@@ -547,4 +552,4 @@ if __name__=="__main__":
     args=parser.parse_args()
     if args.cpd<8 or args.cpd%8 or not 0.<=args.start<3.:
         parser.error("use a multiple of eight cells per diameter and a start time in [0,3)")
-    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius,args.surface_stress,args.match_work,args.paired_forces,args.sharp_jump,args.paired_momentum,args.multidimensional_momentum,args.throughflow_momentum,args.material_momentum,args.paired_phase,args.exact_disc,args.exact_start_moments,args.checkpoint_dir,args.phase_curvature,args.donor_tangent,args.window_fluxes,args.uniform_residual,args.affine_phase_velocity,args.affine_component,args.phase_subcycles,args.trajectory_start,args.compare_reconstructed_transport,args.donor_volume_fit,args.feedback_dt_factor,args.reconstruction_weight,args.donor_relaxation_time_s,args.compare_facet_gravity,args.compare_viscous_sdirk2,args.feedback_pressure_rtol,args.compare_centroid_bands,args.motion_balance,args.compare_midpoint_carrier),indent=2,allow_nan=False))
+    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius,args.surface_stress,args.match_work,args.paired_forces,args.sharp_jump,args.paired_momentum,args.multidimensional_momentum,args.throughflow_momentum,args.material_momentum,args.paired_phase,args.exact_disc,args.exact_start_moments,args.checkpoint_dir,args.phase_curvature,args.donor_tangent,args.window_fluxes,args.uniform_residual,args.affine_phase_velocity,args.affine_component,args.phase_subcycles,args.trajectory_start,args.compare_reconstructed_transport,args.donor_volume_fit,args.feedback_dt_factor,args.reconstruction_weight,args.donor_relaxation_time_s,args.compare_facet_gravity,args.compare_viscous_sdirk2,args.feedback_pressure_rtol,args.compare_centroid_bands,args.motion_balance,args.compare_midpoint_carrier,args.case),indent=2,allow_nan=False))
