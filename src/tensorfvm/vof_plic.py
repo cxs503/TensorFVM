@@ -427,6 +427,11 @@ def centroid_band_normal(fraction, moments, fallback, *, periodic=False):
     Return a unit normal and a mask
     identifying stencils with a resolved principal direction.
     """
+    normal, resolved, _ = _centroid_band_fit(fraction, moments, fallback, periodic=periodic)
+    return normal, resolved
+
+
+def _centroid_band_fit(fraction, moments, fallback, *, periodic):
     validate_alpha(fraction)
     if fraction.ndim != 2 or moments.shape != (*fraction.shape, 2) or fallback.shape != moments.shape:
         raise ValueError("supply a 2-D fraction and two moment/normal components per cell")
@@ -454,9 +459,12 @@ def centroid_band_normal(fraction, moments, fallback, *, periodic=False):
     yy = (weight*y.square()).sum(dim=(-1, -2))
     xy = (weight*x*y).sum(dim=(-1, -2))
     angle = .5*torch.atan2(2.*xy, xx-yy)
-    resolved = torch.hypot(xx-yy, 2.*xy) > 64*torch.finfo(f.dtype).eps*(xx+yy)
+    gap = torch.hypot(xx-yy, 2.*xy)
+    trace = xx+yy
+    resolved = gap > 64*torch.finfo(f.dtype).eps*trace
+    anisotropy = (gap/torch.where(trace > 0., trace, 1.)).clamp(0., 1.)
     normal = torch.stack((-angle.sin(), angle.cos()), dim=-1)
-    return torch.where(resolved[..., None], normal, torch.nn.functional.normalize(backup, dim=-1)), resolved
+    return torch.where(resolved[..., None], normal, torch.nn.functional.normalize(backup, dim=-1)), resolved, anisotropy
 
 
 def estimate_band_normal(fraction, moments, *, periodic=False, tolerance=1.e-8, local_tangent=False):
@@ -1243,15 +1251,16 @@ def _moment_regions(f,m,detect_bands,uniform_residual=False):
     return (normal,low,high,mix),residual
 
 
-def _centroid_transport_regions(f, m, uniform_residual, *, detect_bands=False, periodic=False):
+def _centroid_transport_regions(f, m, uniform_residual, *, detect_bands=False, periodic=False, anisotropic_bands=False):
     """Mix a centroid-oriented strip with a realizable residual at fixed area."""
     backup = f.new_tensor([1., 0.]).expand(*f.shape, 2)
     aligned = moment_aligned_normal(f, m, backup)
-    direction, resolved = centroid_band_normal(f, m, aligned, periodic=periodic)
+    direction, resolved, anisotropy = _centroid_band_fit(f, m, aligned, periodic=periodic)
     if detect_bands:
         section_normal, section_valid = estimate_band_normal(f, m, periodic=periodic)
         direction = torch.where(section_valid[..., None], section_normal, direction)
         resolved = resolved | section_valid
+        anisotropy = torch.where(section_valid, 1., anisotropy)
     lower, upper = band_plane_constants(f, direction, (m*direction).sum(dim=-1))
     nx, ny = direction.unbind(-1)
     strip_m = (cut_centered_moments(cut_area(nx, ny, upper), direction)
@@ -1274,9 +1283,15 @@ def _centroid_transport_regions(f, m, uniform_residual, *, detect_bands=False, p
             inside = required.norm(dim=-1) <= bound
             lo, hi = torch.where(inside, trial, lo), torch.where(inside, hi, trial)
         weight[mixed] = lo
+    if anisotropic_bands:
+        # Eigenvalue contrast is zero in an isotropic patch and one on a line.
+        # The fixed-area residual stays feasible as the strip weight decreases.
+        weight = weight*anisotropy
     remainder = 1.-weight
     residual_m = (m-weight[..., None]*strip_m)/torch.where(remainder > 0., remainder, 1.)[..., None]
-    residual_m = torch.where(exact[..., None], 0., residual_m)
+    # The fitted strip already has the target moment in exact cells. Avoid
+    # subtracting near-equal moments when the remaining weight is tiny.
+    residual_m = torch.where(exact[..., None], torch.where(remainder[..., None] > 0., m, 0.), residual_m)
     residual = _moment_regions(f, residual_m, False, uniform_residual)
     return [(direction, lower, upper, weight)] + [
         (n, low, high, w*remainder) for n, low, high, w in residual
@@ -1322,7 +1337,7 @@ def _sheared_band_piece(normal, lower, upper, displacement, slope, shift):
 
 
 def moment_face_transfers(fraction, moments, face_displacements, *, axis, detect_bands=True,
-                          uniform_residual=False, centroid_bands=False):
+                          uniform_residual=False, centroid_bands=False, anisotropic_bands=False):
     """Integrate two signed streams on interior MAC faces of an occupied phase.
 
     Displacements are normal Courant numbers at both endpoints, in increasing
@@ -1332,7 +1347,9 @@ def moment_face_transfers(fraction, moments, face_displacements, *, axis, detect
     in unit-cell x,y coordinates. Boundary transfers are outside this API.
     With centroid_bands, a line fitted through neighbouring centroids orients
     a gas strip. With detect_bands enabled, identified complete band cross
-    sections take precedence. A bounded convex mixture preserves both first moments.
+    sections take precedence. With anisotropic_bands the covariance eigenvalue
+    contrast weights the centroid fit; recognized complete sections keep full weight.
+    A bounded convex mixture preserves both first moments.
     """
     validate_alpha(fraction)
     if fraction.ndim != 2 or moments.shape != (*fraction.shape,2) or axis not in (0,1):
@@ -1349,7 +1366,8 @@ def moment_face_transfers(fraction, moments, face_displacements, *, axis, detect
     first,last = disp[:,1:-1].unbind(-1)
     slope = last-first
     result = {}
-    regions = (_centroid_transport_regions(f, m, uniform_residual, detect_bands=detect_bands) if centroid_bands
+    regions = (_centroid_transport_regions(f, m, uniform_residual, detect_bands=detect_bands,
+                                          anisotropic_bands=anisotropic_bands) if centroid_bands or anisotropic_bands
                else _moment_regions(f, m, detect_bands, uniform_residual))
     for name,donor,shift in (("positive",slice(None,-1),1),("negative",slice(1,None),-1)):
         area = torch.zeros_like(first)
@@ -1369,7 +1387,7 @@ def moment_face_transfers(fraction, moments, face_displacements, *, axis, detect
 
 
 def shear_periodic_moments(fraction, moments, edge_displacements, *, axis=1, detect_bands=True, flux_ledger=None,
-                           face_fluxes=False, uniform_residual=False, centroid_bands=False):
+                           face_fluxes=False, uniform_residual=False, centroid_bands=False, anisotropic_bands=False):
     """Remap area and vector moments by a conservative piecewise-affine shear.
 
     For axis=1 the x displacement in cell units is specified on each of
@@ -1381,6 +1399,7 @@ def shear_periodic_moments(fraction, moments, edge_displacements, *, axis=1, det
     positive occupied and complementary volumes across each staggered face. Opposing flows
     within a row may cross the same face during one step. centroid_bands
     selects a centroid-oriented strip with a moment-preserving residual.
+    anisotropic_bands weights this strip by the centroid covariance anisotropy.
     """
     validate_alpha(fraction)
     if fraction.ndim != 2 or moments.shape != (*fraction.shape,2) or axis not in (0,1):
@@ -1406,7 +1425,8 @@ def shear_periodic_moments(fraction, moments, edge_displacements, *, axis=1, det
     area = torch.zeros_like(f)
     moment = torch.zeros_like(m)
     cols = torch.arange(nx,device=f.device)
-    regions = (_centroid_transport_regions(f, m, uniform_residual, detect_bands=detect_bands, periodic=True) if centroid_bands
+    regions = (_centroid_transport_regions(f, m, uniform_residual, detect_bands=detect_bands, periodic=True,
+                                          anisotropic_bands=anisotropic_bands) if centroid_bands or anisotropic_bands
                else _moment_regions(f, m, detect_bands, uniform_residual))
     full = f==1.
     crossings = f.new_zeros(2) if flux_ledger is not None else None
