@@ -47,3 +47,39 @@ python scripts/verify_hysing_units.py --duration .1 --vof-scheme plic --exact-di
 python scripts/compare_hysing_shape_units.py /tmp/shape-units.json reference-ff/src/assets/files/bubble2 --check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/early_shape_unit_references.json
 python -m pytest -q tests/test_plic_phase_covariance.py tests/test_hysing_gate.py -k 'covariance or dimensionless_bubble_observables'
 ```
+
+## Half-second SI and bubble-unit regressions with both pressure links
+
+Start from the same disk and material sets as above. Advance to 0.5 s (0.7 bubble time units) with height-parabola curvature. Compare arithmetic density (base) and a strip one cell wide (full). For each accepted step compare the SI solution with its converted counterpart. Record the first crossing of 1e−8 in liquid fraction, 1e−7 m/s in each face velocity, and 1e−3 Pa in pressure. The additional mean-free diagnostic removes the uniform pressure offset before comparing fields. Locations identify cell centres or staggered face centres in SI. Null means the field stayed below threshold through the last accepted step. The pressure gauge diagnostic does not affect acceptance.
+
+| Case | Cells/diameter | Link | Last time (s) | Unit gate | Max fraction difference | Max velocity difference (m/s) | Max pressure difference (Pa) | Speed minus TP2D / FreeLIFE / MooNMD (mm/s) |
+|---:|---:|---|---:|---|---:|---:|---:|---|
+| 1 | 8 | base | 0.5000 | true | 2.99e-13 | 5.22e-13 | 9.88e-10 | +0.428 / +0.485 / +0.344 |
+| 1 | 16 | base | 0.5000 | false | 2.82e-07 | 6.42e-07 | 1.65e-03 | +1.467 / +1.524 / +1.383 |
+| 2 | 8 | base | 0.5000 | true | 1.43e-14 | 8.27e-13 | 4.79e-10 | +2.049 / +2.847 / +3.780 |
+| 2 | 16 | base | 0.5000 | true | 6.38e-09 | 2.34e-08 | 1.39e-04 | +2.827 / +3.625 / +4.558 |
+| 1 | 8 | full | 0.5000 | true | 2.30e-13 | 1.34e-12 | 1.61e-09 | +2.256 / +2.314 / +2.173 |
+| 1 | 16 | full | 0.5000 | true | 6.97e-11 | 1.99e-10 | 1.78e-07 | +1.608 / +1.665 / +1.525 |
+| 2 | 8 | full | 0.5000 | true | 4.98e-14 | 3.34e-12 | 3.52e-09 | +4.745 / +5.543 / +6.476 |
+| 2 | 16 | full | 0.5000 | true | 6.84e-09 | 9.27e-09 | 8.27e-05 | +2.780 / +3.578 / +4.511 |
+
+All eight pairs reach 0.5 s. The 16-cell Case 1 arithmetic pair first exceeds the fraction threshold on step 47 at 0.330880 s, followed by both velocity components on step 56 at 0.394239 s. Both raw and mean-free pressure first exceed 0.001 Pa on step 58 at 0.408319 s, at (0.765625, 0.484375) m. Removing a spatially uniform offset leaves that discrepancy. The four full-width pairs pass this half-second unit gate.
+
+The final column uses the three independent speed histories at the last accepted time for each row. The field columns compare two representations of the same numerical scheme. Input checksums and all observable comparisons are included in the reference files.
+
+[base field audit](artifacts/leg_hysing/half_second_units_base.json) · [base external references](artifacts/leg_hysing/half_second_reference_base.json)
+
+[full field audit](artifacts/leg_hysing/half_second_units_full.json) · [full external references](artifacts/leg_hysing/half_second_reference_full.json)
+
+Use the pinned reference checkout above and run from the repository root. The units command returns 1 when its numerical gate fails and still writes the complete audit.
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+for mode in base full; do
+  set --
+  if [ "$mode" = full ]; then set -- --pressure-link-width 1; fi
+  folder=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+  python scripts/verify_hysing_units.py --duration .5 --vof-scheme plic --exact-disc --material-momentum --curvature height_parabola --conservative-stress --harmonic-vertex --audit-fields "$@" --check-against "$folder/half_second_units_$mode.json" > "/tmp/hysing-half-$mode.json"
+  python scripts/compare_hysing_shape_units.py "/tmp/hysing-half-$mode.json" reference-ff/src/assets/files/bubble2 --include-failed --check-against "$folder/half_second_reference_$mode.json" || exit 1
+done
+```

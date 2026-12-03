@@ -2350,3 +2350,23 @@ def test_rise_speed_on_affine_field_over_off_centre_disk(nx, ny):
     case = disk_control(nx, ny)
     assert case["speeds_m_s"]["affine"] == pytest.approx(case["exact_m_s"], abs=1e-12, rel=0.)
     assert abs(case["speeds_m_s"]["normal_linear"] - case["exact_m_s"]) > 1e-6
+
+
+def test_unit_audit_retains_first_signed_face_offset_and_removes_constant_gauge():
+    import torch
+    from types import SimpleNamespace
+    from scripts.verify_hysing_units import record_crossings
+
+    solver = SimpleNamespace(dx=.25, dy=.5, time=.1)
+    velocity = torch.zeros((3, 2), dtype=torch.float64)
+    velocity[2, 1] = -1e-7
+    pressure = torch.full((2, 2), .01, dtype=torch.float64)
+    fields = [("v_m_s", velocity, 1e-7, .5, 0.),
+              ("mean_free_p_Pa", pressure-pressure.mean(), 1e-3, .5, .5)]
+    crossings = {}
+    record_crossings(crossings, fields, solver, 1)
+    solver.time = .2
+    record_crossings(crossings, fields, solver, 2)
+    assert crossings == {"v_m_s": dict(step=1, time_s=.1, row=2, column=1,
+                                       x_m=.375, y_m=1., signed_si_minus_restored=-1e-7,
+                                       threshold=1e-7)}
