@@ -91,10 +91,15 @@ def phase_increment(
     *,
     fraction_rms_floor=0.,
     odd_reflection=False,
+    relative_momentum=False,
 ):
     """Transport each phase velocity using the geometric volume flux of that phase."""
     old = dual_average(old_gas, component)
     new = dual_average(new_gas, component)
+    if relative_momentum:
+        mass_scale = max(gas_density, liquid_density)
+        gas_density = gas_density / mass_scale
+        liquid_density = liquid_density / mass_scale
     old_density = gas_density * old + liquid_density * (1.0 - old)
     new_density = gas_density * new + liquid_density * (1.0 - new)
     interior = (
@@ -131,12 +136,16 @@ def phase_increment(
             multidimensional=True,
             forward=positive,
         )
-        momentum += rho * volume * (state + change)
-    return momentum / new_density - u
+        # Relative transport forms the change in momentum in the local moving
+        # frame, avoiding subtraction of two large bulk velocities.
+        transported = (state - u) + change if relative_momentum else state + change
+        momentum += rho * volume * transported
+    velocity = momentum / new_density
+    return velocity if relative_momentum else velocity - u
 
 
 def symmetry_phase_increment(field, component, old_gas, new_gas, gas_fluxes, liquid_fluxes,
-                             gas_density, liquid_density, *, fraction_rms_floor=0.):
+                             gas_density, liquid_density, *, fraction_rms_floor=0., relative_momentum=False):
     """Increment on a left half tank with a free-slip symmetry plane at the right."""
     nx = old_gas.shape[1]
     width = min(nx, 4)  # material fit, throughflow and bounded dual correction
@@ -162,6 +171,7 @@ def symmetry_phase_increment(field, component, old_gas, new_gas, gas_fluxes, liq
         extend(field, component == 1), component, extend(old_gas), extend(new_gas),
         extend_flux(gas_fluxes), extend_flux(liquid_fluxes), gas_density, liquid_density,
         fraction_rms_floor=fraction_rms_floor, odd_reflection=component == 1,
+        relative_momentum=relative_momentum,
     )
     return increment[:, :nx - int(component == 1)]
 
@@ -178,6 +188,7 @@ def periodic_phase_increment(
     forward=(None, None),
     *,
     fraction_rms_floor=0.,
+    relative_momentum=False,
 ):
     """Return the material momentum velocity increment on all periodic MAC faces.
 
@@ -219,6 +230,7 @@ def periodic_phase_increment(
         gas_density,
         liquid_density,
         forward=tuple(faces(pair) for pair in forward),
+        relative_momentum=relative_momentum,
         fraction_rms_floor=fraction_rms_floor,
     )
     # phase_increment returns only the interior staggered faces, so index

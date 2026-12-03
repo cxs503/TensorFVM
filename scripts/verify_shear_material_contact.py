@@ -21,7 +21,7 @@ else:
     from verify_plic_moment_shear import sheared_reference
 
 
-def run(cells, axis, density_ratio, opposed, *, velocity_unit=1.):
+def run(cells, axis, density_ratio, opposed, *, velocity_unit=1., relative_momentum=False):
     if not math.isfinite(velocity_unit) or velocity_unit <= 0.:
         raise ValueError("velocity unit must be finite and positive")
     direction, width = (2, -1), 0.25 * cells
@@ -75,11 +75,12 @@ def run(cells, axis, density_ratio, opposed, *, velocity_unit=1.):
             liquid,
             1.0,
             density_ratio,
-            forward=forward,
+            forward=forward, relative_momentum=relative_momentum,
         )
         error = (previous + inc - target) * velocity_unit
         periodic = periodic_phase_increment(
-            field, component, area, moved, gas, liquid, 1.0, density_ratio, forward
+            field, component, area, moved, gas, liquid, 1.0, density_ratio, forward,
+            relative_momentum=relative_momentum,
         )
         seam = velocity(
             0.5 * (exact.select(component, 0) + exact.select(component, -1))
@@ -98,6 +99,7 @@ def run(cells, axis, density_ratio, opposed, *, velocity_unit=1.):
         )
     return dict(
         **({"velocity_unit_m_s": velocity_unit} if velocity_unit != 1. else {}),
+        **({"relative_momentum": True} if relative_momentum else {}),
         cells=cells,
         shear_axis=axis,
         liquid_to_gas_density=density_ratio,
@@ -111,11 +113,12 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--cells", type=int, nargs="+", default=[16, 32])
     p.add_argument("--velocity-unit", type=float, default=1., help="SI m/s per computational velocity unit")
+    p.add_argument("--relative-material-momentum", action="store_true")
     args = p.parse_args()
     print(
         json.dumps(
             [
-                run(n, a, r, o, velocity_unit=args.velocity_unit)
+                run(n, a, r, o, velocity_unit=args.velocity_unit, relative_momentum=args.relative_material_momentum)
                 for n in args.cells
                 for a in (0, 1)
                 for r in (1.0, 1000.0)

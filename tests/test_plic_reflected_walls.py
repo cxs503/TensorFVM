@@ -37,7 +37,8 @@ def test_reflected_wall_rejects_open_face():
 
 @pytest.mark.parametrize("nx", [2, 8, 17])
 @pytest.mark.parametrize("component", [0, 1])
-def test_material_symmetry_matches_reflected_full_tank(nx, component):
+@pytest.mark.parametrize("relative", [False, True])
+def test_material_symmetry_matches_reflected_full_tank(nx, component, relative):
     from tensorfvm.material_momentum import phase_increment, symmetry_phase_increment
 
     rng = torch.Generator().manual_seed(104)
@@ -55,10 +56,12 @@ def test_material_symmetry_matches_reflected_full_tank(nx, component):
     lx, ly = -.002 * u, -.002 * v
     new = old - gx.diff(dim=1) - gy.diff(dim=0)
     field = (v, u)[component]
-    actual = symmetry_phase_increment(field, component, old, new, (gx, gy), (lx, ly), 1., 1000.)
+    actual = symmetry_phase_increment(field, component, old, new, (gx, gy), (lx, ly), 1., 1000.,
+                                      relative_momentum=relative)
     full_old, full_u, full_v = reflect_hysing_half_fields(old, u, v)
     full_new, full_gx, full_gy = reflect_hysing_half_fields(new, gx, gy)
     _, full_lx, full_ly = reflect_hysing_half_fields(old, lx, ly)
     oracle = phase_increment((full_v, full_u)[component], component, full_old, full_new,
-                             (full_gx, full_gy), (full_lx, full_ly), 1., 1000.)
+                             (full_gx, full_gy), (full_lx, full_ly), 1., 1000.,
+                             relative_momentum=relative)
     torch.testing.assert_close(actual, oracle[:, :nx - int(component == 1)], rtol=0., atol=1e-13)

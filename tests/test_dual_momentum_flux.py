@@ -252,3 +252,8 @@ def test_phase_velocity_bound_preserves_units_for_an_affine_contact(dtype, base,
     gas, liquid = phase_velocities(mixture, fraction, fraction_rms_floor=floor)
     torch.testing.assert_close(gas*base, torch.full_like(gas, .75))
     torch.testing.assert_close(liquid*base, torch.full_like(liquid, -.25))
+
+
+def test_uniform_layers_preserve_bulk_velocity_with_relative_material_momentum():
+    from scripts.verify_uniform_material_transport import measure
+    assert all(row["relative_max_error"] == 0. for row in measure())
