@@ -77,3 +77,5 @@ PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts
 ```
 
 [Both terminal gas fields' inventory and moment error summaries](artifacts/leg_hysing/evolving_coarse_moment_bands.json)
+
+[Coupled centroid-band experiment](HYSING-COUPLED-CENTROID-BAND-FLUX.md) follows both reconstructions through the final second with momentum and pressure feedback.
