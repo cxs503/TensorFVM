@@ -377,3 +377,19 @@ contours increase. For carried moments the increases are 4.20, 6.06 and
 5.01 cm². Temporal refinement changes which observable improves.
 
 [Step settings, reference hashes, and per-method errors](artifacts/leg_hysing/feedback_dt_32.json)
+
+Decomposing the change in mean terminal area error identifies different
+causes for the three transport methods. Values are half-step minus
+nominal-step errors in cm². The fixed-total-area reference floor changes
+by less than 0.001 cm² in each comparison.
+
+| Transport | Row inventory | Horizontal placement within rows | Mean contour error |
+|---|---:|---:|---:|
+| Native PLIC | +0.53 | +2.07 | +2.60 |
+| Carried moments | +6.64 | −1.55 | +5.09 |
+| Reconstructed moments | −4.86 | +5.55 | +0.68 |
+
+The small net change for reconstructed moments masks two larger opposing
+changes. Their signs distinguish a horizontal placement error from a
+wrong amount of gas at each height. The archived comparator retains the
+row budget when the run supplies it.

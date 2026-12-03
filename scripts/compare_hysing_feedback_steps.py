@@ -60,6 +60,12 @@ def compare(runs):
             raise ValueError("time refinement requires matching warm-start observations")
         fields = ("errors", "reference_envelope", "gas_area_delta_m2", "peak_divergence_per_s")
         methods = {k: {f: run["methods"][k][f] for f in fields} for k in branches}
+        for name, method in methods.items():
+            budget = run["methods"][name].get("row_constrained_area")
+            if budget is not None:
+                method["row_constrained_area"] = {key: budget[key] for key in (
+                    "fixed_total_floor_m2", "row_inventory_penalty_m2",
+                    "lateral_placement_penalty_m2", "observed_mean_l1_m2")}
         result["runs"].append(dict(feedback_dt_factor=factor, time_s=times, methods=methods))
     result["runs"].sort(key=lambda row: row["feedback_dt_factor"], reverse=True)
     ordered = sorted(runs, key=lambda row: row.get("feedback_dt_factor", 1.), reverse=True)
