@@ -156,28 +156,32 @@ def circle_alpha(
     return alpha
 
 
-def circle_cell_moments(nx, ny, lx=1.0, ly=1.0, centre=(0.5, 0.75), radius=0.15):
+def circle_cell_moments(nx, ny, lx=1.0, ly=1.0, centre=(0.5, 0.75), radius=0.15, *, include_xy=False):
     """Return disk fraction and centred first moments in unit-cell coordinates.
 
     The primitive (R² − x² − y²) vanishes on the circle. The divergence
     theorem therefore gives the first moment about the disk centre from
     just the two Cartesian faces perpendicular to the requested direction.
+    With include_xy, also return the cell integral of the product of the two
+    centred unit-cell coordinates over gas (normalized by cell area).
     """
     fraction = circle_alpha(nx, ny, lx, ly, centre, radius)
     dx, dy = lx / nx, ly / ny
     x = torch.arange(nx + 1, dtype=fraction.dtype) * dx - centre[0]
     y = torch.arange(ny + 1, dtype=fraction.dtype) * dy - centre[1]
 
-    def face_integrals(faces, edges):
+    def face_integrals(faces, edges, *, transverse_moment=False):
         radius_squared = (radius**2 - faces.square()).clamp_min(0.0)
         reach = radius_squared.sqrt()
         lower = torch.maximum(edges[:-1, None], -reach)
         upper = torch.minimum(edges[1:, None], reach)
         width = (upper - lower).clamp_min(0.0)
         mid = 0.5 * (lower + upper)
-        return width * (
-            radius_squared - mid.square() - width.square() / 12.0
-        ).clamp_min(0.0)
+        mean = (radius_squared - mid.square() - width.square() / 12.0).clamp_min(0.0)
+        if transverse_moment:
+            centre_line = .5 * (edges[:-1] + edges[1:])[:, None]
+            return width * ((mid - centre_line) * mean - mid * width.square() / 6.0)
+        return width * mean
 
     # Shift from coordinates about the disk centre to each cell centre.
     xmoment = -0.5 * face_integrals(x, y).diff(dim=1) / (dx * dy) - fraction * (
@@ -188,7 +192,14 @@ def circle_cell_moments(nx, ny, lx=1.0, ly=1.0, centre=(0.5, 0.75), radius=0.15)
     )
     moments = torch.stack((xmoment / dx, ymoment / dy), dim=-1)
     mixed = (fraction > 0.0) & (fraction < 1.0)
-    return fraction, torch.where(mixed[..., None], moments, 0.0)
+    moments = torch.where(mixed[..., None], moments, 0.0)
+    if not include_xy:
+        return fraction, moments
+    # The x derivative of -(y-ycell)(R²-x²-y²)/2 is x(y-ycell).
+    # Shift the remaining x coordinate from disk centre to cell centre.
+    xy = -.5 * face_integrals(x, y, transverse_moment=True).diff(dim=1) / (dx * dy)
+    xy = (xy - (x[:-1] + .5 * dx) * ymoment) / (dx * dy)
+    return fraction, moments, torch.where(mixed, xy, 0.0)
 
 
 def zalesak_alpha(
