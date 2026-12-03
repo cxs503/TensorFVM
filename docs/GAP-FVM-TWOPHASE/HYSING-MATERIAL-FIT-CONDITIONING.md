@@ -27,3 +27,38 @@ python scripts/verify_material_fit_conditioning.py reference-ff/src/assets/files
 python scripts/verify_hysing_units.py --duration .5 --vof-scheme plic --exact-disc --material-momentum --curvature height_parabola --conservative-stress --harmonic-vertex --audit-fields --material-fraction-rms-floor .03 --check-against "$d/conditioned_material_half_second_units.json"
 python scripts/compare_hysing_shape_units.py "$d/conditioned_material_half_second_units.json" reference-ff/src/assets/files/bubble2 --include-failed --check-against "$d/conditioned_material_half_second_reference.json"
 ```
+
+## Extend the slip-fit comparison to three seconds
+
+Keep the same two Hysing materials, initial disk, arithmetic pressure links, 8/16 cells per diameter, cold pressure solve and unit thresholds as in the preceding experiments. Compare τ = 0, 0.01 and 0.03. At a step-size mismatch only the last accepted time is compared with the independently tabulated FEATFLOW velocities. The maximum field discrepancies cover all accepted steps.
+
+| τ | Case | Cells/diameter | Last accepted time (s) | Unit gate | Max fraction difference | Max velocity difference (m/s) | Max pressure difference (Pa) | Rise speed minus TP2D / FreeLIFE / MooNMD (mm/s) |
+|---:|---:|---:|---:|---|---:|---:|---:|---:|
+| 0 | 1 | 8 | 3.000000 | False | 4.288e-05 | 7.700e-05 | 1.341e-01 | -2.732 / -3.038 / -2.738 |
+| 0 | 1 | 16 | 3.000000 | False | 8.551e-07 | 3.718e-05 | 2.212e-02 | +2.253 / +1.948 / +2.248 |
+| 0 | 2 | 8 | 3.000000 | True | 5.022e-09 | 8.629e-09 | 1.096e-05 | -16.785 / -5.326 / -13.143 |
+| 0 | 2 | 16 | 3.000000 | True | 6.380e-09 | 3.862e-08 | 1.390e-04 | -6.291 / +5.168 / -2.649 |
+| 0.01 | 1 | 8 | 3.000000 | False | 5.599e-05 | 2.813e-04 | 2.644e-01 | -2.733 / -3.038 / -2.738 |
+| 0.01 | 1 | 16 | 3.000000 | False | 5.341e-08 | 3.025e-07 | 2.513e-04 | +2.253 / +1.948 / +2.248 |
+| 0.01 | 2 | 8 | 3.000000 | False | 2.822e-08 | 4.647e-09 | 1.421e-05 | -16.533 / -5.074 / -12.890 |
+| 0.01 | 2 | 16 | 3.000000 | False | 5.422e-08 | 8.012e-08 | 4.709e-04 | -6.293 / +5.166 / -2.650 |
+| 0.03 | 1 | 8 | 3.000000 | False | 2.235e-05 | 2.761e-04 | 2.592e-01 | -2.717 / -3.022 / -2.722 |
+| 0.03 | 1 | 16 | 3.000000 | False | 2.516e-07 | 3.435e-06 | 4.868e-03 | +2.252 / +1.946 / +2.246 |
+| 0.03 | 2 | 8 | 3.000000 | False | 5.628e-07 | 1.506e-07 | 4.253e-04 | -16.424 / -4.965 / -12.782 |
+| 0.03 | 2 | 16 | 1.357523 | False | 8.234e-09 | 3.551e-08 | 1.958e-04 | -2.405 / -0.371 / +0.582 |
+
+These tests measure consistency between unit systems. The final column independently measures the error in SI rise speed. Use the moving-contact results above to assess the separate cost in affine-marker accuracy.
+
+[Combined summary](artifacts/leg_hysing/three_second_fit_summary.json) · [τ = 0.01 field audit](artifacts/leg_hysing/three_second_fit_001_units.json) · [τ = 0.01 reference comparisons](artifacts/leg_hysing/three_second_fit_001_references.json) · [τ = 0.03 field audit](artifacts/leg_hysing/three_second_fit_003_units.json) · [τ = 0.03 reference comparisons](artifacts/leg_hysing/three_second_fit_003_references.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+for pair in "0.01 001" "0.03 003"; do
+  set -- $pair
+  python scripts/verify_hysing_units.py --duration 3 --vof-scheme plic --exact-disc --material-momentum --curvature height_parabola --conservative-stress --harmonic-vertex --audit-fields --material-fraction-rms-floor "$1" --check-against "$d/three_second_fit_${2}_units.json" > "/tmp/fit-$2.json"
+  python scripts/compare_hysing_shape_units.py "/tmp/fit-$2.json" reference-ff/src/assets/files/bubble2 --include-failed --check-against "$d/three_second_fit_${2}_references.json" || exit 1
+done
+```
+
+A numeric gate failure returns exit code 1 and preserves the report for the reference comparison.
