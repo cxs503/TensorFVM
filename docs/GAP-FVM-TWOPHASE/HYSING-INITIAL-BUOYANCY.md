@@ -89,3 +89,30 @@ export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_hysing_impulse_field.py --radial 48 --angular 512 --check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/initial_acceleration_field.json
 python -m pytest -q tests/test_hysing_impulse_field.py tests/test_hysing_gate.py -k "impulse_field or two_fluid_box or initial_buoyancy"
 ```
+
+## Observation error from sampling across the interface
+
+Compute independent gas and liquid accelerations from the same harmonic potential reference. For a mode k with gas potential coefficient I, pressure matching determines the outer trace V = qI − (1−q)δₖ₁. Outside the circle, continue the local potential by A rᵏ + B r⁻ᵏ with the original angular function. Then A+B=V and A−B=I. This local expansion is used only on MAC faces near the disk, where the validation points are also checked against the reflected exterior multipole derivatives.
+
+Compare two representations of the continuum field on MAC faces. One samples at each face centre, using the interior trace at the circle. The other integrates the normal acceleration along each face, splitting at geometric circle intersections. Bilinearly interpolate either representation onto the same gas quadrature points as the gravity-only numerical run. Let o be the sampled analytic field minus the gas reference, and d the numerical field minus the sampled analytic field. The squared total error equals ⟨|o|²⟩ + ⟨|d|²⟩ + 2⟨o·d⟩. Report the signed cross term separately.
+
+| Case | Cells/diameter | Rim total RMS | Face-average sampling RMS | Numerical minus sampled RMS | Cross term |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 8 | 0.46080 | 0.23205 | 0.26203 | +0.089825 |
+| 1 | 16 | 0.36741 | 0.16832 | 0.22905 | +0.054197 |
+| 1 | 32 | 0.26873 | 0.12308 | 0.16409 | +0.030142 |
+| 1 | 64 | 0.19483 | 0.08757 | 0.12212 | +0.015377 |
+| 2 | 8 | 0.86835 | 0.27438 | 0.65138 | +0.254450 |
+| 2 | 16 | 0.68542 | 0.19898 | 0.53914 | +0.139532 |
+| 2 | 32 | 0.52983 | 0.14548 | 0.42344 | +0.080252 |
+| 2 | 64 | 0.35748 | 0.10349 | 0.28187 | +0.037631 |
+
+The RMS columns have units m/s² and the cross term has units m²/s⁴. The table uses 16 Gauss points on each smooth face segment. The maximum absolute change on doubling the order from eight is below 1e-14 in the respective output units. At 64 cells the Case 2 rim discrepancy between the computed and reference face-average observations is 0.282 m/s², larger than the 0.104 m/s² sampling discrepancy. Both plus their positive covariance contribute to the total. This is a diagnostic of the released, gravity-only bubble; later deformation requires a time-dependent reference.
+
+[All face representations, inner and outer regions, and the squared-error budgets](artifacts/leg_hysing/initial_acceleration_face_controls.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_hysing_face_impulse_control.py --face-order 16 --check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/initial_acceleration_face_controls.json
+python -m pytest -q tests/test_hysing_face_impulse_control.py
+```
