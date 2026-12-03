@@ -123,8 +123,15 @@ def phase_increment(
     odd_reflection=False,
     relative_momentum=False,
     affine_background=False,
+    previous_slip=None,
+    return_slip=False,
 ):
-    """Transport each phase velocity using the geometric volume flux of that phase."""
+    """Transport material velocities and optionally return gas-minus-liquid velocity.
+
+    previous_slip is the prior accepted step's interior dual-face field on this
+    same mesh and component. Pure old faces bootstrap from the stencil fit.
+    A common acceleration of both phases preserves their velocity difference.
+    """
     old = dual_average(old_gas, component)
     new = dual_average(new_gas, component)
     if relative_momentum:
@@ -137,11 +144,21 @@ def phase_increment(
         (slice(None), slice(1, -1)) if component == 1 else (slice(1, -1), slice(None))
     )
     u = field[interior]
-    material = phase_velocities(u, gas_density * old / old_density,
+    gas_mass_fraction = gas_density * old / old_density
+    material = phase_velocities(u, gas_mass_fraction,
                                 fraction_rms_floor=fraction_rms_floor, odd_reflection=odd_reflection,
                                 affine_background=affine_background)
     momentum = torch.zeros_like(u)
     floor = 128 * torch.finfo(u.dtype).eps
+    if previous_slip is not None:
+        if previous_slip.shape != u.shape:
+            raise ValueError("previous material slip must match the interior dual faces")
+        mixed = (old > floor) & (1.0 - old > floor)
+        material = (
+            torch.where(mixed, u + (1.0 - gas_mass_fraction) * previous_slip, material[0]),
+            torch.where(mixed, u - gas_mass_fraction * previous_slip, material[1]),
+        )
+    transported_velocities = [] if return_slip else None
     for state, previous, volume, fluxes, rho, positive in zip(
         material,
         (old, 1.0 - old),
@@ -171,9 +188,14 @@ def phase_increment(
         # Relative transport forms the change in momentum in the local moving
         # frame, avoiding subtraction of two large bulk velocities.
         transported = (state - u) + change if relative_momentum else state + change
+        if return_slip:
+            transported_velocities.append(state + change)
         momentum += rho * volume * transported
     velocity = momentum / new_density
-    return velocity if relative_momentum else velocity - u
+    increment = velocity if relative_momentum else velocity - u
+    if return_slip:
+        return increment, transported_velocities[0] - transported_velocities[1]
+    return increment
 
 
 def symmetry_phase_increment(field, component, old_gas, new_gas, gas_fluxes, liquid_fluxes,
