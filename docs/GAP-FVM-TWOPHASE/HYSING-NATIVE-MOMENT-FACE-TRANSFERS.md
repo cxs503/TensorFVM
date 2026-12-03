@@ -118,3 +118,20 @@ With the reference directory prepared above, reproduce both measurements with on
 export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_hysing_fine_centroid_flux.py "$FEATFLOW" --cpd 64
 ```
+
+## Follow the 32-to-16 restricted moment transport for 400 accepted steps
+
+Start the exact-disk Case 2 fine solution from rest. At 2.400115269 s, restrict the gas area, both centred first moments and staggered velocities from 32 to 16 cells per diameter. Hold the fine velocities common to both coarse methods. Each method then evolves its own gas area and moments to 2.5 s. The independent run used for the [spline replay](artifacts/leg_hysing/restricted_skirt_spline_evolving.json) agrees on the accepted time endpoints and all 400 fine steps. Its terminal skirt gas area agrees with the restricted moment benchmark within 2e-18 m².
+
+| Coarse flux | Whole-field area L1 (cm²) | Skirt area L1 (cm²) | Signed skirt gas error (cm²) | Skirt moment L1, x / y (cm³) |
+|---|---:|---:|---:|---:|
+| Original moment reconstruction | 23.0116 | 6.2979 | −0.6086 | 4.2396 / 12.9042 |
+| Centroid band | 20.3840 | 4.9349 | −0.8196 | 3.2521 / 9.7264 |
+
+At this resolution both skirt moment components and the cellwise area discrepancy decrease. The signed gas deficit grows because errors with opposite signs cancel when summed. Both methods keep all fractions within [0, 1] and their cut-region gas budgets close within 2e-19 m². This reference is a restricted fine numerical solution driven from rest. [Terminal statistics](artifacts/leg_hysing/evolving_coarse_moment_bands32.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_hysing_evolving_moment_bands.py --cpd 32 > evolving-32.json
+python scripts/check_hysing_evolving_moment_bands.py evolving-32.json
+```
