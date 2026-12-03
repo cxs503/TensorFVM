@@ -97,3 +97,21 @@ def test_reset_error_recovers_known_subface_counterflow_in_one_step():
     assert budget["single_step"]["upward"] == pytest.approx(h*dt, abs=1.e-15)
     assert max(abs(x) for x in budget["accumulated_state"].values()) == 0.
     assert abs(budget["closure"]) < 1.e-15
+
+
+def test_evolving_moment_band_replay_preserves_a_stationary_plane_and_its_moments():
+    from scripts.verify_hysing_evolving_moment_bands import replay as replay_moments
+
+    solver = make_hysing_solver(2, 16, "plic", mass_momentum=True, conservative_stress=True,
+                                harmonic_vertex=True, record_plic_fluxes=True)
+    solver.tp.gravity = 0.
+    solver.alpha[:] = 0.
+    solver.alpha[:15] = 1.
+    solver.alpha[15] = .25
+    solver.p.zero_()
+    solver._update_properties()
+    result = replay_moments(solver, .0001)
+    for profile in result["profiles"].values():
+        assert abs(profile["skirt_budget_defect_m2"]) < 1.e-14
+        assert profile["regions"]["full"]["area_l1_m2"] < 1.e-14
+        assert max(profile["regions"]["full"]["local_moment_l1_m3"]) < 1.e-14

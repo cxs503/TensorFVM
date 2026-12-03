@@ -23,6 +23,9 @@ The single-plane arm uses Youngs phase geometry. The moment arm receives the nat
 | 64 | MooNMD | 8.491 | 1.256 | 5.687e-07 | 1.025e-07 |
 
 ```sh
+git clone https://github.com/rmuenste/ff-angular.git reference-ff
+git -C reference-ff checkout 903fd64b8de00a7562dc1d133909eae82ab6fbbb
+export FEATFLOW=reference-ff/src/assets/files/bubble2
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_plic_moment_face_flux.py
 python scripts/verify_hysing_native_moment_flux.py "$FEATFLOW" --cpd 16 32 64
@@ -55,3 +58,22 @@ python scripts/verify_hysing_native_moment_flux.py "$FEATFLOW" --cpd 16 32 --cen
 ```
 
 [All transfer errors, polygon file hashes, plane controls and shear tests](artifacts/leg_hysing/centroid_band_face_flux.json)
+
+## Evolve the coarse gas moments through the skirt window
+
+Start the exact-disk fine Case 2 trajectory from rest with the sealed-box settings in the [restricted transport benchmark](HYSING-HALF-FACE-TRANSPORT.md). At 2.400317321 s restrict the 16 cells/diameter fine PLIC gas area and both first moments to 8 cells/diameter. Advance both coarse copies through 101 steps to 2.5 s using the same evolving velocity. After initialization each coarse copy carries its own moments. Both use the unsplit bounded face balance, transported donor moments, affine face/source terms, and conservative block moment repair. Compare the existing moment reconstruction and the centroid-band option (complete band cross sections take precedence where available). Compare both terminal fields to the same fine-grid state restricted at 2.5 s.
+
+Area L1 sums the absolute difference in gas inventory per coarse cell, while signed skirt excess sums the differences below y = 0.8125 m. Local moment errors sum the absolute differences of integrals about each cell centre in physical units. All fractions remain between zero and one. Across both copies the largest total gas drift is 1.95e-16 m² and the maximum cut-region budget residual is 3.64e-18 m².
+
+| Coarse representation | Full area L1 (cm²) | Skirt area L1 (cm²) | Signed skirt excess (cm²) | Skirt first-moment L1, x / y (cm³) |
+|---|---:|---:|---:|---:|
+| Existing moment reconstruction | 45.0580 | 9.1742 | +1.8438 | 22.7689 / 19.2062 |
+| Centroid band with residual | 38.9592 | 8.3536 | +1.9850 | 21.8494 / 20.0998 |
+
+The cellwise skirt area error falls while the signed excess and the y-moment error rise. The fine solution supplies a matched numerical reference for this passive window.
+
+```sh
+PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_hysing_evolving_moment_bands.py --cpd 16
+```
+
+[Both terminal gas fields' inventory and moment error summaries](artifacts/leg_hysing/evolving_coarse_moment_bands.json)
