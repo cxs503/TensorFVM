@@ -51,18 +51,19 @@ def decompose(solver, *, verify_faces=True, local_stress=False):
     rho = aux.rho_field
     ru = .5*(rho[:, :-1]+rho[:, 1:])
     rv = .5*(rho[:-1]+rho[1:])
+    pu, pv = aux._projection_face_densities()
     visc_u, visc_v = aux._hysing_stress_forces(u, v)
     cap_u, cap_v = aux._csf_face_forces()
     adv_u, adv_v = aux._plic_momentum_increment(u, v, dt, ru, rv)
     gravity = torch.full_like(rv, -aux.tp.gravity)
     if aux.tp.pressure_form == "reduced":
-        gravity *= (rv-aux.props.rho_liquid)/rv
+        gravity *= (pv-aux.props.rho_liquid)/pv
     zero_u, zero_v = torch.zeros_like(ru), torch.zeros_like(rv)
     terms = dict(gravity=(zero_u, gravity), viscosity=(visc_u/ru, visc_v/rv),
-                 capillarity=(zero_u if cap_u is None else cap_u/ru,
-                              zero_v if cap_v is None else cap_v/rv),
+                 capillarity=(zero_u if cap_u is None else cap_u/pu,
+                              zero_v if cap_v is None else cap_v/pv),
                  advection=(adv_u/dt, adv_v/dt),
-                 previous_pressure=(-p.diff(dim=1)/(aux.dx*ru), -p.diff(dim=0)/(aux.dy*rv)))
+                 previous_pressure=(-p.diff(dim=1)/(aux.dx*pu), -p.diff(dim=0)/(aux.dy*pv)))
     gas = 1.-solver.alpha
     wu, wv = torch.zeros_like(u), torch.zeros_like(v)
     wv[1:-1] = .5*(gas[:-1]+gas[1:])/gas.sum()
