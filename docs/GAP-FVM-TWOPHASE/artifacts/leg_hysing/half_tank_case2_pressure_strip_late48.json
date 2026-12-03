@@ -1,0 +1,273 @@
+{
+  "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "runs": [
+    {
+      "case": 2,
+      "cpd": 48,
+      "width": null,
+      "curvature": "height_parabola",
+      "mirrored_half": true,
+      "accepted_steps": 26648,
+      "duration_s": 0.75,
+      "solver": {
+        "start_s": 2.25,
+        "end_s": 3.0,
+        "centroid_speed_m_s": 0.22166014919599494,
+        "gas_speed_m_s": 0.2215628982946123,
+        "centroid_minus_gas_m_s": 9.725090138265613e-05
+      },
+      "groups": {
+        "TP2D": {
+          "reference": {
+            "start_s": 2.25,
+            "end_s": 3.0,
+            "centroid_speed_m_s": 0.21668400000000018,
+            "gas_speed_m_s": 0.21993724082,
+            "centroid_minus_gas_m_s": -0.0032532408199998086
+          },
+          "centroid_error_m_s": 0.004976149195994761,
+          "gas_speed_error_m_s": 0.0016256574746122965
+        },
+        "FreeLIFE": {
+          "reference": {
+            "start_s": 2.25,
+            "end_s": 3.0,
+            "centroid_speed_m_s": 0.20717828000000008,
+            "gas_speed_m_s": 0.21113518714583332,
+            "centroid_minus_gas_m_s": -0.003956907145833244
+          },
+          "centroid_error_m_s": 0.014481869195994868,
+          "gas_speed_error_m_s": 0.010427711148778968
+        },
+        "MooNMD": {
+          "reference": {
+            "start_s": 2.25,
+            "end_s": 3.0,
+            "centroid_speed_m_s": 0.2176660891968587,
+            "gas_speed_m_s": 0.21725920681581068,
+            "centroid_minus_gas_m_s": 0.00040688238104802377
+          },
+          "centroid_error_m_s": 0.00399405999913624,
+          "gas_speed_error_m_s": 0.004303691478801608
+        }
+      },
+      "sample_quarter_start_s": 2.2571712882524193,
+      "sample_quarter_centroid_speed_m_s": 0.22156037399666828,
+      "files_sha256": {
+        "TP2D": {
+          "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+          "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+        },
+        "FreeLIFE": {
+          "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+          "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+        },
+        "MooNMD": {
+          "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+          "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+        }
+      }
+    },
+    {
+      "case": 2,
+      "cpd": 48,
+      "width": null,
+      "curvature": "height_parabola",
+      "mirrored_half": true,
+      "accepted_steps": 26648,
+      "duration_s": 0.375,
+      "solver": {
+        "start_s": 2.625,
+        "end_s": 3.0,
+        "centroid_speed_m_s": 0.21907283312432804,
+        "gas_speed_m_s": 0.2190260981483446,
+        "centroid_minus_gas_m_s": 4.673497598345344e-05
+      },
+      "groups": {
+        "TP2D": {
+          "reference": {
+            "start_s": 2.625,
+            "end_s": 3.0,
+            "centroid_speed_m_s": 0.2145866666666668,
+            "gas_speed_m_s": 0.21670705362666665,
+            "centroid_minus_gas_m_s": -0.0021203869599998593
+          },
+          "centroid_error_m_s": 0.004486166457661256,
+          "gas_speed_error_m_s": 0.002319044521677943
+        },
+        "FreeLIFE": {
+          "reference": {
+            "start_s": 2.625,
+            "end_s": 3.0,
+            "centroid_speed_m_s": 0.20334410666666672,
+            "gas_speed_m_s": 0.2071257027083333,
+            "centroid_minus_gas_m_s": -0.003781596041666585
+          },
+          "centroid_error_m_s": 0.015728726457661324,
+          "gas_speed_error_m_s": 0.011900395440011285
+        },
+        "MooNMD": {
+          "reference": {
+            "start_s": 2.625,
+            "end_s": 3.0,
+            "centroid_speed_m_s": 0.21459174303932174,
+            "gas_speed_m_s": 0.2141398774140454,
+            "centroid_minus_gas_m_s": 0.0004518656252763542
+          },
+          "centroid_error_m_s": 0.004481090085006301,
+          "gas_speed_error_m_s": 0.0048862207342992015
+        }
+      },
+      "sample_quarter_start_s": 2.2571712882524193,
+      "sample_quarter_centroid_speed_m_s": 0.22156037399666828,
+      "files_sha256": {
+        "TP2D": {
+          "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+          "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+        },
+        "FreeLIFE": {
+          "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+          "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+        },
+        "MooNMD": {
+          "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+          "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+        }
+      }
+    },
+    {
+      "case": 2,
+      "cpd": 48,
+      "width": 1.0,
+      "curvature": "height_parabola",
+      "mirrored_half": true,
+      "accepted_steps": 26654,
+      "duration_s": 0.75,
+      "solver": {
+        "start_s": 2.25,
+        "end_s": 3.0,
+        "centroid_speed_m_s": 0.2159362643536653,
+        "gas_speed_m_s": 0.21572636923675437,
+        "centroid_minus_gas_m_s": 0.00020989511691094087
+      },
+      "groups": {
+        "TP2D": {
+          "reference": {
+            "start_s": 2.25,
+            "end_s": 3.0,
+            "centroid_speed_m_s": 0.21668400000000018,
+            "gas_speed_m_s": 0.21993724082,
+            "centroid_minus_gas_m_s": -0.0032532408199998086
+          },
+          "centroid_error_m_s": -0.0007477356463348739,
+          "gas_speed_error_m_s": -0.004210871583245623
+        },
+        "FreeLIFE": {
+          "reference": {
+            "start_s": 2.25,
+            "end_s": 3.0,
+            "centroid_speed_m_s": 0.20717828000000008,
+            "gas_speed_m_s": 0.21113518714583332,
+            "centroid_minus_gas_m_s": -0.003956907145833244
+          },
+          "centroid_error_m_s": 0.008757984353665232,
+          "gas_speed_error_m_s": 0.004591182090921048
+        },
+        "MooNMD": {
+          "reference": {
+            "start_s": 2.25,
+            "end_s": 3.0,
+            "centroid_speed_m_s": 0.2176660891968587,
+            "gas_speed_m_s": 0.21725920681581068,
+            "centroid_minus_gas_m_s": 0.00040688238104802377
+          },
+          "centroid_error_m_s": -0.001729824843193395,
+          "gas_speed_error_m_s": -0.001532837579056312
+        }
+      },
+      "sample_quarter_start_s": 2.256395362052328,
+      "sample_quarter_centroid_speed_m_s": 0.21583414844152798,
+      "files_sha256": {
+        "TP2D": {
+          "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+          "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+        },
+        "FreeLIFE": {
+          "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+          "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+        },
+        "MooNMD": {
+          "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+          "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+        }
+      }
+    },
+    {
+      "case": 2,
+      "cpd": 48,
+      "width": 1.0,
+      "curvature": "height_parabola",
+      "mirrored_half": true,
+      "accepted_steps": 26654,
+      "duration_s": 0.375,
+      "solver": {
+        "start_s": 2.625,
+        "end_s": 3.0,
+        "centroid_speed_m_s": 0.21286080878366853,
+        "gas_speed_m_s": 0.21272681488991932,
+        "centroid_minus_gas_m_s": 0.00013399389374921244
+      },
+      "groups": {
+        "TP2D": {
+          "reference": {
+            "start_s": 2.625,
+            "end_s": 3.0,
+            "centroid_speed_m_s": 0.2145866666666668,
+            "gas_speed_m_s": 0.21670705362666665,
+            "centroid_minus_gas_m_s": -0.0021203869599998593
+          },
+          "centroid_error_m_s": -0.0017258578829982552,
+          "gas_speed_error_m_s": -0.003980238736747327
+        },
+        "FreeLIFE": {
+          "reference": {
+            "start_s": 2.625,
+            "end_s": 3.0,
+            "centroid_speed_m_s": 0.20334410666666672,
+            "gas_speed_m_s": 0.2071257027083333,
+            "centroid_minus_gas_m_s": -0.003781596041666585
+          },
+          "centroid_error_m_s": 0.009516702117001813,
+          "gas_speed_error_m_s": 0.005601112181586015
+        },
+        "MooNMD": {
+          "reference": {
+            "start_s": 2.625,
+            "end_s": 3.0,
+            "centroid_speed_m_s": 0.21459174303932174,
+            "gas_speed_m_s": 0.2141398774140454,
+            "centroid_minus_gas_m_s": 0.0004518656252763542
+          },
+          "centroid_error_m_s": -0.0017309342556532104,
+          "gas_speed_error_m_s": -0.0014130625241260686
+        }
+      },
+      "sample_quarter_start_s": 2.256395362052328,
+      "sample_quarter_centroid_speed_m_s": 0.21583414844152798,
+      "files_sha256": {
+        "TP2D": {
+          "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+          "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+        },
+        "FreeLIFE": {
+          "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+          "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+        },
+        "MooNMD": {
+          "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+          "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+        }
+      }
+    }
+  ]
+}
