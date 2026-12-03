@@ -132,3 +132,5 @@ The arithmetic link passes both Case 2 grids over the full horizon. All four ful
 Repeat the half-second reproduction commands with `--duration 3`, omit `--audit-fields`, and use `three_second_units_$mode.json` and `three_second_unit_reference_$mode.json` as the respective regression archives. Both full reports return exit code 1 because at least one numerical gate fails. The reference comparison with `--include-failed` checks the accepted SI endpoints.
 
 [Material velocity fit conditioning and analytic moving-contact errors](HYSING-MATERIAL-FIT-CONDITIONING.md)
+
+[Three-second Case 1 time-step refinement and signed speed discrepancies](HYSING-TIME-REFINEMENT-UNITS.md)
