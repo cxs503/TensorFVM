@@ -9,26 +9,8 @@ import numpy as np
 from scripts.verify_hysing_moving_pressure import ImplicitStressWorkTrial
 from scripts.verify_hysing_pressure_link_history import run
 from tensorfvm.rt0_pressure import project_rt0_velocity
-from tensorfvm.two_phase_curvature import adaptive_height_curvature
+from tensorfvm.rt0_interface import vertex_jump
 from tensorfvm.twophase_gap.hysing_standard import make_hysing_solver
-
-
-def vertex_jump(alpha, spacing, sigma):
-    """Average cell curvature at each vertex, weighting cuts by liquid/gas coexistence."""
-    curvature = adaptive_height_curvature(alpha, spacing, spacing, smoothing=3,
-                                           facet_fallback=True, parabola_fallback=True).numpy()
-    a = alpha.numpy()
-    weights = a * (1.-a)
-    # At a grid-aligned material face both incident cells can be pure.
-    # Use the arithmetic curvature there so aligned interfaces still exert traction.
-    weights = np.pad(weights, 1, mode="edge")
-    curvature = np.pad(curvature, 1, mode="edge")
-    def adjacent_sum(values):
-        return values[:-1,:-1] + values[:-1,1:] + values[1:,:-1] + values[1:,1:]
-    total = adjacent_sum(weights)
-    value = .25 * adjacent_sum(curvature)
-    np.divide(adjacent_sum(weights*curvature), total, out=value, where=total>0.)
-    return sigma * value
 
 
 class ReconstructedJumpTrial(ImplicitStressWorkTrial):
