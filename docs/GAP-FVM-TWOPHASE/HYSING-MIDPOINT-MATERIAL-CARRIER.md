@@ -84,3 +84,22 @@ for case in 1 2; do
   python scripts/verify_hysing_carrier_time_refinement.py reference-ff/src/assets/files/bubble2 "case-$case-1.json" "case-$case-.5.json" --check-archive || exit 1
 done
 ```
+
+## Case 2 on the 32-cell grid
+
+Start both material carriers from the common 2 s checkpoint and advance to 3 s over 120 shared accepted steps. Assess the two-dimensional terminal shape with the absolute cell-area errors and the normalized vertical distribution with the mean transport distance. Replaying the terminal checkpoint reproduces the original pressure, velocity and contour observations. Independent subrow quadrature and the gas centroid checks use the archived row areas.
+
+| Group | Step-start / midpoint area L1 (cm²) | Step-start / midpoint vertical transport (mm) |
+|---|---:|---:|
+| TP2D | 111.7979 / 127.4923 | 3.5194 / 4.3977 |
+| FreeLIFE | 195.3657 / 207.8769 | 15.5998 / 16.2480 |
+| MooNMD | 100.6051 / 110.1565 | 3.9263 / 4.7597 |
+
+The two subcell rise speeds are 0.2148100 and 0.2151480 m/s. [Terminal observations, conservation and six reference input digests](artifacts/leg_hysing/coupled_midpoint_carrier32.json) · [Row inventories and directional transport](artifacts/leg_hysing/midpoint_vertical_distance32.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_hysing_moment_feedback.py reference-ff/src/assets/files/bubble2 --cpd 32 --start 2 --exact-disc --paired-phase --material-momentum --phase-curvature height_parabola --donor-tangent --affine-phase-velocity --checkpoint-dir .hysing-coupled-cache --window-fluxes --compare-centroid-bands --compare-midpoint-carrier > midpoint32.json
+python scripts/check_hysing_centroid_feedback.py --archive docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/coupled_midpoint_carrier32.json midpoint32.json
+python scripts/verify_hysing_vertical_distance.py midpoint32.json
+```
