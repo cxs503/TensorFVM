@@ -171,3 +171,22 @@ def test_solver_uses_the_second_order_stencil_when_selected():
     # the first-order stencil is exact here too (linear field), but only
     # because the field is linear -- on a curved field they must differ.
     assert float((adv_u1 - exact).abs().max()) < 1e-12
+
+@pytest.mark.parametrize("speed", [-1., 1.])
+def test_limited_derivative_scales_with_velocity_unit(speed):
+    x = torch.arange(1, 10, dtype=torch.float64)
+    values = x**3
+    def derivative(profile):
+        return _limited_upwind_difference(profile[2:-2], profile[1:-3], profile[:-4],
+                                          profile[3:-1], profile[4:], speed*torch.ones_like(profile[2:-2]), 1.)
+    unit = 2.**112
+    torch.testing.assert_close(derivative(values/unit)*unit, derivative(values), rtol=0., atol=0.)
+
+
+def test_limiter_with_extreme_slope_ratio():
+    # The far-to-near ratio overflows in float64; the limited correction
+    # saturates at minus the local slope, giving exactly zero derivative.
+    c = torch.tensor([1e-20], dtype=torch.float64)
+    zero = torch.zeros_like(c)
+    result = _limited_upwind_difference(c, zero, torch.full_like(c, -1e300), c, c, c, 1.)
+    assert result.item() == 0.
