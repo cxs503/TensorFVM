@@ -68,7 +68,8 @@ def _subdivide(alpha, normal, cut, u, v, refinement):
 
 
 def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_acceleration=(0., 0.), refinement=1,
-                         face_force_density=None, dynamic_viscosities=None, no_slip_lids=True, interface_pressure_jump=None):
+                         face_force_density=None, dynamic_viscosities=None, no_slip_lids=True, interface_pressure_jump=None,
+                         planar_viscous_stress=False):
     """Project MAC velocities in the consistent RT0 kinetic energy on a square-cell grid.
 
     Supply zero outer normal velocity, liquid volume fractions and (gas, liquid)
@@ -86,6 +87,8 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
     Supplying dynamic_viscosities=(gas, liquid) advances backward-Euler
     Newtonian stress simultaneously with pressure. Tangential side traction
     vanishes. Horizontal lids are no-slip by default or free-slip on request.
+    planar_viscous_stress reconstructs normal and shear viscosities from PLIC
+    for the traction of a piecewise-linear shear across an inclined plane.
     """
     u, v = np.asarray(u, dtype=float), np.asarray(v, dtype=float)
     alpha = torch.as_tensor(liquid_fraction, dtype=torch.float64, device="cpu").detach()
@@ -105,6 +108,8 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
     if not np.isfinite([dt, spacing]).all() or min(dt, spacing) <= 0.:
         raise ValueError("time step and spacing must be positive and finite")
 
+    if planar_viscous_stress and dynamic_viscosities is None:
+        raise ValueError("planar viscous stress requires dynamic viscosities")
     if dynamic_viscosities is not None:
         viscosity = np.asarray(dynamic_viscosities, dtype=float)
         if viscosity.shape != (2,) or not np.all(np.isfinite(viscosity) & (viscosity >= 0.)):
@@ -162,7 +167,8 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
     operator = mass
     if dynamic_viscosities is not None and np.any(viscosity):
         from .rt0_stress import viscous_stiffness
-        operator = mass + dt * viscous_stiffness(alpha, viscosity / rho.max(), spacing, no_slip_lids)
+        operator = mass + dt * viscous_stiffness(alpha, viscosity / rho.max(), spacing, no_slip_lids,
+                                                planar=planar_viscous_stress)
     potential = spsolve((curl.T @ (operator @ curl)).tocsc(), curl.T @ momentum)
     corrected = curl @ potential
     u_new, v_new = np.zeros_like(u), np.zeros_like(v)

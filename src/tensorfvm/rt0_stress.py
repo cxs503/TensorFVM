@@ -23,17 +23,25 @@ def _strain_matrices(ny, nx):
     return du, dv, shear
 
 
-def viscous_stiffness(alpha, viscosities, spacing, no_slip_lids):
+def viscous_stiffness(alpha, viscosities, spacing, no_slip_lids, *, planar=False):
     """Positive stress stiffness with zero side traction and prescribed lid slip."""
     mu = mixture_viscosity(alpha, viscosities[1], viscosities[0]).numpy()
     ny, nx = mu.shape
     du, dv, shear = _strain_matrices(ny, nx)
-    weight = diags(2. * mu.ravel())
-    stiffness = block_diag((du.T @ weight @ du, dv.T @ weight @ dv), format="csr")
-    quadrants = np.stack((mu[:-1, :-1], mu[1:, :-1], mu[:-1, 1:], mu[1:, 1:]))
-    least = quadrants.min(axis=0)
-    relative = least / np.where(quadrants > 0., quadrants, 1.)
-    vertex = 4. * least / np.maximum(relative.sum(axis=0), 1.)
+    if planar:
+        from .vof_plic import centreline_liquid_fractions, planar_shear_fraction
+        x, y = centreline_liquid_fractions(alpha, method="elvira")
+        fraction = planar_shear_fraction(alpha, method="elvira")
+        mu_x, mu_y, vertex = (mixture_viscosity(f, viscosities[1], viscosities[0]).numpy()
+                              for f in (x, y, fraction))
+    else:
+        mu_x = mu_y = mu
+        quadrants = np.stack((mu[:-1, :-1], mu[1:, :-1], mu[:-1, 1:], mu[1:, 1:]))
+        least = quadrants.min(axis=0)
+        relative = least / np.where(quadrants > 0., quadrants, 1.)
+        vertex = 4. * least / np.maximum(relative.sum(axis=0), 1.)
+    stiffness = block_diag((du.T @ diags(2.*mu_x.ravel()) @ du,
+                            dv.T @ diags(2.*mu_y.ravel()) @ dv), format="csr")
     stiffness += shear.T @ diags(vertex.ravel()) @ shear
     if no_slip_lids:
         wall = np.zeros((ny, nx-1))
