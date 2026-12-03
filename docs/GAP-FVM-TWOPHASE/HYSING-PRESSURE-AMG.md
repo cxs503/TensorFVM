@@ -73,12 +73,14 @@ TP2D polygon at its published position.
 | 8 | 1e-12 | 22 | 7.446e-12 | 1.463e-14 | 40.3258 | 640.680 |
 | 16 | 1e-10 | 57 | 4.817e-10 | 7.456e-13 | 6.9862 | 169.914 |
 | 16 | 1e-12 | 57 | 4.628e-12 | 3.950e-14 | 6.9931 | 173.763 |
+| 32 | 1e-10 | 120 | 1.514e-09 | 4.615e-13 | 2.0807 | 92.166 |
+| 32 | 1e-12 | 120 | 1.247e-11 | 1.457e-14 | 2.1641 | 86.443 |
 
 The manufactured solution verifies pressure and face velocity. On the coupled
 meshes the area balance responds to pressure accuracy, while appreciable
 errors in shape remain. [8-cell archive](artifacts/leg_hysing/pressure_tolerance_breakup_8.json)
-and [16-cell archive](artifacts/leg_hysing/pressure_tolerance_breakup_16.json)
-include all three methods, all three contours and the reference file hashes.
+[16-cell archive](artifacts/leg_hysing/pressure_tolerance_breakup_16.json)
+and [32-cell archive](artifacts/leg_hysing/pressure_tolerance_breakup_32.json) include all three methods, all three contours and the reference file hashes.
 
 Use the reference checkout in the [full breakup instructions](HYSING-FULL-BREAKUP-GRIDS.md).
 
@@ -88,7 +90,7 @@ export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python scripts/verify_hysing_pressure_amg.py --cpd 8 16 32 --pressure-tolerances 1e-8 1e-10 1e-12
 python -m pytest -q tests/test_two_phase_pressure_amg.py
 REF=reference-ff/src/assets/files/bubble2
-for n in 8 16; do
+for n in 8 16 32; do
   for tol in 1e-10 1e-12; do
     python scripts/verify_hysing_moment_feedback.py "$REF" --cpd "$n" --start 2 --paired-phase \
       --material-momentum --exact-disc --phase-curvature height_parabola --window-fluxes \
