@@ -131,3 +131,32 @@ done; done
 python scripts/verify_hysing_units.py --duration 3 --vof-scheme plic --exact-disc --material-momentum --curvature height_parabola --conservative-stress --harmonic-vertex --right-angle-sidewalls --symmetry-half-domain --plic-reflect-x-walls --material-right-symmetry --audit-fields --check-against "$d/material_symmetry_units_3.json" > /tmp/local-wall-units.json
 python scripts/compare_hysing_shape_units.py /tmp/local-wall-units.json reference-ff/src/assets/files/bubble2 --include-failed --check-against "$d/material_symmetry_refs_3.json"
 ```
+
+
+## Pressure stopping tolerance and the paired physical clock
+
+For Case 1 use the local phase and material mirrors as above. Integrate SI and bubble units to 3 s with each pressure PCG relative tolerance. Keep the default Jacobi preconditioner and residual floor. The field columns report the maximum absolute discrepancy after converting the scaled solution to SI, over all accepted steps. The last column compares the SI terminal velocity against an independently interpolated TP2D value.
+
+| Cells/diameter | PCG relative tolerance | First field crossing step | Liquid fraction | Velocity (m/s) | Pressure (Pa) | SI speed − TP2D (mm/s) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 8 | 1e-8 | 28 | 2.555e-05 | 0.0001412 | 0.138 | +0.74778 |
+| 8 | 1e-10 | 48 | 3.742e-06 | 2.21e-05 | 0.02787 | +0.74782 |
+| 8 | 1e-12 | 48 | 2.474e-05 | 0.0001421 | 0.1395 | +0.74778 |
+| 16 | 1e-8 | 222 | 1.595e-07 | 4.231e-07 | 0.0003367 | +2.253 |
+| 16 | 1e-10 | 219 | 4.669e-08 | 2.572e-07 | 0.0001856 | +2.253 |
+| 16 | 1e-12 | 131 | 2.112e-07 | 1.098e-06 | 0.003005 | +2.253 |
+
+All six paired runs exceed a field threshold. Tightening the tolerance from 1e-10 to 1e-12 increases the maximum velocity discrepancy on both meshes. The field threshold measures consistency under change of units and the reference speed measures physical trajectory error.
+
+For Case 2 at 16 cells per diameter the strict run records its first step mismatch at 2.453285507 s. The optional continuation preserves that first mismatch and failed status. From that point both solvers use the smaller stable step in physical units, clipped at the observation time. The continuation reaches 3.0 s after 2962 steps and records maximum discrepancies of 1.0372e-07 in liquid fraction, 2.7087e-07 m/s and 0.0014157 Pa. Its external references are evaluated at 3 s. The strict run uses the earlier stopping time for its references.
+
+[Eight paired runs with independent reference values, source hashes and first crossings](artifacts/leg_hysing/symmetry_pressure_clock.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/symmetry_pressure_clock.json
+for n in 8 16; do for tol in 1e-8 1e-10 1e-12; do
+  python scripts/verify_hysing_pressure_clock.py reference-ff/src/assets/files/bubble2 --case 1 --cpd "$n" --pressure-rtol "$tol" --check-against "$d" > /dev/null || exit 1
+done; done
+python scripts/verify_hysing_pressure_clock.py reference-ff/src/assets/files/bubble2 --case 2 --cpd 16 --continue-on-step-mismatch --check-against "$d"
+```
