@@ -180,3 +180,19 @@ git clone https://github.com/rmuenste/ff-angular.git reference-ff
 git -C reference-ff checkout 903fd64b8de00a7562dc1d133909eae82ab6fbbb
 python scripts/compare_hysing_shape_units.py /tmp/dyadic-initial.json reference-ff/src/assets/files/bubble2 --check-against "$d/dyadic_initial_references.json"
 ```
+
+
+## Three-second power-of-two control
+
+Repeat the initial-rise experiment from rest to 3 seconds. Also read the archived full-tank nearest-frame run in the conventional bubble units (0.5 m, 0.7 m/s and 1000 kg/m³). For each pair, use its native SI trajectory and compare to reference at the terminal time. Each error column for unit conversion reports a maximum over all accepted steps.
+
+| Case | Cells/diameter | Steps with power-of-two bases | Unit gate | Peak velocity difference (m/s), power of two | Peak velocity difference (m/s), conventional | SI speed − TP2D (mm/s), power-of-two pair |
+|---:|---:|---:|---|---:|---:|---:|
+| 1 | 8 | 151 | True | 0 | 7.7002e-05 | -2.7324 |
+| 1 | 16 | 427 | True | 0 | 3.7183e-05 | +2.253 |
+| 2 | 8 | 766 | True | 0 | 8.6293e-09 | -16.785 |
+| 2 | 16 | 2997 | True | 0 | 3.8619e-08 | -6.2912 |
+
+[Three-second power-of-two audit](artifacts/leg_hysing/dyadic_terminal_unit_pairs.json) · [Independent reference errors](artifacts/leg_hysing/dyadic_terminal_references.json) · [Conventional unit control](artifacts/leg_hysing/full_tank_nearest_frame_units.json).
+
+Use the initial-rise reproduction commands above with `--duration 3` and the `dyadic_terminal_unit_pairs.json` archive. Use `--include-failed` with the independent reference script and check against `dyadic_terminal_references.json`. The two types of comparison measure different properties: the former tests dimensional consistency, the latter quantifies physical trajectory error.
