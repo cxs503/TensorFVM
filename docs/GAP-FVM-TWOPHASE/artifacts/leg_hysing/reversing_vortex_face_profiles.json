@@ -1,0 +1,374 @@
+[
+  {
+    "cells_per_side": 16,
+    "duration_s": 8.0,
+    "actual_courant": 0.25,
+    "steps": 512,
+    "dt_s": 0.015625,
+    "radius_m": 0.15,
+    "centre_m": [
+      0.5,
+      0.75
+    ],
+    "analytic_disk_area_m2": 0.07068583470577035,
+    "grid_disk_area_m2": 0.07068583470577033,
+    "methods": {
+      "split_plic": {
+        "samples": [
+          {
+            "time_s": 2.0,
+            "distance_to_initial_m2": 0.12512339552265028,
+            "peak_area_drift_m2": 8.764690362372818e-16,
+            "shape_error_m2": 0.07543700390125291
+          },
+          {
+            "time_s": 4.0,
+            "distance_to_initial_m2": 0.08125671342179536,
+            "peak_area_drift_m2": 1.319690884349356e-15,
+            "shape_error_m2": 0.10052839429839966
+          },
+          {
+            "time_s": 6.0,
+            "distance_to_initial_m2": 0.13389179578673827,
+            "peak_area_drift_m2": 1.740795008142726e-15,
+            "shape_error_m2": 0.09756825159811099
+          },
+          {
+            "time_s": 8.0,
+            "distance_to_initial_m2": 0.10323950143591706,
+            "peak_area_drift_m2": 2.2881002648134086e-15,
+            "shape_error_m2": 0.10323950143591706
+          }
+        ],
+        "terminal_area_error_m2": 0.10323950143591706,
+        "relative_return_error": 1.4605401756328025
+      },
+      "split_plic_halves": {
+        "samples": [
+          {
+            "time_s": 2.0,
+            "distance_to_initial_m2": 0.12512518283582866,
+            "peak_area_drift_m2": 8.70397504071363e-16,
+            "shape_error_m2": 0.0742299013250774
+          },
+          {
+            "time_s": 4.0,
+            "distance_to_initial_m2": 0.08484259031307473,
+            "peak_area_drift_m2": 1.3027773304585821e-15,
+            "shape_error_m2": 0.09789813856921245
+          },
+          {
+            "time_s": 6.0,
+            "distance_to_initial_m2": 0.1341188982365712,
+            "peak_area_drift_m2": 1.6410484082740595e-15,
+            "shape_error_m2": 0.09878460839317202
+          },
+          {
+            "time_s": 8.0,
+            "distance_to_initial_m2": 0.11098803454430632,
+            "peak_area_drift_m2": 2.379173247302191e-15,
+            "shape_error_m2": 0.11098803454430632
+          }
+        ],
+        "terminal_area_error_m2": 0.11098803454430632,
+        "relative_return_error": 1.5701594952693676
+      },
+      "split_plic_linear": {
+        "samples": [
+          {
+            "time_s": 2.0,
+            "distance_to_initial_m2": 0.12364889404023566,
+            "peak_area_drift_m2": 8.174884380540703e-16,
+            "shape_error_m2": 0.07343668236947751
+          },
+          {
+            "time_s": 4.0,
+            "distance_to_initial_m2": 0.08080818447977177,
+            "peak_area_drift_m2": 1.235990476633475e-15,
+            "shape_error_m2": 0.09835763070497178
+          },
+          {
+            "time_s": 6.0,
+            "distance_to_initial_m2": 0.13285069978289155,
+            "peak_area_drift_m2": 1.6566609195578508e-15,
+            "shape_error_m2": 0.09631204721001015
+          },
+          {
+            "time_s": 8.0,
+            "distance_to_initial_m2": 0.10713560771210923,
+            "peak_area_drift_m2": 2.220446049250313e-15,
+            "shape_error_m2": 0.10713560771210923
+          }
+        ],
+        "terminal_area_error_m2": 0.10713560771210923,
+        "relative_return_error": 1.5156588043143437
+      }
+    },
+    "material_contour_refinement": [
+      {
+        "time_s": 2.0,
+        "vertices": 4096,
+        "polygon_area_m2": 0.0706852315175606,
+        "grid_area_m2": 0.07068523151756062,
+        "doubled_vertex_difference_m2": 5.533137825705864e-06,
+        "area_error_m2": 6.031882097273789e-07
+      },
+      {
+        "time_s": 4.0,
+        "vertices": 4096,
+        "polygon_area_m2": 0.0706846553916709,
+        "grid_area_m2": 0.070684655391671,
+        "doubled_vertex_difference_m2": 1.0259746353658417e-05,
+        "area_error_m2": 1.1793140993476836e-06
+      }
+    ]
+  },
+  {
+    "cells_per_side": 32,
+    "duration_s": 8.0,
+    "actual_courant": 0.25,
+    "steps": 1024,
+    "dt_s": 0.0078125,
+    "radius_m": 0.15,
+    "centre_m": [
+      0.5,
+      0.75
+    ],
+    "analytic_disk_area_m2": 0.07068583470577035,
+    "grid_disk_area_m2": 0.07068583470577036,
+    "methods": {
+      "split_plic": {
+        "samples": [
+          {
+            "time_s": 2.0,
+            "distance_to_initial_m2": 0.11803771497960258,
+            "peak_area_drift_m2": 1.0091753821495075e-15,
+            "shape_error_m2": 0.029688987026226986
+          },
+          {
+            "time_s": 4.0,
+            "distance_to_initial_m2": 0.11863414381707435,
+            "peak_area_drift_m2": 1.853118353212224e-15,
+            "shape_error_m2": 0.07083238564992687
+          },
+          {
+            "time_s": 6.0,
+            "distance_to_initial_m2": 0.11706672341451903,
+            "peak_area_drift_m2": 2.392183673372017e-15,
+            "shape_error_m2": 0.07216086103718619
+          },
+          {
+            "time_s": 8.0,
+            "distance_to_initial_m2": 0.06919447803160782,
+            "peak_area_drift_m2": 3.012672576685471e-15,
+            "shape_error_m2": 0.06919447803160782
+          }
+        ],
+        "terminal_area_error_m2": 0.06919447803160782,
+        "relative_return_error": 0.9789016189683506
+      },
+      "split_plic_halves": {
+        "samples": [
+          {
+            "time_s": 2.0,
+            "distance_to_initial_m2": 0.11610131671770013,
+            "peak_area_drift_m2": 1.1336417915508434e-15,
+            "shape_error_m2": 0.030816211571168456
+          },
+          {
+            "time_s": 4.0,
+            "distance_to_initial_m2": 0.12125946684115269,
+            "peak_area_drift_m2": 2.001003529539247e-15,
+            "shape_error_m2": 0.06955920551302247
+          },
+          {
+            "time_s": 6.0,
+            "distance_to_initial_m2": 0.11363582400293165,
+            "peak_area_drift_m2": 2.602952575703199e-15,
+            "shape_error_m2": 0.0732362091169673
+          },
+          {
+            "time_s": 8.0,
+            "distance_to_initial_m2": 0.06434984624924198,
+            "peak_area_drift_m2": 3.4338851206960896e-15,
+            "shape_error_m2": 0.06434984624924198
+          }
+        ],
+        "terminal_area_error_m2": 0.06434984624924198,
+        "relative_return_error": 0.9103640993573618
+      },
+      "split_plic_linear": {
+        "samples": [
+          {
+            "time_s": 2.0,
+            "distance_to_initial_m2": 0.11610904143834855,
+            "peak_area_drift_m2": 9.506284648352903e-16,
+            "shape_error_m2": 0.030555798821014103
+          },
+          {
+            "time_s": 4.0,
+            "distance_to_initial_m2": 0.1220360726460854,
+            "peak_area_drift_m2": 1.6670692604137116e-15,
+            "shape_error_m2": 0.0696884590954087
+          },
+          {
+            "time_s": 6.0,
+            "distance_to_initial_m2": 0.11366025670312101,
+            "peak_area_drift_m2": 2.2325891135821507e-15,
+            "shape_error_m2": 0.07257713026715071
+          },
+          {
+            "time_s": 8.0,
+            "distance_to_initial_m2": 0.0636612213740123,
+            "peak_area_drift_m2": 2.8088425682581963e-15,
+            "shape_error_m2": 0.0636612213740123
+          }
+        ],
+        "terminal_area_error_m2": 0.0636612213740123,
+        "relative_return_error": 0.9006220502170202
+      }
+    },
+    "material_contour_refinement": [
+      {
+        "time_s": 2.0,
+        "vertices": 4096,
+        "polygon_area_m2": 0.0706852315175606,
+        "grid_area_m2": 0.07068523151756062,
+        "doubled_vertex_difference_m2": 7.589167635455103e-06,
+        "area_error_m2": 6.031882097273789e-07
+      },
+      {
+        "time_s": 4.0,
+        "vertices": 4096,
+        "polygon_area_m2": 0.0706846553916709,
+        "grid_area_m2": 0.07068465539167099,
+        "doubled_vertex_difference_m2": 1.8115584723980757e-05,
+        "area_error_m2": 1.1793140993615614e-06
+      }
+    ]
+  },
+  {
+    "cells_per_side": 64,
+    "duration_s": 8.0,
+    "actual_courant": 0.25,
+    "steps": 2048,
+    "dt_s": 0.00390625,
+    "radius_m": 0.15,
+    "centre_m": [
+      0.5,
+      0.75
+    ],
+    "analytic_disk_area_m2": 0.07068583470577035,
+    "grid_disk_area_m2": 0.07068583470577035,
+    "methods": {
+      "split_plic": {
+        "samples": [
+          {
+            "time_s": 2.0,
+            "distance_to_initial_m2": 0.11860068972609479,
+            "peak_area_drift_m2": 9.378348791999613e-16,
+            "shape_error_m2": 0.005727374107026622
+          },
+          {
+            "time_s": 4.0,
+            "distance_to_initial_m2": 0.11485109220673391,
+            "peak_area_drift_m2": 1.833169033238491e-15,
+            "shape_error_m2": 0.0153926050938711
+          },
+          {
+            "time_s": 6.0,
+            "distance_to_initial_m2": 0.11855069650407235,
+            "peak_area_drift_m2": 2.55351295663786e-15,
+            "shape_error_m2": 0.020346149601799854
+          },
+          {
+            "time_s": 8.0,
+            "distance_to_initial_m2": 0.014615964488845728,
+            "peak_area_drift_m2": 3.075881563341376e-15,
+            "shape_error_m2": 0.014615964488845728
+          }
+        ],
+        "terminal_area_error_m2": 0.014615964488845728,
+        "relative_return_error": 0.2067735996849249
+      },
+      "split_plic_halves": {
+        "samples": [
+          {
+            "time_s": 2.0,
+            "distance_to_initial_m2": 0.11861850902037761,
+            "peak_area_drift_m2": 9.17885559226228e-16,
+            "shape_error_m2": 0.00588189648532659
+          },
+          {
+            "time_s": 4.0,
+            "distance_to_initial_m2": 0.11498091071933919,
+            "peak_area_drift_m2": 1.945058697438995e-15,
+            "shape_error_m2": 0.016157309425936635
+          },
+          {
+            "time_s": 6.0,
+            "distance_to_initial_m2": 0.11857597461787248,
+            "peak_area_drift_m2": 2.8813756935974766e-15,
+            "shape_error_m2": 0.02009729675088438
+          },
+          {
+            "time_s": 8.0,
+            "distance_to_initial_m2": 0.013239971589807244,
+            "peak_area_drift_m2": 3.419790492453778e-15,
+            "shape_error_m2": 0.013239971589807244
+          }
+        ],
+        "terminal_area_error_m2": 0.013239971589807244,
+        "relative_return_error": 0.18730728221458515
+      },
+      "split_plic_linear": {
+        "samples": [
+          {
+            "time_s": 2.0,
+            "distance_to_initial_m2": 0.11862361705086483,
+            "peak_area_drift_m2": 8.979362392524948e-16,
+            "shape_error_m2": 0.005941474362204541
+          },
+          {
+            "time_s": 4.0,
+            "distance_to_initial_m2": 0.11497203206853371,
+            "peak_area_drift_m2": 1.6995953255882768e-15,
+            "shape_error_m2": 0.016620816089819218
+          },
+          {
+            "time_s": 6.0,
+            "distance_to_initial_m2": 0.11858457518931705,
+            "peak_area_drift_m2": 2.3702827894878098e-15,
+            "shape_error_m2": 0.01986521683602541
+          },
+          {
+            "time_s": 8.0,
+            "distance_to_initial_m2": 0.013357193931746503,
+            "peak_area_drift_m2": 2.875927577680737e-15,
+            "shape_error_m2": 0.013357193931746503
+          }
+        ],
+        "terminal_area_error_m2": 0.013357193931746503,
+        "relative_return_error": 0.1889656391177355
+      }
+    },
+    "material_contour_refinement": [
+      {
+        "time_s": 2.0,
+        "vertices": 4096,
+        "polygon_area_m2": 0.0706852315175606,
+        "grid_area_m2": 0.07068523151756062,
+        "doubled_vertex_difference_m2": 8.393392562245591e-06,
+        "area_error_m2": 6.031882097273789e-07
+      },
+      {
+        "time_s": 4.0,
+        "vertices": 4096,
+        "polygon_area_m2": 0.0706846553916709,
+        "grid_area_m2": 0.07068465539167099,
+        "doubled_vertex_difference_m2": 2.2520898921128853e-05,
+        "area_error_m2": 1.1793140993615614e-06
+      }
+    ]
+  }
+]

@@ -63,3 +63,15 @@ def test_courant_refinement_retains_quarter_times():
     assert times == [.25, .5, .75, 1.]
     with pytest.raises(ValueError, match="max_courant"):
         run(8, max_courant=0.)
+
+
+def test_split_face_profiles_retain_the_disk_area_and_use_distinct_fluxes():
+    methods = ("split_plic", "split_plic_halves", "split_plic_linear")
+    result = run(12, duration=1., methods=methods, reference_vertices=256)
+    errors = []
+    for name in methods:
+        samples = result["methods"][name]["samples"]
+        assert samples[-1]["peak_area_drift_m2"] < 1.e-12
+        assert samples[-1]["shape_error_m2"] == samples[-1]["distance_to_initial_m2"]
+        errors.append(samples[1]["shape_error_m2"])
+    assert min(abs(a - b) for i, a in enumerate(errors) for b in errors[:i]) > 1.e-8

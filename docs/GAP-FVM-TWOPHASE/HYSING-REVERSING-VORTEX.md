@@ -116,3 +116,33 @@ done
 ```
 
 [Time-step controls and all four observation times](artifacts/leg_hysing/reversing_vortex_courant.json)
+
+## Velocity variation across each face
+
+All three split PLIC runs use the same MAC face mean speeds, alternating sweep order, bounded fluxes, nominal Courant number 0.25 and initial circle fractions. Two additional runs reconstruct a limited tangential velocity slope from neighbouring face means. One applies a constant normal speed on each half of the face. The other integrates the affine profile across the swept liquid polygon. The two reconstructions preserve the full-face mean.
+
+For an independent local flux control on a unit face, let the dimensionless normal displacement be C(y) = −0.1 + 0.8y. Liquid covers 0 ≤ y ≤ 0.3 and the displacement changes sign at 0.125. The positive liquid transfer is the triangle integral 0.5 × (0.3 − 0.125) × 0.14 = 0.01225 cell areas. The counterflow regression checks this integral on both face orientations.
+
+The four error columns measure the absolute difference from the independent material contour as a percentage of the initial disk area. At 8 s the reference is the exact initial disk.
+
+| Cells per side | Face velocity | 2 s (%) | 4 s (%) | 6 s (%) | 8 s (%) | Peak area drift (m²) |
+|---:|---|---:|---:|---:|---:|---:|
+| 16 | Face mean | 106.722 | 142.219 | 138.031 | 146.054 | 2.288e-15 |
+| 16 | Two half-face means | 105.014 | 138.498 | 139.752 | 157.016 | 2.379e-15 |
+| 16 | Linear profile | 103.892 | 139.148 | 136.254 | 151.566 | 2.220e-15 |
+| 32 | Face mean | 42.001 | 100.207 | 102.087 | 97.890 | 3.013e-15 |
+| 32 | Two half-face means | 43.596 | 98.406 | 103.608 | 91.036 | 3.434e-15 |
+| 32 | Linear profile | 43.228 | 98.589 | 102.676 | 90.062 | 2.809e-15 |
+| 64 | Face mean | 8.103 | 21.776 | 28.784 | 20.677 | 3.076e-15 |
+| 64 | Two half-face means | 8.321 | 22.858 | 28.432 | 18.731 | 3.420e-15 |
+| 64 | Linear profile | 8.405 | 23.514 | 28.104 | 18.897 | 2.876e-15 |
+
+At 64² the half-face and affine profiles reduce the return error, while both increase the error at peak stretch (4 s). At 16² both increase the return error. These comparisons isolate face velocity integration in a prescribed flow. They do not establish an improvement of the coupled bubble trajectory.
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_hysing_reversing_vortex.py --cells 16 32 64 --methods split_plic split_plic_halves split_plic_linear --reference-vertices 4096
+python -m pytest -q tests/test_hysing_reversing_vortex.py tests/test_vof_plic_interface.py
+```
+
+[Inputs, time samples, contour refinement and all nine runs](artifacts/leg_hysing/reversing_vortex_face_profiles.json)
