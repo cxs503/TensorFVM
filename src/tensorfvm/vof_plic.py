@@ -1686,7 +1686,16 @@ def pressure_link_liquid_fractions(alpha, *, method="youngs", width=0.):
     def half_length(direction, transverse, lo):
         if width > 0.:
             cut = offset - lo*direction - (.5-.5*width)*transverse
-            return .5*cut_area(.5*direction, width*transverse, cut)
+            area = cut_area(.5*direction, width*transverse, cut)
+            if width < 1.:
+                # A parallel cut's area is its occupied transverse width.
+                # Subtract the centre before dividing: forming .5-.5*width
+                # can round both edges onto the centre of a very thin strip.
+                magnitude = transverse.abs()
+                delta = (offset - .5*transverse) / torch.where(magnitude > 0., magnitude, 1.)
+                parallel = (.5 + delta/width).clamp(0., 1.)
+                area = torch.where((direction == 0.) & (magnitude > 0.), parallel, area)
+            return .5*area
         rhs = offset - .5 * transverse
         cut = (rhs / torch.where(direction != 0., direction, 1.)).clamp(lo, lo+.5)
         parallel = torch.where(rhs == 0., .25, .5*(rhs > 0.).to(rhs.dtype))
