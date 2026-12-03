@@ -147,3 +147,24 @@ def test_pressure_tolerance_controls_warm_start_acceptance():
     assert tight["converged"] and tight["iterations"] > 0
     assert tight["residual"] <= max(1e-14, 1e-12*tight["rhs_norm"])
     assert tight["velocity_max_error_m_s"] < loose["velocity_max_error_m_s"]
+
+
+@pytest.mark.parametrize("warm", [None, .99])
+def test_scaled_projection_uses_same_physical_residual_for_cold_and_warm_starts(warm):
+    from scripts.verify_hysing_pressure_amg import manufactured
+    from tensorfvm.twophase_gap.hysing_standard import HysingUnitScales
+
+    native = manufactured(8, "jacobi", initial_pressure_scale=warm)
+    scaled = manufactured(8, "jacobi", initial_pressure_scale=warm,
+                          unit_scales=HysingUnitScales(.25, 2.**20, 1024.))
+    assert scaled["converged"] and scaled["iterations"] == native["iterations"]
+    assert scaled["pressure_max_error_pa"] < 5e-9
+    assert scaled["velocity_max_error_m_s"] < 1e-10
+
+
+@pytest.mark.parametrize("atol", [-1., float("inf"), float("nan")])
+def test_projection_absolute_tolerance_requires_finite_nonnegative_value(atol):
+    from tensorfvm.two_phase_solver import TwoPhaseConfig
+
+    with pytest.raises(ValueError, match="projection_atol"):
+        TwoPhaseConfig(projection_atol=atol)
