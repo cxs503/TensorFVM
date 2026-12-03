@@ -1,0 +1,60 @@
+{
+  "cells_per_diameter": 8,
+  "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "rows": [
+    {
+      "model": "arithmetic",
+      "accepted_steps": 766,
+      "groups": {
+        "TP2D": {
+          "speed_rms_mm_s": 23.437336790899867,
+          "terminal_speed_error_mm_s": -16.785318034156255,
+          "skirt_symmetric_difference_cm2": 257.49361699653815,
+          "skirt_jaccard": 7.424331687097167e-05
+        },
+        "FreeLIFE": {
+          "speed_rms_mm_s": 19.83682342799789,
+          "terminal_speed_error_mm_s": -5.325968034156247,
+          "skirt_symmetric_difference_cm2": 250.60788308557693,
+          "skirt_jaccard": 0.06836133281114141
+        },
+        "MooNMD": {
+          "speed_rms_mm_s": 21.238803465293326,
+          "terminal_speed_error_mm_s": -13.14277459721308,
+          "skirt_symmetric_difference_cm2": 221.80621174623838,
+          "skirt_jaccard": 0.07448915814698613
+        }
+      }
+    },
+    {
+      "model": "plic_bounded",
+      "accepted_steps": 763,
+      "groups": {
+        "TP2D": {
+          "speed_rms_mm_s": 6.991189479526547,
+          "terminal_speed_error_mm_s": -6.412981585241784,
+          "skirt_symmetric_difference_cm2": 25.684255284906794,
+          "skirt_jaccard": 2.857000113543017e-16
+        },
+        "FreeLIFE": {
+          "speed_rms_mm_s": 6.082978739901802,
+          "terminal_speed_error_mm_s": 5.0463684147582235,
+          "skirt_symmetric_difference_cm2": 55.35863363419276,
+          "skirt_jaccard": 0.0016196965512334377
+        },
+        "MooNMD": {
+          "speed_rms_mm_s": 4.994335113338389,
+          "terminal_speed_error_mm_s": -2.7704381482986093,
+          "skirt_symmetric_difference_cm2": 25.630059207793654,
+          "skirt_jaccard": 0.0006320722328293761
+        }
+      }
+    }
+  ],
+  "bounded_unit_gate": false,
+  "bounded_peak_conversion_errors": {
+    "alpha": 0.0009357363984675571,
+    "velocity_m_s": 0.014321618202718392,
+    "pressure_Pa": 130.43130763023754
+  }
+}

@@ -6,6 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
+from tensorfvm.two_phase_solver import TwoPhaseSolver
 from tensorfvm.twophase_gap.hysing_gate import bubble_metrics, interface_geometry
 from tensorfvm.twophase_gap.hysing_standard import make_hysing_solver, reflect_hysing_half_fields
 if __package__:
@@ -18,10 +19,10 @@ else:
     from verify_hysing_reference_grid import cell_fractions
 
 
-def run(directory, case, n, width, end, *, pressure_link_energy_bound=None, terminal_shape=False, mirrored_half=False, curvature="height_parabola", raw_contours=False, pressure_parallel_paths=False, advect_material_slip=False):
+def run(directory, case, n, width, end, *, pressure_link_energy_bound=None, terminal_shape=False, mirrored_half=False, curvature="height_parabola", raw_contours=False, pressure_parallel_paths=False, advect_material_slip=False, solver_type=TwoPhaseSolver):
     if terminal_shape and (end != 3. or n % 8):
         raise ValueError("terminal outlines require t = 3 s and a grid aligned with the skirt cut")
-    solver = make_hysing_solver(case, n, "plic", exact_disc=True, material_momentum=True,
+    solver = make_hysing_solver(case, n, "plic", solver_type=solver_type, exact_disc=True, material_momentum=True,
                                 conservative_stress=True, harmonic_vertex=True, pressure_link_energy_bound=pressure_link_energy_bound,
                                 curvature=curvature, advect_material_slip=advect_material_slip, pressure_link_width=width, pressure_parallel_paths=pressure_parallel_paths,
                                 symmetry_half_domain=mirrored_half, plic_reflect_x_walls=mirrored_half,
