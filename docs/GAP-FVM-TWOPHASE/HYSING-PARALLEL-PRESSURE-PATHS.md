@@ -30,3 +30,23 @@ python -m pytest -q tests/test_plic_link_pressure.py
 ```
 
 [Layered and oblique face densities](artifacts/leg_hysing/parallel_pressure_paths.json) · [Both cases on four disk grids](artifacts/leg_hysing/parallel_disk_impulse.json)
+
+## A representable face mass when the dimensional reciprocal overflows
+
+Use liquid and gas densities of 1000 and 1 kg/m³ and multiply their numerical values by 2ᵉ, corresponding to a new computational density unit of 2⁻ᵉ kg/m³. Hold geometry fixed. For five layer fractions, both face placements and six binary exponents, compute the effective density as the reciprocal of the exact rational mean mobility and round the reference to the representable computational density before converting back.
+
+| Density exponent e | Finite positive face masses before | After |
+|---:|---:|---:|
+| −1050 | 0 / 10 | 10 / 10 |
+| −1025 | 4 / 10 | 10 / 10 |
+| −1010, 0, 995, 1013 | 40 / 40 | 40 / 40 |
+
+At the two smallest units of numerical density the former reciprocal could overflow even on a pure gas face. The calculation now factors out a power of two, integrates the relative mobilities, and restores the original density unit once. All 60 face masses are finite and positive. The largest relative discrepancy from the rounded rational reference is 2.23 × 10⁻¹⁶. The original oblique-face and layered reference archive is byte-identical after the change. These tests cover the face coefficient; the extreme exponents have no physical interpretation as different fluids.
+
+```bash
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+python scripts/verify_pressure_path_density_units.py --check-against "$d/parallel_path_density_units.json"
+```
+
+[Original failures at commit 280da864](artifacts/leg_hysing/parallel_path_density_units_before.json) · [Corrected coefficients and rounded exact references](artifacts/leg_hysing/parallel_path_density_units.json)

@@ -74,3 +74,16 @@ def test_parallel_strip_has_the_expected_pure_and_equal_density_limits(width):
     alpha = torch.rand((4,6), generator=torch.Generator().manual_seed(28), dtype=torch.float64)
     for face in pressure_strip_face_densities(alpha,5.,5.,width=width):
         torch.testing.assert_close(face, torch.full_like(face,5.))
+
+
+def test_equivalent_strip_mass_survives_a_subnormal_density_unit():
+    from scripts.verify_pressure_path_density_units import measure
+    rows = measure()
+    assert all(row["finite_positive"] for row in rows)
+    assert max(row["relative_error"] for row in rows) <= 4e-16
+
+
+def test_scaling_does_not_erase_a_representable_pure_low_density_phase():
+    alpha = torch.zeros((4,5),dtype=torch.float64)
+    for face in pressure_strip_face_densities(alpha,1e200,1e-200,width=1.):
+        torch.testing.assert_close(face,torch.full_like(face,1e-200),rtol=2e-15,atol=0.)
