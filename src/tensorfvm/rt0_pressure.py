@@ -67,7 +67,8 @@ def _subdivide(alpha, normal, cut, u, v, refinement):
     return fine_alpha, fine_normal, interpolate_faces(u), interpolate_faces(v.T).T
 
 
-def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_acceleration=(0., 0.), refinement=1):
+def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_acceleration=(0., 0.), refinement=1,
+                         face_force_density=None):
     """Project MAC velocities in the consistent RT0 kinetic energy on a square-cell grid.
 
     Supply zero outer normal velocity, liquid volume fractions and (gas, liquid)
@@ -76,6 +77,9 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
     pressure has zero cell mean. Optional integer refinement subdivides the
     pressure grid inside the original PLIC geometry, preserving the RT0 input
     field. Return parent face averages and parent cell-mean pressure.
+    Optional face_force_density supplies force per unit volume on the two
+    interior parent face arrays. Its work pairs with the parent face mean;
+    the transpose of that averaging lifts it to the refined momentum space.
     """
     u, v = np.asarray(u, dtype=float), np.asarray(v, dtype=float)
     alpha = torch.as_tensor(liquid_fraction, dtype=torch.float64, device="cpu").detach()
@@ -94,6 +98,13 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
         raise ValueError("body acceleration must have two finite components")
     if not np.isfinite([dt, spacing]).all() or min(dt, spacing) <= 0.:
         raise ValueError("time step and spacing must be positive and finite")
+
+    if face_force_density is not None:
+        fu, fv = (np.asarray(component, dtype=float) for component in face_force_density)
+        if fu.shape != (ny, nx - 1) or fv.shape != (ny - 1, nx):
+            raise ValueError("force density must match the two interior parent face arrays")
+        if not np.isfinite(fu).all() or not np.isfinite(fv).all():
+            raise ValueError("face force density must be finite")
 
     if isinstance(refinement, bool) or not isinstance(refinement, Integral) or refinement < 1:
         raise ValueError("refinement must be a positive integer")
@@ -116,6 +127,15 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
     mass = block_diag((mx, my[y_order][:, y_order]), format="csr")
     faces = np.r_[u[:, 1:-1].ravel(), v[1:-1].ravel()]
     momentum = mass @ faces + dt * np.r_[force[0] * fx.ravel(), force[1] * fy.T.ravel()]
+    if face_force_density is not None:
+        if refinement > 1:
+            # Fine cell area is parent area/r². Each coarse face mean uses
+            # 1/r per child. Their product requires r times the coarse load.
+            fine_u, fine_v = np.zeros_like(u), np.zeros_like(v)
+            fine_u[:, refinement:-1:refinement] = refinement * np.repeat(fu, refinement, axis=0)
+            fine_v[refinement:-1:refinement] = refinement * np.repeat(fv, refinement, axis=1)
+            fu, fv = fine_u[:, 1:-1], fine_v[1:-1]
+        momentum += (dt / rho.max()) * np.r_[fu.ravel(), fv.ravel()]
     curl = _vertex_curl(ny, nx)
     mass_curl = mass @ curl
     potential = spsolve((curl.T @ mass_curl).tocsc(), curl.T @ momentum)

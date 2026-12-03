@@ -8,7 +8,7 @@ import numpy as np
 from tensorfvm.rt0_pressure import project_rt0_velocity
 
 
-def independent_layer(u, v, h, dt, interface, densities, force):
+def independent_layer(u, v, h, dt, interface, densities, force, *, extra_load=None):
     ny, nx = u.shape[0], v.shape[1]
     ix, iy = np.full(u.shape, -1), np.full(v.shape, -1)
     nu = ny * (nx - 1)
@@ -36,6 +36,8 @@ def independent_layer(u, v, h, dt, interface, densities, force):
     # Physical pressure impulse q = dt p / h; bottom-left pressure is the datum.
     div = divergence[1:]
     matrix = np.block([[mass, -div.T], [-div, np.zeros((len(div), len(div)))]])
+    if extra_load is not None:
+        load += extra_load
     sol = np.linalg.solve(matrix, np.r_[mass @ w + dt * load, np.zeros(len(div))])
     p = np.r_[0., sol[nf:]].reshape(ny, nx) * h / dt
     return sol[:nf], p - p.mean(), mass
