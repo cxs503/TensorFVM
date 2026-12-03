@@ -48,6 +48,7 @@ def make_hysing_solver(
     pressure_link_width=None,
     material_fraction_rms_floor=0.,
     symmetry_half_domain=False,
+    plic_reflect_x_walls=False,
 ):
     """Initialize Hysing Case 1 or 2 at rest on a sealed rectangular MAC grid.
 
@@ -108,6 +109,7 @@ def make_hysing_solver(
         momentum_advection_scheme=scheme,
         record_plic_fluxes=record_plic_fluxes,
         plic_reconstruction=reconstruction,
+        plic_reflect_x_walls=plic_reflect_x_walls,
         plic_half_face_velocities=half_face_velocities,
         plic_linear_face_flux=linear_face_flux,
         directional_plic_momentum=directional_momentum,

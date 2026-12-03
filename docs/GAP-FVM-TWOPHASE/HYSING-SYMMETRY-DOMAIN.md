@@ -66,3 +66,31 @@ for c in 1 2; do for n in 8 16; do for mode in native phase momentum combined; d
   python scripts/verify_hysing_transport_symmetry.py reference-ff/src/assets/files/bubble2 --case "$c" --cpd "$n" --control "$mode" --check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/symmetry_transport_controls.json > /dev/null || exit 1
 done; done; done
 ```
+
+
+## Local reflected Youngs sidewalls
+
+Set `plic_reflect_x_walls=True` on the Hysing factory or two-phase configuration to reconstruct with even liquid-fraction ghosts at both impermeable x walls. The horizontal Youngs stencil reads the adjacent interior column at the wall. The original periodic stencil and zero wall-normal velocity remain the defaults. An open normal face or an incompatible reconstruction is rejected. The local method advances a single half tank with its original bounds repair and reductions. The scratch-tank phase control above carries the corresponding reductions out on a doubled mesh.
+
+Full-tank and external-reference velocities use the same three-second observation as above. The mirror column compares against the phase-only scratch control. All errors are signed and in mm/s.
+
+| Case | Cells/diameter | Steps | Local speed (m/s) | Local − mirror | Local − full tank | Local − TP2D |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 8 | 154 | 0.19385737 | +0.000698252 | +2.29061 | +0.0643696 |
+| 1 | 16 | 430 | 0.19608028 | -7.21678e-08 | +0.0172036 | +2.28728 |
+| 2 | 8 | 752 | 0.20164663 | -5.57409e-08 | +1.12381 | -15.1684 |
+| 2 | 16 | 2964 | 0.21038200 | -4.04643e-08 | -0.106506 | -6.433 |
+
+Paired SI and bubble-unit integrations passed all field thresholds for 4/4 at 0.5 s and 0/4 at 3 s. These audits have their own adaptive step sequence. Field maxima, first crossings, actual accepted times and physical observable errors are archived alongside the trajectories.
+
+[Grid and reference comparisons](artifacts/leg_hysing/local_wall_comparison.json) · [0.5 s unit audit](artifacts/leg_hysing/local_wall_units_0p5.json) · [0.5 s external references](artifacts/leg_hysing/local_wall_refs_0p5.json) · [3 s unit audit](artifacts/leg_hysing/local_wall_units_3.json) · [3 s external references](artifacts/leg_hysing/local_wall_refs_3.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+for c in 1 2; do for n in 8 16; do
+  python scripts/verify_hysing_symmetry_domain.py reference-ff/src/assets/files/bubble2 --case "$c" --cpd "$n" --reflect-x-walls --check-against "$d/local_wall_case${c}_${n}.json" > /dev/null || exit 1
+done; done
+python scripts/verify_hysing_units.py --duration 3 --vof-scheme plic --exact-disc --material-momentum --curvature height_parabola --conservative-stress --harmonic-vertex --right-angle-sidewalls --symmetry-half-domain --plic-reflect-x-walls --audit-fields --check-against "$d/local_wall_units_3.json" > /tmp/local-wall-units.json
+python scripts/compare_hysing_shape_units.py /tmp/local-wall-units.json reference-ff/src/assets/files/bubble2 --include-failed --check-against "$d/local_wall_refs_3.json"
+```
