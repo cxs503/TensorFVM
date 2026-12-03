@@ -1,5 +1,36 @@
 # How closely can one numerical field agree with all three Hysing terminal contours?
 
+
+## Time-integrated disagreement between reference trajectories
+
+For each of the three published histories interpolate speed, centroid and circularity on the union of original reference and solver knots, from 0.01 s to 3 s. The three reference groups have equal weight. Write their pointwise arithmetic mean as μ. The mean across groups of the time-averaged squared solver errors equals the time-averaged squared solver distance to μ plus the time-averaged reference variance. Integrate each linear segment's square exactly. Verify the variance independently from the three pairwise squared distances, and recover the pooled error from the individually archived group RMS values. The reference spread is a lower bound on this particular pooled misfit, without any assumption that the group mean is the true motion.
+
+| Case | Cells/diameter | Pressure link | Curvature | Pooled speed RMS (mm/s) | Reference RMS floor (mm/s) | Solver to mean (mm/s) |
+|---:|---:|---|---|---:|---:|---:|
+| 1 | 8 | arithmetic | nearest | 4.7682 | 0.2166 | 4.7633 |
+| 1 | 8 | one-cell strip | nearest | 3.2338 | 0.2166 | 3.2266 |
+| 1 | 16 | arithmetic | nearest | 1.8379 | 0.2166 | 1.8251 |
+| 1 | 16 | one-cell strip | nearest | 1.7278 | 0.2166 | 1.7141 |
+| 1 | 32 | arithmetic | nearest | 0.7608 | 0.2166 | 0.7294 |
+| 1 | 32 | one-cell strip | nearest | 0.5498 | 0.2166 | 0.5053 |
+| 2 | 8 | arithmetic | nearest | 21.5299 | 2.2409 | 21.4129 |
+| 2 | 16 | arithmetic | nearest | 5.0171 | 2.2409 | 4.4888 |
+| 2 | 32 | arithmetic | nearest | 4.0199 | 2.2409 | 3.3374 |
+| 2 | 24 | arithmetic | nearest | 3.2700 | 2.2409 | 2.3815 |
+| 2 | 8 | arithmetic | weighted | 21.4437 | 2.2409 | 21.3263 |
+| 2 | 16 | arithmetic | weighted | 4.7425 | 2.2409 | 4.1797 |
+| 2 | 32 | arithmetic | weighted | 4.3443 | 2.2409 | 3.7218 |
+
+Case 1 uses the complete tank. Case 2 here uses the mirrored half-tank. From 24 to 32 cells per diameter the nearest-frame Case 2 speed moves farther from the reference mean. In Case 1 at 32 cells per diameter, using the finite-width pressure link reduces the solver-to-mean speed RMS. The machine-readable archive also gives the centroid and circularity budgets.
+
+[Thirteen trajectories and their squared-error budgets](artifacts/leg_hysing/three_reference_trajectory_spread.json) · [Original groups, material cases and reference files](HYSING-FEATFLOW.md)
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+python scripts/verify_hysing_trajectory_spread.py reference-ff/src/assets/files/bubble2 "$d/case1_three_grid_plic_pressure_histories.json" "$d/half_tank_three_grid_case2.json" "$d/half_tank_case2_24.json" "$d/weighted_frame_half_histories.json" --check-against "$d/three_reference_trajectory_spread.json"
+```
+
 Project the three original contours to identical finite-volume cells, including the two cell-centred first moments. For each scalar coordinate the median minimizes the sum of absolute differences to TP2D, FreeLIFE and MooNMD. Sum these minima and divide by three to obtain the smallest mean L1 error possible for independently chosen coordinates. The area median is a valid fraction field; imposing the benchmark gas mass, the interface dynamics or joint feasibility of both moments may increase the minimum. Independently, half the largest pairwise L1 distance bounds the worst-group error from below by the triangle inequality.
 
 The last two columns give the actual three-reference mean L1 minus the median lower bound on the same grid. They use the two feedback branches with matched donor momentum from 2.95 to 3 s. This comparison measures simultaneous agreement with the three published fields. It does not assign probabilities to reference solutions. [Published field checksums and pair distances](artifacts/leg_hysing/reference_l1_spread.json) · [Actual solver errors](HYSING-COUPLED-MOMENT-FEEDBACK.md)
