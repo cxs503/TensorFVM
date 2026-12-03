@@ -1,0 +1,108 @@
+[
+  {
+    "cells_per_diameter": 8,
+    "unit_gate": false,
+    "peak_conversion_errors": {
+      "alpha": 0.0009357363984675571,
+      "velocity_m_s": 0.014321618202718392,
+      "pressure_Pa": 130.43130763023754
+    },
+    "groups": {
+      "TP2D": {
+        "arithmetic": {
+          "speed_rms_mm_s": 23.437336790899867,
+          "terminal_offset_mm_s": -16.785318034156255,
+          "skirt_difference_cm2": 257.49361699653815,
+          "skirt_jaccard": 7.424331687097167e-05
+        },
+        "plic_bounded": {
+          "speed_rms_mm_s": 6.991189479526547,
+          "terminal_offset_mm_s": -6.412981585241784,
+          "skirt_difference_cm2": 25.684255284906794,
+          "skirt_jaccard": 2.857000113543017e-16
+        }
+      },
+      "FreeLIFE": {
+        "arithmetic": {
+          "speed_rms_mm_s": 19.83682342799789,
+          "terminal_offset_mm_s": -5.325968034156247,
+          "skirt_difference_cm2": 250.60788308557693,
+          "skirt_jaccard": 0.06836133281114141
+        },
+        "plic_bounded": {
+          "speed_rms_mm_s": 6.082978739901802,
+          "terminal_offset_mm_s": 5.0463684147582235,
+          "skirt_difference_cm2": 55.35863363419276,
+          "skirt_jaccard": 0.0016196965512334377
+        }
+      },
+      "MooNMD": {
+        "arithmetic": {
+          "speed_rms_mm_s": 21.238803465293326,
+          "terminal_offset_mm_s": -13.14277459721308,
+          "skirt_difference_cm2": 221.80621174623838,
+          "skirt_jaccard": 0.07448915814698613
+        },
+        "plic_bounded": {
+          "speed_rms_mm_s": 4.994335113338389,
+          "terminal_offset_mm_s": -2.7704381482986093,
+          "skirt_difference_cm2": 25.630059207793654,
+          "skirt_jaccard": 0.0006320722328293761
+        }
+      }
+    }
+  },
+  {
+    "cells_per_diameter": 16,
+    "unit_gate": false,
+    "peak_conversion_errors": {
+      "alpha": 0.37139845084131146,
+      "velocity_m_s": 0.3110242671412966,
+      "pressure_Pa": 6113.869014531891
+    },
+    "groups": {
+      "TP2D": {
+        "arithmetic": {
+          "speed_rms_mm_s": 5.784088119890696,
+          "terminal_offset_mm_s": -6.2912036468277535,
+          "skirt_difference_cm2": 45.859584311317406,
+          "skirt_jaccard": 0.20970158983400364
+        },
+        "plic_bounded": {
+          "speed_rms_mm_s": 4.519547918114456,
+          "terminal_offset_mm_s": 9.099308752929913,
+          "skirt_difference_cm2": 22.052774074452635,
+          "skirt_jaccard": 1.5173895500777112e-15
+        }
+      },
+      "FreeLIFE": {
+        "arithmetic": {
+          "speed_rms_mm_s": 4.922345886940357,
+          "terminal_offset_mm_s": 5.168146353172254,
+          "skirt_difference_cm2": 97.04222096752403,
+          "skirt_jaccard": 0.015264708519843483
+        },
+        "plic_bounded": {
+          "speed_rms_mm_s": 8.107809507257251,
+          "terminal_offset_mm_s": 20.55865875292992,
+          "skirt_difference_cm2": 51.90677172846346,
+          "skirt_jaccard": 1.7485398568339149e-15
+        }
+      },
+      "MooNMD": {
+        "arithmetic": {
+          "speed_rms_mm_s": 4.211267766111718,
+          "terminal_offset_mm_s": -2.648660209884579,
+          "skirt_difference_cm2": 70.17501516390598,
+          "skirt_jaccard": 4.3098841172050353e-16
+        },
+        "plic_bounded": {
+          "speed_rms_mm_s": 5.3321739546278595,
+          "terminal_offset_mm_s": 12.741852189873088,
+          "skirt_difference_cm2": 22.030998586995988,
+          "skirt_jaccard": 1.6474993997733888e-15
+        }
+      }
+    }
+  }
+]
