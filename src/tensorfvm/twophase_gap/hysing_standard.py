@@ -7,6 +7,7 @@ from numbers import Integral
 import torch
 
 from ..two_phase_solver import GridConfig, TwoPhaseConfig, TwoPhaseSolver
+from ..two_phase_vof import TwoPhaseProperties
 from .hysing_gate import HysingCase, bubble_metrics
 
 
@@ -22,6 +23,16 @@ class HysingUnitScales:
         if not all(math.isfinite(x) and x > 0 for x in
                    (self.length_m, self.velocity_m_s, self.density_kg_m3)):
             raise ValueError("unit scales must be positive and finite")
+
+
+def hysing_si_materials(case_number):
+    """Return Table I phase properties in SI before any unit conversion."""
+    if case_number not in (1, 2):
+        raise ValueError("Hysing case must be 1 or 2")
+    gas_density, gas_viscosity, sigma = (
+        (100.0, 1.0, 24.5) if case_number == 1 else (1.0, 0.1, 1.96)
+    )
+    return TwoPhaseProperties(1000., gas_density, 10., gas_viscosity, sigma, True)
 
 
 def make_hysing_solver(
@@ -97,13 +108,11 @@ def make_hysing_solver(
         raise ValueError("a half-domain run requires at least two cells per diameter")
     # Hysing et al. 2009, Table I, DOI 10.1002/fld.1934. The common scales
     # are bubble diameter, liquid density, and the gravity velocity sqrt(gD).
-    diameter, gravity, liquid_density, liquid_viscosity = 0.5, 0.98, 1000.0, 10.0
-    gas_density, gas_viscosity, sigma = (
-        (100.0, 1.0, 24.5) if case_number == 1 else (1.0, 0.1, 1.96)
-    )
+    diameter, gravity = 0.5, 0.98
+    materials = hysing_si_materials(case_number)
     speed = math.sqrt(gravity * diameter)
     length, density, velocity = (
-        (diameter, liquid_density, speed) if bubble_units else (1.0, 1.0, 1.0)
+        (diameter, materials.rho_liquid, speed) if bubble_units else (1.0, 1.0, 1.0)
     )
     if unit_scales is not None:
         if bubble_units:
@@ -163,11 +172,11 @@ def make_hysing_solver(
         # In two dimensions cell area times divergence divided by dt scales as U².
         projection_atol=TwoPhaseConfig.projection_atol / velocity**2,
         stress_reconstruction=stress_reconstruction,
-        rho_liquid=liquid_density / density,
-        rho_gas=gas_density / density,
-        mu_liquid=liquid_viscosity / (density * velocity * length),
-        mu_gas=gas_viscosity / (density * velocity * length),
-        sigma=sigma / (density * velocity**2 * length),
+        rho_liquid=materials.rho_liquid / density,
+        rho_gas=materials.rho_gas / density,
+        mu_liquid=materials.mu_liquid / (density * velocity * length),
+        mu_gas=materials.mu_gas / (density * velocity * length),
+        sigma=materials.sigma / (density * velocity**2 * length),
         gravity=gravity * length / velocity**2,
         surface_tension=surface_tension,
         momentum_advection=True,

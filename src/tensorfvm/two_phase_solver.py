@@ -1995,6 +1995,9 @@ class TwoPhaseSolver:
         """MAC field used for total volume transfer in material momentum advection."""
         return u, v
 
+    def _material_transport_densities(self):
+        return self.tp.rho_gas, self.tp.rho_liquid
+
     def _plic_momentum_increment(self, u, v, dt, rho_u, rho_v):
         """Transport tangential and normal velocities on their MAC dual cells.
 
@@ -2003,9 +2006,9 @@ class TwoPhaseSolver:
         terms and assigns any PLIC density correction the local velocity.
         All fluxes are integrated over the step per unit cell volume.
         """
-        liquid, gas = self.tp.rho_liquid, self.tp.rho_gas
         gx, gy = self.plic_flux_ledger["gas_flux_x"], self.plic_flux_ledger["gas_flux_y"]
         if self.tp.momentum_advection_scheme == "plic_material_fct":
+            gas, liquid = self._material_transport_densities()
             from .material_momentum import phase_increment
             ledger = self.plic_flux_ledger
             forward = (None, None)
@@ -2031,6 +2034,7 @@ class TwoPhaseSolver:
                 self._material_slip = next_u_slip, next_v_slip
                 return du, dv
             return reconstruct(u, 1, *args, **options), reconstruct(v, 0, *args, **options)
+        liquid, gas = self.tp.rho_liquid, self.tp.rho_gas
         mx = liquid * (u * (dt/self.dx) - gx) + gas * gx
         my = liquid * (v * (dt/self.dy) - gy) + gas * gy
 
