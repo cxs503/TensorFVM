@@ -116,3 +116,28 @@ export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_hysing_face_impulse_control.py --face-order 16 --check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/initial_acceleration_face_controls.json
 python -m pytest -q tests/test_hysing_face_impulse_control.py
 ```
+
+## Interface-resolved density on pressure links
+
+Isolate the first gravity-only projection in the closed rectangular tank. On each centre-to-centre segment use β = 1/[ρg + (ρl−ρg) f], where f is the length fraction in liquid. Compare the conventional two-cell arithmetic fraction to a PLIC estimate assembled from both half-segments and an independent analytic circular chord. All three closures use the same sealed conservative divergence and face pressure gradient. Use a sparse direct solve with a pinned gauge and one flux-residual correction. Compare the baseline face accelerations with the production MAC step before evaluating the alternative closures against the finite-box two-fluid potential.
+
+| Case | Cells/diameter | Arithmetic rim RMS | PLIC rim RMS | Circle rim RMS | PLIC core RMS |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 8 | 0.46080 | 0.31318 | 0.31459 | 0.06532 |
+| 1 | 16 | 0.36741 | 0.21179 | 0.21156 | 0.01733 |
+| 1 | 32 | 0.26873 | 0.17247 | 0.17289 | 0.01272 |
+| 1 | 64 | 0.19483 | 0.12028 | 0.11981 | 0.00584 |
+| 2 | 8 | 0.86835 | 0.41826 | 0.41841 | 0.11216 |
+| 2 | 16 | 0.68542 | 0.27292 | 0.27289 | 0.02819 |
+| 2 | 32 | 0.52983 | 0.23039 | 0.23038 | 0.02132 |
+| 2 | 64 | 0.35748 | 0.17926 | 0.17922 | 0.01255 |
+
+Errors are acceleration vector RMS in m/s². At every tested mesh the PLIC segment density decreases both core and rim errors in both cases. At 64 cells in Case 2 the rim error falls from 0.35748 to 0.17926 m/s². The exact circle gives 0.17922 m/s². This study measures an instantaneous pressure operator on a stationary interface. Applicability to coupled moving interfaces requires independent transport, capillary-balance and time-history checks.
+
+[Per-grid core and rim errors, production cross-checks and acceleration divergence](artifacts/leg_hysing/initial_cut_link_projection.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python scripts/verify_hysing_cut_link_projection.py --check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/initial_cut_link_projection.json
+python -m pytest -q tests/test_hysing_cut_link_projection.py
+```
