@@ -137,3 +137,32 @@ python scripts/check_hysing_evolving_moment_bands.py evolving-32.json
 ```
 
 The [covariance-weight experiment](HYSING-CENTROID-BAND-WEIGHT.md) tests how the centroid strip weight changes signed face transfer on these three grids.
+
+## Average the terminal velocity over each independent gas outline
+
+At 3 s freeze the native Case 2 MAC velocity. Apply the same bilinear velocity interpolant to the simulated Youngs PLIC gas and to each original independent polygon. The PLIC mixed moment uses closed triangle and trapezoid formulas. The polygon reference integrates the mixed moment with two-point Gauss quadrature on slabs split at grid and edge crossings. Reassembling the cell moments into the domain integral of (x − 0.473 m)(y − 1.131 m) agrees with signed triangle integration of each original outline to within 1.3 × 10⁻¹⁷ m⁴ on all three grids. The polygon-weighted observation uses the simulated velocity at all points. Published rise speeds use each group’s own solution.
+
+| Cells/diameter | Group | Simulated gas (m/s) | Original outline on same field (m/s) | Published (m/s) | Outline-weighted minus published (mm/s) |
+|---:|---|---:|---:|---:|---:|
+| 16 | TP2D | 0.2092888 | 0.2258959 | 0.2168150 | +9.0809 |
+| 16 | FreeLIFE | 0.2092888 | 0.2225580 | 0.2053557 | +17.2023 |
+| 16 | MooNMD | 0.2092888 | 0.2172698 | 0.2131725 | +4.0973 |
+| 32 | TP2D | 0.2188307 | 0.2223341 | 0.2168150 | +5.5191 |
+| 32 | FreeLIFE | 0.2188307 | 0.2177820 | 0.2053557 | +12.4264 |
+| 32 | MooNMD | 0.2188307 | 0.2139182 | 0.2131725 | +0.7458 |
+| 64 | TP2D | 0.2180400 | 0.2178690 | 0.2168150 | +1.0540 |
+| 64 | FreeLIFE | 0.2180400 | 0.2126812 | 0.2053557 | +7.3255 |
+| 64 | MooNMD | 0.2180400 | 0.2083690 | 0.2131725 | -4.8035 |
+
+At 64 cells per diameter, replacing the simulated gas by the FreeLIFE outline reduces the speed discrepancy from +12.6843 to +7.3255 mm/s. The change crosses zero for MooNMD, from +4.8675 to −4.8035 mm/s. The simulated-gas bilinear and affine observations differ by about 0.000019 mm/s on this mesh. These measurements isolate the effect of the observation region on a fixed numerical field. They do not recover any group’s original velocity field. [Source digests, affine controls and signed discrepancies](artifacts/leg_hysing/bilinear_terminal_contours.json)
+
+Use the pinned FEATFLOW files and the from-rest solver setup above.
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python -m pytest -q tests/test_bilinear_plic_observation.py
+python scripts/check_hysing_polygon_xy.py "$FEATFLOW"
+for n in 16 32 64; do
+  python scripts/verify_hysing_bilinear_contours.py "$FEATFLOW" --cpd "$n" --check-archive || exit 1
+done
+```

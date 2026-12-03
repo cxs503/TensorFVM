@@ -93,11 +93,13 @@ def cell_fractions(traces, nx, ny, dx, dy):
     return torch.from_numpy(gas.clip(0., 1.))
 
 
-def polygon_cell_moments(traces, nx, ny, dx, dy):
-    """Integrate gas area and centred unit-cell first moments of native polygons."""
+def polygon_cell_moments(traces, nx, ny, dx, dy, *, include_xy=False):
+    """Integrate gas area, centred first moments and optionally their xy product integral."""
     centres = (np.arange(nx)+.5)*dx
     gas = np.zeros((ny,nx))
     moments = np.zeros((ny,nx,2))
+    if include_xy:
+        xy = np.zeros_like(gas)
     for j,lower,upper,left,right in reference_slabs(traces,ny,dx,dy):
         half = .5*(upper-lower)
         # Integrate in cell-centred coordinates. Adding a Gauss offset to a
@@ -110,7 +112,10 @@ def polygon_cell_moments(traces, nx, ny, dx, dy):
             gas[j] += area
             moments[j,:,0] += area*(.5*(lo+hi))/dx
             moments[j,:,1] += area*(local_y+delta)/dy
-    return torch.from_numpy(gas.clip(0.,1.)),torch.from_numpy(moments)
+            if include_xy:
+                xy[j] += area*(.5*(lo+hi)/dx)*((local_y+delta)/dy)
+    result = torch.from_numpy(gas.clip(0.,1.)), torch.from_numpy(moments)
+    return (*result, torch.from_numpy(xy)) if include_xy else result
 
 
 def polygon_face_apertures(traces, nx, ny, dx, dy):

@@ -270,12 +270,13 @@ def cut_area(n1, n2, c) -> torch.Tensor:
     return torch.where(major > 0, area, (c > 0).to(c.dtype))
 
 
-def cut_centered_moments(fraction, normal):
+def cut_centered_moments(fraction, normal, *, include_xy=False):
     """First area moments about the unit-cell centre for the occupied PLIC half-plane.
 
     The unit square has area one. Its occupied side satisfies n·x <= c, with
     c determined by the supplied fraction. Return integrals of (x-.5,y-.5)
     over that side, in unit-cell coordinates, without dividing by its area.
+    With include_xy also return the centred xy product integral as a second tensor.
     """
     validate_alpha(fraction)
     if normal.shape != (*fraction.shape, 2):
@@ -299,8 +300,18 @@ def cut_centered_moments(fraction, normal):
     across = torch.where(triangle, small*(minor_leg/3. - .5), -slope/12.)
     # The reflected complement has the same centred moments as the small cut.
     x_major = nx.abs() >= ny.abs()
-    return torch.stack((nx.sign()*torch.where(x_major, along, across),
-                        ny.sign()*torch.where(x_major, across, along)), dim=-1)
+    first = torch.stack((nx.sign()*torch.where(x_major, along, across),
+                         ny.sign()*torch.where(x_major, across, along)), dim=-1)
+    if not include_xy:
+        return first
+    # For a triangle E[uv] = a*b/12 on intercepts a,b. For the
+    # trapezoid integrate (v-.5)*(width²-width)/2 over the full height.
+    triangular_xy = small * (.25 - (major_leg + minor_leg)/6. + major_leg*minor_leg/12.)
+    xy = torch.where(triangle, triangular_xy, slope*(.5-small)/12.)
+    # Reflecting either coordinate reverses the sign. A 180-degree
+    # rotation preserves the product, and the full cell integral is zero.
+    xy = nx.sign()*ny.sign()*torch.where(alpha > .5, -xy, xy)
+    return first, xy
 
 
 def _pad_replicate(a: torch.Tensor) -> torch.Tensor:
