@@ -1,5 +1,7 @@
 # Converting the Hysing bubble observables back to SI
 
+[Density-unit stress test and analytical atmospheric column](HYSING-DENSITY-BASE.md)
+
 Use the 1 m × 2 m tank with a radius 0.25 m disk centered at (0.5, 0.5) m. Use free-slip vertical walls, no-slip horizontal walls, zero initial velocity and the two published material sets. The liquid density is 1000 kg/m³, viscosity 10 Pa·s and downward gravitational acceleration 0.98 m/s². Case 1 uses gas density 100 kg/m³, gas viscosity 1 Pa·s and surface tension 24.5 N/m. Case 2 uses 1 kg/m³, 0.1 Pa·s and 1.96 N/m respectively. [Hysing et al., Table I](https://doi.org/10.1002/fld.1934).
 
 Independent dimensional scales follow from D = 0.5 m and U = √(gD) = 0.7 m/s. The clock is D/U = 5/7 s, the pressure scale is 490 Pa and the dynamic viscosity scale is 350 Pa·s. Both cases have Re = 35. Using the paper's liquid-density convention, Eo = ρₗgD²/σ is 10 or 125. Multiply dimensionless area by D², each centroid coordinate by D, and rise velocity by U. Circularity, the perimeter of an equal-area circle divided by the measured perimeter, has unit scale. For the exact initial disk the area is π/16 m² and the centroid height is 0.5 m.

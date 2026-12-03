@@ -29,3 +29,27 @@ def test_explicit_units_restore_si_trajectory():
     for row, baseline in zip(actual, expected):
         assert row["bracket_s"] == pytest.approx(baseline["bracket_s"], abs=1e-14)
         assert row["signed_errors"] == pytest.approx(baseline["signed_errors"], abs=1e-12)
+
+
+def test_density_rescaling_in_atmospheric_column_and_viscous_time_step():
+    import torch
+    from tensorfvm.two_phase_solver import GridConfig, TwoPhaseConfig, TwoPhaseSolver
+
+    scale = 2. ** 40
+    solver = TwoPhaseSolver(GridConfig(nx=4, ny=8), TwoPhaseConfig(
+        enabled=True, top_atmosphere=True, rho_liquid=1000./scale, rho_gas=1./scale,
+        mu_liquid=10./scale, mu_gas=.1/scale, surface_tension=False,
+    ))
+    solver.set_alpha(torch.zeros_like(solver.alpha))
+    expected_dt = .2 * min(solver.dx, solver.dy)**2 / .1
+    assert solver.stable_time_step(viscous_safety=.2) == pytest.approx(expected_dt)
+    # Uniform tentative downward velocity above the bottom face is exactly the
+    # gradient of a linear hydrostatic pressure with zero atmospheric face value.
+    v = torch.full_like(solver.v, -.01)
+    v[0] = 0.
+    p = solver._projection_pressure(solver.u, v, .01)
+    y = (torch.arange(solver.ny, dtype=p.dtype) + .5) * solver.dy
+    expected = (solver.ny * solver.dy - y)[:, None].expand_as(p)
+    torch.testing.assert_close(scale * p, expected, atol=1e-9, rtol=1e-9)
+    u, v = solver._velocity_correction(solver.u, v, p, .01)
+    assert max(u.abs().max(), v.abs().max()) < 1e-10
