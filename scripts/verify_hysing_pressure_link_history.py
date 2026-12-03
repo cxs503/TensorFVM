@@ -19,10 +19,10 @@ else:
     from verify_hysing_reference_grid import cell_fractions
 
 
-def run(directory, case, n, width, end, *, pressure_link_energy_bound=None, terminal_shape=False, mirrored_half=False, curvature="height_parabola", raw_contours=False, pressure_parallel_paths=False, advect_material_slip=False, relative_material_momentum=False, solver_type=TwoPhaseSolver):
+def run(directory, case, n, width, end, *, pressure_link_energy_bound=None, terminal_shape=False, mirrored_half=False, curvature="height_parabola", raw_contours=False, pressure_parallel_paths=False, advect_material_slip=False, relative_material_momentum=False, solver_type=TwoPhaseSolver, transport_reconstruction="youngs", compare_shape_reconstructions=False):
     if terminal_shape and (end != 3. or n % 8):
         raise ValueError("terminal outlines require t = 3 s and a grid aligned with the skirt cut")
-    solver = make_hysing_solver(case, n, "plic", solver_type=solver_type, exact_disc=True, material_momentum=True,
+    solver = make_hysing_solver(case, n, "plic", solver_type=solver_type, reconstruction=transport_reconstruction, exact_disc=True, material_momentum=True,
                                 conservative_stress=True, harmonic_vertex=True, pressure_link_energy_bound=pressure_link_energy_bound,
                                 curvature=curvature, advect_material_slip=advect_material_slip, pressure_link_width=width, pressure_parallel_paths=pressure_parallel_paths,
                                 symmetry_half_domain=mirrored_half, plic_reflect_x_walls=mirrored_half,
@@ -45,6 +45,7 @@ def run(directory, case, n, width, end, *, pressure_link_energy_bound=None, term
         solver.step(min(solver.stable_time_step(), end-solver.time))
     tables, digests = {}, {}
     shapes = {}
+    elvira_shapes = {}
     for group, table, contours, hashes in records(directory, case):
         tables[group] = table
         digests[group] = hashes
@@ -52,6 +53,9 @@ def run(directory, case, n, width, end, *, pressure_link_energy_bound=None, term
             fraction = cell_fractions(contours, alpha.shape[1], alpha.shape[0], solver.dx, solver.dy)
             common = common_with_reference(alpha, solver.dx, solver.dy, contours)
             shapes[group] = overlap_metrics(1.-alpha, fraction, common, solver.dx, solver.dy)
+            if compare_shape_reconstructions:
+                elvira_overlap = common_with_reference(alpha, solver.dx, solver.dy, contours, reconstruction="elvira")
+                elvira_shapes[group] = overlap_metrics(1.-alpha, fraction, elvira_overlap, solver.dx, solver.dy)
     # All three groups cover 0.01 s. Include that instant explicitly in
     # the numerical trajectory before comparing on the union of time knots.
     start = .01
@@ -60,6 +64,10 @@ def run(directory, case, n, width, end, *, pressure_link_energy_bound=None, term
     index = int(np.searchsorted(times, start, side="right"))
     errors = integrated_history_errors([start, *times[index:]], [first, *observations[index:]], tables)
     extras = {"terminal_shape": shapes} if terminal_shape else {}
+    if elvira_shapes:
+        extras["terminal_shape_elvira"] = elvira_shapes
+    if transport_reconstruction != "youngs":
+        extras["transport_reconstruction"] = transport_reconstruction
     if relative_material_momentum:
         extras["relative_material_momentum"] = True
     if advect_material_slip:
