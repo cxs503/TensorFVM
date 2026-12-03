@@ -32,6 +32,9 @@ def summarize(report, directory):
                 raise ValueError(f"{name} does not cover {t} s")
             values = {}
             for col, field in enumerate(("volume", "circularity", "yc", "rise_velocity"), 1):
+                if field == "volume" and not np.any(history[:, col]):
+                    values[field] = dict(reference=None, si_minus_reference=None, unit=observations[field]["unit"])
+                    continue
                 ref = float(np.interp(t, history[:, 0], history[:, col]))
                 values[field] = dict(reference=ref, si_minus_reference=observations[field]["si"] - ref,
                                      unit=observations[field]["unit"])
