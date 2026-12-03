@@ -1,0 +1,575 @@
+{
+  "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "runs": [
+    {
+      "case": 1,
+      "cpd": 48,
+      "pressure_link_width": null,
+      "curvature": "height_parabola",
+      "mirrored_half": false,
+      "groups": {
+        "TP2D": {
+          "files_sha256": {
+            "c1g1l7.txt": "4eef7d53ba2766c6250e31ec28c82ce3c16b33f1cc7d6d596fce7efa6c63f6ca",
+            "c1g1l7s.txt": "bff00b6ce66ec3d34f4c8ef318762fc5902dd4445006bb65927d776aa0b1115c"
+          },
+          "polygon": 0.9206439197452793,
+          "raw_half_fraction": 0.9182391292369299,
+          "production": 0.921936206504707,
+          "production_at_length_unit_2pow48_m": 0.921936206504707,
+          "published": 0.920648,
+          "solver": 0.9212071040078719,
+          "matched_difference": -0.0007291024968351101,
+          "production_minus_polygon": 0.0012922867594277188,
+          "polygon_minus_published": -4.0802547207619e-06,
+          "solver_minus_published": 0.0005591040078718468
+        },
+        "FreeLIFE": {
+          "files_sha256": {
+            "c1g2l3.txt": "d7a5cd18a2d3ce329c2906bf2cfa9762b3cb13d61370ed0d0cf1af9a9b7be4d8",
+            "c1g2l3s.txt": "1c97ab040bce0e23538cea001b1bc203bc9924de8f7db5962cb3668154df1e15"
+          },
+          "polygon": 0.9201508451539866,
+          "raw_half_fraction": 0.917396703129001,
+          "production": 0.9214862632299997,
+          "production_at_length_unit_2pow48_m": 0.9214862632299997,
+          "published": 0.92015725,
+          "solver": 0.9212071040078719,
+          "matched_difference": -0.00027915922212784494,
+          "production_minus_polygon": 0.0013354180760131173,
+          "polygon_minus_published": -6.404846013441379e-06,
+          "solver_minus_published": 0.001049854007871831
+        },
+        "MooNMD": {
+          "files_sha256": {
+            "c1g3l4.txt": "b738b47f3f426bf05f75c7af55125e0bf9074e8bd05f9865d0231ec6fe349c12",
+            "c1g3l4s.txt": "973a74e58202a6e8070adebccb9433219a7f1f1680462d3a5c9d717554582ff6"
+          },
+          "polygon": 0.9207828669719781,
+          "raw_half_fraction": 0.9187021076447723,
+          "production": 0.922077565123268,
+          "production_at_length_unit_2pow48_m": 0.922077565123268,
+          "published": 0.9207067516231195,
+          "solver": 0.9212071040078719,
+          "matched_difference": -0.0008704611153961261,
+          "production_minus_polygon": 0.001294698151289908,
+          "polygon_minus_published": 7.611534885854088e-05,
+          "solver_minus_published": 0.0005003523847523228
+        }
+      }
+    },
+    {
+      "case": 1,
+      "cpd": 48,
+      "pressure_link_width": null,
+      "curvature": "height_weighted_parabola",
+      "mirrored_half": false,
+      "groups": {
+        "TP2D": {
+          "files_sha256": {
+            "c1g1l7.txt": "4eef7d53ba2766c6250e31ec28c82ce3c16b33f1cc7d6d596fce7efa6c63f6ca",
+            "c1g1l7s.txt": "bff00b6ce66ec3d34f4c8ef318762fc5902dd4445006bb65927d776aa0b1115c"
+          },
+          "polygon": 0.9206439197452793,
+          "raw_half_fraction": 0.9182391292369299,
+          "production": 0.921936206504707,
+          "production_at_length_unit_2pow48_m": 0.921936206504707,
+          "published": 0.920648,
+          "solver": 0.9212187868878275,
+          "matched_difference": -0.0007174196168794333,
+          "production_minus_polygon": 0.0012922867594277188,
+          "polygon_minus_published": -4.0802547207619e-06,
+          "solver_minus_published": 0.0005707868878275235
+        },
+        "FreeLIFE": {
+          "files_sha256": {
+            "c1g2l3.txt": "d7a5cd18a2d3ce329c2906bf2cfa9762b3cb13d61370ed0d0cf1af9a9b7be4d8",
+            "c1g2l3s.txt": "1c97ab040bce0e23538cea001b1bc203bc9924de8f7db5962cb3668154df1e15"
+          },
+          "polygon": 0.9201508451539866,
+          "raw_half_fraction": 0.917396703129001,
+          "production": 0.9214862632299997,
+          "production_at_length_unit_2pow48_m": 0.9214862632299997,
+          "published": 0.92015725,
+          "solver": 0.9212187868878275,
+          "matched_difference": -0.0002674763421721682,
+          "production_minus_polygon": 0.0013354180760131173,
+          "polygon_minus_published": -6.404846013441379e-06,
+          "solver_minus_published": 0.0010615368878275078
+        },
+        "MooNMD": {
+          "files_sha256": {
+            "c1g3l4.txt": "b738b47f3f426bf05f75c7af55125e0bf9074e8bd05f9865d0231ec6fe349c12",
+            "c1g3l4s.txt": "973a74e58202a6e8070adebccb9433219a7f1f1680462d3a5c9d717554582ff6"
+          },
+          "polygon": 0.9207828669719781,
+          "raw_half_fraction": 0.9187021076447723,
+          "production": 0.922077565123268,
+          "production_at_length_unit_2pow48_m": 0.922077565123268,
+          "published": 0.9207067516231195,
+          "solver": 0.9212187868878275,
+          "matched_difference": -0.0008587782354404494,
+          "production_minus_polygon": 0.001294698151289908,
+          "polygon_minus_published": 7.611534885854088e-05,
+          "solver_minus_published": 0.0005120352647079995
+        }
+      }
+    },
+    {
+      "case": 1,
+      "cpd": 48,
+      "pressure_link_width": 1.0,
+      "curvature": "height_parabola",
+      "mirrored_half": false,
+      "groups": {
+        "TP2D": {
+          "files_sha256": {
+            "c1g1l7.txt": "4eef7d53ba2766c6250e31ec28c82ce3c16b33f1cc7d6d596fce7efa6c63f6ca",
+            "c1g1l7s.txt": "bff00b6ce66ec3d34f4c8ef318762fc5902dd4445006bb65927d776aa0b1115c"
+          },
+          "polygon": 0.9206439197452793,
+          "raw_half_fraction": 0.9182391292369299,
+          "production": 0.921936206504707,
+          "production_at_length_unit_2pow48_m": 0.921936206504707,
+          "published": 0.920648,
+          "solver": 0.9209340660090284,
+          "matched_difference": -0.001002140495678594,
+          "production_minus_polygon": 0.0012922867594277188,
+          "polygon_minus_published": -4.0802547207619e-06,
+          "solver_minus_published": 0.0002860660090283629
+        },
+        "FreeLIFE": {
+          "files_sha256": {
+            "c1g2l3.txt": "d7a5cd18a2d3ce329c2906bf2cfa9762b3cb13d61370ed0d0cf1af9a9b7be4d8",
+            "c1g2l3s.txt": "1c97ab040bce0e23538cea001b1bc203bc9924de8f7db5962cb3668154df1e15"
+          },
+          "polygon": 0.9201508451539866,
+          "raw_half_fraction": 0.917396703129001,
+          "production": 0.9214862632299997,
+          "production_at_length_unit_2pow48_m": 0.9214862632299997,
+          "published": 0.92015725,
+          "solver": 0.9209340660090284,
+          "matched_difference": -0.0005521972209713288,
+          "production_minus_polygon": 0.0013354180760131173,
+          "polygon_minus_published": -6.404846013441379e-06,
+          "solver_minus_published": 0.0007768160090283471
+        },
+        "MooNMD": {
+          "files_sha256": {
+            "c1g3l4.txt": "b738b47f3f426bf05f75c7af55125e0bf9074e8bd05f9865d0231ec6fe349c12",
+            "c1g3l4s.txt": "973a74e58202a6e8070adebccb9433219a7f1f1680462d3a5c9d717554582ff6"
+          },
+          "polygon": 0.9207828669719781,
+          "raw_half_fraction": 0.9187021076447723,
+          "production": 0.922077565123268,
+          "production_at_length_unit_2pow48_m": 0.922077565123268,
+          "published": 0.9207067516231195,
+          "solver": 0.9209340660090284,
+          "matched_difference": -0.00114349911423961,
+          "production_minus_polygon": 0.001294698151289908,
+          "polygon_minus_published": 7.611534885854088e-05,
+          "solver_minus_published": 0.0002273143859088389
+        }
+      }
+    },
+    {
+      "case": 2,
+      "cpd": 8,
+      "pressure_link_width": null,
+      "curvature": "height_parabola",
+      "mirrored_half": true,
+      "groups": {
+        "TP2D": {
+          "files_sha256": {
+            "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+            "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+          },
+          "polygon": 0.714620629157404,
+          "raw_half_fraction": 0.8857185011616023,
+          "production": 0.9554934748336684,
+          "production_at_length_unit_2pow48_m": 0.9554934748336684,
+          "published": 0.714621,
+          "solver": 1.0675602402412954,
+          "matched_difference": 0.11206676540762694,
+          "production_minus_polygon": 0.24087284567626444,
+          "polygon_minus_published": -3.708425959647599e-07,
+          "solver_minus_published": 0.3529392402412954
+        },
+        "FreeLIFE": {
+          "files_sha256": {
+            "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+            "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+          },
+          "polygon": 0.46439771410112507,
+          "raw_half_fraction": 0.9091751186522512,
+          "production": 0.9721908803654643,
+          "production_at_length_unit_2pow48_m": 0.9721908803654643,
+          "published": 0.46470793,
+          "solver": 1.0675602402412954,
+          "matched_difference": 0.09536935987583106,
+          "production_minus_polygon": 0.5077931662643392,
+          "polygon_minus_published": -0.0003102158988749215,
+          "solver_minus_published": 0.6028523102412954
+        },
+        "MooNMD": {
+          "files_sha256": {
+            "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+            "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+          },
+          "polygon": 0.514315628323718,
+          "raw_half_fraction": 0.9132792509053427,
+          "production": 0.9602482872990984,
+          "production_at_length_unit_2pow48_m": 0.9602482872990984,
+          "published": 0.514369906968917,
+          "solver": 1.0675602402412954,
+          "matched_difference": 0.10731195294219698,
+          "production_minus_polygon": 0.44593265897538037,
+          "polygon_minus_published": -5.4278645199024034e-05,
+          "solver_minus_published": 0.5531903332723783
+        }
+      }
+    },
+    {
+      "case": 2,
+      "cpd": 16,
+      "pressure_link_width": null,
+      "curvature": "height_parabola",
+      "mirrored_half": true,
+      "groups": {
+        "TP2D": {
+          "files_sha256": {
+            "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+            "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+          },
+          "polygon": 0.714620629157404,
+          "raw_half_fraction": 0.7894849797020916,
+          "production": 0.8872916990323007,
+          "production_at_length_unit_2pow48_m": 0.8872916990323007,
+          "published": 0.714621,
+          "solver": 0.8875636296241246,
+          "matched_difference": 0.0002719305918239545,
+          "production_minus_polygon": 0.17267106987489667,
+          "polygon_minus_published": -3.708425959647599e-07,
+          "solver_minus_published": 0.17294262962412466
+        },
+        "FreeLIFE": {
+          "files_sha256": {
+            "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+            "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+          },
+          "polygon": 0.46439771410112507,
+          "raw_half_fraction": 0.8636363760181612,
+          "production": 0.9034767322711801,
+          "production_at_length_unit_2pow48_m": 0.9034767322711801,
+          "published": 0.46470793,
+          "solver": 0.8875636296241246,
+          "matched_difference": -0.015913102647055477,
+          "production_minus_polygon": 0.439079018170055,
+          "polygon_minus_published": -0.0003102158988749215,
+          "solver_minus_published": 0.4228556996241246
+        },
+        "MooNMD": {
+          "files_sha256": {
+            "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+            "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+          },
+          "polygon": 0.514315628323718,
+          "raw_half_fraction": 0.8298235734809998,
+          "production": 0.8874691602422587,
+          "production_at_length_unit_2pow48_m": 0.8874691602422587,
+          "published": 0.514369906968917,
+          "solver": 0.8875636296241246,
+          "matched_difference": 9.446938186585818e-05,
+          "production_minus_polygon": 0.3731535319185407,
+          "polygon_minus_published": -5.4278645199024034e-05,
+          "solver_minus_published": 0.37319372265520756
+        }
+      }
+    },
+    {
+      "case": 2,
+      "cpd": 32,
+      "pressure_link_width": null,
+      "curvature": "height_parabola",
+      "mirrored_half": true,
+      "groups": {
+        "TP2D": {
+          "files_sha256": {
+            "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+            "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+          },
+          "polygon": 0.714620629157404,
+          "raw_half_fraction": 0.7449038501105881,
+          "production": 0.8553906849304501,
+          "production_at_length_unit_2pow48_m": 0.8553906849304501,
+          "published": 0.714621,
+          "solver": 0.8533155808341324,
+          "matched_difference": -0.002075104096317726,
+          "production_minus_polygon": 0.14077005577304613,
+          "polygon_minus_published": -3.708425959647599e-07,
+          "solver_minus_published": 0.13869458083413244
+        },
+        "FreeLIFE": {
+          "files_sha256": {
+            "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+            "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+          },
+          "polygon": 0.46439771410112507,
+          "raw_half_fraction": 0.5638267507472369,
+          "production": 0.8041163113855855,
+          "production_at_length_unit_2pow48_m": 0.8041163113855855,
+          "published": 0.46470793,
+          "solver": 0.8533155808341324,
+          "matched_difference": 0.04919926944854691,
+          "production_minus_polygon": 0.3397185972844604,
+          "polygon_minus_published": -0.0003102158988749215,
+          "solver_minus_published": 0.3886076508341324
+        },
+        "MooNMD": {
+          "files_sha256": {
+            "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+            "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+          },
+          "polygon": 0.514315628323718,
+          "raw_half_fraction": 0.7396735123379778,
+          "production": 0.8507539177051087,
+          "production_at_length_unit_2pow48_m": 0.8507539177051087,
+          "published": 0.514369906968917,
+          "solver": 0.8533155808341324,
+          "matched_difference": 0.002561663129023728,
+          "production_minus_polygon": 0.33643828938139064,
+          "polygon_minus_published": -5.4278645199024034e-05,
+          "solver_minus_published": 0.33894567386521535
+        }
+      }
+    },
+    {
+      "case": 2,
+      "cpd": 24,
+      "pressure_link_width": null,
+      "curvature": "height_parabola",
+      "mirrored_half": true,
+      "groups": {
+        "TP2D": {
+          "files_sha256": {
+            "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+            "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+          },
+          "polygon": 0.714620629157404,
+          "raw_half_fraction": 0.763598625862297,
+          "production": 0.8661467547257387,
+          "production_at_length_unit_2pow48_m": 0.8661467547257387,
+          "published": 0.714621,
+          "solver": 0.88420546028726,
+          "matched_difference": 0.018058705561521338,
+          "production_minus_polygon": 0.15152612556833467,
+          "polygon_minus_published": -3.708425959647599e-07,
+          "solver_minus_published": 0.16958446028726004
+        },
+        "FreeLIFE": {
+          "files_sha256": {
+            "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+            "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+          },
+          "polygon": 0.46439771410112507,
+          "raw_half_fraction": 0.6754061442264961,
+          "production": 0.8820309176341481,
+          "production_at_length_unit_2pow48_m": 0.8820309176341481,
+          "published": 0.46470793,
+          "solver": 0.88420546028726,
+          "matched_difference": 0.0021745426531118994,
+          "production_minus_polygon": 0.417633203533023,
+          "polygon_minus_published": -0.0003102158988749215,
+          "solver_minus_published": 0.41949753028726
+        },
+        "MooNMD": {
+          "files_sha256": {
+            "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+            "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+          },
+          "polygon": 0.514315628323718,
+          "raw_half_fraction": 0.8286162934873164,
+          "production": 0.8648906531317666,
+          "production_at_length_unit_2pow48_m": 0.8648906531317666,
+          "published": 0.514369906968917,
+          "solver": 0.88420546028726,
+          "matched_difference": 0.019314807155493385,
+          "production_minus_polygon": 0.3505750248080486,
+          "polygon_minus_published": -5.4278645199024034e-05,
+          "solver_minus_published": 0.36983555331834295
+        }
+      }
+    },
+    {
+      "case": 2,
+      "cpd": 48,
+      "pressure_link_width": null,
+      "curvature": "height_parabola",
+      "mirrored_half": true,
+      "groups": {
+        "TP2D": {
+          "files_sha256": {
+            "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+            "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+          },
+          "polygon": 0.714620629157404,
+          "raw_half_fraction": 0.734981461080894,
+          "production": 0.7659566488239468,
+          "production_at_length_unit_2pow48_m": 0.7659566488239468,
+          "published": 0.714621,
+          "solver": 0.8505286146297513,
+          "matched_difference": 0.0845719658058045,
+          "production_minus_polygon": 0.051336019666542776,
+          "polygon_minus_published": -3.708425959647599e-07,
+          "solver_minus_published": 0.13590761462975132
+        },
+        "FreeLIFE": {
+          "files_sha256": {
+            "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+            "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+          },
+          "polygon": 0.46439771410112507,
+          "raw_half_fraction": 0.5282206402425054,
+          "production": 0.7326190647084726,
+          "production_at_length_unit_2pow48_m": 0.7326190647084726,
+          "published": 0.46470793,
+          "solver": 0.8505286146297513,
+          "matched_difference": 0.11790954992127867,
+          "production_minus_polygon": 0.26822135060734753,
+          "polygon_minus_published": -0.0003102158988749215,
+          "solver_minus_published": 0.3858206846297513
+        },
+        "MooNMD": {
+          "files_sha256": {
+            "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+            "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+          },
+          "polygon": 0.514315628323718,
+          "raw_half_fraction": 0.707430156552171,
+          "production": 0.8330236973218058,
+          "production_at_length_unit_2pow48_m": 0.8330236973218058,
+          "published": 0.514369906968917,
+          "solver": 0.8505286146297513,
+          "matched_difference": 0.017504917307945456,
+          "production_minus_polygon": 0.3187080689980878,
+          "polygon_minus_published": -5.4278645199024034e-05,
+          "solver_minus_published": 0.3361587076608342
+        }
+      }
+    },
+    {
+      "case": 2,
+      "cpd": 24,
+      "pressure_link_width": 1.0,
+      "curvature": "height_parabola",
+      "mirrored_half": true,
+      "groups": {
+        "TP2D": {
+          "files_sha256": {
+            "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+            "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+          },
+          "polygon": 0.714620629157404,
+          "raw_half_fraction": 0.763598625862297,
+          "production": 0.8661467547257387,
+          "production_at_length_unit_2pow48_m": 0.8661467547257387,
+          "published": 0.714621,
+          "solver": 0.8987239836539375,
+          "matched_difference": 0.03257722892819881,
+          "production_minus_polygon": 0.15152612556833467,
+          "polygon_minus_published": -3.708425959647599e-07,
+          "solver_minus_published": 0.1841029836539375
+        },
+        "FreeLIFE": {
+          "files_sha256": {
+            "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+            "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+          },
+          "polygon": 0.46439771410112507,
+          "raw_half_fraction": 0.6754061442264961,
+          "production": 0.8820309176341481,
+          "production_at_length_unit_2pow48_m": 0.8820309176341481,
+          "published": 0.46470793,
+          "solver": 0.8987239836539375,
+          "matched_difference": 0.01669306601978937,
+          "production_minus_polygon": 0.417633203533023,
+          "polygon_minus_published": -0.0003102158988749215,
+          "solver_minus_published": 0.4340160536539375
+        },
+        "MooNMD": {
+          "files_sha256": {
+            "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+            "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+          },
+          "polygon": 0.514315628323718,
+          "raw_half_fraction": 0.8286162934873164,
+          "production": 0.8648906531317666,
+          "production_at_length_unit_2pow48_m": 0.8648906531317666,
+          "published": 0.514369906968917,
+          "solver": 0.8987239836539375,
+          "matched_difference": 0.03383333052217086,
+          "production_minus_polygon": 0.3505750248080486,
+          "polygon_minus_published": -5.4278645199024034e-05,
+          "solver_minus_published": 0.3843540766850204
+        }
+      }
+    },
+    {
+      "case": 2,
+      "cpd": 32,
+      "pressure_link_width": 1.0,
+      "curvature": "height_parabola",
+      "mirrored_half": true,
+      "groups": {
+        "TP2D": {
+          "files_sha256": {
+            "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+            "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+          },
+          "polygon": 0.714620629157404,
+          "raw_half_fraction": 0.7449038501105881,
+          "production": 0.8553906849304501,
+          "production_at_length_unit_2pow48_m": 0.8553906849304501,
+          "published": 0.714621,
+          "solver": 0.8559692978484507,
+          "matched_difference": 0.0005786129180005428,
+          "production_minus_polygon": 0.14077005577304613,
+          "polygon_minus_published": -3.708425959647599e-07,
+          "solver_minus_published": 0.1413482978484507
+        },
+        "FreeLIFE": {
+          "files_sha256": {
+            "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+            "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+          },
+          "polygon": 0.46439771410112507,
+          "raw_half_fraction": 0.5638267507472369,
+          "production": 0.8041163113855855,
+          "production_at_length_unit_2pow48_m": 0.8041163113855855,
+          "published": 0.46470793,
+          "solver": 0.8559692978484507,
+          "matched_difference": 0.05185298646286518,
+          "production_minus_polygon": 0.3397185972844604,
+          "polygon_minus_published": -0.0003102158988749215,
+          "solver_minus_published": 0.39126136784845067
+        },
+        "MooNMD": {
+          "files_sha256": {
+            "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+            "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+          },
+          "polygon": 0.514315628323718,
+          "raw_half_fraction": 0.7396735123379778,
+          "production": 0.8507539177051087,
+          "production_at_length_unit_2pow48_m": 0.8507539177051087,
+          "published": 0.514369906968917,
+          "solver": 0.8559692978484507,
+          "matched_difference": 0.005215380143341997,
+          "production_minus_polygon": 0.33643828938139064,
+          "polygon_minus_published": -5.4278645199024034e-05,
+          "solver_minus_published": 0.3415993908795336
+        }
+      }
+    }
+  ]
+}
