@@ -2296,3 +2296,16 @@ def test_reflection_area_floor_matches_explicit_constrained_linear_program(width
     fields = {i: torch.from_numpy(v[None]) for i, v in enumerate(values)}
     result = reflection_area_floor(fields, cell, target)
     assert result["mean_l1_floor_m2"] == pytest.approx(lp.fun, abs=1.e-12)
+
+
+def test_terminal_reflection_budget_preserves_rows_and_reports_signed_error_change():
+    import torch
+    from scripts.verify_hysing_moment_feedback import terminal_reflection_budget
+
+    gas = torch.tensor([[0., .5, 1.], [1., .25, .5]], dtype=torch.float64)
+    projected = torch.tensor([[.5, .5, .5], [.75, .25, .75]], dtype=torch.float64)
+    result = terminal_reflection_budget(gas, {"original": gas, "mirror_mean": projected}, .25)
+    assert result["projection_l1_m2"] == .375
+    assert result["gas_area_change_m2"] == 0
+    assert result["references"]["original"] == dict(raw_m2=0, symmetric_m2=.375, change_m2=.375)
+    assert result["references"]["mirror_mean"] == dict(raw_m2=.375, symmetric_m2=0, change_m2=-.375)
