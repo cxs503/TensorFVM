@@ -272,11 +272,14 @@ def compare_hysing_trajectory(solver, curves, end, from_time=0.0, dt_factor=1.0)
     index = 0
     rows = []
     while index < len(times):
-        previous, alpha, v = physical_time(), solver.alpha, solver.v
+        previous = physical_time()
         current = previous
         if times[index] == previous:
-            before = after = observe_si(alpha, v)
+            before = after = observe_si(solver.alpha, solver.v)
         else:
+            # Explicit predictors may write into the current fields in place.
+            # Preserve the accepted left endpoint for off-step observations.
+            alpha, v = solver.alpha.clone(), solver.v.clone()
             solver.step(min(final_clock - solver.time, dt_factor * solver.stable_time_step()))
             current = physical_time()
             if times[index] > current:

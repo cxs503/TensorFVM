@@ -66,3 +66,12 @@ def test_campaign_report_identifies_legacy_material_for_old_records(tmp_path):
     path = render_report(dict(legs={"legacy": record}, gates=[], all_passed=False),
                          tmp_path / "report.md")
     assert "historical campaign targets" in path.read_text()
+
+
+def test_off_step_observation_of_a_hydrostatic_interface():
+    from scripts.verify_hysing_accepted_brackets import hydrostatic
+
+    result = hydrostatic(8, HysingUnitScales(1., 1., 1.), False)
+    assert len(result["samples"]) == 4
+    assert result["max_final_face_speed_m_s"] < 1.e-10
+    assert result["max_sample_error_m_s"] < 1.e-10
