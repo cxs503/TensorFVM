@@ -146,3 +146,31 @@ python -m pytest -q tests/test_hysing_reversing_vortex.py tests/test_vof_plic_in
 ```
 
 [Inputs, time samples, contour refinement and all nine runs](artifacts/leg_hysing/reversing_vortex_face_profiles.json)
+
+## Contour in the discrete velocity field
+
+Construct a lowest-order Raviart–Thomas velocity in each square from the same MAC face means as the split calculations. Within a cell u is affine in x alone and v is affine in y alone. The normal component is continuous across a shared face. The sum of the two slopes is the finite-volume divergence, zero here to roundoff. The tangential component may jump across a face. This specifies one continuous-time velocity reconstruction consistent with the sampled fluxes.
+
+Move material markers in this field without repeatedly reconstructing the phase indicator. Use the exact modulation integral from the prescribed vortex, and integrate each component separately up to the next face crossing. For a local slope a and starting speed w, displacement over time t is w expm1(at)/a, with limit wt. The cell-exit time follows by inversion. A regression checks a global affine stagnation flow against its exponential solution across several cell crossings. A second check changes tangential speed at a face.
+
+Compare corresponding markers with DOP853 trajectories in the continuous analytical vortex. Intersect each contour with the same grid to measure the integrated absolute difference of the gas fractions. The table uses 8192 markers.
+
+| Cells per side | Time (s) | Marker RMS distance (mm) | Fraction error (% initial area) |
+|---:|---:|---:|---:|
+| 16 | 2 | 43.2677 | 22.3971 |
+| 16 | 4 | 61.2124 | 25.5620 |
+| 32 | 2 | 12.6770 | 7.5866 |
+| 32 | 4 | 18.1646 | 10.5657 |
+| 64 | 2 | 4.3962 | 2.5417 |
+| 64 | 4 | 6.5297 | 3.7236 |
+
+Doubling the contour to 16384 markers changes the reported fraction error by at most 0.00074 percentage points. Tracing the discrete markers back with reversed velocity recovers the original positions to 1.338e-14 m. At 64² and 4 s the MAC trajectory error is 3.7236% versus 21.776% in the split face-mean calculation. The two methods represent the interface and advance it differently. Subtracting the two absolute errors does not isolate a reconstruction error.
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_vortex_mac_trajectories.py --cells 16 32 64 --vertices 8192
+python scripts/verify_vortex_mac_trajectories.py --cells 16 32 64 --vertices 16384
+python -m pytest -q tests/test_vortex_mac_trajectories.py tests/test_hysing_reversing_vortex.py
+```
+
+[Marker distances, reference contour comparisons, reversal checks and refinement](artifacts/leg_hysing/reversing_vortex_mac_trajectories.json)
