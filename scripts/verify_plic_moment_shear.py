@@ -1,4 +1,5 @@
 """Measure a nonuniform shear of periodic thin strips against independent polygon integrals."""
+import argparse
 import json
 import numpy as np
 import torch
@@ -55,7 +56,7 @@ def face_reference(cells,direction,width,edges,axis):
     return torch.from_numpy(positive),torch.from_numpy(negative)
 
 
-def measure(direction,width,axis,profile,cells=16):
+def measure(direction,width,axis,profile,cells=16, *, centroid_bands=False):
     f,m,_ = reference(cells,direction,width,(0.,0.))
     t = np.arange(cells+1)/cells
     if profile=="tent":
@@ -65,7 +66,7 @@ def measure(direction,width,axis,profile,cells=16):
     else:
         edges = .65*np.sin(2.*np.pi*t)
     ledger = {}
-    new,first = shear_periodic_moments(f,m,edges,axis=axis,face_fluxes=True,flux_ledger=ledger)
+    new,first = shear_periodic_moments(f,m,edges,axis=axis,face_fluxes=True,flux_ledger=ledger,centroid_bands=centroid_bands)
     tag = "x" if axis==1 else "y"
     positive,negative = face_reference(cells,direction,width,edges,axis)
     pos = ledger["gas_positive_"+tag].narrow(axis,0,cells)
@@ -89,6 +90,9 @@ def measure(direction,width,axis,profile,cells=16):
 
 
 if __name__=="__main__":
-    results=[measure(n,w,axis,profile) for n in ((1,0),(0,1),(2,-1),(1,1))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--centroid-bands", action="store_true")
+    args = parser.parse_args()
+    results=[measure(n,w,axis,profile,centroid_bands=args.centroid_bands) for n in ((1,0),(0,1),(2,-1),(1,1))
              for w in (.25,.75) for axis in (0,1) for profile in ("tent","sine","opposed")]
     print(json.dumps(results,indent=2,allow_nan=False))

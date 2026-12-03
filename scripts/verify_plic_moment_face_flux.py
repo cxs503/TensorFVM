@@ -1,4 +1,5 @@
 """Compare MAC transport of phase area and donor-centred moments with independently clipped polygons."""
+import argparse
 import json
 import numpy as np
 import torch
@@ -10,7 +11,7 @@ else:
     from verify_plic_parallel_band import clip,polygon_area_moment
 
 
-def measure():
+def measure(*, centroid_bands=False):
     rng = np.random.default_rng(318)
     square = np.array([[0.,0.],[1.,0.],[1.,1.],[0.,1.]])
     samples = 192
@@ -39,7 +40,7 @@ def measure():
         disp[:,1] = torch.from_numpy(endpoints)
         if axis==0:
             f,m,disp = f.T,m.transpose(0,1).flip((-1,)),disp.transpose(0,1)
-        flux = moment_face_transfers(f,m,disp,axis=axis,detect_bands=False)
+        flux = moment_face_transfers(f,m,disp,axis=axis,detect_bands=False,centroid_bands=centroid_bands)
         for donor,sign in enumerate(("positive","negative")):
             area,mom = flux[sign],flux[sign+"_donor_moment"]
             if axis==0:
@@ -51,4 +52,7 @@ def measure():
 
 
 if __name__=="__main__":
-    print(json.dumps(measure(),indent=2,allow_nan=False))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--centroid-bands", action="store_true")
+    args = parser.parse_args()
+    print(json.dumps(measure(centroid_bands=args.centroid_bands),indent=2,allow_nan=False))

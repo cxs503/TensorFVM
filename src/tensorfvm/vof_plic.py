@@ -418,12 +418,13 @@ def moment_aligned_normal(fraction, moments, fallback):
     return torch.nn.functional.normalize(torch.where(usable[...,None],normal,backup),dim=-1)
 
 
-def centroid_band_normal(fraction, moments, fallback):
+def centroid_band_normal(fraction, moments, fallback, *, periodic=False):
     """Fit a band normal perpendicular to the local line of occupied centroids.
 
     A weighted orthogonal regression uses the area and centred first moment of
     each nonempty cell in a 3 x 3 stencil. Coordinates are in cell units.
-    Outside-domain cells carry zero weight. Return a unit normal and a mask
+    Outside-domain cells carry zero weight unless periodic wrapping is requested.
+    Return a unit normal and a mask
     identifying stencils with a resolved principal direction.
     """
     validate_alpha(fraction)
@@ -436,7 +437,9 @@ def centroid_band_normal(fraction, moments, fallback):
         raise ValueError("moments and fallback normals must be finite with nonzero fallback normals")
 
     def patch(values):
-        return torch.nn.functional.pad(values, (1, 1, 1, 1)).unfold(0, 3, 1).unfold(1, 3, 1)
+        mode = "circular" if periodic else "constant"
+        padded = torch.nn.functional.pad(values[None, None], (1, 1, 1, 1), mode=mode)[0, 0]
+        return padded.unfold(0, 3, 1).unfold(1, 3, 1)
 
     weight = patch(f)
     offsets = torch.arange(-1, 2, dtype=f.dtype, device=f.device)
@@ -1240,6 +1243,46 @@ def _moment_regions(f,m,detect_bands,uniform_residual=False):
     return (normal,low,high,mix),residual
 
 
+def _centroid_transport_regions(f, m, uniform_residual, *, detect_bands=False, periodic=False):
+    """Mix a centroid-oriented strip with a realizable residual at fixed area."""
+    backup = f.new_tensor([1., 0.]).expand(*f.shape, 2)
+    aligned = moment_aligned_normal(f, m, backup)
+    direction, resolved = centroid_band_normal(f, m, aligned, periodic=periodic)
+    if detect_bands:
+        section_normal, section_valid = estimate_band_normal(f, m, periodic=periodic)
+        direction = torch.where(section_valid[..., None], section_normal, direction)
+        resolved = resolved | section_valid
+    lower, upper = band_plane_constants(f, direction, (m*direction).sum(dim=-1))
+    nx, ny = direction.unbind(-1)
+    strip_m = (cut_centered_moments(cut_area(nx, ny, upper), direction)
+               - cut_centered_moments(cut_area(nx, ny, lower), direction))
+    # At each area, realizable moments fill a convex set. On the ray
+    # from the band's moment through the target, its boundary is a PLIC cut.
+    tolerance = 8*torch.finfo(f.dtype).eps
+    exact = resolved & ((strip_m-m).abs().amax(-1) < tolerance)
+    mixed = resolved & ~exact & (f > 0.) & (f < 1.)
+    weight = exact.to(f.dtype)
+    if bool(mixed.any()):
+        fm, target, band = f[mixed], m[mixed], strip_m[mixed]
+        fallback = aligned[mixed]
+        lo, hi = torch.zeros_like(fm), torch.ones_like(fm)
+        for _ in range(28):
+            trial = .5*(lo+hi)
+            required = (target-trial[:, None]*band)/(1.-trial[:, None])
+            normal = moment_aligned_normal(fm, required, fallback)
+            bound = cut_centered_moments(fm, normal).norm(dim=-1)
+            inside = required.norm(dim=-1) <= bound
+            lo, hi = torch.where(inside, trial, lo), torch.where(inside, hi, trial)
+        weight[mixed] = lo
+    remainder = 1.-weight
+    residual_m = (m-weight[..., None]*strip_m)/torch.where(remainder > 0., remainder, 1.)[..., None]
+    residual_m = torch.where(exact[..., None], 0., residual_m)
+    residual = _moment_regions(f, residual_m, False, uniform_residual)
+    return [(direction, lower, upper, weight)] + [
+        (n, low, high, w*remainder) for n, low, high, w in residual
+    ]
+
+
 def _sheared_band_piece(normal, lower, upper, displacement, slope, shift):
     """Integrate one donor contribution in the frame of its receiving cell."""
     nx,ny = normal.unbind(-1)
@@ -1278,7 +1321,8 @@ def _sheared_band_piece(normal, lower, upper, displacement, slope, shift):
     return area,torch.stack((mx,my),dim=-1)
 
 
-def moment_face_transfers(fraction, moments, face_displacements, *, axis, detect_bands=True, uniform_residual=False):
+def moment_face_transfers(fraction, moments, face_displacements, *, axis, detect_bands=True,
+                          uniform_residual=False, centroid_bands=False):
     """Integrate two signed streams on interior MAC faces of an occupied phase.
 
     Displacements are normal Courant numbers at both endpoints, in increasing
@@ -1286,6 +1330,9 @@ def moment_face_transfers(fraction, moments, face_displacements, *, axis, detect
     boundary faces in the input. Each returned area is a nonnegative fraction
     of a cell volume and its vector moment is measured about the donor centre
     in unit-cell x,y coordinates. Boundary transfers are outside this API.
+    With centroid_bands, a line fitted through neighbouring centroids orients
+    a gas strip. With detect_bands enabled, identified complete band cross
+    sections take precedence. A bounded convex mixture preserves both first moments.
     """
     validate_alpha(fraction)
     if fraction.ndim != 2 or moments.shape != (*fraction.shape,2) or axis not in (0,1):
@@ -1302,7 +1349,8 @@ def moment_face_transfers(fraction, moments, face_displacements, *, axis, detect
     first,last = disp[:,1:-1].unbind(-1)
     slope = last-first
     result = {}
-    regions = _moment_regions(f,m,detect_bands,uniform_residual)
+    regions = (_centroid_transport_regions(f, m, uniform_residual, detect_bands=detect_bands) if centroid_bands
+               else _moment_regions(f, m, detect_bands, uniform_residual))
     for name,donor,shift in (("positive",slice(None,-1),1),("negative",slice(1,None),-1)):
         area = torch.zeros_like(first)
         moment = torch.zeros((*area.shape,2),dtype=f.dtype,device=f.device)
@@ -1321,7 +1369,7 @@ def moment_face_transfers(fraction, moments, face_displacements, *, axis, detect
 
 
 def shear_periodic_moments(fraction, moments, edge_displacements, *, axis=1, detect_bands=True, flux_ledger=None,
-                           face_fluxes=False, uniform_residual=False):
+                           face_fluxes=False, uniform_residual=False, centroid_bands=False):
     """Remap area and vector moments by a conservative piecewise-affine shear.
 
     For axis=1 the x displacement in cell units is specified on each of
@@ -1331,7 +1379,8 @@ def shear_periodic_moments(fraction, moments, edge_displacements, *, axis=1, det
     optional ledger records signed x and y wrap flux in cell volumes.
     For displacements up to one cell, face_fluxes also records net and
     positive occupied and complementary volumes across each staggered face. Opposing flows
-    within a row may cross the same face during one step.
+    within a row may cross the same face during one step. centroid_bands
+    selects a centroid-oriented strip with a moment-preserving residual.
     """
     validate_alpha(fraction)
     if fraction.ndim != 2 or moments.shape != (*fraction.shape,2) or axis not in (0,1):
@@ -1357,7 +1406,8 @@ def shear_periodic_moments(fraction, moments, edge_displacements, *, axis=1, det
     area = torch.zeros_like(f)
     moment = torch.zeros_like(m)
     cols = torch.arange(nx,device=f.device)
-    regions = _moment_regions(f,m,detect_bands,uniform_residual)
+    regions = (_centroid_transport_regions(f, m, uniform_residual, detect_bands=detect_bands, periodic=True) if centroid_bands
+               else _moment_regions(f, m, detect_bands, uniform_residual))
     full = f==1.
     crossings = f.new_zeros(2) if flux_ledger is not None else None
     unit_n = torch.stack((torch.ones_like(left),torch.zeros_like(left)),dim=-1)
