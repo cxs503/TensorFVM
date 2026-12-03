@@ -12,7 +12,7 @@ def dual_average(field, component):
     )
 
 
-def phase_velocities(velocity, gas_mass_fraction, *, fraction_rms_floor=0., odd_reflection=False):
+def phase_velocities(velocity, gas_mass_fraction, *, fraction_rms_floor=0., odd_reflection=False, affine_background=False):
     """Fit a local velocity difference between materials, retaining cell momentum."""
     if not 0. <= fraction_rms_floor <= 1.:
         raise ValueError("mass-fraction RMS floor must lie in [0, 1]")
@@ -28,6 +28,22 @@ def phase_velocities(velocity, gas_mass_fraction, *, fraction_rms_floor=0., odd_
     velocity_covariance = torch.zeros_like(velocity)
     if fraction_rms_floor:
         velocity_variation = torch.zeros_like(velocity)
+    # On a complete 3x3 stencil the two coordinate columns are orthogonal,
+    # each with squared norm six. Project them out to identify a material
+    # jump separately from a spatial gradient common to both phases.
+    separate_gradient = affine_background and nx > 2 and ny > 2
+    if separate_gradient:
+        offsets = fraction.new_tensor([(-1,-1),(0,-1),(1,-1),(-1,0),(1,0),(-1,1),(0,1),(1,1)])
+        def residuals(patch, centres):
+            differences = torch.stack([
+                patch[j:j+ny, i:i+nx][1:-1, 1:-1] - centres[1:-1, 1:-1]
+                for j,i in ((0,0),(0,1),(0,2),(1,0),(1,2),(2,0),(2,1),(2,2))
+            ])
+            directions = offsets.to(differences)
+            gradient = torch.einsum("ka,kji->aji", directions, differences) / 6
+            return differences - torch.einsum("ka,aji->kji", directions, gradient)
+        fraction_residual = residuals(padded_fraction, fraction)
+        velocity_residual = residuals(padded_velocity, velocity)
     for j, i in ((0, 0), (0, 1), (0, 2), (1, 0), (1, 2), (2, 0), (2, 1), (2, 2)):
         delta = padded_fraction[j : j + ny, i : i + nx] - fraction
         fraction_variation += delta.square()
@@ -36,6 +52,20 @@ def phase_velocities(velocity, gas_mass_fraction, *, fraction_rms_floor=0., odd_
         if fraction_rms_floor:
             velocity_variation += dv.square()
     eps = torch.finfo(velocity.dtype).eps
+    if separate_gradient:
+        residual_variation = fraction_residual.square().sum(dim=0)
+        interior = (slice(1, -1), slice(1, -1))
+        resolved = residual_variation > 1.e-8 * fraction_variation[interior]
+
+        def select_resolved(original, projected):
+            replacement = original.clone()
+            replacement[interior] = torch.where(resolved, projected, original[interior])
+            return replacement
+
+        fraction_variation = select_resolved(fraction_variation, residual_variation)
+        velocity_covariance = select_resolved(velocity_covariance, (fraction_residual*velocity_residual).sum(dim=0))
+        if fraction_rms_floor:
+            velocity_variation = select_resolved(velocity_variation, velocity_residual.square().sum(dim=0))
     if fraction_rms_floor:
         # Eight neighbours contribute to the squared mass-fraction variation.
         # A ridge penalty damps inferred slip when the local contrast is small.
@@ -60,7 +90,7 @@ def phase_velocities(velocity, gas_mass_fraction, *, fraction_rms_floor=0., odd_
         maximum = velocity.abs().amax()
         minimum = -maximum
     else:
-        minimum, maximum = velocity.aminmax()
+        minimum, maximum = velocity.amin(), velocity.amax()
     rise = torch.maximum(gas_velocity, liquid_velocity) - velocity
     fall = velocity - torch.minimum(gas_velocity, liquid_velocity)
     # Divide only where a bound is actually crossed. The correction and
@@ -92,6 +122,7 @@ def phase_increment(
     fraction_rms_floor=0.,
     odd_reflection=False,
     relative_momentum=False,
+    affine_background=False,
 ):
     """Transport each phase velocity using the geometric volume flux of that phase."""
     old = dual_average(old_gas, component)
@@ -107,7 +138,8 @@ def phase_increment(
     )
     u = field[interior]
     material = phase_velocities(u, gas_density * old / old_density,
-                                fraction_rms_floor=fraction_rms_floor, odd_reflection=odd_reflection)
+                                fraction_rms_floor=fraction_rms_floor, odd_reflection=odd_reflection,
+                                affine_background=affine_background)
     momentum = torch.zeros_like(u)
     floor = 128 * torch.finfo(u.dtype).eps
     for state, previous, volume, fluxes, rho, positive in zip(
@@ -145,7 +177,7 @@ def phase_increment(
 
 
 def symmetry_phase_increment(field, component, old_gas, new_gas, gas_fluxes, liquid_fluxes,
-                             gas_density, liquid_density, *, fraction_rms_floor=0., relative_momentum=False):
+                             gas_density, liquid_density, *, fraction_rms_floor=0., relative_momentum=False, affine_background=False):
     """Increment on a left half tank with a free-slip symmetry plane at the right."""
     nx = old_gas.shape[1]
     width = min(nx, 4)  # material fit, throughflow and bounded dual correction
@@ -171,7 +203,7 @@ def symmetry_phase_increment(field, component, old_gas, new_gas, gas_fluxes, liq
         extend(field, component == 1), component, extend(old_gas), extend(new_gas),
         extend_flux(gas_fluxes), extend_flux(liquid_fluxes), gas_density, liquid_density,
         fraction_rms_floor=fraction_rms_floor, odd_reflection=component == 1,
-        relative_momentum=relative_momentum,
+        relative_momentum=relative_momentum, affine_background=affine_background,
     )
     return increment[:, :nx - int(component == 1)]
 
@@ -189,6 +221,7 @@ def periodic_phase_increment(
     *,
     fraction_rms_floor=0.,
     relative_momentum=False,
+    affine_background=False,
 ):
     """Return the material momentum velocity increment on all periodic MAC faces.
 
@@ -230,7 +263,7 @@ def periodic_phase_increment(
         gas_density,
         liquid_density,
         forward=tuple(faces(pair) for pair in forward),
-        relative_momentum=relative_momentum,
+        relative_momentum=relative_momentum, affine_background=affine_background,
         fraction_rms_floor=fraction_rms_floor,
     )
     # phase_increment returns only the interior staggered faces, so index

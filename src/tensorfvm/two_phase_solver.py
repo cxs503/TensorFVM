@@ -268,6 +268,8 @@ class TwoPhaseConfig:
     projection_atol: float = 1e-14
     #: Transport material momentum increments relative to the receiving face velocity.
     relative_material_momentum: bool = False
+    #: Fit a common spatial gradient when reconstructing bounded phase velocities.
+    material_affine_background: bool = False
 
     @property
     def uses_plic_momentum(self):
@@ -348,6 +350,8 @@ class TwoPhaseConfig:
         if self.vof_scheme not in ("upwind", "donor_cell", "plic"):
             raise ValueError(
                 f"vof_scheme must be 'upwind', 'donor_cell' or 'plic', got {self.vof_scheme!r}")
+        if self.material_affine_background and self.momentum_advection_scheme != "plic_material_fct":
+            raise ValueError("material affine background requires PLIC material transport")
         if self.relative_material_momentum and self.momentum_advection_scheme != "plic_material_fct":
             raise ValueError("relative material momentum requires PLIC material transport")
         if not 0. <= self.material_fraction_rms_floor <= 1.:
@@ -1955,7 +1959,8 @@ class TwoPhaseSolver:
             args = (ledger["old_gas_fraction"], 1.-self.alpha, (gx, gy),
                     (carrier_u*(dt/self.dx)-gx, carrier_v*(dt/self.dy)-gy), gas, liquid)
             options = dict(fraction_rms_floor=self.tp.material_fraction_rms_floor,
-                           relative_momentum=self.tp.relative_material_momentum)
+                           relative_momentum=self.tp.relative_material_momentum,
+                           affine_background=self.tp.material_affine_background)
             if self.tp.material_right_symmetry:
                 from .material_momentum import symmetry_phase_increment
                 return (symmetry_phase_increment(u, 1, *args, **options),
