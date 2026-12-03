@@ -86,6 +86,7 @@ __all__ = [
     "gas_area_in_trapezoid",
     "common_gas_fraction",
     "nested_common_gas_fraction",
+    "nested_band_gas_fraction",
     "restrict_centered_moments",
     "youngs_normal",
     "plane_constant",
@@ -903,6 +904,33 @@ def nested_common_gas_fraction(coarse, fine, *, reconstruction="youngs", fine_re
     Reconstruction uses the native stencil of each field. Optional centred
     gas moments orient the parent planes at fixed parent volumes.
     """
+    ry, rx = _nested_refinement(coarse, fine)
+    normal, offset = reconstruct(coarse, method=reconstruction, plane_tolerance=0.)
+    if coarse_gas_moments is not None:
+        normal = moment_aligned_normal(coarse, -coarse_gas_moments, normal)
+        offset = plane_constant(coarse, normal, eps=0.)
+    fine_normal, fine_cut = reconstruct(fine, method=fine_reconstruction or reconstruction, plane_tolerance=0.)
+    return _intersect_nested_plane(coarse, normal, offset, fine, fine_normal, fine_cut, ry, rx)
+
+
+def nested_band_gas_fraction(gas, normal, projected_moment, fine_liquid, *, fine_reconstruction="youngs"):
+    """Intersect an area/moment-fitted parent gas band with native fine PLIC gas.
+
+    The supplied moment is the centred gas integral projected on the unit
+    band normal. Return the common gas area as a fraction of each parent.
+    """
+    ry, rx = _nested_refinement(gas, fine_liquid)
+    lower, upper = band_plane_constants(gas, normal, projected_moment)
+    normal = normal.to(device=gas.device, dtype=torch.float64)
+    fine_normal, fine_cut = reconstruct(fine_liquid, method=fine_reconstruction, plane_tolerance=0.)
+    areas = []
+    for cut in (lower, upper):
+        below = cut_area(*normal.unbind(-1), cut)
+        areas.append(_intersect_nested_plane(below, normal, cut, fine_liquid, fine_normal, fine_cut, ry, rx))
+    return (areas[0] - areas[1]).clamp_min(0.)
+
+
+def _nested_refinement(coarse, fine):
     if coarse.ndim != 2 or fine.ndim != 2 or coarse.device != fine.device or min(*coarse.shape, *fine.shape) < 1:
         raise ValueError("expected two nonempty aligned two-dimensional grids on one device")
     ny, nx = coarse.shape
@@ -910,11 +938,11 @@ def nested_common_gas_fraction(coarse, fine, *, reconstruction="youngs", fine_re
     rx, rem_x = divmod(fine.shape[1], nx)
     if min(ry, rx) < 1 or rem_y or rem_x:
         raise ValueError("fine grid must be an integer refinement on each axis")
-    normal, offset = reconstruct(coarse, method=reconstruction, plane_tolerance=0.)
-    if coarse_gas_moments is not None:
-        normal = moment_aligned_normal(coarse, -coarse_gas_moments, normal)
-        offset = plane_constant(coarse, normal, eps=0.)
-    fine_normal, fine_cut = reconstruct(fine, method=fine_reconstruction or reconstruction, plane_tolerance=0.)
+    return ry, rx
+
+
+def _intersect_nested_plane(coarse, normal, offset, fine, fine_normal, fine_cut, ry, rx):
+    ny, nx = coarse.shape
     # Express the parent plane in each child's local unit square.
     ax, ay = normal.unbind(dim=-1)
     ax, ay = ax/rx, ay/ry

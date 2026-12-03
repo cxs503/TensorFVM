@@ -1492,3 +1492,17 @@ def test_restrict_oblique_moments_exactly_on_rectangular_children():
     coarse, moments = restrict_centered_moments(fractions, cut_centered_moments(fractions, child_norm), (3, 2))
     torch.testing.assert_close(coarse, expected, rtol=0, atol=5.e-15)
     torch.testing.assert_close(moments, cut_centered_moments(expected, parent_norm), rtol=0, atol=5.e-15)
+
+
+@pytest.mark.parametrize("sign", [-1., 1.])
+def test_centred_band_recovers_two_interior_gas_stripes_on_nested_grid(sign):
+    from tensorfvm.vof_plic import nested_band_gas_fraction
+
+    fine = torch.tensor([[1., 0., 0., 1.]*3]*6, dtype=torch.float64)
+    gas = torch.full((2, 3), .5, dtype=fine.dtype)
+    normal = torch.zeros((*gas.shape, 2), dtype=gas.dtype)
+    normal[..., 0] = sign
+    shared = nested_band_gas_fraction(gas, normal, torch.zeros_like(gas), fine)
+    torch.testing.assert_close(shared, gas, atol=1.e-14, rtol=0.)
+    opposite = nested_band_gas_fraction(gas, normal, torch.zeros_like(gas), 1.-fine)
+    torch.testing.assert_close(opposite, torch.zeros_like(gas), atol=1.e-14, rtol=0.)
