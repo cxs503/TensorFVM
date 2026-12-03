@@ -75,3 +75,42 @@ Reproduce each grid by selecting its resolution in the command below. The row bu
 ```sh
 PYTHONPATH=src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 64 --start 2 --paired-phase --material-momentum --exact-disc --phase-curvature height_parabola --window-fluxes
 ```
+
+## Cost of imposing lateral reflection symmetry
+
+The initial disc and channel are invariant under reflection about the
+vertical centreline. The three published Case 2 contours at 3 s differ
+in their departure from this symmetry. For one reference field f, the
+minimum area L1 error of any symmetric field is half of the integrated
+absolute difference between f and its reflection (no total-area constraint).
+This follows from the triangle inequality on each pair of reflected cells;
+any common fraction between their two reference values attains the bound.
+
+| Cells per diameter | Single TP2D floor | Single FreeLIFE floor | Single MooNMD floor | Fixed-area three-group floor | Fixed-area symmetric floor |
+|---:|---:|---:|---:|---:|---:|
+| 8 | 0.262 | 13.352 | 0.025 | 63.12577 | 63.12577 |
+| 16 | 0.314 | 17.186 | 0.029 | 65.02548 | 66.57825 |
+| 32 | 0.344 | 21.964 | 0.032 | 82.16316 | 82.16319 |
+| 64 | 0.352 | 24.647 | 0.038 | 83.62479 | 83.62521 |
+
+All entries are cm². The last two columns minimize the arithmetic mean
+of the three errors at the initial disc area. Reflecting each of the three
+reference grids gives a six-field objective. Averaging any minimizer with
+its reflection preserves area and attains a symmetric optimum by convexity.
+Starting at zero gas fraction, the cellwise mean absolute error has slope
+2k/6 − 1 after crossing k ordered observations. Filling the available
+capacity in increasing slope order gives the constrained minimum.
+
+At 64 cells the symmetry constraint adds about 0.00042 cm² to the joint
+floor, while symmetry alone costs at least 24.647 cm² against FreeLIFE
+individually. A separate sparse linear program assigns one fraction to
+each pair of reflected cells and enforces total area explicitly. Its
+optimum agrees with the slope calculation within 5.21e−17 m² on all four
+grids. These floors measure reference compatibility, not the observed error
+of a bubble solver.
+
+```sh
+PYTHONPATH=src:scripts python scripts/verify_hysing_reference_spread.py "$FEATFLOW" --cpd 8 16 32 64 --check-reflection-lp
+```
+
+[Source hashes, individual floors and linear-program results](artifacts/leg_hysing/reference_l1_spread.json)

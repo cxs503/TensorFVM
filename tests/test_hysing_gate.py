@@ -2270,3 +2270,29 @@ def test_satellite_flux_time_refinement_retains_opposing_face_transfers():
     fine["satellite_windows"][0]["bounds_m"][1] = .2
     with pytest.raises(ValueError, match="same cells"):
         satellite_flux_difference(coarse, fine)
+
+
+@pytest.mark.parametrize("width,target", [(3, 0.), (3, .19), (4, .27), (4, .4)])
+def test_reflection_area_floor_matches_explicit_constrained_linear_program(width, target):
+    import numpy as np
+    import torch
+    from scipy.optimize import linprog
+    from scripts.verify_hysing_reference_spread import reflection_area_floor
+
+    values = np.random.default_rng(121).uniform(size=(3, width))
+    cell = .1
+    eye = np.tile(np.eye(width), (3, 1))
+    cost = np.r_[np.zeros(width), np.full(3*width, cell/3)]
+    inequalities = np.block([[eye, -np.eye(3*width)], [-eye, -np.eye(3*width)]])
+    equations = [np.r_[np.full(width, cell), np.zeros(3*width)]]
+    for j in range(width//2):
+        row = np.zeros(4*width)
+        row[j], row[width-1-j] = 1., -1.
+        equations.append(row)
+    lp = linprog(cost, A_ub=inequalities, b_ub=np.r_[values.ravel(), -values.ravel()],
+                 A_eq=equations, b_eq=[target]+[0.]*(width//2),
+                 bounds=[(0, 1)]*width + [(0, None)]*(3*width))
+    assert lp.success
+    fields = {i: torch.from_numpy(v[None]) for i, v in enumerate(values)}
+    result = reflection_area_floor(fields, cell, target)
+    assert result["mean_l1_floor_m2"] == pytest.approx(lp.fun, abs=1.e-12)

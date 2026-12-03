@@ -59,6 +59,61 @@ def fixed_area_floor(fields, cell_area, target_area):
                 mass_constraint_penalty_m2=penalty, mean_l1_floor_m2=unconstrained + penalty)
 
 
+def reflection_area_floor(fields, cell_area, target_area):
+    """Minimum mean gas-area L1 at fixed mass and left/right reflection symmetry."""
+    values = torch.stack(list(fields.values()))
+    if (values.ndim != 3 or len(values) != 3 or cell_area <= 0
+            or not 0 <= target_area <= values[0].numel() * cell_area):
+        raise ValueError("expected three cell-fraction grids and a feasible target area")
+    mirrored = values.flip(-1)
+    per_group = (values - mirrored).abs().flatten(1).sum(1) * (cell_area / 2)
+    # A symmetric candidate has equal loss against a field and its mirror.
+    # Conversely, averaging any minimizer of the six-field convex objective
+    # with its reflection preserves area and cannot increase loss.
+    ordered = torch.cat((values, mirrored)).sort(dim=0).values
+    knots = torch.cat((torch.zeros_like(ordered[:1]), ordered, torch.ones_like(ordered[:1])))
+    capacities = knots.diff(dim=0).flatten(1).sum(1) * cell_area
+    # At each cell the loss slope after crossing k of six observations
+    # is 2k/6 - 1. Fill the cheapest available intervals across all cells.
+    cost = float(ordered.mean(dim=0).sum()) * cell_area
+    remaining = target_area
+    for k, capacity in enumerate(capacities.tolist()):
+        used = min(remaining, capacity)
+        cost += used * (2 * k / len(ordered) - 1)
+        remaining -= used
+    return dict(mean_l1_floor_m2=cost,
+                single_reference_symmetry_floors_m2=dict(zip(fields, per_group.tolist())))
+
+
+def reflection_floor_linear_program(fields, cell_area, target_area):
+    """Independent epigraph formulation for the even-width benchmark meshes."""
+    import numpy as np
+    from scipy import sparse
+    from scipy.optimize import linprog
+
+    grids = np.stack([np.asarray(v) for v in fields.values()])
+    width = grids.shape[-1]
+    if width % 2:
+        raise ValueError("linear-program audit requires paired lateral columns")
+    left = grids[:, :, :width//2]
+    right = grids[:, :, ::-1][:, :, :width//2]
+    pairs = np.concatenate((left, right)).reshape(6, -1).T
+    # Identical six-value tuples have interchangeable symmetric fractions.
+    values, counts = np.unique(pairs, axis=0, return_counts=True)
+    n = len(values)
+    assign = sparse.kron(sparse.eye(n), np.ones((6, 1)), format="csr")
+    slack = sparse.eye(6*n)
+    rows = sparse.bmat([[assign, -slack], [-assign, -slack]], format="csr")
+    weights = cell_area * counts
+    result = linprog(np.r_[np.zeros(n), np.repeat(weights/3, 6)],
+                     A_ub=rows, b_ub=np.r_[values.ravel(), -values.ravel()],
+                     A_eq=[np.r_[2*weights, np.zeros(6*n)]], b_eq=[target_area],
+                     bounds=[(0, 1)]*n + [(0, None)]*(6*n), method="highs")
+    if not result.success:
+        raise RuntimeError(result.message)
+    return float(result.fun)
+
+
 def row_constrained_area_budget(field, ordered, cell_area):
     """Partition excess mean L1 at fixed total mass by preserving each row's gas area."""
     lower, median, upper = ordered
@@ -82,7 +137,7 @@ def row_constrained_area_budget(field, ordered, cell_area):
                 row_floors_m2=row_floors.tolist(), observed_by_row_m2=observed.tolist())
 
 
-def run(directory,n):
+def run(directory,n,check_reflection_lp=False):
     h=.5/n
     fields={}
     hashes={}
@@ -98,6 +153,14 @@ def run(directory,n):
     result["fixed_area_m2"] = fixed_area_floor(
         {g: state[0] for g, state in fields.items()}, h*h, math.pi * .25**2
     )
+    result["reflection_fixed_area_m2"] = reflection_area_floor(
+        {g: state[0] for g, state in fields.items()}, h*h, math.pi * .25**2
+    )
+    if check_reflection_lp:
+        floor = result["reflection_fixed_area_m2"]
+        floor["independent_lp_m2"] = reflection_floor_linear_program(
+            {g: state[0] for g, state in fields.items()}, h*h, math.pi * .25**2)
+        floor["absolute_lp_difference_m2"] = abs(floor["mean_l1_floor_m2"] - floor["independent_lp_m2"])
     return dict(cpd=n,source=SOURCE,files_sha256=hashes,metrics=result)
 
 
@@ -105,7 +168,8 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory",type=Path)
     parser.add_argument("--cpd",type=int,nargs="+",default=[16,32,64])
+    parser.add_argument("--check-reflection-lp", action="store_true")
     args=parser.parse_args()
     if any(n<8 or n%8 for n in args.cpd):
         parser.error("use positive multiples of eight cells per diameter")
-    print(json.dumps([run(args.directory,n) for n in args.cpd],indent=2,allow_nan=False))
+    print(json.dumps([run(args.directory,n,args.check_reflection_lp) for n in args.cpd],indent=2,allow_nan=False))
