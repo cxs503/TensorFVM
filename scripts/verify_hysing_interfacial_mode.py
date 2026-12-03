@@ -60,7 +60,7 @@ class KnownGraphForces(TwoPhaseSolver):
         return fx, fy
 
 
-def mode_solver(n, mode, steepness, inverted, curvature, gravity, capillarity, inviscid=False, right_angle_sidewalls=False, matched_density_ratio=None, gravity_at_graph=False, plic_gravity=False, stress_reconstruction=None):
+def mode_solver(n, mode, steepness, inverted, curvature, gravity, capillarity, inviscid=False, right_angle_sidewalls=False, matched_density_ratio=None, gravity_at_graph=False, plic_gravity=False, stress_reconstruction=None, *, solver_factory=TwoPhaseSolver):
     if gravity_at_graph and plic_gravity:
         raise ValueError("choose either known or reconstructed interface potential")
     if mode < 1 or n < 2*mode or not 0. < steepness < .5:
@@ -91,7 +91,7 @@ def mode_solver(n, mode, steepness, inverted, curvature, gravity, capillarity, i
         s.gravity_at_graph = gravity_at_graph
         s.inverted, s.mode_k, s.steepness = inverted, k, steepness
     else:
-        s = TwoPhaseSolver(mesh, config)
+        s = solver_factory(mesh, config)
     amplitude = steepness/k
     bottom = cosine_fractions(n, amplitude, k)
     phase = 1.-bottom if inverted else bottom

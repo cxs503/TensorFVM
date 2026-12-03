@@ -1,0 +1,102 @@
+[
+  {
+    "cells": 64,
+    "mode": 6,
+    "steepness": 0.04,
+    "curvature": "height_fourth",
+    "max_step_s": 0.001,
+    "plic_gravity": false,
+    "right_angle_sidewalls": true,
+    "initial_mode_m": 0.0021144043161911556,
+    "samples": [
+      {
+        "time_s": 0.025,
+        "steps": 101,
+        "exact_amplitude_ratio": 1.0015029716475128,
+        "measured_amplitude_ratio": 1.0015070420641445,
+        "signed_ratio_error": 4.070416631751783e-06,
+        "gas_area_change_m2": 2.220446049250313e-16
+      },
+      {
+        "time_s": 0.05,
+        "steps": 202,
+        "exact_amplitude_ratio": 1.0055246410726646,
+        "measured_amplitude_ratio": 1.0056414714195003,
+        "signed_ratio_error": 0.00011683034683573901,
+        "gas_area_change_m2": 6.661338147750939e-16
+      },
+      {
+        "time_s": 0.1,
+        "steps": 403,
+        "exact_amplitude_ratio": 1.0191698903500161,
+        "measured_amplitude_ratio": 1.019944496038773,
+        "signed_ratio_error": 0.0007746056887567576,
+        "gas_area_change_m2": 7.771561172376096e-16
+      },
+      {
+        "time_s": 0.15,
+        "steps": 604,
+        "exact_amplitude_ratio": 1.0383308815298633,
+        "measured_amplitude_ratio": 1.0402652776422887,
+        "signed_ratio_error": 0.0019343961124254072,
+        "gas_area_change_m2": 8.881784197001252e-16
+      }
+    ],
+    "rt0_stress": "baseline",
+    "stress_reconstruction": null,
+    "inviscid_linear_rate_s2": 5.321952920625698,
+    "top_viscosity_pa_s": 10.0,
+    "bottom_viscosity_pa_s": 0.1,
+    "amplitude_reference": "linear unsteady two-fluid Stokes"
+  },
+  {
+    "cells": 64,
+    "mode": 8,
+    "steepness": 0.04,
+    "curvature": "height_fourth",
+    "max_step_s": 0.001,
+    "plic_gravity": false,
+    "right_angle_sidewalls": true,
+    "initial_mode_m": 0.0015813425875071195,
+    "samples": [
+      {
+        "time_s": 0.025,
+        "steps": 101,
+        "exact_amplitude_ratio": 0.9982838585605212,
+        "measured_amplitude_ratio": 0.9981867945390897,
+        "signed_ratio_error": -9.706402143150328e-05,
+        "gas_area_change_m2": 2.220446049250313e-16
+      },
+      {
+        "time_s": 0.05,
+        "steps": 202,
+        "exact_amplitude_ratio": 0.9939970252308845,
+        "measured_amplitude_ratio": 0.993482370042322,
+        "signed_ratio_error": -0.0005146551885625295,
+        "gas_area_change_m2": 3.3306690738754696e-16
+      },
+      {
+        "time_s": 0.1,
+        "steps": 403,
+        "exact_amplitude_ratio": 0.9806703793095608,
+        "measured_amplitude_ratio": 0.978500265899024,
+        "signed_ratio_error": -0.002170113410536856,
+        "gas_area_change_m2": 6.661338147750939e-16
+      },
+      {
+        "time_s": 0.15,
+        "steps": 604,
+        "exact_amplitude_ratio": 0.9635151757613089,
+        "measured_amplitude_ratio": 0.9590894895466714,
+        "signed_ratio_error": -0.004425686214637459,
+        "gas_area_change_m2": 8.881784197001252e-16
+      }
+    ],
+    "rt0_stress": "baseline",
+    "stress_reconstruction": null,
+    "inviscid_linear_rate_s2": -6.503458997318976,
+    "top_viscosity_pa_s": 10.0,
+    "bottom_viscosity_pa_s": 0.1,
+    "amplitude_reference": "linear unsteady two-fluid Stokes"
+  }
+]

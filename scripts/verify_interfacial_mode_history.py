@@ -2,8 +2,12 @@
 import argparse
 import json
 import math
+from functools import partial
 
 import torch
+
+from tensorfvm.two_phase_solver import TwoPhaseSolver
+from tensorfvm.twophase_gap.hysing_rt0 import SpecificClockTrial
 
 if __package__:
     from .hysing_viscous_mode import viscous_amplitude
@@ -15,12 +19,17 @@ else:
 
 def history(n, mode, curvature, steepness=.04, max_dt=.001, times=(.025, .05, .10, .15), *,
             right_angle_sidewalls=False, plic_gravity=False, period_fractions=None, viscous=False,
-            stress_reconstruction=None):
+            stress_reconstruction=None, rt0_stress=None):
     if stress_reconstruction is not None and not viscous:
         raise ValueError("geometric stress comparison requires viscosity")
+    factory = TwoPhaseSolver
+    if rt0_stress is not None:
+        if rt0_stress not in ("baseline", "planar") or not viscous or plic_gravity or stress_reconstruction:
+            raise ValueError("RT0 requires a viscous run with its own gravity and stress operators")
+        factory = partial(SpecificClockTrial, planar_viscous_stress=rt0_stress == "planar")
     s, _, _ = mode_solver(n, mode, steepness, True, curvature, True, True, inviscid=not viscous,
                           right_angle_sidewalls=right_angle_sidewalls, plic_gravity=plic_gravity,
-                          stress_reconstruction=stress_reconstruction)
+                          stress_reconstruction=stress_reconstruction, solver_factory=factory)
     k = mode*math.pi
     rate = potential_rate(k, s.tp.rho_liquid, s.tp.rho_gas, s.tp.gravity, s.tp.sigma, .5, .5)
     if period_fractions is not None:
@@ -67,6 +76,8 @@ def history(n, mode, curvature, steepness=.04, max_dt=.001, times=(.025, .05, .1
                          gas_area_change_m2=float((1.-s.alpha).sum())*s.dx*s.dy-initial_gas))
     result = dict(cells=n, mode=mode, steepness=steepness, curvature=curvature, max_step_s=max_dt,
                 plic_gravity=plic_gravity, right_angle_sidewalls=right_angle_sidewalls, initial_mode_m=initial, samples=rows)
+    if rt0_stress is not None:
+        result["rt0_stress"] = rt0_stress
     if viscous:
         result.update(stress_reconstruction=stress_reconstruction, inviscid_linear_rate_s2=rate,
                       top_viscosity_pa_s=s.tp.mu_liquid, bottom_viscosity_pa_s=s.tp.mu_gas,
@@ -97,11 +108,13 @@ if __name__ == "__main__":
     p.add_argument("--viscous", action="store_true", help="use Hysing viscosities and the linear unsteady Stokes reference")
     p.add_argument("--geometric-stress", choices=("youngs", "elvira"),
                    help="use geometric normal and shear viscosities with this reconstruction")
+    p.add_argument("--rt0-stress", choices=("baseline", "planar"),
+                   help="use the coupled RT0 pressure and viscosity operator")
     args = p.parse_args()
     runs = [
         history(n, mode, curvature, args.steepness, args.max_step, times=args.times,
                 right_angle_sidewalls=args.right_angle_sidewalls, plic_gravity=args.plic_gravity_potential,
-                period_fractions=args.period_fractions, viscous=args.viscous, stress_reconstruction=args.geometric_stress)
+                period_fractions=args.period_fractions, viscous=args.viscous, stress_reconstruction=args.geometric_stress, rt0_stress=args.rt0_stress)
         for n in args.cells for mode in args.modes for curvature in args.curvature
     ]
     print(json.dumps(runs, indent=2, allow_nan=False))
