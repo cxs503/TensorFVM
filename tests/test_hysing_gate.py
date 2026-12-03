@@ -2341,3 +2341,12 @@ def test_polygon_moments_in_a_subdivided_row_far_from_origin():
     assert moment[row, 32, 0] == pytest.approx(.75*.125)
     assert moment[row, 32:96, 1].abs().max() < 5e-16
     assert moment[row, 33:96, 0].abs().max() < 5e-16
+
+
+@pytest.mark.parametrize("nx,ny", [(9,12),(17,20),(33,36)])
+def test_rise_speed_on_affine_field_over_off_centre_disk(nx, ny):
+    from scripts.verify_hysing_affine_rise import disk_control
+
+    case = disk_control(nx, ny)
+    assert case["speeds_m_s"]["affine"] == pytest.approx(case["exact_m_s"], abs=1e-12, rel=0.)
+    assert abs(case["speeds_m_s"]["normal_linear"] - case["exact_m_s"]) > 1e-6

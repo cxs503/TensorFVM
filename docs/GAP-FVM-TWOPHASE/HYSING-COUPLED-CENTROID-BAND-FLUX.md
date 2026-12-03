@@ -66,3 +66,30 @@ python scripts/check_hysing_centroid_feedback.py --archive docs/GAP-FVM-TWOPHASE
 ```
 
 [Signed transport, independent reference motion and half-step regression](artifacts/leg_hysing/coupled_centroid_motion.json)
+
+## Measure both velocity gradients over the gas in a cell
+
+For horizontal MAC faces, supply their estimated left and right endpoint velocities. Their mean gives the face-centre speed. The difference between top and bottom means gives the normal velocity change across the cell. The average of the top and bottom tangential jumps gives the transverse velocity change. Multiply these changes by the gas first moments about the cell centre and add the cell-centre contribution. Dividing the sum over the tank by the summed gas fractions gives a speed in m/s. This first-order velocity observation is exact for an affine field.
+
+A disk of radius 0.193 m centred at (0.401, 0.723) m is immersed in a prescribed incompressible field with vertical velocity v = 0.25 + 1.7x − 0.35y in SI units. The exact gas-weighted speed for an affine field is its value at the disk centre, 0.67865 m/s. The disk/cell moments come from analytic geometry on rectangular meshes.
+
+| Mesh | Cell mean error (m/s) | Normal-linear error (m/s) | Full affine error (m/s) |
+|---|---:|---:|---:|
+| 9 × 12 | +1.25810e-03 | +1.38270e-03 | +1.11022e-16 |
+| 17 × 20 | -6.17709e-05 | -4.45640e-04 | +0.00000e+00 |
+| 33 × 36 | +9.37894e-05 | +9.88855e-05 | +1.11022e-16 |
+
+Now run Hysing Case 2 from rest with component-facet curvature from 1.5 s, flux-corrected momentum and implicit stress. At 3 s use the computed gas fractions, reconstructed Youngs moments and MAC velocity. The three estimates share the same terminal state. Published terminal speeds are 0.216815 m/s (TP2D), 0.205356 m/s (FreeLIFE) and 0.213172 m/s (MooNMD). Comparing observations on one field isolates sensitivity to the within-cell velocity approximation.
+
+| Cells per diameter | Cell mean (m/s) | Normal-linear (m/s) | Full affine (m/s) |
+|---:|---:|---:|---:|
+| 16 | 0.20715168 | 0.20748769 | 0.20926018 |
+| 32 | 0.21850482 | 0.21856937 | 0.21883485 |
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python -m pytest -q tests/test_hysing_gate.py -k rise_speed_on_affine_field
+python scripts/verify_hysing_affine_rise.py reference-ff/src/assets/files/bubble2 --cpd 16 32
+```
+
+[Measured speeds, per-group errors, analytic controls and reference digests](artifacts/leg_hysing/affine_gas_rise.json)
