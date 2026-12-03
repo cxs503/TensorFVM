@@ -1610,8 +1610,7 @@ class TwoPhaseSolver:
         """
         h = min(self.dx, self.dy)
         u, v = self.u, self.v
-        if self.tp.plic_half_face_velocities or self.tp.plic_linear_face_flux:
-            u, v = linear_half_face_velocities(u, v, endpoints=self.tp.plic_linear_face_flux)
+        u, v = self._plic_transport_velocities(u, v)
         umax = max(float(u.abs().max()), float(v.abs().max()))
         dt_cfl = cfl * h / umax if umax > 0.0 else math.inf
         dt_visc = math.inf
@@ -1651,6 +1650,12 @@ class TwoPhaseSolver:
             raise ValueError("no finite stable step (check velocities and properties)")
         return float(dt)
 
+    def _plic_transport_velocities(self, u, v):
+        """Face velocities used by both the PLIC flux and its Courant estimate."""
+        if self.tp.plic_half_face_velocities or self.tp.plic_linear_face_flux:
+            return linear_half_face_velocities(u, v, endpoints=self.tp.plic_linear_face_flux)
+        return u, v
+
     def _advect_vof(self, dt: float):
         """Advect the volume fraction with the configured interface scheme."""
         if getattr(self.tp, "vof_scheme", "upwind") == "plic":
@@ -1669,8 +1674,7 @@ class TwoPhaseSolver:
             order = "xy" if self._plic_sweeps % 2 == 0 else "yx"
             self._plic_sweeps += 1
             self.plic_diagnostics = {}
-            if self.tp.plic_half_face_velocities or self.tp.plic_linear_face_flux:
-                u, v = linear_half_face_velocities(u, v, endpoints=self.tp.plic_linear_face_flux)
+            u, v = self._plic_transport_velocities(u, v)
             compression = self.tp.sealed_pressure_gauge
             if self.tp.atmospheric_plic_compression:
                 # PLIC closes the upper phase flux while projection leaves the
