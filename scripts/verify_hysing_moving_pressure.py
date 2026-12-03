@@ -10,15 +10,15 @@ from tensorfvm.bounded_plic_pressure import project_bounded_plic_velocity
 from tensorfvm.plic_pressure import project_plic_velocity
 from tensorfvm.two_phase_solver import TwoPhaseSolver
 from tensorfvm.twophase_gap.hysing_rt0 import (
-    CapillaryWorkTrial, ImplicitStressWorkTrial, MovingPressureTrial, RT0PressureTrial,
+    CapillaryWorkTrial, ImplicitStressWorkTrial, MovingPressureTrial, RT0PressureTrial, RT0_PRESSURE_TRIALS,
     SpecificClockTrial, SpecificStressWorkTrial,
 )
 from tensorfvm.twophase_gap.hysing_standard import HysingUnitScales
 
 
 def trial_solver(model):
-    if model == "rt0_matched_capillary":
-        return partial(CapillaryWorkTrial, match_transport_normal=True)
+    if model in RT0_PRESSURE_TRIALS:
+        return RT0_PRESSURE_TRIALS[model]
     if model == "rt0_planar_stokes":
         return partial(SpecificClockTrial, planar_viscous_stress=True)
     if model == "rt0_specific_clock":
@@ -29,10 +29,10 @@ def trial_solver(model):
         return partial(ImplicitStressWorkTrial, refinement=2 if model == "rt0_subcells2_stokes" else 1)
     if model == "arithmetic":
         return TwoPhaseSolver
-    if model in ("rt0_capillary", "rt0_subcells2_capillary"):
-        return partial(CapillaryWorkTrial, refinement=2 if model == "rt0_subcells2_capillary" else 1)
-    if model in ("rt0", "rt0_subcells2"):
-        return partial(RT0PressureTrial, refinement=2 if model == "rt0_subcells2" else 1)
+    if model == "rt0_subcells2_capillary":
+        return partial(CapillaryWorkTrial, refinement=2)
+    if model == "rt0":
+        return RT0PressureTrial
     return partial(
         MovingPressureTrial, normalize_density=(model == "plic_normalized"),
         projection=project_bounded_plic_velocity if model == "plic_bounded" else project_plic_velocity,

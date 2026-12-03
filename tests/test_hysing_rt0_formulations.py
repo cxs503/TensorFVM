@@ -1,0 +1,25 @@
+import pytest
+import torch
+
+from tensorfvm.twophase_gap.hysing_rt0 import make_hysing_rt0_solver
+from tensorfvm.twophase_gap.hysing_standard import HysingUnitScales
+
+
+@pytest.mark.parametrize("model", ["rt0_subcells2", "rt0_capillary", "rt0_matched_capillary"])
+def test_units_preserve_the_first_physical_step(model):
+    si = make_hysing_rt0_solver(1, 8, formulation=model)
+    units = HysingUnitScales(.5, .5, 1024.)
+    scaled = make_hysing_rt0_solver(1, 8, formulation=model, unit_scales=units)
+    dt = min(si.stable_time_step(), scaled.stable_time_step())
+    si.step(dt)
+    scaled.step(dt*units.velocity_m_s/units.length_m)
+    torch.testing.assert_close(scaled.alpha, si.alpha, rtol=0., atol=1e-13)
+    torch.testing.assert_close(scaled.v*units.velocity_m_s, si.v, rtol=1e-11, atol=1e-13)
+    torch.testing.assert_close(scaled.p*units.density_kg_m3*units.velocity_m_s**2, si.p, rtol=1e-11, atol=1e-9)
+
+
+def test_formulation_options_are_checked():
+    with pytest.raises(ValueError, match="unknown"):
+        make_hysing_rt0_solver(1, 8, formulation="missing")
+    with pytest.raises(ValueError, match="require rt0_specific_clock"):
+        make_hysing_rt0_solver(2, 8, formulation="rt0_capillary", canonical_material_units=True)

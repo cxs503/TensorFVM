@@ -165,23 +165,40 @@ class CanonicalMaterialTrial(SpecificClockTrial):
                                     self._material_transport_densities(), order=order)
 
 
+# Names used by the archived full-tank comparisons and the installed CLI.
+RT0_PRESSURE_TRIALS = {
+    "rt0_subcells2": partial(RT0PressureTrial, refinement=2),
+    "rt0_capillary": CapillaryWorkTrial,
+    "rt0_matched_capillary": partial(CapillaryWorkTrial, match_transport_normal=True),
+}
+
+
 def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None, planar_viscous_stress=False,
-                           canonical_material_units=False):
+                           canonical_material_units=False, formulation="rt0_specific_clock"):
     """Construct the verified CPU Hysing configuration in SI or supplied computational units.
 
-    The initial gas disc is integrated geometrically. Material momentum is
+    The initial gas disc is integrated geometrically. By default material momentum is
     transported in the relative frame, with liquid-density-normalized RT0
     stresses, capillary work and step estimates. Use hysing_unit_scales to
     convert the resulting computational fields to physical quantities. Set
     canonical_material_units to form specific coefficients directly from SI.
+    rt0_subcells2 uses a 2-by-2 refined pressure grid and a capillary velocity
+    increment. rt0_capillary and rt0_matched_capillary apply capillary face work
+    with ELVIRA and transport-matched pressure normals respectively. These
+    three formulations use the original material momentum and explicit stress.
     """
-    factory = SpecificClockTrial
+    relative = formulation == "rt0_specific_clock"
+    if not relative and formulation not in RT0_PRESSURE_TRIALS:
+        raise ValueError(f"unknown Hysing RT0 formulation {formulation!r}")
+    if not relative and (canonical_material_units or planar_viscous_stress):
+        raise ValueError("canonical material units and planar viscous stress require rt0_specific_clock")
+    factory = SpecificClockTrial if relative else RT0_PRESSURE_TRIALS[formulation]
     if canonical_material_units:
         factory = partial(CanonicalMaterialTrial, materials_si=hysing_si_materials(case_number),
                           scales=unit_scales or HysingUnitScales(1., 1., 1.))
     return make_hysing_solver(
         case_number, cells_per_diameter, "plic", solver_type=partial(factory, planar_viscous_stress=planar_viscous_stress),
-        exact_disc=True, material_momentum=True, relative_material_momentum=True,
+        exact_disc=True, material_momentum=True, relative_material_momentum=relative,
         conservative_stress=True, harmonic_vertex=True, curvature="height_parabola",
         unit_scales=unit_scales,
     )
@@ -203,6 +220,8 @@ def main(argv=None):
     parser.add_argument("--end", type=float, default=3., help="last requested physical sample time (s)")
     parser.add_argument("--length-unit", type=float, default=1.)
     parser.add_argument("--velocity-unit", type=float, default=1.)
+    parser.add_argument("--formulation", choices=("rt0_specific_clock", *RT0_PRESSURE_TRIALS),
+                        default="rt0_specific_clock", help="select a verified trajectory formulation")
     parser.add_argument("--planar-viscous-stress", action="store_true", help="reconstruct planar traction viscosities")
     parser.add_argument("--canonical-material-units", action="store_true",
                         help="form specific coefficients directly from the published SI materials")
@@ -210,12 +229,14 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.cpd < 4 or not 0. <= args.end <= 3.:
         parser.error("use at least four cells per diameter and an end time in [0, 3] s")
+    if args.formulation != "rt0_specific_clock" and (args.planar_viscous_stress or args.canonical_material_units):
+        parser.error("--planar-viscous-stress and --canonical-material-units require rt0_specific_clock")
     scales = HysingUnitScales(args.length_unit, args.velocity_unit, args.density_unit)
     raw = args.reference.read_bytes()
     reference = json.loads(raw)
     solver = make_hysing_rt0_solver(args.case, args.cpd, unit_scales=scales,
                                     planar_viscous_stress=args.planar_viscous_stress,
-                                    canonical_material_units=args.canonical_material_units)
+                                    canonical_material_units=args.canonical_material_units, formulation=args.formulation)
     samples = compare_hysing_trajectory(solver, reference["cases"][str(args.case)], args.end)
     report = dict(case=args.case, cells_per_diameter=args.cpd, requested_end_s=args.end,
                           unit_scales=vars(scales), source=reference["source"],
@@ -223,6 +244,8 @@ def main(argv=None):
                           accepted_steps=len(solver.history),
                           solver_time_s=solver.time * (scales.length_m / scales.velocity_m_s),
                           samples=samples)
+    if args.formulation != "rt0_specific_clock":
+        report["formulation"] = args.formulation
     if args.canonical_material_units:
         report["canonical_material_units"] = True
     if args.planar_viscous_stress:
