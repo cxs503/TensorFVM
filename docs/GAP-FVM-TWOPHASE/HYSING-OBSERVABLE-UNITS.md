@@ -155,3 +155,26 @@ python scripts/verify_interface_normal_units.py --check-against "$d/interface_no
 git worktree add --detach /tmp/tensorfvm-normal-baseline c5dd718dadf4895c5f0a52b61fb0ae2a6ff34764
 PYTHONPATH=/tmp/tensorfvm-normal-baseline/src python scripts/verify_interface_normal_units.py --check-against "$d/interface_normal_unit_scales_before.json"
 ```
+
+
+## Exact power-of-two base units at 0.1 s
+
+Independently advance the full tank in SI and in computational units with base values L = 0.5 m, U = 0.5 m/s and ρ = 1024 kg/m³. The time unit is 1 s, the pressure unit is 256 Pa, and multiplication by these scale factors is exact for normal binary floating-point values in range. The exact initial disk, material momentum, conservative stress, harmonic vertex viscosity and nearest-frame height-parabola curvature are common to both runs. Physical Re is 35 and Eo is 10 (Case 1) or 125 (Case 2) regardless of the chosen bases. The trajectory API accepts times in seconds and returns positions and velocities in SI for explicitly scaled solvers.
+
+| Case | Cells/diameter | Steps | Peak α difference | Peak velocity difference (m/s) | Peak pressure difference (Pa) | SI rise speed − TP2D (mm/s) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 8 | 6 | 0 | 0 | 0 | -1.8475 |
+| 1 | 16 | 15 | 0 | 0 | 0 | -0.3844 |
+| 2 | 8 | 22 | 0 | 0 | 0 | -1.261 |
+| 2 | 16 | 91 | 0 | 0 | 0 | -0.22434 |
+
+The field differences are maxima over all accepted steps. The independent comparison interpolates each group's published time series at 0.1 s. These observations cover the initial rise only. [Paired fields and observables](artifacts/leg_hysing/dyadic_initial_unit_pairs.json) · [TP2D, FreeLIFE and MooNMD errors and input digests](artifacts/leg_hysing/dyadic_initial_references.json).
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+python scripts/verify_hysing_units.py --unit-scales .5 .5 1024 --duration .1 --vof-scheme plic --exact-disc --material-momentum --curvature height_parabola --conservative-stress --harmonic-vertex --continue-on-step-mismatch --audit-fields --check-against "$d/dyadic_initial_unit_pairs.json" > /tmp/dyadic-initial.json
+git clone https://github.com/rmuenste/ff-angular.git reference-ff
+git -C reference-ff checkout 903fd64b8de00a7562dc1d133909eae82ab6fbbb
+python scripts/compare_hysing_shape_units.py /tmp/dyadic-initial.json reference-ff/src/assets/files/bubble2 --check-against "$d/dyadic_initial_references.json"
+```
