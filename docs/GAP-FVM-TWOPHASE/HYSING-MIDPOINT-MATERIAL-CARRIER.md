@@ -103,3 +103,16 @@ python scripts/verify_hysing_moment_feedback.py reference-ff/src/assets/files/bu
 python scripts/check_hysing_centroid_feedback.py --archive docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/coupled_midpoint_carrier32.json midpoint32.json
 python scripts/verify_hysing_vertical_distance.py midpoint32.json
 ```
+
+## Smooth Case 1 at 16 cells per initial diameter
+
+From a shared 2 s state, the full and half factors require 143 and 285 accepted steps to reach 3 s. For midpoint transport the speed RMS change falls from 1.787 mm/s on the 8-cell mesh to 0.339 mm/s here. The 16-cell TP2D speed RMS discrepancy changes from 6.472 to 6.389 mm/s. The smaller step changes this discrepancy by only 0.083 mm/s. The step-start transport gives 0.674 mm/s step sensitivity and 6.944 / 6.395 mm/s discrepancy. The two-point Gauss rule on the union of temporal knots independently reproduces the reported integrals for all three reference groups, both transport methods and all three observables. Two step factors quantify sensitivity at fixed mesh and restart.
+
+[Accepted-time bubble observations](artifacts/leg_hysing/carrier_time_case1_16_histories.json) · [RMS comparison, independent input hashes and step counts](artifacts/leg_hysing/carrier_time_refinement_case1_16.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_hysing_moment_feedback.py reference-ff/src/assets/files/bubble2 --cpd 16 --case 1 --feedback-dt-factor 1 --start 2 --exact-disc --paired-phase --material-momentum --phase-curvature height_parabola --donor-tangent --affine-phase-velocity --checkpoint-dir .hysing-coupled-cache --window-fluxes --compare-centroid-bands --compare-midpoint-carrier > case1-16-1.json
+python scripts/verify_hysing_moment_feedback.py reference-ff/src/assets/files/bubble2 --cpd 16 --case 1 --feedback-dt-factor .5 --start 2 --exact-disc --paired-phase --material-momentum --phase-curvature height_parabola --donor-tangent --affine-phase-velocity --checkpoint-dir .hysing-coupled-cache --window-fluxes --compare-centroid-bands --compare-midpoint-carrier > case1-16-.5.json
+python scripts/verify_hysing_carrier_time_refinement.py reference-ff/src/assets/files/bubble2 case1-16-1.json case1-16-.5.json --archive docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/carrier_time_refinement_case1_16.json
+```

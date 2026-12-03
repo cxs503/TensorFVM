@@ -58,10 +58,11 @@ if __name__ == "__main__":
     parser.add_argument("full", type=Path)
     parser.add_argument("half", type=Path)
     parser.add_argument("--check-archive", action="store_true")
+    parser.add_argument("--archive", type=Path, help="compare against this archived case/grid matrix")
     args = parser.parse_args()
     measurement = sensitivity(args.directory, json.loads(args.full.read_text()), json.loads(args.half.read_text()))
-    if args.check_archive:
-        archive = json.loads(ARCHIVE.with_name("carrier_time_refinement.json").read_text())
+    if args.check_archive or args.archive:
+        archive = json.loads((args.archive or ARCHIVE.with_name("carrier_time_refinement.json")).read_text())
         matches = [r for r in archive if (r["case_number"], r["cpd"]) == (measurement["case_number"], measurement["cpd"])]
         if len(matches) != 1:
             parser.error("no unique archived material case and grid")
