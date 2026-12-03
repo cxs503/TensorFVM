@@ -1,0 +1,149 @@
+[
+  {
+    "formulation": "rt0_subcells2",
+    "accepted_steps": 760,
+    "solver_time_s": 3.0,
+    "reference_sha256": "c22ccad4d0d1feb89f82eb5b912577ad3f860c8b9510bf5d4b38273dd0224c4f",
+    "history_sha256": "04ac55745fd5d947f3f1c61b7227948d74e9c498dca21d4fd74d9a50cbfb6b9d",
+    "max_archive_difference": {
+      "centroid_y_m": 1.1102230246251565e-16,
+      "rise_velocity_m_s": 2.7755575615628914e-17
+    },
+    "sample_errors": {
+      "TP2D": {
+        "centroid_y_m": {
+          "samples": 13,
+          "max_abs": 0.0076421938303059544,
+          "rms": 0.004627037706396649
+        },
+        "rise_velocity_m_s": {
+          "samples": 13,
+          "max_abs": 0.032546023153286585,
+          "rms": 0.01930556369280713
+        }
+      },
+      "FreeLIFE": {
+        "centroid_y_m": {
+          "samples": 13,
+          "max_abs": 0.01195649862636583,
+          "rms": 0.006881381829655107
+        },
+        "rise_velocity_m_s": {
+          "samples": 13,
+          "max_abs": 0.03035812752978087,
+          "rms": 0.015346881742685184
+        }
+      },
+      "MooNMD": {
+        "centroid_y_m": {
+          "samples": 13,
+          "max_abs": 0.0076421938303059544,
+          "rms": 0.004627037706396649
+        },
+        "rise_velocity_m_s": {
+          "samples": 13,
+          "max_abs": 0.029028225691820814,
+          "rms": 0.01689298096451602
+        }
+      }
+    }
+  },
+  {
+    "formulation": "rt0_capillary",
+    "accepted_steps": 767,
+    "solver_time_s": 3.0,
+    "reference_sha256": "c22ccad4d0d1feb89f82eb5b912577ad3f860c8b9510bf5d4b38273dd0224c4f",
+    "history_sha256": "dea88da11c6eb3fef2c25ef09c35e48983474d56733dd25fbb4d61247e1de93e",
+    "max_archive_difference": {
+      "centroid_y_m": 1.1102230246251565e-16,
+      "rise_velocity_m_s": 2.7755575615628914e-17
+    },
+    "sample_errors": {
+      "TP2D": {
+        "centroid_y_m": {
+          "samples": 13,
+          "max_abs": 0.012223809653459705,
+          "rms": 0.004906217153817033
+        },
+        "rise_velocity_m_s": {
+          "samples": 13,
+          "max_abs": 0.04127874643266158,
+          "rms": 0.018149851289173104
+        }
+      },
+      "FreeLIFE": {
+        "centroid_y_m": {
+          "samples": 13,
+          "max_abs": 0.015250923803822425,
+          "rms": 0.007892975001484405
+        },
+        "rise_velocity_m_s": {
+          "samples": 13,
+          "max_abs": 0.034164511063860176,
+          "rms": 0.015037351282477797
+        }
+      },
+      "MooNMD": {
+        "centroid_y_m": {
+          "samples": 13,
+          "max_abs": 0.012223809653459705,
+          "rms": 0.004906217153817033
+        },
+        "rise_velocity_m_s": {
+          "samples": 13,
+          "max_abs": 0.039041962905013744,
+          "rms": 0.01641475992469403
+        }
+      }
+    }
+  },
+  {
+    "formulation": "rt0_matched_capillary",
+    "accepted_steps": 767,
+    "solver_time_s": 3.0,
+    "reference_sha256": "c22ccad4d0d1feb89f82eb5b912577ad3f860c8b9510bf5d4b38273dd0224c4f",
+    "history_sha256": "3d3fefc321578b6281c3b884dc635a01f2d895831d0a745bf019f2bd614da163",
+    "max_archive_difference": {
+      "centroid_y_m": 1.1102230246251565e-16,
+      "rise_velocity_m_s": 2.7755575615628914e-17
+    },
+    "sample_errors": {
+      "TP2D": {
+        "centroid_y_m": {
+          "samples": 13,
+          "max_abs": 0.012635714186108316,
+          "rms": 0.005043947770273468
+        },
+        "rise_velocity_m_s": {
+          "samples": 13,
+          "max_abs": 0.040115368468504,
+          "rms": 0.017899362230437827
+        }
+      },
+      "FreeLIFE": {
+        "centroid_y_m": {
+          "samples": 13,
+          "max_abs": 0.015650732964952563,
+          "rms": 0.008109823288704826
+        },
+        "rise_velocity_m_s": {
+          "samples": 13,
+          "max_abs": 0.03301531488054055,
+          "rms": 0.014999331225587654
+        }
+      },
+      "MooNMD": {
+        "centroid_y_m": {
+          "samples": 13,
+          "max_abs": 0.012635714186108316,
+          "rms": 0.005043947770273468
+        },
+        "rise_velocity_m_s": {
+          "samples": 13,
+          "max_abs": 0.03800368684886393,
+          "rms": 0.016289474099294026
+        }
+      }
+    }
+  }
+]
