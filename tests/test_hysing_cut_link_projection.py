@@ -38,3 +38,21 @@ def test_centered_parallel_pressure_strip_is_half_liquid(width, transpose):
     for field in (alpha, 1.-alpha):
         x, y = pressure_link_liquid_fractions(field.T if transpose else field, width=width)
         assert (y[4,4] if transpose else x[4,4]).item() == .5
+
+
+@pytest.mark.parametrize("width",[.5,1.])
+def test_disk_strip_sums_equal_circle_band_integrals(width):
+    from scripts.verify_hysing_disk_pressure_strips import disk_strips
+
+    n = 13
+    h = .5/n
+    for axis,liquid in enumerate(disk_strips(n,width)):
+        gas_by_band = (1.-liquid).sum(axis=1-axis)*width*h*h
+        centres = (np.arange(len(gas_by_band))+.5)*h-.5
+        def integral(x):
+            # Primitive of the full circular chord 2 sqrt(R²-x²).
+            r = .25
+            z = np.clip(x,-r,r)
+            return z*np.sqrt(np.maximum(r*r-z*z,0.))+r*r*np.arcsin(z/r)
+        exact = integral(centres+.5*width*h)-integral(centres-.5*width*h)
+        np.testing.assert_allclose(gas_by_band,exact,atol=1.e-15,rtol=0.)
