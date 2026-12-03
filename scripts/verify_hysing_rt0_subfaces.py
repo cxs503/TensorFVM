@@ -5,7 +5,7 @@ from pathlib import Path
 
 from scripts.check_hysing_centroid_feedback import compare
 from scripts.verify_hysing_pressure_link_history import run
-from tensorfvm.twophase_gap.hysing_subfaces import SubfaceStressSolver
+from tensorfvm.twophase_gap.hysing_subfaces import RetainedSubfaceStressSolver, SubfaceStressSolver
 
 
 if __name__ == "__main__":
@@ -13,9 +13,12 @@ if __name__ == "__main__":
     p.add_argument("reference",type=Path)
     p.add_argument("--cells",type=int,default=8)
     p.add_argument("--check-against",type=Path)
+    p.add_argument("--retain-refined-velocity", action="store_true")
     args=p.parse_args()
-    result=dict(model="rt0_subcell_face_transport",**run(args.reference,2,args.cells,None,3.,
-                terminal_shape=True,solver_type=SubfaceStressSolver))
+    model = "rt0_retained_subcell_transport" if args.retain_refined_velocity else "rt0_subcell_face_transport"
+    solver_type = RetainedSubfaceStressSolver if args.retain_refined_velocity else SubfaceStressSolver
+    result=dict(model=model,**run(args.reference,2,args.cells,None,3.,
+                terminal_shape=True,solver_type=solver_type))
     if args.check_against:
         compare(result,json.loads(args.check_against.read_bytes()))
     print(json.dumps(result,indent=2,allow_nan=False))

@@ -10,6 +10,7 @@ from scipy.sparse.linalg import spsolve
 import torch
 
 from .planar_pressure import PlanarProjectionResult
+from .rt0_velocity_state import RefinedVelocityState, prolong_velocity
 from .vof_plic import cut_area, cut_centered_moments, reconstruct
 
 
@@ -19,6 +20,13 @@ class RT0SubfaceProjection(PlanarProjectionResult):
 
     subface_u: np.ndarray
     subface_v: np.ndarray
+
+
+@dataclass
+class RT0RefinedProjection(RT0SubfaceProjection):
+    """Include all accepted child face velocities for the next refined pressure step."""
+
+    refined_velocity: RefinedVelocityState
 
 
 @lru_cache(maxsize=4)
@@ -53,7 +61,7 @@ def _component_mass(average, first, second):
     return matrix, load
 
 
-def _subdivide(alpha, normal, cut, u, v, refinement):
+def _subdivide(alpha, normal, cut, u, v, refinement, previous_velocity=None):
     # Clip the original half-plane by each child square. Its normal is the
     # parent normal, so subdivision introduces no new interface reconstruction.
     ny, nx = alpha.shape
@@ -65,20 +73,17 @@ def _subdivide(alpha, normal, cut, u, v, refinement):
     fine_alpha = fine_alpha.reshape(ny * refinement, nx * refinement)
     fine_normal = normal.repeat_interleave(refinement, dim=0).repeat_interleave(refinement, dim=1)
 
-    def interpolate_faces(faces):
-        positions = np.arange((faces.shape[1] - 1) * refinement + 1)
-        index, remainder = np.divmod(positions, refinement)
-        weight = remainder / refinement
-        field = ((1. - weight) * faces[:, index]
-                 + weight * faces[:, np.minimum(index + 1, faces.shape[1] - 1)])
-        return np.repeat(field, refinement, axis=0)
-
-    return fine_alpha, fine_normal, interpolate_faces(u), interpolate_faces(v.T).T
+    if previous_velocity is None:
+        fine_u, fine_v = prolong_velocity(u, v, refinement)
+    else:
+        fine_u, fine_v = previous_velocity.rebase(u, v, refinement)
+    return fine_alpha, fine_normal, fine_u, fine_v
 
 
 def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_acceleration=(0., 0.), refinement=1,
                          face_force_density=None, dynamic_viscosities=None, no_slip_lids=True, interface_pressure_jump=None,
-                         planar_viscous_stress=False, retain_subfaces=False):
+                         planar_viscous_stress=False, retain_subfaces=False,
+                         previous_velocity=None, retain_refined_velocity=False):
     """Project MAC velocities in the consistent RT0 kinetic energy on a square-cell grid.
 
     Supply zero outer normal velocity, liquid volume fractions and (gas, liquid)
@@ -89,6 +94,9 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
     field. Return parent face averages and parent cell-mean pressure.
     With retain_subfaces=True, also return each child normal velocity on the
     parent faces. Their arithmetic mean is the usual conservative face flux.
+    Use previous_velocity from a prior refined solve to carry child velocities
+    forward and lift only the change of the parent predictor to the fine grid.
+    retain_refined_velocity returns a reusable state and the ordered subfaces.
     Optional face_force_density supplies force per unit volume on the two
     interior parent face arrays. Its work pairs with the parent face mean;
     the transpose of that averaging lifts it to the refined momentum space.
@@ -135,8 +143,8 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
 
     if isinstance(refinement, bool) or not isinstance(refinement, Integral) or refinement < 1:
         raise ValueError("refinement must be a positive integer")
-    if retain_subfaces and refinement < 2:
-        raise ValueError("retaining subfaces requires a refined pressure grid")
+    if (retain_subfaces or retain_refined_velocity or previous_velocity is not None) and refinement < 2:
+        raise ValueError("subface velocities and velocity history require a refined pressure grid")
     if interface_pressure_jump is not None:
         from .rt0_interface import jump_force, subdivide_nodes
         nodes = np.asarray(interface_pressure_jump, dtype=float)
@@ -147,7 +155,7 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
     normal, cut = reconstruct(alpha, method="elvira", plane_tolerance=0.)
     parent_ny, parent_nx = ny, nx
     if refinement > 1:
-        alpha, normal, u, v = _subdivide(alpha, normal, cut, u, v, refinement)
+        alpha, normal, u, v = _subdivide(alpha, normal, cut, u, v, refinement, previous_velocity)
         ny, nx = alpha.shape
         spacing /= refinement
     first, second = cut_centered_moments(alpha, normal, include_second=True)
@@ -197,12 +205,16 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
     pressure[1:, 0] = np.cumsum(y_jump[:, 0])
     pressure[:, 1:] = pressure[:, :1] + np.cumsum(x_jump, axis=1)
     if refinement > 1:
+        if retain_refined_velocity:
+            state = RefinedVelocityState(u_new, v_new)
         strips_u = u_new[:, ::refinement].reshape(parent_ny, refinement, parent_nx + 1)
         strips_v = v_new[::refinement].reshape(parent_ny + 1, parent_nx, refinement)
         u_new = strips_u.mean(axis=1)
         v_new = strips_v.mean(axis=2)
         pressure = pressure.reshape(parent_ny, refinement, parent_nx, refinement).mean(axis=(1, 3))
     pressure -= pressure.mean()
+    if retain_refined_velocity:
+        return RT0RefinedProjection(u_new, v_new, pressure, strips_u.transpose(0, 2, 1).copy(), strips_v.copy(), state)
     if retain_subfaces:
         return RT0SubfaceProjection(u_new, v_new, pressure, strips_u.transpose(0, 2, 1).copy(), strips_v.copy())
     return PlanarProjectionResult(u_new, v_new, pressure)

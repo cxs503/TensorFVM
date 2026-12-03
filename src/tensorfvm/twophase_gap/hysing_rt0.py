@@ -60,7 +60,7 @@ class RT0PressureTrial(MovingPressureTrial):
         self._rt0_viscosities = None
         super().__init__(*args, projection=self._project_rt0, **kwargs)
 
-    def _project_rt0(self, u, v, dt, spacing, fraction, densities, *, order):
+    def _project_rt0(self, u, v, dt, spacing, fraction, densities, *, order, **projection_options):
         # Replace the explicit uniform interior gravity kick with the
         # integrated load on the RT0 face basis, including support at walls.
         tentative = v.copy()
@@ -68,7 +68,8 @@ class RT0PressureTrial(MovingPressureTrial):
         return project_rt0_velocity(u, tentative, dt, spacing, fraction, densities,
                                     body_acceleration=(0., -self.tp.gravity), refinement=self.refinement,
                                     face_force_density=self._rt0_face_force, dynamic_viscosities=self._rt0_viscosities,
-                                    planar_viscous_stress=self.planar_viscous_stress, retain_subfaces=self.retain_subfaces)
+                                    planar_viscous_stress=self.planar_viscous_stress, retain_subfaces=self.retain_subfaces,
+                                    **projection_options)
 
 
 class CapillaryWorkTrial(RT0PressureTrial):
