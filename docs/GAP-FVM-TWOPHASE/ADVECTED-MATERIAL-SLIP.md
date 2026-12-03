@@ -19,3 +19,5 @@ python scripts/compare_advected_material_marker.py --check-against docs/GAP-FVM-
 ```
 
 [Per-trial errors and extrema](artifacts/leg_hysing/advected_slip_marker.json) · [Geometric reference and swept-face integration](../../scripts/verify_dual_moving_contact.py)
+
+[Coupled Hysing verification](HYSING-ADVECTED-PHASE-SLIP.md)

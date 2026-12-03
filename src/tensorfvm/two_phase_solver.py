@@ -273,6 +273,8 @@ class TwoPhaseConfig:
     pressure_parallel_paths: bool = False
     pressure_face_flux_matvec: bool = False  # assemble sealed pressure residuals from face jumps
 
+    #: Transport the phase velocity difference to mixed faces at the next accepted step.
+    advect_material_slip: bool = False
     #: Upper bound on the sealed projection energy ratio in the dual-volume mass norm.
     pressure_link_energy_bound: float | None = None
 
@@ -355,6 +357,8 @@ class TwoPhaseConfig:
         if self.vof_scheme not in ("upwind", "donor_cell", "plic"):
             raise ValueError(
                 f"vof_scheme must be 'upwind', 'donor_cell' or 'plic', got {self.vof_scheme!r}")
+        if self.advect_material_slip and self.momentum_advection_scheme != "plic_material_fct":
+            raise ValueError("advected phase slip requires PLIC material transport")
         if self.material_affine_background and self.momentum_advection_scheme != "plic_material_fct":
             raise ValueError("material affine background requires PLIC material transport")
         if self.relative_material_momentum and self.momentum_advection_scheme != "plic_material_fct":
@@ -768,6 +772,7 @@ class TwoPhaseSolver:
         self.fs_bc = None
         self.props = None
         self._link_densities = None
+        self._material_slip = (None, None)
 
         if self.tp.enabled:
             self.alpha = torch.zeros((ny, nx), **opts)
@@ -861,6 +866,7 @@ class TwoPhaseSolver:
 
     def set_alpha(self, alpha: torch.Tensor):
         """Set the volume fraction field and update properties."""
+        self._material_slip = (None, None)
         self.alpha = alpha.to(dtype=self.alpha.dtype, device=self.alpha.device)
         self._update_properties()
 
@@ -2008,12 +2014,19 @@ class TwoPhaseSolver:
             options = dict(fraction_rms_floor=self.tp.material_fraction_rms_floor,
                            relative_momentum=self.tp.relative_material_momentum,
                            affine_background=self.tp.material_affine_background)
+            reconstruct = phase_increment
             if self.tp.material_right_symmetry:
                 from .material_momentum import symmetry_phase_increment
-                return (symmetry_phase_increment(u, 1, *args, **options),
-                        symmetry_phase_increment(v, 0, *args, **options))
-            return (phase_increment(u, 1, *args, forward=forward, **options),
-                    phase_increment(v, 0, *args, forward=forward, **options))
+                reconstruct = symmetry_phase_increment
+            else:
+                options["forward"] = forward
+            if self.tp.advect_material_slip:
+                old_u_slip, old_v_slip = self._material_slip
+                du, next_u_slip = reconstruct(u, 1, *args, **options, previous_slip=old_u_slip, return_slip=True)
+                dv, next_v_slip = reconstruct(v, 0, *args, **options, previous_slip=old_v_slip, return_slip=True)
+                self._material_slip = next_u_slip, next_v_slip
+                return du, dv
+            return reconstruct(u, 1, *args, **options), reconstruct(v, 0, *args, **options)
         mx = liquid * (u * (dt/self.dx) - gx) + gas * gx
         my = liquid * (v * (dt/self.dy) - gy) + gas * gy
 
@@ -2289,7 +2302,8 @@ class TwoPhaseSolver:
         # Its boundary/predictor updates write velocity and the ledger in place.
         previous = (self.u, self.v, self.alpha, self.p, self.rho_field, self.mu_field,
                     self.plic_flux_ledger, self.plic_diagnostics, self._plic_sweeps, self._link_densities,
-                    self.cg_diagnostics, self._last_dp, self.time, self._current_dt)
+                    self.cg_diagnostics, self._last_dp, self.time, self._current_dt,
+                    getattr(self, "_material_slip", (None, None)))
         self.u, self.v = self.u.clone(), self.v.clone()
         self.plic_flux_ledger = {}
         self._current_dt = dt
@@ -2298,7 +2312,7 @@ class TwoPhaseSolver:
         except Exception:
             (self.u, self.v, self.alpha, self.p, self.rho_field, self.mu_field,
              self.plic_flux_ledger, self.plic_diagnostics, self._plic_sweeps, self._link_densities,
-             self.cg_diagnostics, self._last_dp, self.time, self._current_dt) = previous
+             self.cg_diagnostics, self._last_dp, self.time, self._current_dt, self._material_slip) = previous
             raise
 
     @torch.no_grad()

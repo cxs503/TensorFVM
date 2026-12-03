@@ -199,7 +199,8 @@ def phase_increment(
 
 
 def symmetry_phase_increment(field, component, old_gas, new_gas, gas_fluxes, liquid_fluxes,
-                             gas_density, liquid_density, *, fraction_rms_floor=0., relative_momentum=False, affine_background=False):
+                             gas_density, liquid_density, *, fraction_rms_floor=0., relative_momentum=False,
+                             affine_background=False, previous_slip=None, return_slip=False):
     """Increment on a left half tank with a free-slip symmetry plane at the right."""
     nx = old_gas.shape[1]
     width = min(nx, 4)  # material fit, throughflow and bounded dual correction
@@ -221,13 +222,30 @@ def symmetry_phase_increment(field, component, old_gas, new_gas, gas_fluxes, liq
     def extend_flux(pair):
         return extend(pair[0], True), extend(pair[1])
 
-    increment = phase_increment(
+    if previous_slip is not None:
+        expected = (field.shape[0], nx-1) if component == 1 else (field.shape[0]-2, nx)
+        if previous_slip.shape != expected:
+            raise ValueError("previous material slip must match the interior dual faces")
+        if component == 1:
+            # Only interior faces carry slip. Insert the zero normal slip on
+            # the symmetry plane before the sign-reversed interior ghosts.
+            ghost = -previous_slip.flip((1,))[:, :width-1]
+            wall = previous_slip.new_zeros((previous_slip.shape[0], 1))
+            previous_slip = torch.cat((previous_slip, wall, ghost), dim=1)
+        else:
+            previous_slip = extend(previous_slip)
+    result = phase_increment(
         extend(field, component == 1), component, extend(old_gas), extend(new_gas),
         extend_flux(gas_fluxes), extend_flux(liquid_fluxes), gas_density, liquid_density,
         fraction_rms_floor=fraction_rms_floor, odd_reflection=component == 1,
         relative_momentum=relative_momentum, affine_background=affine_background,
+        previous_slip=previous_slip, return_slip=return_slip,
     )
-    return increment[:, :nx - int(component == 1)]
+    end = nx - int(component == 1)
+    if return_slip:
+        increment, slip = result
+        return increment[:, :end], slip[:, :end].contiguous()
+    return result[:, :end]
 
 
 def periodic_phase_increment(
