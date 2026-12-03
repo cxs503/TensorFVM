@@ -155,3 +155,31 @@ PYTHONPATH=.:src:scripts python -m pytest -q tests/test_hysing_gate.py -k reflec
 ```
 
 [Full-precision terminal errors and reference hashes](artifacts/leg_hysing/terminal_reflection_32.json)
+
+
+## Continuous polygon agreement and a 24-cell Case 2 half tank
+
+Integrate the three original terminal FEATFLOW polygons over the full tank and over y < 0.8125 m. Intersections are computed by inclusion–exclusion from unions of the original line segments. They partition each region into areas covered by exactly k reference groups, for k from zero to three. Classifying the two- and three-vote areas as gas minimizes the mean symmetric difference against the three polygons. The unconstrained minimum equals one third of the area with one or two votes.
+
+To match a specified gas area S, assign gas to regions in descending vote count until S is exhausted. If the integral of votes in the selected gas region is V and the three individual reference areas sum to R, the constrained minimum mean difference is (R + 3S − 2V)/3. This optimum allows arbitrary placement with no flow or topology constraints. The actual excess over it measures how much error remains at the simulated area. A synthetic three-rectangle test checks the minimum against analytic values. Integration grids of 8 and 16 cells per diameter reproduce the same report within regression tolerances.
+
+The additional 24-cell half tank uses the local phase and material mirrors, arithmetic pressure links, nearest-facet parabolic curvature and the same rest initial condition as the 8/16/32 comparison. It reaches 3 s in 6,648 steps. Against TP2D its 0.01–3 s rise-speed RMS error is 2.6284 mm/s and its full/skirt Jaccard values are 0.91226/0.32441. The skirt overlap is higher than at 16 and 32 cells per diameter. The following mean differences weight the three reference groups equally. All areas are in cm².
+
+| Cells/diameter | Simulated skirt | Measured mean difference | Unconstrained minimum | Increase from area constraint | Excess at fixed area |
+|---:|---:|---:|---:|---:|---:|
+| 8 | 234.868 | 242.726 | 27.862 | 175.010 | 39.854 |
+| 16 | 48.148 | 71.046 | 27.862 | 11.914 | 31.270 |
+| 24 | 30.902 | 47.595 | 27.862 | 6.166 | 13.567 |
+| 32 | 11.459 | 41.724 | 27.862 | 0.315 | 13.547 |
+
+[Continuous polygon partitions, hashes, full and skirt comparisons](artifacts/leg_hysing/half_tank_polygon_consensus.json) · [All accepted 24-cell states and terminal overlap integrals](artifacts/leg_hysing/half_tank_case2_24.json) · [8/16/32-cell histories](artifacts/leg_hysing/half_tank_three_grid_case2.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+ref=reference-ff/src/assets/files/bubble2
+python scripts/verify_hysing_pressure_link_history.py "$ref" --case 2 --cpd 24 --mirrored-half --end 3 --terminal-shape --check-against "$d/half_tank_case2_24.json" >/dev/null
+for n in 8 16; do
+  python scripts/verify_hysing_polygon_consensus.py "$ref" "$d/half_tank_three_grid_case2.json" "$d/half_tank_case2_24.json" --integration-grid "$n" --check-against "$d/half_tank_polygon_consensus.json" >/dev/null || exit 1
+done
+```
