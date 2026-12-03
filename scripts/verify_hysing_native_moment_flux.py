@@ -68,7 +68,10 @@ def terminal_solver(n):
 
 
 def run(directory,n, *, centroid_bands=False):
-    s=terminal_solver(n)
+    return measure_flux(directory, terminal_solver(n), centroid_bands=centroid_bands)
+
+
+def measure_flux(directory, s, *, centroid_bands=False):
     h=s.dx
     u,v=linear_half_face_velocities(s.u,s.v,endpoints=True)
     dt=min(s.stable_time_step(),.45*h/max(float(u.abs().max()),float(v.abs().max())))
@@ -99,7 +102,7 @@ def run(directory,n, *, centroid_bands=False):
                                      mixed_donor_moment_l1_m3=(diff[...,1:][mixed].sum(axis=0)*h**3).tolist(),
                                      max_cell_area_error=float(diff[...,0].max())))
         groups[g]=dict(files_sha256=hashes,runs=rows)
-    return dict(cpd=n,source=SOURCE,velocity_time_s=s.time,trial_dt_s=dt,groups=groups)
+    return dict(cpd=s.nx//2,source=SOURCE,velocity_time_s=s.time,trial_dt_s=dt,groups=groups)
 
 
 if __name__=="__main__":

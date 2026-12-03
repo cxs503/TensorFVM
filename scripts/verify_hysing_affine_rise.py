@@ -44,7 +44,10 @@ def disk_control(nx, ny):
 
 
 def terminal(directory, n):
-    s = terminal_solver(n)
+    return observe_terminal(directory, terminal_solver(n))
+
+
+def observe_terminal(directory, s):
     first = reconstruct_gas_moments(s.alpha)
     measured = speeds(1.-s.alpha, first, s.u, s.v, s.dx, s.dy)
     reference = {}
@@ -54,7 +57,7 @@ def terminal(directory, n):
         speed = float(np.interp(s.time, table[:, 0], table[:, 4]))
         reference[name] = dict(rise_m_s=speed, errors_m_s={k:v-speed for k,v in measured.items()},
                                files_sha256=hashes)
-    return dict(cpd=n, time_s=s.time, measured_m_s=measured, reference=reference)
+    return dict(cpd=s.nx//2, time_s=s.time, measured_m_s=measured, reference=reference)
 
 
 if __name__ == "__main__":
