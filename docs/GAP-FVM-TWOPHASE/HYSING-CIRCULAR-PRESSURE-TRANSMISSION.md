@@ -31,3 +31,5 @@ export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python -m pytest -q tests/test_circular_pressure.py tests/test_sealed_planar_projection.py tests/test_planar_pressure.py
 python scripts/verify_hysing_disk_transmission.py --check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/circular_pressure_transmission.json
 ```
+
+[Constant surface tension and the cylindrical Young–Laplace pressure jump](CIRCULAR-LAPLACE-BALANCE.md)
