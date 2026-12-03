@@ -266,6 +266,8 @@ class TwoPhaseConfig:
     material_right_symmetry: bool = False
     #: Absolute transient projection residual in squared velocity units (cell-integrated 2D RHS).
     projection_atol: float = 1e-14
+    #: Transport material momentum increments relative to the receiving face velocity.
+    relative_material_momentum: bool = False
 
     @property
     def uses_plic_momentum(self):
@@ -346,6 +348,8 @@ class TwoPhaseConfig:
         if self.vof_scheme not in ("upwind", "donor_cell", "plic"):
             raise ValueError(
                 f"vof_scheme must be 'upwind', 'donor_cell' or 'plic', got {self.vof_scheme!r}")
+        if self.relative_material_momentum and self.momentum_advection_scheme != "plic_material_fct":
+            raise ValueError("relative material momentum requires PLIC material transport")
         if not 0. <= self.material_fraction_rms_floor <= 1.:
             raise ValueError("material mass-fraction RMS floor must lie in [0, 1]")
         if self.material_fraction_rms_floor and self.momentum_advection_scheme != "plic_material_fct":
@@ -1950,13 +1954,14 @@ class TwoPhaseSolver:
             carrier_u, carrier_v = self._material_carrier_velocity(u, v)
             args = (ledger["old_gas_fraction"], 1.-self.alpha, (gx, gy),
                     (carrier_u*(dt/self.dx)-gx, carrier_v*(dt/self.dy)-gy), gas, liquid)
-            floor = self.tp.material_fraction_rms_floor
+            options = dict(fraction_rms_floor=self.tp.material_fraction_rms_floor,
+                           relative_momentum=self.tp.relative_material_momentum)
             if self.tp.material_right_symmetry:
                 from .material_momentum import symmetry_phase_increment
-                return (symmetry_phase_increment(u, 1, *args, fraction_rms_floor=floor),
-                        symmetry_phase_increment(v, 0, *args, fraction_rms_floor=floor))
-            return (phase_increment(u, 1, *args, forward=forward, fraction_rms_floor=floor),
-                    phase_increment(v, 0, *args, forward=forward, fraction_rms_floor=floor))
+                return (symmetry_phase_increment(u, 1, *args, **options),
+                        symmetry_phase_increment(v, 0, *args, **options))
+            return (phase_increment(u, 1, *args, forward=forward, **options),
+                    phase_increment(v, 0, *args, forward=forward, **options))
         mx = liquid * (u * (dt/self.dx) - gx) + gas * gx
         my = liquid * (v * (dt/self.dy) - gy) + gas * gy
 
