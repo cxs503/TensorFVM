@@ -4,14 +4,17 @@ import torch
 
 from scripts.verify_hysing_cut_link_projection import plic_links, projection
 from tensorfvm.twophase_gap.hysing_standard import make_hysing_solver
-from tensorfvm.vof_plic import pressure_link_liquid_fractions
+from tensorfvm.vof_plic import pressure_link_liquid_fractions, pressure_strip_face_densities
 
 
 @pytest.mark.parametrize("width",[0., .5, 1.])
-def test_geometric_projection_agrees_with_independent_matrix_and_rolls_back(width, monkeypatch):
+@pytest.mark.parametrize("parallel",[False,True])
+def test_geometric_projection_agrees_with_independent_matrix_and_rolls_back(width, parallel, monkeypatch):
     s = make_hysing_solver(2, 12, "plic", exact_disc=True, material_momentum=True,
-                           surface_tension=False, pressure_link_width=width)
-    if width == 0.:
+                           surface_tension=False, pressure_link_width=width, pressure_parallel_paths=parallel)
+    if parallel:
+        f = [(m.numpy()-1.)/999. for m in s._projection_face_densities()]
+    elif width == 0.:
         f = plic_links(s.alpha)
     else:
         f = [t.numpy() for t in pressure_link_liquid_fractions(s.alpha,width=width)]
@@ -31,9 +34,10 @@ def test_geometric_projection_agrees_with_independent_matrix_and_rolls_back(widt
 
 
 @pytest.mark.parametrize("pressure_form",["total","reduced"])
-def test_hydrostatic_projection_uses_same_face_weight(pressure_form):
+@pytest.mark.parametrize("parallel",[False,True])
+def test_hydrostatic_projection_uses_same_face_weight(pressure_form, parallel):
     s = make_hysing_solver(2,8,"plic",surface_tension=False,
-                           pressure_link_width=1.)
+                           pressure_link_width=1., pressure_parallel_paths=parallel)
     s.tp.pressure_form=pressure_form
     liquid=torch.zeros_like(s.alpha)
     liquid[:10]=1
@@ -51,3 +55,22 @@ def test_dual_area_integrates_both_half_cells():
     x,y=pressure_link_liquid_fractions(liquid,width=1.)
     np.testing.assert_allclose(x[:,5],[1,1,1,.8,0,0,0,0,0],atol=5e-14)
     np.testing.assert_allclose(y[:,5],[1,1,1,.3,0,0,0,0],atol=5e-14)
+
+def test_parallel_pressure_paths_match_layered_response_and_oblique_line_quadrature():
+    from scripts.verify_parallel_pressure_paths import measure
+    result = measure()
+    for row in result["layered"]:
+        assert row["computed_tangent"] == pytest.approx(row["analytic_tangent"], rel=1e-13)
+        assert row["computed_normal"] == pytest.approx(row["analytic_normal"], rel=1e-13)
+    assert max(row["max_relative_density_error"] for row in result["oblique"]) < 1e-12
+
+
+@pytest.mark.parametrize("width",[0., .4, 1.])
+def test_parallel_strip_has_the_expected_pure_and_equal_density_limits(width):
+    liquid = torch.ones((4,6), dtype=torch.float64)
+    for fraction, expected in ((liquid,1000.), (1.-liquid,1.)):
+        for face in pressure_strip_face_densities(fraction,1000.,1.,width=width):
+            torch.testing.assert_close(face, torch.full_like(face,expected))
+    alpha = torch.rand((4,6), generator=torch.Generator().manual_seed(28), dtype=torch.float64)
+    for face in pressure_strip_face_densities(alpha,5.,5.,width=width):
+        torch.testing.assert_close(face, torch.full_like(face,5.))
