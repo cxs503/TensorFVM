@@ -110,7 +110,8 @@ def test_evolving_moment_band_replay_preserves_a_stationary_plane_and_its_moment
     solver.alpha[15] = .25
     solver.p.zero_()
     solver._update_properties()
-    result = replay_moments(solver, .0001)
+    result = replay_moments(solver, .0001, anisotropic_bands=True)
+    assert set(result["profiles"]) == {"baseline", "centroid", "anisotropic"}
     for profile in result["profiles"].values():
         assert abs(profile["skirt_budget_defect_m2"]) < 1.e-14
         assert profile["regions"]["full"]["area_l1_m2"] < 1.e-14

@@ -69,7 +69,7 @@ def centre_affine_source(f, m, new, euler_m, u, v, cross, dt, h):
     return euler_m+increment
 
 
-def trial(f,m,u,v,dt,h, *, compare_limiter=False, limited_fluxes=None, transport_donor_moment=False, uniform_residual=False, affine_velocity=False, affine_faces=False, affine_source=False, centroid_bands=False):
+def trial(f,m,u,v,dt,h, *, compare_limiter=False, limited_fluxes=None, transport_donor_moment=False, uniform_residual=False, affine_velocity=False, affine_faces=False, affine_source=False, centroid_bands=False, anisotropic_bands=False):
     """Unsplit face balance with the phase velocity source evaluated at the start."""
     source = torch.zeros_like(m)
     faces = []
@@ -89,7 +89,7 @@ def trial(f,m,u,v,dt,h, *, compare_limiter=False, limited_fluxes=None, transport
             displacement = endpoints[1-axis]*(dt/h)
         else:
             displacement = (speed*dt/h)[...,None].expand(*speed.shape,2)
-        led = moment_face_transfers(f,m,displacement,axis=axis,uniform_residual=uniform_residual,centroid_bands=centroid_bands)
+        led = moment_face_transfers(f,m,displacement,axis=axis,uniform_residual=uniform_residual,centroid_bands=centroid_bands, anisotropic_bands=anisotropic_bands)
         interior = (slice(None),slice(1,-1)) if axis==1 else (slice(1,-1),slice(None))
         flux,tangent,low = (torch.zeros_like(speed) for _ in range(3))
         flux[interior] = led["positive"]-led["negative"]

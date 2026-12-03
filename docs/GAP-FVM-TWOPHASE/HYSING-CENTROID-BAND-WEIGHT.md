@@ -34,3 +34,21 @@ python scripts/verify_plic_moment_shear.py --anisotropic-bands > shears.json
 python scripts/verify_hysing_native_moment_flux.py reference-ff/src/assets/files/bubble2 --cpd 16 32 64 --anisotropic-bands > native.json
 python scripts/check_hysing_anisotropic_flux.py native.json planes.json shears.json
 ```
+
+## A time-dependent 16-to-8-cell replay
+
+Start the exact-disk Case 2 simulation from rest at 16 cells per diameter. At 2.400317321 s, restrict the fine gas and both cell-centred first moments to eight cells per diameter. Drive each coarse reconstruction with the same evolving restricted velocities for 101 accepted steps to 2.5 s. Compare with the restricted terminal fine solution and close the gas flux budget below y = 0.8125 m. The fine phase reference and time history are cross-checked against the separately archived [spline run](artifacts/leg_hysing/restricted_skirt_spline_evolving.json). This comparison measures cumulative transport on a shared velocity field.
+
+| Method | Whole domain area L1 (cm²) | Lower region area L1 (cm²) | Signed lower area error (cm²) | Lower first moment L1, x / y (cm³) |
+|---|---:|---:|---:|---:|
+| Original moments | 45.05797 | 9.17416 | +1.84380 | 22.76894 / 19.20620 |
+| Centroid strip | 38.95917 | 8.35358 | +1.98501 | 21.84938 / 20.09981 |
+| Covariance-weighted strip | 39.25050 | 8.42049 | +1.97694 | 21.84020 / 20.03562 |
+
+[Terminal phase bounds, balances and individual errors](artifacts/leg_hysing/evolving_weighted_moment_bands16.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_hysing_evolving_moment_bands.py --cpd 16 --anisotropic-bands > evolving-weighted-16.json
+python scripts/check_hysing_evolving_moment_bands.py evolving-weighted-16.json
+```
