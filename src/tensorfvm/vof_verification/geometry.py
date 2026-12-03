@@ -34,6 +34,7 @@ import torch
 __all__ = [
     "disk_rect_area",
     "circle_alpha",
+    "ellipse_alpha",
     "circle_cell_moments",
     "zalesak_alpha",
     "analytic_area",
@@ -154,6 +155,52 @@ def circle_alpha(
                               float(y0[j]), float(y0[j]) + dy)
         alpha[j, i] = min(1.0, max(0.0, area / cell))
     return alpha
+
+
+def ellipse_alpha(nx, ny, lx, ly, centre, semiaxes, angle=0.0):
+    """Area fractions of a translated, rotated ellipse on a rectangular mesh.
+
+    Angle is counterclockwise in radians. Map the grid into unit-disk
+    coordinates. Integrate each oriented cell edge in parts, using triangle
+    areas within the disk and circular sector areas outside it.
+    """
+    a, b = semiaxes
+    if (nx < 1 or ny < 1 or not all(math.isfinite(v) and v > 0 for v in (lx, ly, a, b))
+            or not all(math.isfinite(v) for v in (*centre, angle))):
+        raise ValueError("expected positive grid dimensions and semiaxes and finite position and angle")
+    dx, dy = lx/nx, ly/ny
+    y, x = torch.meshgrid(torch.arange(ny+1, dtype=torch.float64)*dy-centre[1],
+                          torch.arange(nx+1, dtype=torch.float64)*dx-centre[0], indexing="ij")
+    c, s = math.cos(angle), math.sin(angle)
+    vertices = torch.stack(((c*x+s*y)/a, (-s*x+c*y)/b), dim=-1)
+
+    def edge_area(start, end):
+        direction = end-start
+        length2 = direction.square().sum(-1)
+        mid = -(start*direction).sum(-1)/length2
+        closest = start+mid[..., None]*direction
+        span = ((1.-closest.square().sum(-1)).clamp_min(0.)/length2).sqrt()
+        entry, leave = (mid-span).clamp(0., 1.), (mid+span).clamp(0., 1.)
+        t = torch.stack((torch.zeros_like(mid), entry, leave, torch.ones_like(mid)), dim=-1)
+        points = start[..., None, :] + t[..., None]*direction[..., None, :]
+        left, right = points[..., :-1, :], points[..., 1:, :]
+        cross = left[..., 0]*right[..., 1] - left[..., 1]*right[..., 0]
+        dot = (left*right).sum(-1)
+        inside = (.5*(left+right)).square().sum(-1) <= 1.
+        nearest = start+mid.clamp(0.,1.)[..., None]*direction
+        return .5*torch.where(inside, cross, torch.atan2(cross, dot)).sum(-1), nearest.square().sum(-1)
+
+    horizontal, h_dist2 = edge_area(vertices[:, :-1], vertices[:, 1:])
+    vertical, v_dist2 = edge_area(vertices[:-1, :], vertices[1:, :])
+    fractions = (vertical.diff(dim=1)-horizontal.diff(dim=0))*a*b/(dx*dy)
+    # Recognize pure cells analytically to avoid tiny positive/negative
+    # residues from cancelling exterior sectors or full-cell triangle areas.
+    corner_norms = torch.stack([v.square().sum(-1) for v in
+                                (vertices[:-1,:-1], vertices[1:,:-1], vertices[:-1,1:], vertices[1:,1:])])
+    edges_outside = torch.stack((h_dist2[:-1], h_dist2[1:], v_dist2[:, :-1], v_dist2[:, 1:])).amin(0) >= 1.
+    contains_centre = (x[:-1,:-1] <= 0.) & (x[1:,1:] >= 0.) & (y[:-1,:-1] <= 0.) & (y[1:,1:] >= 0.)
+    outside = edges_outside & ~contains_centre
+    return torch.where(corner_norms.amax(0) <= 1., 1., torch.where(outside, 0., fractions.clamp(0.,1.)))
 
 
 def circle_cell_moments(nx, ny, lx=1.0, ly=1.0, centre=(0.5, 0.75), radius=0.15, *, include_xy=False):
