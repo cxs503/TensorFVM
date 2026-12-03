@@ -1204,17 +1204,21 @@ class TwoPhaseSolver:
         if self.tp.csf_balance == "facet_stress":
             return facet_surface_stress_forces(self.alpha, self.props.sigma, self.dx, self.dy)
         if getattr(self.tp, 'csf_balance', 'balanced') == 'balanced':
-            return balanced_csf_face_forces(
-                self.alpha, self.props.sigma, self.dx, self.dy,
-                smoothing=getattr(self.tp, 'csf_smoothing', 3),
-                curvature=getattr(self.tp, 'csf_curvature', 'divergence'),
-                right_angle_sidewalls=self.tp.csf_right_angle_sidewalls,
-                mixed_cell_weighting=self.tp.csf_mixed_cell_weighting,
-                facet_radius=self.tp.csf_facet_radius)
+            return self._balanced_csf_face_forces(self.props.sigma)
         f = self.props.csf(self.alpha, self.dx, self.dy)      # (ny, nx, 2)
         f_u = 0.5 * (f[:, :-1, 0] + f[:, 1:, 0])
         f_v = 0.5 * (f[:-1, :, 1] + f[1:, :, 1])
         return f_u, f_v
+
+    def _balanced_csf_face_forces(self, sigma):
+        """Use the supplied surface-tension coefficient with this phase geometry."""
+        return balanced_csf_face_forces(
+            self.alpha, sigma, self.dx, self.dy,
+            smoothing=getattr(self.tp, 'csf_smoothing', 3),
+            curvature=getattr(self.tp, 'csf_curvature', 'divergence'),
+            right_angle_sidewalls=self.tp.csf_right_angle_sidewalls,
+            mixed_cell_weighting=self.tp.csf_mixed_cell_weighting,
+            facet_radius=self.tp.csf_facet_radius)
 
     def _divergence(self) -> torch.Tensor:
         return ((self.u[:, 1:] - self.u[:, :-1]) / self.dx

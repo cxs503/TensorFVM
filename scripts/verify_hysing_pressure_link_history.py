@@ -19,14 +19,14 @@ else:
     from verify_hysing_reference_grid import cell_fractions
 
 
-def run(directory, case, n, width, end, *, pressure_link_energy_bound=None, terminal_shape=False, mirrored_half=False, curvature="height_parabola", raw_contours=False, pressure_parallel_paths=False, advect_material_slip=False, solver_type=TwoPhaseSolver):
+def run(directory, case, n, width, end, *, pressure_link_energy_bound=None, terminal_shape=False, mirrored_half=False, curvature="height_parabola", raw_contours=False, pressure_parallel_paths=False, advect_material_slip=False, relative_material_momentum=False, solver_type=TwoPhaseSolver):
     if terminal_shape and (end != 3. or n % 8):
         raise ValueError("terminal outlines require t = 3 s and a grid aligned with the skirt cut")
     solver = make_hysing_solver(case, n, "plic", solver_type=solver_type, exact_disc=True, material_momentum=True,
                                 conservative_stress=True, harmonic_vertex=True, pressure_link_energy_bound=pressure_link_energy_bound,
                                 curvature=curvature, advect_material_slip=advect_material_slip, pressure_link_width=width, pressure_parallel_paths=pressure_parallel_paths,
                                 symmetry_half_domain=mirrored_half, plic_reflect_x_walls=mirrored_half,
-                                material_right_symmetry=mirrored_half)
+                                material_right_symmetry=mirrored_half, relative_material_momentum=relative_material_momentum)
     times, observations = [], []
     raw_history = []
     while True:
@@ -60,6 +60,8 @@ def run(directory, case, n, width, end, *, pressure_link_energy_bound=None, term
     index = int(np.searchsorted(times, start, side="right"))
     errors = integrated_history_errors([start, *times[index:]], [first, *observations[index:]], tables)
     extras = {"terminal_shape": shapes} if terminal_shape else {}
+    if relative_material_momentum:
+        extras["relative_material_momentum"] = True
     if advect_material_slip:
         extras["advect_material_slip"] = True
     if pressure_parallel_paths:
@@ -98,7 +100,7 @@ if __name__ == "__main__":
     if a.check_against:
         from check_hysing_centroid_feedback import compare
         archived = json.loads(a.check_against.read_text())
-        matches = [r for r in archived if r.get("pressure_link_energy_bound") == a.pressure_link_energy_bound and r.get("advect_material_slip", False) == a.advect_material_slip and r.get("pressure_parallel_paths",False) == a.parallel_paths and (r["case"], r["cpd"], r["pressure_link_width"],
+        matches = [r for r in archived if not r.get("relative_material_momentum", False) and r.get("pressure_link_energy_bound") == a.pressure_link_energy_bound and r.get("advect_material_slip", False) == a.advect_material_slip and r.get("pressure_parallel_paths",False) == a.parallel_paths and (r["case"], r["cpd"], r["pressure_link_width"],
                    r["time_s"][-1], "terminal_shape" in r, r.get("mirrored_half", False), r.get("curvature", "height_parabola"), "raw_contours" in r) ==
                    (a.case, a.cpd, a.pressure_link_width, a.end, a.terminal_shape, a.mirrored_half, a.curvature, a.raw_contours)]
         if len(matches) != 1:

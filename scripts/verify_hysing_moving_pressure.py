@@ -1,6 +1,7 @@
 """Measure a total-pressure PLIC projection on moving Hysing Case 2 fractions."""
 import argparse
 import json
+from copy import copy
 from functools import partial
 from pathlib import Path
 
@@ -13,6 +14,7 @@ from tensorfvm.rt0_pressure import project_rt0_velocity
 from tensorfvm.plic_pressure import project_plic_velocity
 from tensorfvm.twophase_gap.hysing_standard import HysingUnitScales
 from tensorfvm.two_phase_solver import TwoPhaseSolver
+from tensorfvm.two_phase_vof import TwoPhaseProperties
 
 
 class MovingPressureTrial(TwoPhaseSolver):
@@ -93,7 +95,50 @@ class ImplicitStressWorkTrial(CapillaryWorkTrial):
         return 0., 0.
 
 
+class SpecificStressWorkTrial(ImplicitStressWorkTrial):
+    """Assemble viscous and capillary loads per liquid density before face operations."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, normalize_density=True, **kwargs)
+        scale = self.props.rho_liquid
+        self._rt0_viscosities = (self.props.mu_gas / scale, self.props.mu_liquid / scale)
+
+    def _csf_face_forces(self):
+        if self.props.surface_tension and self.props.sigma:
+            fu, fv = self._balanced_csf_face_forces(self.props.sigma / self.props.rho_liquid)
+            self._rt0_face_force = (fu.numpy(), fv.numpy())
+        else:
+            self._rt0_face_force = None
+        return None, None
+
+
+class SpecificClockTrial(SpecificStressWorkTrial):
+    """Evaluate the same step limits with material coefficients per liquid density."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        p = self.props
+        scale = p.rho_liquid
+        self.clock_properties = TwoPhaseProperties(
+            1., p.rho_gas / scale, p.mu_liquid / scale, p.mu_gas / scale,
+            p.sigma / scale, p.surface_tension,
+        )
+
+    def stable_time_step(self, cfl=0.4, capillary_safety=0.5, viscous_safety=0.25):
+        # The estimator only reads the current velocity, interface and materials.
+        # Keep physical-unit fields intact for stress, momentum and diagnostics.
+        clock = copy(self)
+        clock.props = self.clock_properties
+        clock.rho_field = clock.props.density(self.alpha)
+        clock.mu_field = clock.props.viscosity(self.alpha)
+        return TwoPhaseSolver.stable_time_step(clock, cfl, capillary_safety, viscous_safety)
+
+
 def trial_solver(model):
+    if model == "rt0_specific_clock":
+        return SpecificClockTrial
+    if model == "rt0_specific_stokes":
+        return SpecificStressWorkTrial
     if model in ("rt0_stokes", "rt0_subcells2_stokes"):
         return partial(ImplicitStressWorkTrial, refinement=2 if model == "rt0_subcells2_stokes" else 1)
     if model == "arithmetic":
@@ -108,16 +153,20 @@ def trial_solver(model):
     )
 
 
-def study(reference, cells, duration, model):
+def study(reference, cells, duration, model, *, density_unit=1000., relative_momentum=False):
     row = compare(
         2, cells, duration, "plic", exact_disc=True, material_momentum=True,
         conservative_stress=True, harmonic_vertex=True, curvature="height_parabola",
-        unit_scales=HysingUnitScales(1., 1., 1000.), audit_fields=True,
+        unit_scales=HysingUnitScales(1., 1., density_unit), audit_fields=True,
+        relative_material_momentum=relative_momentum,
         continue_on_step_mismatch=True, solver_type=trial_solver(model),
     )
     report = dict(passed=row["passed"], exact_disc=True, vof_scheme="plic", runs=[row])
     independent = summarize(report, reference, include_failed=True)
-    return dict(model=model, run=row, reference=independent)
+    result = dict(model=model, run=row, reference=independent)
+    if relative_momentum:
+        result["relative_material_momentum"] = True
+    return result
 
 
 if __name__ == "__main__":
@@ -125,10 +174,13 @@ if __name__ == "__main__":
     parser.add_argument("reference", type=Path)
     parser.add_argument("--cells", required=True, type=int)
     parser.add_argument("--duration", required=True, type=float)
-    parser.add_argument("--model", required=True, choices=("arithmetic", "plic", "plic_normalized", "plic_bounded", "rt0", "rt0_subcells2", "rt0_capillary", "rt0_subcells2_capillary", "rt0_stokes", "rt0_subcells2_stokes"))
+    parser.add_argument("--model", required=True, choices=("arithmetic", "plic", "plic_normalized", "plic_bounded", "rt0", "rt0_subcells2", "rt0_capillary", "rt0_subcells2_capillary", "rt0_stokes", "rt0_subcells2_stokes", "rt0_specific_stokes", "rt0_specific_clock"))
     parser.add_argument("--check-against", type=Path)
+    parser.add_argument("--density-unit", type=float, default=1000.)
+    parser.add_argument("--relative-momentum", action="store_true")
     args = parser.parse_args()
-    result = study(args.reference, args.cells, args.duration, args.model)
+    result = study(args.reference, args.cells, args.duration, args.model, density_unit=args.density_unit,
+                   relative_momentum=args.relative_momentum)
     if args.check_against:
         from scripts.check_hysing_centroid_feedback import compare as compare_archive
         rows = json.loads(args.check_against.read_text())
@@ -136,6 +188,8 @@ if __name__ == "__main__":
             row for row in rows if row["model"] == args.model
             and row["run"]["cells_per_diameter"] == args.cells
             and row["run"]["requested_duration_s"] == args.duration
+            and row["run"]["unit_scales"]["density_kg_m3"] == args.density_unit
+            and row.get("relative_material_momentum", False) == args.relative_momentum
         ]
         if len(matching) != 1:
             parser.error("expected one matching archived trajectory")
