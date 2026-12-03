@@ -212,7 +212,7 @@ def _variational_graph_curvature(heights, spacing):
     return -tangent.diff(dim=-1) / spacing
 
 
-def _parabolic_facet_fallback(fields, dx, dy, missing, fallback, bracketed=False):
+def _parabolic_facet_fallback(fields, dx, dy, missing, fallback, bracketed=False, weighted_frame=False):
     """Fit a quadratic to oriented PLIC facets around cells without a height graph."""
     h = min(dx, dy)
     nearby_length = torch.nn.functional.max_pool2d(fields[:1], 5, stride=1, padding=2)[
@@ -226,19 +226,33 @@ def _parabolic_facet_fallback(fields, dx, dy, missing, fallback, bracketed=False
     shift = torch.arange(-2, 3, dtype=x.dtype, device=x.device)
     x = x + shift * (dx / h)
     y = y + shift[:, None] * (dy / h)
-    nearest = (
-        (x.square() + y.square())
-        .masked_fill(length <= 0.0, torch.inf)
-        .flatten(1)
-        .argmin(1, keepdim=True)
-    )
+    if weighted_frame:
+        # Kernel distances are in units of the smaller cell spacing. A short
+        # facet disappearing at a vertex contributes continuously to the frame.
+        kernel = length / (1. + x.square() + y.square()).square()
+        mass = kernel.sum((-2, -1), keepdim=True).clamp_min(1.e-30)
+        kernel = kernel / mass
+        u = (kernel * nx).sum((-2, -1), keepdim=True)
+        v = (kernel * ny).sum((-2, -1), keepdim=True)
+        coherence = torch.hypot(u, v)
+        u = u / coherence.clamp_min(1.e-30)
+        v = v / coherence.clamp_min(1.e-30)
+        x = x - (kernel * x).sum((-2, -1), keepdim=True)
+        y = y - (kernel * y).sum((-2, -1), keepdim=True)
+    else:
+        nearest = (
+            (x.square() + y.square())
+            .masked_fill(length <= 0.0, torch.inf)
+            .flatten(1)
+            .argmin(1, keepdim=True)
+        )
 
-    def at_nearest(field):
-        return field.flatten(1).gather(1, nearest).unsqueeze(-1)
+        def at_nearest(field):
+            return field.flatten(1).gather(1, nearest).unsqueeze(-1)
 
-    x = x - at_nearest(x)
-    y = y - at_nearest(y)
-    u, v = at_nearest(nx), at_nearest(ny)
+        x = x - at_nearest(x)
+        y = y - at_nearest(y)
+        u, v = at_nearest(nx), at_nearest(ny)
     tangent = -v * x + u * y
     height = u * x + v * y
     alignment = (nx * u + ny * v).clamp_min(0.0)
@@ -277,13 +291,17 @@ def _parabolic_facet_fallback(fields, dx, dy, missing, fallback, bracketed=False
     slope = (qq * tz - tq * qz) / denominator
     second = 2.0 * (tt * qz - tq * tz) / denominator
     estimate = -second / (h * (1.0 + slope.square()) ** 1.5)
+    if weighted_frame:
+        # Opposing facets have a small resultant. Reduce the parabola's
+        # contribution continuously where the frame is poorly determined.
+        estimate = torch.lerp(fallback[active], estimate, coherence.flatten().square().clamp(max=1.))
     result = fallback.clone()
     result[active] = torch.where(valid, estimate, fallback[active])
     return result
 
 
 def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=False, fourth_order=False,
-                              variational=False, coverage=None, parabola_fallback=False, bracketed=False):
+                              variational=False, coverage=None, parabola_fallback=False, bracketed=False, weighted_frame=False):
     """Use three neighbouring, single-interface heights where a monotone graph exists.
 
     Try the shortest complete, monotone column shared by all three heights.
@@ -297,7 +315,7 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
         raise ValueError("choose one graph differentiation rule")
     guide = smooth_alpha(alpha, smoothing)
     normal = _normal(guide, dx, dy)
-    if parabola_fallback or bracketed:
+    if parabola_fallback or bracketed or weighted_frame:
         fields = torch.stack(_facet_geometry(alpha,dx,dy,None,False))
         fallback = _fit_facet_normals(alpha,dx,dy,fields,smoothing,False,False,2)
     elif facet_fallback:
@@ -356,13 +374,13 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
     weight = wx+wy
     if coverage is not None:
         coverage.update(vertical=ok_y, horizontal=ok_x.T, used_graph=weight>0.)
-    if parabola_fallback or bracketed:
+    if parabola_fallback or bracketed or weighted_frame:
         missing = weight <= 0.
         if bracketed:
             # A single pure-phase rim around the fit stencil encloses a whole
             # component. Fitting its near side as an open arc is ambiguous.
             missing &= ~_enclosed_interface(alpha, 3)
-        fallback = _parabolic_facet_fallback(fields,dx,dy,missing,fallback,bracketed)
+        fallback = _parabolic_facet_fallback(fields,dx,dy,missing,fallback,bracketed,weighted_frame)
     return torch.where(weight > 0., (wy*vertical + wx*horizontal.T)/weight.clamp_min(1.e-30),
                        fallback)
 

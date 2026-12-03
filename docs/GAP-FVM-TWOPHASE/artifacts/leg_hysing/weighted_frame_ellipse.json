@@ -1,0 +1,1838 @@
+[
+  {
+    "cells": 32,
+    "axis_ratio": 1.0,
+    "angle_deg": 0.0,
+    "vertices": 4096,
+    "integrated_turn_rad": 6.283185307179586,
+    "methods": {
+      "elvira": {
+        "relative_l1": 0.021498825355418395,
+        "integrated_turn_error_rad": 0.036874341235387575
+      },
+      "aligned": {
+        "relative_l1": 0.0006009338001652112,
+        "integrated_turn_error_rad": 0.003109497032461661
+      },
+      "elvira_local": {
+        "relative_l1": 0.046805176087138085,
+        "integrated_turn_error_rad": 0.11433429445565668
+      },
+      "aligned_local": {
+        "relative_l1": 0.0013620545503512172,
+        "integrated_turn_error_rad": 0.002912680836254289
+      },
+      "height_facet": {
+        "relative_l1": 0.0063998332316593425,
+        "integrated_turn_error_rad": 0.03792329139815642,
+        "graph_arc_fraction": 0.9856856255891722,
+        "graph_relative_l1": 0.006174289088817651,
+        "fallback_relative_l1": 0.00022554414284169224
+      },
+      "enclosed_fallback": {
+        "relative_l1": 0.006390176247781091,
+        "integrated_turn_error_rad": 0.03791169135660866
+      },
+      "moment_fallback": {
+        "relative_l1": 0.006186510462294312,
+        "integrated_turn_error_rad": 0.03881349541309653
+      },
+      "height_variational": {
+        "relative_l1": 0.007572973719480329,
+        "integrated_turn_error_rad": 0.045294350474490486,
+        "graph_arc_fraction": 0.9856856255891722,
+        "graph_relative_l1": 0.007347429576638637,
+        "fallback_relative_l1": 0.00022554414284169224
+      },
+      "height_parabola": {
+        "relative_l1": 0.006523127475789376,
+        "integrated_turn_error_rad": 0.04068783256314212,
+        "graph_arc_fraction": 0.9856856255891722,
+        "graph_relative_l1": 0.006174289088817651,
+        "fallback_relative_l1": 0.0003488383869717255
+      },
+      "height_bracketed": {
+        "relative_l1": 0.006523127475789376,
+        "integrated_turn_error_rad": 0.04068783256314212,
+        "graph_arc_fraction": 0.9856856255891722,
+        "graph_relative_l1": 0.006174289088817651,
+        "fallback_relative_l1": 0.0003488383869717255
+      },
+      "height_weighted_parabola": {
+        "relative_l1": 0.006523811238561575,
+        "integrated_turn_error_rad": 0.040683257347402524,
+        "graph_arc_fraction": 0.9856856255891722,
+        "graph_relative_l1": 0.006174289088817651,
+        "fallback_relative_l1": 0.000349522149743925
+      }
+    }
+  },
+  {
+    "cells": 32,
+    "axis_ratio": 1.0,
+    "angle_deg": 31.0,
+    "vertices": 4096,
+    "integrated_turn_rad": 6.283185307179586,
+    "methods": {
+      "elvira": {
+        "relative_l1": 0.021498821832212293,
+        "integrated_turn_error_rad": 0.036874358133316854
+      },
+      "aligned": {
+        "relative_l1": 0.0006007580166956102,
+        "integrated_turn_error_rad": 0.003109357232560228
+      },
+      "elvira_local": {
+        "relative_l1": 0.0468051887748113,
+        "integrated_turn_error_rad": 0.11433435245059087
+      },
+      "aligned_local": {
+        "relative_l1": 0.0013617722489459758,
+        "integrated_turn_error_rad": 0.002911900932183187
+      },
+      "height_facet": {
+        "relative_l1": 0.006399832450732183,
+        "integrated_turn_error_rad": 0.037923292803291986,
+        "graph_arc_fraction": 0.9856856255891723,
+        "graph_relative_l1": 0.006174288730143013,
+        "fallback_relative_l1": 0.00022554372058916866
+      },
+      "enclosed_fallback": {
+        "relative_l1": 0.006390175471001936,
+        "integrated_turn_error_rad": 0.03791169271564421
+      },
+      "moment_fallback": {
+        "relative_l1": 0.0061864891245068275,
+        "integrated_turn_error_rad": 0.03881361287467122
+      },
+      "height_variational": {
+        "relative_l1": 0.007572972905345412,
+        "integrated_turn_error_rad": 0.045294351670975175,
+        "graph_arc_fraction": 0.9856856255891723,
+        "graph_relative_l1": 0.007347429184756243,
+        "fallback_relative_l1": 0.00022554372058916866
+      },
+      "height_parabola": {
+        "relative_l1": 0.006523126910951027,
+        "integrated_turn_error_rad": 0.04068782909000923,
+        "graph_arc_fraction": 0.9856856255891723,
+        "graph_relative_l1": 0.006174288730143013,
+        "fallback_relative_l1": 0.0003488381808080139
+      },
+      "height_bracketed": {
+        "relative_l1": 0.006523126910951027,
+        "integrated_turn_error_rad": 0.04068782909000923,
+        "graph_arc_fraction": 0.9856856255891723,
+        "graph_relative_l1": 0.006174288730143013,
+        "fallback_relative_l1": 0.0003488381808080139
+      },
+      "height_weighted_parabola": {
+        "relative_l1": 0.006523810677002272,
+        "integrated_turn_error_rad": 0.04068325389398986,
+        "graph_arc_fraction": 0.9856856255891723,
+        "graph_relative_l1": 0.006174288730143013,
+        "fallback_relative_l1": 0.0003495219468592578
+      }
+    }
+  },
+  {
+    "cells": 32,
+    "axis_ratio": 1.0,
+    "angle_deg": 60.0,
+    "vertices": 4096,
+    "integrated_turn_rad": 6.283185307179586,
+    "methods": {
+      "elvira": {
+        "relative_l1": 0.021498822553944003,
+        "integrated_turn_error_rad": 0.03687435581761278
+      },
+      "aligned": {
+        "relative_l1": 0.0006007259782026081,
+        "integrated_turn_error_rad": 0.003109319080245143
+      },
+      "elvira_local": {
+        "relative_l1": 0.046805186809133814,
+        "integrated_turn_error_rad": 0.11433434449206104
+      },
+      "aligned_local": {
+        "relative_l1": 0.0013616953768188374,
+        "integrated_turn_error_rad": 0.0029117332506434224
+      },
+      "height_facet": {
+        "relative_l1": 0.00639983248236827,
+        "integrated_turn_error_rad": 0.03792329166205821,
+        "graph_arc_fraction": 0.985685625589172,
+        "graph_relative_l1": 0.006174288641415717,
+        "fallback_relative_l1": 0.0002255438409525528
+      },
+      "enclosed_fallback": {
+        "relative_l1": 0.006390175501295495,
+        "integrated_turn_error_rad": 0.03791169158027685
+      },
+      "moment_fallback": {
+        "relative_l1": 0.006186486038702708,
+        "integrated_turn_error_rad": 0.03881363405819638
+      },
+      "height_variational": {
+        "relative_l1": 0.007572972927960067,
+        "integrated_turn_error_rad": 0.04529435047305874,
+        "graph_arc_fraction": 0.985685625589172,
+        "graph_relative_l1": 0.007347429087007515,
+        "fallback_relative_l1": 0.0002255438409525528
+      },
+      "height_parabola": {
+        "relative_l1": 0.006523126793231638,
+        "integrated_turn_error_rad": 0.04068782835265505,
+        "graph_arc_fraction": 0.985685625589172,
+        "graph_relative_l1": 0.006174288641415717,
+        "fallback_relative_l1": 0.00034883815181592276
+      },
+      "height_bracketed": {
+        "relative_l1": 0.006523126793231638,
+        "integrated_turn_error_rad": 0.04068782835265505,
+        "graph_arc_fraction": 0.985685625589172,
+        "graph_relative_l1": 0.006174288641415717,
+        "fallback_relative_l1": 0.00034883815181592276
+      },
+      "height_weighted_parabola": {
+        "relative_l1": 0.006523810558089583,
+        "integrated_turn_error_rad": 0.04068325314881349,
+        "graph_arc_fraction": 0.985685625589172,
+        "graph_relative_l1": 0.006174288641415717,
+        "fallback_relative_l1": 0.00034952191667386696
+      }
+    }
+  },
+  {
+    "cells": 32,
+    "axis_ratio": 2.0,
+    "angle_deg": 0.0,
+    "vertices": 4096,
+    "integrated_turn_rad": 6.283185307179586,
+    "methods": {
+      "elvira": {
+        "relative_l1": 0.13729468433797323,
+        "integrated_turn_error_rad": 0.16122301671057837
+      },
+      "aligned": {
+        "relative_l1": 0.11955526044451496,
+        "integrated_turn_error_rad": 0.15164946241690203
+      },
+      "elvira_local": {
+        "relative_l1": 0.08784818938885978,
+        "integrated_turn_error_rad": 0.1538495443474197
+      },
+      "aligned_local": {
+        "relative_l1": 0.048131310146985976,
+        "integrated_turn_error_rad": 0.037181976478039225
+      },
+      "height_facet": {
+        "relative_l1": 0.04757072324381646,
+        "integrated_turn_error_rad": 0.19418002454639183,
+        "graph_arc_fraction": 0.9275564409328672,
+        "graph_relative_l1": 0.038383886179663235,
+        "fallback_relative_l1": 0.009186837064153231
+      },
+      "enclosed_fallback": {
+        "relative_l1": 0.04524418183834503,
+        "integrated_turn_error_rad": 0.17261586303983822
+      },
+      "moment_fallback": {
+        "relative_l1": 0.04564318869606179,
+        "integrated_turn_error_rad": 0.18082699903884691
+      },
+      "height_variational": {
+        "relative_l1": 0.04579871218861112,
+        "integrated_turn_error_rad": 0.19047631491199812,
+        "graph_arc_fraction": 0.9275564409328672,
+        "graph_relative_l1": 0.03661187512445789,
+        "fallback_relative_l1": 0.009186837064153231
+      },
+      "height_parabola": {
+        "relative_l1": 0.047553565461404004,
+        "integrated_turn_error_rad": 0.2137111521305881,
+        "graph_arc_fraction": 0.9275564409328672,
+        "graph_relative_l1": 0.038383886179663235,
+        "fallback_relative_l1": 0.009169679281740766
+      },
+      "height_bracketed": {
+        "relative_l1": 0.047553565461404004,
+        "integrated_turn_error_rad": 0.2137111521305881,
+        "graph_arc_fraction": 0.9275564409328672,
+        "graph_relative_l1": 0.038383886179663235,
+        "fallback_relative_l1": 0.009169679281740766
+      },
+      "height_weighted_parabola": {
+        "relative_l1": 0.0479809255867324,
+        "integrated_turn_error_rad": 0.21852649296072713,
+        "graph_arc_fraction": 0.9275564409328672,
+        "graph_relative_l1": 0.038383886179663235,
+        "fallback_relative_l1": 0.009597039407069172
+      }
+    }
+  },
+  {
+    "cells": 32,
+    "axis_ratio": 2.0,
+    "angle_deg": 31.0,
+    "vertices": 4096,
+    "integrated_turn_rad": 6.283185307179586,
+    "methods": {
+      "elvira": {
+        "relative_l1": 0.10623834312298935,
+        "integrated_turn_error_rad": 0.12621860907839277
+      },
+      "aligned": {
+        "relative_l1": 0.07524739699502399,
+        "integrated_turn_error_rad": 0.06494666980659591
+      },
+      "elvira_local": {
+        "relative_l1": 0.11051758197111215,
+        "integrated_turn_error_rad": 0.15768473973648423
+      },
+      "aligned_local": {
+        "relative_l1": 0.03212775336937593,
+        "integrated_turn_error_rad": 0.020821247304557033
+      },
+      "height_facet": {
+        "relative_l1": 0.06447328726098125,
+        "integrated_turn_error_rad": 0.05552312029365147,
+        "graph_arc_fraction": 0.9200307381869608,
+        "graph_relative_l1": 0.030137128627924413,
+        "fallback_relative_l1": 0.03433615863305684
+      },
+      "enclosed_fallback": {
+        "relative_l1": 0.06874449632685302,
+        "integrated_turn_error_rad": 0.08235991834022904
+      },
+      "moment_fallback": {
+        "relative_l1": 0.05480183233727337,
+        "integrated_turn_error_rad": 0.005670298511081029
+      },
+      "height_variational": {
+        "relative_l1": 0.06184704186594486,
+        "integrated_turn_error_rad": 0.07271113829641163,
+        "graph_arc_fraction": 0.9200307381869608,
+        "graph_relative_l1": 0.02751088323288803,
+        "fallback_relative_l1": 0.03433615863305684
+      },
+      "height_parabola": {
+        "relative_l1": 0.04283957046873941,
+        "integrated_turn_error_rad": 0.1963677183287409,
+        "graph_arc_fraction": 0.9200307381869608,
+        "graph_relative_l1": 0.030137128627924413,
+        "fallback_relative_l1": 0.012702441840814992
+      },
+      "height_bracketed": {
+        "relative_l1": 0.04283957046873941,
+        "integrated_turn_error_rad": 0.1963677183287409,
+        "graph_arc_fraction": 0.9200307381869608,
+        "graph_relative_l1": 0.030137128627924413,
+        "fallback_relative_l1": 0.012702441840814992
+      },
+      "height_weighted_parabola": {
+        "relative_l1": 0.03729525679664371,
+        "integrated_turn_error_rad": 0.2051492600480973,
+        "graph_arc_fraction": 0.9200307381869608,
+        "graph_relative_l1": 0.030137128627924413,
+        "fallback_relative_l1": 0.0071581281687192935
+      }
+    }
+  },
+  {
+    "cells": 32,
+    "axis_ratio": 2.0,
+    "angle_deg": 60.0,
+    "vertices": 4096,
+    "integrated_turn_rad": 6.283185307179585,
+    "methods": {
+      "elvira": {
+        "relative_l1": 0.10047795889069605,
+        "integrated_turn_error_rad": 0.13227846355604722
+      },
+      "aligned": {
+        "relative_l1": 0.07828655007899973,
+        "integrated_turn_error_rad": 0.06481470748388762
+      },
+      "elvira_local": {
+        "relative_l1": 0.08566595367152822,
+        "integrated_turn_error_rad": 0.163055749262762
+      },
+      "aligned_local": {
+        "relative_l1": 0.03243945746320727,
+        "integrated_turn_error_rad": 0.02756149474392
+      },
+      "height_facet": {
+        "relative_l1": 0.0590181283983905,
+        "integrated_turn_error_rad": 0.011950019982267968,
+        "graph_arc_fraction": 0.9170524380008154,
+        "graph_relative_l1": 0.030706015678177344,
+        "fallback_relative_l1": 0.028312112720213153
+      },
+      "enclosed_fallback": {
+        "relative_l1": 0.06353107132840204,
+        "integrated_turn_error_rad": 0.04481143545217403
+      },
+      "moment_fallback": {
+        "relative_l1": 0.0535109891256475,
+        "integrated_turn_error_rad": 0.033357693853709236
+      },
+      "height_variational": {
+        "relative_l1": 0.05584585255912594,
+        "integrated_turn_error_rad": 0.03310747705090655,
+        "graph_arc_fraction": 0.9170524380008154,
+        "graph_relative_l1": 0.027533739838912788,
+        "fallback_relative_l1": 0.028312112720213153
+      },
+      "height_parabola": {
+        "relative_l1": 0.04024992904343079,
+        "integrated_turn_error_rad": 0.22061396535276945,
+        "graph_arc_fraction": 0.9170524380008154,
+        "graph_relative_l1": 0.030706015678177344,
+        "fallback_relative_l1": 0.00954391336525344
+      },
+      "height_bracketed": {
+        "relative_l1": 0.04024992904343079,
+        "integrated_turn_error_rad": 0.22061396535276945,
+        "graph_arc_fraction": 0.9170524380008154,
+        "graph_relative_l1": 0.030706015678177344,
+        "fallback_relative_l1": 0.00954391336525344
+      },
+      "height_weighted_parabola": {
+        "relative_l1": 0.04085713177005124,
+        "integrated_turn_error_rad": 0.2243748203765401,
+        "graph_arc_fraction": 0.9170524380008154,
+        "graph_relative_l1": 0.030706015678177344,
+        "fallback_relative_l1": 0.010151116091873896
+      }
+    }
+  },
+  {
+    "cells": 32,
+    "axis_ratio": 4.0,
+    "angle_deg": 0.0,
+    "vertices": 4096,
+    "integrated_turn_rad": 6.283185307179585,
+    "methods": {
+      "elvira": {
+        "relative_l1": 0.45722086031370623,
+        "integrated_turn_error_rad": 1.5747934391046856
+      },
+      "aligned": {
+        "relative_l1": 0.44089593194811294,
+        "integrated_turn_error_rad": 2.012487868067658
+      },
+      "elvira_local": {
+        "relative_l1": 0.3864955941285338,
+        "integrated_turn_error_rad": 0.7792446024455488
+      },
+      "aligned_local": {
+        "relative_l1": 0.2778338931117285,
+        "integrated_turn_error_rad": 0.9525578805597661
+      },
+      "height_facet": {
+        "relative_l1": 0.6118231512106799,
+        "integrated_turn_error_rad": 0.6376622662422529,
+        "graph_arc_fraction": 0.6557529335567287,
+        "graph_relative_l1": 0.004083286596013826,
+        "fallback_relative_l1": 0.6077398646146661
+      },
+      "enclosed_fallback": {
+        "relative_l1": 0.43130913576189195,
+        "integrated_turn_error_rad": 1.7381442755605265
+      },
+      "moment_fallback": {
+        "relative_l1": 0.42942673639910334,
+        "integrated_turn_error_rad": 2.0827813035028457
+      },
+      "height_variational": {
+        "relative_l1": 0.6116604385257985,
+        "integrated_turn_error_rad": 0.6366315643946665,
+        "graph_arc_fraction": 0.6557529335567287,
+        "graph_relative_l1": 0.00392057391113238,
+        "fallback_relative_l1": 0.6077398646146661
+      },
+      "height_parabola": {
+        "relative_l1": 0.233392080650443,
+        "integrated_turn_error_rad": 0.5877953708990233,
+        "graph_arc_fraction": 0.6557529335567287,
+        "graph_relative_l1": 0.004083286596013826,
+        "fallback_relative_l1": 0.2293087940544291
+      },
+      "height_bracketed": {
+        "relative_l1": 0.3040336283449141,
+        "integrated_turn_error_rad": 1.3333651397719581,
+        "graph_arc_fraction": 0.6557529335567287,
+        "graph_relative_l1": 0.004083286596013826,
+        "fallback_relative_l1": 0.29995034174890023
+      },
+      "height_weighted_parabola": {
+        "relative_l1": 0.23340161225483538,
+        "integrated_turn_error_rad": 0.63000652499775,
+        "graph_arc_fraction": 0.6557529335567287,
+        "graph_relative_l1": 0.004083286596013826,
+        "fallback_relative_l1": 0.2293183256588215
+      }
+    }
+  },
+  {
+    "cells": 32,
+    "axis_ratio": 4.0,
+    "angle_deg": 31.0,
+    "vertices": 4096,
+    "integrated_turn_rad": 6.283185307179586,
+    "methods": {
+      "elvira": {
+        "relative_l1": 0.39188397906795647,
+        "integrated_turn_error_rad": 1.293080462235765
+      },
+      "aligned": {
+        "relative_l1": 0.40137742780141733,
+        "integrated_turn_error_rad": 1.915963124965688
+      },
+      "elvira_local": {
+        "relative_l1": 0.3523583439961056,
+        "integrated_turn_error_rad": 0.5833820051920311
+      },
+      "aligned_local": {
+        "relative_l1": 0.22355412346751205,
+        "integrated_turn_error_rad": 0.7003120773954663
+      },
+      "height_facet": {
+        "relative_l1": 0.41571320699512465,
+        "integrated_turn_error_rad": 0.21747283663100525,
+        "graph_arc_fraction": 0.759372676389425,
+        "graph_relative_l1": 0.011649820349426984,
+        "fallback_relative_l1": 0.40406338664569763
+      },
+      "enclosed_fallback": {
+        "relative_l1": 0.34997793267993454,
+        "integrated_turn_error_rad": 1.5896214732050868
+      },
+      "moment_fallback": {
+        "relative_l1": 0.3763354947418957,
+        "integrated_turn_error_rad": 2.1039138089235063
+      },
+      "height_variational": {
+        "relative_l1": 0.4159691210754604,
+        "integrated_turn_error_rad": 0.21501932933713874,
+        "graph_arc_fraction": 0.759372676389425,
+        "graph_relative_l1": 0.011905734429762815,
+        "fallback_relative_l1": 0.40406338664569763
+      },
+      "height_parabola": {
+        "relative_l1": 0.19270728158289904,
+        "integrated_turn_error_rad": 0.3184531699292119,
+        "graph_arc_fraction": 0.759372676389425,
+        "graph_relative_l1": 0.011649820349426984,
+        "fallback_relative_l1": 0.18105746123347205
+      },
+      "height_bracketed": {
+        "relative_l1": 0.29290906080524554,
+        "integrated_turn_error_rad": 0.9073172140137018,
+        "graph_arc_fraction": 0.759372676389425,
+        "graph_relative_l1": 0.011649820349426984,
+        "fallback_relative_l1": 0.28125924045581857
+      },
+      "height_weighted_parabola": {
+        "relative_l1": 0.1916480933351898,
+        "integrated_turn_error_rad": 0.5301609528441285,
+        "graph_arc_fraction": 0.759372676389425,
+        "graph_relative_l1": 0.011649820349426984,
+        "fallback_relative_l1": 0.17999827298576282
+      }
+    }
+  },
+  {
+    "cells": 32,
+    "axis_ratio": 4.0,
+    "angle_deg": 60.0,
+    "vertices": 4096,
+    "integrated_turn_rad": 6.283185307179586,
+    "methods": {
+      "elvira": {
+        "relative_l1": 0.387421637897014,
+        "integrated_turn_error_rad": 1.3397243179509681
+      },
+      "aligned": {
+        "relative_l1": 0.4278904014194981,
+        "integrated_turn_error_rad": 1.9778889885844677
+      },
+      "elvira_local": {
+        "relative_l1": 0.3801445678648081,
+        "integrated_turn_error_rad": 0.6791668991267104
+      },
+      "aligned_local": {
+        "relative_l1": 0.24736165913691036,
+        "integrated_turn_error_rad": 0.7591574882524883
+      },
+      "height_facet": {
+        "relative_l1": 0.4770242611196006,
+        "integrated_turn_error_rad": 0.10699599920096947,
+        "graph_arc_fraction": 0.7367218500077668,
+        "graph_relative_l1": 0.009731744195811758,
+        "fallback_relative_l1": 0.4672925169237888
+      },
+      "enclosed_fallback": {
+        "relative_l1": 0.3452363716215577,
+        "integrated_turn_error_rad": 1.6369371500187082
+      },
+      "moment_fallback": {
+        "relative_l1": 0.39338522403282,
+        "integrated_turn_error_rad": 2.227217133538563
+      },
+      "height_variational": {
+        "relative_l1": 0.4770557497460141,
+        "integrated_turn_error_rad": 0.10538374387415672,
+        "graph_arc_fraction": 0.7367218500077668,
+        "graph_relative_l1": 0.009763232822225387,
+        "fallback_relative_l1": 0.4672925169237888
+      },
+      "height_parabola": {
+        "relative_l1": 0.17095544325822007,
+        "integrated_turn_error_rad": 0.15186161284084765,
+        "graph_arc_fraction": 0.7367218500077668,
+        "graph_relative_l1": 0.009731744195811758,
+        "fallback_relative_l1": 0.16122369906240833
+      },
+      "height_bracketed": {
+        "relative_l1": 0.26130227008767326,
+        "integrated_turn_error_rad": 0.2497020089888622,
+        "graph_arc_fraction": 0.7367218500077668,
+        "graph_relative_l1": 0.009731744195811758,
+        "fallback_relative_l1": 0.25157052589186146
+      },
+      "height_weighted_parabola": {
+        "relative_l1": 0.1593307490724128,
+        "integrated_turn_error_rad": 0.45993142369074924,
+        "graph_arc_fraction": 0.7367218500077668,
+        "graph_relative_l1": 0.009731744195811758,
+        "fallback_relative_l1": 0.14959900487660105
+      }
+    }
+  },
+  {
+    "cells": 64,
+    "axis_ratio": 1.0,
+    "angle_deg": 0.0,
+    "vertices": 4096,
+    "integrated_turn_rad": 6.283185307179586,
+    "methods": {
+      "elvira": {
+        "relative_l1": 0.013711461704982733,
+        "integrated_turn_error_rad": 0.04627079095033526
+      },
+      "aligned": {
+        "relative_l1": 0.0002509593058261458,
+        "integrated_turn_error_rad": 0.0007519119812853248
+      },
+      "elvira_local": {
+        "relative_l1": 0.03357222063690293,
+        "integrated_turn_error_rad": 0.12046351722163795
+      },
+      "aligned_local": {
+        "relative_l1": 0.0006183575607971473,
+        "integrated_turn_error_rad": 0.0007119189920530289
+      },
+      "height_facet": {
+        "relative_l1": 0.0015971749980120842,
+        "integrated_turn_error_rad": 0.00961865452806343,
+        "graph_arc_fraction": 0.9991089109796583,
+        "graph_relative_l1": 0.0015640157060233086,
+        "fallback_relative_l1": 3.31592919887757e-05
+      },
+      "enclosed_fallback": {
+        "relative_l1": 0.0015972026248389781,
+        "integrated_turn_error_rad": 0.009618480943590413
+      },
+      "moment_fallback": {
+        "relative_l1": 0.0015645665378472414,
+        "integrated_turn_error_rad": 0.009823539525860348
+      },
+      "height_variational": {
+        "relative_l1": 0.0020255505287785974,
+        "integrated_turn_error_rad": 0.01231021736893112,
+        "graph_arc_fraction": 0.9991089109796583,
+        "graph_relative_l1": 0.0019923912367898217,
+        "fallback_relative_l1": 3.31592919887757e-05
+      },
+      "height_parabola": {
+        "relative_l1": 0.001571927250332953,
+        "integrated_turn_error_rad": 0.009777290805319971,
+        "graph_arc_fraction": 0.9991089109796583,
+        "graph_relative_l1": 0.0015640157060233086,
+        "fallback_relative_l1": 7.911544309644192e-06
+      },
+      "height_bracketed": {
+        "relative_l1": 0.001571927250332953,
+        "integrated_turn_error_rad": 0.009777290805319971,
+        "graph_arc_fraction": 0.9991089109796583,
+        "graph_relative_l1": 0.0015640157060233086,
+        "fallback_relative_l1": 7.911544309644192e-06
+      },
+      "height_weighted_parabola": {
+        "relative_l1": 0.0015719362180633403,
+        "integrated_turn_error_rad": 0.009777234459408035,
+        "graph_arc_fraction": 0.9991089109796583,
+        "graph_relative_l1": 0.0015640157060233086,
+        "fallback_relative_l1": 7.920512040031498e-06
+      }
+    }
+  },
+  {
+    "cells": 64,
+    "axis_ratio": 1.0,
+    "angle_deg": 31.0,
+    "vertices": 4096,
+    "integrated_turn_rad": 6.283185307179586,
+    "methods": {
+      "elvira": {
+        "relative_l1": 0.013711466124630159,
+        "integrated_turn_error_rad": 0.046270800208327856
+      },
+      "aligned": {
+        "relative_l1": 0.00025135073536177105,
+        "integrated_turn_error_rad": 0.0007507918995379725
+      },
+      "elvira_local": {
+        "relative_l1": 0.033572223323461624,
+        "integrated_turn_error_rad": 0.12046353633939155
+      },
+      "aligned_local": {
+        "relative_l1": 0.000619375763865549,
+        "integrated_turn_error_rad": 0.0007092738581793157
+      },
+      "height_facet": {
+        "relative_l1": 0.0015971742764973671,
+        "integrated_turn_error_rad": 0.009618650116360428,
+        "graph_arc_fraction": 0.9991089109796583,
+        "graph_relative_l1": 0.0015640149941937877,
+        "fallback_relative_l1": 3.315928230357966e-05
+      },
+      "enclosed_fallback": {
+        "relative_l1": 0.0015972019033647631,
+        "integrated_turn_error_rad": 0.009618476531633391
+      },
+      "moment_fallback": {
+        "relative_l1": 0.0015645688632030036,
+        "integrated_turn_error_rad": 0.009823515970106556
+      },
+      "height_variational": {
+        "relative_l1": 0.002025549805972142,
+        "integrated_turn_error_rad": 0.012310212949111943,
+        "graph_arc_fraction": 0.9991089109796583,
+        "graph_relative_l1": 0.0019923905236685626,
+        "fallback_relative_l1": 3.315928230357966e-05
+      },
+      "height_parabola": {
+        "relative_l1": 0.001571926521775433,
+        "integrated_turn_error_rad": 0.009777286437868682,
+        "graph_arc_fraction": 0.9991089109796583,
+        "graph_relative_l1": 0.0015640149941937877,
+        "fallback_relative_l1": 7.911527581645398e-06
+      },
+      "height_bracketed": {
+        "relative_l1": 0.001571926521775433,
+        "integrated_turn_error_rad": 0.009777286437868682,
+        "graph_arc_fraction": 0.9991089109796583,
+        "graph_relative_l1": 0.0015640149941937877,
+        "fallback_relative_l1": 7.911527581645398e-06
+      },
+      "height_weighted_parabola": {
+        "relative_l1": 0.0015719354905369643,
+        "integrated_turn_error_rad": 0.009777230085478372,
+        "graph_arc_fraction": 0.9991089109796583,
+        "graph_relative_l1": 0.0015640149941937877,
+        "fallback_relative_l1": 7.920496343176682e-06
+      }
+    }
+  },
+  {
+    "cells": 64,
+    "axis_ratio": 1.0,
+    "angle_deg": 60.0,
+    "vertices": 4096,
+    "integrated_turn_rad": 6.283185307179586,
+    "methods": {
+      "elvira": {
+        "relative_l1": 0.013711465311302979,
+        "integrated_turn_error_rad": 0.046270799065703194
+      },
+      "aligned": {
+        "relative_l1": 0.00025132122727256843,
+        "integrated_turn_error_rad": 0.0007508595425154141
+      },
+      "elvira_local": {
+        "relative_l1": 0.03357222174651825,
+        "integrated_turn_error_rad": 0.12046353417651368
+      },
+      "aligned_local": {
+        "relative_l1": 0.0006193036952335233,
+        "integrated_turn_error_rad": 0.0007095750182832816
+      },
+      "height_facet": {
+        "relative_l1": 0.0015971739422266926,
+        "integrated_turn_error_rad": 0.009618647911554312,
+        "graph_arc_fraction": 0.9991089109796585,
+        "graph_relative_l1": 0.0015640146516055736,
+        "fallback_relative_l1": 3.315929062111911e-05
+      },
+      "enclosed_fallback": {
+        "relative_l1": 0.0015972015690972124,
+        "integrated_turn_error_rad": 0.009618474326807736
+      },
+      "moment_fallback": {
+        "relative_l1": 0.0015645662582168907,
+        "integrated_turn_error_rad": 0.009823528032626427
+      },
+      "height_variational": {
+        "relative_l1": 0.0020255494774140226,
+        "integrated_turn_error_rad": 0.012310210780198005,
+        "graph_arc_fraction": 0.9991089109796585,
+        "graph_relative_l1": 0.0019923901867929033,
+        "fallback_relative_l1": 3.315929062111911e-05
+      },
+      "height_parabola": {
+        "relative_l1": 0.0015719261819033502,
+        "integrated_turn_error_rad": 0.009777284268256636,
+        "graph_arc_fraction": 0.9991089109796585,
+        "graph_relative_l1": 0.0015640146516055736,
+        "fallback_relative_l1": 7.911530297776695e-06
+      },
+      "height_bracketed": {
+        "relative_l1": 0.0015719261819033502,
+        "integrated_turn_error_rad": 0.009777284268256636,
+        "graph_arc_fraction": 0.9991089109796585,
+        "graph_relative_l1": 0.0015640146516055736,
+        "fallback_relative_l1": 7.911530297776695e-06
+      },
+      "height_weighted_parabola": {
+        "relative_l1": 0.001571935151032028,
+        "integrated_turn_error_rad": 0.009777227913559727,
+        "graph_arc_fraction": 0.9991089109796585,
+        "graph_relative_l1": 0.0015640146516055736,
+        "fallback_relative_l1": 7.92049942645424e-06
+      }
+    }
+  },
+  {
+    "cells": 64,
+    "axis_ratio": 2.0,
+    "angle_deg": 0.0,
+    "vertices": 4096,
+    "integrated_turn_rad": 6.283185307179586,
+    "methods": {
+      "elvira": {
+        "relative_l1": 0.052371671258652816,
+        "integrated_turn_error_rad": 0.07434150568091447
+      },
+      "aligned": {
+        "relative_l1": 0.04236798026336698,
+        "integrated_turn_error_rad": 0.04224820702010312
+      },
+      "elvira_local": {
+        "relative_l1": 0.04792396286519042,
+        "integrated_turn_error_rad": 0.13304392574587443
+      },
+      "aligned_local": {
+        "relative_l1": 0.01622624164749206,
+        "integrated_turn_error_rad": 0.009538195718813647
+      },
+      "height_facet": {
+        "relative_l1": 0.018361295234055008,
+        "integrated_turn_error_rad": 0.041599375734122646,
+        "graph_arc_fraction": 0.9951413558513725,
+        "graph_relative_l1": 0.018346905171616544,
+        "fallback_relative_l1": 1.439006243845869e-05
+      },
+      "enclosed_fallback": {
+        "relative_l1": 0.01835272867170033,
+        "integrated_turn_error_rad": 0.04154555043540231
+      },
+      "moment_fallback": {
+        "relative_l1": 0.01838025161416058,
+        "integrated_turn_error_rad": 0.04171848218307872
+      },
+      "height_variational": {
+        "relative_l1": 0.01824831277425969,
+        "integrated_turn_error_rad": 0.04618832984008048,
+        "graph_arc_fraction": 0.9951413558513725,
+        "graph_relative_l1": 0.01823392271182123,
+        "fallback_relative_l1": 1.439006243845869e-05
+      },
+      "height_parabola": {
+        "relative_l1": 0.018613774163821956,
+        "integrated_turn_error_rad": 0.0431857476360058,
+        "graph_arc_fraction": 0.9951413558513725,
+        "graph_relative_l1": 0.018346905171616544,
+        "fallback_relative_l1": 0.0002668689922054063
+      },
+      "height_bracketed": {
+        "relative_l1": 0.018613774163821956,
+        "integrated_turn_error_rad": 0.0431857476360058,
+        "graph_arc_fraction": 0.9951413558513725,
+        "graph_relative_l1": 0.018346905171616544,
+        "fallback_relative_l1": 0.0002668689922054063
+      },
+      "height_weighted_parabola": {
+        "relative_l1": 0.018607381627445425,
+        "integrated_turn_error_rad": 0.04314558214536923,
+        "graph_arc_fraction": 0.9951413558513725,
+        "graph_relative_l1": 0.018346905171616544,
+        "fallback_relative_l1": 0.0002604764558288783
+      }
+    }
+  },
+  {
+    "cells": 64,
+    "axis_ratio": 2.0,
+    "angle_deg": 31.0,
+    "vertices": 4096,
+    "integrated_turn_rad": 6.283185307179586,
+    "methods": {
+      "elvira": {
+        "relative_l1": 0.0478793835507967,
+        "integrated_turn_error_rad": 0.03728020794812892
+      },
+      "aligned": {
+        "relative_l1": 0.02816909504387644,
+        "integrated_turn_error_rad": 0.015480028208992636
+      },
+      "elvira_local": {
+        "relative_l1": 0.057115861342902495,
+        "integrated_turn_error_rad": 0.11043209911795238
+      },
+      "aligned_local": {
+        "relative_l1": 0.013585768499090232,
+        "integrated_turn_error_rad": 0.01249476927900428
+      },
+      "height_facet": {
+        "relative_l1": 0.021868046311982567,
+        "integrated_turn_error_rad": 0.0011309455500594368,
+        "graph_arc_fraction": 0.9680738239483396,
+        "graph_relative_l1": 0.013315302322692698,
+        "fallback_relative_l1": 0.00855274398928987
+      },
+      "enclosed_fallback": {
+        "relative_l1": 0.022386160075325345,
+        "integrated_turn_error_rad": 0.0021246172353368564
+      },
+      "moment_fallback": {
+        "relative_l1": 0.01700646507981738,
+        "integrated_turn_error_rad": 0.03174980976708497
+      },
+      "height_variational": {
+        "relative_l1": 0.022250849781143053,
+        "integrated_turn_error_rad": 0.002872295203938613,
+        "graph_arc_fraction": 0.9680738239483396,
+        "graph_relative_l1": 0.013698105791853184,
+        "fallback_relative_l1": 0.00855274398928987
+      },
+      "height_parabola": {
+        "relative_l1": 0.015001613873080695,
+        "integrated_turn_error_rad": 0.05750221345611273,
+        "graph_arc_fraction": 0.9680738239483396,
+        "graph_relative_l1": 0.013315302322692698,
+        "fallback_relative_l1": 0.0016863115503879984
+      },
+      "height_bracketed": {
+        "relative_l1": 0.015001613873080695,
+        "integrated_turn_error_rad": 0.05750221345611273,
+        "graph_arc_fraction": 0.9680738239483396,
+        "graph_relative_l1": 0.013315302322692698,
+        "fallback_relative_l1": 0.0016863115503879984
+      },
+      "height_weighted_parabola": {
+        "relative_l1": 0.015050247155228727,
+        "integrated_turn_error_rad": 0.057128114420207154,
+        "graph_arc_fraction": 0.9680738239483396,
+        "graph_relative_l1": 0.013315302322692698,
+        "fallback_relative_l1": 0.0017349448325360282
+      }
+    }
+  },
+  {
+    "cells": 64,
+    "axis_ratio": 2.0,
+    "angle_deg": 60.0,
+    "vertices": 4096,
+    "integrated_turn_rad": 6.283185307179586,
+    "methods": {
+      "elvira": {
+        "relative_l1": 0.04596021990279954,
+        "integrated_turn_error_rad": 0.03285606680638775
+      },
+      "aligned": {
+        "relative_l1": 0.027340745465111886,
+        "integrated_turn_error_rad": 0.01364582414866966
+      },
+      "elvira_local": {
+        "relative_l1": 0.05938665313087438,
+        "integrated_turn_error_rad": 0.11272126703360819
+      },
+      "aligned_local": {
+        "relative_l1": 0.011843389850347254,
+        "integrated_turn_error_rad": 0.011072159841765128
+      },
+      "height_facet": {
+        "relative_l1": 0.013713083869627073,
+        "integrated_turn_error_rad": 0.05526220220542388,
+        "graph_arc_fraction": 0.9934441654906669,
+        "graph_relative_l1": 0.013290872078386176,
+        "fallback_relative_l1": 0.0004222117912408942
+      },
+      "enclosed_fallback": {
+        "relative_l1": 0.013716844519603626,
+        "integrated_turn_error_rad": 0.055238573344745134
+      },
+      "moment_fallback": {
+        "relative_l1": 0.013911061238198574,
+        "integrated_turn_error_rad": 0.05401827371206114
+      },
+      "height_variational": {
+        "relative_l1": 0.014742609041266215,
+        "integrated_turn_error_rad": 0.06449489475865189,
+        "graph_arc_fraction": 0.9934441654906669,
+        "graph_relative_l1": 0.014320397250025318,
+        "fallback_relative_l1": 0.0004222117912408942
+      },
+      "height_parabola": {
+        "relative_l1": 0.014055050112902317,
+        "integrated_turn_error_rad": 0.06271650932720796,
+        "graph_arc_fraction": 0.9934441654906669,
+        "graph_relative_l1": 0.013290872078386176,
+        "fallback_relative_l1": 0.0007641780345161394
+      },
+      "height_bracketed": {
+        "relative_l1": 0.014055050112902317,
+        "integrated_turn_error_rad": 0.06271650932720796,
+        "graph_arc_fraction": 0.9934441654906669,
+        "graph_relative_l1": 0.013290872078386176,
+        "fallback_relative_l1": 0.0007641780345161394
+      },
+      "height_weighted_parabola": {
+        "relative_l1": 0.014029140782571042,
+        "integrated_turn_error_rad": 0.06255371620355099,
+        "graph_arc_fraction": 0.9934441654906669,
+        "graph_relative_l1": 0.013290872078386176,
+        "fallback_relative_l1": 0.0007382687041848639
+      }
+    }
+  },
+  {
+    "cells": 64,
+    "axis_ratio": 4.0,
+    "angle_deg": 0.0,
+    "vertices": 4096,
+    "integrated_turn_rad": 6.283185307179586,
+    "methods": {
+      "elvira": {
+        "relative_l1": 0.3330138165834854,
+        "integrated_turn_error_rad": 1.0810482326616215
+      },
+      "aligned": {
+        "relative_l1": 0.2753509264616181,
+        "integrated_turn_error_rad": 0.8326686554257305
+      },
+      "elvira_local": {
+        "relative_l1": 0.1983476954373834,
+        "integrated_turn_error_rad": 0.6218325867560539
+      },
+      "aligned_local": {
+        "relative_l1": 0.10803569229093325,
+        "integrated_turn_error_rad": 0.16748376474912607
+      },
+      "height_facet": {
+        "relative_l1": 0.1172199402678571,
+        "integrated_turn_error_rad": 0.6192449010079333,
+        "graph_arc_fraction": 0.9021224846920494,
+        "graph_relative_l1": 0.055608674801860436,
+        "fallback_relative_l1": 0.06161126546599666
+      },
+      "enclosed_fallback": {
+        "relative_l1": 0.16162272340618547,
+        "integrated_turn_error_rad": 0.055149139171730255
+      },
+      "moment_fallback": {
+        "relative_l1": 0.14482189824591254,
+        "integrated_turn_error_rad": 0.08949923802055793
+      },
+      "height_variational": {
+        "relative_l1": 0.09805396054700909,
+        "integrated_turn_error_rad": 0.5153441052026642,
+        "graph_arc_fraction": 0.9021224846920494,
+        "graph_relative_l1": 0.03644269508101244,
+        "fallback_relative_l1": 0.06161126546599666
+      },
+      "height_parabola": {
+        "relative_l1": 0.12208441733261556,
+        "integrated_turn_error_rad": 0.22461045254411083,
+        "graph_arc_fraction": 0.9021224846920494,
+        "graph_relative_l1": 0.055608674801860436,
+        "fallback_relative_l1": 0.06647574253075514
+      },
+      "height_bracketed": {
+        "relative_l1": 0.12208441733261556,
+        "integrated_turn_error_rad": 0.22461045254411083,
+        "graph_arc_fraction": 0.9021224846920494,
+        "graph_relative_l1": 0.055608674801860436,
+        "fallback_relative_l1": 0.06647574253075514
+      },
+      "height_weighted_parabola": {
+        "relative_l1": 0.10150093954362246,
+        "integrated_turn_error_rad": 0.3634976853225975,
+        "graph_arc_fraction": 0.9021224846920494,
+        "graph_relative_l1": 0.055608674801860436,
+        "fallback_relative_l1": 0.04589226474176201
+      }
+    }
+  },
+  {
+    "cells": 64,
+    "axis_ratio": 4.0,
+    "angle_deg": 31.0,
+    "vertices": 4096,
+    "integrated_turn_rad": 6.283185307179586,
+    "methods": {
+      "elvira": {
+        "relative_l1": 0.24468120977119306,
+        "integrated_turn_error_rad": 0.7075467868237446
+      },
+      "aligned": {
+        "relative_l1": 0.20400998882681798,
+        "integrated_turn_error_rad": 0.681562087791713
+      },
+      "elvira_local": {
+        "relative_l1": 0.2561431066659274,
+        "integrated_turn_error_rad": 0.5000071411869431
+      },
+      "aligned_local": {
+        "relative_l1": 0.09962731265322937,
+        "integrated_turn_error_rad": 0.01893724264034624
+      },
+      "height_facet": {
+        "relative_l1": 0.17623810211628896,
+        "integrated_turn_error_rad": 0.6325381935130778,
+        "graph_arc_fraction": 0.9369708873644327,
+        "graph_relative_l1": 0.035034786612427246,
+        "fallback_relative_l1": 0.14120331550386173
+      },
+      "enclosed_fallback": {
+        "relative_l1": 0.2044611718294087,
+        "integrated_turn_error_rad": 0.8831706584830217
+      },
+      "moment_fallback": {
+        "relative_l1": 0.16774230851230174,
+        "integrated_turn_error_rad": 0.6522148049419512
+      },
+      "height_variational": {
+        "relative_l1": 0.17360400888259023,
+        "integrated_turn_error_rad": 0.6486339887425627,
+        "graph_arc_fraction": 0.9369708873644327,
+        "graph_relative_l1": 0.032400693378728515,
+        "fallback_relative_l1": 0.14120331550386173
+      },
+      "height_parabola": {
+        "relative_l1": 0.10668244602052063,
+        "integrated_turn_error_rad": 0.11944426896949345,
+        "graph_arc_fraction": 0.9369708873644327,
+        "graph_relative_l1": 0.035034786612427246,
+        "fallback_relative_l1": 0.0716476594080934
+      },
+      "height_bracketed": {
+        "relative_l1": 0.15636263864406874,
+        "integrated_turn_error_rad": 0.4315941253196227,
+        "graph_arc_fraction": 0.9369708873644327,
+        "graph_relative_l1": 0.035034786612427246,
+        "fallback_relative_l1": 0.12132785203164152
+      },
+      "height_weighted_parabola": {
+        "relative_l1": 0.07760621335775303,
+        "integrated_turn_error_rad": 0.03434660577428694,
+        "graph_arc_fraction": 0.9369708873644327,
+        "graph_relative_l1": 0.035034786612427246,
+        "fallback_relative_l1": 0.04257142674532578
+      }
+    }
+  },
+  {
+    "cells": 64,
+    "axis_ratio": 4.0,
+    "angle_deg": 60.0,
+    "vertices": 4096,
+    "integrated_turn_rad": 6.283185307179586,
+    "methods": {
+      "elvira": {
+        "relative_l1": 0.250300470695614,
+        "integrated_turn_error_rad": 0.4760110086090501
+      },
+      "aligned": {
+        "relative_l1": 0.2153448755516715,
+        "integrated_turn_error_rad": 0.7867181350207391
+      },
+      "elvira_local": {
+        "relative_l1": 0.21741818962101073,
+        "integrated_turn_error_rad": 0.20906352358374747
+      },
+      "aligned_local": {
+        "relative_l1": 0.10361855239482186,
+        "integrated_turn_error_rad": 0.08544929854854022
+      },
+      "height_facet": {
+        "relative_l1": 0.19192357970705046,
+        "integrated_turn_error_rad": 0.5407627194110622,
+        "graph_arc_fraction": 0.9283828637218827,
+        "graph_relative_l1": 0.03629863156878624,
+        "fallback_relative_l1": 0.1556249481382642
+      },
+      "enclosed_fallback": {
+        "relative_l1": 0.19340345096847134,
+        "integrated_turn_error_rad": 0.7301451296129482
+      },
+      "moment_fallback": {
+        "relative_l1": 0.19057205329418844,
+        "integrated_turn_error_rad": 0.8091712102150241
+      },
+      "height_variational": {
+        "relative_l1": 0.19176660861874156,
+        "integrated_turn_error_rad": 0.5488375840722632,
+        "graph_arc_fraction": 0.9283828637218827,
+        "graph_relative_l1": 0.03614166048047733,
+        "fallback_relative_l1": 0.1556249481382642
+      },
+      "height_parabola": {
+        "relative_l1": 0.08095522684174511,
+        "integrated_turn_error_rad": 0.3148381597533234,
+        "graph_arc_fraction": 0.9283828637218827,
+        "graph_relative_l1": 0.03629863156878624,
+        "fallback_relative_l1": 0.044656595272958906
+      },
+      "height_bracketed": {
+        "relative_l1": 0.08095522684174511,
+        "integrated_turn_error_rad": 0.3148381597533234,
+        "graph_arc_fraction": 0.9283828637218827,
+        "graph_relative_l1": 0.03629863156878624,
+        "fallback_relative_l1": 0.044656595272958906
+      },
+      "height_weighted_parabola": {
+        "relative_l1": 0.08161717854226347,
+        "integrated_turn_error_rad": 0.30183738684225503,
+        "graph_arc_fraction": 0.9283828637218827,
+        "graph_relative_l1": 0.03629863156878624,
+        "fallback_relative_l1": 0.045318546973477244
+      }
+    }
+  },
+  {
+    "cells": 128,
+    "axis_ratio": 1.0,
+    "angle_deg": 0.0,
+    "vertices": 4096,
+    "integrated_turn_rad": 6.283185307179586,
+    "methods": {
+      "elvira": {
+        "relative_l1": 0.01269090077304965,
+        "integrated_turn_error_rad": 0.043324503687969695
+      },
+      "aligned": {
+        "relative_l1": 0.0001225440173582254,
+        "integrated_turn_error_rad": 0.000192894196890947
+      },
+      "elvira_local": {
+        "relative_l1": 0.031792336253209666,
+        "integrated_turn_error_rad": 0.11297251975273515
+      },
+      "aligned_local": {
+        "relative_l1": 0.0002793754716584055,
+        "integrated_turn_error_rad": 0.0001875942703053468
+      },
+      "height_facet": {
+        "relative_l1": 0.0003907441648803703,
+        "integrated_turn_error_rad": 0.002455117995642908,
+        "graph_arc_fraction": 0.9999999999999999,
+        "graph_relative_l1": 0.00039074416488037037,
+        "fallback_relative_l1": 0.0
+      },
+      "enclosed_fallback": {
+        "relative_l1": 0.0003907441648803703,
+        "integrated_turn_error_rad": 0.002455117995642908
+      },
+      "moment_fallback": {
+        "relative_l1": 0.0003907441648803703,
+        "integrated_turn_error_rad": 0.002455117995642908
+      },
+      "height_variational": {
+        "relative_l1": 0.0005056982669030035,
+        "integrated_turn_error_rad": 0.003177395920470616,
+        "graph_arc_fraction": 0.9999999999999999,
+        "graph_relative_l1": 0.0005056982669030036,
+        "fallback_relative_l1": 0.0
+      },
+      "height_parabola": {
+        "relative_l1": 0.0003907441648803703,
+        "integrated_turn_error_rad": 0.002455117995642908,
+        "graph_arc_fraction": 0.9999999999999999,
+        "graph_relative_l1": 0.00039074416488037037,
+        "fallback_relative_l1": 0.0
+      },
+      "height_bracketed": {
+        "relative_l1": 0.0003907441648803703,
+        "integrated_turn_error_rad": 0.002455117995642908,
+        "graph_arc_fraction": 0.9999999999999999,
+        "graph_relative_l1": 0.00039074416488037037,
+        "fallback_relative_l1": 0.0
+      },
+      "height_weighted_parabola": {
+        "relative_l1": 0.0003907441648803703,
+        "integrated_turn_error_rad": 0.002455117995642908,
+        "graph_arc_fraction": 0.9999999999999999,
+        "graph_relative_l1": 0.00039074416488037037,
+        "fallback_relative_l1": 0.0
+      }
+    }
+  },
+  {
+    "cells": 128,
+    "axis_ratio": 1.0,
+    "angle_deg": 31.0,
+    "vertices": 4096,
+    "integrated_turn_rad": 6.283185307179586,
+    "methods": {
+      "elvira": {
+        "relative_l1": 0.01269092247079835,
+        "integrated_turn_error_rad": 0.04332467872958734
+      },
+      "aligned": {
+        "relative_l1": 0.00012366308789564688,
+        "integrated_turn_error_rad": 0.00019437969040669856
+      },
+      "elvira_local": {
+        "relative_l1": 0.03179222668748665,
+        "integrated_turn_error_rad": 0.11297299327751453
+      },
+      "aligned_local": {
+        "relative_l1": 0.0002815383810213405,
+        "integrated_turn_error_rad": 0.0001933793758892577
+      },
+      "height_facet": {
+        "relative_l1": 0.0003907302239416222,
+        "integrated_turn_error_rad": 0.002455030402141567,
+        "graph_arc_fraction": 1.0,
+        "graph_relative_l1": 0.0003907302239416222,
+        "fallback_relative_l1": 0.0
+      },
+      "enclosed_fallback": {
+        "relative_l1": 0.0003907302239416222,
+        "integrated_turn_error_rad": 0.002455030402141567
+      },
+      "moment_fallback": {
+        "relative_l1": 0.0003907302239416222,
+        "integrated_turn_error_rad": 0.002455030402141567
+      },
+      "height_variational": {
+        "relative_l1": 0.0005056843517747907,
+        "integrated_turn_error_rad": 0.0031773084891417724,
+        "graph_arc_fraction": 1.0,
+        "graph_relative_l1": 0.0005056843517747907,
+        "fallback_relative_l1": 0.0
+      },
+      "height_parabola": {
+        "relative_l1": 0.0003907302239416222,
+        "integrated_turn_error_rad": 0.002455030402141567,
+        "graph_arc_fraction": 1.0,
+        "graph_relative_l1": 0.0003907302239416222,
+        "fallback_relative_l1": 0.0
+      },
+      "height_bracketed": {
+        "relative_l1": 0.0003907302239416222,
+        "integrated_turn_error_rad": 0.002455030402141567,
+        "graph_arc_fraction": 1.0,
+        "graph_relative_l1": 0.0003907302239416222,
+        "fallback_relative_l1": 0.0
+      },
+      "height_weighted_parabola": {
+        "relative_l1": 0.0003907302239416222,
+        "integrated_turn_error_rad": 0.002455030402141567,
+        "graph_arc_fraction": 1.0,
+        "graph_relative_l1": 0.0003907302239416222,
+        "fallback_relative_l1": 0.0
+      }
+    }
+  },
+  {
+    "cells": 128,
+    "axis_ratio": 1.0,
+    "angle_deg": 60.0,
+    "vertices": 4096,
+    "integrated_turn_rad": 6.283185307179586,
+    "methods": {
+      "elvira": {
+        "relative_l1": 0.012690927784622379,
+        "integrated_turn_error_rad": 0.04332470289585011
+      },
+      "aligned": {
+        "relative_l1": 0.00012308382234224108,
+        "integrated_turn_error_rad": 0.00019517155721793245
+      },
+      "elvira_local": {
+        "relative_l1": 0.03179221497500494,
+        "integrated_turn_error_rad": 0.11297306609955093
+      },
+      "aligned_local": {
+        "relative_l1": 0.0002809382323394246,
+        "integrated_turn_error_rad": 0.00019561583097882362
+      },
+      "height_facet": {
+        "relative_l1": 0.0003907323324678529,
+        "integrated_turn_error_rad": 0.0024550436504018336,
+        "graph_arc_fraction": 1.0,
+        "graph_relative_l1": 0.00039073233246785297,
+        "fallback_relative_l1": 0.0
+      },
+      "enclosed_fallback": {
+        "relative_l1": 0.0003907323324678529,
+        "integrated_turn_error_rad": 0.0024550436504018336
+      },
+      "moment_fallback": {
+        "relative_l1": 0.0003907323324678529,
+        "integrated_turn_error_rad": 0.0024550436504018336
+      },
+      "height_variational": {
+        "relative_l1": 0.0005056864579043179,
+        "integrated_turn_error_rad": 0.003177321722343862,
+        "graph_arc_fraction": 1.0,
+        "graph_relative_l1": 0.0005056864579043179,
+        "fallback_relative_l1": 0.0
+      },
+      "height_parabola": {
+        "relative_l1": 0.0003907323324678529,
+        "integrated_turn_error_rad": 0.0024550436504018336,
+        "graph_arc_fraction": 1.0,
+        "graph_relative_l1": 0.00039073233246785297,
+        "fallback_relative_l1": 0.0
+      },
+      "height_bracketed": {
+        "relative_l1": 0.0003907323324678529,
+        "integrated_turn_error_rad": 0.0024550436504018336,
+        "graph_arc_fraction": 1.0,
+        "graph_relative_l1": 0.00039073233246785297,
+        "fallback_relative_l1": 0.0
+      },
+      "height_weighted_parabola": {
+        "relative_l1": 0.0003907323324678529,
+        "integrated_turn_error_rad": 0.0024550436504018336,
+        "graph_arc_fraction": 1.0,
+        "graph_relative_l1": 0.00039073233246785297,
+        "fallback_relative_l1": 0.0
+      }
+    }
+  },
+  {
+    "cells": 128,
+    "axis_ratio": 2.0,
+    "angle_deg": 0.0,
+    "vertices": 4096,
+    "integrated_turn_rad": 6.283185307179586,
+    "methods": {
+      "elvira": {
+        "relative_l1": 0.02209122209818745,
+        "integrated_turn_error_rad": 0.05690921028103535
+      },
+      "aligned": {
+        "relative_l1": 0.01263978853740405,
+        "integrated_turn_error_rad": 0.010780200094872683
+      },
+      "elvira_local": {
+        "relative_l1": 0.04463946555579515,
+        "integrated_turn_error_rad": 0.13215890294956
+      },
+      "aligned_local": {
+        "relative_l1": 0.0063406907622511645,
+        "integrated_turn_error_rad": 0.002411154505347568
+      },
+      "height_facet": {
+        "relative_l1": 0.006505097390100227,
+        "integrated_turn_error_rad": 0.012248084662684455,
+        "graph_arc_fraction": 1.0,
+        "graph_relative_l1": 0.006505097390100228,
+        "fallback_relative_l1": 0.0
+      },
+      "enclosed_fallback": {
+        "relative_l1": 0.006505097390100227,
+        "integrated_turn_error_rad": 0.012248084662684455
+      },
+      "moment_fallback": {
+        "relative_l1": 0.006505097390100227,
+        "integrated_turn_error_rad": 0.012248084662684455
+      },
+      "height_variational": {
+        "relative_l1": 0.006810800791596653,
+        "integrated_turn_error_rad": 0.014141607208416396,
+        "graph_arc_fraction": 1.0,
+        "graph_relative_l1": 0.006810800791596653,
+        "fallback_relative_l1": 0.0
+      },
+      "height_parabola": {
+        "relative_l1": 0.006505097390100227,
+        "integrated_turn_error_rad": 0.012248084662684455,
+        "graph_arc_fraction": 1.0,
+        "graph_relative_l1": 0.006505097390100228,
+        "fallback_relative_l1": 0.0
+      },
+      "height_bracketed": {
+        "relative_l1": 0.006505097390100227,
+        "integrated_turn_error_rad": 0.012248084662684455,
+        "graph_arc_fraction": 1.0,
+        "graph_relative_l1": 0.006505097390100228,
+        "fallback_relative_l1": 0.0
+      },
+      "height_weighted_parabola": {
+        "relative_l1": 0.006505097390100227,
+        "integrated_turn_error_rad": 0.012248084662684455,
+        "graph_arc_fraction": 1.0,
+        "graph_relative_l1": 0.006505097390100228,
+        "fallback_relative_l1": 0.0
+      }
+    }
+  },
+  {
+    "cells": 128,
+    "axis_ratio": 2.0,
+    "angle_deg": 31.0,
+    "vertices": 4096,
+    "integrated_turn_rad": 6.283185307179586,
+    "methods": {
+      "elvira": {
+        "relative_l1": 0.023578941959865,
+        "integrated_turn_error_rad": 0.04263149773564656
+      },
+      "aligned": {
+        "relative_l1": 0.008818047268623466,
+        "integrated_turn_error_rad": 0.006840976428943435
+      },
+      "elvira_local": {
+        "relative_l1": 0.03885960291799277,
+        "integrated_turn_error_rad": 0.11430542960168744
+      },
+      "aligned_local": {
+        "relative_l1": 0.004745779006255435,
+        "integrated_turn_error_rad": 0.0032495809634980333
+      },
+      "height_facet": {
+        "relative_l1": 0.005016454083798558,
+        "integrated_turn_error_rad": 0.01463728001270681,
+        "graph_arc_fraction": 0.9990258846284547,
+        "graph_relative_l1": 0.0046244840811940705,
+        "fallback_relative_l1": 0.0003919700026044882
+      },
+      "enclosed_fallback": {
+        "relative_l1": 0.005016683281124597,
+        "integrated_turn_error_rad": 0.014635839923435867
+      },
+      "moment_fallback": {
+        "relative_l1": 0.004660414834357775,
+        "integrated_turn_error_rad": 0.016874340593572512
+      },
+      "height_variational": {
+        "relative_l1": 0.005817276629409992,
+        "integrated_turn_error_rad": 0.019672359718098775,
+        "graph_arc_fraction": 0.9990258846284547,
+        "graph_relative_l1": 0.005425306626805504,
+        "fallback_relative_l1": 0.0003919700026044882
+      },
+      "height_parabola": {
+        "relative_l1": 0.004703671501319863,
+        "integrated_turn_error_rad": 0.01660255093927887,
+        "graph_arc_fraction": 0.9990258846284547,
+        "graph_relative_l1": 0.0046244840811940705,
+        "fallback_relative_l1": 7.918742012579324e-05
+      },
+      "height_bracketed": {
+        "relative_l1": 0.004703671501319863,
+        "integrated_turn_error_rad": 0.01660255093927887,
+        "graph_arc_fraction": 0.9990258846284547,
+        "graph_relative_l1": 0.0046244840811940705,
+        "fallback_relative_l1": 7.918742012579324e-05
+      },
+      "height_weighted_parabola": {
+        "relative_l1": 0.0047059337276783506,
+        "integrated_turn_error_rad": 0.01658833695186157,
+        "graph_arc_fraction": 0.9990258846284547,
+        "graph_relative_l1": 0.0046244840811940705,
+        "fallback_relative_l1": 8.144964648428033e-05
+      }
+    }
+  },
+  {
+    "cells": 128,
+    "axis_ratio": 2.0,
+    "angle_deg": 60.0,
+    "vertices": 4096,
+    "integrated_turn_rad": 6.283185307179586,
+    "methods": {
+      "elvira": {
+        "relative_l1": 0.01982708249701361,
+        "integrated_turn_error_rad": 0.04829495324787203
+      },
+      "aligned": {
+        "relative_l1": 0.009412083134183574,
+        "integrated_turn_error_rad": 0.005892420940773135
+      },
+      "elvira_local": {
+        "relative_l1": 0.04254476939343206,
+        "integrated_turn_error_rad": 0.13945398308797863
+      },
+      "aligned_local": {
+        "relative_l1": 0.005169788189785925,
+        "integrated_turn_error_rad": 0.002919094735464256
+      },
+      "height_facet": {
+        "relative_l1": 0.0050480948841107615,
+        "integrated_turn_error_rad": 0.016394258440236342,
+        "graph_arc_fraction": 1.0,
+        "graph_relative_l1": 0.005048094884110763,
+        "fallback_relative_l1": 0.0
+      },
+      "enclosed_fallback": {
+        "relative_l1": 0.0050480948841107615,
+        "integrated_turn_error_rad": 0.016394258440236342
+      },
+      "moment_fallback": {
+        "relative_l1": 0.0050480948841107615,
+        "integrated_turn_error_rad": 0.016394258440236342
+      },
+      "height_variational": {
+        "relative_l1": 0.005576313476798611,
+        "integrated_turn_error_rad": 0.02083965760644535,
+        "graph_arc_fraction": 1.0,
+        "graph_relative_l1": 0.005576313476798613,
+        "fallback_relative_l1": 0.0
+      },
+      "height_parabola": {
+        "relative_l1": 0.0050480948841107615,
+        "integrated_turn_error_rad": 0.016394258440236342,
+        "graph_arc_fraction": 1.0,
+        "graph_relative_l1": 0.005048094884110763,
+        "fallback_relative_l1": 0.0
+      },
+      "height_bracketed": {
+        "relative_l1": 0.0050480948841107615,
+        "integrated_turn_error_rad": 0.016394258440236342,
+        "graph_arc_fraction": 1.0,
+        "graph_relative_l1": 0.005048094884110763,
+        "fallback_relative_l1": 0.0
+      },
+      "height_weighted_parabola": {
+        "relative_l1": 0.0050480948841107615,
+        "integrated_turn_error_rad": 0.016394258440236342,
+        "graph_arc_fraction": 1.0,
+        "graph_relative_l1": 0.005048094884110763,
+        "fallback_relative_l1": 0.0
+      }
+    }
+  },
+  {
+    "cells": 128,
+    "axis_ratio": 4.0,
+    "angle_deg": 0.0,
+    "vertices": 4096,
+    "integrated_turn_rad": 6.2831853071795845,
+    "methods": {
+      "elvira": {
+        "relative_l1": 0.1491088122205377,
+        "integrated_turn_error_rad": 0.19775419923644222
+      },
+      "aligned": {
+        "relative_l1": 0.13470132568129925,
+        "integrated_turn_error_rad": 0.20950834752818892
+      },
+      "elvira_local": {
+        "relative_l1": 0.09126517633684222,
+        "integrated_turn_error_rad": 0.16058683867241186
+      },
+      "aligned_local": {
+        "relative_l1": 0.056160539342158554,
+        "integrated_turn_error_rad": 0.05989634279477851
+      },
+      "height_facet": {
+        "relative_l1": 0.04619153459581262,
+        "integrated_turn_error_rad": 0.17519519635051672,
+        "graph_arc_fraction": 0.9822333346364316,
+        "graph_relative_l1": 0.036669923686444304,
+        "fallback_relative_l1": 0.00952161090936832
+      },
+      "enclosed_fallback": {
+        "relative_l1": 0.04403254517746419,
+        "integrated_turn_error_rad": 0.161629865758794
+      },
+      "moment_fallback": {
+        "relative_l1": 0.04297400198116087,
+        "integrated_turn_error_rad": 0.1549788427007659
+      },
+      "height_variational": {
+        "relative_l1": 0.04565089549617393,
+        "integrated_turn_error_rad": 0.16847007068115438,
+        "graph_arc_fraction": 0.9822333346364316,
+        "graph_relative_l1": 0.036129284586805616,
+        "fallback_relative_l1": 0.00952161090936832
+      },
+      "height_parabola": {
+        "relative_l1": 0.04404399802242357,
+        "integrated_turn_error_rad": 0.1617018261059684,
+        "graph_arc_fraction": 0.9822333346364316,
+        "graph_relative_l1": 0.036669923686444304,
+        "fallback_relative_l1": 0.007374074335979267
+      },
+      "height_bracketed": {
+        "relative_l1": 0.04404399802242357,
+        "integrated_turn_error_rad": 0.1617018261059684,
+        "graph_arc_fraction": 0.9822333346364316,
+        "graph_relative_l1": 0.036669923686444304,
+        "fallback_relative_l1": 0.007374074335979267
+      },
+      "height_weighted_parabola": {
+        "relative_l1": 0.044438265308493576,
+        "integrated_turn_error_rad": 0.16417908052490482,
+        "graph_arc_fraction": 0.9822333346364316,
+        "graph_relative_l1": 0.036669923686444304,
+        "fallback_relative_l1": 0.007768341622049271
+      }
+    }
+  },
+  {
+    "cells": 128,
+    "axis_ratio": 4.0,
+    "angle_deg": 31.0,
+    "vertices": 4096,
+    "integrated_turn_rad": 6.283185307179585,
+    "methods": {
+      "elvira": {
+        "relative_l1": 0.120130866000605,
+        "integrated_turn_error_rad": 0.10244718789399965
+      },
+      "aligned": {
+        "relative_l1": 0.08762890468365385,
+        "integrated_turn_error_rad": 0.04405277041848077
+      },
+      "elvira_local": {
+        "relative_l1": 0.11746142696529017,
+        "integrated_turn_error_rad": 0.14301866546290842
+      },
+      "aligned_local": {
+        "relative_l1": 0.037424722427540136,
+        "integrated_turn_error_rad": 0.028917032881477844
+      },
+      "height_facet": {
+        "relative_l1": 0.06822502457860466,
+        "integrated_turn_error_rad": 0.1339832988829004,
+        "graph_arc_fraction": 0.9752592646513102,
+        "graph_relative_l1": 0.026725952921322127,
+        "fallback_relative_l1": 0.041499071657282546
+      },
+      "enclosed_fallback": {
+        "relative_l1": 0.07322440614012253,
+        "integrated_turn_error_rad": 0.16539533965521347
+      },
+      "moment_fallback": {
+        "relative_l1": 0.05693748948279912,
+        "integrated_turn_error_rad": 0.06306162421466066
+      },
+      "height_variational": {
+        "relative_l1": 0.06698485553163151,
+        "integrated_turn_error_rad": 0.14239248513640756,
+        "graph_arc_fraction": 0.9752592646513102,
+        "graph_relative_l1": 0.02548578387434897,
+        "fallback_relative_l1": 0.041499071657282546
+      },
+      "height_parabola": {
+        "relative_l1": 0.038918266882009236,
+        "integrated_turn_error_rad": 0.13735819804574145,
+        "graph_arc_fraction": 0.9752592646513102,
+        "graph_relative_l1": 0.026725952921322127,
+        "fallback_relative_l1": 0.012192313960687113
+      },
+      "height_bracketed": {
+        "relative_l1": 0.038918266882009236,
+        "integrated_turn_error_rad": 0.13735819804574145,
+        "graph_arc_fraction": 0.9752592646513102,
+        "graph_relative_l1": 0.026725952921322127,
+        "fallback_relative_l1": 0.012192313960687113
+      },
+      "height_weighted_parabola": {
+        "relative_l1": 0.03564116222908093,
+        "integrated_turn_error_rad": 0.14524891055256273,
+        "graph_arc_fraction": 0.9752592646513102,
+        "graph_relative_l1": 0.026725952921322127,
+        "fallback_relative_l1": 0.008915209307758801
+      }
+    }
+  },
+  {
+    "cells": 128,
+    "axis_ratio": 4.0,
+    "angle_deg": 60.0,
+    "vertices": 4096,
+    "integrated_turn_rad": 6.283185307179586,
+    "methods": {
+      "elvira": {
+        "relative_l1": 0.11765194879965367,
+        "integrated_turn_error_rad": 0.061773314889656206
+      },
+      "aligned": {
+        "relative_l1": 0.08867765177114878,
+        "integrated_turn_error_rad": 0.05714614679739327
+      },
+      "elvira_local": {
+        "relative_l1": 0.10984837137613364,
+        "integrated_turn_error_rad": 0.08724420766442176
+      },
+      "aligned_local": {
+        "relative_l1": 0.042028511099691315,
+        "integrated_turn_error_rad": 0.029378980351216555
+      },
+      "height_facet": {
+        "relative_l1": 0.06057586227989158,
+        "integrated_turn_error_rad": 0.06098942423147591,
+        "graph_arc_fraction": 0.9795995023242637,
+        "graph_relative_l1": 0.028275229861247864,
+        "fallback_relative_l1": 0.03230063241864373
+      },
+      "enclosed_fallback": {
+        "relative_l1": 0.06129050911539475,
+        "integrated_turn_error_rad": 0.06547968272813165
+      },
+      "moment_fallback": {
+        "relative_l1": 0.05475152701627501,
+        "integrated_turn_error_rad": 0.024394046479032205
+      },
+      "height_variational": {
+        "relative_l1": 0.059161898775963125,
+        "integrated_turn_error_rad": 0.07004569476940681,
+        "graph_arc_fraction": 0.9795995023242637,
+        "graph_relative_l1": 0.02686126635731939,
+        "fallback_relative_l1": 0.03230063241864373
+      },
+      "height_parabola": {
+        "relative_l1": 0.03732278531890131,
+        "integrated_turn_error_rad": 0.19106675163498643,
+        "graph_arc_fraction": 0.9795995023242637,
+        "graph_relative_l1": 0.028275229861247864,
+        "fallback_relative_l1": 0.009047555457653447
+      },
+      "height_bracketed": {
+        "relative_l1": 0.03732278531890131,
+        "integrated_turn_error_rad": 0.19106675163498643,
+        "graph_arc_fraction": 0.9795995023242637,
+        "graph_relative_l1": 0.028275229861247864,
+        "fallback_relative_l1": 0.009047555457653447
+      },
+      "height_weighted_parabola": {
+        "relative_l1": 0.036362211251337054,
+        "integrated_turn_error_rad": 0.1870719691452436,
+        "graph_arc_fraction": 0.9795995023242637,
+        "graph_relative_l1": 0.028275229861247864,
+        "fallback_relative_l1": 0.008086981390089188
+      }
+    }
+  }
+]

@@ -82,7 +82,7 @@ if __name__ == "__main__":
     parser.add_argument("--native-directory",type=Path,help="use the original left TP2D satellite polygon for the area target")
     parser.add_argument("--checkpoint-dir",type=Path,help="resume the static drop, pressure and peak speed at a saved step")
     parser.add_argument("--periods", type=float, default=1.)
-    parser.add_argument("--curvature", nargs="+", choices=("known", "divergence", "height_function", "adaptive_height", "facet_normal", "oriented_facet", "component_facet", "height_facet", "height_fourth", "height_variational", "height_parabola", "height_bracketed"),
+    parser.add_argument("--curvature", nargs="+", choices=("known", "divergence", "height_function", "adaptive_height", "facet_normal", "oriented_facet", "component_facet", "height_facet", "height_fourth", "height_variational", "height_parabola", "height_bracketed", "height_weighted_parabola"),
                         default=["known", "divergence", "height_function", "adaptive_height"])
     parser.add_argument("--wall-drop", action="store_true", help="place the disk centre on the left wall")
     parser.add_argument("--right-angle-sidewalls", action="store_true", help="reflect phase across the sidewalls for CSF")

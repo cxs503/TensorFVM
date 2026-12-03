@@ -61,7 +61,7 @@ def polygon_arc_measures(points, n):
     return arc, point_turn, spread_turn
 
 
-def measure(path, resolutions):
+def measure(path, resolutions, *, weighted_frame=False):
     polygon, target, hashes = tp2d_left_satellite(path)
     polygon = polygon - [target["centroid_x_m"], target["centroid_y_m"]]
     runs = []
@@ -74,18 +74,22 @@ def measure(path, resolutions):
             gas, _ = polygon_cell_moments([points], n, n, 1.0, 1.0)
             denominator = np.abs(spread).sum()
             methods = {}
-            for method in (
+            names = (
                 "height_facet",
                 "height_variational",
                 "height_parabola",
                 "height_bracketed",
-            ):
+            )
+            if weighted_frame:
+                names += ("height_weighted_parabola",)
+            for method in names:
                 k = adaptive_height_curvature(
                     1.0 - gas,
                     h,
                     h,
                     facet_fallback=True,
                     variational=method == "height_variational",
+                    weighted_frame=method == "height_weighted_parabola",
                     bracketed=method == "height_bracketed",
                     parabola_fallback=method == "height_parabola",
                 ).numpy()
@@ -114,9 +118,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("native_directory", type=Path)
     parser.add_argument("--cpd", type=int, nargs="+", default=[16, 32, 64, 128])
+    parser.add_argument("--weighted-frame", action="store_true", help="include the length-weighted parabolic reconstruction")
     args = parser.parse_args()
     if any(n < 1 for n in args.cpd):
         parser.error("resolutions must be positive")
     print(
-        json.dumps(measure(args.native_directory, args.cpd), indent=2, allow_nan=False)
+        json.dumps(measure(args.native_directory, args.cpd, weighted_frame=args.weighted_frame), indent=2, allow_nan=False)
     )
