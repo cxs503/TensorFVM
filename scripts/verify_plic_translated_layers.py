@@ -37,18 +37,19 @@ def translate(n, slope, offset, courant, method, order):
                 l1_area_error_in_cells=difference.sum().item())
 
 
-def controls():
+def controls(methods=("youngs", "elvira")):
     return [translate(32, slope, offset, courant, method, order)
             for slope in (-1.4, -.35, .35, 1.4) for offset in (.125, .375)
             for courant in ((.25, -.1875), (-.25, .1875)) for order in ('xy', 'yx')
-            for method in ('youngs', 'elvira')]
+            for method in methods]
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check-against', type=Path)
+    parser.add_argument('--methods', choices=('youngs', 'elvira', 'lvira'), nargs='+', default=('youngs', 'elvira'))
     args = parser.parse_args()
-    rows = controls()
+    rows = controls(args.methods)
     if args.check_against:
         compare(rows, json.loads(args.check_against.read_bytes()))
     print(json.dumps(rows, indent=2, allow_nan=False))

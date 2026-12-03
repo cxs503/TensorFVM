@@ -11,6 +11,7 @@ def test_diagonal_splits_the_square_in_half():
 
 
 @pytest.mark.parametrize('order', ['xy', 'yx'])
-def test_elvira_transports_inclined_layer(order):
-    row = translate(32, -.35, .375, (-.25, .1875), 'elvira', order)
+@pytest.mark.parametrize('method', ['elvira', 'lvira'])
+def test_volume_fit_transports_inclined_layer(method, order):
+    row = translate(32, -.35, .375, (-.25, .1875), method, order)
     assert row['max_fraction_error'] < 2e-13
