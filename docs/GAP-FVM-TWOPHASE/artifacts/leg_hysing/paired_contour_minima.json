@@ -1,0 +1,125 @@
+{
+  "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "runs": [
+    {
+      "case": 2,
+      "cpd": 8,
+      "accepted_steps": 751,
+      "raw_minimum": {
+        "time_s": 3.0,
+        "circularity": 0.6294502333870657
+      },
+      "production_minimum": {
+        "time_s": 1.6035127986559872,
+        "circularity": 0.8107346855916029
+      },
+      "raw_terminal": 0.6294502333870657,
+      "production_terminal": 1.0675602402412954,
+      "max_raw_gas_loops": 5,
+      "groups": {
+        "TP2D": {
+          "reference_minimum": {
+            "time_s": 2.40039,
+            "circularity": 0.586868
+          },
+          "raw": {
+            "history_rms": 0.08198594136797996,
+            "terminal_minus_matched_polygon": -0.2562682677745366
+          },
+          "production": {
+            "history_rms": 0.22148970102191515,
+            "terminal_minus_matched_polygon": 0.11206676540762694
+          }
+        },
+        "FreeLIFE": {
+          "reference_minimum": {
+            "time_s": 3.0,
+            "circularity": 0.46470793
+          },
+          "raw": {
+            "history_rms": 0.12282757551440891,
+            "terminal_minus_matched_polygon": -0.27972488526518546
+          },
+          "production": {
+            "history_rms": 0.284080626076398,
+            "terminal_minus_matched_polygon": 0.09536935987583106
+          }
+        },
+        "MooNMD": {
+          "reference_minimum": {
+            "time_s": 3.0,
+            "circularity": 0.514369906968917
+          },
+          "raw": {
+            "history_rms": 0.09892810300636792,
+            "terminal_minus_matched_polygon": -0.28382901751827694
+          },
+          "production": {
+            "history_rms": 0.25855084295228264,
+            "terminal_minus_matched_polygon": 0.10731195294219698
+          }
+        }
+      }
+    },
+    {
+      "case": 2,
+      "cpd": 16,
+      "accepted_steps": 2962,
+      "raw_minimum": {
+        "time_s": 2.086540266442532,
+        "circularity": 0.6361237426990364
+      },
+      "production_minimum": {
+        "time_s": 1.8109883037732126,
+        "circularity": 0.7532351940345607
+      },
+      "raw_terminal": 0.7202243829963985,
+      "production_terminal": 0.8875636296241246,
+      "max_raw_gas_loops": 5,
+      "groups": {
+        "TP2D": {
+          "reference_minimum": {
+            "time_s": 2.40039,
+            "circularity": 0.586868
+          },
+          "raw": {
+            "history_rms": 0.056483564417445224,
+            "terminal_minus_matched_polygon": -0.06926059670569318
+          },
+          "production": {
+            "history_rms": 0.12921517874554986,
+            "terminal_minus_matched_polygon": 0.0002719305918239545
+          }
+        },
+        "FreeLIFE": {
+          "reference_minimum": {
+            "time_s": 3.0,
+            "circularity": 0.46470793
+          },
+          "raw": {
+            "history_rms": 0.11074230772749298,
+            "terminal_minus_matched_polygon": -0.14341199302176277
+          },
+          "production": {
+            "history_rms": 0.1917529347829624,
+            "terminal_minus_matched_polygon": -0.015913102647055477
+          }
+        },
+        "MooNMD": {
+          "reference_minimum": {
+            "time_s": 3.0,
+            "circularity": 0.514369906968917
+          },
+          "raw": {
+            "history_rms": 0.08737198951895248,
+            "terminal_minus_matched_polygon": -0.10959919048460132
+          },
+          "production": {
+            "history_rms": 0.166327007848221,
+            "terminal_minus_matched_polygon": 9.446938186585818e-05
+          }
+        }
+      }
+    }
+  ]
+}
