@@ -17,8 +17,8 @@ def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_un
     def solve(scale):
         time_unit = scale.length_m / scale.velocity_m_s
         end = duration / time_unit
-        if model == "rt0_specific_clock":
-            solver = make_hysing_rt0_solver(2, cells, unit_scales=scale)
+        if model in ("rt0_specific_clock", "rt0_planar_stokes"):
+            solver = make_hysing_rt0_solver(2, cells, unit_scales=scale, planar_viscous_stress=model=="rt0_planar_stokes")
         else:
             solver = make_hysing_solver(
                 2, cells, "plic", solver_type=trial_solver(model), exact_disc=True,
@@ -60,7 +60,7 @@ if __name__ == "__main__":
     parser.add_argument("--length-unit", type=float, default=1.)
     parser.add_argument("--velocity-unit", type=float, default=1.)
     parser.add_argument("--density-unit", type=float, required=True)
-    parser.add_argument("--model", choices=("rt0_stokes", "rt0_specific_stokes", "rt0_specific_clock"),
+    parser.add_argument("--model", choices=("rt0_stokes", "rt0_specific_stokes", "rt0_specific_clock", "rt0_planar_stokes"),
                         default="rt0_specific_stokes")
     parser.add_argument("--check-against", type=Path)
     args = parser.parse_args()

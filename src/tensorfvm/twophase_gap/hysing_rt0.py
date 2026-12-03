@@ -1,5 +1,6 @@
 """Coupled RT0 Stokes pressure and capillary projection for sealed Hysing benchmark cases."""
 from copy import copy
+from functools import partial
 
 import torch
 
@@ -50,7 +51,8 @@ class MovingPressureTrial(TwoPhaseSolver):
 
 
 class RT0PressureTrial(MovingPressureTrial):
-    def __init__(self, *args, refinement=1, **kwargs):
+    def __init__(self, *args, refinement=1, planar_viscous_stress=False, **kwargs):
+        self.planar_viscous_stress = planar_viscous_stress
         self.refinement = refinement
         self._rt0_face_force = None
         self._rt0_viscosities = None
@@ -63,7 +65,8 @@ class RT0PressureTrial(MovingPressureTrial):
         tentative[1:-1] += dt * self.tp.gravity
         return project_rt0_velocity(u, tentative, dt, spacing, fraction, densities,
                                     body_acceleration=(0., -self.tp.gravity), refinement=self.refinement,
-                                    face_force_density=self._rt0_face_force, dynamic_viscosities=self._rt0_viscosities)
+                                    face_force_density=self._rt0_face_force, dynamic_viscosities=self._rt0_viscosities,
+                                    planar_viscous_stress=self.planar_viscous_stress)
 
 
 class CapillaryWorkTrial(RT0PressureTrial):
@@ -127,7 +130,7 @@ class SpecificClockTrial(SpecificStressWorkTrial):
         return TwoPhaseSolver.stable_time_step(clock, cfl, capillary_safety, viscous_safety)
 
 
-def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None):
+def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None, planar_viscous_stress=False):
     """Construct the verified CPU Hysing configuration in SI or supplied computational units.
 
     The initial gas disc is integrated geometrically. Material momentum is
@@ -136,7 +139,7 @@ def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None)
     convert the resulting computational fields to physical quantities.
     """
     return make_hysing_solver(
-        case_number, cells_per_diameter, "plic", solver_type=SpecificClockTrial,
+        case_number, cells_per_diameter, "plic", solver_type=partial(SpecificClockTrial, planar_viscous_stress=planar_viscous_stress),
         exact_disc=True, material_momentum=True, relative_material_momentum=True,
         conservative_stress=True, harmonic_vertex=True, curvature="height_parabola",
         unit_scales=unit_scales,
@@ -159,6 +162,7 @@ def main(argv=None):
     parser.add_argument("--end", type=float, default=3., help="last requested physical sample time (s)")
     parser.add_argument("--length-unit", type=float, default=1.)
     parser.add_argument("--velocity-unit", type=float, default=1.)
+    parser.add_argument("--planar-viscous-stress", action="store_true", help="reconstruct planar traction viscosities")
     parser.add_argument("--density-unit", type=float, default=1.)
     args = parser.parse_args(argv)
     if args.cpd < 4 or not 0. <= args.end <= 3.:
@@ -166,14 +170,18 @@ def main(argv=None):
     scales = HysingUnitScales(args.length_unit, args.velocity_unit, args.density_unit)
     raw = args.reference.read_bytes()
     reference = json.loads(raw)
-    solver = make_hysing_rt0_solver(args.case, args.cpd, unit_scales=scales)
+    solver = make_hysing_rt0_solver(args.case, args.cpd, unit_scales=scales,
+                                    planar_viscous_stress=args.planar_viscous_stress)
     samples = compare_hysing_trajectory(solver, reference["cases"][str(args.case)], args.end)
-    print(json.dumps(dict(case=args.case, cells_per_diameter=args.cpd, requested_end_s=args.end,
+    report = dict(case=args.case, cells_per_diameter=args.cpd, requested_end_s=args.end,
                           unit_scales=vars(scales), source=reference["source"],
                           reference_sha256=hashlib.sha256(raw).hexdigest(),
                           accepted_steps=len(solver.history),
                           solver_time_s=solver.time * (scales.length_m / scales.velocity_m_s),
-                          samples=samples), indent=2, allow_nan=False))
+                          samples=samples)
+    if args.planar_viscous_stress:
+        report["planar_viscous_stress"] = True
+    print(json.dumps(report, indent=2, allow_nan=False))
     return 0
 
 

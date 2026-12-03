@@ -40,7 +40,7 @@ def vortex(cells, steps):
                 pressure_max_Pa=float(abs(result.pressure).max()))
 
 
-def mixed(no_slip, mu, density_scale):
+def mixed(no_slip, mu, density_scale, *, planar=False):
     nx, ny, h, dt = 5, 7, .1, .013
     gas, liquid = 1./density_scale, 1000./density_scale
     mg, ml = np.array(mu)/density_scale
@@ -51,12 +51,14 @@ def mixed(no_slip, mu, density_scale):
     u[:,1:-1] = rng.normal(size=(ny,nx-1))
     v[1:-1] = rng.normal(size=(ny-1,nx))
     result = project_rt0_velocity(u,v,dt,h,alpha,(gas,liquid),dynamic_viscosities=(mg,ml),
-                                  no_slip_lids=no_slip)
+                                  no_slip_lids=no_slip, planar_viscous_stress=planar)
     _, _, mass = independent_layer(u,v,h,dt,height,(gas,liquid),(0.,0.))
     native = TwoPhaseSolver(GridConfig(nx=nx,ny=ny,length=nx*h,height=ny*h,inlet_velocity=0.,
                                       cylinder_radius=0.), TwoPhaseConfig(enabled=True,rho_gas=gas,rho_liquid=liquid,
                                       mu_gas=mg,mu_liquid=ml,conservative_viscous_stress=True,
                                       harmonic_vertex_viscosity=True,hysing_walls=True,free_slip_lids=not no_slip,
+                                      plic_vertex_fraction=planar,planar_shear_viscosity=planar,
+                                      plic_normal_viscosity=planar,plic_reconstruction="elvira" if planar else "youngs",
                                       sealed_pressure_gauge=True,top_atmosphere=False,side_outlet=False))
     native.set_alpha(torch.from_numpy(alpha))
     w = np.r_[u[:,1:-1].ravel(),v[1:-1].ravel()]
