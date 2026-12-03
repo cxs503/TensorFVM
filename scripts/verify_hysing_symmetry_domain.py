@@ -15,12 +15,13 @@ else:
 import numpy as np
 
 
-def run(directory, case, cpd, half_solver_type=TwoPhaseSolver, *, reflect_x_walls=False):
+def run(directory, case, cpd, half_solver_type=TwoPhaseSolver, *, reflect_x_walls=False, material_right_symmetry=False):
     histories = {}
     for half in (False, True):
         s = make_hysing_solver(case, cpd, "plic", symmetry_half_domain=half, exact_disc=True,
                                solver_type=half_solver_type if half else TwoPhaseSolver,
                                plic_reflect_x_walls=half and reflect_x_walls,
+                               material_right_symmetry=half and material_right_symmetry,
                                curvature="height_parabola", conservative_stress=True,
                                harmonic_vertex=True, material_momentum=True, right_angle_sidewalls=True)
         states = []
@@ -57,10 +58,11 @@ if __name__ == "__main__":
     p.add_argument("directory",type=Path)
     p.add_argument("--case",type=int,choices=(1,2),required=True)
     p.add_argument("--cpd",type=int,required=True)
+    p.add_argument("--material-right-symmetry", action="store_true", help="mirror material transport at the right symmetry plane")
     p.add_argument("--reflect-x-walls", action="store_true", help="use a local Youngs wall stencil in the half tank")
     p.add_argument("--check-against",type=Path)
     args=p.parse_args()
-    result=run(args.directory,args.case,args.cpd, reflect_x_walls=args.reflect_x_walls)
+    result=run(args.directory,args.case,args.cpd, reflect_x_walls=args.reflect_x_walls, material_right_symmetry=args.material_right_symmetry)
     if args.check_against:
         compare(result,json.loads(args.check_against.read_text()))
     print(json.dumps(result,indent=2,allow_nan=False))

@@ -12,7 +12,7 @@ def dual_average(field, component):
     )
 
 
-def phase_velocities(velocity, gas_mass_fraction, *, fraction_rms_floor=0.):
+def phase_velocities(velocity, gas_mass_fraction, *, fraction_rms_floor=0., odd_reflection=False):
     """Fit a local velocity difference between materials, retaining cell momentum."""
     if not 0. <= fraction_rms_floor <= 1.:
         raise ValueError("mass-fraction RMS floor must lie in [0, 1]")
@@ -56,7 +56,11 @@ def phase_velocities(velocity, gas_mass_fraction, *, fraction_rms_floor=0.):
     # Both extrapolated material velocities must stay in the observed envelope.
     gas_velocity = velocity + (1.0 - fraction) * slope
     liquid_velocity = velocity - fraction * slope
-    minimum, maximum = velocity.aminmax()
+    if odd_reflection:
+        maximum = velocity.abs().amax()
+        minimum = -maximum
+    else:
+        minimum, maximum = velocity.aminmax()
     rise = torch.maximum(gas_velocity, liquid_velocity) - velocity
     fall = velocity - torch.minimum(gas_velocity, liquid_velocity)
     factor = torch.ones_like(velocity)
@@ -86,6 +90,7 @@ def phase_increment(
     forward=(None, None),
     *,
     fraction_rms_floor=0.,
+    odd_reflection=False,
 ):
     """Transport each phase velocity using the geometric volume flux of that phase."""
     old = dual_average(old_gas, component)
@@ -96,7 +101,8 @@ def phase_increment(
         (slice(None), slice(1, -1)) if component == 1 else (slice(1, -1), slice(None))
     )
     u = field[interior]
-    material = phase_velocities(u, gas_density * old / old_density, fraction_rms_floor=fraction_rms_floor)
+    material = phase_velocities(u, gas_density * old / old_density,
+                                fraction_rms_floor=fraction_rms_floor, odd_reflection=odd_reflection)
     momentum = torch.zeros_like(u)
     floor = 128 * torch.finfo(u.dtype).eps
     for state, previous, volume, fluxes, rho, positive in zip(
@@ -127,6 +133,37 @@ def phase_increment(
         )
         momentum += rho * volume * (state + change)
     return momentum / new_density - u
+
+
+def symmetry_phase_increment(field, component, old_gas, new_gas, gas_fluxes, liquid_fluxes,
+                             gas_density, liquid_density, *, fraction_rms_floor=0.):
+    """Increment on a left half tank with a free-slip symmetry plane at the right."""
+    nx = old_gas.shape[1]
+    width = min(nx, 4)  # material fit, throughflow and bounded dual correction
+    if component not in (0, 1):
+        raise ValueError("expected a horizontal or vertical MAC component")
+    if any(torch.any(flux[:, -1] != 0.) for flux in (gas_fluxes[0], liquid_fluxes[0])):
+        raise ValueError("horizontal phase flux must vanish on the symmetry plane")
+    if component == 1 and torch.any(field[:, -1] != 0.):
+        raise ValueError("normal velocity must vanish on the symmetry plane")
+
+    def extend(value, normal_face=False):
+        # Odd staggered reflection retains the centreline face only once.
+        if normal_face:
+            ghost = -value[:, -width-1:-1].flip((1,))
+        else:
+            ghost = value[:, -width:].flip((1,))
+        return torch.cat((value, ghost), dim=1)
+
+    def extend_flux(pair):
+        return extend(pair[0], True), extend(pair[1])
+
+    increment = phase_increment(
+        extend(field, component == 1), component, extend(old_gas), extend(new_gas),
+        extend_flux(gas_fluxes), extend_flux(liquid_fluxes), gas_density, liquid_density,
+        fraction_rms_floor=fraction_rms_floor, odd_reflection=component == 1,
+    )
+    return increment[:, :nx - int(component == 1)]
 
 
 def periodic_phase_increment(

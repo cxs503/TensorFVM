@@ -262,6 +262,8 @@ class TwoPhaseConfig:
     material_fraction_rms_floor: float = 0.
     #: Even scalar ghosts for Youngs reconstruction at closed x walls.
     plic_reflect_x_walls: bool = False
+    #: Mirror material momentum at a free-slip vertical plane on the right.
+    material_right_symmetry: bool = False
 
     @property
     def uses_plic_momentum(self):
@@ -312,6 +314,9 @@ class TwoPhaseConfig:
             raise ValueError("directional PLIC momentum requires PLIC mass transport and resolved face velocities")
         if (self.plic_half_face_velocities or self.plic_linear_face_flux) and self.vof_scheme != "plic":
             raise ValueError("half-face velocities require PLIC transport")
+        if self.material_right_symmetry and (self.momentum_advection_scheme != "plic_material_fct"
+                                             or self.directional_plic_momentum or self.side_outlet):
+            raise ValueError("right symmetry requires non-directional PLIC material momentum and closed sides")
         if self.plic_reflect_x_walls and (self.vof_scheme != "plic" or self.side_outlet or self.plic_reconstruction != "youngs"):
             raise ValueError("reflected x walls require closed sidewalls and Youngs PLIC")
         if self.plic_reconstruction not in ("youngs", "elvira", "lvira"):
@@ -1949,6 +1954,10 @@ class TwoPhaseSolver:
             args = (ledger["old_gas_fraction"], 1.-self.alpha, (gx, gy),
                     (carrier_u*(dt/self.dx)-gx, carrier_v*(dt/self.dy)-gy), gas, liquid)
             floor = self.tp.material_fraction_rms_floor
+            if self.tp.material_right_symmetry:
+                from .material_momentum import symmetry_phase_increment
+                return (symmetry_phase_increment(u, 1, *args, fraction_rms_floor=floor),
+                        symmetry_phase_increment(v, 0, *args, fraction_rms_floor=floor))
             return (phase_increment(u, 1, *args, forward=forward, fraction_rms_floor=floor),
                     phase_increment(v, 0, *args, forward=forward, fraction_rms_floor=floor))
         mx = liquid * (u * (dt/self.dx) - gx) + gas * gx

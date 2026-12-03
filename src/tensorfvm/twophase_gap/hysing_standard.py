@@ -49,6 +49,7 @@ def make_hysing_solver(
     material_fraction_rms_floor=0.,
     symmetry_half_domain=False,
     plic_reflect_x_walls=False,
+    material_right_symmetry=False,
 ):
     """Initialize Hysing Case 1 or 2 at rest on a sealed rectangular MAC grid.
 
@@ -67,6 +68,8 @@ def make_hysing_solver(
         raise ValueError("Hysing case must be 1 or 2")
     if isinstance(cpd, bool) or not isinstance(cpd, Integral) or cpd < 1:
         raise ValueError("cells per diameter must be a positive integer")
+    if material_right_symmetry and not symmetry_half_domain:
+        raise ValueError("right-plane material symmetry requires a half tank")
     if symmetry_half_domain and cpd < 2:
         raise ValueError("a half-domain run requires at least two cells per diameter")
     # Hysing et al. 2009, Table I, DOI 10.1002/fld.1934. The common scales
@@ -110,6 +113,7 @@ def make_hysing_solver(
         record_plic_fluxes=record_plic_fluxes,
         plic_reconstruction=reconstruction,
         plic_reflect_x_walls=plic_reflect_x_walls,
+        material_right_symmetry=material_right_symmetry,
         plic_half_face_velocities=half_face_velocities,
         plic_linear_face_flux=linear_face_flux,
         directional_plic_momentum=directional_momentum,
