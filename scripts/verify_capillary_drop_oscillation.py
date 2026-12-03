@@ -94,7 +94,7 @@ if __name__ == "__main__":
     parser.add_argument("--box-diameters", type=int, default=4)
     parser.add_argument("--deformation", type=float, default=.04)
     parser.add_argument("--curvature", nargs="+", default=["divergence", "adaptive_height", "facet_normal"],
-                        choices=("divergence", "adaptive_height", "facet_normal", "oriented_facet", "component_facet", "height_function", "height_facet"))
+                        choices=("divergence", "adaptive_height", "facet_normal", "oriented_facet", "component_facet", "height_function", "height_facet", "height_parabola"))
     parser.add_argument("--angle-deg", type=float, nargs="+", help="rotate the initial ellipse and observe both PLIC quadrupole components")
     args = parser.parse_args()
     if min(args.cpd) < 4 or args.box_diameters < 2 or not 0. < args.deformation < .2:

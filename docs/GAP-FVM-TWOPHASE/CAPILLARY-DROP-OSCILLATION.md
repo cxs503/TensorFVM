@@ -93,3 +93,30 @@ python scripts/verify_capillary_drop_oscillation.py --cpd 24 --curvature height_
 python scripts/verify_capillary_drop_oscillation.py --cpd 16 --box-diameters 6 --curvature height_facet --angle-deg 0 22.5 45 > /tmp/dropwide.json
 python scripts/check_rotated_capillary_modes.py /tmp/drop24.json /tmp/dropwide.json --archive docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/rotated_capillary_controls.json
 ```
+
+## Parabolic fallback used in the coupled Hysing studies
+
+Run the same rotated dynamic test with the height/parabolic curvature option used in the coupled material-transport calculations. Hold density, viscosity, gravity, surface tension, geometry, initial data and stability policy fixed. Match all six cases by box width, cell count and orientation against the height/facet control. Signed period errors use the same unbounded linear period.
+
+| Cells/diameter | Angle (°) | Fallback | Crossings | Period error | Main-mode RMS | Transverse peak |
+|---:|---:|---|---:|---:|---:|---:|
+| 16 | 0 | height_facet | 2 | +4.352% | 0.14297 | 2.574e-14 |
+| 16 | 0 | height_parabola | 2 | +5.519% | 0.14071 | 1.3715e-14 |
+| 16 | 22.5 | height_facet | 2 | +5.897% | 0.13102 | 0.11154 |
+| 16 | 22.5 | height_parabola | 2 | +3.615% | 0.10250 | 0.075273 |
+| 16 | 45 | height_facet | 2 | +9.090% | 0.16939 | 0.0002779 |
+| 16 | 45 | height_parabola | 2 | +3.482% | 0.09027 | 0.00011701 |
+| 24 | 0 | height_facet | 2 | +2.811% | 0.09911 | 1.7483e-14 |
+| 24 | 0 | height_parabola | 2 | +3.477% | 0.09276 | 2.3117e-14 |
+| 24 | 22.5 | height_facet | 2 | +5.361% | 0.11907 | 0.030109 |
+| 24 | 22.5 | height_parabola | 2 | +3.217% | 0.08825 | 0.026744 |
+| 24 | 45 | height_facet | 2 | +3.121% | 0.08875 | 6.6995e-05 |
+| 24 | 45 | height_parabola | 2 | +2.715% | 0.08364 | 9.9355e-06 |
+
+[Complete two-component histories](artifacts/leg_hysing/rotated_capillary_parabola.json). This diagnostic isolates curvature in an equal-density, inviscid, gravity-free model. Physical Hysing material cases require their own coupled comparisons.
+
+```sh
+export PYTHONPATH=.:src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_capillary_drop_oscillation.py --cpd 16 24 --curvature height_parabola --angle-deg 0 22.5 45 > /tmp/rotated-parabola.json
+python scripts/check_rotated_capillary_modes.py /tmp/rotated-parabola.json --archive docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/rotated_capillary_parabola.json
+```
