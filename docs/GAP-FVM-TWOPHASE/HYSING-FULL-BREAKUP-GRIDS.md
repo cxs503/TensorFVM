@@ -58,3 +58,5 @@ PYTHONPATH=.:src:scripts python -m pytest -q tests/test_hysing_breakup_grids.py 
 ```
 
 [Accepted observations, independent reference hashes, trajectory integrals and terminal errors](artifacts/leg_hysing/reconstructed_full_breakup_grids.json) · [Published FEATFLOW data](https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2) · [32-cell time refinement](HYSING-CONSERVATIVE-MOMENT-REPAIR.md)
+
+[SI and dimensionless observable checks for both Hysing material sets](HYSING-OBSERVABLE-UNITS.md)
