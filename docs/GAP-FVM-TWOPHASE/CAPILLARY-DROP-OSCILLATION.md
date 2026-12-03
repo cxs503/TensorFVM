@@ -8,6 +8,8 @@ For a small boundary perturbation of the form η cos(mθ), regular interior and 
 
 The observable Q = (Ixx − Iyy)/(Ixx + Iyy) uses liquid-fraction-weighted second moments of x and y relative to the instantaneous centroid. Linear theory predicts Q(t)/Q(0) = cos(ωt). Each result archives 24 equally spaced observations over one theoretical period. Zero crossings are interpolated from every solver step. A period is reported as twice the interval between crossings when exactly two occur. Additional or missing crossings are reported explicitly.
 
+[Independent estimate of the aligned and diagonal modes’ exterior inertia in the sealed square](CAPILLARY-SQUARE-ADDED-MASS.md)
+
 ## Curvature selection
 
 The optional `height_facet` model uses the existing adaptive height estimate wherever three adjacent columns define a common monotone phase-spanning graph. At unresolved caps and other locations where a graph is unavailable, it uses the PLIC facet fit. This selection uses the instantaneous volume fractions. For the small static Hysing satellite 2.33 cells across, both centre placements retain pressure jump errors below 3%. For smooth oscillations the graph can supply the curvature over much of the resolved interface.
