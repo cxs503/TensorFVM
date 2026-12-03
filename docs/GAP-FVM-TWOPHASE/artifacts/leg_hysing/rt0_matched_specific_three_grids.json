@@ -1,0 +1,91 @@
+{
+  "trajectories": [
+    {
+      "cells": 8,
+      "model": "rt0_specific_clock",
+      "steps": 766,
+      "rms_mm_s": 14.331891459250338,
+      "mean_skirt_cm2": 172.96428747716865,
+      "group_coverage": {
+        "TP2D": 0.6087126211922461,
+        "FreeLIFE": 0.4357651687607202,
+        "MooNMD": 0.26438523138791503
+      }
+    },
+    {
+      "cells": 8,
+      "model": "rt0_matched_specific_clock",
+      "steps": 766,
+      "rms_mm_s": 14.696128249378772,
+      "mean_skirt_cm2": 171.42484457982223,
+      "group_coverage": {
+        "TP2D": 0.759314714077063,
+        "FreeLIFE": 0.4155708563418232,
+        "MooNMD": 0.17158156963154614
+      }
+    },
+    {
+      "cells": 16,
+      "model": "rt0_specific_clock",
+      "steps": 2996,
+      "rms_mm_s": 4.796445136487296,
+      "mean_skirt_cm2": 59.163810552051004,
+      "group_coverage": {
+        "TP2D": 0.6953769145192988,
+        "FreeLIFE": 0.1115313592470417,
+        "MooNMD": 3.937055669299811e-15
+      }
+    },
+    {
+      "cells": 16,
+      "model": "rt0_matched_specific_clock",
+      "steps": 2996,
+      "rms_mm_s": 4.863926893493058,
+      "mean_skirt_cm2": 59.722096453406024,
+      "group_coverage": {
+        "TP2D": 0.6383447291821653,
+        "FreeLIFE": 0.07814527158805575,
+        "MooNMD": 1.3779694832868912e-15
+      }
+    },
+    {
+      "cells": 24,
+      "model": "rt0_specific_clock",
+      "steps": 6698,
+      "rms_mm_s": 3.51062477963424,
+      "mean_skirt_cm2": 55.45617425026836,
+      "group_coverage": {
+        "TP2D": 4.3697577749165654e-16,
+        "FreeLIFE": 0.03941704043369559,
+        "MooNMD": 3.825675361370929e-15
+      }
+    },
+    {
+      "cells": 24,
+      "model": "rt0_matched_specific_clock",
+      "steps": 6697,
+      "rms_mm_s": 3.4217244493159775,
+      "mean_skirt_cm2": 53.12295537472471,
+      "group_coverage": {
+        "TP2D": 1.4946363916741582e-16,
+        "FreeLIFE": 0.08054373342271381,
+        "MooNMD": 0.07948652421773891
+      }
+    }
+  ],
+  "wheel_sample_checks": [
+    {
+      "samples": 78,
+      "max_abs_difference": 2.220446049250313e-16
+    },
+    {
+      "samples": 78,
+      "max_abs_difference": 2.220446049250313e-16
+    }
+  ],
+  "density_units_kg_m3": [
+    1,
+    999
+  ],
+  "reference_sha256": "c22ccad4d0d1feb89f82eb5b912577ad3f860c8b9510bf5d4b38273dd0224c4f"
+}

@@ -10,11 +10,11 @@ from scripts.compare_hysing_volume_fit import check_cli
 from scripts.verify_hysing_polygon_consensus import reference_regions
 
 
-def study(reference, archive):
+def study(reference, archive, cells=(8, 16)):
     regions, hashes = reference_regions(reference, 8)
     areas = regions["skirt"]["reference_m2"]
     rows = []
-    for n in (8,16):
+    for n in cells:
         paths = [archive/f"{model}_history_{n}.json" for model in ("rt0_specific_clock","rt0_matched_specific_clock")]
         base, matched = [json.loads(p.read_bytes()) for p in paths]
         if not (hashes == base["files_sha256"] == matched["files_sha256"]) or not all(h["relative_material_momentum"] for h in (base,matched)):
@@ -43,8 +43,10 @@ if __name__ == "__main__":
     parser.add_argument("reference",type=Path)
     parser.add_argument("archive",type=Path)
     parser.add_argument("--check-against",type=Path)
+    parser.add_argument("--cells", nargs="+", type=int, default=[8, 16],
+                        help="cells per diameter with both archived pressure formulations")
     args=parser.parse_args()
-    data=study(args.reference,args.archive)
+    data=study(args.reference, args.archive, args.cells)
     if args.check_against:
         compare(data,json.loads(args.check_against.read_bytes()))
     print(json.dumps(data,indent=2,allow_nan=False))
