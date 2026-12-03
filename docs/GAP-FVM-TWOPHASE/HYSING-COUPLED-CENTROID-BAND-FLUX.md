@@ -32,3 +32,37 @@ for pair in '8 1.0' '8 0.5' '8 0.25' '16 1.0'; do
   python scripts/check_hysing_centroid_feedback.py "coupled-$1-$2.json" || exit 1
 done
 ```
+
+## Vertical gas displacement and the velocity integral
+
+During the same 2–3 s paired experiment, measure the signed gas area crossing each interior horizontal face at every accepted step. A transfer of area Q from one row to the next changes the cell-centre vertical area moment by Q Δy. Add the change in the gas moment about each cell centre, sum over the tank and divide by the starting gas area. The result has units of length. This extensive balance uses the sealed top and bottom and allows a small measured change in gas area.
+
+Independently integrate the subcell gas-weighted vertical velocity over the accepted times by the trapezoidal rule. Compare this integral with the actual change in subcell gas centroid height. For the three published histories the same height-minus-speed-integral residual is −3.389 mm (TP2D), −4.197 mm (FreeLIFE) and +0.332 mm (MooNMD). The analytical regression transports a finite slab both upwards and downwards across a face, using a rectangular cell. Its exact displacement is ±0.125 m, including the change in its within-cell moment.
+
+| Cells per diameter | Transport | Face contribution (mm) | Within-cell change (mm) | Extensive rise (mm) | Integrated speed (mm) | Height minus integrated speed (mm) |
+|---:|---|---:|---:|---:|---:|---:|
+| 8 | moments | 172.1860 | -0.1914 | 171.9946 | 166.8045 | 5.1901 |
+| 8 | centroid_bands | 173.8810 | -0.2118 | 173.6693 | 168.5971 | 5.0721 |
+| 16 | moments | 214.4141 | 0.0030 | 214.4172 | 214.1078 | 0.3094 |
+| 16 | centroid_bands | 216.7624 | -0.0135 | 216.7489 | 216.1316 | 0.6173 |
+
+
+## Halve the time step at 16 cells per diameter
+
+The refinement uses the same checkpoint at 2 s and common stable-step rule. Terminal area L1 measures whole-field shape against each independent contour. The velocity column uses the subcell phase moments.
+
+| Step factor | Accepted steps | Transport | TP2D (cm²) | FreeLIFE (cm²) | MooNMD (cm²) | Rise speed (m/s) |
+|---:|---:|---|---:|---:|---:|---:|
+| 1.0 | 56 | moments | 241.91 | 270.28 | 182.19 | 0.20810 |
+| 1.0 | 56 | centroid_bands | 198.69 | 242.26 | 154.33 | 0.21012 |
+| 0.5 | 115 | moments | 268.94 | 281.52 | 203.12 | 0.20617 |
+| 0.5 | 115 | centroid_bands | 214.59 | 243.50 | 167.32 | 0.20712 |
+
+Run the commands above with the same checkpoint directory, pressure and flux settings. For each full-step 8- and 16-cell run, add `--motion-balance`. For the additional 16-cell run use `--feedback-dt-factor 0.5` with the original observation settings. Save the JSON outputs and check them against this archive.
+
+```sh
+python -m pytest -q tests/test_hysing_motion_budget.py
+python scripts/check_hysing_centroid_feedback.py --archive docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/coupled_centroid_motion.json motion-8.json motion-16.json half-16.json
+```
+
+[Signed transport, independent reference motion and half-step regression](artifacts/leg_hysing/coupled_centroid_motion.json)

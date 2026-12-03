@@ -14,6 +14,7 @@ from tensorfvm.twophase_gap.hysing_gate import bubble_metrics
 
 if __package__:
     from .verify_hysing_reference_spread import area_envelope_budget, row_constrained_area_budget, SKIRT_CUT_M
+    from .hysing_motion_budget import motion_observation, motion_budget
     from . import hysing_restart
     from .verify_hysing_component_mass import component_inventory
     from .hysing_capillary_work import matched_forces
@@ -26,6 +27,7 @@ if __package__:
     from .verify_hysing_satellite_sampling import satellite_windows, window_inventory, window_step_fluxes, summarize_window_fluxes
 else:
     from verify_hysing_reference_spread import area_envelope_budget, row_constrained_area_budget, SKIRT_CUT_M
+    from hysing_motion_budget import motion_observation, motion_budget
     import hysing_restart
     from verify_hysing_component_mass import component_inventory
     from hysing_capillary_work import matched_forces
@@ -193,13 +195,17 @@ def state_difference(a, b):
                 peak_face_velocity_m_s=max(float((getattr(a,k)-getattr(b,k)).abs().max()) for k in ("u","v")))
 
 
-def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2,surface_stress=False,match_work=False,paired_forces=False,sharp_jump=False,paired_momentum=False,multidimensional=False,throughflow=False,material_transport=False,paired_phase=False,exact_disc=False,exact_start_moments=False,checkpoint_dir=None,phase_curvature="height_facet",transport_donor_moment=False,window_fluxes=False,uniform_residual=False,affine_phase_velocity=False,affine_component=None,phase_subcycles=1,trajectory_start=None,compare_reconstructed_transport=False,donor_volume_fit=None,feedback_dt_factor=1.,reconstruction_weight=None,donor_relaxation_time_s=None,compare_facet_gravity=False,compare_viscous_sdirk2=False,feedback_pressure_rtol=1e-10,compare_centroid_bands=False):
+def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2,surface_stress=False,match_work=False,paired_forces=False,sharp_jump=False,paired_momentum=False,multidimensional=False,throughflow=False,material_transport=False,paired_phase=False,exact_disc=False,exact_start_moments=False,checkpoint_dir=None,phase_curvature="height_facet",transport_donor_moment=False,window_fluxes=False,uniform_residual=False,affine_phase_velocity=False,affine_component=None,phase_subcycles=1,trajectory_start=None,compare_reconstructed_transport=False,donor_volume_fit=None,feedback_dt_factor=1.,reconstruction_weight=None,donor_relaxation_time_s=None,compare_facet_gravity=False,compare_viscous_sdirk2=False,feedback_pressure_rtol=1e-10,compare_centroid_bands=False,motion_balance=False):
     import copy
     settings = dict(n=n,start=start,corrected=corrected,moment_curvature=moment_curvature,
                     align_moment_normals=align_moment_normals,facet_radius=facet_radius,surface_stress=surface_stress,
                     match_work=match_work,paired_forces=paired_forces,sharp_jump=sharp_jump,paired_momentum=paired_momentum,
                     multidimensional=multidimensional,throughflow=throughflow,material_transport=material_transport,
                     paired_phase=paired_phase,exact_disc=exact_disc,exact_start_moments=exact_start_moments)
+    if motion_balance:
+        if not compare_centroid_bands:
+            raise ValueError("motion balance requires the paired centroid-band experiment")
+        settings["motion_balance"] = True
     if compare_centroid_bands:
         if not paired_phase:
             raise ValueError("centroid-band comparison requires paired phase transport")
@@ -380,6 +386,9 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
                 s.plic_flux_ledger if snapshots else None) for key,s in solvers.items() if s.mode in ("plic_donor", "moments")}
         if paired_phase:
             frame["bubble"] = {key:observe_bubble(s.alpha,s.dx,s.dy,s.v) for key,s in solvers.items()}
+        if motion_balance:
+            frame["motion"] = {key: motion_observation(solvers[key], after_step=bool(snapshots))
+                               for key in ("moments", "centroid_bands")}
         if paired_momentum or paired_phase:
             alternate = "plic_donor" if paired_phase else "alternate_momentum"
             difference = "phase_difference" if paired_phase else "momentum_difference"
@@ -444,6 +453,9 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
                 output[key]["window_flux_budget"] = summarize_window_fluxes(snapshots,key)
     if compare_centroid_bands:
         output["centroid_bands"]["difference_from_moments"] = state_difference(solvers["centroid_bands"], solvers["moments"])
+    if motion_balance:
+        for key in ("moments", "centroid_bands"):
+            output[key]["motion_budget"] = motion_budget(snapshots, key)
     reference_holdout = None
     if paired_phase:
         reference_holdout = summarize_phase_trajectories(output, snapshots, histories, trajectory_start=trajectory_start)
@@ -486,6 +498,7 @@ if __name__=="__main__":
     force.add_argument("--sharp-jump",action="store_true",help="apply a sharp capillary pressure jump between unlike phase centres")
     force.add_argument("--surface-stress",action="store_true",help="use the conservative facet stress in the phase-moment branch")
     parser.add_argument("--paired-forces",action="store_true",help="include a balanced moment branch on the same steps and record detached gas at each endpoint")
+    parser.add_argument("--motion-balance", action="store_true", help="audit vertical gas transport and time-integrated subcell rise speed")
     parser.add_argument("--compare-centroid-bands", action="store_true", help="evolve a matched coupled branch with centroid-oriented conservative band fluxes")
     parser.add_argument("--checkpoint-dir",type=Path,help="resume complete common steps and share warm starts on this machine")
     parser.add_argument("--exact-start-moments",action="store_true",help="initialize transported gas moments from the exact Hysing disk at rest")
@@ -501,4 +514,4 @@ if __name__=="__main__":
     args=parser.parse_args()
     if args.cpd<8 or args.cpd%8 or not 0.<=args.start<3.:
         parser.error("use a multiple of eight cells per diameter and a start time in [0,3)")
-    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius,args.surface_stress,args.match_work,args.paired_forces,args.sharp_jump,args.paired_momentum,args.multidimensional_momentum,args.throughflow_momentum,args.material_momentum,args.paired_phase,args.exact_disc,args.exact_start_moments,args.checkpoint_dir,args.phase_curvature,args.donor_tangent,args.window_fluxes,args.uniform_residual,args.affine_phase_velocity,args.affine_component,args.phase_subcycles,args.trajectory_start,args.compare_reconstructed_transport,args.donor_volume_fit,args.feedback_dt_factor,args.reconstruction_weight,args.donor_relaxation_time_s,args.compare_facet_gravity,args.compare_viscous_sdirk2,args.feedback_pressure_rtol,args.compare_centroid_bands),indent=2,allow_nan=False))
+    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius,args.surface_stress,args.match_work,args.paired_forces,args.sharp_jump,args.paired_momentum,args.multidimensional_momentum,args.throughflow_momentum,args.material_momentum,args.paired_phase,args.exact_disc,args.exact_start_moments,args.checkpoint_dir,args.phase_curvature,args.donor_tangent,args.window_fluxes,args.uniform_residual,args.affine_phase_velocity,args.affine_component,args.phase_subcycles,args.trajectory_start,args.compare_reconstructed_transport,args.donor_volume_fit,args.feedback_dt_factor,args.reconstruction_weight,args.donor_relaxation_time_s,args.compare_facet_gravity,args.compare_viscous_sdirk2,args.feedback_pressure_rtol,args.compare_centroid_bands,args.motion_balance),indent=2,allow_nan=False))
