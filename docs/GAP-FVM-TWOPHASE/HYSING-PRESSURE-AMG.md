@@ -127,3 +127,25 @@ python -m pytest -q tests/test_two_phase_pressure_amg.py
 ```
 
 To reproduce the previous behavior, use the same paired run in a checkout of the parent of the solver change with the previous-pair archive from this revision. The original external tables are identified in [the reference-data guide](HYSING-FEATFLOW.md).
+
+
+## One-cell pressure link in the complete 48-cell Case 1 tank
+
+Use 48 cells per initial diameter (96 × 192 cells in the full tank), PLIC material momentum and the nearest-frame height-parabola curvature. Integrate from the exact at-rest disk to 3 s in native SI units. Reconstruct liquid occupancy over a one-cell-width pressure strip on each interior face. The 2893 accepted steps yield the following direct comparisons to the original group tables and terminal contour polygons. Velocity and height RMS integrate from 0.01 to 3 s over the union of both sets of sample times.
+
+| Group | Speed RMS (mm/s) | Terminal speed error (mm/s) | Height RMS (mm) | Three-second whole-domain Jaccard |
+|---|---:|---:|---:|---:|
+| TP2D | 0.25869 | -0.30075 | 0.61266 | 0.988359 |
+| FreeLIFE | 0.36083 | -0.60599 | 1.45996 | 0.981776 |
+| MooNMD | 0.25232 | -0.30603 | 0.33952 | 0.989892 |
+
+The pooled speed RMS is 0.29484 mm/s, the three-reference RMS floor is 0.21662 mm/s and the solver-to-mean RMS is 0.20001 mm/s.
+
+[Complete 48-cell trajectory](artifacts/leg_hysing/case1_finite_link48_history.json) · [Three-reference variance, including earlier grids](artifacts/leg_hysing/case1_pressure_link48_spread.json) · [Standard material values and external reference files](HYSING-FEATFLOW.md)
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+python scripts/verify_hysing_pressure_link_history.py reference-ff/src/assets/files/bubble2 --case 1 --cpd 48 --end 3 --terminal-shape --pressure-link-width 1 --check-against "$d/case1_finite_link48_history.json" > /tmp/full48-pressure.json
+python scripts/verify_hysing_trajectory_spread.py reference-ff/src/assets/files/bubble2 "$d/case1_three_grid_plic_pressure_histories.json" "$d/case1_finite_link48_history.json" --check-against "$d/case1_pressure_link48_spread.json"
+```
