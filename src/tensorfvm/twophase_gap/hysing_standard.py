@@ -44,6 +44,7 @@ def make_hysing_solver(
     pressure_rtol=1e-10,
     surface_tension=True,
     pressure_link_width=None,
+    material_fraction_rms_floor=0.,
 ):
     """Initialize Hysing Case 1 or 2 at rest on a sealed rectangular MAC grid.
 
@@ -104,6 +105,7 @@ def make_hysing_solver(
         csf_right_angle_sidewalls=right_angle_sidewalls,
         plic_gravity_potential=plic_gravity,
         pressure_link_width=pressure_link_width,
+        material_fraction_rms_floor=material_fraction_rms_floor,
         pressure_preconditioner=pressure_preconditioner,
         pressure_rtol=pressure_rtol,
         stress_reconstruction=stress_reconstruction,

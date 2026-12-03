@@ -12,8 +12,10 @@ def dual_average(field, component):
     )
 
 
-def phase_velocities(velocity, gas_mass_fraction):
+def phase_velocities(velocity, gas_mass_fraction, *, fraction_rms_floor=0.):
     """Fit a local velocity difference between materials, retaining cell momentum."""
+    if not 0. <= fraction_rms_floor <= 1.:
+        raise ValueError("mass-fraction RMS floor must lie in [0, 1]")
     fraction = gas_mass_fraction
     padded_fraction = torch.nn.functional.pad(
         fraction[None, None], (1, 1, 1, 1), mode="replicate"
@@ -24,18 +26,33 @@ def phase_velocities(velocity, gas_mass_fraction):
     ny, nx = fraction.shape
     fraction_variation = torch.zeros_like(velocity)
     velocity_covariance = torch.zeros_like(velocity)
+    if fraction_rms_floor:
+        velocity_variation = torch.zeros_like(velocity)
     for j, i in ((0, 0), (0, 1), (0, 2), (1, 0), (1, 2), (2, 0), (2, 1), (2, 2)):
         delta = padded_fraction[j : j + ny, i : i + nx] - fraction
         fraction_variation += delta.square()
-        velocity_covariance += delta * (
-            padded_velocity[j : j + ny, i : i + nx] - velocity
-        )
+        dv = padded_velocity[j : j + ny, i : i + nx] - velocity
+        velocity_covariance += delta * dv
+        if fraction_rms_floor:
+            velocity_variation += dv.square()
     eps = torch.finfo(velocity.dtype).eps
-    slope = torch.where(
-        fraction_variation > eps**2,
-        velocity_covariance / fraction_variation.clamp_min(eps**2),
-        0.0,
-    )
+    if fraction_rms_floor:
+        # Eight neighbours contribute to the squared mass-fraction variation.
+        # A ridge penalty damps inferred slip when the local contrast is small.
+        # A translating material jump is affine in gas mass fraction. Retain
+        # that exact fit, damping only the locally unexplained variation.
+        product = fraction_variation * velocity_variation
+        unexplained = (1. - velocity_covariance.square() /
+                       torch.where(product > 0., product, 1.)).clamp(0., 1.)
+        unexplained = torch.where(unexplained > 128*eps, unexplained, 0.)
+        denominator = fraction_variation + 8*fraction_rms_floor**2*unexplained
+        slope = velocity_covariance / denominator.clamp_min(eps**2)
+    else:
+        slope = torch.where(
+            fraction_variation > eps**2,
+            velocity_covariance / fraction_variation.clamp_min(eps**2),
+            0.0,
+        )
     # Both extrapolated material velocities must stay in the observed envelope.
     gas_velocity = velocity + (1.0 - fraction) * slope
     liquid_velocity = velocity - fraction * slope
@@ -67,6 +84,8 @@ def phase_increment(
     gas_density,
     liquid_density,
     forward=(None, None),
+    *,
+    fraction_rms_floor=0.,
 ):
     """Transport each phase velocity using the geometric volume flux of that phase."""
     old = dual_average(old_gas, component)
@@ -77,7 +96,7 @@ def phase_increment(
         (slice(None), slice(1, -1)) if component == 1 else (slice(1, -1), slice(None))
     )
     u = field[interior]
-    material = phase_velocities(u, gas_density * old / old_density)
+    material = phase_velocities(u, gas_density * old / old_density, fraction_rms_floor=fraction_rms_floor)
     momentum = torch.zeros_like(u)
     floor = 128 * torch.finfo(u.dtype).eps
     for state, previous, volume, fluxes, rho, positive in zip(
@@ -120,6 +139,8 @@ def periodic_phase_increment(
     gas_density,
     liquid_density,
     forward=(None, None),
+    *,
+    fraction_rms_floor=0.,
 ):
     """Return the material momentum velocity increment on all periodic MAC faces.
 
@@ -161,6 +182,7 @@ def periodic_phase_increment(
         gas_density,
         liquid_density,
         forward=tuple(faces(pair) for pair in forward),
+        fraction_rms_floor=fraction_rms_floor,
     )
     # phase_increment returns only the interior staggered faces, so index
     # zero in its normal dimension corresponds to extended face index one.

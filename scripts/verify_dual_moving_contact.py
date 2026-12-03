@@ -52,7 +52,7 @@ def swept_faces(edges, h, normal, tangent, speed, cross_speed, dt):
     )
 
 
-def run(n, angle, ratio, component, linear=False):
+def run(n, angle, ratio, component, linear=False, *, material_fraction_rms_floor=0.):
     h = 1.0 / n
     ux, uy = math.cos(math.radians(angle)), math.sin(math.radians(angle))
     duration = 0.13
@@ -133,6 +133,7 @@ def run(n, angle, ratio, component, linear=False):
                     (ux * dt / h - gas_x, uy * dt / h - gas_y),
                     1.0,
                     ratio,
+                    fraction_rms_floor=material_fraction_rms_floor,
                 )
             else:
                 field[interior] += dual_donor_increment(
@@ -168,12 +169,14 @@ def run(n, angle, ratio, component, linear=False):
         component=component,
         steps=steps,
         max_gas_balance_residual=peak_residual,
+        **({"material_fraction_rms_floor": material_fraction_rms_floor} if material_fraction_rms_floor else {}),
         methods=methods,
     )
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--material-fraction-rms-floor", type=float, default=0.)
     p.add_argument("--cells", type=int, nargs="+", default=[24, 48, 96])
     p.add_argument("--angles", type=float, nargs="+", default=[0.0, 31.0, -42.0])
     p.add_argument("--ratios", type=float, nargs="+", default=[1.0, 1000.0])
@@ -192,7 +195,7 @@ if __name__ == "__main__":
     print(
         json.dumps(
             [
-                run(n, a, r, c, args.linear)
+                run(n, a, r, c, args.linear, material_fraction_rms_floor=args.material_fraction_rms_floor)
                 for n in args.cells
                 for a in args.angles
                 for r in args.ratios
