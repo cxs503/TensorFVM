@@ -45,3 +45,38 @@ def test_unresolved_radius():
         solve_circular_pressure(
             None, np.zeros((8, 8)), 0.25, [1.0, 1.0], 0.01, [1.0, 1000.0]
         )
+
+
+@pytest.mark.parametrize("tension", [-1.0, np.inf, np.nan])
+def test_invalid_surface_tension(tension):
+    with pytest.raises(ValueError, match="surface tension"):
+        solve_circular_pressure(
+            None,
+            np.zeros((8, 8)),
+            0.1,
+            [0.4, 0.4],
+            0.3,
+            [1.0, 1000.0],
+            surface_tension=tension,
+        )
+
+
+def test_static_young_laplace_balance_in_sealed_tank():
+    h = 0.04
+    y, x = (np.indices((25, 25)) + 0.5) * h
+    inside = np.hypot(x - 0.5, y - 0.5) <= 0.25
+    result = project_circular_velocity(
+        np.zeros((25, 26)),
+        np.zeros((26, 25)),
+        0.01,
+        h,
+        [0.5, 0.5],
+        0.25,
+        [1.0, 1000.0],
+        surface_tension=1.96,
+    )
+    assert abs(result.pressure.mean()) < 1e-12
+    np.testing.assert_allclose(
+        result.pressure, 7.84 * (inside - inside.mean()), rtol=0, atol=1e-12
+    )
+    assert not result.u.any() and not result.v.any()

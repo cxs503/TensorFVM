@@ -6,9 +6,12 @@ from .planar_pressure import _project_velocity, _solve_interface_pressure
 
 
 class _CircularCut:
-    def __init__(self, radius, spacing):
+    def __init__(self, radius, spacing, surface_tension):
         if not np.isfinite(radius) or not np.isfinite(spacing) or radius <= spacing:
             raise ValueError("circle radius must be finite and exceed one grid spacing")
+        if not np.isfinite(surface_tension) or surface_tension < 0.0:
+            raise ValueError("surface tension must be finite and nonnegative")
+        self.pressure_jump = surface_tension / radius
         self.radius = radius
         self.nodes, self.weights = np.polynomial.legendre.leggauss(5)
 
@@ -91,26 +94,46 @@ class _CircularCut:
 
 
 def solve_circular_pressure(
-    boundary_pressure, source, spacing, centre, radius, densities, *, order=2
+    boundary_pressure,
+    source,
+    spacing,
+    centre,
+    radius,
+    densities,
+    *,
+    order=2,
+    surface_tension=0.0,
 ):
     """Solve for a fixed disk using (inside, outside) densities and arc-length transmission fits.
 
     The disk radius must exceed one grid spacing so that no quadrature point
     on a near-interface face samples the polar singularity. Supply an outer
-    ring of cell-centre pressures or None for sealed walls and zero-mean pressure.
+    ring of physical cell-centre pressures or None for sealed walls and zero-mean
+    physical pressure. Positive surface tension imposes p_inside − p_outside = σ/R
+    (the 2D Young–Laplace law). The pressure solve balances the singular surface
+    traction, and face acceleration uses the remaining continuous pressure.
     """
-    cut = _CircularCut(radius, spacing)
+    cut = _CircularCut(radius, spacing, surface_tension)
     return _solve_interface_pressure(
         boundary_pressure, source, spacing, centre, None, densities, order, cut
     )
 
 
-def project_circular_velocity(u, v, dt, spacing, centre, radius, densities, *, order=2):
+def project_circular_velocity(
+    u, v, dt, spacing, centre, radius, densities, *, order=2, surface_tension=0.0
+):
     """Project a sealed-tank MAC velocity with a fixed circular density discontinuity."""
 
     def pressure_solve(source):
         return solve_circular_pressure(
-            None, source, spacing, centre, radius, densities, order=order
+            None,
+            source,
+            spacing,
+            centre,
+            radius,
+            densities,
+            order=order,
+            surface_tension=surface_tension,
         )
 
     return _project_velocity(u, v, dt, spacing, pressure_solve)

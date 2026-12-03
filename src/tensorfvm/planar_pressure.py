@@ -251,6 +251,13 @@ def _solve_interface_pressure(
     fy, dy = flux_matrix(1)
     operator = (dx @ fx + dy @ fy)[interior].tocsr()
     pressure = np.zeros(rhs.size)
+    # A constant Laplace jump has zero gradient inside each material. Apply
+    # boundary data to the continuous part; restore the jump for physical pressure.
+    jump = None
+    if circle is not None and circle.pressure_jump:
+        jump = np.where(distance <= 0.0, circle.pressure_jump, 0.0)
+        if rim is not None:
+            rim = rim - jump
     # Assemble pressure differences around a prescribed datum before multiplying.
     datum = 0.0
     if rim is not None:
@@ -261,10 +268,15 @@ def _solve_interface_pressure(
     )
     if not np.all(np.isfinite(pressure)):
         raise ArithmeticError("interface pressure solve failed")
+    physical = (
+        pressure.reshape(rhs.shape)
+        if jump is None
+        else pressure.reshape(rhs.shape) + jump
+    )
     if rim is None:
-        datum = -pressure.mean()
+        datum = -physical.mean()
     return PlanarPressureResult(
-        (pressure + datum).reshape(rhs.shape),
+        physical + datum,
         (fx @ pressure).reshape(ny, nx - 1),
         (fy @ pressure).reshape(ny - 1, nx),
     )
