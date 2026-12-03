@@ -1506,3 +1506,20 @@ def test_centred_band_recovers_two_interior_gas_stripes_on_nested_grid(sign):
     torch.testing.assert_close(shared, gas, atol=1.e-14, rtol=0.)
     opposite = nested_band_gas_fraction(gas, normal, torch.zeros_like(gas), 1.-fine)
     torch.testing.assert_close(opposite, torch.zeros_like(gas), atol=1.e-14, rtol=0.)
+
+
+def test_centroid_fit_recovers_line_with_unequal_areas_and_falls_back_on_isotropy():
+    from tensorfvm.vof_plic import centroid_band_normal
+
+    f = torch.zeros((3, 3), dtype=torch.float64)
+    f[1] = torch.tensor([.03, .08, .05])
+    moments = torch.zeros((3, 3, 2), dtype=f.dtype)
+    moments[1, :, 1] = f[1]*torch.tensor([-.2, 0., .2], dtype=f.dtype)
+    backup = torch.zeros_like(moments)
+    backup[..., 0] = 1.
+    normal, valid = centroid_band_normal(f, moments, backup)
+    tangent = torch.tensor([1., .2], dtype=f.dtype)
+    assert valid[1,1] and abs(float(normal[1,1] @ tangent)) < 2.e-15
+    normal, valid = centroid_band_normal(torch.ones_like(f), torch.zeros_like(moments), backup)
+    assert not valid[1,1]
+    torch.testing.assert_close(normal[1,1], backup[1,1])

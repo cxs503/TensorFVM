@@ -79,3 +79,25 @@ python scripts/verify_hysing_native_restriction.py --cpd 64 --factors 2 4 8 --co
 ```
 
 [Three polygon controls and twenty-four fixed-volume reconstructions](artifacts/leg_hysing/native_band_snapshot.json)
+
+## Estimate band direction from neighbouring centroids
+
+Within a 3 × 3 parent stencil compute the occupied centroid of each nonempty cell from its area and centred first moments. Express those centroids in the central cell's coordinate system. Weight their covariance by occupied area. The normal to the principal direction supplies the two-face band orientation; a directionally degenerate stencil uses the moment-aligned fallback. The fit uses coarse-cell data. For this test those data were conservatively restricted from the native 64-cell fine snapshot at 2.5 s.
+
+Independently clip straight strips at five angles and two offsets into a 17 × 17 grid. Check interior mixed cells against the exact normal, allowing either sign. All 851 cells have a resolved direction. At strip widths 0.125, 0.5 and 1 cell, worst absolute angle errors are 0.0564°, 0.646° and 5.717° respectively. Finite-width strips can have boundary-cell centroids displaced from the centreline.
+
+| Parent cells/diameter | Full Jaccard | Skirt Jaccard | Skirt Jaccard with Youngs band direction |
+|---:|---:|---:|---:|
+| 32 | 0.996045 | 0.243875 | 0.119322 |
+| 16 | 0.990629 | 0.103017 | 0.081184 |
+| 8 | 0.978325 | 0.036929 | 0.000000 |
+
+At 32 parent cells per diameter, the centroid fit improves skirt overlap and slightly reduces the full-field score relative to the Youngs band. This fixed-volume comparison measures geometry at a single time. Evolving transport also requires coarse moments throughout the time history.
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_plic_centroid_direction.py
+python scripts/verify_hysing_native_restriction.py --cpd 64 --factors 2 4 8 --compare-bands
+```
+
+[Thirty straight strips, three Hysing fits and their matched directional controls](artifacts/leg_hysing/centroid_band_direction.json)
