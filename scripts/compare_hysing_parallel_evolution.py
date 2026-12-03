@@ -27,6 +27,11 @@ def measure(directory, reference):
                 raise ValueError("unexpected full-tank density conversion")
             histories.append(h)
             units.append(unit)
+    return summarize(histories, units, reference)
+
+
+def summarize(histories, units, reference):
+    """Compare aligned histories and independent unit runs to the three reference groups."""
     consensus=polygon_consensus(reference,histories,8)
     compare(polygon_consensus(reference,histories,16),consensus)
     velocities=spread(reference,histories)["runs"]
