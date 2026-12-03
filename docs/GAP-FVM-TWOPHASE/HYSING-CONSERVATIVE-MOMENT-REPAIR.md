@@ -435,3 +435,8 @@ depend on the window. Across all 18 comparisons, the maximum discrepancy
 between the change in terminal gas and the sum of the four flux changes
 is below 8e−16 m². The archived comparison includes both sides and three
 window sizes for each method.
+
+The [prescribed reversing-vortex control](HYSING-REVERSING-VORTEX.md)
+uses the same carried- and reconstructed-moment gas updates in a flow whose
+terminal disk is known analytically. It measures shape error separately
+from total gas-area drift without coupling to momentum or pressure.
