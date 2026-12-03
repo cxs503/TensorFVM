@@ -3,7 +3,7 @@ import argparse
 import json
 import math
 
-from tensorfvm.vof_plic import advect_plic, reconstruct_gas_moments
+from tensorfvm.vof_plic import advect_plic, linear_half_face_velocities, reconstruct_gas_moments
 from tensorfvm.vof_verification.cases import sample_faces, single_vortex_case
 from tensorfvm.vof_verification.geometry import circle_cell_moments
 
@@ -16,6 +16,9 @@ else:
 
 
 METHODS = ("carried", "reconstructed", "split_plic")
+
+
+PROFILE_METHODS = ("split_plic_halves", "split_plic_linear")
 
 
 def run(cells, duration=8.0, methods=METHODS, *, reference_vertices=None, max_courant=.25):
@@ -37,16 +40,21 @@ def run(cells, duration=8.0, methods=METHODS, *, reference_vertices=None, max_co
         evidence["material_contour_refinement"] = checks
     runs = {}
     for name in methods:
-        if name not in METHODS:
+        if name not in METHODS + PROFILE_METHODS:
             raise ValueError(f"unknown transport method: {name}")
         gas, moments = initial.clone(), exact_moments.clone()
         peak_drift = 0.
         samples = []
         for j in range(steps):
             u, v = sample_faces(case, cells, cells, j * dt, (j + 1) * dt)
-            if name == "split_plic":
+            if name == "split_plic" or name in PROFILE_METHODS:
+                linear = name == "split_plic_linear"
+                halves = name == "split_plic_halves"
+                if linear or halves:
+                    u, v = linear_half_face_velocities(u, v, endpoints=linear)
                 gas = 1 - advect_plic(1 - gas, u, v, dt, h, h, order="xy" if j % 2 == 0 else "yx",
-                                     split_compression=True, conservative_bounds=True)
+                                     split_compression=True, conservative_bounds=True,
+                                     half_face_velocities=halves, linear_face_flux=linear)
             else:
                 donor = moments if name == "carried" else reconstruct_gas_moments(1 - gas)
                 gas, moments, _ = advance_phase_moments(gas, donor, u, v, dt, h, 1)
@@ -68,7 +76,7 @@ def run(cells, duration=8.0, methods=METHODS, *, reference_vertices=None, max_co
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cells", type=int, nargs="+", default=[16, 32])
-    parser.add_argument("--methods", choices=METHODS, nargs="+", default=METHODS)
+    parser.add_argument("--methods", choices=METHODS + PROFILE_METHODS, nargs="+", default=METHODS)
     parser.add_argument("--reference-vertices", type=int, help="compare intermediate shapes with an advected material contour")
     parser.add_argument("--max-courant", type=float, default=.25, help="upper bound on dt times speed scale divided by cell width")
     args = parser.parse_args()
