@@ -13,12 +13,15 @@ def observations(run):
     assert first["time_s"] == run["start_s"] == 2.0
     assert run["end_s"] == run["paired_history"][-1]["time_s"] == 3.0
     assert len(run["paired_history"]) == run["steps"] + 1
+    methods = ["moments", "centroid_bands"]
+    if "midpoint_carrier" in run["methods"]:
+        methods.append("midpoint_carrier")
     for field in ("bubble", "window_fluxes", "methods"):
-        assert first[field]["moments"] == first[field]["centroid_bands"], field
+        assert all(first[field]["moments"] == first[field][key] for key in methods), field
     row = {key: run[key] for key in ("cpd", "feedback_dt_factor", "start_s", "end_s", "steps",
                                        "source", "files_sha256", "initial_gas_area_m2")}
     row["methods"] = {}
-    for key in ("moments", "centroid_bands"):
+    for key in methods:
         arm = run["methods"][key]
         row["methods"][key] = {name: arm[name] for name in
                                ("errors", "terminal_rise_observations", "fragments",
@@ -35,6 +38,8 @@ def observations(run):
         assert abs(arm["gas_area_delta_m2"]) < 1e-10, key
         assert all(abs(w["total_balance_residual_m2"]) < 1e-10 for w in arm["window_flux_budget"]), key
     row["difference_from_moments"] = run["methods"]["centroid_bands"]["difference_from_moments"]
+    if "midpoint_carrier" in methods:
+        row["difference_from_centroid_bands"] = run["methods"]["midpoint_carrier"]["difference_from_centroid_bands"]
     return row
 
 

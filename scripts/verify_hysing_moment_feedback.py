@@ -1,4 +1,5 @@
 """Feed phase fluxes into dual momentum transport and projection during Hysing breakup."""
+import copy
 import argparse
 import json
 import math
@@ -112,6 +113,11 @@ class FeedbackSolver(TwoPhaseSolver):
     align_moment_normals = False
     match_work = False
 
+    midpoint_carrier = None
+
+    def _material_carrier_velocity(self, u, v):
+        return (u, v) if self.midpoint_carrier is None else self.midpoint_carrier
+
     def _advect_vof(self,dt):
         if self.mode!="moments":
             return super()._advect_vof(dt)
@@ -125,7 +131,7 @@ class FeedbackSolver(TwoPhaseSolver):
                 donor = torch.lerp(self.moments, donor, weight)
         gas, moments, total_flux = advance_phase_moments(
             1. - self.alpha, donor,
-            self.u, self.v, dt, self.dx, self.phase_subcycles,
+            *self._material_carrier_velocity(self.u, self.v), dt, self.dx, self.phase_subcycles,
             transport_donor_moment=self.transport_donor_moment, uniform_residual=self.uniform_residual,
             centroid_bands=self.centroid_bands,
             affine_velocity=self.affine_phase_velocity, affine_faces=self.affine_component == "faces",
@@ -167,6 +173,8 @@ class FeedbackSolver(TwoPhaseSolver):
         except Exception:
             self.moments=previous
             raise
+        finally:
+            self.midpoint_carrier = None
 
     def _plic_momentum_increment(self,u,v,dt,rho_u,rho_v):
         if self.mode=="baseline" or self.material_transport:
@@ -177,6 +185,20 @@ class FeedbackSolver(TwoPhaseSolver):
         my=liquid*(v*(dt/self.dy)-gy)+gas*gy
         return (dual_donor_increment(u,1,mx,my,rho_u,corrected=self.corrected,multidimensional=self.multidimensional,throughflow=self.throughflow),
                 dual_donor_increment(v,0,mx,my,rho_v,corrected=self.corrected,multidimensional=self.multidimensional,throughflow=self.throughflow))
+
+
+def prepare_midpoint_carrier(solver, dt):
+    """Predict a projected half-step from the original state for each trial duration."""
+    while True:
+        predictor = copy.deepcopy(solver)
+        predictor.step(.5*dt)
+        limit = predictor.stable_time_step()
+        if dt <= limit:
+            solver.midpoint_carrier = (predictor.u, predictor.v)
+            return dt
+        dt = min(.9*limit, .9*dt)
+        if solver.time+dt == solver.time:
+            raise ValueError("midpoint carrier cannot advance within its stability limit")
 
 
 def fragment_areas(gas,h):
@@ -195,13 +217,16 @@ def state_difference(a, b):
                 peak_face_velocity_m_s=max(float((getattr(a,k)-getattr(b,k)).abs().max()) for k in ("u","v")))
 
 
-def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2,surface_stress=False,match_work=False,paired_forces=False,sharp_jump=False,paired_momentum=False,multidimensional=False,throughflow=False,material_transport=False,paired_phase=False,exact_disc=False,exact_start_moments=False,checkpoint_dir=None,phase_curvature="height_facet",transport_donor_moment=False,window_fluxes=False,uniform_residual=False,affine_phase_velocity=False,affine_component=None,phase_subcycles=1,trajectory_start=None,compare_reconstructed_transport=False,donor_volume_fit=None,feedback_dt_factor=1.,reconstruction_weight=None,donor_relaxation_time_s=None,compare_facet_gravity=False,compare_viscous_sdirk2=False,feedback_pressure_rtol=1e-10,compare_centroid_bands=False,motion_balance=False):
-    import copy
+def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_normals=False,facet_radius=2,surface_stress=False,match_work=False,paired_forces=False,sharp_jump=False,paired_momentum=False,multidimensional=False,throughflow=False,material_transport=False,paired_phase=False,exact_disc=False,exact_start_moments=False,checkpoint_dir=None,phase_curvature="height_facet",transport_donor_moment=False,window_fluxes=False,uniform_residual=False,affine_phase_velocity=False,affine_component=None,phase_subcycles=1,trajectory_start=None,compare_reconstructed_transport=False,donor_volume_fit=None,feedback_dt_factor=1.,reconstruction_weight=None,donor_relaxation_time_s=None,compare_facet_gravity=False,compare_viscous_sdirk2=False,feedback_pressure_rtol=1e-10,compare_centroid_bands=False,motion_balance=False,compare_midpoint_carrier=False):
     settings = dict(n=n,start=start,corrected=corrected,moment_curvature=moment_curvature,
                     align_moment_normals=align_moment_normals,facet_radius=facet_radius,surface_stress=surface_stress,
                     match_work=match_work,paired_forces=paired_forces,sharp_jump=sharp_jump,paired_momentum=paired_momentum,
                     multidimensional=multidimensional,throughflow=throughflow,material_transport=material_transport,
                     paired_phase=paired_phase,exact_disc=exact_disc,exact_start_moments=exact_start_moments)
+    if compare_midpoint_carrier:
+        if not (compare_centroid_bands and material_transport):
+            raise ValueError("midpoint carrier requires centroid bands and material momentum transport")
+        settings["compare_midpoint_carrier"] = True
     if motion_balance:
         if not compare_centroid_bands:
             raise ValueError("motion balance requires the paired centroid-band experiment")
@@ -336,6 +361,8 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
     if compare_centroid_bands:
         solvers["centroid_bands"] = copy.deepcopy(solvers["moments"])
         solvers["centroid_bands"].centroid_bands = True
+    if compare_midpoint_carrier:
+        solvers["midpoint_carrier"] = copy.deepcopy(solvers["centroid_bands"])
     if compare_reconstructed_transport:
         solvers["reconstructed_moments"] = copy.deepcopy(solvers["moments"])
         solvers["reconstructed_moments"].reconstruct_transport_moments = True
@@ -417,6 +444,8 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
             dt = min(3. - time, feedback_dt_factor * stable)
             if time + dt == time:
                 raise ValueError("feedback time step cannot advance the solver clock")
+            if compare_midpoint_carrier:
+                dt = prepare_midpoint_carrier(solvers["midpoint_carrier"], dt)
             for key,s in solvers.items():
                 step=s.step(dt)
                 peak_divergence[key]=max(peak_divergence[key],step["continuity"])
@@ -453,6 +482,9 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
                 output[key]["window_flux_budget"] = summarize_window_fluxes(snapshots,key)
     if compare_centroid_bands:
         output["centroid_bands"]["difference_from_moments"] = state_difference(solvers["centroid_bands"], solvers["moments"])
+    if compare_midpoint_carrier:
+        output["midpoint_carrier"]["difference_from_centroid_bands"] = state_difference(
+            solvers["midpoint_carrier"], solvers["centroid_bands"])
     if motion_balance:
         for key in ("moments", "centroid_bands"):
             output[key]["motion_budget"] = motion_budget(snapshots, key)
@@ -498,6 +530,7 @@ if __name__=="__main__":
     force.add_argument("--sharp-jump",action="store_true",help="apply a sharp capillary pressure jump between unlike phase centres")
     force.add_argument("--surface-stress",action="store_true",help="use the conservative facet stress in the phase-moment branch")
     parser.add_argument("--paired-forces",action="store_true",help="include a balanced moment branch on the same steps and record detached gas at each endpoint")
+    parser.add_argument("--compare-midpoint-carrier", action="store_true", help="use a projected half-step carrier for both phase fluxes in a matched material-momentum branch")
     parser.add_argument("--motion-balance", action="store_true", help="audit vertical gas transport and time-integrated subcell rise speed")
     parser.add_argument("--compare-centroid-bands", action="store_true", help="evolve a matched coupled branch with centroid-oriented conservative band fluxes")
     parser.add_argument("--checkpoint-dir",type=Path,help="resume complete common steps and share warm starts on this machine")
@@ -514,4 +547,4 @@ if __name__=="__main__":
     args=parser.parse_args()
     if args.cpd<8 or args.cpd%8 or not 0.<=args.start<3.:
         parser.error("use a multiple of eight cells per diameter and a start time in [0,3)")
-    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius,args.surface_stress,args.match_work,args.paired_forces,args.sharp_jump,args.paired_momentum,args.multidimensional_momentum,args.throughflow_momentum,args.material_momentum,args.paired_phase,args.exact_disc,args.exact_start_moments,args.checkpoint_dir,args.phase_curvature,args.donor_tangent,args.window_fluxes,args.uniform_residual,args.affine_phase_velocity,args.affine_component,args.phase_subcycles,args.trajectory_start,args.compare_reconstructed_transport,args.donor_volume_fit,args.feedback_dt_factor,args.reconstruction_weight,args.donor_relaxation_time_s,args.compare_facet_gravity,args.compare_viscous_sdirk2,args.feedback_pressure_rtol,args.compare_centroid_bands,args.motion_balance),indent=2,allow_nan=False))
+    print(json.dumps(run(args.directory,args.cpd,args.start,args.corrected_momentum,args.moment_curvature,args.aligned_moment_curvature,args.facet_radius,args.surface_stress,args.match_work,args.paired_forces,args.sharp_jump,args.paired_momentum,args.multidimensional_momentum,args.throughflow_momentum,args.material_momentum,args.paired_phase,args.exact_disc,args.exact_start_moments,args.checkpoint_dir,args.phase_curvature,args.donor_tangent,args.window_fluxes,args.uniform_residual,args.affine_phase_velocity,args.affine_component,args.phase_subcycles,args.trajectory_start,args.compare_reconstructed_transport,args.donor_volume_fit,args.feedback_dt_factor,args.reconstruction_weight,args.donor_relaxation_time_s,args.compare_facet_gravity,args.compare_viscous_sdirk2,args.feedback_pressure_rtol,args.compare_centroid_bands,args.motion_balance,args.compare_midpoint_carrier),indent=2,allow_nan=False))

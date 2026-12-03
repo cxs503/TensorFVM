@@ -1895,6 +1895,10 @@ class TwoPhaseSolver:
             v[-1, :] = v_star[-1, :] + dt * inv_rho_top * dp[-1, :] / (0.5 * self.dy)
         return u, v
 
+    def _material_carrier_velocity(self, u, v):
+        """MAC field used for total volume transfer in material momentum advection."""
+        return u, v
+
     def _plic_momentum_increment(self, u, v, dt, rho_u, rho_v):
         """Transport tangential and normal velocities on their MAC dual cells.
 
@@ -1912,8 +1916,9 @@ class TwoPhaseSolver:
             if self.tp.directional_plic_momentum:
                 forward = ((ledger["gas_positive_x"], ledger["gas_positive_y"]),
                            (ledger["liquid_positive_x"], ledger["liquid_positive_y"]))
+            carrier_u, carrier_v = self._material_carrier_velocity(u, v)
             args = (ledger["old_gas_fraction"], 1.-self.alpha, (gx, gy),
-                    (u*(dt/self.dx)-gx, v*(dt/self.dy)-gy), gas, liquid)
+                    (carrier_u*(dt/self.dx)-gx, carrier_v*(dt/self.dy)-gy), gas, liquid)
             return (phase_increment(u, 1, *args, forward=forward),
                     phase_increment(v, 0, *args, forward=forward))
         mx = liquid * (u * (dt/self.dx) - gx) + gas * gx
