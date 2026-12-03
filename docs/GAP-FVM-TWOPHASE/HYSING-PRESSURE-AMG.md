@@ -171,3 +171,28 @@ ref=reference-ff/src/assets/files/bubble2
 python scripts/verify_hysing_pressure_link_history.py "$ref" --case 1 --cpd 64 --end 3 --terminal-shape --pressure-link-width 1 --check-against "$d/case1_finite_link64_history.json"
 python scripts/verify_hysing_trajectory_spread.py "$ref" "$d/case1_three_grid_plic_pressure_histories.json" "$d/case1_finite_link48_history.json" "$d/case1_finite_link64_history.json" --check-against "$d/case1_pressure_link64_spread.json"
 ```
+
+## Matched arithmetic and finite-strip controls through 64 cells per diameter
+
+Use the same exact disk, full tank, height-parabola curvature, conservative stress, material advection and 3 s endpoint for both pressure-link densities. The largest mesh has 128 × 256 pressure cells. The table compares 0.01–3 s velocity errors to the three-group reference mean. The final columns are the three direct velocity RMS errors. All speeds in the table are in mm/s.
+
+| Cells/diameter | Link | Steps | RMS to group mean | TP2D | FreeLIFE | MooNMD |
+|---:|---|---:|---:|---:|---:|---:|
+| 8 | arithmetic | 151 | 4.76325 | 4.75929 | 4.79229 | 4.75285 |
+| 8 | one cell | 151 | 3.22659 | 3.23931 | 3.23045 | 3.23178 |
+| 16 | arithmetic | 427 | 1.82514 | 1.95033 | 1.58687 | 1.95249 |
+| 16 | one cell | 427 | 1.71413 | 1.83834 | 1.48103 | 1.83917 |
+| 32 | arithmetic | 1349 | 0.72935 | 0.83303 | 0.59743 | 0.82811 |
+| 32 | one cell | 1348 | 0.50535 | 0.61328 | 0.39904 | 0.60955 |
+| 48 | arithmetic | 2894 | 0.47202 | 0.55952 | 0.43657 | 0.55273 |
+| 48 | one cell | 2893 | 0.20001 | 0.25869 | 0.36083 | 0.25232 |
+| 64 | arithmetic | 5031 | 0.35234 | 0.42581 | 0.39584 | 0.41855 |
+| 64 | one cell | 5029 | 0.21185 | 0.14860 | 0.48339 | 0.14025 |
+
+[All accepted observations for the new arithmetic control](artifacts/leg_hysing/case1_arithmetic64_history.json) · [Five matched grid pairs and their final contour overlaps](artifacts/leg_hysing/case1_matched_pressure64.json)
+
+```bash
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+python scripts/verify_hysing_pressure_link_history.py reference-ff/src/assets/files/bubble2 --case 1 --cpd 64 --end 3 --terminal-shape --check-against "$d/case1_arithmetic64_history.json"
+```

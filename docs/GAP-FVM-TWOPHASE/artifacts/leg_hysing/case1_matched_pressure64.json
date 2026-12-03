@@ -1,0 +1,1732 @@
+[
+  {
+    "cpd": 8,
+    "width": null,
+    "steps": 151,
+    "errors": {
+      "TP2D": {
+        "area_m2": {
+          "rms": 1.1580787600388077e-05,
+          "signed_mean": 4.6293471497497035e-06,
+          "peak_signed": 4.154084935631408e-05,
+          "peak_time_s": 2.21563,
+          "terminal_signed": 4.540849376954981e-06,
+          "terminal_reference": 0.196345
+        },
+        "circularity": {
+          "rms": 0.04375231510508336,
+          "signed_mean": 0.042991798837239276,
+          "peak_signed": 0.06063014989094062,
+          "peak_time_s": 1.6726163588932261,
+          "terminal_signed": 0.04872100981943528,
+          "terminal_reference": 0.920648
+        },
+        "centroid_y_m": {
+          "rms": 0.0017811413134165058,
+          "signed_mean": 0.00015624193810754135,
+          "peak_signed": 0.003447126831011338,
+          "peak_time_s": 2.04629,
+          "terminal_signed": -9.352094807479894e-05,
+          "terminal_reference": 1.08132,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.5,
+              "integrated_rise_m": 0.5775498359375929,
+              "closure_residual_m": 0.0036766431143323564
+            },
+            "reference": {
+              "initial_height_m": 0.5000252000409711,
+              "integrated_rise_m": 0.5817035224734959,
+              "closure_residual_m": -0.000408722514466886
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.0047592873511797945,
+          "signed_mean": -0.0013891928213722283,
+          "peak_signed": -0.01382272131594564,
+          "peak_time_s": 2.6483092349142754,
+          "terminal_signed": -0.002732449250573421,
+          "terminal_reference": 0.193793
+        }
+      },
+      "FreeLIFE": {
+        "area_m2": {
+          "rms": 1.8238826881518965e-05,
+          "signed_mean": 1.8226671054431672e-05,
+          "peak_signed": 2.044884936205915e-05,
+          "peak_time_s": 0.01,
+          "terminal_signed": 1.8510849376957017e-05,
+          "terminal_reference": 0.19633103
+        },
+        "circularity": {
+          "rms": 0.04398412901116633,
+          "signed_mean": 0.0431781132818463,
+          "peak_signed": 0.06126760892464678,
+          "peak_time_s": 1.6726163588932261,
+          "terminal_signed": 0.04921175981943526,
+          "terminal_reference": 0.92015725
+        },
+        "centroid_y_m": {
+          "rms": 0.002249014440967701,
+          "signed_mean": 0.0008923356271704822,
+          "peak_signed": 0.004406555725937067,
+          "peak_time_s": 2.0509462495952655,
+          "terminal_signed": 0.001354399051925359,
+          "terminal_reference": 1.07987208,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.5,
+              "integrated_rise_m": 0.577549835937593,
+              "closure_residual_m": 0.0036766431143322453
+            },
+            "reference": {
+              "initial_height_m": 0.500030918,
+              "integrated_rise_m": 0.58254778088875,
+              "closure_residual_m": -0.002706618888750123
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.004792290729230915,
+          "signed_mean": -0.0016715534953702464,
+          "peak_signed": -0.014189665420015846,
+          "peak_time_s": 2.6483092349142754,
+          "terminal_signed": -0.003037689250573433,
+          "terminal_reference": 0.19409824
+        }
+      },
+      "MooNMD": {
+        "circularity": {
+          "rms": 0.043676365772853845,
+          "signed_mean": 0.04291107802519241,
+          "peak_signed": 0.06063005525123766,
+          "peak_time_s": 1.6726163588932261,
+          "terminal_signed": 0.048662258196315755,
+          "terminal_reference": 0.9207067516231195
+        },
+        "centroid_y_m": {
+          "rms": 0.0016920064963439753,
+          "signed_mean": -9.61561000094411e-05,
+          "peak_signed": 0.003083928117121326,
+          "peak_time_s": 2.0509462495952655,
+          "terminal_signed": -0.0005264481056359571,
+          "terminal_reference": 1.0817529271575612,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.5,
+              "integrated_rise_m": 0.577549835937593,
+              "closure_residual_m": 0.0036766431143322453
+            },
+            "reference": {
+              "initial_height_m": 0.5000264879243377,
+              "integrated_rise_m": 0.5817470042749114,
+              "closure_residual_m": -2.0565041687903296e-05
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.004752852151406299,
+          "signed_mean": -0.0014037352298724053,
+          "peak_signed": -0.013807276239569649,
+          "peak_time_s": 2.6483092349142754,
+          "terminal_signed": -0.002737725893487114,
+          "terminal_reference": 0.19379827664291369
+        }
+      }
+    },
+    "spread": {
+      "circularity": {
+        "pooled_rms": 0.043804465560220184,
+        "reference_rms_floor": 0.00023508160880861162,
+        "solver_to_mean_rms": 0.04380383475968418
+      },
+      "centroid_y_m": {
+        "pooled_rms": 0.001922967872648124,
+        "reference_rms_floor": 0.00048050881708643593,
+        "solver_to_mean_rms": 0.0018619658202929086
+      },
+      "rise_velocity_m_s": {
+        "pooled_rms": 0.004768174706590215,
+        "reference_rms_floor": 0.00021661795477419122,
+        "solver_to_mean_rms": 0.00476325169335362
+      }
+    },
+    "files_sha256": {
+      "TP2D": {
+        "c1g1l7.txt": "4eef7d53ba2766c6250e31ec28c82ce3c16b33f1cc7d6d596fce7efa6c63f6ca",
+        "c1g1l7s.txt": "bff00b6ce66ec3d34f4c8ef318762fc5902dd4445006bb65927d776aa0b1115c"
+      },
+      "FreeLIFE": {
+        "c1g2l3.txt": "d7a5cd18a2d3ce329c2906bf2cfa9762b3cb13d61370ed0d0cf1af9a9b7be4d8",
+        "c1g2l3s.txt": "1c97ab040bce0e23538cea001b1bc203bc9924de8f7db5962cb3668154df1e15"
+      },
+      "MooNMD": {
+        "c1g3l4.txt": "b738b47f3f426bf05f75c7af55125e0bf9074e8bd05f9865d0231ec6fe349c12",
+        "c1g3l4s.txt": "973a74e58202a6e8070adebccb9433219a7f1f1680462d3a5c9d717554582ff6"
+      }
+    },
+    "full_jaccard": {
+      "TP2D": 0.91929797813021,
+      "FreeLIFE": 0.914609149656304,
+      "MooNMD": 0.9190043116585037
+    }
+  },
+  {
+    "cpd": 8,
+    "width": 1.0,
+    "steps": 151,
+    "errors": {
+      "TP2D": {
+        "area_m2": {
+          "rms": 1.1580787607444622e-05,
+          "signed_mean": 4.6293471654414835e-06,
+          "peak_signed": 4.154084937363356e-05,
+          "peak_time_s": 2.19824,
+          "terminal_signed": 4.540849448203543e-06,
+          "terminal_reference": 0.196345
+        },
+        "circularity": {
+          "rms": 0.046580925234599585,
+          "signed_mean": 0.045876212409551705,
+          "peak_signed": 0.061175250318912355,
+          "peak_time_s": 2.9868149265950477,
+          "terminal_signed": 0.06116688002039694,
+          "terminal_reference": 0.920648
+        },
+        "centroid_y_m": {
+          "rms": 0.0030608794902009105,
+          "signed_mean": 0.0019354438663675363,
+          "peak_signed": 0.005407057600533727,
+          "peak_time_s": 2.36934,
+          "terminal_signed": 0.004932754436469455,
+          "terminal_reference": 1.08132,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.5,
+              "integrated_rise_m": 0.5807553408276652,
+              "closure_residual_m": 0.005497413608804291
+            },
+            "reference": {
+              "initial_height_m": 0.5000252000409711,
+              "integrated_rise_m": 0.5817035224734959,
+              "closure_residual_m": -0.000408722514466886
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.003239310881236888,
+          "signed_mean": -0.0003171176073012403,
+          "peak_signed": -0.008339114457888042,
+          "peak_time_s": 2.5686608368717407,
+          "terminal_signed": -0.0008927781274618574,
+          "terminal_reference": 0.193793
+        }
+      },
+      "FreeLIFE": {
+        "area_m2": {
+          "rms": 1.8238826896989416e-05,
+          "signed_mean": 1.8226671070123205e-05,
+          "peak_signed": 2.044884936205915e-05,
+          "peak_time_s": 0.01,
+          "terminal_signed": 1.851084944820558e-05,
+          "terminal_reference": 0.19633103
+        },
+        "circularity": {
+          "rms": 0.04678877820081387,
+          "signed_mean": 0.04606252685415872,
+          "peak_signed": 0.061657630020396925,
+          "peak_time_s": 3.0,
+          "terminal_signed": 0.061657630020396925,
+          "terminal_reference": 0.92015725
+        },
+        "centroid_y_m": {
+          "rms": 0.0038456547247409938,
+          "signed_mean": 0.0026715375554304775,
+          "peak_signed": 0.006568187870711117,
+          "peak_time_s": 2.369539841765404,
+          "terminal_signed": 0.006380674436469613,
+          "terminal_reference": 1.07987208,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.5,
+              "integrated_rise_m": 0.5807553408276653,
+              "closure_residual_m": 0.00549741360880418
+            },
+            "reference": {
+              "initial_height_m": 0.500030918,
+              "integrated_rise_m": 0.58254778088875,
+              "closure_residual_m": -0.002706618888750123
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.0032304531551959736,
+          "signed_mean": -0.0005994782812992579,
+          "peak_signed": -0.008705061404724074,
+          "peak_time_s": 2.5686608368717407,
+          "terminal_signed": -0.0011980181274618695,
+          "terminal_reference": 0.19409824
+        }
+      },
+      "MooNMD": {
+        "circularity": {
+          "rms": 0.046504357362492706,
+          "signed_mean": 0.045795491597504845,
+          "peak_signed": 0.0611129959376675,
+          "peak_time_s": 2.9868149265950477,
+          "terminal_signed": 0.06110812839727742,
+          "terminal_reference": 0.9207067516231195
+        },
+        "centroid_y_m": {
+          "rms": 0.002813468320257846,
+          "signed_mean": 0.0016830458282505543,
+          "peak_signed": 0.0050299039029586545,
+          "peak_time_s": 2.369539841765404,
+          "terminal_signed": 0.004499827278908297,
+          "terminal_reference": 1.0817529271575612,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.5,
+              "integrated_rise_m": 0.5807553408276651,
+              "closure_residual_m": 0.005497413608804402
+            },
+            "reference": {
+              "initial_height_m": 0.5000264879243377,
+              "integrated_rise_m": 0.5817470042749114,
+              "closure_residual_m": -2.0565041687903296e-05
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.003231775095615571,
+          "signed_mean": -0.0003316600158014167,
+          "peak_signed": -0.008323765892606916,
+          "peak_time_s": 2.5686608368717407,
+          "terminal_signed": -0.0008980547703755504,
+          "terminal_reference": 0.19379827664291369
+        }
+      }
+    },
+    "spread": {
+      "circularity": {
+        "pooled_rms": 0.04662484178680838,
+        "reference_rms_floor": 0.00023508160880861162,
+        "solver_to_mean_rms": 0.046624249144432486
+      },
+      "centroid_y_m": {
+        "pooled_rms": 0.0032697424722522017,
+        "reference_rms_floor": 0.00048050881708643593,
+        "solver_to_mean_rms": 0.003234242896189482
+      },
+      "rise_velocity_m_s": {
+        "pooled_rms": 0.0032338487308394806,
+        "reference_rms_floor": 0.00021661795477419122,
+        "solver_to_mean_rms": 0.00322658554444502
+      }
+    },
+    "files_sha256": {
+      "TP2D": {
+        "c1g1l7.txt": "4eef7d53ba2766c6250e31ec28c82ce3c16b33f1cc7d6d596fce7efa6c63f6ca",
+        "c1g1l7s.txt": "bff00b6ce66ec3d34f4c8ef318762fc5902dd4445006bb65927d776aa0b1115c"
+      },
+      "FreeLIFE": {
+        "c1g2l3.txt": "d7a5cd18a2d3ce329c2906bf2cfa9762b3cb13d61370ed0d0cf1af9a9b7be4d8",
+        "c1g2l3s.txt": "1c97ab040bce0e23538cea001b1bc203bc9924de8f7db5962cb3668154df1e15"
+      },
+      "MooNMD": {
+        "c1g3l4.txt": "b738b47f3f426bf05f75c7af55125e0bf9074e8bd05f9865d0231ec6fe349c12",
+        "c1g3l4s.txt": "973a74e58202a6e8070adebccb9433219a7f1f1680462d3a5c9d717554582ff6"
+      }
+    },
+    "full_jaccard": {
+      "TP2D": 0.9242720249550483,
+      "FreeLIFE": 0.9173487471654207,
+      "MooNMD": 0.925024167266119
+    }
+  },
+  {
+    "cpd": 16,
+    "width": null,
+    "steps": 427,
+    "errors": {
+      "TP2D": {
+        "area_m2": {
+          "rms": 1.1580787601151411e-05,
+          "signed_mean": 4.629347152021061e-06,
+          "peak_signed": 4.154084935881208e-05,
+          "peak_time_s": 2.19824,
+          "terminal_signed": 4.540849379619516e-06,
+          "terminal_reference": 0.196345
+        },
+        "circularity": {
+          "rms": 0.01211201606076582,
+          "signed_mean": 0.011781963230741715,
+          "peak_signed": 0.016480280736590802,
+          "peak_time_s": 2.083837127561289,
+          "terminal_signed": 0.01115666383179481,
+          "terminal_reference": 0.920648
+        },
+        "centroid_y_m": {
+          "rms": 0.002756009908879171,
+          "signed_mean": 0.0019769551755858005,
+          "peak_signed": 0.0055650331830496835,
+          "peak_time_s": 2.99961,
+          "terminal_signed": 0.005562162163239126,
+          "terminal_reference": 1.08132,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.5000107751273214,
+              "integrated_rise_m": 0.5870297675372768,
+              "closure_residual_m": -0.00015838050135896786
+            },
+            "reference": {
+              "initial_height_m": 0.5000252000409711,
+              "integrated_rise_m": 0.5817035224734959,
+              "closure_residual_m": -0.000408722514466886
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.0019503327988177617,
+          "signed_mean": 0.0017813528641407261,
+          "peak_signed": 0.0026512238558296652,
+          "peak_time_s": 1.872637418686832,
+          "terminal_signed": 0.0022530371714853392,
+          "terminal_reference": 0.193793
+        }
+      },
+      "FreeLIFE": {
+        "area_m2": {
+          "rms": 1.8238826883798355e-05,
+          "signed_mean": 1.822667105670293e-05,
+          "peak_signed": 2.0448849361920374e-05,
+          "peak_time_s": 0.01,
+          "terminal_signed": 1.8510849379621552e-05,
+          "terminal_reference": 0.19633103
+        },
+        "circularity": {
+          "rms": 0.012271733538338127,
+          "signed_mean": 0.011968277675348738,
+          "peak_signed": 0.016158844070284673,
+          "peak_time_s": 2.083837127561289,
+          "terminal_signed": 0.011647413831794795,
+          "terminal_reference": 0.92015725
+        },
+        "centroid_y_m": {
+          "rms": 0.003580805732027692,
+          "signed_mean": 0.0027130488646487433,
+          "peak_signed": 0.007010082163239284,
+          "peak_time_s": 3.0,
+          "terminal_signed": 0.007010082163239284,
+          "terminal_reference": 1.07987208,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.5000107751273214,
+              "integrated_rise_m": 0.5870297675372766,
+              "closure_residual_m": -0.00015838050135885684
+            },
+            "reference": {
+              "initial_height_m": 0.500030918,
+              "integrated_rise_m": 0.58254778088875,
+              "closure_residual_m": -0.002706618888750123
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.0015868653650216592,
+          "signed_mean": 0.0014989921901427082,
+          "peak_signed": 0.002205995373562253,
+          "peak_time_s": 2.65625,
+          "terminal_signed": 0.001947797171485327,
+          "terminal_reference": 0.19409824
+        }
+      },
+      "MooNMD": {
+        "circularity": {
+          "rms": 0.012037877652932098,
+          "signed_mean": 0.011701242418694854,
+          "peak_signed": 0.016436058567389833,
+          "peak_time_s": 2.083837127561289,
+          "terminal_signed": 0.011097912208675287,
+          "terminal_reference": 0.9207067516231195
+        },
+        "centroid_y_m": {
+          "rms": 0.0024955232671072486,
+          "signed_mean": 0.0017245571374688185,
+          "peak_signed": 0.005129235005677968,
+          "peak_time_s": 3.0,
+          "terminal_signed": 0.005129235005677968,
+          "terminal_reference": 1.0817529271575612,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.5000107751273214,
+              "integrated_rise_m": 0.5870297675372766,
+              "closure_residual_m": -0.00015838050135885684
+            },
+            "reference": {
+              "initial_height_m": 0.5000264879243377,
+              "integrated_rise_m": 0.5817470042749114,
+              "closure_residual_m": -2.0565041687903296e-05
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.0019524920427573223,
+          "signed_mean": 0.0017668104556405502,
+          "peak_signed": 0.0026663120503860327,
+          "peak_time_s": 1.872637418686832,
+          "terminal_signed": 0.002247760528571646,
+          "terminal_reference": 0.19379827664291369
+        }
+      }
+    },
+    "spread": {
+      "circularity": {
+        "pooled_rms": 0.012140934553253907,
+        "reference_rms_floor": 0.00023508160880861156,
+        "solver_to_mean_rms": 0.012138658429315597
+      },
+      "centroid_y_m": {
+        "pooled_rms": 0.0029802347046855317,
+        "reference_rms_floor": 0.00048050881708643593,
+        "solver_to_mean_rms": 0.002941242963733912
+      },
+      "rise_velocity_m_s": {
+        "pooled_rms": 0.0018379485747140579,
+        "reference_rms_floor": 0.0002166179547741912,
+        "solver_to_mean_rms": 0.0018251387960817895
+      }
+    },
+    "files_sha256": {
+      "TP2D": {
+        "c1g1l7.txt": "4eef7d53ba2766c6250e31ec28c82ce3c16b33f1cc7d6d596fce7efa6c63f6ca",
+        "c1g1l7s.txt": "bff00b6ce66ec3d34f4c8ef318762fc5902dd4445006bb65927d776aa0b1115c"
+      },
+      "FreeLIFE": {
+        "c1g2l3.txt": "d7a5cd18a2d3ce329c2906bf2cfa9762b3cb13d61370ed0d0cf1af9a9b7be4d8",
+        "c1g2l3s.txt": "1c97ab040bce0e23538cea001b1bc203bc9924de8f7db5962cb3668154df1e15"
+      },
+      "MooNMD": {
+        "c1g3l4.txt": "b738b47f3f426bf05f75c7af55125e0bf9074e8bd05f9865d0231ec6fe349c12",
+        "c1g3l4s.txt": "973a74e58202a6e8070adebccb9433219a7f1f1680462d3a5c9d717554582ff6"
+      }
+    },
+    "full_jaccard": {
+      "TP2D": 0.951734931501368,
+      "FreeLIFE": 0.9441616214619416,
+      "MooNMD": 0.9537623259997845
+    }
+  },
+  {
+    "cpd": 16,
+    "width": 1.0,
+    "steps": 427,
+    "errors": {
+      "TP2D": {
+        "area_m2": {
+          "rms": 1.158078759818819e-05,
+          "signed_mean": 4.6293471440213975e-06,
+          "peak_signed": 4.1540849353954856e-05,
+          "peak_time_s": 2.19883,
+          "terminal_signed": 4.540849368961375e-06,
+          "terminal_reference": 0.196345
+        },
+        "circularity": {
+          "rms": 0.012497562877407208,
+          "signed_mean": 0.012116879361023916,
+          "peak_signed": 0.017009346599229702,
+          "peak_time_s": 2.083837127561289,
+          "terminal_signed": 0.01140631239732759,
+          "terminal_reference": 0.920648
+        },
+        "centroid_y_m": {
+          "rms": 0.002809453408689441,
+          "signed_mean": 0.0020665953093854388,
+          "peak_signed": 0.00554160314719887,
+          "peak_time_s": 2.93281,
+          "terminal_signed": 0.005538018025209146,
+          "terminal_reference": 1.08132,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.5000108601291362,
+              "integrated_rise_m": 0.5867997302203679,
+              "closure_residual_m": 4.7427675705091765e-05
+            },
+            "reference": {
+              "initial_height_m": 0.5000252000409711,
+              "integrated_rise_m": 0.5817035224734959,
+              "closure_residual_m": -0.000408722514466886
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.0018383435629058518,
+          "signed_mean": 0.00170441730664613,
+          "peak_signed": 0.0024612273960914755,
+          "peak_time_s": 1.872637418686832,
+          "terminal_signed": 0.0019216359104019254,
+          "terminal_reference": 0.193793
+        }
+      },
+      "FreeLIFE": {
+        "area_m2": {
+          "rms": 1.8238826875749563e-05,
+          "signed_mean": 1.8226671048702965e-05,
+          "peak_signed": 2.0448849361892618e-05,
+          "peak_time_s": 0.01,
+          "terminal_signed": 1.851084936896341e-05,
+          "terminal_reference": 0.19633103
+        },
+        "circularity": {
+          "rms": 0.012660812107331582,
+          "signed_mean": 0.012303193805630936,
+          "peak_signed": 0.016687909932923572,
+          "peak_time_s": 2.083837127561289,
+          "terminal_signed": 0.011897062397327574,
+          "terminal_reference": 0.92015725
+        },
+        "centroid_y_m": {
+          "rms": 0.0036390977317292904,
+          "signed_mean": 0.0028026889984483815,
+          "peak_signed": 0.006985938025209304,
+          "peak_time_s": 3.0,
+          "terminal_signed": 0.006985938025209304,
+          "terminal_reference": 1.07987208,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.5000108601291362,
+              "integrated_rise_m": 0.5867997302203678,
+              "closure_residual_m": 4.742767570520279e-05
+            },
+            "reference": {
+              "initial_height_m": 0.500030918,
+              "integrated_rise_m": 0.58254778088875,
+              "closure_residual_m": -0.002706618888750123
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.0014810299485353913,
+          "signed_mean": 0.0014220566326481124,
+          "peak_signed": 0.0020036979483087913,
+          "peak_time_s": 1.872637418686832,
+          "terminal_signed": 0.0016163959104019132,
+          "terminal_reference": 0.19409824
+        }
+      },
+      "MooNMD": {
+        "circularity": {
+          "rms": 0.012424265719249494,
+          "signed_mean": 0.012036158548977055,
+          "peak_signed": 0.016965124430028733,
+          "peak_time_s": 2.083837127561289,
+          "terminal_signed": 0.011347560774208065,
+          "terminal_reference": 0.9207067516231195
+        },
+        "centroid_y_m": {
+          "rms": 0.002545788373040214,
+          "signed_mean": 0.0018141972712684574,
+          "peak_signed": 0.005111768011825335,
+          "peak_time_s": 2.928635963059133,
+          "terminal_signed": 0.005105090867647988,
+          "terminal_reference": 1.0817529271575612,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.5000108601291362,
+              "integrated_rise_m": 0.5867997302203678,
+              "closure_residual_m": 4.742767570520279e-05
+            },
+            "reference": {
+              "initial_height_m": 0.5000264879243377,
+              "integrated_rise_m": 0.5817470042749114,
+              "closure_residual_m": -2.0565041687903296e-05
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.0018391746730427058,
+          "signed_mean": 0.0016898748981459542,
+          "peak_signed": 0.002476315590647843,
+          "peak_time_s": 1.872637418686832,
+          "terminal_signed": 0.0019163592674882324,
+          "terminal_reference": 0.19379827664291369
+        }
+      }
+    },
+    "spread": {
+      "circularity": {
+        "pooled_rms": 0.012527937044254586,
+        "reference_rms_floor": 0.00023508160880861156,
+        "solver_to_mean_rms": 0.012525731245001477
+      },
+      "centroid_y_m": {
+        "pooled_rms": 0.0030340896051908066,
+        "reference_rms_floor": 0.00048050881708643593,
+        "solver_to_mean_rms": 0.002995798893288582
+      },
+      "rise_velocity_m_s": {
+        "pooled_rms": 0.0017277654394909309,
+        "reference_rms_floor": 0.0002166179547741912,
+        "solver_to_mean_rms": 0.0017141324556663457
+      }
+    },
+    "files_sha256": {
+      "TP2D": {
+        "c1g1l7.txt": "4eef7d53ba2766c6250e31ec28c82ce3c16b33f1cc7d6d596fce7efa6c63f6ca",
+        "c1g1l7s.txt": "bff00b6ce66ec3d34f4c8ef318762fc5902dd4445006bb65927d776aa0b1115c"
+      },
+      "FreeLIFE": {
+        "c1g2l3.txt": "d7a5cd18a2d3ce329c2906bf2cfa9762b3cb13d61370ed0d0cf1af9a9b7be4d8",
+        "c1g2l3s.txt": "1c97ab040bce0e23538cea001b1bc203bc9924de8f7db5962cb3668154df1e15"
+      },
+      "MooNMD": {
+        "c1g3l4.txt": "b738b47f3f426bf05f75c7af55125e0bf9074e8bd05f9865d0231ec6fe349c12",
+        "c1g3l4s.txt": "973a74e58202a6e8070adebccb9433219a7f1f1680462d3a5c9d717554582ff6"
+      }
+    },
+    "full_jaccard": {
+      "TP2D": 0.9515414781229548,
+      "FreeLIFE": 0.9439511444542225,
+      "MooNMD": 0.9535725408578112
+    }
+  },
+  {
+    "cpd": 32,
+    "width": null,
+    "steps": 1349,
+    "errors": {
+      "TP2D": {
+        "area_m2": {
+          "rms": 1.1580787600136144e-05,
+          "signed_mean": 4.629347150499317e-06,
+          "peak_signed": 4.1540849355647946e-05,
+          "peak_time_s": 2.23398,
+          "terminal_signed": 4.540849356832188e-06,
+          "terminal_reference": 0.196345
+        },
+        "circularity": {
+          "rms": 0.0027822606726656584,
+          "signed_mean": 0.0026652243506963525,
+          "peak_signed": 0.004170595308209624,
+          "peak_time_s": 2.0736418993476144,
+          "terminal_signed": 0.0019156027329571002,
+          "terminal_reference": 0.920648
+        },
+        "centroid_y_m": {
+          "rms": 0.0015284320140985341,
+          "signed_mean": 0.001258513921330323,
+          "peak_signed": 0.0025930127810185333,
+          "peak_time_s": 2.99844,
+          "terminal_signed": 0.0025876690935451307,
+          "terminal_reference": 1.08132,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.5000198834741202,
+              "integrated_rise_m": 0.5840074245066638,
+              "closure_residual_m": -0.00011963888723875993
+            },
+            "reference": {
+              "initial_height_m": 0.5000252000409711,
+              "integrated_rise_m": 0.5817035224734959,
+              "closure_residual_m": -0.000408722514466886
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.0008330301484627942,
+          "signed_mean": 0.0007705357970461209,
+          "peak_signed": 0.001370951334061038,
+          "peak_time_s": 0.731641,
+          "terminal_signed": 0.0003734232024829309,
+          "terminal_reference": 0.193793
+        }
+      },
+      "FreeLIFE": {
+        "area_m2": {
+          "rms": 1.823882688226293e-05,
+          "signed_mean": 1.8226671055180985e-05,
+          "peak_signed": 2.0448849362281196e-05,
+          "peak_time_s": 0.01,
+          "terminal_signed": 1.8510849356834225e-05,
+          "terminal_reference": 0.19633103
+        },
+        "circularity": {
+          "rms": 0.002936872782836196,
+          "signed_mean": 0.0028515387953033755,
+          "peak_signed": 0.004062241639326447,
+          "peak_time_s": 1.870109220601943,
+          "terminal_signed": 0.0024063527329570844,
+          "terminal_reference": 0.92015725
+        },
+        "centroid_y_m": {
+          "rms": 0.002374829421807986,
+          "signed_mean": 0.001994607610393265,
+          "peak_signed": 0.004035589093545289,
+          "peak_time_s": 3.0,
+          "terminal_signed": 0.004035589093545289,
+          "terminal_reference": 1.07987208,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.5000198834741202,
+              "integrated_rise_m": 0.5840074245066639,
+              "closure_residual_m": -0.00011963888723887095
+            },
+            "reference": {
+              "initial_height_m": 0.500030918,
+              "integrated_rise_m": 0.58254778088875,
+              "closure_residual_m": -0.002706618888750123
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.0005974271692565547,
+          "signed_mean": 0.0004881751230481031,
+          "peak_signed": 0.0012351365055869035,
+          "peak_time_s": 0.49259316154155713,
+          "terminal_signed": 6.818320248291876e-05,
+          "terminal_reference": 0.19409824
+        }
+      },
+      "MooNMD": {
+        "circularity": {
+          "rms": 0.002714508783963995,
+          "signed_mean": 0.0025845035386494906,
+          "peak_signed": 0.0041258301654372165,
+          "peak_time_s": 2.0736418993476144,
+          "terminal_signed": 0.0018568511098375762,
+          "terminal_reference": 0.9207067516231195
+        },
+        "centroid_y_m": {
+          "rms": 0.0012514015191057988,
+          "signed_mean": 0.0010061158832133414,
+          "peak_signed": 0.0021547419359839726,
+          "peak_time_s": 3.0,
+          "terminal_signed": 0.0021547419359839726,
+          "terminal_reference": 1.0817529271575612,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.5000198834741202,
+              "integrated_rise_m": 0.5840074245066638,
+              "closure_residual_m": -0.00011963888723875993
+            },
+            "reference": {
+              "initial_height_m": 0.5000264879243377,
+              "integrated_rise_m": 0.5817470042749115,
+              "closure_residual_m": -2.056504168801432e-05
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.0008281108941760573,
+          "signed_mean": 0.0007559933885459444,
+          "peak_signed": 0.0016198506916813293,
+          "peak_time_s": 0.6953115,
+          "terminal_signed": 0.0003681465595692379,
+          "terminal_reference": 0.19379827664291369
+        }
+      }
+    },
+    "spread": {
+      "circularity": {
+        "pooled_rms": 0.002812753937066167,
+        "reference_rms_floor": 0.0002350816088086116,
+        "solver_to_mean_rms": 0.002802913011079933
+      },
+      "centroid_y_m": {
+        "pooled_rms": 0.001783435352199648,
+        "reference_rms_floor": 0.00048050881708643604,
+        "solver_to_mean_rms": 0.0017174844780019625
+      },
+      "rise_velocity_m_s": {
+        "pooled_rms": 0.0007608385952063932,
+        "reference_rms_floor": 0.0002166179547741912,
+        "solver_to_mean_rms": 0.0007293504162095781
+      }
+    },
+    "files_sha256": {
+      "TP2D": {
+        "c1g1l7.txt": "4eef7d53ba2766c6250e31ec28c82ce3c16b33f1cc7d6d596fce7efa6c63f6ca",
+        "c1g1l7s.txt": "bff00b6ce66ec3d34f4c8ef318762fc5902dd4445006bb65927d776aa0b1115c"
+      },
+      "FreeLIFE": {
+        "c1g2l3.txt": "d7a5cd18a2d3ce329c2906bf2cfa9762b3cb13d61370ed0d0cf1af9a9b7be4d8",
+        "c1g2l3s.txt": "1c97ab040bce0e23538cea001b1bc203bc9924de8f7db5962cb3668154df1e15"
+      },
+      "MooNMD": {
+        "c1g3l4.txt": "b738b47f3f426bf05f75c7af55125e0bf9074e8bd05f9865d0231ec6fe349c12",
+        "c1g3l4s.txt": "973a74e58202a6e8070adebccb9433219a7f1f1680462d3a5c9d717554582ff6"
+      }
+    },
+    "full_jaccard": {
+      "TP2D": 0.9768060892482936,
+      "FreeLIFE": 0.9691415376285346,
+      "MooNMD": 0.9788654939313076
+    }
+  },
+  {
+    "cpd": 32,
+    "width": 1.0,
+    "steps": 1348,
+    "errors": {
+      "TP2D": {
+        "area_m2": {
+          "rms": 1.1580787594434956e-05,
+          "signed_mean": 4.6293471366999395e-06,
+          "peak_signed": 4.1540849335774954e-05,
+          "peak_time_s": 2.21602,
+          "terminal_signed": 4.540849332240748e-06,
+          "terminal_reference": 0.196345
+        },
+        "circularity": {
+          "rms": 0.003059330464063118,
+          "signed_mean": 0.0029286858607288292,
+          "peak_signed": 0.004447454229762116,
+          "peak_time_s": 2.00156,
+          "terminal_signed": 0.0017422960376634045,
+          "terminal_reference": 0.920648
+        },
+        "centroid_y_m": {
+          "rms": 0.0011570291411015028,
+          "signed_mean": 0.0009174551769083707,
+          "peak_signed": 0.0019986509528080454,
+          "peak_time_s": 2.93477,
+          "terminal_signed": 0.0019867405435591845,
+          "terminal_reference": 1.08132,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.5000199397231865,
+              "integrated_rise_m": 0.5833730601604858,
+              "closure_residual_m": -8.625934011308178e-05
+            },
+            "reference": {
+              "initial_height_m": 0.5000252000409711,
+              "integrated_rise_m": 0.5817035224734959,
+              "closure_residual_m": -0.000408722514466886
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.0006132830100314952,
+          "signed_mean": 0.0005583738083578513,
+          "peak_signed": 0.000841181087837789,
+          "peak_time_s": 1.59023,
+          "terminal_signed": -5.525608058903897e-05,
+          "terminal_reference": 0.193793
+        }
+      },
+      "FreeLIFE": {
+        "area_m2": {
+          "rms": 1.823882686858509e-05,
+          "signed_mean": 1.822667104138146e-05,
+          "peak_signed": 2.044884936219793e-05,
+          "peak_time_s": 0.01,
+          "terminal_signed": 1.8510849332242785e-05,
+          "terminal_reference": 0.19633103
+        },
+        "circularity": {
+          "rms": 0.003259160251091526,
+          "signed_mean": 0.0031150003053358522,
+          "peak_signed": 0.004754129880479407,
+          "peak_time_s": 1.7117363716619802,
+          "terminal_signed": 0.0022330460376633887,
+          "terminal_reference": 0.92015725
+        },
+        "centroid_y_m": {
+          "rms": 0.0020008066213782665,
+          "signed_mean": 0.0016535488659713113,
+          "peak_signed": 0.0034346605435593425,
+          "peak_time_s": 3.0,
+          "terminal_signed": 0.0034346605435593425,
+          "terminal_reference": 1.07987208,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.5000199397231865,
+              "integrated_rise_m": 0.583373060160486,
+              "closure_residual_m": -8.62593401131928e-05
+            },
+            "reference": {
+              "initial_height_m": 0.500030918,
+              "integrated_rise_m": 0.58254778088875,
+              "closure_residual_m": -0.002706618888750123
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.0003990385425572833,
+          "signed_mean": 0.0002760131343598334,
+          "peak_signed": 0.0008183008694857552,
+          "peak_time_s": 0.43011074488852574,
+          "terminal_signed": -0.00036049608058905114,
+          "terminal_reference": 0.19409824
+        }
+      },
+      "MooNMD": {
+        "circularity": {
+          "rms": 0.0029902391626084775,
+          "signed_mean": 0.0028479650486819704,
+          "peak_signed": 0.004415703155131512,
+          "peak_time_s": 2.0016794811532237,
+          "terminal_signed": 0.0016835444145438805,
+          "terminal_reference": 0.9207067516231195
+        },
+        "centroid_y_m": {
+          "rms": 0.0008853546223889431,
+          "signed_mean": 0.0006650571387913886,
+          "peak_signed": 0.001569327088309258,
+          "peak_time_s": 2.939113,
+          "terminal_signed": 0.0015538133859980263,
+          "terminal_reference": 1.0817529271575612,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.5000199397231865,
+              "integrated_rise_m": 0.583373060160486,
+              "closure_residual_m": -8.62593401131928e-05
+            },
+            "reference": {
+              "initial_height_m": 0.5000264879243377,
+              "integrated_rise_m": 0.5817470042749114,
+              "closure_residual_m": -2.0565041687903296e-05
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.000609554691950735,
+          "signed_mean": 0.0005438313998576749,
+          "peak_signed": 0.0010808055727556387,
+          "peak_time_s": 0.6955236498301799,
+          "terminal_signed": -6.053272350273198e-05,
+          "terminal_reference": 0.19379827664291369
+        }
+      }
+    },
+    "spread": {
+      "circularity": {
+        "pooled_rms": 0.003105004491689562,
+        "reference_rms_floor": 0.00023508160880861162,
+        "solver_to_mean_rms": 0.0030960926230673893
+      },
+      "centroid_y_m": {
+        "pooled_rms": 0.0014289619048916435,
+        "reference_rms_floor": 0.000480508817086436,
+        "solver_to_mean_rms": 0.0013457501262618351
+      },
+      "rise_velocity_m_s": {
+        "pooled_rms": 0.0005498195859609122,
+        "reference_rms_floor": 0.0002166179547741912,
+        "solver_to_mean_rms": 0.0005053496203379159
+      }
+    },
+    "files_sha256": {
+      "TP2D": {
+        "c1g1l7.txt": "4eef7d53ba2766c6250e31ec28c82ce3c16b33f1cc7d6d596fce7efa6c63f6ca",
+        "c1g1l7s.txt": "bff00b6ce66ec3d34f4c8ef318762fc5902dd4445006bb65927d776aa0b1115c"
+      },
+      "FreeLIFE": {
+        "c1g2l3.txt": "d7a5cd18a2d3ce329c2906bf2cfa9762b3cb13d61370ed0d0cf1af9a9b7be4d8",
+        "c1g2l3s.txt": "1c97ab040bce0e23538cea001b1bc203bc9924de8f7db5962cb3668154df1e15"
+      },
+      "MooNMD": {
+        "c1g3l4.txt": "b738b47f3f426bf05f75c7af55125e0bf9074e8bd05f9865d0231ec6fe349c12",
+        "c1g3l4s.txt": "973a74e58202a6e8070adebccb9433219a7f1f1680462d3a5c9d717554582ff6"
+      }
+    },
+    "full_jaccard": {
+      "TP2D": 0.9805842318844582,
+      "FreeLIFE": 0.9731248112234864,
+      "MooNMD": 0.9823724488485162
+    }
+  },
+  {
+    "cpd": 48,
+    "width": null,
+    "steps": 2894,
+    "errors": {
+      "TP2D": {
+        "area_m2": {
+          "rms": 1.1580787601401467e-05,
+          "signed_mean": 4.6293471536486055e-06,
+          "peak_signed": 4.154084936008884e-05,
+          "peak_time_s": 2.2332,
+          "terminal_signed": 4.540849358442012e-06,
+          "terminal_reference": 0.196345
+        },
+        "circularity": {
+          "rms": 0.001212462794797141,
+          "signed_mean": 0.001111082046335423,
+          "peak_signed": 0.001994498791618171,
+          "peak_time_s": 2.22695,
+          "terminal_signed": 0.0005591040078718468,
+          "terminal_reference": 0.920648
+        },
+        "centroid_y_m": {
+          "rms": 0.0011575838874044195,
+          "signed_mean": 0.000986660700579219,
+          "peak_signed": 0.0019042652706495744,
+          "peak_time_s": 2.99746,
+          "terminal_signed": 0.0018955487947127647,
+          "terminal_reference": 1.08132,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.5000235097307548,
+              "integrated_rise_m": 0.5832394369705236,
+              "closure_residual_m": -4.739790656560494e-05
+            },
+            "reference": {
+              "initial_height_m": 0.5000252000409711,
+              "integrated_rise_m": 0.5817035224734959,
+              "closure_residual_m": -0.000408722514466886
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.0005595238057109646,
+          "signed_mean": 0.0005136837782701513,
+          "peak_signed": 0.0010026744054978665,
+          "peak_time_s": 0.619531,
+          "terminal_signed": 0.00026146827112957793,
+          "terminal_reference": 0.193793
+        }
+      },
+      "FreeLIFE": {
+        "area_m2": {
+          "rms": 1.8238826885388883e-05,
+          "signed_mean": 1.822667105833006e-05,
+          "peak_signed": 2.0448849362419974e-05,
+          "peak_time_s": 0.01,
+          "terminal_signed": 1.8510849358444048e-05,
+          "terminal_reference": 0.19633103
+        },
+        "circularity": {
+          "rms": 0.0013490570841736078,
+          "signed_mean": 0.0012973964909424444,
+          "peak_signed": 0.001966399470025193,
+          "peak_time_s": 1.721875,
+          "terminal_signed": 0.001049854007871831,
+          "terminal_reference": 0.92015725
+        },
+        "centroid_y_m": {
+          "rms": 0.002005611767157437,
+          "signed_mean": 0.0017227543896421607,
+          "peak_signed": 0.0033434687947129227,
+          "peak_time_s": 3.0,
+          "terminal_signed": 0.0033434687947129227,
+          "terminal_reference": 1.07987208,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.5000235097307548,
+              "integrated_rise_m": 0.5832394369705237,
+              "closure_residual_m": -4.7397906565715964e-05
+            },
+            "reference": {
+              "initial_height_m": 0.500030918,
+              "integrated_rise_m": 0.58254778088875,
+              "closure_residual_m": -0.002706618888750123
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.00043656860557105735,
+          "signed_mean": 0.00023132310427213335,
+          "peak_signed": 0.0009584945778207954,
+          "peak_time_s": 0.4515429714252623,
+          "terminal_signed": -4.3771728870434234e-05,
+          "terminal_reference": 0.19409824
+        }
+      },
+      "MooNMD": {
+        "circularity": {
+          "rms": 0.001154158629978653,
+          "signed_mean": 0.0010303612342885612,
+          "peak_signed": 0.0019436771183318768,
+          "peak_time_s": 2.1403985658834257,
+          "terminal_signed": 0.0005003523847523228,
+          "terminal_reference": 0.9207067516231195
+        },
+        "centroid_y_m": {
+          "rms": 0.0008778361219449431,
+          "signed_mean": 0.0007342626624622363,
+          "peak_signed": 0.0014633534446462093,
+          "peak_time_s": 2.996660738935661,
+          "terminal_signed": 0.0014626216371516065,
+          "terminal_reference": 1.0817529271575612,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.5000235097307548,
+              "integrated_rise_m": 0.5832394369705236,
+              "closure_residual_m": -4.739790656560494e-05
+            },
+            "reference": {
+              "initial_height_m": 0.5000264879243377,
+              "integrated_rise_m": 0.5817470042749115,
+              "closure_residual_m": -2.056504168801432e-05
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.0005527284890771965,
+          "signed_mean": 0.0004991413697699749,
+          "peak_signed": 0.0012530230368913708,
+          "peak_time_s": 0.6953115,
+          "terminal_signed": 0.0002561916282158849,
+          "terminal_reference": 0.19379827664291369
+        }
+      }
+    },
+    "spread": {
+      "circularity": {
+        "pooled_rms": 0.001241249798694914,
+        "reference_rms_floor": 0.00023508160880861154,
+        "solver_to_mean_rms": 0.001218785337932861
+      },
+      "centroid_y_m": {
+        "pooled_rms": 0.0014298106254477712,
+        "reference_rms_floor": 0.000480508817086436,
+        "solver_to_mean_rms": 0.001346651291665938
+      },
+      "rise_velocity_m_s": {
+        "pooled_rms": 0.0005193482515503121,
+        "reference_rms_floor": 0.0002166179547741912,
+        "solver_to_mean_rms": 0.0004720161735129561
+      }
+    },
+    "files_sha256": {
+      "TP2D": {
+        "c1g1l7.txt": "4eef7d53ba2766c6250e31ec28c82ce3c16b33f1cc7d6d596fce7efa6c63f6ca",
+        "c1g1l7s.txt": "bff00b6ce66ec3d34f4c8ef318762fc5902dd4445006bb65927d776aa0b1115c"
+      },
+      "FreeLIFE": {
+        "c1g2l3.txt": "d7a5cd18a2d3ce329c2906bf2cfa9762b3cb13d61370ed0d0cf1af9a9b7be4d8",
+        "c1g2l3s.txt": "1c97ab040bce0e23538cea001b1bc203bc9924de8f7db5962cb3668154df1e15"
+      },
+      "MooNMD": {
+        "c1g3l4.txt": "b738b47f3f426bf05f75c7af55125e0bf9074e8bd05f9865d0231ec6fe349c12",
+        "c1g3l4s.txt": "973a74e58202a6e8070adebccb9433219a7f1f1680462d3a5c9d717554582ff6"
+      }
+    },
+    "full_jaccard": {
+      "TP2D": 0.9832544410682383,
+      "FreeLIFE": 0.9755056217456934,
+      "MooNMD": 0.9853170943565195
+    }
+  },
+  {
+    "cpd": 48,
+    "width": 1.0,
+    "steps": 2893,
+    "errors": {
+      "TP2D": {
+        "area_m2": {
+          "rms": 1.1580787601631794e-05,
+          "signed_mean": 4.629347154452613e-06,
+          "peak_signed": 4.1540849360616194e-05,
+          "peak_time_s": 2.23359,
+          "terminal_signed": 4.540849355111343e-06,
+          "terminal_reference": 0.196345
+        },
+        "circularity": {
+          "rms": 0.0013966404598771002,
+          "signed_mean": 0.0013044207678507527,
+          "peak_signed": 0.0021548813300353853,
+          "peak_time_s": 1.76816,
+          "terminal_signed": 0.0002860660090283629,
+          "terminal_reference": 0.920648
+        },
+        "centroid_y_m": {
+          "rms": 0.0006126557592297165,
+          "signed_mean": 0.0005030458182320213,
+          "peak_signed": 0.0010003985939195381,
+          "peak_time_s": 2.83672,
+          "terminal_signed": 0.0009807326854829324,
+          "terminal_reference": 1.08132,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.500023537330135,
+              "integrated_rise_m": 0.582310161863866,
+              "closure_residual_m": -3.2966508518028625e-05
+            },
+            "reference": {
+              "initial_height_m": 0.5000252000409711,
+              "integrated_rise_m": 0.5817035224734959,
+              "closure_residual_m": -0.000408722514466886
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.0002586919220823364,
+          "signed_mean": 0.0002028894282174059,
+          "peak_signed": 0.0004075910066054511,
+          "peak_time_s": 1.73613,
+          "terminal_signed": -0.0003007512206029128,
+          "terminal_reference": 0.193793
+        }
+      },
+      "FreeLIFE": {
+        "area_m2": {
+          "rms": 1.8238826886191643e-05,
+          "signed_mean": 1.8226671059134172e-05,
+          "peak_signed": 2.044884936244773e-05,
+          "peak_time_s": 0.01,
+          "terminal_signed": 1.851084935511338e-05,
+          "terminal_reference": 0.19633103
+        },
+        "circularity": {
+          "rms": 0.0016446347632123387,
+          "signed_mean": 0.0014907352124577753,
+          "peak_signed": 0.0027979336174497327,
+          "peak_time_s": 1.5349739228172978,
+          "terminal_signed": 0.0007768160090283471,
+          "terminal_reference": 0.92015725
+        },
+        "centroid_y_m": {
+          "rms": 0.001459957452145068,
+          "signed_mean": 0.0012391395072949636,
+          "peak_signed": 0.0024286526854830903,
+          "peak_time_s": 3.0,
+          "terminal_signed": 0.0024286526854830903,
+          "terminal_reference": 1.07987208,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.500023537330135,
+              "integrated_rise_m": 0.582310161863866,
+              "closure_residual_m": -3.2966508518028625e-05
+            },
+            "reference": {
+              "initial_height_m": 0.500030918,
+              "integrated_rise_m": 0.58254778088875,
+              "closure_residual_m": -0.002706618888750123
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.0003608277532802377,
+          "signed_mean": -7.947124578061214e-05,
+          "peak_signed": 0.0008276172018642051,
+          "peak_time_s": 0.01414648456089807,
+          "terminal_signed": -0.000605991220602925,
+          "terminal_reference": 0.19409824
+        }
+      },
+      "MooNMD": {
+        "circularity": {
+          "rms": 0.0013318392736482595,
+          "signed_mean": 0.0012236999558038928,
+          "peak_signed": 0.0021595274049226454,
+          "peak_time_s": 1.7682044483262938,
+          "terminal_signed": 0.0002273143859088389,
+          "terminal_reference": 0.9207067516231195
+        },
+        "centroid_y_m": {
+          "rms": 0.0003395191872533001,
+          "signed_mean": 0.00025064778011503854,
+          "peak_signed": 0.0005904970642180984,
+          "peak_time_s": 2.726981,
+          "terminal_signed": 0.0005478055279217742,
+          "terminal_reference": 1.0817529271575612,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.500023537330135,
+              "integrated_rise_m": 0.582310161863866,
+              "closure_residual_m": -3.2966508518028625e-05
+            },
+            "reference": {
+              "initial_height_m": 0.5000264879243377,
+              "integrated_rise_m": 0.5817470042749114,
+              "closure_residual_m": -2.0565041687903296e-05
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.0002523247186069186,
+          "signed_mean": 0.00018834701971722954,
+          "peak_signed": 0.0005849592391282132,
+          "peak_time_s": 0.6953115,
+          "terminal_signed": -0.0003060278635166058,
+          "terminal_reference": 0.19379827664291369
+        }
+      }
+    },
+    "spread": {
+      "circularity": {
+        "pooled_rms": 0.0014639243980210802,
+        "reference_rms_floor": 0.00023508160880861156,
+        "solver_to_mean_rms": 0.0014449260466616745
+      },
+      "centroid_y_m": {
+        "pooled_rms": 0.0009348968071226535,
+        "reference_rms_floor": 0.00048050881708643604,
+        "solver_to_mean_rms": 0.0008019621666078298
+      },
+      "rise_velocity_m_s": {
+        "pooled_rms": 0.00029483664500192766,
+        "reference_rms_floor": 0.00021661795477419122,
+        "solver_to_mean_rms": 0.00020001327182324476
+      }
+    },
+    "files_sha256": {
+      "TP2D": {
+        "c1g1l7.txt": "4eef7d53ba2766c6250e31ec28c82ce3c16b33f1cc7d6d596fce7efa6c63f6ca",
+        "c1g1l7s.txt": "bff00b6ce66ec3d34f4c8ef318762fc5902dd4445006bb65927d776aa0b1115c"
+      },
+      "FreeLIFE": {
+        "c1g2l3.txt": "d7a5cd18a2d3ce329c2906bf2cfa9762b3cb13d61370ed0d0cf1af9a9b7be4d8",
+        "c1g2l3s.txt": "1c97ab040bce0e23538cea001b1bc203bc9924de8f7db5962cb3668154df1e15"
+      },
+      "MooNMD": {
+        "c1g3l4.txt": "b738b47f3f426bf05f75c7af55125e0bf9074e8bd05f9865d0231ec6fe349c12",
+        "c1g3l4s.txt": "973a74e58202a6e8070adebccb9433219a7f1f1680462d3a5c9d717554582ff6"
+      }
+    },
+    "full_jaccard": {
+      "TP2D": 0.9883586559546007,
+      "FreeLIFE": 0.9817760949136056,
+      "MooNMD": 0.9898922913991973
+    }
+  },
+  {
+    "cpd": 64,
+    "width": null,
+    "steps": 5031,
+    "errors": {
+      "TP2D": {
+        "area_m2": {
+          "rms": 1.1580787603289322e-05,
+          "signed_mean": 4.629347158266891e-06,
+          "peak_signed": 4.154084936655589e-05,
+          "peak_time_s": 2.2332,
+          "terminal_signed": 4.5408493655196835e-06,
+          "terminal_reference": 0.196345
+        },
+        "circularity": {
+          "rms": 0.0006790835400029718,
+          "signed_mean": 0.0005728886572851171,
+          "peak_signed": 0.0012271069916617305,
+          "peak_time_s": 2.17363,
+          "terminal_signed": 0.00015219985549352888,
+          "terminal_reference": 0.920648
+        },
+        "centroid_y_m": {
+          "rms": 0.0009593863348053731,
+          "signed_mean": 0.0008302726605119711,
+          "peak_signed": 0.0015502585400923863,
+          "peak_time_s": 2.99844,
+          "terminal_signed": 0.0015429212308128992,
+          "terminal_reference": 1.08132,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.5000248891979417,
+              "integrated_rise_m": 0.5828617258787006,
+              "closure_residual_m": -2.3693845829342308e-05
+            },
+            "reference": {
+              "initial_height_m": 0.5000252000409711,
+              "integrated_rise_m": 0.581703522473496,
+              "closure_residual_m": -0.00040872251446699703
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.0004258127096858379,
+          "signed_mean": 0.000387358998396194,
+          "peak_signed": 0.0008017542131783517,
+          "peak_time_s": 0.619531,
+          "terminal_signed": 0.00019861269620971567,
+          "terminal_reference": 0.193793
+        }
+      },
+      "FreeLIFE": {
+        "area_m2": {
+          "rms": 1.8238826889962447e-05,
+          "signed_mean": 1.8226671062948416e-05,
+          "peak_signed": 2.044884936244773e-05,
+          "peak_time_s": 0.01,
+          "terminal_signed": 1.851084936552172e-05,
+          "terminal_reference": 0.19633103
+        },
+        "circularity": {
+          "rms": 0.0008054721191985193,
+          "signed_mean": 0.0007592031018921395,
+          "peak_signed": 0.001285789236856405,
+          "peak_time_s": 1.613678778207775,
+          "terminal_signed": 0.0006429498554935131,
+          "terminal_reference": 0.92015725
+        },
+        "centroid_y_m": {
+          "rms": 0.0018075512097954743,
+          "signed_mean": 0.0015663663495749118,
+          "peak_signed": 0.002990841230813057,
+          "peak_time_s": 3.0,
+          "terminal_signed": 0.002990841230813057,
+          "terminal_reference": 1.07987208,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.5000248891979417,
+              "integrated_rise_m": 0.5828617258787006,
+              "closure_residual_m": -2.3693845829342308e-05
+            },
+            "reference": {
+              "initial_height_m": 0.500030918,
+              "integrated_rise_m": 0.5825477808887499,
+              "closure_residual_m": -0.002706618888750012
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.0003958417899582092,
+          "signed_mean": 0.00010499832439817622,
+          "peak_signed": 0.0008346419325019764,
+          "peak_time_s": 0.014984675251125162,
+          "terminal_signed": -0.0001066273037902965,
+          "terminal_reference": 0.19409824
+        }
+      },
+      "MooNMD": {
+        "circularity": {
+          "rms": 0.0006348185453568794,
+          "signed_mean": 0.000492167845238256,
+          "peak_signed": 0.0011608218570633433,
+          "peak_time_s": 2.173198021170447,
+          "terminal_signed": 9.34482323740049e-05,
+          "terminal_reference": 0.9207067516231195
+        },
+        "centroid_y_m": {
+          "rms": 0.0006787590633851551,
+          "signed_mean": 0.0005778746223949884,
+          "peak_signed": 0.001109994073251741,
+          "peak_time_s": 3.0,
+          "terminal_signed": 0.001109994073251741,
+          "terminal_reference": 1.0817529271575612,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.5000248891979417,
+              "integrated_rise_m": 0.5828617258787006,
+              "closure_residual_m": -2.3693845829342308e-05
+            },
+            "reference": {
+              "initial_height_m": 0.5000264879243377,
+              "integrated_rise_m": 0.5817470042749115,
+              "closure_residual_m": -2.056504168801432e-05
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.000418551622004727,
+          "signed_mean": 0.0003728165898960178,
+          "peak_signed": 0.0010403978531790814,
+          "peak_time_s": 0.6953115,
+          "terminal_signed": 0.00019333605329602266,
+          "terminal_reference": 0.19379827664291369
+        }
+      }
+    },
+    "spread": {
+      "circularity": {
+        "pooled_rms": 0.0007101488986210677,
+        "reference_rms_floor": 0.00023508160880861156,
+        "solver_to_mean_rms": 0.0006701105098509274
+      },
+      "centroid_y_m": {
+        "pooled_rms": 0.0012447727210983626,
+        "reference_rms_floor": 0.00048050881708643604,
+        "solver_to_mean_rms": 0.0011482902089162018
+      },
+      "rise_velocity_m_s": {
+        "pooled_rms": 0.0004135991000514477,
+        "reference_rms_floor": 0.00021661795477419122,
+        "solver_to_mean_rms": 0.00035233631267982314
+      }
+    },
+    "files_sha256": {
+      "TP2D": {
+        "c1g1l7.txt": "4eef7d53ba2766c6250e31ec28c82ce3c16b33f1cc7d6d596fce7efa6c63f6ca",
+        "c1g1l7s.txt": "bff00b6ce66ec3d34f4c8ef318762fc5902dd4445006bb65927d776aa0b1115c"
+      },
+      "FreeLIFE": {
+        "c1g2l3.txt": "d7a5cd18a2d3ce329c2906bf2cfa9762b3cb13d61370ed0d0cf1af9a9b7be4d8",
+        "c1g2l3s.txt": "1c97ab040bce0e23538cea001b1bc203bc9924de8f7db5962cb3668154df1e15"
+      },
+      "MooNMD": {
+        "c1g3l4.txt": "b738b47f3f426bf05f75c7af55125e0bf9074e8bd05f9865d0231ec6fe349c12",
+        "c1g3l4s.txt": "973a74e58202a6e8070adebccb9433219a7f1f1680462d3a5c9d717554582ff6"
+      }
+    },
+    "full_jaccard": {
+      "TP2D": 0.9865174922439782,
+      "FreeLIFE": 0.978712149293133,
+      "MooNMD": 0.9885825699929085
+    }
+  },
+  {
+    "cpd": 64,
+    "width": 1.0,
+    "steps": 5029,
+    "errors": {
+      "TP2D": {
+        "area_m2": {
+          "rms": 1.1580787603074301e-05,
+          "signed_mean": 4.629347157822102e-06,
+          "peak_signed": 4.15408493656122e-05,
+          "peak_time_s": 2.23359,
+          "terminal_signed": 4.540849364770283e-06,
+          "terminal_reference": 0.196345
+        },
+        "circularity": {
+          "rms": 0.0008070916924890944,
+          "signed_mean": 0.0007177843085582339,
+          "peak_signed": 0.001342072100319558,
+          "peak_time_s": 1.79395,
+          "terminal_signed": -8.551899102204885e-05,
+          "terminal_reference": 0.920648
+        },
+        "centroid_y_m": {
+          "rms": 0.0003159619423831218,
+          "signed_mean": 0.00026962317949591876,
+          "peak_signed": 0.0004969618404290221,
+          "peak_time_s": 2.5293,
+          "terminal_signed": 0.0004179407047155692,
+          "terminal_reference": 1.08132,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.5000249045940149,
+              "integrated_rise_m": 0.5817308909478198,
+              "closure_residual_m": -1.7854837119135603e-05
+            },
+            "reference": {
+              "initial_height_m": 0.5000252000409711,
+              "integrated_rise_m": 0.5817035224734959,
+              "closure_residual_m": -0.000408722514466886
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.0001485985454450751,
+          "signed_mean": 9.153335894300144e-06,
+          "peak_signed": -0.0004385215364068884,
+          "peak_time_s": 3.0,
+          "terminal_signed": -0.0004385215364068884,
+          "terminal_reference": 0.193793
+        }
+      },
+      "FreeLIFE": {
+        "area_m2": {
+          "rms": 1.8238826889519225e-05,
+          "signed_mean": 1.8226671062503635e-05,
+          "peak_signed": 2.0448849362475485e-05,
+          "peak_time_s": 0.01,
+          "terminal_signed": 1.851084936477232e-05,
+          "terminal_reference": 0.19633103
+        },
+        "circularity": {
+          "rms": 0.0011182505325284143,
+          "signed_mean": 0.0009040987531652573,
+          "peak_signed": 0.002149067202102839,
+          "peak_time_s": 1.5375,
+          "terminal_signed": 0.0004052310089779354,
+          "terminal_reference": 0.92015725
+        },
+        "centroid_y_m": {
+          "rms": 0.0011639153148621493,
+          "signed_mean": 0.0010057168685588594,
+          "peak_signed": 0.0018682977441937254,
+          "peak_time_s": 2.986644547806686,
+          "terminal_signed": 0.0018658607047157272,
+          "terminal_reference": 1.07987208,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.5000249045940149,
+              "integrated_rise_m": 0.5817308909478199,
+              "closure_residual_m": -1.7854837119246625e-05
+            },
+            "reference": {
+              "initial_height_m": 0.500030918,
+              "integrated_rise_m": 0.58254778088875,
+              "closure_residual_m": -0.002706618888750123
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.00048338672897586273,
+          "signed_mean": -0.00027320733810371774,
+          "peak_signed": 0.0008331777491616989,
+          "peak_time_s": 0.014346210323196008,
+          "terminal_signed": -0.0007437615364069006,
+          "terminal_reference": 0.19409824
+        }
+      },
+      "MooNMD": {
+        "circularity": {
+          "rms": 0.0007481426714279889,
+          "signed_mean": 0.0006370634965113731,
+          "peak_signed": 0.0013435131768320119,
+          "peak_time_s": 1.7616847916073926,
+          "terminal_signed": -0.00014427061414157283,
+          "terminal_reference": 0.9207067516231195
+        },
+        "centroid_y_m": {
+          "rms": 5.1898798797883095e-05,
+          "signed_mean": 1.7225141378935836e-05,
+          "peak_signed": 0.0001081153766983034,
+          "peak_time_s": 2.395355013912964,
+          "terminal_signed": -1.4986452845588971e-05,
+          "terminal_reference": 1.0817529271575612,
+          "kinematic_balance": {
+            "numerical": {
+              "initial_height_m": 0.5000249045940149,
+              "integrated_rise_m": 0.5817308909478198,
+              "closure_residual_m": -1.7854837119135603e-05
+            },
+            "reference": {
+              "initial_height_m": 0.5000264879243377,
+              "integrated_rise_m": 0.5817470042749114,
+              "closure_residual_m": -2.0565041687903296e-05
+            }
+          }
+        },
+        "rise_velocity_m_s": {
+          "rms": 0.0001402468444071894,
+          "signed_mean": -5.38907260587609e-06,
+          "peak_signed": -0.0004437981793205814,
+          "peak_time_s": 3.0,
+          "terminal_signed": -0.0004437981793205814,
+          "terminal_reference": 0.19379827664291369
+        }
+      }
+    },
+    "spread": {
+      "circularity": {
+        "pooled_rms": 0.0009058327127375489,
+        "reference_rms_floor": 0.00023508160880861167,
+        "solver_to_mean_rms": 0.0008747968567990064
+      },
+      "centroid_y_m": {
+        "pooled_rms": 0.0006969515273727996,
+        "reference_rms_floor": 0.00048050881708643604,
+        "solver_to_mean_rms": 0.0005048293852476015
+      },
+      "rise_velocity_m_s": {
+        "pooled_rms": 0.0003029925383154678,
+        "reference_rms_floor": 0.0002166179547741912,
+        "solver_to_mean_rms": 0.00021185169327691625
+      }
+    },
+    "files_sha256": {
+      "TP2D": {
+        "c1g1l7.txt": "4eef7d53ba2766c6250e31ec28c82ce3c16b33f1cc7d6d596fce7efa6c63f6ca",
+        "c1g1l7s.txt": "bff00b6ce66ec3d34f4c8ef318762fc5902dd4445006bb65927d776aa0b1115c"
+      },
+      "FreeLIFE": {
+        "c1g2l3.txt": "d7a5cd18a2d3ce329c2906bf2cfa9762b3cb13d61370ed0d0cf1af9a9b7be4d8",
+        "c1g2l3s.txt": "1c97ab040bce0e23538cea001b1bc203bc9924de8f7db5962cb3668154df1e15"
+      },
+      "MooNMD": {
+        "c1g3l4.txt": "b738b47f3f426bf05f75c7af55125e0bf9074e8bd05f9865d0231ec6fe349c12",
+        "c1g3l4s.txt": "973a74e58202a6e8070adebccb9433219a7f1f1680462d3a5c9d717554582ff6"
+      }
+    },
+    "full_jaccard": {
+      "TP2D": 0.9923657608559059,
+      "FreeLIFE": 0.9865070185060117,
+      "MooNMD": 0.993675591796899
+    }
+  }
+]
