@@ -90,3 +90,25 @@ python -m pytest -q tests/test_hysing_restricted_transport.py tests/test_mac_str
 ```
 
 [Eight matched replays, local and accumulated contributions and gas inventories](artifacts/leg_hysing/restricted_skirt_spline_evolving.json)
+
+## Continuous and piecewise-constant speeds on the same face
+
+Use the same accepted fine-grid trajectory, projected coarse MAC speeds and bicubic stream function as the preceding replay. At each time step integrate the continuous face-normal quadratic against each donor's PLIC plane or integrate its two half-face means. The continuous-face calculation has an independent [analytic flux control](HYSING-REVERSING-VORTEX.md#integrating-a-continuous-quadratic-face-profile). The evolving Hysing reference is the area restriction of the fine-grid result. At each resolution the controls have identical fine gas inventories, accepted steps, fine transfers and projection corrections. The skirt cut lies at y = 0.8125 m and the window ends at 2.5 s. The overlap in this comparison uses both PLIC reconstructions on the coarse grid.
+
+| Fine cells/diameter | Normal speed | Steps | Excess (cm²) | Skirt Jaccard | Local transfer (cm²) | Accumulated state (cm²) |
+|---:|---|---:|---:|---:|---:|---:|
+| 16 | Half-face means | 101 | +1.51948 | 0.705431 | +0.35811 | +1.16136 |
+| 16 | Continuous | 101 | +2.78093 | 0.691595 | +1.79049 | +0.99044 |
+| 32 | Half-face means | 400 | -3.81220 | 0.193839 | -5.94292 | +2.13072 |
+| 32 | Continuous | 400 | -3.81220 | 0.191025 | -6.73423 | +2.92203 |
+
+At the lower resolution the continuous profile increases the terminal area discrepancy and reduces the skirt overlap. Local flux accuracy alone does not establish improved transport of the evolving interface.
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+for n in 16 32; do
+  python scripts/verify_hysing_restricted_transport.py --cpd "$n" --exact-disc --split-error --quadratic-velocity
+done
+```
+
+[Paired runs and the complete skirt budgets](artifacts/leg_hysing/restricted_skirt_quadratic_evolving.json)

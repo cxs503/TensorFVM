@@ -44,10 +44,10 @@ def skirt_transfer(ledger, row, area):
                 bounds=float(ledger["gas_bounds_change"][:row].sum())*area)
 
 
-def replay(solver, end, *, split_error=False, half_face_velocities=False, linear_velocity=False, spline_velocity=False):
+def replay(solver, end, *, split_error=False, half_face_velocities=False, linear_velocity=False, spline_velocity=False, quadratic_velocity=False):
     """Compare coarse PLIC transport to the restricted fine phase at matched times."""
-    if sum((linear_velocity, half_face_velocities, spline_velocity)) > 1:
-        raise ValueError("choose one source for half-face speeds")
+    if sum((linear_velocity, half_face_velocities, spline_velocity, quadratic_velocity)) > 1:
+        raise ValueError("choose one face velocity profile")
     start = solver.time
     if end <= start:
         raise ValueError("end must be later than the saved state")
@@ -67,10 +67,11 @@ def replay(solver, end, *, split_error=False, half_face_velocities=False, linear
             v = torch.stack((solver.v[::2, ::2], solver.v[::2, 1::2]), dim=-1)
         else:
             u, v = coarsen_faces(solver.u, solver.v)
-            if spline_velocity:
+            if spline_velocity or quadratic_velocity:
                 U, V, _, correction = compatible_fluxes(u.numpy(), v.numpy(), dx)
                 field = MACStreamFunction(U, V, dx, dy)
-                u, v = (torch.from_numpy(a) for a in field.half_face_means())
+                samples = field.quadratic_face_samples() if quadratic_velocity else field.half_face_means()
+                u, v = (torch.from_numpy(a) for a in samples)
                 peak_speed_correction = max(peak_speed_correction, correction)
             elif linear_velocity:
                 u, v = linear_half_face_velocities(u, v)
@@ -79,7 +80,7 @@ def replay(solver, end, *, split_error=False, half_face_velocities=False, linear
         solver.step(dt)
         order = "xy" if solver.plic_flux_ledger["first_axis"] == 1 else "yx"
         options = dict(order=order, split_compression=True, conservative_bounds=True, reconstruction=method,
-                       half_face_velocities=half_face_velocities or linear_velocity or spline_velocity)
+                       quadratic_face_flux=quadratic_velocity, half_face_velocities=half_face_velocities or linear_velocity or spline_velocity)
         coarse_ledger = {} if split_error else None
         coarse = advect_plic(coarse, u, v, dt, dx, dy, flux_ledger=coarse_ledger, **options)
         if split_error:
@@ -104,8 +105,9 @@ def replay(solver, end, *, split_error=False, half_face_velocities=False, linear
         result[name] = dict(skirt_m2=float(gas[:row].sum())*dx*dy, skirt_occupancy=gas_occupancy(gas[:row]),
                             gas_drift_m2=float(gas.sum())*dx*dy-initial,
                             gas_loops=interface_geometry(alpha, dx, dy)["gas_loops"])
-    if spline_velocity:
-        result["bicubic_half_face_velocities"] = True
+    if spline_velocity or quadratic_velocity:
+        profile = "bicubic_quadratic_face_velocities" if quadratic_velocity else "bicubic_half_face_velocities"
+        result[profile] = True
         result["peak_speed_correction_m_s"] = peak_speed_correction
     if linear_velocity:
         result["linear_half_face_velocities"] = True
@@ -127,6 +129,7 @@ if __name__ == "__main__":
     parser.add_argument("--end", type=float, default=2.5)
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--compare-profiles", action="store_true", help="replay all four profiles from the same warm state")
+    source.add_argument("--quadratic-velocity", action="store_true", help="integrate the continuous quadratic face speed against donor PLIC planes")
     source.add_argument("--spline-velocity", action="store_true", help="integrate a bicubic stream function on coarse half faces")
     source.add_argument("--linear-velocity", action="store_true", help="reconstruct half-face speeds using coarse MAC velocities alone")
     source.add_argument("--half-face-velocities", action="store_true", help="retain each fine normal speed on its half of the coarse face")
@@ -146,5 +149,5 @@ if __name__ == "__main__":
                   for name, settings in options.items()}
     else:
         result = replay(solver, args.end, split_error=args.split_error, half_face_velocities=args.half_face_velocities,
-                        linear_velocity=args.linear_velocity, spline_velocity=args.spline_velocity)
+                        linear_velocity=args.linear_velocity, spline_velocity=args.spline_velocity, quadratic_velocity=args.quadratic_velocity)
     print(json.dumps(result, indent=2, allow_nan=False))
