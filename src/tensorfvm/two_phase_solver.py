@@ -47,7 +47,7 @@ from .two_phase_vof import (
     mixture_viscosity,
 )
 from .free_surface_bc import FreeSurfaceBC
-from .vof_plic import (advect_plic, centreline_liquid_fractions, interface_height_offsets, linear_half_face_velocities,
+from .vof_plic import (advect_plic, centreline_liquid_fractions, pressure_link_liquid_fractions, interface_height_offsets, linear_half_face_velocities,
                        planar_shear_fraction, vertex_liquid_fraction)
 from .registry import capability
 
@@ -256,6 +256,9 @@ class TwoPhaseConfig:
     #: Pressure PCG residual tolerance relative to the RHS norm (absolute floor 1e-14).
     pressure_rtol: float = 1e-10
 
+    #: Optional sealed pressure-density strip width in cells, from a line (0) to a dual volume (1).
+    pressure_link_width: float | None = None
+
     @property
     def uses_plic_momentum(self):
         return self.momentum_advection_scheme in ("plic_mass", "plic_fct", "plic_unsplit_fct", "plic_bounded_fct", "plic_material_fct")
@@ -328,6 +331,10 @@ class TwoPhaseConfig:
         if self.vof_scheme not in ("upwind", "donor_cell", "plic"):
             raise ValueError(
                 f"vof_scheme must be 'upwind', 'donor_cell' or 'plic', got {self.vof_scheme!r}")
+        if self.pressure_link_width is not None and not 0. <= self.pressure_link_width <= 1.:
+            raise ValueError("pressure-link width must lie in [0, 1]")
+        if self.pressure_link_width is not None and (self.vof_scheme != "plic" or not self.sealed_pressure_gauge or self.top_atmosphere):
+            raise ValueError("PLIC pressure links require PLIC in a sealed projection domain")
         if self.rho_liquid <= 0 or self.rho_gas <= 0:
             raise ValueError("phase densities must be positive")
         if self.mu_liquid < 0 or self.mu_gas < 0:
@@ -727,6 +734,7 @@ class TwoPhaseSolver:
         self.vof = None
         self.fs_bc = None
         self.props = None
+        self._link_densities = None
 
         if self.tp.enabled:
             self.alpha = torch.zeros((ny, nx), **opts)
@@ -785,6 +793,18 @@ class TwoPhaseSolver:
         self.rho_field = mixture_density(self.alpha, self.props.rho_liquid, self.props.rho_gas)
         self.mu_field = mixture_viscosity(self.alpha, self.props.mu_liquid, self.props.mu_gas)
 
+        if self.tp.pressure_link_width is not None:
+            lengths = pressure_link_liquid_fractions(self.alpha, method=self.tp.plic_reconstruction, width=self.tp.pressure_link_width)
+            self._link_densities = tuple(mixture_density(f, self.props.rho_liquid, self.props.rho_gas)
+                                         for f in lengths)
+
+    def _projection_inverse_density(self):
+        if self.tp.pressure_link_width is not None:
+            return tuple(r.reciprocal() for r in self._link_densities)
+        rho = self.rho_field
+        return (2.0 / (rho[:, :-1]+rho[:, 1:]).clamp_min(1e-10),
+                2.0 / (rho[:-1, :]+rho[1:, :]).clamp_min(1e-10))
+
     def set_alpha(self, alpha: torch.Tensor):
         """Set the volume fraction field and update properties."""
         self.alpha = alpha.to(dtype=self.alpha.dtype, device=self.alpha.device)
@@ -840,11 +860,13 @@ class TwoPhaseSolver:
 
     def _hydrostatic_weight(self):
         weight = self._rho_face_v()*self.tp.gravity
+        if self.tp.pressure_link_width is not None:
+            weight[1:-1] = self._link_densities[1]*self.tp.gravity
         if self.tp.plic_gravity_potential:
             _, correction = self._interface_gravity_correction()
             weight[1:-1] -= correction
-            if self.tp.pressure_form == "reduced":
-                weight -= self.tp.rho_liquid*self.tp.gravity
+        if (self.tp.plic_gravity_potential or self.tp.pressure_link_width is not None) and self.tp.pressure_form == "reduced":
+            weight -= self.tp.rho_liquid*self.tp.gravity
         return weight
 
     def discrete_hydrostatic_pressure(self) -> torch.Tensor:
@@ -1683,8 +1705,7 @@ class TwoPhaseSolver:
         """
         ny, nx = self.ny, self.nx
         # Face inverse density (harmonic mean for sharp interfaces)
-        inv_rho_u = 2.0 / (self.rho_field[:, :-1] + self.rho_field[:, 1:]).clamp_min(1e-10)
-        inv_rho_v = 2.0 / (self.rho_field[:-1, :] + self.rho_field[1:, :]).clamp_min(1e-10)
+        inv_rho_u, inv_rho_v = self._projection_inverse_density()
 
         # Laplacian coefficients
         ce = inv_rho_u * self.dy / self.dx  # (ny, nx-1)
@@ -1879,8 +1900,7 @@ class TwoPhaseSolver:
         ``v[-1, :]`` is corrected across the half-cell distance to the
         atmospheric pressure datum.
         """
-        inv_rho_u = 2.0 / (self.rho_field[:, :-1] + self.rho_field[:, 1:]).clamp_min(1e-10)
-        inv_rho_v = 2.0 / (self.rho_field[:-1, :] + self.rho_field[1:, :]).clamp_min(1e-10)
+        inv_rho_u, inv_rho_v = self._projection_inverse_density()
 
         u = u_star.clone()
         v = v_star.clone()
@@ -2087,20 +2107,27 @@ class TwoPhaseSolver:
             visc_v = 0.5 * (mu[:-1, span] + mu[1:, span]) * lap_v
         grad_u = (self.p[span, 1:] - self.p[span, :-1]) / self.dx
         grad_v = (self.p[1:, span] - self.p[:-1, span]) / self.dy
-        du_dt = (visc_u - grad_u) / rho_u
-        dv_dt = (visc_v - grad_v) / rho_v
+        pressure_u, pressure_v = rho_u, rho_v
+        if self.tp.pressure_link_width is not None:
+            pressure_u = self._link_densities[0][span, :]
+            pressure_v = self._link_densities[1][:, span]
+            du_dt = visc_u / rho_u - grad_u / pressure_u
+            dv_dt = visc_v / rho_v - grad_v / pressure_v
+        else:
+            du_dt = (visc_u - grad_u) / rho_u
+            dv_dt = (visc_v - grad_v) / rho_v
         if self.tp.pressure_form == "reduced" and self.props is not None:
-            dv_dt -= (rho_v - self.props.rho_liquid) / rho_v * self.tp.gravity
+            dv_dt -= (pressure_v - self.props.rho_liquid) / pressure_v * self.tp.gravity
         else:
             dv_dt -= self.tp.gravity
         if self.tp.plic_gravity_potential and self.tp.gravity != 0.:
             bx, by = self._interface_gravity_correction()
-            du_dt += bx[span, :] / rho_u
-            dv_dt += by[:, span] / rho_v
+            du_dt += bx[span, :] / pressure_u
+            dv_dt += by[:, span] / pressure_v
         f_u, f_v = self._csf_face_forces()
         if f_u is not None:
-            du_dt += f_u[span, :] / rho_u
-            dv_dt += f_v[:, span] / rho_v
+            du_dt += f_u[span, :] / pressure_u
+            dv_dt += f_v[:, span] / pressure_v
         if mass_transport:
             inc_u, inc_v = self._plic_momentum_increment(u_old, v_old, dt, rho_u, rho_v)
             u = u + inc_u
@@ -2188,7 +2215,7 @@ class TwoPhaseSolver:
         # The sealed projection replaces the pressure and material fields.
         # Its boundary/predictor updates write velocity and the ledger in place.
         previous = (self.u, self.v, self.alpha, self.p, self.rho_field, self.mu_field,
-                    self.plic_flux_ledger, self.plic_diagnostics, self._plic_sweeps,
+                    self.plic_flux_ledger, self.plic_diagnostics, self._plic_sweeps, self._link_densities,
                     self.cg_diagnostics, self._last_dp, self.time, self._current_dt)
         self.u, self.v = self.u.clone(), self.v.clone()
         self.plic_flux_ledger = {}
@@ -2197,7 +2224,7 @@ class TwoPhaseSolver:
             return self._projection_step(dt)
         except Exception:
             (self.u, self.v, self.alpha, self.p, self.rho_field, self.mu_field,
-             self.plic_flux_ledger, self.plic_diagnostics, self._plic_sweeps,
+             self.plic_flux_ledger, self.plic_diagnostics, self._plic_sweeps, self._link_densities,
              self.cg_diagnostics, self._last_dp, self.time, self._current_dt) = previous
             raise
 
@@ -2211,6 +2238,8 @@ class TwoPhaseSolver:
         """
         c = self.config
         dt_eff = dt if dt is not None else (c.time_step if c.time_step else 0.0)
+        if self.tp.pressure_link_width is not None and dt_eff <= 0.:
+            raise ValueError("PLIC pressure links require a positive projection time step")
         if self.tp.plic_gravity_potential and dt_eff <= 0.:
             raise ValueError("PLIC gravity potential requires a positive projection time step")
         if dt_eff > 0 and (self.tp.uses_plic_momentum or self.tp.implicit_viscous_stress):

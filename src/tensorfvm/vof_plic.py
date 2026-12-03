@@ -1676,6 +1676,27 @@ def centreline_liquid_fractions(alpha, *, method="youngs"):
     return length(nx, ny), length(ny, nx)
 
 
+def pressure_link_liquid_fractions(alpha, *, method="youngs", width=0.):
+    """Liquid fractions on links, optionally averaged across a transverse cell-width fraction."""
+    if not 0. <= width <= 1.:
+        raise ValueError("pressure-link width must lie in [0, 1]")
+    normal, offset = reconstruct(alpha, method=method)
+    nx, ny = normal.unbind(dim=-1)
+
+    def half_length(direction, transverse, lo):
+        if width > 0.:
+            cut = offset - lo*direction - (.5-.5*width)*transverse
+            return .5*cut_area(.5*direction, width*transverse, cut)
+        rhs = offset - .5 * transverse
+        cut = (rhs / torch.where(direction != 0., direction, 1.)).clamp(lo, lo+.5)
+        parallel = torch.where(rhs == 0., .25, .5*(rhs > 0.).to(rhs.dtype))
+        return torch.where(direction > 0., cut-lo, torch.where(direction < 0., lo+.5-cut, parallel))
+
+    x = half_length(nx, ny, .5)[:, :-1] + half_length(nx, ny, 0.)[:, 1:]
+    y = half_length(ny, nx, .5)[:-1, :] + half_length(ny, nx, 0.)[1:, :]
+    return x, y
+
+
 def planar_shear_fraction(alpha, *, method="youngs"):
     """Effective phase fraction for a constant-traction planar shear on a square mesh.
 
