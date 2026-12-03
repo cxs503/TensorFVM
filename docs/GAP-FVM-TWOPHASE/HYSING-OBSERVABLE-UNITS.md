@@ -196,3 +196,19 @@ Repeat the initial-rise experiment from rest to 3 seconds. Also read the archive
 [Three-second power-of-two audit](artifacts/leg_hysing/dyadic_terminal_unit_pairs.json) · [Independent reference errors](artifacts/leg_hysing/dyadic_terminal_references.json) · [Conventional unit control](artifacts/leg_hysing/full_tank_nearest_frame_units.json).
 
 Use the initial-rise reproduction commands above with `--duration 3` and the `dyadic_terminal_unit_pairs.json` archive. Use `--include-failed` with the independent reference script and check against `dyadic_terminal_references.json`. The two types of comparison measure different properties: the former tests dimensional consistency, the latter quantifies physical trajectory error.
+
+
+## One base unit at a time over three seconds
+
+Repeat the 8- and 16-cell full-tank material cases from rest. Change only length to 0.5 m, only velocity to 0.5 m/s, or only density to 1024 kg/m³. All other base values equal one in SI. The matching terminal computational times are 6, 1.5 and 3, respectively. All twelve runs completed their 3 s physical interval; the largest restored phase, pressure and velocity differences were zero throughout. The native endpoint values, accepted step counts and the three independently recomputed external comparisons match the combined power-of-two audit above. This controlled experiment uses exactly representable binary base changes.
+
+[Twelve unit controls](artifacts/leg_hysing/single_dyadic_unit_summary.json) · [Length](artifacts/leg_hysing/single_dyadic_length_units.json) · [Velocity](artifacts/leg_hysing/single_dyadic_velocity_units.json) · [Density](artifacts/leg_hysing/single_dyadic_density_units.json) · [Physical reference errors at the shared SI endpoints](artifacts/leg_hysing/dyadic_terminal_references.json)
+
+```bash
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+for setup in 'length .5 1 1' 'velocity 1 .5 1' 'density 1 1 1024'; do
+  read -r component length speed density <<< "$setup"
+  python scripts/verify_hysing_units.py --unit-scales "$length" "$speed" "$density" --duration 3 --vof-scheme plic --exact-disc --material-momentum --curvature height_parabola --conservative-stress --harmonic-vertex --continue-on-step-mismatch --audit-fields --check-against "$d/single_dyadic_${component}_units.json" >/dev/null || exit 1
+done
+```
