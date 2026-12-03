@@ -99,3 +99,22 @@ export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python -m pytest -q tests/test_hysing_gate.py -k subdivided_row
 python scripts/verify_hysing_projected_moments.py "$FEATFLOW" --cpd 64
 ```
+
+## Native reference transfers and simulated rise at 64 cells per diameter
+
+Evolve Case 2 from rest on the 128 × 256 grid and freeze the projected velocity at 3 s. For the transport measurement place each independent terminal outline on this field and integrate the signed area swept by each face over 0.00311126555 s. Compare the exact polygon integral with the reconstruction on mixed donor cells. The sums cover both axes and both signs. In a separate measurement on the **simulated gas**, integrate the same velocity over its reconstructed subcell moments. Both measurements reuse the identical MAC state.
+
+| Independent outline | Original moment flux L1 (cm²) | Centroid-band flux L1 (cm²) | Reduction | Published rise speed (m/s) |
+|---|---:|---:|---:|---:|
+| TP2D | 0.05167 | 0.05004 | 3.16% | 0.216815 |
+| FreeLIFE | 0.29795 | 0.21644 | 27.36% | 0.205356 |
+| MooNMD | 0.17429 | 0.06115 | 64.91% | 0.213172 |
+
+The simulated gas gives 0.21789274 m/s with the cell-centre observation, 0.21793449 m/s with the normal velocity gradient, and 0.21803995 m/s using both gradients. The last value exceeds the fastest published rise speed by 0.001225 m/s. This measurement uses the gas from the common from-rest solver. Assess the time-evolving centroid bands in the [coupled experiment](HYSING-COUPLED-CENTROID-BAND-FLUX.md).
+
+With the reference directory prepared above, reproduce both measurements with one from-rest run. The archived JSON contains the six input digests, mixed-donor moment errors in m³, and individual group speed errors. [Archive](artifacts/leg_hysing/centroid_flux_and_rise64.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_hysing_fine_centroid_flux.py "$FEATFLOW" --cpd 64
+```
