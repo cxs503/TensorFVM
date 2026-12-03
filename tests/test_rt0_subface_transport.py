@@ -1,0 +1,57 @@
+import pytest
+import torch
+
+pytest.importorskip("scipy.sparse")
+
+from scripts.verify_rt0_layered_pressure import measure
+from tensorfvm.twophase_gap.hysing_subfaces import make_hysing_subface_solver
+
+
+def test_independent_dense_layer_pressure_matches_each_ordered_strip():
+    rows=measure(2,retain_subfaces=True)
+    assert len(rows)==12
+    assert max(z['subface_velocity_error_m_s'] for z in rows)<1.e-10
+    assert max(z['subface_departure_from_mean_m_s'] for z in rows)>.1
+
+
+def test_projected_profile_advects_both_phases_even_with_zero_parent_velocity():
+    s=make_hysing_subface_solver(2,8)
+    # The wet half of a vertically cut face moves up. Its dry half moves down.
+    # The integrated volume flux vanishes and the gas transfer is -0.5*u*dt/h.
+    j,i=12,6
+    a=torch.zeros_like(s.alpha)
+    a[:,:i]=1.
+    a[:,i]=.5
+    s.set_alpha(a)
+    strips_u=s.u.new_zeros((*s.u.shape,2))
+    strips_v=s.v.new_zeros((*s.v.shape,2))
+    strips_v[1:-1,i,0]=1.
+    strips_v[1:-1,i,1]=-1.
+    s._accepted_profiles=(strips_u,strips_v)
+    dt=.2*s.dx
+    s._advect_vof(dt)
+    assert s.plic_flux_ledger['gas_flux_y'][j,i].item()==pytest.approx(-.1,abs=1e-14)
+    assert s.stable_time_step(cfl=.01)<=.01*s.dx
+
+
+def test_rejected_projection_keeps_last_accepted_subface_velocities(monkeypatch):
+    s=make_hysing_subface_solver(2,8)
+    s.step(.0005)
+    last=s._accepted_profiles
+    assert last is not None
+    u,v=s._plic_transport_velocities(s.u,s.v)
+    assert u is last[0] and v is last[1]
+    assert torch.count_nonzero(u[...,0]-u[...,1])>0
+    def reject(*args):
+        raise ArithmeticError('rejected test projection')
+    monkeypatch.setattr(s,'_velocity_correction',reject)
+    with pytest.raises(ArithmeticError):
+        s.step(.0005)
+    assert s._accepted_profiles is last
+    assert s._pending_profiles is None
+    u,v=s._plic_transport_velocities(s.u,s.v)
+    assert u is last[0] and v is last[1]
+    s.u[3,2]+=1.
+    replaced,_=s._plic_transport_velocities(s.u,s.v)
+    torch.testing.assert_close(replaced[...,0],s.u)
+    torch.testing.assert_close(replaced[...,1],s.u)

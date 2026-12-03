@@ -1,5 +1,6 @@
 """Sealed Cartesian RT0 projection with kinetic energy integrated over PLIC phases."""
 
+from dataclasses import dataclass
 from functools import lru_cache
 from numbers import Integral
 
@@ -10,6 +11,14 @@ import torch
 
 from .planar_pressure import PlanarProjectionResult
 from .vof_plic import cut_area, cut_centered_moments, reconstruct
+
+
+@dataclass
+class RT0SubfaceProjection(PlanarProjectionResult):
+    """Normal velocity on equal strips, sorted by increasing tangential coordinate."""
+
+    subface_u: np.ndarray
+    subface_v: np.ndarray
 
 
 @lru_cache(maxsize=4)
@@ -69,7 +78,7 @@ def _subdivide(alpha, normal, cut, u, v, refinement):
 
 def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_acceleration=(0., 0.), refinement=1,
                          face_force_density=None, dynamic_viscosities=None, no_slip_lids=True, interface_pressure_jump=None,
-                         planar_viscous_stress=False):
+                         planar_viscous_stress=False, retain_subfaces=False):
     """Project MAC velocities in the consistent RT0 kinetic energy on a square-cell grid.
 
     Supply zero outer normal velocity, liquid volume fractions and (gas, liquid)
@@ -78,6 +87,8 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
     pressure has zero cell mean. Optional integer refinement subdivides the
     pressure grid inside the original PLIC geometry, preserving the RT0 input
     field. Return parent face averages and parent cell-mean pressure.
+    With retain_subfaces=True, also return each child normal velocity on the
+    parent faces. Their arithmetic mean is the usual conservative face flux.
     Optional face_force_density supplies force per unit volume on the two
     interior parent face arrays. Its work pairs with the parent face mean;
     the transpose of that averaging lifts it to the refined momentum space.
@@ -124,6 +135,8 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
 
     if isinstance(refinement, bool) or not isinstance(refinement, Integral) or refinement < 1:
         raise ValueError("refinement must be a positive integer")
+    if retain_subfaces and refinement < 2:
+        raise ValueError("retaining subfaces requires a refined pressure grid")
     if interface_pressure_jump is not None:
         from .rt0_interface import jump_force, subdivide_nodes
         nodes = np.asarray(interface_pressure_jump, dtype=float)
@@ -184,7 +197,12 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
     pressure[1:, 0] = np.cumsum(y_jump[:, 0])
     pressure[:, 1:] = pressure[:, :1] + np.cumsum(x_jump, axis=1)
     if refinement > 1:
-        u_new = u_new[:, ::refinement].reshape(parent_ny, refinement, parent_nx + 1).mean(axis=1)
-        v_new = v_new[::refinement].reshape(parent_ny + 1, parent_nx, refinement).mean(axis=2)
+        strips_u = u_new[:, ::refinement].reshape(parent_ny, refinement, parent_nx + 1)
+        strips_v = v_new[::refinement].reshape(parent_ny + 1, parent_nx, refinement)
+        u_new = strips_u.mean(axis=1)
+        v_new = strips_v.mean(axis=2)
         pressure = pressure.reshape(parent_ny, refinement, parent_nx, refinement).mean(axis=(1, 3))
-    return PlanarProjectionResult(u_new, v_new, pressure - pressure.mean())
+    pressure -= pressure.mean()
+    if retain_subfaces:
+        return RT0SubfaceProjection(u_new, v_new, pressure, strips_u.transpose(0, 2, 1).copy(), strips_v.copy())
+    return PlanarProjectionResult(u_new, v_new, pressure)

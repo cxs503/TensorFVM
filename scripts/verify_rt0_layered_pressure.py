@@ -43,7 +43,7 @@ def independent_layer(u, v, h, dt, interface, densities, force, *, extra_load=No
     return sol[:nf], p - p.mean(), mass
 
 
-def measure(refinement=1):
+def measure(refinement=1, *, retain_subfaces=False):
     rows = []
     for nx, ny in ((5, 7), (9, 8)):
         h, dt = 1. / nx, .007
@@ -60,7 +60,8 @@ def measure(refinement=1):
                 pressure = -.98 * (gas * (y + .5*h) + (liquid-gas) * primitive)
                 rng = np.random.default_rng(175)
                 u[:, 1:-1], v[1:-1] = rng.normal(size=(ny, nx-1)), rng.normal(size=(ny-1, nx))
-                result = project_rt0_velocity(u, v, dt, h, alpha, (gas, liquid), refinement=refinement)
+                result = project_rt0_velocity(u, v, dt, h, alpha, (gas, liquid), refinement=refinement,
+                                              retain_subfaces=retain_subfaces)
                 z = np.r_[result.u[:, 1:-1].ravel(), result.v[1:-1].ravel()]
                 def prolong(field):
                     coords = np.arange((field.shape[1]-1) * refinement + 1) / refinement
@@ -75,6 +76,16 @@ def measure(refinement=1):
                 ref_u, ref_v = np.zeros_like(uf), np.zeros_like(vf)
                 ref_u[:, 1:-1] = fine[:split].reshape(uf[:, 1:-1].shape)
                 ref_v[1:-1] = fine[split:].reshape(vf[1:-1].shape)
+                strip_errors = {}
+                if retain_subfaces:
+                    error = 0.
+                    for k in range(refinement):
+                        error = max(error, abs(result.subface_u[..., k] - ref_u[k::refinement, ::refinement]).max(),
+                                    abs(result.subface_v[..., k] - ref_v[::refinement, k::refinement]).max())
+                    strip_errors["subface_velocity_error_m_s"] = float(error)
+                    strip_errors["subface_departure_from_mean_m_s"] = float(max(
+                        abs(result.subface_u - result.u[..., None]).max(),
+                        abs(result.subface_v - result.v[..., None]).max()))
                 ref_u = ref_u[:, ::refinement].reshape(ny, refinement, nx+1).mean(axis=1)
                 ref_v = ref_v[::refinement].reshape(ny+1, nx, refinement).mean(axis=2)
                 z_ref = np.r_[ref_u[:, 1:-1].ravel(), ref_v[1:-1].ravel()]
@@ -82,7 +93,7 @@ def measure(refinement=1):
                 def norm2(q):
                     return float(q @ mass @ q)
                 rows.append(dict(**({"pressure_refinement": refinement} if refinement > 1 else {}),
-                                 cells=[nx,ny],gas_density=gas,liquid_density=liquid,
+                                 cells=[nx,ny],gas_density=gas,liquid_density=liquid, **strip_errors,
                                  interface_y_m=interface, dt_s=dt,
                                  hydrostatic_pressure_error_Pa=float(abs(static.pressure-(pressure-pressure.mean())).max()),
                                  hydrostatic_speed_m_s=float(max(abs(static.u).max(),abs(static.v).max())),
@@ -100,8 +111,9 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--check-against", type=Path)
     p.add_argument("--refinement", choices=(1, 2), type=int, default=1)
+    p.add_argument("--retain-subfaces", action="store_true")
     args = p.parse_args()
-    rows = measure(args.refinement)
+    rows = measure(args.refinement, retain_subfaces=args.retain_subfaces)
     if args.check_against:
         from scripts.check_hysing_centroid_feedback import compare
         compare(rows, json.loads(args.check_against.read_text()))
