@@ -5,12 +5,15 @@ from pathlib import Path
 from scripts.compare_hysing_shape_units import summarize
 
 
-def measure(directory, reference):
+def measure(directory, reference, *, resolution=False):
     rows = []
-    for n in (8,16):
-        for mode, relative, floor in (("original",False,0.),("relative",True,0.),
-                                      ("original_fit",False,.03),("relative_fit",True,.03)):
-            file = ("conventional_density_case2.json" if mode=="original" else
+    grids = (8, 12, 16, 24) if resolution else (8, 16)
+    modes = [("original", False, 0.), ("relative", True, 0.)]
+    if not resolution:
+        modes.extend([("original_fit", False, .03), ("relative_fit", True, .03)])
+    for n in grids:
+        for mode, relative, floor in modes:
+            file = ("conventional_density_case2.json" if mode=="original" and n in (8, 16) else
                     f"case2_density_{n}_{mode}.json")
             report = json.loads((directory/file).read_text())
             row = next(r for r in report["runs"] if r["cells_per_diameter"]==n)
@@ -35,8 +38,10 @@ if __name__=="__main__":
     p.add_argument("directory",type=Path)
     p.add_argument("reference",type=Path)
     p.add_argument("--check-against",type=Path)
+    p.add_argument("--resolution", action="store_true",
+                   help="compare original and relative momentum without a fit floor on four grids")
     a=p.parse_args()
-    rows=measure(a.directory,a.reference)
+    rows=measure(a.directory,a.reference,resolution=a.resolution)
     if a.check_against and rows!=json.loads(a.check_against.read_text()):
         raise ValueError("archived comparison differs")
     print(json.dumps(rows,indent=2,allow_nan=False))
