@@ -416,3 +416,14 @@ def test_planar_gradient_normal_in_different_length_units(dtype, tolerance, leng
     assert row['plane_normal_max_error'] < tolerance
     assert row['radial_scaled_curvature_error'] < tolerance
     assert row['flat_normal_max'] == 0.
+
+
+@pytest.mark.parametrize("dtype,exponent", [(torch.float32, 95), (torch.float32, -95),
+                                        (torch.float64, 600), (torch.float64, -600)])
+@pytest.mark.parametrize("liquid,gas", [(10., .125), (.125, 10.)])
+def test_layered_viscosity_respects_unit_rescaling(dtype, exponent, liquid, gas):
+    scale = 2. ** exponent
+    fractions = torch.tensor([0., .25, 1.], dtype=dtype)
+    restored = mixture_viscosity(fractions, liquid/scale, gas/scale).double() * scale
+    reference = torch.tensor([gas, 1./(.25/liquid + .75/gas), liquid], dtype=torch.float64)
+    torch.testing.assert_close(restored, reference, atol=0., rtol=4*torch.finfo(dtype).eps)
