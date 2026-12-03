@@ -1,0 +1,722 @@
+[
+  {
+    "cells": 16,
+    "ratio": 10,
+    "angle_deg": 0,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 1.7763568394002505e-15,
+    "max_predictor_divergence_s": 3.7202209539794886,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.001465849285973811,
+        "pressure_rms_Pa": 2.276380280643217,
+        "max_final_divergence_s": 4.65599780952175e-15,
+        "mean_pressure_Pa": 2.220446049250313e-16
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 0.001567600814296471,
+        "pressure_rms_Pa": 2.953008142719375,
+        "max_final_divergence_s": 5.995204332975845e-15,
+        "mean_pressure_Pa": 3.3306690738754696e-16
+      }
+    ]
+  },
+  {
+    "cells": 32,
+    "ratio": 10,
+    "angle_deg": 0,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 3.552713678800501e-15,
+    "max_predictor_divergence_s": 4.0215304039292725,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.0005678690690507806,
+        "pressure_rms_Pa": 0.32992466939297327,
+        "max_final_divergence_s": 3.285826472021469e-14,
+        "mean_pressure_Pa": 0.0
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 0.0002934617944670279,
+        "pressure_rms_Pa": 0.12230167551158419,
+        "max_final_divergence_s": 8.369433618371502e-14,
+        "mean_pressure_Pa": 6.661338147750939e-16
+      }
+    ]
+  },
+  {
+    "cells": 64,
+    "ratio": 10,
+    "angle_deg": 0,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 2.6645352591003757e-15,
+    "max_predictor_divergence_s": 4.2024143381965695,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.0001989312758662553,
+        "pressure_rms_Pa": 0.1133708318910909,
+        "max_final_divergence_s": 3.087533484089078e-13,
+        "mean_pressure_Pa": -4.440892098500626e-16
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 5.8846970627418296e-05,
+        "pressure_rms_Pa": 0.02569139098588233,
+        "max_final_divergence_s": 4.2326721554769575e-13,
+        "mean_pressure_Pa": 0.0
+      }
+    ]
+  },
+  {
+    "cells": 16,
+    "ratio": 10,
+    "angle_deg": 30,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 2.6645352591003757e-15,
+    "max_predictor_divergence_s": 3.677202010278267,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.0016492874159158178,
+        "pressure_rms_Pa": 1.705728409993886,
+        "max_final_divergence_s": 1.2096226797986276e-14,
+        "mean_pressure_Pa": 0.0
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 0.002358891526618099,
+        "pressure_rms_Pa": 2.522504400465078,
+        "max_final_divergence_s": 5.551115123125783e-15,
+        "mean_pressure_Pa": 0.0
+      }
+    ]
+  },
+  {
+    "cells": 32,
+    "ratio": 10,
+    "angle_deg": 30,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 2.6645352591003757e-15,
+    "max_predictor_divergence_s": 4.02925301144627,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.00048029908620775275,
+        "pressure_rms_Pa": 0.44634009498877875,
+        "max_final_divergence_s": 6.794781751140455e-14,
+        "mean_pressure_Pa": -2.220446049250313e-16
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 0.0004297277197995939,
+        "pressure_rms_Pa": 0.16862895432625227,
+        "max_final_divergence_s": 3.902433931557425e-14,
+        "mean_pressure_Pa": 2.220446049250313e-16
+      }
+    ]
+  },
+  {
+    "cells": 64,
+    "ratio": 10,
+    "angle_deg": 30,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 3.552713678800501e-15,
+    "max_predictor_divergence_s": 4.215949322735186,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.00012927445489054263,
+        "pressure_rms_Pa": 0.09023507054983469,
+        "max_final_divergence_s": 1.0351490714946565e-12,
+        "mean_pressure_Pa": 2.220446049250313e-16
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 9.205565715687498e-05,
+        "pressure_rms_Pa": 0.027543554532952732,
+        "max_final_divergence_s": 9.637823308525362e-13,
+        "mean_pressure_Pa": -1.1102230246251565e-15
+      }
+    ]
+  },
+  {
+    "cells": 16,
+    "ratio": 10,
+    "angle_deg": 45,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 1.7763568394002505e-15,
+    "max_predictor_divergence_s": 3.578613597960322,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.0020701380561886328,
+        "pressure_rms_Pa": 2.4679757018901736,
+        "max_final_divergence_s": 3.774758283725532e-15,
+        "mean_pressure_Pa": 9.992007221626409e-16
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 0.003528614812774501,
+        "pressure_rms_Pa": 2.2773332737449676,
+        "max_final_divergence_s": 5.611830444784971e-15,
+        "mean_pressure_Pa": 4.440892098500626e-16
+      }
+    ]
+  },
+  {
+    "cells": 32,
+    "ratio": 10,
+    "angle_deg": 45,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 2.6645352591003757e-15,
+    "max_predictor_divergence_s": 4.01275759053417,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.0004505351051853717,
+        "pressure_rms_Pa": 0.587346944065831,
+        "max_final_divergence_s": 6.832989035698844e-14,
+        "mean_pressure_Pa": 0.0
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 0.0006332881495971589,
+        "pressure_rms_Pa": 0.19785282833522302,
+        "max_final_divergence_s": 5.10702591327572e-14,
+        "mean_pressure_Pa": -1.1102230246251565e-15
+      }
+    ]
+  },
+  {
+    "cells": 64,
+    "ratio": 10,
+    "angle_deg": 45,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 2.6645352591003757e-15,
+    "max_predictor_divergence_s": 4.215457796751187,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 8.788659363994069e-05,
+        "pressure_rms_Pa": 0.09640930551207774,
+        "max_final_divergence_s": 4.612718627200474e-13,
+        "mean_pressure_Pa": 4.440892098500626e-16
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 5.086644602854726e-05,
+        "pressure_rms_Pa": 0.022241644774840932,
+        "max_final_divergence_s": 1.1225778336412806e-12,
+        "mean_pressure_Pa": 0.0
+      }
+    ]
+  },
+  {
+    "cells": 16,
+    "ratio": 10,
+    "angle_deg": 60,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 1.7763568394002505e-15,
+    "max_predictor_divergence_s": 3.3341519610518997,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.0014958922898513627,
+        "pressure_rms_Pa": 1.0563203695326773,
+        "max_final_divergence_s": 6.3976601794024646e-15,
+        "mean_pressure_Pa": 2.220446049250313e-16
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 0.0016939240153818515,
+        "pressure_rms_Pa": 1.5841797244481648,
+        "max_final_divergence_s": 5.2735593669694936e-15,
+        "mean_pressure_Pa": -6.661338147750939e-16
+      }
+    ]
+  },
+  {
+    "cells": 32,
+    "ratio": 10,
+    "angle_deg": 60,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 2.6645352591003757e-15,
+    "max_predictor_divergence_s": 4.087243675059302,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.0003904189022519428,
+        "pressure_rms_Pa": 0.4159585196922154,
+        "max_final_divergence_s": 3.907985046680551e-14,
+        "mean_pressure_Pa": 4.440892098500626e-16
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 0.0005640118253107812,
+        "pressure_rms_Pa": 0.23533985937483057,
+        "max_final_divergence_s": 3.064215547965432e-14,
+        "mean_pressure_Pa": 2.220446049250313e-16
+      }
+    ]
+  },
+  {
+    "cells": 64,
+    "ratio": 10,
+    "angle_deg": 60,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 2.6645352591003757e-15,
+    "max_predictor_divergence_s": 4.206565744630552,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.0001256517068478658,
+        "pressure_rms_Pa": 0.10405301260193475,
+        "max_final_divergence_s": 6.178793371044988e-13,
+        "mean_pressure_Pa": -4.440892098500626e-16
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 0.00010533595748550769,
+        "pressure_rms_Pa": 0.029905079884122793,
+        "max_final_divergence_s": 1.5689144861746884e-12,
+        "mean_pressure_Pa": 2.220446049250313e-16
+      }
+    ]
+  },
+  {
+    "cells": 16,
+    "ratio": 10,
+    "angle_deg": 90,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 1.7763568394002505e-15,
+    "max_predictor_divergence_s": 3.4243972474566817,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.0019124707925034978,
+        "pressure_rms_Pa": 1.2956365532975753,
+        "max_final_divergence_s": 6.37857822116672e-15,
+        "mean_pressure_Pa": -2.220446049250313e-16
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 0.001521804987605128,
+        "pressure_rms_Pa": 1.2996890440199689,
+        "max_final_divergence_s": 1.824929096727601e-14,
+        "mean_pressure_Pa": 0.0
+      }
+    ]
+  },
+  {
+    "cells": 32,
+    "ratio": 10,
+    "angle_deg": 90,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 2.6645352591003757e-15,
+    "max_predictor_divergence_s": 4.178762138872628,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.00012422791917474118,
+        "pressure_rms_Pa": 0.20649023755697068,
+        "max_final_divergence_s": 4.084146215665996e-14,
+        "mean_pressure_Pa": 2.220446049250313e-16
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 9.459364739087601e-05,
+        "pressure_rms_Pa": 0.09207428344640711,
+        "max_final_divergence_s": 2.6201263381153694e-14,
+        "mean_pressure_Pa": -6.661338147750939e-16
+      }
+    ]
+  },
+  {
+    "cells": 64,
+    "ratio": 10,
+    "angle_deg": 90,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 2.6645352591003757e-15,
+    "max_predictor_divergence_s": 4.202274414298699,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 6.753189396543225e-05,
+        "pressure_rms_Pa": 0.0847142867534825,
+        "max_final_divergence_s": 3.149077569888914e-12,
+        "mean_pressure_Pa": 0.0
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 2.5997339421157357e-05,
+        "pressure_rms_Pa": 0.020422750815828845,
+        "max_final_divergence_s": 1.4744383014866913e-12,
+        "mean_pressure_Pa": 0.0
+      }
+    ]
+  },
+  {
+    "cells": 16,
+    "ratio": 1000,
+    "angle_deg": 0,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 1.7763568394002505e-15,
+    "max_predictor_divergence_s": 3.7202209539794886,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.007249087941092907,
+        "pressure_rms_Pa": 5.336961463676926,
+        "max_final_divergence_s": 5.479297571220343e-14,
+        "mean_pressure_Pa": 1.6653345369377348e-16
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 0.0018601577502197705,
+        "pressure_rms_Pa": 4.2817914966258614,
+        "max_final_divergence_s": 5.5289106626332796e-14,
+        "mean_pressure_Pa": -5.551115123125783e-16
+      }
+    ]
+  },
+  {
+    "cells": 32,
+    "ratio": 1000,
+    "angle_deg": 0,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 3.552713678800501e-15,
+    "max_predictor_divergence_s": 4.0215304039292725,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.02627203370686222,
+        "pressure_rms_Pa": 0.11408388031025528,
+        "max_final_divergence_s": 5.744016373654404e-14,
+        "mean_pressure_Pa": -5.551115123125783e-17
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 0.00031365743607937433,
+        "pressure_rms_Pa": 0.13512226314754655,
+        "max_final_divergence_s": 3.646952531632941e-14,
+        "mean_pressure_Pa": 3.885780586188048e-16
+      }
+    ]
+  },
+  {
+    "cells": 64,
+    "ratio": 1000,
+    "angle_deg": 0,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 2.6645352591003757e-15,
+    "max_predictor_divergence_s": 4.2024143381965695,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.007043484916812935,
+        "pressure_rms_Pa": 0.5097992517710905,
+        "max_final_divergence_s": 1.31026352961916e-12,
+        "mean_pressure_Pa": 3.3306690738754696e-16
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 6.363652392503645e-05,
+        "pressure_rms_Pa": 0.019082391837648757,
+        "max_final_divergence_s": 5.117177298216702e-13,
+        "mean_pressure_Pa": -1.1102230246251565e-16
+      }
+    ]
+  },
+  {
+    "cells": 16,
+    "ratio": 1000,
+    "angle_deg": 30,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 2.6645352591003757e-15,
+    "max_predictor_divergence_s": 3.677202010278267,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.009172571240336169,
+        "pressure_rms_Pa": 3.8818618010977204,
+        "max_final_divergence_s": 5.945244296867713e-14,
+        "mean_pressure_Pa": 2.220446049250313e-16
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 0.0032517818987034017,
+        "pressure_rms_Pa": 2.65029060279912,
+        "max_final_divergence_s": 5.4636850599365516e-14,
+        "mean_pressure_Pa": 2.7755575615628914e-16
+      }
+    ]
+  },
+  {
+    "cells": 32,
+    "ratio": 1000,
+    "angle_deg": 30,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 2.6645352591003757e-15,
+    "max_predictor_divergence_s": 4.02925301144627,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.007163747106444579,
+        "pressure_rms_Pa": 1.0275116903461228,
+        "max_final_divergence_s": 5.525354479507527e-13,
+        "mean_pressure_Pa": -1.6653345369377348e-16
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 0.0005780728776822279,
+        "pressure_rms_Pa": 0.106299091694178,
+        "max_final_divergence_s": 3.375077994860476e-14,
+        "mean_pressure_Pa": 0.0
+      }
+    ]
+  },
+  {
+    "cells": 64,
+    "ratio": 1000,
+    "angle_deg": 30,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 3.552713678800501e-15,
+    "max_predictor_divergence_s": 4.215949322735186,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.005315335834609246,
+        "pressure_rms_Pa": 0.5153119801759916,
+        "max_final_divergence_s": 8.509528043147696e-12,
+        "mean_pressure_Pa": -4.440892098500626e-16
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 0.0001225450504964093,
+        "pressure_rms_Pa": 0.015345822165363277,
+        "max_final_divergence_s": 1.1404179467086606e-12,
+        "mean_pressure_Pa": -2.220446049250313e-16
+      }
+    ]
+  },
+  {
+    "cells": 16,
+    "ratio": 1000,
+    "angle_deg": 45,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 1.7763568394002505e-15,
+    "max_predictor_divergence_s": 3.573747813006327,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.004736251661132104,
+        "pressure_rms_Pa": 2.7023867204356278,
+        "max_final_divergence_s": 2.6156507515473493e-13,
+        "mean_pressure_Pa": 5.551115123125783e-17
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 0.004792961952709847,
+        "pressure_rms_Pa": 2.091087589402046,
+        "max_final_divergence_s": 2.556288514199423e-14,
+        "mean_pressure_Pa": -1.1102230246251565e-16
+      }
+    ]
+  },
+  {
+    "cells": 32,
+    "ratio": 1000,
+    "angle_deg": 45,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 2.6645352591003757e-15,
+    "max_predictor_divergence_s": 4.01275759053417,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.0036936612411244208,
+        "pressure_rms_Pa": 0.6482083065830037,
+        "max_final_divergence_s": 4.21248973203614e-13,
+        "mean_pressure_Pa": 5.551115123125783e-17
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 0.0008457758301179196,
+        "pressure_rms_Pa": 0.08302893867260423,
+        "max_final_divergence_s": 8.854809246949813e-14,
+        "mean_pressure_Pa": 2.220446049250313e-16
+      }
+    ]
+  },
+  {
+    "cells": 64,
+    "ratio": 1000,
+    "angle_deg": 45,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 2.6645352591003757e-15,
+    "max_predictor_divergence_s": 4.215457796751187,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.002177699643054379,
+        "pressure_rms_Pa": 0.08370949098344284,
+        "max_final_divergence_s": 1.5684307151653254e-13,
+        "mean_pressure_Pa": -2.220446049250313e-16
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 7.336899780265106e-05,
+        "pressure_rms_Pa": 0.013536333690232438,
+        "max_final_divergence_s": 4.980323878994719e-13,
+        "mean_pressure_Pa": 0.0
+      }
+    ]
+  },
+  {
+    "cells": 16,
+    "ratio": 1000,
+    "angle_deg": 60,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 1.7763568394002505e-15,
+    "max_predictor_divergence_s": 3.3341519610518997,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.007681577154663287,
+        "pressure_rms_Pa": 3.237446154156364,
+        "max_final_divergence_s": 6.510590677688555e-14,
+        "mean_pressure_Pa": -5.273559366969494e-16
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 0.0023401299962691373,
+        "pressure_rms_Pa": 1.4602242147191828,
+        "max_final_divergence_s": 6.313005673774796e-14,
+        "mean_pressure_Pa": 0.0
+      }
+    ]
+  },
+  {
+    "cells": 32,
+    "ratio": 1000,
+    "angle_deg": 60,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 2.6645352591003757e-15,
+    "max_predictor_divergence_s": 4.077241828240628,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.008802364674007109,
+        "pressure_rms_Pa": 0.9043571351157329,
+        "max_final_divergence_s": 6.447225565919812e-13,
+        "mean_pressure_Pa": 2.220446049250313e-16
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 0.0007564949286157919,
+        "pressure_rms_Pa": 0.16537967951327803,
+        "max_final_divergence_s": 3.175237850427948e-14,
+        "mean_pressure_Pa": 3.3306690738754696e-16
+      }
+    ]
+  },
+  {
+    "cells": 64,
+    "ratio": 1000,
+    "angle_deg": 60,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 2.6645352591003757e-15,
+    "max_predictor_divergence_s": 4.206565744630552,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.005540360041795858,
+        "pressure_rms_Pa": 0.4686190741123613,
+        "max_final_divergence_s": 7.0418761967394605e-12,
+        "mean_pressure_Pa": 2.220446049250313e-16
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 0.000141176721724896,
+        "pressure_rms_Pa": 0.01654225201586961,
+        "max_final_divergence_s": 5.15117462573933e-13,
+        "mean_pressure_Pa": -5.551115123125783e-16
+      }
+    ]
+  },
+  {
+    "cells": 16,
+    "ratio": 1000,
+    "angle_deg": 90,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 1.7763568394002505e-15,
+    "max_predictor_divergence_s": 3.4243972474566817,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.08284115347777311,
+        "pressure_rms_Pa": 0.49615140756512927,
+        "max_final_divergence_s": 1.7763568394002505e-14,
+        "mean_pressure_Pa": -2.220446049250313e-16
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 0.001660494146011494,
+        "pressure_rms_Pa": 1.3800699136755683,
+        "max_final_divergence_s": 1.4210854715202004e-14,
+        "mean_pressure_Pa": -1.1102230246251565e-16
+      }
+    ]
+  },
+  {
+    "cells": 32,
+    "ratio": 1000,
+    "angle_deg": 90,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 2.6645352591003757e-15,
+    "max_predictor_divergence_s": 4.178762138872628,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.003960661544432405,
+        "pressure_rms_Pa": 1.2565458535655833,
+        "max_final_divergence_s": 5.986313875161464e-14,
+        "mean_pressure_Pa": 6.661338147750939e-16
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 9.648460892334586e-05,
+        "pressure_rms_Pa": 0.07882205669440219,
+        "max_final_divergence_s": 1.415061644249871e-13,
+        "mean_pressure_Pa": 2.220446049250313e-16
+      }
+    ]
+  },
+  {
+    "cells": 64,
+    "ratio": 1000,
+    "angle_deg": 90,
+    "dt_s": 0.025,
+    "quadrature_max_change_m_s2": 2.6645352591003757e-15,
+    "max_predictor_divergence_s": 4.202274414298699,
+    "runs": [
+      {
+        "order": 1,
+        "velocity_rms_m_s": 0.003409376447306048,
+        "pressure_rms_Pa": 0.3991197310046481,
+        "max_final_divergence_s": 3.170687453910026e-13,
+        "mean_pressure_Pa": 2.220446049250313e-16
+      },
+      {
+        "order": 2,
+        "velocity_rms_m_s": 2.6730215264113287e-05,
+        "pressure_rms_Pa": 0.014785874912364919,
+        "max_final_divergence_s": 3.9342184024460103e-13,
+        "mean_pressure_Pa": 0.0
+      }
+    ]
+  }
+]

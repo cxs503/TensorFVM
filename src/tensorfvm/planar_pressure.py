@@ -19,6 +19,9 @@ def solve_planar_pressure(
 ):
     """Solve −div(grad(p)/ρ) = source, prescribing pressure at outer-ring cell centres.
 
+    With boundary_pressure=None the wall-normal pressure flux is zero. Its
+    source must sum to zero; the returned pressure has zero mean.
+
     Cell (j,i) is centred at spacing*(i+.5,j+.5). The unit normal points from
     fluid 0 to fluid 1, and densities are given in that order. Return the cell
     pressure and the shared normal accelerations on interior x and y faces.
@@ -28,12 +31,20 @@ def solve_planar_pressure(
     """
     if isinstance(order, bool) or order not in (1, 2):
         raise ValueError("transmission fit order must be 1 or 2")
-    rim = np.asarray(boundary_pressure, dtype=float)
+    rim = (
+        None
+        if boundary_pressure is None
+        else np.asarray(boundary_pressure, dtype=float)
+    )
     rhs = np.asarray(source, dtype=float)
     origin = np.asarray(interface_point, dtype=float)
     direction = np.asarray(normal, dtype=float)
     rho = np.asarray(densities, dtype=float)
-    if rim.ndim != 2 or min(rim.shape) < 3 or rhs.shape != rim.shape:
+    if (
+        rhs.ndim != 2
+        or min(rhs.shape) < 3
+        or (rim is not None and rhs.shape != rim.shape)
+    ):
         raise ValueError(
             "pressure and source need matching two-dimensional grids of at least 3 by 3"
         )
@@ -55,16 +66,28 @@ def solve_planar_pressure(
         raise ValueError("interface normal must have positive finite length")
     direction = direction / length
     tangent = np.array([-direction[1], direction[0]])
-    ny, nx = rim.shape
-    ids = np.arange(rim.size).reshape(rim.shape)
-    interior = ids[1:-1, 1:-1].ravel()
-    boundary = np.ones(rim.shape, dtype=bool)
-    boundary[1:-1, 1:-1] = False
-    if not np.all(np.isfinite(rim[boundary])) or not np.all(
-        np.isfinite(rhs[~boundary])
-    ):
-        raise ValueError("boundary pressure and interior source must be finite")
-    y, x = (np.indices(rim.shape) + 0.5) * spacing
+    ny, nx = rhs.shape
+    ids = np.arange(rhs.size).reshape(rhs.shape)
+    boundary = np.zeros(rhs.shape, dtype=bool)
+    if rim is None:
+        if not np.isfinite(rhs).all():
+            raise ValueError("sealed pressure source must be finite")
+        magnitude = np.max(np.abs(rhs))
+        if magnitude:
+            scaled = rhs / magnitude
+            if abs(scaled.sum()) > 64 * np.finfo(float).eps * np.sum(np.abs(scaled)):
+                raise ValueError("sealed pressure source must have zero net integral")
+        boundary[0, 0] = True
+    else:
+        boundary[:] = True
+        boundary[1:-1, 1:-1] = False
+        if (
+            not np.isfinite(rim[boundary]).all()
+            or not np.isfinite(rhs[~boundary]).all()
+        ):
+            raise ValueError("boundary pressure and interior source must be finite")
+    interior = ids[~boundary]
+    y, x = (np.indices(rhs.shape) + 0.5) * spacing
     distance = (x - origin[0]) * direction[0] + (y - origin[1]) * direction[1]
     cell_rho = np.where(distance <= 0, rho[0], rho[1])
 
@@ -79,7 +102,7 @@ def solve_planar_pressure(
         reaches = 0.5 * spacing * max(abs(direction))
         crossed = np.flatnonzero(abs(dist) <= reaches) if rho[0] != rho[1] else []
         for k in crossed:
-            j, i = np.unravel_index(right[k], rim.shape)
+            j, i = np.unravel_index(right[k], rhs.shape)
             size = min(2 * order + 1, nx, ny)
             j0, i0 = (
                 min(max(j - size // 2, 0), ny - size),
@@ -176,31 +199,80 @@ def solve_planar_pressure(
             values.append(weights)
         flux = coo_matrix(
             (np.concatenate(values), (np.concatenate(rows), np.concatenate(cols))),
-            shape=(len(left), rim.size),
+            shape=(len(left), rhs.size),
         ).tocsr()
         scatter = coo_matrix(
             (
                 np.r_[np.ones(len(left)), -np.ones(len(left))] / spacing,
                 (np.r_[left, right], np.r_[face_id, face_id]),
             ),
-            shape=(rim.size, len(left)),
+            shape=(rhs.size, len(left)),
         ).tocsr()
         return flux, scatter
 
     fx, dx = flux_matrix(0)
     fy, dy = flux_matrix(1)
     operator = (dx @ fx + dy @ fy)[interior].tocsr()
-    pressure = np.zeros(rim.size)
+    pressure = np.zeros(rhs.size)
     # Assemble pressure differences around a prescribed datum before multiplying.
-    datum = rim[0, 0]
-    pressure[boundary.ravel()] = rim[boundary] - datum
+    datum = 0.0
+    if rim is not None:
+        datum = rim[0, 0]
+        pressure[boundary.ravel()] = rim[boundary] - datum
     pressure[interior] = spsolve(
         operator[:, interior].tocsc(), rhs.ravel()[interior] - operator @ pressure
     )
     if not np.all(np.isfinite(pressure)):
         raise ArithmeticError("planar transmission pressure solve failed")
+    if rim is None:
+        datum = -pressure.mean()
     return PlanarPressureResult(
-        (pressure + datum).reshape(rim.shape),
+        (pressure + datum).reshape(rhs.shape),
         (fx @ pressure).reshape(ny, nx - 1),
         (fy @ pressure).reshape(ny - 1, nx),
     )
+
+
+@dataclass
+class PlanarProjectionResult:
+    u: np.ndarray
+    v: np.ndarray
+    pressure: np.ndarray
+
+
+def project_planar_velocity(
+    u, v, dt, spacing, interface_point, normal, densities, *, order=1
+):
+    """Project staggered velocities in a sealed rectangular tank with a fixed planar density jump.
+
+    Supply x velocities of shape (ny,nx+1) and y velocities of shape (ny+1,nx).
+    The outer normal velocities must vanish. Return new velocities and the
+    zero-mean pressure increment. The inputs are left available for reuse.
+    """
+    u = np.asarray(u, dtype=float)
+    v = np.asarray(v, dtype=float)
+    if (
+        u.ndim != 2
+        or v.ndim != 2
+        or v.shape != (u.shape[0] + 1, u.shape[1] - 1)
+        or min(v.shape[1], u.shape[0]) < 3
+    ):
+        raise ValueError("expected MAC velocities for a grid of at least 3 by 3")
+    if not np.isfinite(dt) or dt <= 0 or not np.isfinite(spacing) or spacing <= 0:
+        raise ValueError("time step and spacing must be positive and finite")
+    if not np.isfinite(u).all() or not np.isfinite(v).all():
+        raise ValueError("face velocities must be finite")
+    if u[:, [0, -1]].any() or v[[0, -1], :].any():
+        raise ValueError("sealed wall-normal velocities must vanish")
+    divergence = (np.diff(u, axis=1) + np.diff(v, axis=0)) / spacing
+    # The summed divergence telescopes for sealed face data. Remove its
+    # floating-point mean before solving the compatible Neumann system.
+    source = -(divergence - divergence.mean()) / dt
+    correction = solve_planar_pressure(
+        None, source, spacing, interface_point, normal, densities, order=order
+    )
+    u = u.copy()
+    v = v.copy()
+    u[:, 1:-1] += dt * correction.acceleration_x
+    v[1:-1, :] += dt * correction.acceleration_y
+    return PlanarProjectionResult(u, v, correction.pressure)

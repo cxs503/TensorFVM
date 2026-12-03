@@ -30,3 +30,5 @@ export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python -m pytest -q tests/test_planar_pressure.py
 python scripts/verify_planar_pressure_solve.py --check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/planar_pressure_solve.json
 ```
+
+[Sealed-wall velocity projection and vortex recovery](SEALED-PLANAR-PROJECTION.md)
