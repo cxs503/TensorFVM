@@ -59,3 +59,28 @@ for n in 8 16; do
 done
 python -m pytest -q tests/test_hysing_feedback_case.py
 ```
+
+## Separate time-step sensitivity from physical trajectory error
+
+Use eight cells per initial diameter and the shared 2 s restart for each material case. Compare the full and half adaptive stability factors over 2–3 s. At the union of accepted times, linearly interpolate each numerical history and integrate the squared difference exactly. Compare each run separately to the original TP2D, FreeLIFE and MooNMD time histories using all published time knots. The trajectory rise speed uses the whole-bubble observation recorded in each frame. The terminal subcell velocity reported above is a separate observation.
+
+| Case | Method | Full / half accepted steps | Step-change RMS circularity | Step-change RMS height (mm) | Step-change RMS speed (mm/s) | TP2D speed RMS, full / half (mm/s) |
+|---:|---|---:|---:|---:|---:|---:|
+| 1 | Step-start | 51 / 101 | 0.002849 | 0.3374 | 1.9936 | 8.9253 / 10.7252 |
+| 1 | Midpoint | 51 / 101 | 0.002733 | 0.4252 | 1.7868 | 8.8424 / 10.2535 |
+| 2 | Step-start | 23 / 44 | 0.046283 | 1.3027 | 1.4241 | 57.6159 / 56.7120 |
+| 2 | Midpoint | 23 / 44 | 0.043102 | 0.2679 | 1.3345 | 55.4601 / 55.7818 |
+
+[Time-step sensitivity and all three published-group RMS discrepancies](artifacts/leg_hysing/carrier_time_refinement.json). Two time steps on one mesh measure sensitivity and cannot establish a time-convergence order. The independent check evaluated two Gauss points in each union interval.
+
+Repeat the preceding 8-cell coupled command with each case and the two feedback factors. Run the comparison from the repository root.
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+for case in 1 2; do
+  for factor in 1 .5; do
+    python scripts/verify_hysing_moment_feedback.py reference-ff/src/assets/files/bubble2 --cpd 8 --case "$case" --feedback-dt-factor "$factor" --start 2 --exact-disc --paired-phase --material-momentum --phase-curvature height_parabola --donor-tangent --affine-phase-velocity --checkpoint-dir .hysing-coupled-cache --window-fluxes --compare-centroid-bands --compare-midpoint-carrier > "case-$case-$factor.json" || exit 1
+  done
+  python scripts/verify_hysing_carrier_time_refinement.py reference-ff/src/assets/files/bubble2 "case-$case-1.json" "case-$case-.5.json" --check-archive || exit 1
+done
+```
