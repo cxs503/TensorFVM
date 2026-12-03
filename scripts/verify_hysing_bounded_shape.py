@@ -9,11 +9,11 @@ from scripts.verify_hysing_pressure_link_history import run
 
 
 def measure(directory, cells, model, *, relative_momentum=False, transport_reconstruction="youngs",
-            compare_shape_reconstructions=False, include_terminal_field=False):
+            compare_shape_reconstructions=False, include_terminal_field=False, time_refinement=None):
     history = run(directory, 2, cells, None, 3., terminal_shape=True, solver_type=trial_solver(model),
                   relative_material_momentum=relative_momentum, transport_reconstruction=transport_reconstruction,
                   compare_shape_reconstructions=compare_shape_reconstructions,
-                  include_terminal_field=include_terminal_field)
+                  include_terminal_field=include_terminal_field, time_refinement=time_refinement)
     return dict(model=model, **history)
 
 
@@ -23,6 +23,8 @@ if __name__ == "__main__":
     parser.add_argument("--transport-reconstruction", choices=("youngs", "elvira"), default="youngs")
     parser.add_argument("--compare-shape-reconstructions", action="store_true",
                         help="also integrate the terminal polygon overlap using ELVIRA normals")
+    parser.add_argument("--time-refinement", type=float, nargs=3, metavar=("START", "STOP", "FACTOR"),
+                        help="multiply the stable step for accepted starts in [START, STOP), in seconds")
     parser.add_argument("--include-terminal-field", action="store_true",
                         help="include the final full-tank liquid fractions for spatial diagnostics")
     parser.add_argument("--cells", type=int, required=True)
@@ -33,7 +35,7 @@ if __name__ == "__main__":
     result = measure(args.reference, args.cells, args.model, relative_momentum=args.relative_momentum,
                      transport_reconstruction=args.transport_reconstruction,
                      compare_shape_reconstructions=args.compare_shape_reconstructions,
-                     include_terminal_field=args.include_terminal_field)
+                     include_terminal_field=args.include_terminal_field, time_refinement=args.time_refinement)
     if args.check_against:
         compare(result, json.loads(args.check_against.read_text()))
     print(json.dumps(result, indent=2, allow_nan=False))
