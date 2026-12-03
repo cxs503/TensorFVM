@@ -107,3 +107,26 @@ for n in 8 16; do
   python scripts/verify_hysing_unit_replay.py --cpd "$n" --pressure-link-width 1 --check-against "$folder/unit_replay_full_$n.json" > /dev/null || exit 1
 done
 ```
+
+## Unit consistency through the three-second benchmark
+
+Repeat the same material-momentum, pressure-link and independent-reference comparisons with a requested horizon of 3 s (4.2 bubble times). Advance the SI and bubble-unit solutions together only while their converted stable time steps agree to relative tolerance 1e−7. At a mismatch the last accepted time is the end of the paired evidence. All maximum field differences below span the accepted portion of the trajectory. External speed errors are evaluated at the stated time.
+
+| Link | Case | Cells/diameter | Completed steps | Last time (s) | Unit gate | Maximum velocity difference (m/s) | Maximum pressure difference (Pa) | Speed minus TP2D / FreeLIFE / MooNMD (mm/s) |
+|---|---:|---:|---:|---:|---|---:|---:|---:|
+| base | 1 | 8 | 151 | 3.000000 | False | 7.7002e-05 | 1.3414e-01 | -2.732 / -3.038 / -2.738 |
+| base | 1 | 16 | 427 | 3.000000 | False | 3.7183e-05 | 2.2123e-02 | +2.253 / +1.948 / +2.248 |
+| base | 2 | 8 | 766 | 3.000000 | True | 8.6293e-09 | 1.0957e-05 | -16.785 / -5.326 / -13.143 |
+| base | 2 | 16 | 2997 | 3.000000 | True | 3.8619e-08 | 1.3896e-04 | -6.291 / +5.168 / -2.649 |
+| full | 1 | 8 | 151 | 3.000000 | False | 2.1653e-02 | 5.1427e+01 | -0.893 / -1.198 / -0.898 |
+| full | 1 | 16 | 427 | 3.000000 | False | 1.8621e-06 | 3.8371e-04 | +1.922 / +1.616 / +1.916 |
+| full | 2 | 8 | 605 | 2.371405 | False | 1.0917e-03 | 9.8467e+00 | -30.387 / -22.351 / -26.907 |
+| full | 2 | 16 | 820 | 0.835290 | False | 5.3347e-07 | 1.1070e-03 | -4.328 / -3.002 / -2.003 |
+
+The arithmetic link passes both Case 2 grids over the full horizon. All four full-width pairs passed at 0.5 s, but none pass the three-second gate. On the two Case 2 grids the full-width pair stops at 2.371405 and 0.835290 s respectively when the stable time steps disagree. In every Case 2 row the SI time, area, centroid height, circularity and rise speed match the corresponding accepted sample of the independently executed three-second SI trajectory exactly. Case 1 reaches three seconds on both grids in both settings and exceeds the conversion error limits. These checks retain the production arithmetic default and keep the Case 1 scaling discrepancy open.
+
+[base paired field audit and stop events](artifacts/leg_hysing/three_second_units_base.json) · [base reference offsets at the last accepted time](artifacts/leg_hysing/three_second_unit_reference_base.json)
+
+[full paired field audit and stop events](artifacts/leg_hysing/three_second_units_full.json) · [full reference offsets at the last accepted time](artifacts/leg_hysing/three_second_unit_reference_full.json)
+
+Repeat the half-second reproduction commands with `--duration 3`, omit `--audit-fields`, and use `three_second_units_$mode.json` and `three_second_unit_reference_$mode.json` as the respective regression archives. Both full reports return exit code 1 because at least one numerical gate fails. The reference comparison with `--include-failed` checks the accepted SI endpoints.
