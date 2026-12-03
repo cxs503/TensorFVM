@@ -183,3 +183,12 @@ for c in 1 2; do
   python -m tensorfvm.twophase_gap.hysing_trajectory /tmp/featflow-reference.json --case "$c" --cpd 16 32 64 --pressure amg --momentum plic_fct --implicit-viscosity --curvature oriented_facet
 done
 ~~~
+
+## Reproducing the pressure and interface benchmarks
+
+| Question | Solver benchmark | Chinese worked example |
+|---|---|---|
+| How much error comes from viscosity and pressure coupling? | [Decaying vortex and two-material Stokes checks](RT0-IMPLICIT-STOKES.md) | [Separate spatial and temporal error](https://github.com/cxs503/TensorAcademy/blob/951cf3c119c025cbb37ac648690139342bdd381b/docs/RT0-IMPLICIT-STOKES.md) |
+| Does the interface force recover the prescribed pressure work? | [Oblique segment, static jump and finite-depth wave](RT0-INTERFACE-PRESSURE-JUMP.md) | [Calculate the initial interfacial acceleration](https://github.com/cxs503/TensorAcademy/blob/1301fa7e056383945fe2d883ab30e12116ab2107/docs/RT0-INTERFACE-PRESSURE-JUMP.md) |
+| Does changing density units change the three-second trajectory? | [Shared and independent clocks, three reference groups](HYSING-RT0-DENSITY-UNIT-CLOCKS.md) | [Reproduce the unit conversion](https://github.com/cxs503/TensorAcademy/blob/main/docs/HYSING-RT0-DENSITY-UNIT-CLOCKS.md) |
+| Does reconstructed curvature recover the gas pressure and the rising skirt? | [Static Laplace jump and matched full-tank histories](HYSING-RECONSTRUCTED-JUMP.md) | [Measure pressure, rise speed and skirt area](https://github.com/cxs503/TensorAcademy/blob/main/docs/HYSING-RECONSTRUCTED-JUMP.md) |
