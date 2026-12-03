@@ -116,3 +116,21 @@ python scripts/verify_hysing_moment_feedback.py reference-ff/src/assets/files/bu
 python scripts/verify_hysing_moment_feedback.py reference-ff/src/assets/files/bubble2 --cpd 16 --case 1 --feedback-dt-factor .5 --start 2 --exact-disc --paired-phase --material-momentum --phase-curvature height_parabola --donor-tangent --affine-phase-velocity --checkpoint-dir .hysing-coupled-cache --window-fluxes --compare-centroid-bands --compare-midpoint-carrier > case1-16-.5.json
 python scripts/verify_hysing_carrier_time_refinement.py reference-ff/src/assets/files/bubble2 case1-16-1.json case1-16-.5.json --archive docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/carrier_time_refinement_case1_16.json
 ```
+
+## Deforming Case 2 at 16 cells per diameter
+
+Use the same 2–3 s comparison and the Case 2 densities, viscosities and surface tension. The two runs accept 56 and 115 steps. The full and half histories and the three published independent reference histories are interpolated at their respective time knots. An independent two-point Gauss integration verifies each RMS difference.
+
+| Method | Step-change speed RMS (mm/s) | TP2D full / half RMS (mm/s) | Step-change circularity RMS |
+|---|---:|---:|---:|
+| centroid_bands | 1.1964 | 10.9066 / 11.2888 | 0.006455 |
+| midpoint_carrier | 0.6020 | 11.3272 / 11.3883 | 0.006643 |
+
+[Both accepted histories](artifacts/leg_hysing/carrier_time_case2_16_histories.json) · [Three-group reference errors and input hashes](artifacts/leg_hysing/carrier_time_refinement_case2_16.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_hysing_moment_feedback.py reference-ff/src/assets/files/bubble2 --cpd 16 --case 2 --feedback-dt-factor 1 --start 2 --exact-disc --paired-phase --material-momentum --phase-curvature height_parabola --donor-tangent --affine-phase-velocity --checkpoint-dir .hysing-coupled-cache --window-fluxes --compare-centroid-bands --compare-midpoint-carrier > case2-16-1.json
+python scripts/verify_hysing_moment_feedback.py reference-ff/src/assets/files/bubble2 --cpd 16 --case 2 --feedback-dt-factor .5 --start 2 --exact-disc --paired-phase --material-momentum --phase-curvature height_parabola --donor-tangent --affine-phase-velocity --checkpoint-dir .hysing-coupled-cache --window-fluxes --compare-centroid-bands --compare-midpoint-carrier > case2-16-.5.json
+python scripts/verify_hysing_carrier_time_refinement.py reference-ff/src/assets/files/bubble2 case2-16-1.json case2-16-.5.json --archive docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/carrier_time_refinement_case2_16.json
+```
