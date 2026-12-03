@@ -58,6 +58,7 @@ class RT0PressureTrial(MovingPressureTrial):
     def __init__(self, *args, refinement=1, **kwargs):
         self.refinement = refinement
         self._rt0_face_force = None
+        self._rt0_viscosities = None
         super().__init__(*args, projection=self._project_rt0, **kwargs)
 
     def _project_rt0(self, u, v, dt, spacing, fraction, densities, *, order):
@@ -67,7 +68,7 @@ class RT0PressureTrial(MovingPressureTrial):
         tentative[1:-1] += dt * self.tp.gravity
         return project_rt0_velocity(u, tentative, dt, spacing, fraction, densities,
                                     body_acceleration=(0., -self.tp.gravity), refinement=self.refinement,
-                                    face_force_density=self._rt0_face_force)
+                                    face_force_density=self._rt0_face_force, dynamic_viscosities=self._rt0_viscosities)
 
 
 class CapillaryWorkTrial(RT0PressureTrial):
@@ -79,7 +80,22 @@ class CapillaryWorkTrial(RT0PressureTrial):
         return None, None
 
 
+class ImplicitStressWorkTrial(CapillaryWorkTrial):
+    """Advance viscous stress in the RT0 projection using the original step controller."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._rt0_viscosities = (self.props.mu_gas, self.props.mu_liquid)
+
+    def _hysing_stress_forces(self, u, v, viscosities=None):
+        # This trial uses the same step limits as the explicit control; the
+        # actual stress enters once through the coupled velocity operator.
+        return 0., 0.
+
+
 def trial_solver(model):
+    if model in ("rt0_stokes", "rt0_subcells2_stokes"):
+        return partial(ImplicitStressWorkTrial, refinement=2 if model == "rt0_subcells2_stokes" else 1)
     if model == "arithmetic":
         return TwoPhaseSolver
     if model in ("rt0_capillary", "rt0_subcells2_capillary"):
@@ -109,7 +125,7 @@ if __name__ == "__main__":
     parser.add_argument("reference", type=Path)
     parser.add_argument("--cells", required=True, type=int)
     parser.add_argument("--duration", required=True, type=float)
-    parser.add_argument("--model", required=True, choices=("arithmetic", "plic", "plic_normalized", "plic_bounded", "rt0", "rt0_subcells2", "rt0_capillary", "rt0_subcells2_capillary"))
+    parser.add_argument("--model", required=True, choices=("arithmetic", "plic", "plic_normalized", "plic_bounded", "rt0", "rt0_subcells2", "rt0_capillary", "rt0_subcells2_capillary", "rt0_stokes", "rt0_subcells2_stokes"))
     parser.add_argument("--check-against", type=Path)
     args = parser.parse_args()
     result = study(args.reference, args.cells, args.duration, args.model)
