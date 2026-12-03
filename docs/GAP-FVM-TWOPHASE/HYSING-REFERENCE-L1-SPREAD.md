@@ -114,3 +114,44 @@ PYTHONPATH=src:scripts python scripts/verify_hysing_reference_spread.py "$FEATFL
 ```
 
 [Source hashes, individual floors and linear-program results](artifacts/leg_hysing/reference_l1_spread.json)
+
+## Mirror averaging the computed Case 2 field
+
+At 3 s, reflect each computed gas fraction about the vertical centreline and
+average the original and reflected fractions in each cell. This preserves
+each horizontal row's gas area. The projection distance is the integrated
+absolute change in gas fraction. The signed columns give the projected
+field's area error minus the original field's area error against the named
+FEATFLOW contour. All values below are in cm², on the 32-cells-per-diameter mesh.
+
+| Feedback step factor | Donor | Projection distance | TP2D change | FreeLIFE change | MooNMD change |
+|---:|---|---:|---:|---:|---:|
+| 1 | PLIC | 4.315 | 0.016 | −0.835 | −0.476 |
+| 1 | Carried moments | 8.406 | 0.000 | 0.030 | −0.098 |
+| 1 | Reconstructed moments | 11.709 | 0.000 | −0.544 | −0.540 |
+| 0.5 | PLIC | 3.373 | 0.000 | −1.864 | 0.000 |
+| 0.5 | Carried moments | 5.657 | 0.000 | 0.016 | −0.139 |
+| 0.5 | Reconstructed moments | 11.907 | −0.692 | 0.001 | −0.105 |
+
+The largest change against an individual reference is a 1.864 cm² reduction
+for half-step PLIC against FreeLIFE. Averaging the final field affects
+this error much less than the 24.647 cm² symmetry floor measured against
+FreeLIFE on the finer 64-cell mesh. The table measures post-processing
+at one time and gives no bound on the effect of imposing symmetry during
+time integration.
+
+Use the pinned reference checkout above and its data directory as REF.
+Run the following for F equal to 1 and 0.5. Each method's terminal_reflection
+entry reports the area change, projection distance and three raw and projected
+errors in m². The original contour errors and all accepted history samples
+match the archived runs at both step sizes.
+
+```sh
+PYTHONPATH=src:scripts python scripts/verify_hysing_moment_feedback.py "$REF" \
+  --cpd 32 --start 2 --paired-phase --material-momentum --exact-disc \
+  --phase-curvature height_parabola --window-fluxes --compare-reconstructed-transport \
+  --feedback-dt-factor "$F"
+PYTHONPATH=.:src:scripts python -m pytest -q tests/test_hysing_gate.py -k reflection
+```
+
+[Full-precision terminal errors and reference hashes](artifacts/leg_hysing/terminal_reflection_32.json)

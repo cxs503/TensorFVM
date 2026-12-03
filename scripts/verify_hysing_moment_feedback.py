@@ -37,6 +37,19 @@ else:
     from verify_hysing_satellite_sampling import satellite_windows, window_inventory, window_step_fluxes, summarize_window_fluxes
 
 
+def terminal_reflection_budget(gas, references, cell_area):
+    """Compare an observed field and its area-preserving lateral mirror average."""
+    symmetric = 0.5 * (gas + gas.flip(-1))
+    errors = {}
+    for group, observed in references.items():
+        raw = float((gas - observed).abs().sum()) * cell_area
+        projected = float((symmetric - observed).abs().sum()) * cell_area
+        errors[group] = dict(raw_m2=raw, symmetric_m2=projected, change_m2=projected - raw)
+    return dict(projection_l1_m2=float((symmetric - gas).abs().sum()) * cell_area,
+                gas_area_change_m2=float((symmetric - gas).sum()) * cell_area,
+                references=errors)
+
+
 def terminal_rise_observations(alpha, velocity, moments, dx, dy, time, histories):
     """Compare cell-average and subcell observations on one accepted state."""
     result = {}
@@ -401,6 +414,8 @@ def run(directory,n,start,corrected=False,moment_curvature=False,align_moment_no
             "full": area_envelope_budget(f, ordered, s.dx*s.dy),
             "skirt": area_envelope_budget(f[:skirt_rows], ordered[:, :skirt_rows], s.dx*s.dy),
         }
+        output[key]["terminal_reflection"] = terminal_reflection_budget(
+            f, {group: state[0] for group, (state, _) in reference.items()}, s.dx * s.dy)
         output[key]["row_constrained_area"] = row_constrained_area_budget(f, ordered, s.dx*s.dy)
         if paired_phase:
             output[key]["terminal_rise_observations"] = terminal_rise_observations(
