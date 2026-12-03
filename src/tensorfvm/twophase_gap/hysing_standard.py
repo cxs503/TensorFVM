@@ -1,5 +1,6 @@
 """Published two-dimensional rising-bubble cases of Hysing et al. (2009)."""
 
+from dataclasses import dataclass
 import math
 from numbers import Integral
 
@@ -9,12 +10,27 @@ from ..two_phase_solver import GridConfig, TwoPhaseConfig, TwoPhaseSolver
 from .hysing_gate import HysingCase, bubble_metrics
 
 
+@dataclass(frozen=True)
+class HysingUnitScales:
+    """SI value of one computational length, velocity and mass-density unit."""
+
+    length_m: float
+    velocity_m_s: float
+    density_kg_m3: float
+
+    def __post_init__(self):
+        if not all(math.isfinite(x) and x > 0 for x in
+                   (self.length_m, self.velocity_m_s, self.density_kg_m3)):
+            raise ValueError("unit scales must be positive and finite")
+
+
 def make_hysing_solver(
     case_number,
     cpd,
     vof_scheme,
     *,
     bubble_units=False,
+    unit_scales: HysingUnitScales | None = None,
     conservative_stress=False,
     harmonic_vertex=False,
     plic_vertex=False,
@@ -57,6 +73,7 @@ def make_hysing_solver(
     mass density, viscosity and surface tension use SI units. Set
     surface_tension=False for the gravity-only impulse control. With
     `bubble_units=True` use D, sqrt(gD), and liquid density as base scales.
+    Alternatively supply unit_scales for an explicit set of SI base values.
     The reference PLIC runs enable mass_momentum, conservative_stress and
     harmonic_vertex. AMG is optional and requires the tensorfvm[amg] extra.
     symmetry_half_domain advances the left half of the tank with a free-slip
@@ -82,6 +99,12 @@ def make_hysing_solver(
     length, density, velocity = (
         (diameter, liquid_density, speed) if bubble_units else (1.0, 1.0, 1.0)
     )
+    if unit_scales is not None:
+        if bubble_units:
+            raise ValueError("choose bubble_units or explicit unit_scales")
+        length = unit_scales.length_m
+        velocity = unit_scales.velocity_m_s
+        density = unit_scales.density_kg_m3
     full_width = 1 / length
     mesh = GridConfig(nx=cpd if symmetry_half_domain else 2*cpd, ny=4*cpd,
                       length=full_width/2 if symmetry_half_domain else full_width, height=2/length)
@@ -138,6 +161,7 @@ def make_hysing_solver(
     )
     solver = solver_type(mesh, config)
     solver.hysing_symmetry_half_domain = symmetry_half_domain
+    solver.hysing_unit_scales = HysingUnitScales(length, velocity, density)
     geometry = HysingCase(
         domain_width=full_width,
         domain_height=mesh.height,
@@ -188,7 +212,7 @@ def observations(alpha, v, dx, dy, *, symmetry_half_domain=False):
 
 
 def compare_hysing_trajectory(solver, curves, end, from_time=0.0, dt_factor=1.0):
-    """Compare a standard SI solver with group-indexed SI trajectory samples.
+    """Compare a Hysing solver in its configured units with SI trajectory samples.
 
     `curves[group][observable]` holds (time, value) pairs. Interpolate
     centroid coordinates and rise speed between enclosing accepted solver
@@ -200,7 +224,14 @@ def compare_hysing_trajectory(solver, curves, end, from_time=0.0, dt_factor=1.0)
         raise ValueError("the Hysing observation interval must lie in [0, 3] seconds")
     if not 0.0 < dt_factor <= 1.0:
         raise ValueError("dt_factor must lie in (0, 1]")
-    start = max(from_time, solver.time)
+    scales = getattr(solver, "hysing_unit_scales", HysingUnitScales(1., 1., 1.))
+    clock = scales.length_m / scales.velocity_m_s
+    final_clock = 3.0 / clock
+
+    def physical_time():
+        return 3.0 if solver.time == final_clock else solver.time * clock
+
+    start = max(from_time, physical_time())
     events = {}
     for group, quantities in curves.items():
         for name, points in quantities.items():
@@ -210,22 +241,28 @@ def compare_hysing_trajectory(solver, curves, end, from_time=0.0, dt_factor=1.0)
     if not events:
         return []
     half = getattr(solver, "hysing_symmetry_half_domain", False)
+    def observe_si(alpha, v):
+        return observations(alpha, v * scales.velocity_m_s, solver.dx * scales.length_m,
+                            solver.dy * scales.length_m, symmetry_half_domain=half)
+
     times = sorted(events)
     index = 0
     rows = []
     while index < len(times):
-        previous, alpha, v = solver.time, solver.alpha, solver.v
+        previous, alpha, v = physical_time(), solver.alpha, solver.v
+        current = previous
         if times[index] == previous:
-            before = after = observations(alpha, v, solver.dx, solver.dy, symmetry_half_domain=half)
+            before = after = observe_si(alpha, v)
         else:
-            solver.step(min(3.0 - previous, dt_factor * solver.stable_time_step()))
-            if times[index] > solver.time:
+            solver.step(min(final_clock - solver.time, dt_factor * solver.stable_time_step()))
+            current = physical_time()
+            if times[index] > current:
                 continue
-            before = observations(alpha, v, solver.dx, solver.dy, symmetry_half_domain=half)
-            after = observations(solver.alpha, solver.v, solver.dx, solver.dy, symmetry_half_domain=half)
-        while index < len(times) and times[index] <= solver.time:
+            before = observe_si(alpha, v)
+            after = observe_si(solver.alpha, solver.v)
+        while index < len(times) and times[index] <= current:
             t = times[index]
-            weight = 0.0 if t == previous else (t - previous) / (solver.time - previous)
+            weight = 0.0 if t == previous else (t - previous) / (current - previous)
             for group, name, expected in events[t]:
                 errors = {
                     m: (1.0 - weight) * before[m][name]
@@ -239,7 +276,7 @@ def compare_hysing_trajectory(solver, curves, end, from_time=0.0, dt_factor=1.0)
                         observable=name,
                         time_s=t,
                         reference=expected,
-                        bracket_s=[previous, solver.time],
+                        bracket_s=[previous, current],
                         signed_errors=errors,
                     )
                 )

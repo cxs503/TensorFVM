@@ -59,11 +59,12 @@ from .dambreak_gate import (
     run_dambreak_leg,
 )
 from .hysing_gate import run_hysing_leg
-from .hysing_standard import compare_hysing_trajectory, make_hysing_solver, reflect_hysing_half_fields
+from .hysing_standard import HysingUnitScales, compare_hysing_trajectory, make_hysing_solver, reflect_hysing_half_fields
 from .zalesak_gate import run_zalesak_leg
 
 __all__ = [
     "DEFAULTS",
+    "HysingUnitScales",
     "make_hysing_solver",
     "reflect_hysing_half_fields",
     "compare_hysing_trajectory",
