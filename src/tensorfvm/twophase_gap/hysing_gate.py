@@ -390,7 +390,8 @@ def interface_bounds(alpha: torch.Tensor, dx: float, dy: float) -> dict:
 
 def bubble_metrics(alpha: torch.Tensor, dx: float, dy: float, *, vertical_face_velocity=None,
                    compute_circularity: bool = True, subcell_reconstruction: str | None = None,
-                   centered_gas_moments: torch.Tensor | None = None) -> dict:
+                   centered_gas_moments: torch.Tensor | None = None,
+                   centered_gas_xy_moment: torch.Tensor | None = None) -> dict:
     """Compute bubble shape and position metrics from the liquid fraction field.
 
     The solver stores ``alpha = liquid fraction``, so the bubble is ``1 - alpha``.
@@ -403,6 +404,9 @@ def bubble_metrics(alpha: torch.Tensor, dx: float, dy: float, *, vertical_face_v
     height_clipped to integrate position and affine MAC velocity over the gas.
     Alternatively supply dimensionless centered gas first moments (ny, nx, 2)
     from phase transport to integrate the same affine fields directly.
+    With supplied first moments and endpoint speeds, centered_gas_xy_moment
+    integrates the bilinear interpolant between the two face profiles. Supply
+    the integral of centred unit-cell x times y over gas, per unit cell area.
     Set compute_circularity=False to omit contour extraction and its result.
     """
     bubble = 1.0 - alpha
@@ -427,6 +431,12 @@ def bubble_metrics(alpha: torch.Tensor, dx: float, dy: float, *, vertical_face_v
         from tensorfvm.vof_plic import reconstruct_gas_moments
 
         gas_moments = reconstruct_gas_moments(alpha, method=subcell_reconstruction).detach().cpu().numpy()
+    if centered_gas_xy_moment is not None:
+        if (centered_gas_moments is None or vertical_face_velocity is None
+                or vertical_face_velocity.shape != (alpha.shape[0]+1, alpha.shape[1], 2)):
+            raise ValueError("bilinear gas observation requires supplied first moments and face endpoints")
+        if centered_gas_xy_moment.shape != alpha.shape or not torch.isfinite(centered_gas_xy_moment).all():
+            raise ValueError("mixed gas moment must be finite with shape (ny, nx)")
     if compute_circularity:
         metrics["circularity"] = 0.0
     if vertical_face_velocity is not None:
@@ -447,6 +457,9 @@ def bubble_metrics(alpha: torch.Tensor, dx: float, dy: float, *, vertical_face_v
             metrics["rise_velocity"] += float(np.sum(gas_moments[..., 1]*(v[1:]-v[:-1]))/total)
             if transverse is not None:
                 metrics["rise_velocity"] += float(np.sum(gas_moments[..., 0]*transverse)/total)
+                if centered_gas_xy_moment is not None:
+                    xy = centered_gas_xy_moment.detach().cpu().numpy()
+                    metrics["rise_velocity"] += float(np.sum(xy * (jump[1:] - jump[:-1])) / total)
     if total < 1e-12:
         return metrics
 

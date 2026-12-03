@@ -35,3 +35,29 @@ export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_hysing_initial_buoyancy.py
 python -m pytest -q tests/test_hysing_gate.py -k 'two_fluid_box or initial_buoyancy'
 ```
+
+## Bilinear gas velocity on the released disk
+
+Use the same standard box, initial conditions, 1 ms impulse and independent harmonic reference. Both subcell observations integrate the exact disk first moments. A bilinear interpolant between horizontal-face endpoint speeds also contains a term proportional to the product of the two centred cell coordinates. Its coefficient is the top face’s transverse velocity jump minus the bottom face’s jump. Multiply this coefficient by the gas mixed moment in unit-cell coordinates and normalize the summed integral by total gas area. Velocity has units m/s and its change divided by the impulse duration gives m/s².
+
+For a unit cell containing the upper-right quarter of the unit disk, the gas mean of v = xy is 1/(2π). This follows by polar integration of xy over the quadrant (integral 1/8) and division by the gas area π/4. Tests verify this mean and independently integrate mixed moments in each cut cell of a displaced disk on a rectangular mesh.
+
+| Case | Cells/diameter | Box reference (m/s²) | Cell-centre | Affine, disk | Bilinear, disk | Bilinear error (%) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 8 | 0.540441 | 0.497698 | 0.507323 | 0.507181 | -6.1542 |
+| 1 | 16 | 0.540441 | 0.522784 | 0.527224 | 0.527089 | -2.4706 |
+| 1 | 32 | 0.540441 | 0.532719 | 0.534747 | 0.534731 | -1.0565 |
+| 1 | 64 | 0.540441 | 0.536885 | 0.537882 | 0.537862 | -0.4773 |
+| 2 | 8 | 0.638668 | 0.614822 | 0.618060 | 0.617396 | -3.3306 |
+| 2 | 16 | 0.638668 | 0.633062 | 0.633658 | 0.633452 | -0.8166 |
+| 2 | 32 | 0.638668 | 0.637516 | 0.637568 | 0.637465 | -0.1884 |
+| 2 | 64 | 0.638668 | 0.638532 | 0.638513 | 0.638480 | -0.0294 |
+
+The mixed moment reproduces the bilinear velocity interpolation on the known initial disk. At 64 cells per diameter, the closed-box acceleration error decreases relative to the cell-centre observation for Case 1 and increases for Case 2. All measurements share their respective projected face field. [Inputs, wall residuals, signed errors and controls](artifacts/leg_hysing/bilinear_disk_release.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_hysing_initial_buoyancy.py --width 2 --cpd 8 16 32 64 --bilinear > release.json
+python scripts/check_hysing_bilinear_release.py release.json
+python -m pytest -q tests/test_bilinear_gas_observation.py
+```

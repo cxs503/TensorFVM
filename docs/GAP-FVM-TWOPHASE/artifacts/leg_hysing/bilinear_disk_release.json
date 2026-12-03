@@ -1,0 +1,330 @@
+[
+  {
+    "case": 1,
+    "width_diameters": 2,
+    "potential_refinement": [
+      {
+        "acceleration_m_s2": 0.5404581176907707,
+        "modes": 8,
+        "image_layers": 8,
+        "max_interface_pressure_residual": 1.3665050655919941e-05,
+        "max_interface_normal_residual": 2.819356480018853e-05,
+        "max_wall_normal_residual": 4.840719348813878e-05
+      },
+      {
+        "acceleration_m_s2": 0.5404581177539248,
+        "modes": 16,
+        "image_layers": 8,
+        "max_interface_pressure_residual": 1.2051952751612749e-05,
+        "max_interface_normal_residual": 1.2051463495296733e-05,
+        "max_wall_normal_residual": 4.840719348964856e-05
+      },
+      {
+        "acceleration_m_s2": 0.5404446431869565,
+        "modes": 16,
+        "image_layers": 16,
+        "max_interface_pressure_residual": 3.2042430438417036e-06,
+        "max_interface_normal_residual": 3.204563152951062e-06,
+        "max_wall_normal_residual": 1.2842301965808627e-05
+      },
+      {
+        "acceleration_m_s2": 0.5404410190173876,
+        "modes": 16,
+        "image_layers": 32,
+        "max_interface_pressure_residual": 8.263221535909082e-07,
+        "max_interface_normal_residual": 8.266996123600101e-07,
+        "max_wall_normal_residual": 3.3098423490580597e-06
+      }
+    ],
+    "finite_volume": [
+      {
+        "cells_per_diameter": 8,
+        "width_diameters": 2,
+        "case": 1,
+        "rho_liquid": 1000.0,
+        "rho_gas": 100.0,
+        "dt_s": 0.001,
+        "pressure_form": "total",
+        "plic_gravity": false,
+        "unbounded_acceleration_m_s2": 0.8018181818181818,
+        "gas_acceleration_m_s2": {
+          "cell_centre": 0.49769827652936044,
+          "youngs": 0.499662639486338,
+          "exact_disk_affine": 0.5073227549664836,
+          "exact_disk_bilinear": 0.5071809993884112
+        },
+        "relative_to_unbounded": {
+          "cell_centre": -0.3792878637388928,
+          "youngs": -0.3768379779648845,
+          "exact_disk_affine": -0.3672845459601678,
+          "exact_disk_bilinear": -0.3674613386312331
+        },
+        "max_fraction_change": 0.0,
+        "max_divergence_s_inv": 8.695474895681343e-14,
+        "relative_to_box_potential": {
+          "cell_centre": -0.07908863499247454,
+          "youngs": -0.07545389431244798,
+          "exact_disk_affine": -0.06128007106329303,
+          "exact_disk_bilinear": -0.061542367175327795
+        }
+      },
+      {
+        "cells_per_diameter": 16,
+        "width_diameters": 2,
+        "case": 1,
+        "rho_liquid": 1000.0,
+        "rho_gas": 100.0,
+        "dt_s": 0.001,
+        "pressure_form": "total",
+        "plic_gravity": false,
+        "unbounded_acceleration_m_s2": 0.8018181818181818,
+        "gas_acceleration_m_s2": {
+          "cell_centre": 0.5227844839630315,
+          "youngs": 0.5236880701704784,
+          "exact_disk_affine": 0.527223779353967,
+          "exact_disk_bilinear": 0.5270888555430331
+        },
+        "relative_to_unbounded": {
+          "cell_centre": -0.3480012104769449,
+          "youngs": -0.3468742889030315,
+          "exact_disk_affine": -0.34246467427509775,
+          "exact_disk_bilinear": -0.3426329466016593
+        },
+        "max_fraction_change": 0.0,
+        "max_divergence_s_inv": 1.1490981777217968e-12,
+        "relative_to_box_potential": {
+          "cell_centre": -0.03267060499304564,
+          "youngs": -0.030998662679914468,
+          "exact_disk_affine": -0.02445639616225237,
+          "exact_disk_bilinear": -0.024706051177667776
+        }
+      },
+      {
+        "cells_per_diameter": 32,
+        "width_diameters": 2,
+        "case": 1,
+        "rho_liquid": 1000.0,
+        "rho_gas": 100.0,
+        "dt_s": 0.001,
+        "pressure_form": "total",
+        "plic_gravity": false,
+        "unbounded_acceleration_m_s2": 0.8018181818181818,
+        "gas_acceleration_m_s2": {
+          "cell_centre": 0.5327189027995138,
+          "youngs": 0.5332108047176835,
+          "exact_disk_affine": 0.5347469742269023,
+          "exact_disk_bilinear": 0.5347314213613769
+        },
+        "relative_to_unbounded": {
+          "cell_centre": -0.33561134571489204,
+          "youngs": -0.3349978625969934,
+          "exact_disk_affine": -0.33308200493243467,
+          "exact_disk_bilinear": -0.3331014019302556
+        },
+        "max_fraction_change": 0.0,
+        "max_divergence_s_inv": 5.823987125896934e-13,
+        "relative_to_box_potential": {
+          "cell_centre": -0.014288545736061753,
+          "youngs": -0.013378359608694934,
+          "exact_disk_affine": -0.010535922681883081,
+          "exact_disk_bilinear": -0.010564700781579783
+        }
+      },
+      {
+        "cells_per_diameter": 64,
+        "width_diameters": 2,
+        "case": 1,
+        "rho_liquid": 1000.0,
+        "rho_gas": 100.0,
+        "dt_s": 0.001,
+        "pressure_form": "total",
+        "plic_gravity": false,
+        "unbounded_acceleration_m_s2": 0.8018181818181818,
+        "gas_acceleration_m_s2": {
+          "cell_centre": 0.5368849234365556,
+          "youngs": 0.5371215785726006,
+          "exact_disk_affine": 0.5378818274018594,
+          "exact_disk_bilinear": 0.5378617379684583
+        },
+        "relative_to_unbounded": {
+          "cell_centre": -0.3304156283671075,
+          "youngs": -0.33012048023825324,
+          "exact_disk_affine": -0.3291723241019894,
+          "exact_disk_bilinear": -0.3291973789509024
+        },
+        "max_fraction_change": 0.0,
+        "max_divergence_s_inv": 1.3120485167078533e-11,
+        "relative_to_box_potential": {
+          "cell_centre": -0.006579988297886086,
+          "youngs": -0.006142095673682069,
+          "exact_disk_affine": -0.004735376341679642,
+          "exact_disk_bilinear": -0.004772548637442253
+        }
+      }
+    ]
+  },
+  {
+    "case": 2,
+    "width_diameters": 2,
+    "potential_refinement": [
+      {
+        "acceleration_m_s2": 0.6386892677305803,
+        "modes": 8,
+        "image_layers": 8,
+        "max_interface_pressure_residual": 1.6147450874026692e-05,
+        "max_interface_normal_residual": 3.3264468415783455e-05,
+        "max_wall_normal_residual": 5.722143352637372e-05
+      },
+      {
+        "acceleration_m_s2": 0.6386892678270212,
+        "modes": 16,
+        "image_layers": 8,
+        "max_interface_pressure_residual": 1.4246436327525203e-05,
+        "max_interface_normal_residual": 1.4245853497643624e-05,
+        "max_wall_normal_residual": 5.7221433528908444e-05
+      },
+      {
+        "acceleration_m_s2": 0.6386723053703707,
+        "modes": 16,
+        "image_layers": 16,
+        "max_interface_pressure_residual": 3.7876804152014998e-06,
+        "max_interface_normal_residual": 3.788054324417589e-06,
+        "max_wall_normal_residual": 1.518066467841992e-05
+      },
+      {
+        "acceleration_m_s2": 0.6386677430986359,
+        "modes": 16,
+        "image_layers": 32,
+        "max_interface_pressure_residual": 9.76780398842525e-07,
+        "max_interface_normal_residual": 9.77222100000813e-07,
+        "max_wall_normal_residual": 3.912505590666943e-06
+      }
+    ],
+    "finite_volume": [
+      {
+        "cells_per_diameter": 8,
+        "width_diameters": 2,
+        "case": 2,
+        "rho_liquid": 1000.0,
+        "rho_gas": 1.0,
+        "dt_s": 0.001,
+        "pressure_form": "total",
+        "plic_gravity": false,
+        "unbounded_acceleration_m_s2": 0.978041958041958,
+        "gas_acceleration_m_s2": {
+          "cell_centre": 0.6148217290845727,
+          "youngs": 0.6130234874007238,
+          "exact_disk_affine": 0.6180603582763313,
+          "exact_disk_bilinear": 0.6173964045185771
+        },
+        "relative_to_unbounded": {
+          "cell_centre": -0.37137489447237315,
+          "youngs": -0.3732135085206385,
+          "exact_disk_affine": -0.36806355474391983,
+          "exact_disk_bilinear": -0.3687424149423958
+        },
+        "max_fraction_change": 0.0,
+        "max_divergence_s_inv": 4.307179612972334e-13,
+        "relative_to_box_potential": {
+          "cell_centre": -0.03733711976491738,
+          "youngs": -0.040152733522274775,
+          "exact_disk_affine": -0.032266205777550905,
+          "exact_disk_bilinear": -0.033305797591806185
+        }
+      },
+      {
+        "cells_per_diameter": 16,
+        "width_diameters": 2,
+        "case": 2,
+        "rho_liquid": 1000.0,
+        "rho_gas": 1.0,
+        "dt_s": 0.001,
+        "pressure_form": "total",
+        "plic_gravity": false,
+        "unbounded_acceleration_m_s2": 0.978041958041958,
+        "gas_acceleration_m_s2": {
+          "cell_centre": 0.6330620875844026,
+          "youngs": 0.6319884589508388,
+          "exact_disk_affine": 0.633657858134348,
+          "exact_disk_bilinear": 0.6334521949812725
+        },
+        "relative_to_unbounded": {
+          "cell_centre": -0.3527250212743488,
+          "youngs": -0.35382275396846885,
+          "exact_disk_affine": -0.35211587506641084,
+          "exact_disk_bilinear": -0.35232615556755353
+        },
+        "max_fraction_change": 0.0,
+        "max_divergence_s_inv": 8.888167979392847e-13,
+        "relative_to_box_potential": {
+          "cell_centre": -0.008777107619427071,
+          "youngs": -0.010458151707163355,
+          "exact_disk_affine": -0.007844274301346932,
+          "exact_disk_bilinear": -0.008166293309349038
+        }
+      },
+      {
+        "cells_per_diameter": 32,
+        "width_diameters": 2,
+        "case": 2,
+        "rho_liquid": 1000.0,
+        "rho_gas": 1.0,
+        "dt_s": 0.001,
+        "pressure_form": "total",
+        "plic_gravity": false,
+        "unbounded_acceleration_m_s2": 0.978041958041958,
+        "gas_acceleration_m_s2": {
+          "cell_centre": 0.637515957701618,
+          "youngs": 0.6370000123268055,
+          "exact_disk_affine": 0.6375684751515528,
+          "exact_disk_bilinear": 0.6374647187409794
+        },
+        "relative_to_unbounded": {
+          "cell_centre": -0.34817115721913794,
+          "youngs": -0.3486986860951439,
+          "exact_disk_affine": -0.3481174606987555,
+          "exact_disk_bilinear": -0.3482235465468321
+        },
+        "max_fraction_change": 0.0,
+        "max_divergence_s_inv": 3.725290909084578e-12,
+        "relative_to_box_potential": {
+          "cell_centre": -0.0018034187720673556,
+          "youngs": -0.0026112650746052957,
+          "exact_disk_affine": -0.0017211890829961218,
+          "exact_disk_bilinear": -0.0018836466545496533
+        }
+      },
+      {
+        "cells_per_diameter": 64,
+        "width_diameters": 2,
+        "case": 2,
+        "rho_liquid": 1000.0,
+        "rho_gas": 1.0,
+        "dt_s": 0.001,
+        "pressure_form": "total",
+        "plic_gravity": false,
+        "unbounded_acceleration_m_s2": 0.978041958041958,
+        "gas_acceleration_m_s2": {
+          "cell_centre": 0.6385323120604042,
+          "youngs": 0.638281048870206,
+          "exact_disk_affine": 0.638513275829548,
+          "exact_disk_bilinear": 0.6384798774453906
+        },
+        "relative_to_unbounded": {
+          "cell_centre": -0.3471319846658244,
+          "youngs": -0.34738888897154685,
+          "exact_disk_affine": -0.34715144827952693,
+          "exact_disk_bilinear": -0.3471855964915569
+        },
+        "max_fraction_change": 0.0,
+        "max_divergence_s_inv": 1.5832502409801608e-11,
+        "relative_to_box_potential": {
+          "cell_centre": -0.00021205241644850492,
+          "youngs": -0.0006054701096283033,
+          "exact_disk_affine": -0.00024185857318947956,
+          "exact_disk_bilinear": -0.00029415240596597503
+        }
+      }
+    ]
+  }
+]
