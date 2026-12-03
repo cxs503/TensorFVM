@@ -1384,3 +1384,59 @@ def test_subface_validation_applies_cfl_to_each_strip():
         advect_plic(a, u, v, 1., 1., 1., subface_velocities=True)
     with pytest.raises(ValueError, match="strip count"):
         advect_plic(a, u, v[..., :2], .1, 1., 1., subface_velocities=True)
+
+
+@pytest.mark.parametrize("axis", ["x","y"])
+def test_quadratic_profile_transport_resolves_both_stagnation_points(axis):
+    from scripts.verify_quadratic_subface_flux import measure
+
+    result = measure(1, axis, quadratic=True)
+    assert max(result["absolute_errors"].values()) < 1.e-15
+
+
+def test_quadratic_profile_integrates_oblique_donor_planes():
+    import numpy as np
+    from scipy.integrate import quad
+    from tensorfvm.vof_plic import _quadratic_face_transfer
+
+    p = np.array([.8, -.8*(.23+.74), .8*.23*.74])
+    samples = torch.tensor(np.polyval(p, [0., .5, 1.]), dtype=torch.float64)
+    for normal in ((.4,-.6), (-.8,.2), (0.,1.), (1.,0.)):
+        for cut in (-.2, .04, .5, 1.):
+            for forward in (False, True):
+                nx, ny = normal
+                intercept = cut-nx if forward else cut
+                along = -nx if forward else nx
+                def width(y):
+                    return max(0., np.polyval(p, y))
+                def wet(y):
+                    w = width(y)
+                    level = intercept-ny*y
+                    if along == 0.:
+                        return w if level >= 0. else 0.
+                    intersection = min(w, max(0., level/along))
+                    return intersection if along > 0. else w-intersection
+                levels = [.23,.74]
+                if ny:
+                    levels.append(intercept/ny)
+                for root in np.roots(along*p+np.array([0., ny, -intercept])):
+                    if np.isreal(root):
+                        levels.append(float(root.real))
+                points = sorted(x for x in levels if 0 < x < 1)
+                liquid,total = _quadratic_face_transfer(samples, samples.new_tensor(normal),
+                                                        samples.new_tensor(cut), forward=forward)
+                assert liquid.item() == pytest.approx(quad(wet, 0, 1, points=points)[0], abs=1e-14)
+                assert total.item() == pytest.approx(quad(width, 0, 1, points=points)[0], abs=1e-14)
+
+
+def test_quadratic_profile_checks_cfl_at_interior_extremum():
+    alpha = torch.ones((4, 3), dtype=torch.float64)*.3
+    u, v = alpha.new_zeros((4, 4, 3)), alpha.new_zeros((5, 3, 3))
+    y = alpha.new_tensor([0., .5, 1.])
+    u[1,1] = 1.01-.2*(y-.25).square()
+    assert u.max() < 1.
+    with pytest.raises(ValueError, match="CFL"):
+        advect_plic(alpha, u, v, 1., 1., 1., quadratic_face_flux=True)
+    ledger = {}
+    advect_plic(alpha, u, v, .5, 1., 1., quadratic_face_flux=True, flux_ledger=ledger)
+    assert ledger["peak_courant_x"].max().item() == pytest.approx(.505)

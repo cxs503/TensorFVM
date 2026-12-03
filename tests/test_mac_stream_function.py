@@ -75,3 +75,11 @@ def test_equal_strip_fluxes_sum_to_mac_means(count):
     for parts, original in zip(field.subface_means(count), (u, v)):
         assert parts.shape == (*original.shape, count)
         np.testing.assert_allclose(parts.mean(axis=-1), original, atol=2.e-13)
+
+
+def test_spline_quadratic_face_samples_recover_full_means_by_simpson():
+    psi = np.random.default_rng(21).normal(size=(5, 7))
+    u, v = -np.diff(psi, axis=0)/.125, np.diff(psi, axis=1)/.25
+    field = MACStreamFunction(u, v, .25, .125)
+    for values, face_mean in zip(field.quadratic_face_samples(), (u,v)):
+        np.testing.assert_allclose((values[...,0] + 4*values[...,1] + values[...,2])/6, face_mean, atol=2.e-13)
