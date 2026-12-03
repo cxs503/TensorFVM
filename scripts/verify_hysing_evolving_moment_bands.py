@@ -22,7 +22,7 @@ def restrict_state(solver):
     return restrict_centered_moments(gas, moments, (2, 2))
 
 
-def replay(solver, end):
+def replay(solver, end, *, anisotropic_bands=False):
     start = solver.time
     if end <= start:
         raise ValueError("end must follow the accepted starting time")
@@ -32,6 +32,8 @@ def replay(solver, end):
     initial = float(f.sum())*h*h
     skirt_initial = float(f[:cut].sum())*h*h
     states = {k:(f.clone(), m.clone()) for k in ("baseline", "centroid")}
+    if anisotropic_bands:
+        states["anisotropic"] = (f.clone(), m.clone())
     skirt_transfers = dict.fromkeys(states, 0.)
     steps = 0
     while solver.time < end:
@@ -40,7 +42,7 @@ def replay(solver, end):
         for name, (gas, moments) in states.items():
             new, first, flux = advance_phase_moments(
                 gas, moments, u, v, dt, h, 1, centroid_bands=name=="centroid",
-                affine_velocity=True, transport_donor_moment=True)
+                anisotropic_bands=name=="anisotropic", affine_velocity=True, transport_donor_moment=True)
             states[name] = new, first
             skirt_transfers[name] -= float(flux[0][cut].sum())*h*h
         solver.step(dt)
@@ -68,10 +70,11 @@ if __name__ == "__main__":
     parser.add_argument("--cpd", type=int, default=16)
     parser.add_argument("--start", type=float, default=2.4)
     parser.add_argument("--end", type=float, default=2.5)
+    parser.add_argument("--anisotropic-bands", action="store_true", help="also evolve covariance-weighted centroid strips")
     args = parser.parse_args()
     if args.cpd < 16 or args.cpd%16 or not 0. <= args.start < args.end <= 3.:
         parser.error("use an aligned grid and increasing times in [0,3]")
     solver = make_hysing_solver(2,args.cpd,"plic",mass_momentum=True,conservative_stress=True,
                                 harmonic_vertex=True,record_plic_fluxes=True,pressure_preconditioner="amg",exact_disc=True)
     advance(solver,args.start)
-    print(json.dumps(replay(solver,args.end),indent=2,allow_nan=False))
+    print(json.dumps(replay(solver,args.end,anisotropic_bands=args.anisotropic_bands),indent=2,allow_nan=False))

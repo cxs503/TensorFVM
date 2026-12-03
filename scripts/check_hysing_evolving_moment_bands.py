@@ -17,7 +17,14 @@ def check(run):
     matching = [r for r in baseline if r["fine_dx_m"]==run["fine_dx_m"]]
     if len(matching)!=1:
         raise ValueError("no matching archived fine-grid spacing")
-    compare(run, matching[0])
+    if "anisotropic" in run["profiles"]:
+        controls = dict(run, profiles={k: v for k, v in run["profiles"].items() if k != "anisotropic"})
+        compare(controls, matching[0])
+        cpd = round(.5 / run["fine_dx_m"])
+        weighted = json.loads((folder / f"evolving_weighted_moment_bands{cpd}.json").read_text())
+        compare(run["profiles"]["anisotropic"], weighted["profiles"]["anisotropic"])
+    else:
+        compare(run, matching[0])
     independent = json.loads((folder/"restricted_skirt_spline_evolving.json").read_text())
     fine = next(row["profiles"]["bicubic"] for row in independent
                 if row["fine_cpd"] == .5/run["fine_dx_m"])
