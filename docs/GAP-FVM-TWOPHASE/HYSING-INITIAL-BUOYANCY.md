@@ -306,3 +306,33 @@ Use the same 1 × 2 m tank, 0.5 m diameter at rest and both pressure-density cho
 [All six accepted trajectories and terminal shape intersections](artifacts/leg_hysing/case1_three_grid_plic_pressure_histories.json) · [Eighteen group comparisons](artifacts/leg_hysing/case1_three_grid_plic_pressure_errors.json)
 
 Use the three-grid reproduction loop above with `--case 1`, each of 8, 16 and 32 cells per diameter, and `--check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/case1_three_grid_plic_pressure_histories.json`.
+
+
+## Local half-tank transport and Case 2 terminal outlines
+
+Start the same arithmetic-pressure Case 2 at rest using a left half tank, the local reflected Youngs stencil at both x walls, even sidewall capillarity and the right-plane material mirror. Reflect accepted fields about x = 0.5 m for whole-bubble observations. Land on 3 s and integrate the rise-speed history against each reference over 0.01–3 s. Only the final time is a prescribed landing time in these integrations. For each grid, intersect the reflected PLIC reconstruction with each original reference polygon over the whole tank and below y = 0.8125 m. The full-tank speed column uses the archived arithmetic-pressure baseline above with its original wall configuration. The symmetry constraint suppresses antisymmetric motion.
+
+| Cells/diameter | Reference | Accepted steps | Half-tank speed RMS (mm/s) | Full-tank speed RMS (mm/s) | Whole outline Jaccard | Skirt Jaccard |
+|---:|---|---:|---:|---:|---:|---:|
+| 8 | TP2D | 751 | 23.4075 | 23.4373 | 0.7275709 | 7.282008e-05 |
+| 8 | FreeLIFE | 751 | 19.8190 | 19.8368 | 0.7098677 | 0.06837569 |
+| 8 | MooNMD | 751 | 21.2110 | 21.2388 | 0.7445694 | 0.07460862 |
+| 16 | TP2D | 2962 | 5.7899 | 5.7841 | 0.8932698 | 0.2101325 |
+| 16 | FreeLIFE | 2962 | 4.9197 | 4.9223 | 0.8472673 | 0.0147902 |
+| 16 | MooNMD | 2962 | 4.2175 | 4.2113 | 0.8887928 | 3.59179e-16 |
+| 32 | TP2D | 11791 | 1.9356 | 1.9353 | 0.9399377 | 1.50262e-15 |
+| 32 | FreeLIFE | 11791 | 5.8574 | 5.8568 | 0.8975648 | 0.03171198 |
+| 32 | MooNMD | 11791 | 3.2283 | 3.2276 | 0.9423376 | 0.01979901 |
+
+For Case 2 below the cut, let S denote simulated area, R reference area and C their intersection. The symmetric difference decomposes exactly into an area mismatch |S−R| and a placement term 2(min(S,R)−C). Simulated skirt area inferred separately from all three original polygons agrees within 1e-12 m² on each mesh. At 32 cells per diameter the TP2D area and placement terms are 10.5932 and 22.9186 cm².
+
+[All accepted observations, hashes and exact polygon overlaps](artifacts/leg_hysing/half_tank_three_grid_case2.json) · [Nine reference and mesh comparisons](artifacts/leg_hysing/half_tank_three_grid_case2_comparison.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+for n in 8 16 32; do
+  python scripts/verify_hysing_pressure_link_history.py reference-ff/src/assets/files/bubble2 --case 2 --cpd "$n" --mirrored-half --end 3 --terminal-shape --check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/half_tank_three_grid_case2.json > /dev/null || exit 1
+done
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+python scripts/compare_hysing_half_skirts.py "$d/half_tank_three_grid_case2.json" "$d/three_second_strip_case2_grid_study.json" --check-against "$d/half_tank_three_grid_case2_comparison.json"
+```
