@@ -136,3 +136,22 @@ Repeat the half-second reproduction commands with `--duration 3`, omit `--audit-
 [Three-second Case 1 time-step refinement and signed speed discrepancies](HYSING-TIME-REFINEMENT-UNITS.md)
 
 [Half-tank symmetry, mirrored whole-bubble observables and independent speed comparisons](HYSING-SYMMETRY-DOMAIN.md)
+
+
+## Isolated length-scale checks for interface normals
+
+Use an 8 × 8 grid with spacings 2L and L and the planar fraction field α(i,j) = c(2i + 3j)/64. The outgoing normal is (−1,−3)/√10 and the curvature is zero, including cells using one-sided differences. A constant field has a zero normal. An independent curved-field check uses α(i,j) = (4i²+j²)/256. Evaluate the centred divergence of its analytic unit radial normal at column 3, row 4 and compare Lκ. This separates floating-point norm errors from the truncation error of the divergence stencil.
+
+Sweep L over 10⁻²⁴, 10⁻³, 1, 10³ and 10²⁴ and c over 1 and 10⁻¹⁶ in float32 and float64. These length factors and contrasts exercise underflow and overflow in the square of a representable gradient. Use the original sum of squares where it is normal and finite, a scaled hypotenuse otherwise, and zero normal in constant cells. The divergence and height functions use the same normal convention.
+
+At L = 10²⁴ and c = 1, the maximum float32 component error drops from 46,874 to 5.96×10⁻⁸. At the same L with c = 10⁻¹⁶ the float32 gradient itself is subnormal and the remaining component error is 1.63×10⁻⁵. The maximum float64 component error across all ten settings is 3.89×10⁻¹⁶. The solver's standard Hysing unit comparisons use double precision. This benchmark measures the local operator in both precisions.
+
+[Current operator results](artifacts/leg_hysing/interface_normal_unit_scales.json) · [Pre-change results](artifacts/leg_hysing/interface_normal_unit_scales_before.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+python scripts/verify_interface_normal_units.py --check-against "$d/interface_normal_unit_scales.json"
+git worktree add --detach /tmp/tensorfvm-normal-baseline c5dd718dadf4895c5f0a52b61fb0ae2a6ff34764
+PYTHONPATH=/tmp/tensorfvm-normal-baseline/src python scripts/verify_interface_normal_units.py --check-against "$d/interface_normal_unit_scales_before.json"
+```

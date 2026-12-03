@@ -69,13 +69,7 @@ def mixture_viscosity(
     return (mu_liquid * mu_gas) / denom.clamp_min(1e-30)
 
 
-def interface_normal(alpha: torch.Tensor, dx: float, dy: float) -> torch.Tensor:
-    """Outward unit normal of the liquid phase via central differences.
-
-    The normal points from liquid (α≈1) toward gas (α≈0):  n = −∇α/|∇α|.
-    Edge differences use first-order one-sided stencils.
-    """
-    ny, nx = alpha.shape
+def _interface_gradient(alpha: torch.Tensor, dx: float, dy: float):
     gx = torch.zeros_like(alpha)
     gy = torch.zeros_like(alpha)
     # x-derivative (central interior, one-sided at edges)
@@ -86,10 +80,34 @@ def interface_normal(alpha: torch.Tensor, dx: float, dy: float) -> torch.Tensor:
     gy[1:-1, :] = (alpha[2:, :] - alpha[:-2, :]) / (2.0 * dy)
     gy[0, :] = (alpha[1, :] - alpha[0, :]) / dy
     gy[-1, :] = (alpha[-1, :] - alpha[-2, :]) / dy
-    magnitude = torch.sqrt(gx * gx + gy * gy).clamp_min(1e-30)
-    normal_x = -gx / magnitude
-    normal_y = -gy / magnitude
-    return torch.stack([normal_x, normal_y], dim=-1)
+    return gx, gy
+
+
+def _gradient_magnitude(gx, gy):
+    # Retain the usual sum-of-squares result whenever the square is normal.
+    # hypot also resolves finite gradients whose squares underflow or overflow.
+    squared = gx * gx + gy * gy
+    ordinary = (squared >= torch.finfo(gx.dtype).tiny) & torch.isfinite(squared)
+    nonzero = (gx != 0.) | (gy != 0.)
+    use_hypot = nonzero & ~ordinary
+    root = torch.sqrt(torch.where(ordinary, squared, 1.))
+    robust = torch.hypot(torch.where(use_hypot, gx, 1.), torch.where(use_hypot, gy, 0.))
+    return torch.where(nonzero, torch.where(ordinary, root, robust), 0.)
+
+
+def _normalize_gradient(gx, gy, magnitude):
+    denominator = torch.where(magnitude > 0., magnitude, 1.)
+    return torch.stack((-gx / denominator, -gy / denominator), dim=-1)
+
+
+def interface_normal(alpha: torch.Tensor, dx: float, dy: float) -> torch.Tensor:
+    """Outward unit normal of the liquid phase via central differences.
+
+    The normal points from liquid (α≈1) toward gas (α≈0):  n = −∇α/|∇α|.
+    Edge differences use first-order one-sided stencils.
+    """
+    gx, gy = _interface_gradient(alpha, dx, dy)
+    return _normalize_gradient(gx, gy, _gradient_magnitude(gx, gy))
 
 
 def interface_curvature(alpha: torch.Tensor, dx: float, dy: float) -> torch.Tensor:
@@ -97,10 +115,11 @@ def interface_curvature(alpha: torch.Tensor, dx: float, dy: float) -> torch.Tens
 
     Returns a (ny,nx) tensor.  Where |∇α|≈0 (pure phase) the curvature is 0.
     """
-    n = interface_normal(alpha, dx, dy)  # (ny,nx,2)
+    gx, gy = _interface_gradient(alpha, dx, dy)
+    grad_alpha = _gradient_magnitude(gx, gy)
+    n = _normalize_gradient(gx, gy, grad_alpha)
     nx = n[..., 0]
     ny = n[..., 1]
-    div_n = torch.zeros_like(alpha)
     # ∂n_x/∂x
     dnx = torch.zeros_like(alpha)
     dnx[:, 1:-1] = (nx[:, 2:] - nx[:, :-2]) / (2.0 * dx)
@@ -113,15 +132,6 @@ def interface_curvature(alpha: torch.Tensor, dx: float, dy: float) -> torch.Tens
     dny[-1, :] = (ny[-1, :] - ny[-2, :]) / dy
     div_n = dnx + dny
     # Zero curvature in pure-phase regions (where gradient is negligible)
-    gx_local = torch.zeros_like(alpha)
-    gx_local[:, 1:-1] = (alpha[:, 2:] - alpha[:, :-2]) / (2.0 * dx)
-    gx_local[:, 0] = (alpha[:, 1] - alpha[:, 0]) / dx
-    gx_local[:, -1] = (alpha[:, -1] - alpha[:, -2]) / dx
-    gy_local = torch.zeros_like(alpha)
-    gy_local[1:-1, :] = (alpha[2:, :] - alpha[:-2, :]) / (2.0 * dy)
-    gy_local[0, :] = (alpha[1, :] - alpha[0, :]) / dy
-    gy_local[-1, :] = (alpha[-1, :] - alpha[-2, :]) / dy
-    grad_alpha = torch.sqrt(gx_local ** 2 + gy_local ** 2)
     grad_mag_max = float(grad_alpha.max())
     if grad_mag_max > 0:
         mask = grad_alpha > (1e-8 * grad_mag_max)
