@@ -42,11 +42,13 @@ def make_hysing_solver(
     viscous_theta=1.0,
     viscous_sdirk2=False,
     pressure_rtol=1e-10,
+    surface_tension=True,
 ):
     """Initialize Hysing Case 1 or 2 at rest on a sealed rectangular MAC grid.
 
     `cpd` is the initial bubble diameter in cells. By default length, time,
-    mass density, viscosity and surface tension use SI units. With
+    mass density, viscosity and surface tension use SI units. Set
+    surface_tension=False for the gravity-only impulse control. With
     `bubble_units=True` use D, sqrt(gD), and liquid density as base scales.
     The reference PLIC runs enable mass_momentum, conservative_stress and
     harmonic_vertex. AMG is optional and requires the tensorfvm[amg] extra.
@@ -109,7 +111,7 @@ def make_hysing_solver(
         mu_gas=gas_viscosity / (density * velocity * length),
         sigma=sigma / (density * velocity**2 * length),
         gravity=gravity * length / velocity**2,
-        surface_tension=True,
+        surface_tension=surface_tension,
         momentum_advection=True,
         vof_scheme=vof_scheme,
     )

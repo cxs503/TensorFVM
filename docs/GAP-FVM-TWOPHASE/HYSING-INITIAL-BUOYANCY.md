@@ -61,3 +61,31 @@ python scripts/verify_hysing_initial_buoyancy.py --width 2 --cpd 8 16 32 64 --bi
 python scripts/check_hysing_bilinear_release.py release.json
 python -m pytest -q tests/test_bilinear_gas_observation.py
 ```
+
+## Spatially resolved gas acceleration at release
+
+Use the published densities, viscosities and tensions, height/parabolic curvature, material momentum, harmonic vertex viscosity and the sealed AMG projection. Repeat each release with capillarity disabled before solver construction. The circular interface has constant continuum curvature, so the same two-fluid potential solution provides the bulk acceleration for both runs. The gas is initially at rest and the volume fractions remain fixed over the first accepted step. Divide both staggered velocity components by the step duration. Bilinearly interpolate from their respective MAC faces. Integrate the squared vector discrepancy in two radial bands, normalising each by its own area. The inner band extends to 0.75R and the outer band from 0.75R to R. Face interpolation near the rim can use samples from both phases.
+
+Differentiate the regular gas harmonics analytically, using 16 potential modes and 32 image layers. Compare with 12 modes and 16 layers. The harmonic mean-value property gives the same mean vertical acceleration in both concentric bands as in the disk. The reference refinement changes the field RMS by at most 5.15e-06 m/s². An affine staggered-field test checks face offsets, and analytic polynomial gradients check both acceleration components.
+
+| Case | Cells/diameter | Core RMS error (m/s²) | Rim RMS error (m/s²) | Rim signed vertical bias (m/s²) | Rim RMS change on enabling capillarity (m/s²) |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 8 | 0.14894 | 0.46171 | -0.27394 | 0.029167 |
+| 1 | 16 | 0.07579 | 0.36744 | -0.14172 | 0.004115 |
+| 1 | 32 | 0.03764 | 0.26873 | -0.06817 | 0.001668 |
+| 1 | 64 | 0.01879 | 0.19483 | -0.03327 | 0.000486 |
+| 2 | 8 | 0.42975 | 0.86836 | -0.50726 | 0.003010 |
+| 2 | 16 | 0.20290 | 0.68542 | -0.26701 | 0.000444 |
+| 2 | 32 | 0.10204 | 0.52983 | -0.13173 | 0.000494 |
+| 2 | 64 | 0.04484 | 0.35748 | -0.05768 | 0.000109 |
+
+The table uses a 10 µs step, 48 Gaussian nodes in squared radius per band and 512 uniform angles. Doubling the quadrature from 24 × 256 changes the tabulated diagnostics by at most 0.000403 m/s². Halving the step on the finer quadrature changes them by at most 0 m/s². All eight cases have opposite signed mean vertical errors in the core and rim. Their partial cancellation in an integrated velocity conceals larger local errors. The forced excursion at release and the later bubble breakup require separate measurements.
+
+[Two-component errors, averaged biases, quadrature and time-step controls](artifacts/leg_hysing/initial_acceleration_field.json)
+
+```sh
+python -m pip install -e '.[benchmark,amg]' pytest
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_hysing_impulse_field.py --radial 48 --angular 512 --check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/initial_acceleration_field.json
+python -m pytest -q tests/test_hysing_impulse_field.py tests/test_hysing_gate.py -k "impulse_field or two_fluid_box or initial_buoyancy"
+```
