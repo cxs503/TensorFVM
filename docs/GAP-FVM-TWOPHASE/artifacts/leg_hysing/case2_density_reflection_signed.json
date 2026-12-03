@@ -1,0 +1,534 @@
+[
+  {
+    "cells": 8,
+    "rule": "series",
+    "unit_gate": false,
+    "time_rms": {
+      "alpha": {
+        "preserving_rms": 1.8889203419895097e-11,
+        "breaking_rms": 3.8783253872955376e-10,
+        "breaking_energy_fraction": 0.9976334819721564
+      },
+      "u_m_s": {
+        "preserving_rms": 5.024174551445401e-11,
+        "breaking_rms": 1.0069079534292784e-09,
+        "breaking_energy_fraction": 0.997516466801212
+      },
+      "v_m_s": {
+        "preserving_rms": 5.404321084719662e-11,
+        "breaking_rms": 1.0801614192281193e-09,
+        "breaking_energy_fraction": 0.9975029963697551
+      },
+      "mean_free_p_Pa": {
+        "preserving_rms": 1.2940662410327942e-08,
+        "breaking_rms": 4.79402054341254e-07,
+        "breaking_energy_fraction": 0.9992718901528156
+      }
+    },
+    "samples": [
+      {
+        "requested_s": 0.375,
+        "accepted_s": 0.37688445609103105,
+        "fields": {
+          "alpha": {
+            "preserving_rms": 7.012217835904448e-16,
+            "breaking_rms": 8.074207679360963e-16,
+            "breaking_energy_fraction": 0.570046634695958
+          },
+          "u_m_s": {
+            "preserving_rms": 1.0070175821352544e-15,
+            "breaking_rms": 1.3370063147996578e-14,
+            "breaking_energy_fraction": 0.9943590736353247
+          },
+          "v_m_s": {
+            "preserving_rms": 8.93730740086857e-16,
+            "breaking_rms": 1.3474648036478449e-14,
+            "breaking_energy_fraction": 0.9956200197485654
+          },
+          "mean_free_p_Pa": {
+            "preserving_rms": 6.0878118484095574e-12,
+            "breaking_rms": 4.5092219397700106e-13,
+            "breaking_energy_fraction": 0.0054563800885366835
+          }
+        }
+      },
+      {
+        "requested_s": 0.75,
+        "accepted_s": 0.7515165507635901,
+        "fields": {
+          "alpha": {
+            "preserving_rms": 3.957244353219333e-15,
+            "breaking_rms": 8.534852763357583e-15,
+            "breaking_energy_fraction": 0.8230602876376847
+          },
+          "u_m_s": {
+            "preserving_rms": 1.466955349885211e-13,
+            "breaking_rms": 1.0543226506145622e-13,
+            "breaking_energy_fraction": 0.3406090925394801
+          },
+          "v_m_s": {
+            "preserving_rms": 1.230571642870176e-13,
+            "breaking_rms": 1.0647611645081959e-13,
+            "breaking_energy_fraction": 0.42813690735551446
+          },
+          "mean_free_p_Pa": {
+            "preserving_rms": 3.773766783327506e-10,
+            "breaking_rms": 4.4666440712580255e-12,
+            "breaking_energy_fraction": 0.00014007213282929317
+          }
+        }
+      },
+      {
+        "requested_s": 1.5,
+        "accepted_s": 1.5025216924511682,
+        "fields": {
+          "alpha": {
+            "preserving_rms": 3.8805184059939115e-12,
+            "breaking_rms": 3.579194426629019e-11,
+            "breaking_energy_fraction": 0.9883819373375496
+          },
+          "u_m_s": {
+            "preserving_rms": 8.1694786725104e-12,
+            "breaking_rms": 4.144025411933635e-11,
+            "breaking_energy_fraction": 0.962590206939655
+          },
+          "v_m_s": {
+            "preserving_rms": 4.994072852959063e-12,
+            "breaking_rms": 4.292173337722854e-11,
+            "breaking_energy_fraction": 0.986642807153501
+          },
+          "mean_free_p_Pa": {
+            "preserving_rms": 1.1894716625483774e-09,
+            "breaking_rms": 7.926604400728869e-09,
+            "breaking_energy_fraction": 0.977977694569685
+          }
+        }
+      },
+      {
+        "requested_s": 3.0,
+        "accepted_s": 3.0,
+        "fields": {
+          "alpha": {
+            "preserving_rms": 2.8570755113035417e-11,
+            "breaking_rms": 6.703331985738917e-10,
+            "breaking_energy_fraction": 0.9981866829215774
+          },
+          "u_m_s": {
+            "preserving_rms": 9.650589269453675e-12,
+            "breaking_rms": 1.6099629010180945e-10,
+            "breaking_energy_fraction": 0.9964197097385133
+          },
+          "v_m_s": {
+            "preserving_rms": 1.1249639951789441e-11,
+            "breaking_rms": 2.0102868826918607e-10,
+            "breaking_energy_fraction": 0.9968782129647936
+          },
+          "mean_free_p_Pa": {
+            "preserving_rms": 6.066192935337986e-09,
+            "breaking_rms": 1.141349517433429e-07,
+            "breaking_energy_fraction": 0.9971831090641563
+          }
+        }
+      }
+    ]
+  },
+  {
+    "cells": 8,
+    "rule": "parallel",
+    "unit_gate": false,
+    "time_rms": {
+      "alpha": {
+        "preserving_rms": 0.00022451257686711151,
+        "breaking_rms": 0.000248119342817171,
+        "breaking_energy_fraction": 0.5498231680226449
+      },
+      "u_m_s": {
+        "preserving_rms": 0.0005156742983736112,
+        "breaking_rms": 0.0005760653609957408,
+        "breaking_energy_fraction": 0.5551476125615762
+      },
+      "v_m_s": {
+        "preserving_rms": 0.0004876286321256313,
+        "breaking_rms": 0.0005532054662224519,
+        "breaking_energy_fraction": 0.5627550105584281
+      },
+      "mean_free_p_Pa": {
+        "preserving_rms": 0.38852418834035407,
+        "breaking_rms": 0.3381085817490306,
+        "breaking_energy_fraction": 0.43094989100391656
+      }
+    },
+    "samples": [
+      {
+        "requested_s": 0.375,
+        "accepted_s": 0.37713626237696685,
+        "fields": {
+          "alpha": {
+            "preserving_rms": 1.6288054642994988e-07,
+            "breaking_rms": 2.941532485445349e-07,
+            "breaking_energy_fraction": 0.7653373190570841
+          },
+          "u_m_s": {
+            "preserving_rms": 1.3345626844813863e-07,
+            "breaking_rms": 9.47315937392002e-07,
+            "breaking_energy_fraction": 0.9805395278453672
+          },
+          "v_m_s": {
+            "preserving_rms": 1.5765123798411565e-07,
+            "breaking_rms": 1.187002093252599e-06,
+            "breaking_energy_fraction": 0.9826660416176494
+          },
+          "mean_free_p_Pa": {
+            "preserving_rms": 4.298155546774314e-05,
+            "breaking_rms": 2.6425781427564558e-05,
+            "breaking_energy_fraction": 0.2743104212683754
+          }
+        }
+      },
+      {
+        "requested_s": 0.75,
+        "accepted_s": 0.7513692056276507,
+        "fields": {
+          "alpha": {
+            "preserving_rms": 1.0893586551673988e-07,
+            "breaking_rms": 4.486876076096622e-07,
+            "breaking_energy_fraction": 0.9443353026152712
+          },
+          "u_m_s": {
+            "preserving_rms": 3.821225782654149e-07,
+            "breaking_rms": 8.231722999422963e-07,
+            "breaking_energy_fraction": 0.8227145543546234
+          },
+          "v_m_s": {
+            "preserving_rms": 4.919281860813308e-07,
+            "breaking_rms": 1.0396455061543382e-06,
+            "breaking_energy_fraction": 0.8170675277263518
+          },
+          "mean_free_p_Pa": {
+            "preserving_rms": 8.83405584897229e-05,
+            "breaking_rms": 3.853823126384795e-05,
+            "breaking_energy_fraction": 0.15988323513491134
+          }
+        }
+      },
+      {
+        "requested_s": 1.5,
+        "accepted_s": 1.5020279571718618,
+        "fields": {
+          "alpha": {
+            "preserving_rms": 9.563224888612177e-07,
+            "breaking_rms": 2.1422842909809753e-06,
+            "breaking_energy_fraction": 0.8338365633200948
+          },
+          "u_m_s": {
+            "preserving_rms": 1.127945190940225e-06,
+            "breaking_rms": 4.379763475836594e-06,
+            "breaking_energy_fraction": 0.9378007356943298
+          },
+          "v_m_s": {
+            "preserving_rms": 1.475447433787699e-06,
+            "breaking_rms": 5.363764333141547e-06,
+            "breaking_energy_fraction": 0.9296554996198548
+          },
+          "mean_free_p_Pa": {
+            "preserving_rms": 0.0020109110644707527,
+            "breaking_rms": 0.001069172802403716,
+            "breaking_energy_fraction": 0.22038825693117226
+          }
+        }
+      },
+      {
+        "requested_s": 3.0,
+        "accepted_s": 3.0,
+        "fields": {
+          "alpha": {
+            "preserving_rms": 0.0009299309819476826,
+            "breaking_rms": 0.0011403814216760972,
+            "breaking_energy_fraction": 0.6006119114657703
+          },
+          "u_m_s": {
+            "preserving_rms": 0.0008064259140015626,
+            "breaking_rms": 0.001175854111247874,
+            "breaking_energy_fraction": 0.6801097180132707
+          },
+          "v_m_s": {
+            "preserving_rms": 0.0009247170073138673,
+            "breaking_rms": 0.0012669931840630702,
+            "breaking_energy_fraction": 0.6524504824857819
+          },
+          "mean_free_p_Pa": {
+            "preserving_rms": 0.1318588354733994,
+            "breaking_rms": 0.13444953769460838,
+            "breaking_energy_fraction": 0.5097272835804261
+          }
+        }
+      }
+    ]
+  },
+  {
+    "cells": 16,
+    "rule": "series",
+    "unit_gate": false,
+    "time_rms": {
+      "alpha": {
+        "preserving_rms": 0.0005068574844113229,
+        "breaking_rms": 0.0004509396189406857,
+        "breaking_energy_fraction": 0.4418165698489439
+      },
+      "u_m_s": {
+        "preserving_rms": 0.00020037218802818884,
+        "breaking_rms": 0.00020739919042692167,
+        "breaking_energy_fraction": 0.5172275853790739
+      },
+      "v_m_s": {
+        "preserving_rms": 0.0002342557192005396,
+        "breaking_rms": 0.00024319296462676585,
+        "breaking_energy_fraction": 0.5187121994215924
+      },
+      "mean_free_p_Pa": {
+        "preserving_rms": 0.7309011954710719,
+        "breaking_rms": 0.4608799707459689,
+        "breaking_energy_fraction": 0.28449329379802685
+      }
+    },
+    "samples": [
+      {
+        "requested_s": 0.375,
+        "accepted_s": 0.375675940840056,
+        "fields": {
+          "alpha": {
+            "preserving_rms": 2.693621867990116e-10,
+            "breaking_rms": 2.6810895521556344e-10,
+            "breaking_energy_fraction": 0.49766829384536426
+          },
+          "u_m_s": {
+            "preserving_rms": 2.2010107048797784e-10,
+            "breaking_rms": 8.601434882525957e-11,
+            "breaking_energy_fraction": 0.13248706020812473
+          },
+          "v_m_s": {
+            "preserving_rms": 1.73998622599471e-10,
+            "breaking_rms": 6.963743167650261e-11,
+            "breaking_energy_fraction": 0.13806083200477684
+          },
+          "mean_free_p_Pa": {
+            "preserving_rms": 2.2527425456281287e-08,
+            "breaking_rms": 2.2769095054970543e-08,
+            "breaking_energy_fraction": 0.5053351276650427
+          }
+        }
+      },
+      {
+        "requested_s": 0.75,
+        "accepted_s": 0.7508701590845085,
+        "fields": {
+          "alpha": {
+            "preserving_rms": 1.732530316713092e-10,
+            "breaking_rms": 1.8976351609463198e-10,
+            "breaking_energy_fraction": 0.5453874684314098
+          },
+          "u_m_s": {
+            "preserving_rms": 1.3710383679062253e-10,
+            "breaking_rms": 2.0879424871824654e-10,
+            "breaking_energy_fraction": 0.698722411281948
+          },
+          "v_m_s": {
+            "preserving_rms": 1.2639050323379058e-10,
+            "breaking_rms": 4.498463951409365e-10,
+            "breaking_energy_fraction": 0.9268350865672778
+          },
+          "mean_free_p_Pa": {
+            "preserving_rms": 2.7178703536432826e-07,
+            "breaking_rms": 5.916550736084178e-07,
+            "breaking_energy_fraction": 0.8257512979796158
+          }
+        }
+      },
+      {
+        "requested_s": 1.5,
+        "accepted_s": 1.5003576499797737,
+        "fields": {
+          "alpha": {
+            "preserving_rms": 6.005371711461869e-06,
+            "breaking_rms": 7.632564963262018e-05,
+            "breaking_energy_fraction": 0.9938474029047861
+          },
+          "u_m_s": {
+            "preserving_rms": 1.3210195049985893e-06,
+            "breaking_rms": 8.063566276237416e-05,
+            "breaking_energy_fraction": 0.9997316833664837
+          },
+          "v_m_s": {
+            "preserving_rms": 1.9030040913882674e-06,
+            "breaking_rms": 0.00010141453108633836,
+            "breaking_energy_fraction": 0.9996480133618963
+          },
+          "mean_free_p_Pa": {
+            "preserving_rms": 0.0005161381041742886,
+            "breaking_rms": 0.008290131984270217,
+            "breaking_energy_fraction": 0.9961387423115686
+          }
+        }
+      },
+      {
+        "requested_s": 3.0,
+        "accepted_s": 3.0,
+        "fields": {
+          "alpha": {
+            "preserving_rms": 0.0023476009846037657,
+            "breaking_rms": 0.0021461604023725886,
+            "breaking_energy_fraction": 0.4552631760002467
+          },
+          "u_m_s": {
+            "preserving_rms": 0.0006955234609347519,
+            "breaking_rms": 0.0009399902949306674,
+            "breaking_energy_fraction": 0.6462073944332073
+          },
+          "v_m_s": {
+            "preserving_rms": 0.0008330730561255319,
+            "breaking_rms": 0.00100888046566674,
+            "breaking_energy_fraction": 0.5945845081418694
+          },
+          "mean_free_p_Pa": {
+            "preserving_rms": 0.45097547370675295,
+            "breaking_rms": 0.3877314938592857,
+            "breaking_energy_fraction": 0.4250198208217276
+          }
+        }
+      }
+    ]
+  },
+  {
+    "cells": 16,
+    "rule": "parallel",
+    "unit_gate": false,
+    "time_rms": {
+      "alpha": {
+        "preserving_rms": 0.01190047303707599,
+        "breaking_rms": 0.012693519544464913,
+        "breaking_energy_fraction": 0.5322120441233555
+      },
+      "u_m_s": {
+        "preserving_rms": 0.015057098557469345,
+        "breaking_rms": 0.014874653224222307,
+        "breaking_energy_fraction": 0.49390484872642443
+      },
+      "v_m_s": {
+        "preserving_rms": 0.016896870444322344,
+        "breaking_rms": 0.01864937477210876,
+        "breaking_energy_fraction": 0.5491825462919946
+      },
+      "mean_free_p_Pa": {
+        "preserving_rms": 4.331664951410267,
+        "breaking_rms": 3.162852226046433,
+        "breaking_energy_fraction": 0.3477474082867981
+      }
+    },
+    "samples": [
+      {
+        "requested_s": 0.375,
+        "accepted_s": 0.37503428832364144,
+        "fields": {
+          "alpha": {
+            "preserving_rms": 5.085523380378782e-10,
+            "breaking_rms": 5.929800529520693e-10,
+            "breaking_energy_fraction": 0.576198064025462
+          },
+          "u_m_s": {
+            "preserving_rms": 6.783675542550799e-10,
+            "breaking_rms": 1.310846910102693e-09,
+            "breaking_energy_fraction": 0.7887619544140105
+          },
+          "v_m_s": {
+            "preserving_rms": 7.228547909711703e-10,
+            "breaking_rms": 1.4142359735629937e-09,
+            "breaking_energy_fraction": 0.7928634398580426
+          },
+          "mean_free_p_Pa": {
+            "preserving_rms": 6.446315391693126e-08,
+            "breaking_rms": 7.04409168884275e-08,
+            "breaking_energy_fraction": 0.5442243788287875
+          }
+        }
+      },
+      {
+        "requested_s": 0.75,
+        "accepted_s": 0.7507488137748504,
+        "fields": {
+          "alpha": {
+            "preserving_rms": 1.2909546562038794e-09,
+            "breaking_rms": 3.8676378601121745e-09,
+            "breaking_energy_fraction": 0.8997566782045026
+          },
+          "u_m_s": {
+            "preserving_rms": 2.9092830457345165e-09,
+            "breaking_rms": 8.122562675105962e-09,
+            "breaking_energy_fraction": 0.8862985858503253
+          },
+          "v_m_s": {
+            "preserving_rms": 2.8439104264012465e-09,
+            "breaking_rms": 5.933629717512269e-09,
+            "breaking_energy_fraction": 0.8131959975500096
+          },
+          "mean_free_p_Pa": {
+            "preserving_rms": 3.0733755165257277e-07,
+            "breaking_rms": 7.69403791019192e-07,
+            "breaking_energy_fraction": 0.8623964684247785
+          }
+        }
+      },
+      {
+        "requested_s": 1.5,
+        "accepted_s": 1.500460383284957,
+        "fields": {
+          "alpha": {
+            "preserving_rms": 2.679571822100874e-07,
+            "breaking_rms": 2.9172667929129633e-07,
+            "breaking_energy_fraction": 0.5423930433497534
+          },
+          "u_m_s": {
+            "preserving_rms": 5.115470152880473e-07,
+            "breaking_rms": 5.223589318103958e-07,
+            "breaking_energy_fraction": 0.5104562067102563
+          },
+          "v_m_s": {
+            "preserving_rms": 5.056395692951624e-07,
+            "breaking_rms": 5.077876761729783e-07,
+            "breaking_energy_fraction": 0.5021196363490708
+          },
+          "mean_free_p_Pa": {
+            "preserving_rms": 0.00011367395025408432,
+            "breaking_rms": 0.00011052836238121656,
+            "breaking_energy_fraction": 0.4859726299616216
+          }
+        }
+      },
+      {
+        "requested_s": 3.0,
+        "accepted_s": 3.0,
+        "fields": {
+          "alpha": {
+            "preserving_rms": 0.0348850253666477,
+            "breaking_rms": 0.032135857488168405,
+            "breaking_energy_fraction": 0.45904933257219704
+          },
+          "u_m_s": {
+            "preserving_rms": 0.03776555159536751,
+            "breaking_rms": 0.04016347025890953,
+            "breaking_energy_fraction": 0.530741440621773
+          },
+          "v_m_s": {
+            "preserving_rms": 0.03690262061680501,
+            "breaking_rms": 0.045313382247313704,
+            "breaking_energy_fraction": 0.6012412496771926
+          },
+          "mean_free_p_Pa": {
+            "preserving_rms": 9.127255792535914,
+            "breaking_rms": 6.3787536992101685,
+            "breaking_energy_fraction": 0.3281455000369634
+          }
+        }
+      }
+    ]
+  }
+]
