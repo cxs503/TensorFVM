@@ -53,7 +53,8 @@ class MovingPressureTrial(TwoPhaseSolver):
 class RT0PressureTrial(MovingPressureTrial):
     retain_subfaces = False
 
-    def __init__(self, *args, refinement=1, planar_viscous_stress=False, **kwargs):
+    def __init__(self, *args, refinement=1, planar_viscous_stress=False, match_transport_normal=False, **kwargs):
+        self.match_transport_normal = match_transport_normal
         self.planar_viscous_stress = planar_viscous_stress
         self.refinement = refinement
         self._rt0_face_force = None
@@ -69,6 +70,7 @@ class RT0PressureTrial(MovingPressureTrial):
                                     body_acceleration=(0., -self.tp.gravity), refinement=self.refinement,
                                     face_force_density=self._rt0_face_force, dynamic_viscosities=self._rt0_viscosities,
                                     planar_viscous_stress=self.planar_viscous_stress, retain_subfaces=self.retain_subfaces,
+                                    pressure_reconstruction=self.tp.plic_reconstruction if self.match_transport_normal else "elvira",
                                     **projection_options)
 
 

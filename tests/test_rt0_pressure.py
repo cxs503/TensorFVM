@@ -6,8 +6,9 @@ from scripts.verify_rt0_layered_pressure import measure
 from tensorfvm.rt0_pressure import project_rt0_velocity
 
 
-def test_mixed_solve_energy_identity_and_cut_layer_hydrostatics():
-    for r in measure():
+@pytest.mark.parametrize("method", ["elvira", "youngs"])
+def test_mixed_solve_energy_identity_and_cut_layer_hydrostatics(method):
+    for r in measure(pressure_reconstruction=method):
         assert r["hydrostatic_pressure_error_Pa"] < 1e-10
         assert r["hydrostatic_speed_m_s"] < 1e-12
         assert r["reference_velocity_error_m_s"] < 1e-10
@@ -60,8 +61,9 @@ def test_rejects_invalid_fractions_and_nonsealed_walls():
         project_rt0_velocity(u, v, .01, .1, a, (1., 2.))
 
 
-def test_refined_projection_matches_independent_mixed_solution_on_parent_faces():
-    for row in measure(refinement=2):
+@pytest.mark.parametrize("method", ["elvira", "youngs"])
+def test_refined_projection_matches_independent_mixed_solution_on_parent_faces(method):
+    for row in measure(refinement=2, pressure_reconstruction=method):
         assert row["reference_velocity_error_m_s"] < 1e-10
         assert row["reference_pressure_error_Pa"] < 1e-7
         assert row["hydrostatic_pressure_error_Pa"] < 1e-10
