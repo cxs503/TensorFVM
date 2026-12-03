@@ -18,12 +18,12 @@ else:
     from verify_hysing_reference_grid import cell_fractions
 
 
-def run(directory, case, n, width, end, *, terminal_shape=False, mirrored_half=False, curvature="height_parabola", raw_contours=False):
+def run(directory, case, n, width, end, *, terminal_shape=False, mirrored_half=False, curvature="height_parabola", raw_contours=False, pressure_parallel_paths=False):
     if terminal_shape and (end != 3. or n % 8):
         raise ValueError("terminal outlines require t = 3 s and a grid aligned with the skirt cut")
     solver = make_hysing_solver(case, n, "plic", exact_disc=True, material_momentum=True,
                                 conservative_stress=True, harmonic_vertex=True,
-                                curvature=curvature, pressure_link_width=width,
+                                curvature=curvature, pressure_link_width=width, pressure_parallel_paths=pressure_parallel_paths,
                                 symmetry_half_domain=mirrored_half, plic_reflect_x_walls=mirrored_half,
                                 material_right_symmetry=mirrored_half)
     times, observations = [], []
@@ -59,6 +59,8 @@ def run(directory, case, n, width, end, *, terminal_shape=False, mirrored_half=F
     index = int(np.searchsorted(times, start, side="right"))
     errors = integrated_history_errors([start, *times[index:]], [first, *observations[index:]], tables)
     extras = {"terminal_shape": shapes} if terminal_shape else {}
+    if pressure_parallel_paths:
+        extras["pressure_parallel_paths"] = True
     if raw_contours:
         extras["raw_contours"] = raw_history
     if curvature != "height_parabola":
@@ -74,6 +76,7 @@ if __name__ == "__main__":
     p.add_argument("directory", type=Path)
     p.add_argument("--case", type=int, choices=(1, 2), required=True)
     p.add_argument("--cpd", type=int, required=True)
+    p.add_argument("--parallel-paths", action="store_true", help="average pressure conductance across the strip")
     p.add_argument("--pressure-link-width", type=float)
     p.add_argument("--end", type=float, default=1.)
     p.add_argument("--terminal-shape", action="store_true", help="compare the 3 s PLIC field with all original outlines")
@@ -84,11 +87,11 @@ if __name__ == "__main__":
     a = p.parse_args()
     if not .01 < a.end <= 3.:
         p.error("require an end time after 0.01 s and at or before 3 s")
-    result = run(a.directory, a.case, a.cpd, a.pressure_link_width, a.end, terminal_shape=a.terminal_shape, mirrored_half=a.mirrored_half, curvature=a.curvature, raw_contours=a.raw_contours)
+    result = run(a.directory, a.case, a.cpd, a.pressure_link_width, a.end, terminal_shape=a.terminal_shape, mirrored_half=a.mirrored_half, curvature=a.curvature, raw_contours=a.raw_contours, pressure_parallel_paths=a.parallel_paths)
     if a.check_against:
         from check_hysing_centroid_feedback import compare
         archived = json.loads(a.check_against.read_text())
-        matches = [r for r in archived if (r["case"], r["cpd"], r["pressure_link_width"],
+        matches = [r for r in archived if r.get("pressure_parallel_paths",False) == a.parallel_paths and (r["case"], r["cpd"], r["pressure_link_width"],
                    r["time_s"][-1], "terminal_shape" in r, r.get("mirrored_half", False), r.get("curvature", "height_parabola"), "raw_contours" in r) ==
                    (a.case, a.cpd, a.pressure_link_width, a.end, a.terminal_shape, a.mirrored_half, a.curvature, a.raw_contours)]
         if len(matches) != 1:

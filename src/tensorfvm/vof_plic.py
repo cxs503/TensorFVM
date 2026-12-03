@@ -1706,6 +1706,64 @@ def pressure_link_liquid_fractions(alpha, *, method="youngs", width=0.):
     return x, y
 
 
+def pressure_strip_face_densities(alpha, rho_liquid, rho_gas, *, width, method="youngs"):
+    """Average parallel pressure conductances across a PLIC strip on interior faces.
+
+    Along each path the two cell halves act in series. Its mean density is
+    piecewise linear in the transverse position. Integrate its reciprocal
+    between the projected facet endpoints, then invert the strip mean.
+    """
+    if not 0. <= width <= 1.:
+        raise ValueError("pressure-link width must lie in [0, 1]")
+    if min(rho_liquid, rho_gas) <= 0.:
+        raise ValueError("pressure-path densities must be positive")
+    if width == 0.:
+        fractions = pressure_link_liquid_fractions(alpha, method=method, width=0.)
+        return tuple(rho_liquid*f + rho_gas*(1.-f) for f in fractions)
+    normal, offset = reconstruct(alpha, method=method)
+
+    def density(direction, transverse, left, right):
+        def segment(cells, start):
+            axial = direction[cells]
+            slope = width * transverse[cells]
+            cut = offset[cells] - .5*transverse[cells] - start*axial
+            filled = alpha[cells]
+            safe_slope = torch.where(slope != 0., slope, 1.)
+            # Parallel-to-axis facets never change crossing regime transversely.
+            def knot(value):
+                return torch.where(slope != 0., (value/safe_slope).clamp(-.5, .5), -.5)
+            def length(position, mid):
+                along = (cut - position*slope)/torch.where(axial != 0., axial, 1.)
+                forward = along.clamp(0., .5)
+                # A transverse jump is constant on the open interval. Evaluate
+                # it at the midpoint so endpoints have no quadrature weight.
+                flat_cut = cut - mid*slope
+                flat = torch.where(flat_cut == 0., .25, .5*(flat_cut > 0.).to(cut.dtype))
+                value = torch.where(axial > 0., forward, torch.where(axial < 0., .5-forward, flat))
+                return torch.where((filled == 0.) | (filled == 1.), .5*filled, value)
+            return knot(cut), knot(cut-.5*axial), length
+
+        a, b, first = segment(left, .5)
+        c, d, second = segment(right, 0.)
+        bounds = torch.sort(torch.stack([torch.full_like(a,-.5),a,b,c,d,torch.full_like(a,.5)]), dim=0).values
+        low, high = bounds[:-1], bounds[1:]
+        mid = .5*(low+high)
+        def path_mass(position):
+            f = first(position, mid) + second(position, mid)
+            return rho_liquid*f + rho_gas*(1.-f)
+        m0, m1 = path_mass(low), path_mass(high)
+        smaller = torch.minimum(m0,m1)
+        ratio = (m0-m1).abs()/smaller
+        # log1p(x)/x tends to one at equal endpoint masses.
+        log_mean = torch.where(ratio > 0., torch.log1p(ratio)/torch.where(ratio > 0., ratio, 1.), 1.)
+        return ((high-low)*log_mean/smaller).sum(dim=0).reciprocal()
+
+    nx, ny = normal.unbind(dim=-1)
+    x = density(nx, ny, (slice(None),slice(None,-1)), (slice(None),slice(1,None)))
+    y = density(ny, nx, (slice(None,-1),slice(None)), (slice(1,None),slice(None)))
+    return x, y
+
+
 def planar_shear_fraction(alpha, *, method="youngs"):
     """Effective phase fraction for a constant-traction planar shear on a square mesh.
 

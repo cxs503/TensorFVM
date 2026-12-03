@@ -47,7 +47,7 @@ from .two_phase_vof import (
     mixture_viscosity,
 )
 from .free_surface_bc import FreeSurfaceBC
-from .vof_plic import (advect_plic, centreline_liquid_fractions, pressure_link_liquid_fractions, interface_height_offsets, linear_half_face_velocities,
+from .vof_plic import (advect_plic, centreline_liquid_fractions, pressure_link_liquid_fractions, pressure_strip_face_densities, interface_height_offsets, linear_half_face_velocities,
                        planar_shear_fraction, vertex_liquid_fraction)
 from .registry import capability
 
@@ -270,6 +270,7 @@ class TwoPhaseConfig:
     relative_material_momentum: bool = False
     #: Fit a common spatial gradient when reconstructing bounded phase velocities.
     material_affine_background: bool = False
+    pressure_parallel_paths: bool = False
 
     @property
     def uses_plic_momentum(self):
@@ -358,6 +359,8 @@ class TwoPhaseConfig:
             raise ValueError("material mass-fraction RMS floor must lie in [0, 1]")
         if self.material_fraction_rms_floor and self.momentum_advection_scheme != "plic_material_fct":
             raise ValueError("mass-fraction RMS floor requires material momentum")
+        if self.pressure_parallel_paths and self.pressure_link_width is None:
+            raise ValueError("parallel pressure paths require a pressure-link width")
         if self.pressure_link_width is not None and not 0. <= self.pressure_link_width <= 1.:
             raise ValueError("pressure-link width must lie in [0, 1]")
         if self.pressure_link_width is not None and (self.vof_scheme != "plic" or not self.sealed_pressure_gauge or self.top_atmosphere):
@@ -812,7 +815,12 @@ class TwoPhaseSolver:
         self.rho_field = mixture_density(self.alpha, self.props.rho_liquid, self.props.rho_gas)
         self.mu_field = mixture_viscosity(self.alpha, self.props.mu_liquid, self.props.mu_gas)
 
-        if self.tp.pressure_link_width is not None:
+        if self.tp.pressure_parallel_paths:
+            self._link_densities = pressure_strip_face_densities(
+                self.alpha, self.props.rho_liquid, self.props.rho_gas,
+                method=self.tp.plic_reconstruction, width=self.tp.pressure_link_width,
+            )
+        elif self.tp.pressure_link_width is not None:
             lengths = pressure_link_liquid_fractions(self.alpha, method=self.tp.plic_reconstruction, width=self.tp.pressure_link_width)
             self._link_densities = tuple(mixture_density(f, self.props.rho_liquid, self.props.rho_gas)
                                          for f in lengths)
