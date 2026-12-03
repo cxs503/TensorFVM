@@ -51,3 +51,68 @@ PYTHONPATH=.:src:scripts python -m pytest -q tests/test_hysing_reversing_vortex.
 [Inputs and all observations](artifacts/leg_hysing/reversing_vortex.json) ·
 [Prescribed vortex and face sampling](../../src/tensorfvm/vof_verification/cases.py) ·
 [Coupled Hysing measurements](HYSING-CONSERVATIVE-MOMENT-REPAIR.md)
+
+
+## Shape throughout the reversal
+
+For the intermediate shapes, start 4096 evenly spaced material points on
+the analytical circle and integrate the continuous vortex velocity using
+DOP853. The steady-streamline integration time is
+`τ=(T/π)sin(πt/T)`, which gives the same contour at 2 and 6 s. Straight
+lines connect the advected points. Intersect the polygon with each grid
+cell to obtain an independent gas fraction. At 8 s use the exact original
+disk fractions. The numerical MAC face velocities include spatial
+discretization, so these errors measure the combined effect of face
+sampling and transport.
+
+The table gives cellwise integral absolute differences divided by the
+initial disk area, as percentages. The 4 s column measures the fully
+stretched configuration. Comparison of 2 and 6 s measures how well
+the transport retraces the same shape.
+
+| Cells per side | Method | 2 s | 4 s | 6 s | 8 s |
+|---:|---|---:|---:|---:|---:|
+| 16 | Split PLIC | 106.722 | 142.219 | 138.031 | 146.054 |
+| 16 | Reconstructed moments | 112.850 | 139.442 | 139.765 | 152.034 |
+| 16 | Carried moments | 72.777 | 108.399 | 140.538 | 163.376 |
+| 32 | Split PLIC | 42.001 | 100.207 | 102.087 | 97.890 |
+| 32 | Reconstructed moments | 51.806 | 103.089 | 112.642 | 87.914 |
+| 32 | Carried moments | 21.226 | 53.126 | 74.694 | 90.464 |
+| 64 | Split PLIC | 8.103 | 21.776 | 28.784 | 20.677 |
+
+Doubling the contour from 4096 to 8192 points changes any of the reference
+fraction fields by at most 5.635e-06 m² in integrated absolute difference,
+or 0.0080% of the original disk area.
+The area integrated over the grid agrees with the independent polygon
+shoelace formula within 1e-13 m². A streamline-invariant check and
+initial direction check exercise the material point integrator.
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_hysing_reversing_vortex.py --cells 16 32 --reference-vertices 4096
+python scripts/verify_hysing_reversing_vortex.py --cells 64 --methods split_plic --reference-vertices 4096
+python scripts/verify_hysing_reversing_vortex.py --cells 16 32 64 --methods split_plic --reference-vertices 8192
+python -m pytest -q tests/test_hysing_reversing_vortex.py
+```
+
+[Intermediate shape errors and reference refinements](artifacts/leg_hysing/reversing_vortex_material_contours.json)
+
+## Time-step sensitivity with split PLIC
+
+Hold spatial resolution and the 4096-point reference fixed. Use three bounds on the nominal Courant number U Δt/h. The table shows the terminal misassigned area divided by the initial disk area, in percent. Each column ends at exactly 8 s.
+
+| Cells per side | 0.5 | 0.25 | 0.125 |
+|---:|---:|---:|---:|
+| 16 | 146.700 | 146.054 | 158.840 |
+| 32 | 92.038 | 97.890 | 93.722 |
+| 64 | 17.634 | 20.677 | 22.008 |
+
+On the 64² grid the error rises from 17.634% to 22.008% as the time step decreases. Each step reconstructs the interface, so this refinement changes the number of reconstructions as well as the time increment. Time-step refinement alone does not resolve the observed distortion. The largest area drift across the nine runs stays below 6e-15 m².
+
+```sh
+for c in 0.5 0.125; do
+  python scripts/verify_hysing_reversing_vortex.py --cells 16 32 64 --methods split_plic --reference-vertices 4096 --max-courant "$c"
+done
+```
+
+[Time-step controls and all four observation times](artifacts/leg_hysing/reversing_vortex_courant.json)
