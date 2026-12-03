@@ -127,3 +127,24 @@ done
 ```
 
 [Matched native geometry, local transfer budgets and fine-state check](artifacts/leg_hysing/native_skirt_flux64.json)
+
+## Four matched velocity profiles on the 64-to-32 replay
+
+Begin at the same fine state at 2.400027602 s. Replay the next 1,596 accepted steps to 2.5 s. Match the entire restricted fine terminal observation and each fine flux contribution to the archived mean, limited and fine-pair controls. The reference gas area below 13/16 m is 0.88677 cm². Recompute the local discrepancy from the reset-minus-fine transfer and the accumulated discrepancy from the evolving-minus-reset transfer. Their sum is checked against the directly measured terminal excess.
+
+| Profile | Skirt excess (cm²) | Local (cm²) | Accumulated (cm²) | Geometric Jaccard |
+|---|---:|---:|---:|---:|
+| mean | +2.09932 | +1.22768 | +0.87164 | 2.4582e-11 |
+| limited | +1.51078 | +0.66899 | +0.84179 | 2.908e-11 |
+| fine_pair | +0.03957 | -0.62194 | +0.66151 | 0.00082607 |
+| bicubic | +1.16395 | +0.28897 | +0.87498 | 3.2457e-11 |
+
+The bicubic speed reduces the net excess relative to a limited linear profile, but their reconstructed gas regions have essentially no overlap with the skirt of the restricted fine result. Even the actual fine-face speed pair leaves a Jaccard index below 0.001. These are matched numerical transport comparisons with an evolving fine reference, and the coarse interface state still limits the result.
+
+[Fine and coarse bicubic inventories and transfers](artifacts/leg_hysing/restricted_bicubic64.json) · [Four matched comparisons](artifacts/leg_hysing/restricted_spline64_comparison.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_hysing_restricted_transport.py --cpd 64 --exact-disc --split-error --spline-velocity > /tmp/bicubic64.json
+python scripts/check_hysing_restricted_spline64.py /tmp/bicubic64.json --check-archive
+```
