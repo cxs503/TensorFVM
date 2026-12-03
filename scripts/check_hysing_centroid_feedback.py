@@ -23,6 +23,15 @@ def observations(run):
         row["methods"][key] = {name: arm[name] for name in
                                ("errors", "terminal_rise_observations", "fragments",
                                 "peak_divergence_per_s", "gas_area_delta_m2", "window_flux_budget")}
+        if "motion_budget" in arm:
+            budget = arm["motion_budget"]
+            assert abs(budget["mass_balance_defect_m"]) < 1e-10, key
+            assert budget["max_step_mass_balance_defect_m"] < 1e-10, key
+            row["methods"][key]["motion_budget"] = budget
+            row["methods"][key]["reference_motion"] = {
+                group: history["centroid_y_m"]["kinematic_balance"]["reference"]
+                for group, history in arm["trajectory_errors"].items()
+            }
         assert abs(arm["gas_area_delta_m2"]) < 1e-10, key
         assert all(abs(w["total_balance_residual_m2"]) < 1e-10 for w in arm["window_flux_budget"]), key
     row["difference_from_moments"] = run["methods"]["centroid_bands"]["difference_from_moments"]
@@ -46,9 +55,10 @@ def compare(actual, expected, path="run"):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--archive", type=Path, default=ARCHIVE, help="archived observations for this study")
     parser.add_argument("runs", type=Path, nargs="+")
     args = parser.parse_args()
-    archive = json.loads(ARCHIVE.read_text())
+    archive = json.loads(args.archive.read_text())
     for file in args.runs:
         row = observations(json.loads(file.read_text()))
         matches = [entry for entry in archive if (entry["cpd"], entry["feedback_dt_factor"]) ==
