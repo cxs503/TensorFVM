@@ -166,3 +166,29 @@ for n in 16 32 64; do
   python scripts/verify_hysing_bilinear_contours.py "$FEATFLOW" --cpd "$n" --check-archive || exit 1
 done
 ```
+
+## Gas spread on native contours and on reconstructed cells
+
+At 3 s measure the area-weighted covariance of gas position in m², including all disconnected gas components. The horizontal-to-vertical spread ratio is the square root of Cxx/Cyy, using the fixed tank axes. Integrate the three centred second moments (xx, xy, yy) on each PLIC half-plane, including the intrinsic variance 1/12 along each unit-cell axis in a full cell. Shift each contribution to the global gas centroid. Signed triangle integration on each original contour provides a mesh-independent reference. The area-weighted variance of the component centroids gives the between-component part of the vertical variance.
+
+| Cells/diameter | Reference | Native aspect | Raster PLIC aspect | Simulated aspect | Simulated error (%) |
+|---:|---|---:|---:|---:|---:|
+| 16 | TP2D | 1.521124 | 1.522265 | 1.367289 | -10.113 |
+| 16 | FreeLIFE | 1.396942 | 1.398254 | 1.367289 | -2.123 |
+| 16 | MooNMD | 1.602368 | 1.605185 | 1.367289 | -14.671 |
+| 32 | TP2D | 1.521124 | 1.521266 | 1.569829 | +3.202 |
+| 32 | FreeLIFE | 1.396942 | 1.397424 | 1.569829 | +12.376 |
+| 32 | MooNMD | 1.602368 | 1.603544 | 1.569829 | -2.031 |
+| 64 | TP2D | 1.521124 | 1.521122 | 1.640900 | +7.874 |
+| 64 | FreeLIFE | 1.396942 | 1.397056 | 1.640900 | +17.464 |
+| 64 | MooNMD | 1.602368 | 1.602583 | 1.640900 | +2.405 |
+
+The raster column reconstructs the reference polygons after exact cell-area averaging. The simulated column uses the evolved gas field on the same mesh. On the 64-cell grid the raster aspect differs by at most 0.014% from the original outlines, whereas the simulated aspect exceeds all three references. For TP2D, FreeLIFE and MooNMD respectively, the fractions of vertical variance due to component centroid separation are 23.979%, 35.747%, 0.000%. The remaining vertical variance is internal to the individual components. [Covariance matrices, original input digests and spread ratios](artifacts/leg_hysing/terminal_gas_covariance.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python -m pytest -q tests/test_plic_phase_covariance.py
+for n in 16 32 64; do
+  python scripts/verify_hysing_gas_covariance.py "$FEATFLOW" --cpd "$n" --check-archive || exit 1
+done
+```

@@ -305,13 +305,47 @@ def bubble_metrics(alpha: torch.Tensor, dx: float, dy: float) -> dict:
     }
 
 
-def second_moment_aspect(alpha: torch.Tensor, dx: float, dy: float) -> float:
+def plic_phase_covariance(fraction: torch.Tensor, dx: float, dy: float, *, method="youngs") -> torch.Tensor:
+    """Area-normalized physical covariance (m²) of the occupied PLIC phase.
+
+    Each cell contributes intrinsic second moments and displacement from the
+    global phase centroid. Empty phase has undefined covariance.
+    """
+    from tensorfvm.vof_plic import cut_centered_moments, reconstruct
+
+    if not all(math.isfinite(h) and h > 0 for h in (dx, dy)):
+        raise ValueError("cell spacings must be positive and finite")
+    f = fraction.to(torch.float64)
+    # reconstruct() returns a unit-cell normal. For Youngs, the gradient
+    # in index coordinates is already scaled for the rectangular cell map.
+    normal, _ = reconstruct(f, method=method, plane_tolerance=0.)
+    first, second = cut_centered_moments(f, normal, include_second=True)
+    mass = f.sum()
+    if mass == 0:
+        return f.new_full((2, 2), float("nan"))
+    x = (torch.arange(f.shape[1], dtype=f.dtype, device=f.device)+.5)*dx
+    y = (torch.arange(f.shape[0], dtype=f.dtype, device=f.device)[:, None]+.5)*dy
+    mx, my = first.unbind(-1)
+    x = x - (f*x + dx*mx).sum()/mass
+    y = y - (f*y + dy*my).sum()/mass
+    xx, xy, yy = second.unbind(-1)
+    vx = (f*x.square() + 2.*dx*x*mx + dx**2*xx).sum()/mass
+    vy = (f*y.square() + 2.*dy*y*my + dy**2*yy).sum()/mass
+    cov = (f*x*y + dx*y*mx + dy*x*my + dx*dy*xy).sum()/mass
+    return torch.stack((vx, cov, cov, vy)).reshape(2, 2)
+
+
+def second_moment_aspect(alpha: torch.Tensor, dx: float, dy: float, *, reconstruction=None) -> float:
     """Oblateness from the alpha-weighted covariance, ``sqrt(var_x/var_y)``.
 
     The ratio of the semi-axes of the equivalent homogeneous ellipse.  Reported
     next to the extent-based aspect ratio so a reader can see whether the shape
-    conclusion depends on the estimator.
+    conclusion depends on the estimator. Supply a PLIC reconstruction method
+    to include each cell's intrinsic second moments.
     """
+    if reconstruction is not None:
+        cov = plic_phase_covariance(alpha, dx, dy, method=reconstruction)
+        return float((cov[0, 0]/cov[1, 1]).sqrt())
     ny, nx = alpha.shape
     x = (torch.arange(nx, dtype=torch.float64) + 0.5) * dx
     y = (torch.arange(ny, dtype=torch.float64) + 0.5) * dy
