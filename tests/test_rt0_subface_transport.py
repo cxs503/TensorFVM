@@ -14,8 +14,9 @@ def test_independent_dense_layer_pressure_matches_each_ordered_strip():
     assert max(z['subface_departure_from_mean_m_s'] for z in rows)>.1
 
 
-def test_projected_profile_advects_both_phases_even_with_zero_parent_velocity():
-    s=make_hysing_subface_solver(2,8)
+@pytest.mark.parametrize("subfaces, expected_flux", [(True, -.1), (False, 0.)])
+def test_opposing_subface_speeds_have_zero_parent_volume_flux(subfaces, expected_flux):
+    s=make_hysing_subface_solver(2,8,subface_transport=subfaces)
     # The wet half of a vertically cut face moves up. Its dry half moves down.
     # The integrated volume flux vanishes and the gas transfer is -0.5*u*dt/h.
     j,i=12,6
@@ -30,8 +31,9 @@ def test_projected_profile_advects_both_phases_even_with_zero_parent_velocity():
     s._accepted_profiles=(strips_u,strips_v)
     dt=.2*s.dx
     s._advect_vof(dt)
-    assert s.plic_flux_ledger['gas_flux_y'][j,i].item()==pytest.approx(-.1,abs=1e-14)
-    assert s.stable_time_step(cfl=.01)<=.01*s.dx
+    assert s.plic_flux_ledger['gas_flux_y'][j,i].item()==pytest.approx(expected_flux,abs=1e-14)
+    if subfaces:
+        assert s.stable_time_step(cfl=.01)<=.01*s.dx
 
 
 def test_rejected_projection_keeps_last_accepted_subface_velocities(monkeypatch):
