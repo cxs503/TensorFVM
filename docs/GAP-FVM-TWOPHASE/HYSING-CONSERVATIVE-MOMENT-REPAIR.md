@@ -393,3 +393,15 @@ The small net change for reconstructed moments masks two larger opposing
 changes. Their signs distinguish a horizontal placement error from a
 wrong amount of gas at each height. The archived comparator retains the
 row budget when the run supplies it.
+
+The same two trajectories also record gas crossing the four faces of each
+TP2D satellite observation window. For reconstructed moments in the tight
+left window, halving the step changes net horizontal inflow by −2.560 cm²
+and vertical inflow by +2.030 cm², giving −0.530 cm² terminal gas. In the
+left window expanded by one satellite radius, the changes are −0.015 and
++0.517 cm², giving +0.502 cm². The tight right window instead gains
+2.508 cm². These local budgets resolve transport in fixed cells; their signs
+depend on the window. Across all 18 comparisons, the maximum discrepancy
+between the change in terminal gas and the sum of the four flux changes
+is below 8e−16 m². The archived comparison includes both sides and three
+window sizes for each method.

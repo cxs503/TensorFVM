@@ -2249,3 +2249,24 @@ def test_spatial_trajectory_difference_uses_fine_knots_and_clipped_endpoints():
     assert err["signed_mean"] == pytest.approx(.25)
     with pytest.raises(ValueError, match="bracket"):
         compare({**source, "end_s": 3.})
+
+
+def test_satellite_flux_time_refinement_retains_opposing_face_transfers():
+    from scripts.compare_hysing_feedback_steps import satellite_flux_difference
+
+    def snapshot(terminal, left, top):
+        window = dict(side="left", margin_radii=0.)
+        return dict(satellite_windows=[dict(window, bounds_m=[0., .1, .5, .6])],
+                    window_flux_budget=[dict(window, initial_gas_m2=.02, terminal_gas_m2=terminal,
+                                             inward_m2=dict(left=left, right=0., bottom=0., top=top))])
+
+    coarse, fine = snapshot(.02, 0., 0.), snapshot(.021, .004, -.003)
+    diff, = satellite_flux_difference(coarse, fine)
+    assert diff["terminal_gas_difference_m2"] == pytest.approx(.001)
+    assert diff["inward_difference_m2"]["top"] == -.003
+    assert abs(diff["balance_residual_m2"]) < 1e-15
+    with pytest.raises(ValueError, match="unclosed"):
+        satellite_flux_difference(coarse, snapshot(.022, .004, -.003))
+    fine["satellite_windows"][0]["bounds_m"][1] = .2
+    with pytest.raises(ValueError, match="same cells"):
+        satellite_flux_difference(coarse, fine)
