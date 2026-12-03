@@ -13,9 +13,9 @@ from tensorfvm.vof_verification.geometry import circle_alpha
 
 
 def run(case, cells, refinement, density_unit, tension, steps=40, *, formulation="rt0_matched_specific_clock",
-        offset_cells=(0., 0.)):
+        offset_cells=(0., 0.), fourth_order_jump=False):
     solver = make_hysing_rt0_solver(
-        case, cells, pressure_refinement=refinement, formulation=formulation,
+        case, cells, pressure_refinement=refinement, formulation=formulation, fourth_order_jump=fourth_order_jump,
         canonical_material_units=True, unit_scales=HysingUnitScales(1., 1., density_unit))
     solver.tp.gravity = 0.
     solver.props.surface_tension = tension
