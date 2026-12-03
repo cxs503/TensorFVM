@@ -60,3 +60,31 @@ PYTHONPATH=.:src:scripts python -m pytest -q tests/test_hysing_breakup_grids.py 
 [Accepted observations, independent reference hashes, trajectory integrals and terminal errors](artifacts/leg_hysing/reconstructed_full_breakup_grids.json) · [Published FEATFLOW data](https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2) · [32-cell time refinement](HYSING-CONSERVATIVE-MOMENT-REPAIR.md)
 
 [SI and dimensionless observable checks for both Hysing material sets](HYSING-OBSERVABLE-UNITS.md)
+
+## Reconstructing half-face speeds from terminal Hysing fluxes
+
+Start from each archived 64-cell-per-diameter velocity field at 3 s. Average fine face velocities to form coarse-grid means. Independently average the fine faces in the lower and upper (or left and right) half as a numerical reference for each coarse face. All three reconstructions use identical coarse means after removing the small residual divergence with a closed-wall Neumann projection. The largest change to any coarse face speed is 1.722e-12 m/s. A manufactured gradient test verifies the projection and wall fluxes.
+
+The table gives the RMS speed discrepancy in mm/s on faces adjacent to any coarse cell whose liquid fraction is between 10⁻⁶ and 1 − 10⁻⁶. It includes both half faces and both velocity components. The archive also reports RMS over all faces. Each row compares three reconstructions of the fine simulation's velocity at the same instant. The fine field is a numerical reference, with its own discretization error.
+
+| Source transport | Coarse cells/diameter | Interface faces | Face mean | Limited half faces | Bicubic half faces |
+|---|---:|---:|---:|---:|---:|
+| plic_donor | 32 | 533 | 24.051 | 16.865 | 15.659 |
+| plic_donor | 16 | 273 | 34.531 | 18.758 | 16.606 |
+| plic_donor | 8 | 139 | 36.615 | 13.302 | 14.511 |
+| moments | 32 | 2225 | 15.815 | 6.623 | 6.319 |
+| moments | 16 | 683 | 31.097 | 16.541 | 14.879 |
+| moments | 8 | 234 | 38.339 | 16.593 | 15.997 |
+| reconstructed_moments | 32 | 524 | 23.410 | 15.733 | 14.530 |
+| reconstructed_moments | 16 | 279 | 33.876 | 18.080 | 15.985 |
+| reconstructed_moments | 8 | 145 | 36.267 | 12.726 | 13.991 |
+
+For the reconstructed-moment source, bicubic half-face velocities lower the discrepancy at 16 and 32 cells per diameter. At 8 cells per diameter the limited profile has the smaller discrepancy. This diagnostic keeps the phase and pressure fields frozen throughout the comparison.
+
+Use the 64-cell reproduction command above to generate the terminal report and matching checkpoint, then run
+
+```sh
+PYTHONPATH=.:src:scripts python scripts/compare_hysing_mac_face_speeds.py run-64.json checkpoints-64/coupled-*.pt
+```
+
+[All nine cases and the input report hash](artifacts/leg_hysing/hysing_restricted_face_profiles.json) · [Independent polynomial, flux and vortex controls](HYSING-REVERSING-VORTEX.md#bicubic-stream-function-from-the-same-mac-fluxes)

@@ -31,3 +31,13 @@ def test_simultaneous_corner_crossing_and_stationary_markers():
     np.testing.assert_allclose(trace([[.5, .5]], u, v, 1., 2.), [[2.5, 2.5]], atol=1e-14)
     start = [[1., 1.]]
     np.testing.assert_array_equal(trace(start, u*0, v*0, 1., 4.), start)
+
+
+def test_bicubic_contour_round_trip_and_both_observation_times():
+    from scripts.verify_vortex_mac_trajectories import run
+
+    result = run(8, 32, "bicubic")
+    assert [r["time_s"] for r in result["observations"]] == [2., 4.]
+    # A one-micrometre round-trip tolerance checks integration in the
+    # interpolated field, well below this grid's millimetre-scale spatial error.
+    assert all(r["reverse_max_m"] < 1.e-6 for r in result["observations"])
