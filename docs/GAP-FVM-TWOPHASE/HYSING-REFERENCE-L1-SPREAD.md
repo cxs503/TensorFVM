@@ -214,3 +214,26 @@ for n in 8 16; do
   python scripts/verify_hysing_polygon_consensus.py "$ref" "$d/half_tank_three_grid_case2.json" "$d/half_tank_case2_24.json" --integration-grid "$n" --check-against "$d/half_tank_polygon_consensus.json" >/dev/null || exit 1
 done
 ```
+
+
+## Extending the Case 2 half tank to 48 cells per diameter
+
+At 48 cells per diameter the left half tank has 48 × 192 cells and uses h = 0.5/48 m. The original pressure, phase transport, material mirror, curvature and initial disk match the four meshes above. The trajectory reaches 3 s in 26,648 accepted steps. Reference RMS errors cover the same 0.01–3 s observation interval.
+
+| Independent group | Speed RMS (mm/s) | Whole Jaccard | Skirt Jaccard |
+|---|---:|---:|---:|
+| TP2D | 1.6550 | 0.970212 | 0.15466 |
+| FreeLIFE | 5.5681 | 0.91364 | 0.0213988 |
+| MooNMD | 2.6430 | 0.947568 | 0.0108707 |
+
+The mean skirt symmetric difference is 33.949 cm². Three-reference disagreement contributes a minimum 27.862 cm², the gas area constraint adds 2.335 cm², and the reconstruction exceeds the fixed-area floor by 3.753 cm². Independent reference integrations at 8 and 16 cells per diameter agree.
+
+[48-cell accepted states, hashes and external comparisons](artifacts/leg_hysing/half_tank_case2_48.json) · [48-cell reference-area bounds](artifacts/leg_hysing/half_tank_polygon_consensus_48.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+ref=reference-ff/src/assets/files/bubble2
+python scripts/verify_hysing_pressure_link_history.py "$ref" --case 2 --cpd 48 --mirrored-half --end 3 --terminal-shape --check-against "$d/half_tank_case2_48.json" >/dev/null
+python scripts/verify_hysing_polygon_consensus.py "$ref" "$d/half_tank_case2_48.json" --integration-grid 16 --check-against "$d/half_tank_polygon_consensus_48.json"
+```
