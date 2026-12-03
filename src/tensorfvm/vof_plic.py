@@ -1715,11 +1715,19 @@ def pressure_strip_face_densities(alpha, rho_liquid, rho_gas, *, width, method="
     """
     if not 0. <= width <= 1.:
         raise ValueError("pressure-link width must lie in [0, 1]")
-    if min(rho_liquid, rho_gas) <= 0.:
-        raise ValueError("pressure-path densities must be positive")
+    if not all(math.isfinite(rho) and rho > 0. for rho in (rho_liquid, rho_gas)):
+        raise ValueError("pressure-path densities must be positive and finite")
+    # An absolute mobility may overflow although the equivalent face density
+    # is representable. Move only the binary exponent before taking reciprocals.
+    # Select the exponent nearest zero inside the two phase exponents, so a
+    # density range already spanning unity retains its original representation.
+    low_exp = math.frexp(min(rho_liquid, rho_gas))[1] - 1
+    high_exp = math.frexp(max(rho_liquid, rho_gas))[1] - 1
+    scale = math.ldexp(1., min(max(0, low_exp), high_exp))
+    rho_liquid, rho_gas = rho_liquid / scale, rho_gas / scale
     if width == 0.:
         fractions = pressure_link_liquid_fractions(alpha, method=method, width=0.)
-        return tuple(rho_liquid*f + rho_gas*(1.-f) for f in fractions)
+        return tuple((rho_liquid*f + rho_gas*(1.-f))*scale for f in fractions)
     normal, offset = reconstruct(alpha, method=method)
 
     def density(direction, transverse, left, right):
@@ -1756,7 +1764,7 @@ def pressure_strip_face_densities(alpha, rho_liquid, rho_gas, *, width, method="
         ratio = (m0-m1).abs()/smaller
         # log1p(x)/x tends to one at equal endpoint masses.
         log_mean = torch.where(ratio > 0., torch.log1p(ratio)/torch.where(ratio > 0., ratio, 1.), 1.)
-        return ((high-low)*log_mean/smaller).sum(dim=0).reciprocal()
+        return ((high-low)*log_mean/smaller).sum(dim=0).reciprocal()*scale
 
     nx, ny = normal.unbind(dim=-1)
     x = density(nx, ny, (slice(None),slice(None,-1)), (slice(None),slice(1,None)))
