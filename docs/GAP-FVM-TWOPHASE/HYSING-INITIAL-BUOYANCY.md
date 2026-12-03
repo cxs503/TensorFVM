@@ -211,3 +211,30 @@ for c in 1 2; do for n in 8 16; do
   done
 done; done
 ```
+
+## Case 2 pressure links from release to 3 seconds
+
+A 1 × 2 m tank starts from rest with a gas disk of radius 0.25 m centred at (0.5, 0.5) m. Liquid/gas densities are 1000/1 kg/m³ and dynamic viscosities are 10/0.1 Pa·s. Gravity is 0.98 m/s² downward and surface tension is 1.96 N/m. The runs use geometric PLIC transport, material momentum, height-parabola curvature and conservative viscous stress with harmonic vertex viscosity. The arithmetic and full-width pressure links start from identical initial data.
+
+Speed RMS integrates the squared piecewise-linear discrepancy over 0.01–3 s. At 3 s the intersection and union of the reconstructed gas region and each original polygon give the Jaccard index. The skirt covers y < 0.8125 m. The regional reference areas were independently checked by integrating x dy along the original segments below the cut. Whole-domain implied gas areas match the terminal history to within 1e-12 m². Separate runs with shape analysis disabled reproduced every accepted observation exactly.
+
+| Cells/diameter | Pressure link | Reference | Speed RMS (mm/s) | Full Jaccard | Skirt Jaccard | Missed skirt (cm²) | Excess skirt (cm²) |
+|---:|---|---|---:|---:|---:|---:|---:|
+| 8 | arithmetic | TP2D | 23.437 | 0.7279 | 0.00007 | 22.03 | 235.46 |
+| 8 | arithmetic | FreeLIFE | 19.837 | 0.7102 | 0.06836 | 33.52 | 217.09 |
+| 8 | arithmetic | MooNMD | 21.239 | 0.7450 | 0.07449 | 4.18 | 217.63 |
+| 8 | full width | TP2D | 16.851 | 0.6907 | 0.13133 | 0.00 | 145.87 |
+| 8 | full width | FreeLIFE | 13.577 | 0.6623 | 0.13217 | 26.24 | 142.26 |
+| 8 | full width | MooNMD | 15.284 | 0.6810 | 0.00607 | 20.88 | 166.77 |
+| 16 | arithmetic | TP2D | 5.784 | 0.8937 | 0.20970 | 9.88 | 35.98 |
+| 16 | arithmetic | FreeLIFE | 4.922 | 0.8475 | 0.01526 | 50.40 | 46.64 |
+| 16 | arithmetic | MooNMD | 4.211 | 0.8894 | 0.00000 | 22.03 | 48.14 |
+| 16 | full width | TP2D | 4.716 | 0.9115 | 0.10635 | 16.54 | 29.74 |
+| 16 | full width | FreeLIFE | 5.531 | 0.8658 | 0.00000 | 51.91 | 35.25 |
+| 16 | full width | MooNMD | 3.387 | 0.9165 | 0.00000 | 22.03 | 35.25 |
+
+At 8 cells per diameter the full-width link improves the velocity RMS against TP2D, while its skirt overlap with MooNMD decreases. The coarse circularity estimate exceeds unity for both links. These diagnostic runs leave terminal shape accuracy open. MooNMD trajectory areas are unavailable. Its terminal polygon provides an independent area at 3 s.
+
+[Accepted histories, file hashes and polygon comparisons](artifacts/leg_hysing/three_second_strip_case2_histories.json) · [Errors and regional areas](artifacts/leg_hysing/three_second_strip_case2_errors.json) · [Original FEATFLOW data](https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2)
+
+Repeat the preceding reproduction loop with case 2, both grids and both pressure settings. Use `--end 3 --terminal-shape` and select `docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/three_second_strip_case2_histories.json` for `--check-against`.
