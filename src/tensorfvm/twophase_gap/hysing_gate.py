@@ -487,7 +487,8 @@ def bubble_metrics(alpha: torch.Tensor, dx: float, dy: float, *, vertical_face_v
         pad = np.pad(smooth, 1, mode="edge")
         smooth = 0.25 * (pad[:-2, 1:-1] + pad[2:, 1:-1] + pad[1:-1, :-2] + pad[1:-1, 2:])
     perimeter = _interface_perimeter(smooth, dx, dy, level=0.5)
-    if perimeter < 1e-12:
+    # Circularity is dimensionless. A resolved perimeter stays valid in any length unit.
+    if perimeter == 0.:
         circularity = 0.0
     else:
         circularity = 2.0 * math.sqrt(math.pi * area) / perimeter
