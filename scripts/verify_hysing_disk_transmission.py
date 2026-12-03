@@ -11,9 +11,10 @@ from scripts.verify_hysing_face_impulse_control import sample_faces
 from scripts.verify_hysing_impulse_field import disk_nodes, vector_rms
 from scripts.verify_hysing_trace_sampling import liquid_field, staggered_samples
 from tensorfvm.circular_pressure import project_circular_velocity
+from tensorfvm.rt0_pressure import project_rt0_velocity
 
 
-def measure(*, from_fractions=False):
+def measure(*, from_fractions=False, rt0=False):
     records = []
     dt = 1.0e-5
     theta = (np.arange(256) + 0.5) * 2 * np.pi / 256
@@ -37,7 +38,7 @@ def measure(*, from_fractions=False):
             x, y, w = disk_nodes(lo, hi, 24, 256)
             regions[label] = x, y, w, interior_acceleration(x, y, inner, 0.98)
         for n in (8, 16, 32, 64):
-            if from_fractions:
+            if from_fractions or rt0:
                 from tensorfvm.plic_pressure import project_plic_velocity
                 from tensorfvm.twophase_gap.hysing_standard import make_hysing_solver
 
@@ -56,9 +57,12 @@ def measure(*, from_fractions=False):
 
                 reference_traces.append(3 * sampled(2) - 2 * sampled(3))
             reference_readout = reference_traces[0] - reference_traces[1]
-            for order in (1, 2):
+            for order in ((None,) if rt0 else (1, 2)):
 
                 def solve(density_scale):
+                    if rt0:
+                        return project_rt0_velocity(u, np.zeros_like(v), dt, h, fraction,
+                                                    rho / density_scale, body_acceleration=(0., -0.98))
                     if from_fractions:
                         return project_plic_velocity(
                             u, v, dt, h, fraction, rho / density_scale, order=order
@@ -104,12 +108,12 @@ def measure(*, from_fractions=False):
                     dict(
                         **(
                             {"geometry_source": "elvira_fractions"}
-                            if from_fractions
+                            if from_fractions or rt0
                             else {}
                         ),
                         case=case,
                         cells_per_diameter=n,
-                        order=order,
+                        **({"projection": "rt0"} if rt0 else {"order": order}),
                         dt_s=dt,
                         exterior_reference_check_m_s2=exterior_check,
                         acceleration_rms_error_m_s2=errors,
@@ -126,9 +130,11 @@ def measure(*, from_fractions=False):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--check-against", type=Path)
-    p.add_argument("--from-fractions", action="store_true")
+    choice = p.add_mutually_exclusive_group()
+    choice.add_argument("--from-fractions", action="store_true")
+    choice.add_argument("--rt0", action="store_true", help="integrate a uniform gravity load in the RT0 mass metric")
     args = p.parse_args()
-    rows = measure(from_fractions=args.from_fractions)
+    rows = measure(from_fractions=args.from_fractions, rt0=args.rt0)
     if args.check_against:
         from scripts.check_hysing_centroid_feedback import compare
 

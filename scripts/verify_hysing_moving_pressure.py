@@ -9,6 +9,7 @@ import torch
 from scripts.compare_hysing_shape_units import summarize
 from scripts.verify_hysing_units import compare
 from tensorfvm.bounded_plic_pressure import project_bounded_plic_velocity
+from tensorfvm.rt0_pressure import project_rt0_velocity
 from tensorfvm.plic_pressure import project_plic_velocity
 from tensorfvm.twophase_gap.hysing_standard import HysingUnitScales
 from tensorfvm.two_phase_solver import TwoPhaseSolver
@@ -53,16 +54,36 @@ class MovingPressureTrial(TwoPhaseSolver):
         return self._trial_velocity
 
 
-def study(reference, cells, duration, model):
-    solver_type = TwoPhaseSolver if model == "arithmetic" else partial(
+class RT0PressureTrial(MovingPressureTrial):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, projection=self._project_rt0, **kwargs)
+
+    def _project_rt0(self, u, v, dt, spacing, fraction, densities, *, order):
+        # Replace the explicit uniform interior gravity kick with the
+        # integrated load on the RT0 face basis, including support at walls.
+        tentative = v.copy()
+        tentative[1:-1] += dt * self.tp.gravity
+        return project_rt0_velocity(u, tentative, dt, spacing, fraction, densities,
+                                    body_acceleration=(0., -self.tp.gravity))
+
+
+def trial_solver(model):
+    if model == "arithmetic":
+        return TwoPhaseSolver
+    if model == "rt0":
+        return RT0PressureTrial
+    return partial(
         MovingPressureTrial, normalize_density=(model == "plic_normalized"),
         projection=project_bounded_plic_velocity if model == "plic_bounded" else project_plic_velocity,
     )
+
+
+def study(reference, cells, duration, model):
     row = compare(
         2, cells, duration, "plic", exact_disc=True, material_momentum=True,
         conservative_stress=True, harmonic_vertex=True, curvature="height_parabola",
         unit_scales=HysingUnitScales(1., 1., 1000.), audit_fields=True,
-        continue_on_step_mismatch=True, solver_type=solver_type,
+        continue_on_step_mismatch=True, solver_type=trial_solver(model),
     )
     report = dict(passed=row["passed"], exact_disc=True, vof_scheme="plic", runs=[row])
     independent = summarize(report, reference, include_failed=True)
@@ -74,7 +95,7 @@ if __name__ == "__main__":
     parser.add_argument("reference", type=Path)
     parser.add_argument("--cells", required=True, type=int)
     parser.add_argument("--duration", required=True, type=float)
-    parser.add_argument("--model", required=True, choices=("arithmetic", "plic", "plic_normalized", "plic_bounded"))
+    parser.add_argument("--model", required=True, choices=("arithmetic", "plic", "plic_normalized", "plic_bounded", "rt0"))
     parser.add_argument("--check-against", type=Path)
     args = parser.parse_args()
     result = study(args.reference, args.cells, args.duration, args.model)
