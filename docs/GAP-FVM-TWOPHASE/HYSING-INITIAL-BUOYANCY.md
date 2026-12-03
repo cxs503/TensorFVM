@@ -141,3 +141,43 @@ export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python scripts/verify_hysing_cut_link_projection.py --check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/initial_cut_link_projection.json
 python -m pytest -q tests/test_hysing_cut_link_projection.py
 ```
+
+## Coupled PLIC pressure links over the first 0.1 s
+
+The sealed MAC projection accepts an optional transverse strip width in cells. Omit `pressure_link_width` for the original arithmetic density. Width zero uses centre-to-centre line fractions, one averages over a complete staggered dual volume, and intermediate widths average a centred strip. Integrate its two half-cell rectangles against the local PLIC cuts, weighting by the phase densities. The pressure predictor, capillary force, Poisson matrix and velocity correction use the same pressure density. Viscous forces and transported momentum retain their volume-based inertia. Discrete hydrostatic initialization uses the corresponding vertical pressure density. The cached geometry follows phase updates and is restored on failed momentum steps.
+
+For both Hysing materials start from exact disk fractions. Pair the SI and dimensionless runs as in the early shape study. Keep signed speed discrepancies against the independent trajectories and the maximum field conversion errors over the entire window.
+
+| Case | Cells/diameter | Width | Steps | TP2D speed error (mm/s) | FreeLIFE (mm/s) | MooNMD (mm/s) | Paired units |
+|---:|---:|---|---:|---:|---:|---:|---|
+| 1 | 8 | arithmetic | 6 | -1.8475 | -1.1870 | -1.9326 | pass |
+| 1 | 16 | arithmetic | 15 | -0.3844 | +0.2761 | -0.4695 | pass |
+| 2 | 8 | arithmetic | 22 | -1.2610 | +0.0073 | -0.8689 | pass |
+| 2 | 16 | arithmetic | 91 | -0.2243 | +1.0440 | +0.1677 | pass |
+| 1 | 8 | 0.0 | 6 | -1.6805 | -1.0200 | -1.7656 | pass |
+| 1 | 16 | 0.0 | 15 | -0.6120 | +0.0485 | -0.6971 | pass |
+| 2 | 8 | 0.0 | 22 | -1.9603 | -0.6920 | -1.5683 | fail |
+| 2 | 16 | 0.0 | 91 | -0.2037 | +1.0646 | +0.1884 | pass |
+| 1 | 8 | 0.5 | 6 | -1.6660 | -1.0055 | -1.7511 | pass |
+| 1 | 16 | 0.5 | 15 | -0.5118 | +0.1487 | -0.5969 | pass |
+| 2 | 8 | 0.5 | 22 | -1.4055 | -0.1372 | -1.0135 | pass |
+| 2 | 16 | 0.5 | 91 | -0.2273 | +1.0410 | +0.1647 | pass |
+| 1 | 8 | 1.0 | 6 | -1.4704 | -0.8099 | -1.5554 | pass |
+| 1 | 16 | 1.0 | 15 | -0.3208 | +0.3397 | -0.4058 | pass |
+| 2 | 8 | 1.0 | 22 | -0.8879 | +0.3804 | -0.4958 | pass |
+| 2 | 16 | 1.0 | 91 | -0.1396 | +1.1287 | +0.2525 | pass |
+
+The zero-width Case 2 eight-cell run reaches 0.1 s but exceeds the paired unit thresholds: maximum velocity discrepancy 3.01 × 10⁻⁶ m/s and fraction discrepancy 4.84 × 10⁻⁸. Both finite widths pass all four paired runs. The full-width Case 2 sixteen-cell TP2D error is about −0.140 mm/s; disagreement with FreeLIFE remains positive. This window measures early motion. Later topology and breakup accuracy are separate tests.
+
+[All methods, archived signed errors and source hashes](artifacts/leg_hysing/coupled_pressure_link_widths.json) · [Source tables and initial condition](HYSING-OBSERVABLE-UNITS.md)
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+for w in 0 .5 1; do
+  python scripts/verify_hysing_units.py --duration .1 --vof-scheme plic --exact-disc --material-momentum --curvature height_parabola --conservative-stress --harmonic-vertex --pressure-link-width "$w" > "/tmp/link-$w.json"
+  status=$?  # Zero-width control reproduces the archived failed gate.
+  if [ "$w" = 0 ]; then test "$status" = 1 || exit 1; else test "$status" = 0 || exit 1; fi
+done
+python scripts/compare_hysing_pressure_link_widths.py reference-ff/src/assets/files/bubble2 docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/early_shape_unit_pairs.json /tmp/link-0.json /tmp/link-.5.json /tmp/link-1.json --check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/coupled_pressure_link_widths.json
+python -m pytest -q tests/test_plic_link_pressure.py
+```

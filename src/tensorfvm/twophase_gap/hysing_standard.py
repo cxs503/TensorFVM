@@ -43,6 +43,7 @@ def make_hysing_solver(
     viscous_sdirk2=False,
     pressure_rtol=1e-10,
     surface_tension=True,
+    pressure_link_width=None,
 ):
     """Initialize Hysing Case 1 or 2 at rest on a sealed rectangular MAC grid.
 
@@ -102,6 +103,7 @@ def make_hysing_solver(
         swept_mass_centroids=swept_mass_centroids,
         csf_right_angle_sidewalls=right_angle_sidewalls,
         plic_gravity_potential=plic_gravity,
+        pressure_link_width=pressure_link_width,
         pressure_preconditioner=pressure_preconditioner,
         pressure_rtol=pressure_rtol,
         stress_reconstruction=stress_reconstruction,
