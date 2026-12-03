@@ -7,7 +7,7 @@ import torch
 
 from tensorfvm.vof_verification.stream_function import MACStreamFunction
 from tensorfvm.twophase_gap.hysing_gate import interface_geometry
-from tensorfvm.vof_plic import advect_plic, common_gas_fraction, linear_half_face_velocities
+from tensorfvm.vof_plic import advect_plic, common_gas_fraction, linear_half_face_velocities, nested_common_gas_fraction
 
 if __package__:
     from .compare_hysing_mac_face_speeds import compatible_fluxes
@@ -44,7 +44,7 @@ def skirt_transfer(ledger, row, area):
                 bounds=float(ledger["gas_bounds_change"][:row].sum())*area)
 
 
-def replay(solver, end, *, split_error=False, half_face_velocities=False, linear_velocity=False, spline_velocity=False, quadratic_velocity=False):
+def replay(solver, end, *, native_overlap=False, split_error=False, half_face_velocities=False, linear_velocity=False, spline_velocity=False, quadratic_velocity=False):
     """Compare coarse PLIC transport to the restricted fine phase at matched times."""
     if sum((linear_velocity, half_face_velocities, spline_velocity, quadratic_velocity)) > 1:
         raise ValueError("choose one face velocity profile")
@@ -100,6 +100,9 @@ def replay(solver, end, *, split_error=False, half_face_velocities=False, linear
                   fine_dx_m=solver.dx, fine_dy_m=solver.dy, initial_gas_m2=initial,
                   initial_skirt_m2=initial_skirt,
                   overlap=overlap_metrics(1.-fine_average, 1.-coarse, shared, dx, dy))
+    if native_overlap:
+        native = nested_common_gas_fraction(coarse, solver.alpha, reconstruction=method)
+        result["native_overlap"] = overlap_metrics(1.-fine_average, 1.-coarse, native, dx, dy)
     for name, alpha in (("restricted_fine", fine_average), ("coarse_transport", coarse)):
         gas = 1.-alpha
         result[name] = dict(skirt_m2=float(gas[:row].sum())*dx*dy, skirt_occupancy=gas_occupancy(gas[:row]),
@@ -134,6 +137,7 @@ if __name__ == "__main__":
     source.add_argument("--linear-velocity", action="store_true", help="reconstruct half-face speeds using coarse MAC velocities alone")
     source.add_argument("--half-face-velocities", action="store_true", help="retain each fine normal speed on its half of the coarse face")
     parser.add_argument("--split-error", action="store_true", help="reset a coarse copy at every step to separate local and accumulated phase errors")
+    parser.add_argument("--native-overlap", action="store_true", help="also intersect the native fine and coarse PLIC geometries")
     parser.add_argument("--exact-disc", action="store_true")
     args = parser.parse_args()
     if args.cpd < 16 or args.cpd % 16 or not 0. <= args.start < args.end <= 3.:
@@ -145,9 +149,9 @@ if __name__ == "__main__":
     if args.compare_profiles:
         options = {"mean": {}, "limited": {"linear_velocity": True}, "bicubic": {"spline_velocity": True},
                    "fine_pair": {"half_face_velocities": True}}
-        result = {name: replay(deepcopy(solver), args.end, split_error=args.split_error, **settings)
+        result = {name: replay(deepcopy(solver), args.end, native_overlap=args.native_overlap, split_error=args.split_error, **settings)
                   for name, settings in options.items()}
     else:
-        result = replay(solver, args.end, split_error=args.split_error, half_face_velocities=args.half_face_velocities,
+        result = replay(solver, args.end, native_overlap=args.native_overlap, split_error=args.split_error, half_face_velocities=args.half_face_velocities,
                         linear_velocity=args.linear_velocity, spline_velocity=args.spline_velocity, quadratic_velocity=args.quadratic_velocity)
     print(json.dumps(result, indent=2, allow_nan=False))
