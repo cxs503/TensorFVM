@@ -50,3 +50,32 @@ In every row the grid-fraction Jaccard is one. All reconstructions reproduce the
 ```sh
 PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_hysing_native_restriction.py --cpd 64 --factors 2 4 8
 ```
+
+## Can two parallel faces represent this skirt?
+
+Use the same 64-cell snapshot, fractions and restricted first moments. Fit a gas strip between two parallel lines from its area and its first moment along a prescribed normal. Intersect each of its two half-planes with the native fine PLIC geometry and take the area difference. An independent polygon walk clips 60 oblique parent bands against child gas polygons on three refinement ratios. The maximum error is 1.34e-15 parent-cell areas or smaller.
+
+| Parent cells/diameter | Band normal | Whole-field Jaccard | Skirt Jaccard |
+|---:|---|---:|---:|
+| 32 | band_x | 0.965039 | 0.176557 |
+| 32 | band_y | 0.972954 | 0.267737 |
+| 32 | band_youngs | 0.997753 | 0.119322 |
+| 32 | band_moment_aligned | 0.998451 | 0.120287 |
+| 16 | band_x | 0.929427 | 0.081217 |
+| 16 | band_y | 0.947989 | 0.121413 |
+| 16 | band_youngs | 0.994159 | 0.081184 |
+| 16 | band_moment_aligned | 0.996659 | 0.055677 |
+| 8 | band_x | 0.873220 | 0.000026 |
+| 8 | band_y | 0.901202 | 0.000000 |
+| 8 | band_youngs | 0.982265 | 0.000000 |
+| 8 | band_moment_aligned | 0.992216 | 0.002275 |
+
+The fixed x and y normals test orientation sensitivity. Youngs uses coarse fractions, while the moment-aligned normal also uses the supplied coarse first moment vector. At 32 parent cells/diameter a horizontal strip (y-normal) gives a skirt Jaccard of 0.268, but reduces whole-field overlap to 0.973 from the single moment-aligned plane's 0.999. At 8 parent cells/diameter it recovers virtually no skirt overlap. The fixed orientation gives a local diagnostic and has no uniform accuracy advantage across this snapshot.
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_plic_nested_band.py
+python scripts/verify_hysing_native_restriction.py --cpd 64 --factors 2 4 8 --compare-bands
+```
+
+[Three polygon controls and twenty-four fixed-volume reconstructions](artifacts/leg_hysing/native_band_snapshot.json)
