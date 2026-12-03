@@ -38,3 +38,62 @@ export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_hysing_pressure_amg.py --cpd 8 16 32 --warm-start-control
 python -m pytest -q tests/test_two_phase_pressure_amg.py tests/test_two_phase_adjoint_projection.py
 ~~~
+
+
+## Pressure residual tolerance and breakup transport
+
+The pressure correction uses PCG with the stopping norm
+`max(1e-14, pressure_rtol * ||b||₂)`. The default relative tolerance
+is 1e-10. The breakup driver applies its override at the 2 s warm start.
+The pressure setting enters the subsequent checkpoint key. All branches
+start from the same state and continue to 3 s using their common stable
+time step within each run.
+
+For a manufactured Case 2 projection on the 1 m × 2 m tank, prescribe a
+mean-free pressure proportional to cos(2πx/Lx) cos(πy/Ly) with unit
+amplitude in Pa. A discrete streamfunction gives a solenoidal reference
+velocity; add the variable-density pressure gradient to construct the
+tentative face velocity. Exact projection recovers the imposed pressure
+and cancels the added velocity. At 32 cells per diameter with AMG,
+tightening the relative tolerance from 1e-10 to 1e-12 takes 14 instead of
+12 iterations and reduces the maximum velocity error from 6.97e-13 to
+2.22e-15 m/s. The [18 manufactured measurements](artifacts/leg_hysing/pressure_tolerance_manufactured.json)
+cover three tolerances, three meshes and two preconditioners.
+
+In the rising-bubble experiment, the following rows use the branch that
+reconstructs first moments at every step. Area drift is the largest
+absolute change from 2 s over accepted observations. The speed column
+integrates the RMS distance outside the three FEATFLOW trajectories.
+The final column compares the cellwise gas fractions with the original
+TP2D polygon at its published position.
+
+| Cells per diameter | Relative tolerance | Steps | Peak divergence (1/s) | Peak area drift (m²) | Speed envelope RMS (mm/s) | TP2D contour error (cm²) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 8 | 1e-10 | 22 | 1.539e-09 | 1.679e-12 | 40.3938 | 643.765 |
+| 8 | 1e-12 | 22 | 7.446e-12 | 1.463e-14 | 40.3258 | 640.680 |
+| 16 | 1e-10 | 57 | 4.817e-10 | 7.456e-13 | 6.9862 | 169.914 |
+| 16 | 1e-12 | 57 | 4.628e-12 | 3.950e-14 | 6.9931 | 173.763 |
+
+The manufactured solution verifies pressure and face velocity. On the coupled
+meshes the area balance responds to pressure accuracy, while appreciable
+errors in shape remain. [8-cell archive](artifacts/leg_hysing/pressure_tolerance_breakup_8.json)
+and [16-cell archive](artifacts/leg_hysing/pressure_tolerance_breakup_16.json)
+include all three methods, all three contours and the reference file hashes.
+
+Use the reference checkout in the [full breakup instructions](HYSING-FULL-BREAKUP-GRIDS.md).
+
+```sh
+python -m pip install -e '.[amg]' pytest
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python scripts/verify_hysing_pressure_amg.py --cpd 8 16 32 --pressure-tolerances 1e-8 1e-10 1e-12
+python -m pytest -q tests/test_two_phase_pressure_amg.py
+REF=reference-ff/src/assets/files/bubble2
+for n in 8 16; do
+  for tol in 1e-10 1e-12; do
+    python scripts/verify_hysing_moment_feedback.py "$REF" --cpd "$n" --start 2 --paired-phase \
+      --material-momentum --exact-disc --phase-curvature height_parabola --window-fluxes \
+      --compare-reconstructed-transport --feedback-pressure-rtol "$tol" --checkpoint-dir checkpoints > "$n-$tol.json"
+  done
+  python scripts/compare_hysing_pressure_tolerance.py "$n-1e-10.json" "$n-1e-12.json"
+done
+```

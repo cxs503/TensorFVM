@@ -12,8 +12,8 @@ else:
     from verify_hysing_units import make_hysing_solver
 
 
-def manufactured(n, method, case=2, *, initial_pressure_scale=None):
-    solver = make_hysing_solver(case, n, "plic", pressure_preconditioner=method)
+def manufactured(n, method, case=2, *, initial_pressure_scale=None, pressure_rtol=1e-10):
+    solver = make_hysing_solver(case, n, "plic", pressure_preconditioner=method, pressure_rtol=pressure_rtol)
     nx, ny = solver.nx, solver.ny
     x = torch.arange(nx+1, dtype=solver.p.dtype) / nx
     y = torch.arange(ny+1, dtype=solver.p.dtype) / ny
@@ -75,9 +75,20 @@ def coupled(n, steps):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cpd", type=int, nargs="+", default=[16, 32, 64])
+    parser.add_argument("--pressure-tolerances", type=float, nargs="+", help="test relative tolerances on the manufactured Case 2 projection")
     parser.add_argument("--warm-start-control", action="store_true",
                         help="start from manufactured pressures inside and outside the solver tolerance")
     args = parser.parse_args()
+    if args.pressure_tolerances:
+        rows = []
+        for n in args.cpd:
+            for method in ("jacobi", "amg"):
+                for tolerance in args.pressure_tolerances:
+                    row = manufactured(n, method, pressure_rtol=tolerance)
+                    row.pop("projection_seconds")
+                    rows.append(dict(pressure_rtol=tolerance, **row))
+        print(json.dumps(rows, indent=2, allow_nan=False))
+        raise SystemExit(0)
     if args.warm_start_control:
         runs = []
         for n in args.cpd:

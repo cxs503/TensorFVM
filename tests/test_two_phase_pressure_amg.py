@@ -127,3 +127,23 @@ def test_warm_projection_uses_the_same_tolerance_before_and_during_cg(method):
     farther = manufactured(8, method, initial_pressure_scale=1.01)
     assert farther["iterations"] > 0 and farther["converged"]
     assert farther["pressure_max_error_pa"] < 1.e-8
+
+
+@pytest.mark.parametrize("invalid", [0., -1e-12, float("nan"), float("inf"), 1.])
+def test_pressure_residual_tolerance_has_a_finite_positive_range(invalid):
+    from tensorfvm.two_phase_solver import TwoPhaseConfig
+
+    with pytest.raises(ValueError, match="pressure_rtol"):
+        TwoPhaseConfig(pressure_rtol=invalid)
+
+
+def test_pressure_tolerance_controls_warm_start_acceptance():
+    from scripts.verify_hysing_pressure_amg import manufactured
+
+    scale = 1. + 3.e-9
+    loose = manufactured(8, "jacobi", initial_pressure_scale=scale, pressure_rtol=1e-8)
+    tight = manufactured(8, "jacobi", initial_pressure_scale=scale, pressure_rtol=1e-12)
+    assert loose["converged"] and loose["iterations"] == 0
+    assert tight["converged"] and tight["iterations"] > 0
+    assert tight["residual"] <= max(1e-14, 1e-12*tight["rhs_norm"])
+    assert tight["velocity_max_error_m_s"] < loose["velocity_max_error_m_s"]
