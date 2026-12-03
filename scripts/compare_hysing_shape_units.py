@@ -13,13 +13,15 @@ else:
     from verify_hysing_featflow import SOURCE, records
 
 
-def summarize(report, directory):
-    if not report["passed"] or not report["exact_disc"] or report["vof_scheme"] != "plic":
+def summarize(report, directory, *, include_failed=False):
+    if (not report["passed"] and not include_failed) or not report["exact_disc"] or report["vof_scheme"] != "plic":
         raise ValueError("expected completed paired PLIC runs with exact disk fractions")
     rows = []
     for run in report["runs"]:
-        if not run["passed"] or run["time_s"] != run["requested_duration_s"]:
+        if not include_failed and (not run["passed"] or run["time_s"] != run["requested_duration_s"]):
             raise ValueError("paired run did not reach its requested time")
+        if not 0 < run["time_s"] <= run["requested_duration_s"]:
+            raise ValueError("invalid last accepted SI time")
         start = run["initial_plic_gas_shape_si"]
         # The exact variance of a uniformly filled disk in either axis is R²/4.
         disk_variance = .25**2 / 4
@@ -39,7 +41,8 @@ def summarize(report, directory):
                 values[field] = dict(reference=ref, si_minus_reference=observations[field]["si"] - ref,
                                      unit=observations[field]["unit"])
             references[name] = dict(files_sha256=hashes, observables=values)
-        rows.append(dict(case=run["case"], cpd=run["cells_per_diameter"], time_s=run["time_s"],
+        status = dict(unit_checks_passed=run["passed"], requested_duration_s=run["requested_duration_s"]) if include_failed else {}
+        rows.append(dict(**status, case=run["case"], cpd=run["cells_per_diameter"], time_s=run["time_s"],
                          disk_variance_m2=disk_variance, initial_variance_error_m2=errors,
                          final_observables=observations, groups=references))
     return dict(source=SOURCE, runs=rows)
@@ -49,9 +52,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--include-failed", action="store_true", help="compare the last accepted SI state even when unit checks fail")
     parser.add_argument("--check-against", type=Path)
     args = parser.parse_args()
-    result = summarize(json.loads(args.report.read_text()), args.directory)
+    result = summarize(json.loads(args.report.read_text()), args.directory, include_failed=args.include_failed)
     if args.check_against:
         compare(result, json.loads(args.check_against.read_text()))
     print(json.dumps(result, indent=2, allow_nan=False))
