@@ -9,7 +9,7 @@ import torch
 from tensorfvm.material_momentum import phase_velocities
 
 
-def measure(pattern, slip, velocity_unit, floor):
+def measure(pattern, slip, velocity_unit, floor, *, affine_background=False):
     x, y = torch.meshgrid(torch.linspace(-1, 1, 23, dtype=torch.float64),
                           torch.linspace(-1, 1, 21, dtype=torch.float64), indexing="xy")
     if pattern == "smooth":
@@ -20,7 +20,8 @@ def measure(pattern, slip, velocity_unit, floor):
     liquid = .15 + .28*x - .19*y
     gas = liquid + slip
     mixture = liquid + slip*fraction
-    vgas, vliquid = phase_velocities(mixture / velocity_unit, fraction, fraction_rms_floor=floor)
+    vgas, vliquid = phase_velocities(mixture / velocity_unit, fraction, fraction_rms_floor=floor,
+                                   affine_background=affine_background)
     # Compare only where both target velocities are within the solver's bounds.
     inside = (torch.minimum(gas, liquid) >= mixture.min()) & (torch.maximum(gas, liquid) <= mixture.max())
     inside[[0,-1], :] = False
@@ -38,7 +39,7 @@ def measure(pattern, slip, velocity_unit, floor):
             fit_errors.append(abs(coeff[2]-slip))
     errors = torch.maximum((vgas*velocity_unit-gas).abs(), (vliquid*velocity_unit-liquid).abs())[inside]
     closure = (fraction*vgas + (1.-fraction)*vliquid)*velocity_unit - mixture
-    return dict(pattern=pattern, slip_m_s=slip, velocity_unit_m_s=velocity_unit, fraction_rms_floor=floor,
+    return dict(**({"affine_background": True} if affine_background else {}),pattern=pattern, slip_m_s=slip, velocity_unit_m_s=velocity_unit, fraction_rms_floor=floor,
                 interior_faces=(len(x)-2)*(x.shape[1]-2), envelope_faces=n_envelope,
                 identifiable_faces=len(fit_errors), rank_deficient_faces=n_envelope-len(fit_errors),
                 solver_max_phase_error_m_s=float(errors.max()),
@@ -46,16 +47,17 @@ def measure(pattern, slip, velocity_unit, floor):
                 mixture_closure_max_m_s=float(closure.abs().max()), reference_max_slip_error_m_s=max(fit_errors))
 
 
-def study():
-    return [measure(p,s,u,f) for p in ("smooth","piecewise") for s in (0.,.12)
+def study(*, affine_background=False):
+    return [measure(p,s,u,f,affine_background=affine_background) for p in ("smooth","piecewise") for s in (0.,.12)
             for u in (1.,.7) for f in (0.,.03)]
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--affine-background", action="store_true")
     p.add_argument("--check-against", type=Path)
     args = p.parse_args()
-    rows = study()
+    rows = study(affine_background=args.affine_background)
     if args.check_against:
         archived = json.loads(args.check_against.read_text())
         for actual, old in zip(rows,archived,strict=True):

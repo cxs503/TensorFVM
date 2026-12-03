@@ -257,3 +257,40 @@ def test_phase_velocity_bound_preserves_units_for_an_affine_contact(dtype, base,
 def test_uniform_layers_preserve_bulk_velocity_with_relative_material_momentum():
     from scripts.verify_uniform_material_transport import measure
     assert all(row["relative_max_error"] == 0. for row in measure())
+
+
+@pytest.mark.parametrize("pattern", ["smooth", "piecewise"])
+@pytest.mark.parametrize("slip", [0., .12])
+def test_background_fit_separates_identifiable_common_velocity_gradients(pattern, slip):
+    from scripts.verify_material_background_patch import measure
+
+    result = measure(pattern, slip, .7, 0., affine_background=True)
+    assert result["identifiable_faces"] > 300
+    assert result["solver_max_phase_error_m_s"] < 1.e-12
+    assert result["mixture_closure_max_m_s"] < 1.e-15
+
+
+def test_affine_background_uses_original_fit_on_rank_deficient_patch():
+    from tensorfvm.material_momentum import phase_velocities
+
+    fraction = torch.linspace(.25, .75, 9, dtype=torch.float64).expand(8,9)
+    velocity = torch.sin(3*fraction)
+    original = phase_velocities(velocity, fraction)
+    fitted = phase_velocities(velocity, fraction, affine_background=True)
+    for expected, actual in zip(original, fitted):
+        torch.testing.assert_close(actual, expected, rtol=0, atol=0)
+
+
+@pytest.mark.parametrize("floor", [0., .03])
+def test_background_slip_gradient_matches_a_directional_difference(floor):
+    from tensorfvm.material_momentum import phase_velocities
+
+    rng = torch.Generator().manual_seed(25)
+    velocity = torch.rand((5,6), generator=rng, dtype=torch.float64, requires_grad=True)
+    fraction = (.2 + .6*torch.rand((5,6), generator=rng, dtype=torch.float64)).requires_grad_()
+
+    def phase_sample(v, f):
+        gas, liquid = phase_velocities(v, f, affine_background=True, fraction_rms_floor=floor)
+        return gas[2,2] + .4*liquid[2,2]
+
+    assert torch.autograd.gradcheck(phase_sample, (velocity, fraction), fast_mode=True)

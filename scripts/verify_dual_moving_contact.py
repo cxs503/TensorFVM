@@ -52,7 +52,7 @@ def swept_faces(edges, h, normal, tangent, speed, cross_speed, dt):
     )
 
 
-def run(n, angle, ratio, component, linear=False, *, material_fraction_rms_floor=0.):
+def run(n, angle, ratio, component, linear=False, *, material_fraction_rms_floor=0., affine_background=False):
     h = 1.0 / n
     ux, uy = math.cos(math.radians(angle)), math.sin(math.radians(angle))
     duration = 0.13
@@ -133,7 +133,7 @@ def run(n, angle, ratio, component, linear=False, *, material_fraction_rms_floor
                     (ux * dt / h - gas_x, uy * dt / h - gas_y),
                     1.0,
                     ratio,
-                    fraction_rms_floor=material_fraction_rms_floor,
+                    fraction_rms_floor=material_fraction_rms_floor, affine_background=affine_background,
                 )
             else:
                 field[interior] += dual_donor_increment(
