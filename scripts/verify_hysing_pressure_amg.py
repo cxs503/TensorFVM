@@ -12,20 +12,26 @@ else:
     from verify_hysing_units import make_hysing_solver
 
 
-def manufactured(n, method, case=2, *, initial_pressure_scale=None, pressure_rtol=1e-10):
-    solver = make_hysing_solver(case, n, "plic", pressure_preconditioner=method, pressure_rtol=pressure_rtol)
+def manufactured(n, method, case=2, *, initial_pressure_scale=None, pressure_rtol=1e-10, unit_scales=None):
+    solver = make_hysing_solver(case, n, "plic", pressure_preconditioner=method, pressure_rtol=pressure_rtol,
+                                unit_scales=unit_scales)
+    units = solver.hysing_unit_scales
+    length, speed = units.length_m, units.velocity_m_s
+    pressure_unit = units.density_kg_m3 * speed**2
     nx, ny = solver.nx, solver.ny
     x = torch.arange(nx+1, dtype=solver.p.dtype) / nx
     y = torch.arange(ny+1, dtype=solver.p.dtype) / ny
     xc, yc = .5*(x[:-1]+x[1:]), .5*(y[:-1]+y[1:])
     exact = torch.cos(2.*math.pi*xc) * torch.cos(math.pi*yc[:, None])
     exact -= exact.mean()
+    exact /= pressure_unit
     stream = torch.sin(math.pi*x) * torch.sin(2.*math.pi*y[:, None])
+    stream /= length * speed
     stream[[0, -1], :] = 0.
     stream[:, [0, -1]] = 0.
     u = stream.diff(dim=0) / solver.dy
     v = -stream.diff(dim=1) / solver.dx
-    dt = .01
+    dt = .01 * speed / length
     predicted_u, predicted_v = u.clone(), v.clone()
     rho = solver.rho_field
     predicted_u[:, 1:-1] += dt*exact.diff(dim=1)/(solver.dx*.5*(rho[:, 1:]+rho[:, :-1]))
@@ -40,11 +46,11 @@ def manufactured(n, method, case=2, *, initial_pressure_scale=None, pressure_rto
     return dict(cells_per_diameter=n, case=case, method=method,
                 density_ratio=solver.tp.rho_liquid/solver.tp.rho_gas,
                 iterations=solver.cg_diagnostics["iterations"], converged=solver.cg_diagnostics["converged"],
-                residual=solver.cg_diagnostics["residual"], rhs_norm=solver.cg_diagnostics["rhs_norm"],
-                pressure_max_error_pa=float((pressure-exact).abs().max()),
-                pressure_mean_pa=float(pressure.mean()),
-                velocity_max_error_m_s=max(float((corrected_u-u).abs().max()), float((corrected_v-v).abs().max())),
-                divergence_max_s_inv=float((corrected_u.diff(dim=1)/solver.dx +
+                residual=solver.cg_diagnostics["residual"]*speed**2, rhs_norm=solver.cg_diagnostics["rhs_norm"]*speed**2,
+                pressure_max_error_pa=pressure_unit*float((pressure-exact).abs().max()),
+                pressure_mean_pa=pressure_unit*float(pressure.mean()),
+                velocity_max_error_m_s=speed*max(float((corrected_u-u).abs().max()), float((corrected_v-v).abs().max())),
+                divergence_max_s_inv=(speed/length)*float((corrected_u.diff(dim=1)/solver.dx +
                                             corrected_v.diff(dim=0)/solver.dy).abs().max()),
                 projection_seconds=elapsed)
 

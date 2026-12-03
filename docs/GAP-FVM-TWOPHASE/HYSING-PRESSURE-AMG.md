@@ -99,3 +99,31 @@ for n in 8 16 32; do
   python scripts/compare_hysing_pressure_tolerance.py "$n-1e-10.json" "$n-1e-12.json"
 done
 ```
+
+
+## Absolute residual in physical units
+
+In the transient two-dimensional MAC projection, the pressure right-hand side is cell area times tentative velocity divergence divided by the step. Its unit is m²/s². The stopping threshold combines a relative term with an absolute floor. For a computational velocity base U, the same physical floor has numerical value 10⁻¹⁴/U². The pressure unit contains density, but the integrated right-hand side has no density factor.
+
+Repeat both full-tank Hysing materials from rest to 0.02 s with length base 0.25 m, velocity base 2²⁰ m/s and density base 1024 kg/m³. Use exact disk fractions, material PLIC momentum, conservative stress, harmonic vertex viscosity and height-parabola curvature. The former floor mapped to 0.010995 m²/s² instead of 10⁻¹⁴ m²/s². The table compares SI and restored fields over all accepted steps. The final column uses the SI terminal speed against the independent TP2D reference.
+
+| Case | Cells/diameter | Steps | Previous maximum Δp (Pa) | Corrected maximum Δp (Pa) | Corrected maximum Δvelocity (m/s) | SI speed − TP2D (mm/s) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 8 | 2 | 408.283 | 0 | 0 | -0.47706 |
+| 1 | 16 | 3 | 2.82955 | 0 | 0 | -0.072932 |
+| 2 | 8 | 5 | 0.925162 | 0 | 0 | -0.43551 |
+| 2 | 16 | 18 | 75.7836 | 0 | 0 | -0.12146 |
+
+The manufactured sealed MAC projection also checks a cold start and a warm start at 99% of the exact correction. Both units produce the same iteration count and recover the pressure to within 5 × 10⁻⁹ Pa. The separate SIMPLE pressure correction retains its own equation and tolerance.
+
+[Previous pairs](artifacts/leg_hysing/projection_atol_units_before.json) · [Corrected pairs](artifacts/leg_hysing/projection_atol_units_after.json) · [TP2D, FreeLIFE and MooNMD reference errors](artifacts/leg_hysing/projection_atol_units_references.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+python scripts/verify_hysing_units.py --unit-scales .25 1048576 1024 --duration .02 --vof-scheme plic --exact-disc --material-momentum --curvature height_parabola --conservative-stress --harmonic-vertex --continue-on-step-mismatch --audit-fields --check-against "$d/projection_atol_units_after.json" >/tmp/projection-atol.json
+python scripts/compare_hysing_shape_units.py /tmp/projection-atol.json reference-ff/src/assets/files/bubble2 --check-against "$d/projection_atol_units_references.json"
+python -m pytest -q tests/test_two_phase_pressure_amg.py
+```
+
+To reproduce the previous behavior, use the same paired run in a checkout of the parent of the solver change with the previous-pair archive from this revision. The original external tables are identified in [the reference-data guide](HYSING-FEATFLOW.md).

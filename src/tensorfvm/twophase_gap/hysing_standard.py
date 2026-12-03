@@ -148,6 +148,8 @@ def make_hysing_solver(
         material_fraction_rms_floor=material_fraction_rms_floor,
         pressure_preconditioner=pressure_preconditioner,
         pressure_rtol=pressure_rtol,
+        # In two dimensions cell area times divergence divided by dt scales as U².
+        projection_atol=TwoPhaseConfig.projection_atol / velocity**2,
         stress_reconstruction=stress_reconstruction,
         rho_liquid=liquid_density / density,
         rho_gas=gas_density / density,

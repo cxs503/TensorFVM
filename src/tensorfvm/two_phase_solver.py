@@ -253,7 +253,7 @@ class TwoPhaseConfig:
     csf_facet_radius: int = 2
     #: Two-stage L-stable SDIRK integration of frozen viscous stress.
     viscous_sdirk2: bool = False
-    #: Pressure PCG residual tolerance relative to the RHS norm (absolute floor 1e-14).
+    #: Pressure PCG residual tolerance relative to the RHS norm.
     pressure_rtol: float = 1e-10
 
     #: Optional sealed pressure-density strip width in cells, from a line (0) to a dual volume (1).
@@ -264,12 +264,16 @@ class TwoPhaseConfig:
     plic_reflect_x_walls: bool = False
     #: Mirror material momentum at a free-slip vertical plane on the right.
     material_right_symmetry: bool = False
+    #: Absolute transient projection residual in squared velocity units (cell-integrated 2D RHS).
+    projection_atol: float = 1e-14
 
     @property
     def uses_plic_momentum(self):
         return self.momentum_advection_scheme in ("plic_mass", "plic_fct", "plic_unsplit_fct", "plic_bounded_fct", "plic_material_fct")
 
     def __post_init__(self):
+        if not math.isfinite(self.projection_atol) or self.projection_atol < 0.:
+            raise ValueError("projection_atol must be finite and nonnegative")
         if not 0. < self.pressure_rtol < 1.:
             raise ValueError("pressure_rtol must be strictly between zero and one")
         if type(self.csf_facet_radius) is not int or self.csf_facet_radius not in (1, 2):
@@ -1816,7 +1820,7 @@ class TwoPhaseSolver:
                                    "converged": True, "residual_history": []}
             self._last_dp = None
             return torch.zeros_like(b)
-        target = max(norm * self.tp.pressure_rtol, 1e-14)
+        target = max(norm * self.tp.pressure_rtol, self.tp.projection_atol)
         if (self.tp.warm_start_pressure and self._last_dp is not None
                 and self._last_dp.shape == b.shape):
             q = self._last_dp.clone()
