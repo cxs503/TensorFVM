@@ -27,3 +27,31 @@ export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_plic_moment_face_flux.py
 python scripts/verify_hysing_native_moment_flux.py "$FEATFLOW" --cpd 16 32 64
 ```
+
+## Carry both first moments when the gas band crosses a face
+
+A two-plane strip fitted to gas area and its projected first moment can miss the tangential first moment. To preserve the complete vector, mix a centroid-oriented strip with a second bounded density at the same area. For a strip weight w the residual needs moment (m−w m_strip)/(1−w). Find the largest feasible w by bisection against the fixed-area supporting half-plane. The component densities have values between zero and one. Their convex mixture integrates to the requested area and both moments. The flux operator integrates each component on the positive and negative parts of the swept donor. The reconstruction only uses fractions and first moments from its stencil.
+
+The independent plane control covers 192 randomly oriented paired donors per axis. The maximum area error is 1.39e-16 donor-cell areas or smaller. In 48 periodic affine strip shear cases the optional centroid reconstruction with complete-section detection retains maximum fraction error below 2.84e-15 and maximum moment error below 1.25e-15.
+
+Take gas fractions and moments from the independent TP2D, FreeLIFE and MooNMD terminal polygons. Use the same frozen MAC velocity, time step and polygon slab integration as in the preceding case. Sum directional mixed-donor L1 area errors on both axes and convert m² to cm². The baseline uses the existing moment mixture with complete-section recognition. The new comparison selects the centroid estimator alone to measure its contribution.
+
+| Cells/diameter | Independent outline | Baseline flux L1 (cm²) | Centroid strip mixture (cm²) | Reduction (%) |
+|---:|---|---:|---:|---:|
+| 16 | TP2D | 1.06457 | 1.02882 | 3.36 |
+| 16 | FreeLIFE | 3.35043 | 2.00392 | 40.19 |
+| 16 | MooNMD | 3.34827 | 1.11810 | 66.61 |
+| 32 | TP2D | 0.23095 | 0.21371 | 7.47 |
+| 32 | FreeLIFE | 1.05876 | 0.82138 | 22.42 |
+| 32 | MooNMD | 0.48952 | 0.16465 | 66.36 |
+
+All six comparisons use one transport step at the terminal velocity. They assess flux geometry given measured moments. A time-evolving coarse calculation must also predict those moments.
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_plic_moment_face_flux.py --centroid-bands
+python scripts/verify_plic_moment_shear.py --centroid-bands
+python scripts/verify_hysing_native_moment_flux.py "$FEATFLOW" --cpd 16 32 --centroid-bands
+```
+
+[All transfer errors, polygon file hashes, plane controls and shear tests](artifacts/leg_hysing/centroid_band_face_flux.json)

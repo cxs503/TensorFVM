@@ -1523,3 +1523,39 @@ def test_centroid_fit_recovers_line_with_unequal_areas_and_falls_back_on_isotrop
     normal, valid = centroid_band_normal(torch.ones_like(f), torch.zeros_like(moments), backup)
     assert not valid[1,1]
     torch.testing.assert_close(normal[1,1], backup[1,1])
+
+
+@pytest.mark.parametrize("uniform", [False, True])
+def test_centroid_transport_mixture_closes_area_and_both_first_moments(uniform):
+    from tensorfvm.vof_plic import _centroid_transport_regions, cut_area, cut_centered_moments
+
+    rng = torch.Generator().manual_seed(300)
+    fraction = torch.rand((12, 9), generator=rng, dtype=torch.float64)
+    n = torch.randn((12, 9, 2), generator=rng, dtype=fraction.dtype)
+    target = cut_centered_moments(fraction, n)*torch.rand((12, 9, 1), generator=rng, dtype=fraction.dtype)
+    area = torch.zeros_like(fraction)
+    moments = torch.zeros_like(target)
+    for normal, lo, hi, weight in _centroid_transport_regions(fraction, target, uniform):
+        assert ((weight >= 0.) & (weight <= 1.)).all()
+        outer = cut_area(*normal.unbind(-1), hi)
+        inner = cut_area(*normal.unbind(-1), lo)
+        area += (outer-inner)*weight
+        moments += (cut_centered_moments(outer,normal)-cut_centered_moments(inner,normal))*weight[...,None]
+    torch.testing.assert_close(area, fraction, atol=4.e-14, rtol=0.)
+    torch.testing.assert_close(moments, target, atol=4.e-14, rtol=0.)
+
+
+def test_centroid_band_transport_integrates_counterflow_through_a_thin_ribbon():
+    from tensorfvm.vof_plic import moment_face_transfers
+
+    f = torch.zeros((3,5), dtype=torch.float64)
+    f[1] = .3
+    m = torch.zeros((*f.shape,2), dtype=f.dtype)
+    d = torch.zeros((3,6,2), dtype=f.dtype)
+    d[1,:,0], d[1,:,1] = -.5, .5
+    flux = moment_face_transfers(f,m,d,axis=1,centroid_bands=True)
+    for sign, direction in (("positive",1.), ("negative",-1.)):
+        expected = .15**2/2
+        torch.testing.assert_close(flux[sign][1], torch.full((4,), expected, dtype=f.dtype), atol=1.e-14, rtol=0.)
+        vector = f.new_tensor([direction*(expected/2-.15**3/6), direction*.15**3/3])
+        torch.testing.assert_close(flux[sign+"_donor_moment"][1], vector.expand(4,2), atol=1.e-14, rtol=0.)

@@ -67,7 +67,7 @@ def terminal_solver(n):
     return s
 
 
-def run(directory,n):
+def run(directory,n, *, centroid_bands=False):
     s=terminal_solver(n)
     h=s.dx
     u,v=linear_half_face_velocities(s.u,s.v,endpoints=True)
@@ -80,8 +80,12 @@ def run(directory,n):
         rows=[]
         for axis,edges in ((1,u*dt/h),(0,v*dt/h)):
             exact=native_flux(traces,edges.numpy(),h,axis)
-            for name,m in (("youngs",single),("moments",moments)):
-                flux=moment_face_transfers(gas,m,edges,axis=axis,detect_bands=name=="moments")
+            methods = [("youngs", single), ("moments", moments)]
+            if centroid_bands:
+                methods.append(("centroid_bands", moments))
+            for name,m in methods:
+                flux=moment_face_transfers(gas,m,edges,axis=axis,detect_bands=name=="moments",
+                                           centroid_bands=name=="centroid_bands")
                 for k,sign in enumerate(("positive","negative")):
                     values=np.concatenate((flux[sign].numpy()[...,None],flux[sign+"_donor_moment"].numpy()),axis=-1)
                     diff=abs(values-exact[k])
@@ -102,7 +106,8 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory",type=Path)
     parser.add_argument("--cpd",type=int,nargs="+",default=[16,32,64])
+    parser.add_argument("--centroid-bands", action="store_true", help="also test moment-preserving centroid-oriented strips")
     args=parser.parse_args()
     if any(n<8 or n%8 for n in args.cpd):
         parser.error("use positive multiples of eight cells per diameter")
-    print(json.dumps([run(args.directory,n) for n in args.cpd],indent=2,allow_nan=False))
+    print(json.dumps([run(args.directory,n,centroid_bands=args.centroid_bands) for n in args.cpd],indent=2,allow_nan=False))
