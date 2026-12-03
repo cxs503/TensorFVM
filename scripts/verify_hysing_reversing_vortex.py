@@ -18,7 +18,7 @@ else:
 METHODS = ("carried", "reconstructed", "split_plic")
 
 
-PROFILE_METHODS = ("split_plic_halves", "split_plic_linear")
+PROFILE_METHODS = ("split_plic_halves", "split_plic_linear", "split_plic_spline_halves")
 
 
 def run(cells, duration=8.0, methods=METHODS, *, reference_vertices=None, max_courant=.25):
@@ -50,7 +50,14 @@ def run(cells, duration=8.0, methods=METHODS, *, reference_vertices=None, max_co
             if name == "split_plic" or name in PROFILE_METHODS:
                 linear = name == "split_plic_linear"
                 halves = name == "split_plic_halves"
-                if linear or halves:
+                if name == "split_plic_spline_halves":
+                    import torch
+                    from tensorfvm.vof_verification.stream_function import MACStreamFunction
+
+                    field = MACStreamFunction(u.numpy(), v.numpy(), h, h)
+                    u, v = (torch.from_numpy(component) for component in field.half_face_means())
+                    halves = True
+                elif linear or halves:
                     u, v = linear_half_face_velocities(u, v, endpoints=linear)
                 gas = 1 - advect_plic(1 - gas, u, v, dt, h, h, order="xy" if j % 2 == 0 else "yx",
                                      split_compression=True, conservative_bounds=True,

@@ -72,34 +72,64 @@ def trace(points, u, v, h, duration):
     return points
 
 
-def run(cells, vertices):
+def spline_trace(points, field, duration, rtol=1.e-10):
+    from scipy.integrate import solve_ivp
+
+    def rhs(_, state):
+        return np.concatenate(field.velocity(*state.reshape(2, -1)))
+
+    solution = solve_ivp(rhs, (0., duration), points.T.ravel(), method="DOP853",
+                         rtol=rtol, atol=rtol*.01, t_eval=[duration])
+    if not solution.success:
+        raise ValueError(solution.message)
+    return solution.y[:, -1].reshape(2, -1).T
+
+
+def run(cells, vertices, reconstruction="rt0", *, spline_rtol=1.e-10):
     if cells < 4 or vertices < 32 or vertices % 2:
         raise ValueError("use four or more cells and an even marker count of at least 32")
     case = single_vortex_case()
     u, v = (a.numpy() for a in sample_faces(case, cells, cells, 0.))
     h = case.lx / cells
+    if reconstruction == "bicubic":
+        from tensorfvm.vof_verification.stream_function import MACStreamFunction
+        if not 1.e-13 <= spline_rtol < 1:
+            raise ValueError("spline_rtol must be in [1e-13, 1)")
+        velocity_field = MACStreamFunction(u, v, h, h)
+        def advance(p, t):
+            return spline_trace(p, velocity_field, t, spline_rtol)
+    elif reconstruction == "rt0":
+        def advance(p, t):
+            return trace(p, u, v, h, t)
+    else:
+        raise ValueError("expected rt0 or bicubic reconstruction")
     initial = material_contour(case, 0., vertices)
     area = math.pi * case.metadata["radius"]**2
     rows = []
     for t in (2., 4.):
         tau = case.duration / math.pi * math.sin(math.pi*t/case.duration)
-        points = trace(initial, u, v, h, tau)
+        points = advance(initial, tau)
         exact = material_contour(case, t, vertices)
         field = cell_fractions([points], cells, cells, h, h)
         ref = cell_fractions([exact], cells, cells, h, h)
         coarse = cell_fractions([points[::2]], cells, cells, h, h)
-        retraced = trace(points, u, v, h, -tau)
+        retraced = advance(points, -tau)
         dist = np.linalg.norm(points - exact, axis=1)
         rows.append(dict(time_s=t, marker_rms_m=float(np.sqrt(np.mean(dist**2))),
                          marker_max_m=float(dist.max()), fraction_l1_m2=float((field-ref).abs().sum())*h*h,
                          mac_contour_refinement_m2=float((field-coarse).abs().sum())*h*h,
                          reverse_max_m=float(np.linalg.norm(retraced-initial,axis=1).max())))
-    return dict(cells=cells, vertices=vertices, disk_area_m2=area, observations=rows)
+    result = dict(cells=cells, vertices=vertices, disk_area_m2=area, observations=rows)
+    if reconstruction == "bicubic":
+        result.update(reconstruction=reconstruction, spline_rtol=spline_rtol, spline_atol=spline_rtol*.01)
+    return result
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cells", nargs="+", type=int, default=[16, 32, 64])
     parser.add_argument("--vertices", type=int, default=8192)
+    parser.add_argument("--reconstruction", choices=("rt0", "bicubic"), default="rt0")
+    parser.add_argument("--spline-rtol", type=float, default=1.e-10, help="DOP853 relative tolerance for the bicubic velocity")
     args = parser.parse_args()
-    print(json.dumps([run(n, args.vertices) for n in args.cells], indent=2, allow_nan=False))
+    print(json.dumps([run(n, args.vertices, args.reconstruction, spline_rtol=args.spline_rtol) for n in args.cells], indent=2, allow_nan=False))

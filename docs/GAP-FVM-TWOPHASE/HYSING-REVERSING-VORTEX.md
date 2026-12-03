@@ -174,3 +174,45 @@ python -m pytest -q tests/test_vortex_mac_trajectories.py tests/test_hysing_reve
 ```
 
 [Marker distances, reference contour comparisons, reversal checks and refinement](artifacts/leg_hysing/reversing_vortex_mac_trajectories.json)
+
+## Bicubic stream function from the same MAC fluxes
+
+On a simply connected rectangular grid, integrate the face fluxes to the vertices, with ψ = 0 at the lower left corner. The convention is u = −∂ψ/∂y and v = ∂ψ/∂x. A single-valued vertex potential exists when the face fluxes balance. A bicubic tensor-product spline interpolates these vertex values. Its differentiated velocity is divergence-free and the integral on each original face is the endpoint potential difference. This reconstruction requires NumPy and SciPy and at least three cells per axis. It assumes a smooth velocity between the faces.
+
+Tests recover a prescribed bicubic polynomial on a rectangular grid and integrate the reconstructed speed with independent Gauss quadrature on every full and half face of a second field. In the vortex, compare spline trajectories with the analytical-velocity reference using 8192 matched circle markers. Shape error is the integral of the absolute fraction difference, normalized by the initial disk area.
+
+| Cells per side | Time (s) | Lowest-order MAC shape error (%) | Bicubic shape error (%) | Bicubic marker RMS (mm) |
+|---:|---:|---:|---:|---:|
+| 16 | 2 | 22.39708 | 0.09372 | 0.27635 |
+| 16 | 4 | 25.56202 | 0.13124 | 0.44668 |
+| 32 | 2 | 7.58658 | 0.00671 | 0.01195 |
+| 32 | 4 | 10.56567 | 0.00990 | 0.01745 |
+| 64 | 2 | 2.54169 | 0.00058 | 0.00100 |
+| 64 | 4 | 3.72362 | 0.00087 | 0.00149 |
+
+Doubling the paired contour resolution from 4096 to 8192 changes the reported bicubic shape errors by at most 3.4295e-06 percentage points. Each comparison uses the same circle labels for the computed and reference polygons, so common polygon interpolation errors can cancel. The archive also reports the change of the computed polygon alone when its marker count doubles. On the 64² grid, using 1024 markers and tightening the DOP853 relative tolerance from 1e-10 to 1e-12 changes the shape error by at most 1.77146e-07 percentage points.
+
+For split PLIC, use the difference between the face midpoint and vertex potentials to recover the two half-face mean speeds. Compare with two speeds reconstructed from a limited tangential slope. This uses the same PLIC cuts, Courant bound (0.25), and sweep ordering. The table gives shape errors as a percentage of the initial disk area.
+
+| Cells per side | Limited, 4 s | Bicubic, 4 s | Limited, 8 s | Bicubic, 8 s |
+|---:|---:|---:|---:|---:|
+| 16 | 138.498 | 136.177 | 157.016 | 155.211 |
+| 32 | 98.406 | 99.346 | 91.036 | 91.762 |
+| 64 | 22.858 | 22.849 | 18.731 | 18.728 |
+
+The spline improves trajectories in the prescribed smooth flow. In split transport the two schemes have similar errors at 64², and the ordering varies with time and grid size. Neither calculation establishes an accuracy gain in the coupled density-jump problem.
+
+```sh
+python -m pip install -e '.[benchmark]' pytest
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+for m in 2048 4096 8192; do
+  python scripts/verify_vortex_mac_trajectories.py --vertices "$m" --reconstruction bicubic
+done
+for tol in 1e-10 1e-12; do
+  python scripts/verify_vortex_mac_trajectories.py --cells 64 --vertices 1024 --reconstruction bicubic --spline-rtol "$tol"
+done
+python scripts/verify_hysing_reversing_vortex.py --cells 16 32 64 --methods split_plic_spline_halves --reference-vertices 4096
+python -m pytest -q tests/test_mac_stream_function.py tests/test_vortex_mac_trajectories.py tests/test_hysing_reversing_vortex.py tests/test_vof_plic_interface.py
+```
+
+[Paired contours, integrator sensitivity and split transport results](artifacts/leg_hysing/reversing_vortex_bicubic_stream.json)
