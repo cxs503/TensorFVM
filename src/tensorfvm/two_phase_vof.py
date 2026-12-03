@@ -66,7 +66,20 @@ def mixture_viscosity(
         return torch.where(alpha == 1., mu_liquid,
                            torch.where(alpha == 0., mu_gas, torch.zeros_like(alpha)))
     denom = alpha * mu_gas + (1.0 - alpha) * mu_liquid
-    return (mu_liquid * mu_gas) / denom.clamp_min(1e-30)
+    product = mu_liquid * mu_gas
+    limits = torch.finfo(denom.dtype)
+    if limits.tiny <= product <= limits.max and min(mu_liquid, mu_gas) >= limits.tiny:
+        return product / denom
+
+    # Work in units of the less viscous phase when the product cannot be
+    # represented normally. Pure cells retain either endpoint even if the
+    # ratio of the phase viscosities underflows in the field dtype.
+    small, large = min(mu_liquid, mu_gas), max(mu_liquid, mu_gas)
+    small_fraction = alpha if mu_liquid == small else 1. - alpha
+    resistance = small_fraction + (1. - small_fraction) * (small / large)
+    pure_large = small_fraction == 0.
+    resistance = torch.where(pure_large, 1., resistance)
+    return torch.where(pure_large, large, torch.full_like(resistance, small) / resistance)
 
 
 def _interface_gradient(alpha: torch.Tensor, dx: float, dy: float):
