@@ -1,5 +1,6 @@
 """Use projected half-face velocities for phase transport on a parent Hysing mesh."""
 from dataclasses import replace
+from functools import partial
 
 import torch
 
@@ -13,10 +14,10 @@ class SubfaceStressSolver(ImplicitStressWorkTrial):
     retain_subfaces = True
     retain_refined_velocity = False
 
-    def __init__(self, mesh, config):
+    def __init__(self, mesh, config, *, subface_transport=True):
         if config.plic_linear_face_flux or config.momentum_advection_scheme != "plic_material_fct":
             raise ValueError("use material PLIC transport with piecewise-constant half-face speeds")
-        super().__init__(mesh, replace(config, plic_half_face_velocities=True), refinement=2)
+        super().__init__(mesh, replace(config, plic_half_face_velocities=subface_transport), refinement=2)
         self._step_start_velocity = None
         self._accepted_velocity = None
         self._pending_velocity = None
@@ -53,6 +54,8 @@ class SubfaceStressSolver(ImplicitStressWorkTrial):
         return torch.equal(u, strips_u.mean(dim=-1)) and torch.equal(v, strips_v.mean(dim=-1))
 
     def _plic_transport_velocities(self, u, v):
+        if not self.tp.plic_half_face_velocities:
+            return u, v
         if self._profiles_match(u, v):
             return self._accepted_profiles
         # A prescribed initial or replacement field carries only parent means.
@@ -65,8 +68,10 @@ class RetainedSubfaceStressSolver(SubfaceStressSolver):
     retain_refined_velocity = True
 
 
-def make_hysing_subface_solver(case_number, cells_per_diameter, *, unit_scales=None, retain_refined_velocity=False):
+def make_hysing_subface_solver(case_number, cells_per_diameter, *, unit_scales=None, retain_refined_velocity=False,
+                              subface_transport=True):
+    """Select the PLIC flux resolution independently of Stokes velocity retention."""
     solver_type = RetainedSubfaceStressSolver if retain_refined_velocity else SubfaceStressSolver
-    return make_hysing_solver(case_number, cells_per_diameter, "plic", solver_type=solver_type,
+    return make_hysing_solver(case_number, cells_per_diameter, "plic", solver_type=partial(solver_type, subface_transport=subface_transport),
                               exact_disc=True, material_momentum=True, conservative_stress=True,
                               harmonic_vertex=True, curvature="height_parabola", unit_scales=unit_scales)

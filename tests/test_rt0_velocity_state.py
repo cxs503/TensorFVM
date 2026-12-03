@@ -43,7 +43,8 @@ def test_rejected_step_preserves_accepted_history(monkeypatch):
     assert solver._pending_velocity is None
 
 
-def test_next_hysing_predictor_uses_previous_velocity_only_for_matching_start(monkeypatch):
+@pytest.mark.parametrize("subfaces", [True, False])
+def test_next_hysing_predictor_uses_previous_velocity_only_for_matching_start(monkeypatch, subfaces):
     import tensorfvm.twophase_gap.hysing_rt0 as module
     seen = []
     project = module.project_rt0_velocity
@@ -51,7 +52,7 @@ def test_next_hysing_predictor_uses_previous_velocity_only_for_matching_start(mo
         seen.append(kwargs.get("previous_velocity"))
         return project(*args, **kwargs)
     monkeypatch.setattr(module, "project_rt0_velocity", record)
-    solver = make_hysing_subface_solver(2, 8, retain_refined_velocity=True)
+    solver = make_hysing_subface_solver(2, 8, retain_refined_velocity=True, subface_transport=subfaces)
     solver.step(.0005)
     previous = solver._accepted_velocity
     solver.step(.0005)
