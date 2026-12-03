@@ -1,0 +1,632 @@
+[
+  {
+    "cpd": 8,
+    "feedback_dt_factor": 1.0,
+    "start_s": 2.0,
+    "end_s": 3.0,
+    "steps": 51,
+    "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+    "files_sha256": {
+      "TP2D": {
+        "c1g1l7.txt": "4eef7d53ba2766c6250e31ec28c82ce3c16b33f1cc7d6d596fce7efa6c63f6ca",
+        "c1g1l7s.txt": "bff00b6ce66ec3d34f4c8ef318762fc5902dd4445006bb65927d776aa0b1115c"
+      },
+      "FreeLIFE": {
+        "c1g2l3.txt": "d7a5cd18a2d3ce329c2906bf2cfa9762b3cb13d61370ed0d0cf1af9a9b7be4d8",
+        "c1g2l3s.txt": "1c97ab040bce0e23538cea001b1bc203bc9924de8f7db5962cb3668154df1e15"
+      },
+      "MooNMD": {
+        "c1g3l4.txt": "b738b47f3f426bf05f75c7af55125e0bf9074e8bd05f9865d0231ec6fe349c12",
+        "c1g3l4s.txt": "973a74e58202a6e8070adebccb9433219a7f1f1680462d3a5c9d717554582ff6"
+      }
+    },
+    "initial_gas_area_m2": 0.1963495408493621,
+    "case_number": 1,
+    "methods": {
+      "moments": {
+        "errors": {
+          "TP2D": {
+            "area_l1_m2": 0.029741965155230997,
+            "moment_l1_m3": 0.0007943716871236609,
+            "skirt": {
+              "excess_m2": 0.0008050019344132062,
+              "missing_m2": 0.0,
+              "l1_m2": 0.0008050019344132062,
+              "common_m2": 0.0,
+              "union_m2": 0.0008050019344132062,
+              "grid_jaccard": 0.0
+            }
+          },
+          "FreeLIFE": {
+            "area_l1_m2": 0.030447008737170853,
+            "moment_l1_m3": 0.0008175177500741472,
+            "skirt": {
+              "excess_m2": 0.0008050019344132062,
+              "missing_m2": 0.0,
+              "l1_m2": 0.0008050019344132062,
+              "common_m2": 0.0,
+              "union_m2": 0.0008050019344132062,
+              "grid_jaccard": 0.0
+            }
+          },
+          "MooNMD": {
+            "area_l1_m2": 0.02984235655103932,
+            "moment_l1_m3": 0.0007930994752806859,
+            "skirt": {
+              "excess_m2": 0.0008050019344132062,
+              "missing_m2": 0.0,
+              "l1_m2": 0.0008050019344132062,
+              "common_m2": 0.0,
+              "union_m2": 0.0008050019344132062,
+              "grid_jaccard": 0.0
+            }
+          }
+        },
+        "terminal_rise_observations": {
+          "cell_centre": {
+            "centroid_y_m": 1.078356406802496,
+            "rise_velocity_m_s": 0.16549109311924975
+          },
+          "subcell": {
+            "centroid_y_m": 1.0782635167856587,
+            "rise_velocity_m_s": 0.16616792889091028
+          },
+          "published": {
+            "TP2D": {
+              "centroid_y_m": 1.08132,
+              "rise_velocity_m_s": 0.193793
+            },
+            "FreeLIFE": {
+              "centroid_y_m": 1.07987208,
+              "rise_velocity_m_s": 0.19409824
+            },
+            "MooNMD": {
+              "centroid_y_m": 1.0817529271575612,
+              "rise_velocity_m_s": 0.19379827664291369
+            }
+          }
+        },
+        "fragments": [
+          {
+            "threshold": 0.01,
+            "count": 3,
+            "detached_m2": 0.00045696580270501415,
+            "excluded_m2": 0.0005583559209611489
+          },
+          {
+            "threshold": 0.1,
+            "count": 1,
+            "detached_m2": 0,
+            "excluded_m2": 0.0016125589731830715
+          },
+          {
+            "threshold": 0.5,
+            "count": 1,
+            "detached_m2": 0,
+            "excluded_m2": 0.030901815026972288
+          }
+        ],
+        "peak_divergence_per_s": 8.217715397051961e-11,
+        "gas_area_delta_m2": -6.763686832833571e-15,
+        "window_flux_budget": [],
+        "circularity": 0.8925738166534383,
+        "circularity_reference": {
+          "TP2D": 0.920648,
+          "FreeLIFE": 0.92015725,
+          "MooNMD": 0.9207067516231195
+        }
+      },
+      "centroid_bands": {
+        "errors": {
+          "TP2D": {
+            "area_l1_m2": 0.020079805437287407,
+            "moment_l1_m3": 0.0005648533894414986,
+            "skirt": {
+              "excess_m2": 0.00011466761827810422,
+              "missing_m2": 0.0,
+              "l1_m2": 0.00011466761827810422,
+              "common_m2": 0.0,
+              "union_m2": 0.00011466761827810422,
+              "grid_jaccard": 0.0
+            }
+          },
+          "FreeLIFE": {
+            "area_l1_m2": 0.020942904505347464,
+            "moment_l1_m3": 0.0005791276884851717,
+            "skirt": {
+              "excess_m2": 0.00011466761827810422,
+              "missing_m2": 0.0,
+              "l1_m2": 0.00011466761827810422,
+              "common_m2": 0.0,
+              "union_m2": 0.00011466761827810422,
+              "grid_jaccard": 0.0
+            }
+          },
+          "MooNMD": {
+            "area_l1_m2": 0.02010097165366507,
+            "moment_l1_m3": 0.0005656490098702868,
+            "skirt": {
+              "excess_m2": 0.00011466761827810422,
+              "missing_m2": 0.0,
+              "l1_m2": 0.00011466761827810422,
+              "common_m2": 0.0,
+              "union_m2": 0.00011466761827810422,
+              "grid_jaccard": 0.0
+            }
+          }
+        },
+        "terminal_rise_observations": {
+          "cell_centre": {
+            "centroid_y_m": 1.0847048656135667,
+            "rise_velocity_m_s": 0.17896231580297206
+          },
+          "subcell": {
+            "centroid_y_m": 1.0845455716727503,
+            "rise_velocity_m_s": 0.1799297633163035
+          },
+          "published": {
+            "TP2D": {
+              "centroid_y_m": 1.08132,
+              "rise_velocity_m_s": 0.193793
+            },
+            "FreeLIFE": {
+              "centroid_y_m": 1.07987208,
+              "rise_velocity_m_s": 0.19409824
+            },
+            "MooNMD": {
+              "centroid_y_m": 1.0817529271575612,
+              "rise_velocity_m_s": 0.19379827664291369
+            }
+          }
+        },
+        "fragments": [
+          {
+            "threshold": 0.01,
+            "count": 1,
+            "detached_m2": 0,
+            "excluded_m2": 0.00021393707759533118
+          },
+          {
+            "threshold": 0.1,
+            "count": 1,
+            "detached_m2": 0,
+            "excluded_m2": 0.0010525264959895192
+          },
+          {
+            "threshold": 0.5,
+            "count": 1,
+            "detached_m2": 0,
+            "excluded_m2": 0.022786234660189295
+          }
+        ],
+        "peak_divergence_per_s": 7.724620942894944e-11,
+        "gas_area_delta_m2": -8.806323725796261e-15,
+        "window_flux_budget": [],
+        "circularity": 0.9103238522654534,
+        "circularity_reference": {
+          "TP2D": 0.920648,
+          "FreeLIFE": 0.92015725,
+          "MooNMD": 0.9207067516231195
+        }
+      },
+      "midpoint_carrier": {
+        "errors": {
+          "TP2D": {
+            "area_l1_m2": 0.019863549264424733,
+            "moment_l1_m3": 0.0005609415810234554,
+            "skirt": {
+              "excess_m2": 8.77888002921534e-05,
+              "missing_m2": 0.0,
+              "l1_m2": 8.77888002921534e-05,
+              "common_m2": 0.0,
+              "union_m2": 8.77888002921534e-05,
+              "grid_jaccard": 0.0
+            }
+          },
+          "FreeLIFE": {
+            "area_l1_m2": 0.020942674072562797,
+            "moment_l1_m3": 0.0005756415946887113,
+            "skirt": {
+              "excess_m2": 8.77888002921534e-05,
+              "missing_m2": 0.0,
+              "l1_m2": 8.77888002921534e-05,
+              "common_m2": 0.0,
+              "union_m2": 8.77888002921534e-05,
+              "grid_jaccard": 0.0
+            }
+          },
+          "MooNMD": {
+            "area_l1_m2": 0.019884715480802402,
+            "moment_l1_m3": 0.0005619375616165022,
+            "skirt": {
+              "excess_m2": 8.77888002921534e-05,
+              "missing_m2": 0.0,
+              "l1_m2": 8.77888002921534e-05,
+              "common_m2": 0.0,
+              "union_m2": 8.77888002921534e-05,
+              "grid_jaccard": 0.0
+            }
+          }
+        },
+        "terminal_rise_observations": {
+          "cell_centre": {
+            "centroid_y_m": 1.085792584735007,
+            "rise_velocity_m_s": 0.17922727773444344
+          },
+          "subcell": {
+            "centroid_y_m": 1.0857115222342955,
+            "rise_velocity_m_s": 0.1800789062863955
+          },
+          "published": {
+            "TP2D": {
+              "centroid_y_m": 1.08132,
+              "rise_velocity_m_s": 0.193793
+            },
+            "FreeLIFE": {
+              "centroid_y_m": 1.07987208,
+              "rise_velocity_m_s": 0.19409824
+            },
+            "MooNMD": {
+              "centroid_y_m": 1.0817529271575612,
+              "rise_velocity_m_s": 0.19379827664291369
+            }
+          }
+        },
+        "fragments": [
+          {
+            "threshold": 0.01,
+            "count": 1,
+            "detached_m2": 0,
+            "excluded_m2": 0.00016259280593899483
+          },
+          {
+            "threshold": 0.1,
+            "count": 1,
+            "detached_m2": 0,
+            "excluded_m2": 0.0011137059980697436
+          },
+          {
+            "threshold": 0.5,
+            "count": 1,
+            "detached_m2": 0,
+            "excluded_m2": 0.019246087156610442
+          }
+        ],
+        "peak_divergence_per_s": 4.800865260889964e-11,
+        "gas_area_delta_m2": -6.0641595911459234e-15,
+        "window_flux_budget": [],
+        "circularity": 0.9134906012325752,
+        "circularity_reference": {
+          "TP2D": 0.920648,
+          "FreeLIFE": 0.92015725,
+          "MooNMD": 0.9207067516231195
+        }
+      }
+    },
+    "difference_from_moments": {
+      "area_l1_m2": 0.017612437571275088,
+      "pressure_rms_pa": 14.638451583760101,
+      "peak_face_velocity_m_s": 0.20288940474217587
+    },
+    "difference_from_centroid_bands": {
+      "area_l1_m2": 0.00474346020728612,
+      "pressure_rms_pa": 2.379268449538011,
+      "peak_face_velocity_m_s": 0.03974324442641233
+    }
+  },
+  {
+    "cpd": 16,
+    "feedback_dt_factor": 1.0,
+    "start_s": 2.0,
+    "end_s": 3.0,
+    "steps": 143,
+    "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+    "files_sha256": {
+      "TP2D": {
+        "c1g1l7.txt": "4eef7d53ba2766c6250e31ec28c82ce3c16b33f1cc7d6d596fce7efa6c63f6ca",
+        "c1g1l7s.txt": "bff00b6ce66ec3d34f4c8ef318762fc5902dd4445006bb65927d776aa0b1115c"
+      },
+      "FreeLIFE": {
+        "c1g2l3.txt": "d7a5cd18a2d3ce329c2906bf2cfa9762b3cb13d61370ed0d0cf1af9a9b7be4d8",
+        "c1g2l3s.txt": "1c97ab040bce0e23538cea001b1bc203bc9924de8f7db5962cb3668154df1e15"
+      },
+      "MooNMD": {
+        "c1g3l4.txt": "b738b47f3f426bf05f75c7af55125e0bf9074e8bd05f9865d0231ec6fe349c12",
+        "c1g3l4s.txt": "973a74e58202a6e8070adebccb9433219a7f1f1680462d3a5c9d717554582ff6"
+      }
+    },
+    "initial_gas_area_m2": 0.1963495408493621,
+    "case_number": 1,
+    "methods": {
+      "moments": {
+        "errors": {
+          "TP2D": {
+            "area_l1_m2": 0.014760931365729228,
+            "moment_l1_m3": 0.00012122315457605657,
+            "skirt": {
+              "excess_m2": 0.00015517984466256718,
+              "missing_m2": 0.0,
+              "l1_m2": 0.00015517984466256718,
+              "common_m2": 0.0,
+              "union_m2": 0.00015517984466256718,
+              "grid_jaccard": 0.0
+            }
+          },
+          "FreeLIFE": {
+            "area_l1_m2": 0.014740193201786727,
+            "moment_l1_m3": 0.00011547417377905034,
+            "skirt": {
+              "excess_m2": 0.00015517984466256718,
+              "missing_m2": 0.0,
+              "l1_m2": 0.00015517984466256718,
+              "common_m2": 0.0,
+              "union_m2": 0.00015517984466256718,
+              "grid_jaccard": 0.0
+            }
+          },
+          "MooNMD": {
+            "area_l1_m2": 0.014658660318746242,
+            "moment_l1_m3": 0.00012119271816222432,
+            "skirt": {
+              "excess_m2": 0.00015517984466256718,
+              "missing_m2": 0.0,
+              "l1_m2": 0.00015517984466256718,
+              "common_m2": 0.0,
+              "union_m2": 0.00015517984466256718,
+              "grid_jaccard": 0.0
+            }
+          }
+        },
+        "terminal_rise_observations": {
+          "cell_centre": {
+            "centroid_y_m": 1.0835704466756944,
+            "rise_velocity_m_s": 0.18141512770011767
+          },
+          "subcell": {
+            "centroid_y_m": 1.0835792185258604,
+            "rise_velocity_m_s": 0.1815637510697869
+          },
+          "published": {
+            "TP2D": {
+              "centroid_y_m": 1.08132,
+              "rise_velocity_m_s": 0.193793
+            },
+            "FreeLIFE": {
+              "centroid_y_m": 1.07987208,
+              "rise_velocity_m_s": 0.19409824
+            },
+            "MooNMD": {
+              "centroid_y_m": 1.0817529271575612,
+              "rise_velocity_m_s": 0.19379827664291369
+            }
+          }
+        },
+        "fragments": [
+          {
+            "threshold": 0.01,
+            "count": 5,
+            "detached_m2": 7.501753365406834e-05,
+            "excluded_m2": 0.0002740552330399354
+          },
+          {
+            "threshold": 0.1,
+            "count": 1,
+            "detached_m2": 0,
+            "excluded_m2": 0.000887878957625354
+          },
+          {
+            "threshold": 0.5,
+            "count": 1,
+            "detached_m2": 0,
+            "excluded_m2": 0.008423514833807688
+          }
+        ],
+        "peak_divergence_per_s": 1.7657408868387847e-10,
+        "gas_area_delta_m2": -9.919474096287129e-15,
+        "window_flux_budget": [],
+        "circularity": 0.9006036216220507,
+        "circularity_reference": {
+          "TP2D": 0.920648,
+          "FreeLIFE": 0.92015725,
+          "MooNMD": 0.9207067516231195
+        }
+      },
+      "centroid_bands": {
+        "errors": {
+          "TP2D": {
+            "area_l1_m2": 0.016308381719074946,
+            "moment_l1_m3": 0.000134442273374943,
+            "skirt": {
+              "excess_m2": 4.654800706836216e-06,
+              "missing_m2": 0.0,
+              "l1_m2": 4.654800706836216e-06,
+              "common_m2": 0.0,
+              "union_m2": 4.654800706836216e-06,
+              "grid_jaccard": 0.0
+            }
+          },
+          "FreeLIFE": {
+            "area_l1_m2": 0.016272571924300806,
+            "moment_l1_m3": 0.00012712716392115827,
+            "skirt": {
+              "excess_m2": 4.654800706836216e-06,
+              "missing_m2": 0.0,
+              "l1_m2": 4.654800706836216e-06,
+              "common_m2": 0.0,
+              "union_m2": 4.654800706836216e-06,
+              "grid_jaccard": 0.0
+            }
+          },
+          "MooNMD": {
+            "area_l1_m2": 0.01615921174569592,
+            "moment_l1_m3": 0.00013464138766337432,
+            "skirt": {
+              "excess_m2": 4.654800706836216e-06,
+              "missing_m2": 0.0,
+              "l1_m2": 4.654800706836216e-06,
+              "common_m2": 0.0,
+              "union_m2": 4.654800706836216e-06,
+              "grid_jaccard": 0.0
+            }
+          }
+        },
+        "terminal_rise_observations": {
+          "cell_centre": {
+            "centroid_y_m": 1.0832536452152866,
+            "rise_velocity_m_s": 0.1784758023130433
+          },
+          "subcell": {
+            "centroid_y_m": 1.0832392000688646,
+            "rise_velocity_m_s": 0.1785901580485129
+          },
+          "published": {
+            "TP2D": {
+              "centroid_y_m": 1.08132,
+              "rise_velocity_m_s": 0.193793
+            },
+            "FreeLIFE": {
+              "centroid_y_m": 1.07987208,
+              "rise_velocity_m_s": 0.19409824
+            },
+            "MooNMD": {
+              "centroid_y_m": 1.0817529271575612,
+              "rise_velocity_m_s": 0.19379827664291369
+            }
+          }
+        },
+        "fragments": [
+          {
+            "threshold": 0.01,
+            "count": 1,
+            "detached_m2": 0,
+            "excluded_m2": 1.7500568955364096e-05
+          },
+          {
+            "threshold": 0.1,
+            "count": 1,
+            "detached_m2": 0,
+            "excluded_m2": 0.000782524109595263
+          },
+          {
+            "threshold": 0.5,
+            "count": 1,
+            "detached_m2": 0,
+            "excluded_m2": 0.007577607431976217
+          }
+        ],
+        "peak_divergence_per_s": 7.232690002467734e-10,
+        "gas_area_delta_m2": -7.654358917530413e-15,
+        "window_flux_budget": [],
+        "circularity": 0.897362884618575,
+        "circularity_reference": {
+          "TP2D": 0.920648,
+          "FreeLIFE": 0.92015725,
+          "MooNMD": 0.9207067516231195
+        }
+      },
+      "midpoint_carrier": {
+        "errors": {
+          "TP2D": {
+            "area_l1_m2": 0.017006268658911205,
+            "moment_l1_m3": 0.0001417036250279007,
+            "skirt": {
+              "excess_m2": 5.378193877400355e-06,
+              "missing_m2": 0.0,
+              "l1_m2": 5.378193877400355e-06,
+              "common_m2": 0.0,
+              "union_m2": 5.378193877400355e-06,
+              "grid_jaccard": 0.0
+            }
+          },
+          "FreeLIFE": {
+            "area_l1_m2": 0.017017490071991492,
+            "moment_l1_m3": 0.00013387609776160483,
+            "skirt": {
+              "excess_m2": 5.378193877400355e-06,
+              "missing_m2": 0.0,
+              "l1_m2": 5.378193877400355e-06,
+              "common_m2": 0.0,
+              "union_m2": 5.378193877400355e-06,
+              "grid_jaccard": 0.0
+            }
+          },
+          "MooNMD": {
+            "area_l1_m2": 0.016873381239887218,
+            "moment_l1_m3": 0.00014177380639638818,
+            "skirt": {
+              "excess_m2": 5.378193877400355e-06,
+              "missing_m2": 0.0,
+              "l1_m2": 5.378193877400355e-06,
+              "common_m2": 0.0,
+              "union_m2": 5.378193877400355e-06,
+              "grid_jaccard": 0.0
+            }
+          }
+        },
+        "terminal_rise_observations": {
+          "cell_centre": {
+            "centroid_y_m": 1.0840995502078936,
+            "rise_velocity_m_s": 0.17944550635695658
+          },
+          "subcell": {
+            "centroid_y_m": 1.0840709528728567,
+            "rise_velocity_m_s": 0.17954665462979214
+          },
+          "published": {
+            "TP2D": {
+              "centroid_y_m": 1.08132,
+              "rise_velocity_m_s": 0.193793
+            },
+            "FreeLIFE": {
+              "centroid_y_m": 1.07987208,
+              "rise_velocity_m_s": 0.19409824
+            },
+            "MooNMD": {
+              "centroid_y_m": 1.0817529271575612,
+              "rise_velocity_m_s": 0.19379827664291369
+            }
+          }
+        },
+        "fragments": [
+          {
+            "threshold": 0.01,
+            "count": 1,
+            "detached_m2": 0,
+            "excluded_m2": 2.752772291740894e-05
+          },
+          {
+            "threshold": 0.1,
+            "count": 1,
+            "detached_m2": 0,
+            "excluded_m2": 0.0008486427765416248
+          },
+          {
+            "threshold": 0.5,
+            "count": 1,
+            "detached_m2": 0,
+            "excluded_m2": 0.008203103206122896
+          }
+        ],
+        "peak_divergence_per_s": 6.057949697435561e-10,
+        "gas_area_delta_m2": -5.125565770425222e-15,
+        "window_flux_budget": [],
+        "circularity": 0.8978600818279223,
+        "circularity_reference": {
+          "TP2D": 0.920648,
+          "FreeLIFE": 0.92015725,
+          "MooNMD": 0.9207067516231195
+        }
+      }
+    },
+    "difference_from_moments": {
+      "area_l1_m2": 0.004880537701999696,
+      "pressure_rms_pa": 5.965093674911185,
+      "peak_face_velocity_m_s": 0.07403410947439243
+    },
+    "difference_from_centroid_bands": {
+      "area_l1_m2": 0.005538915592728915,
+      "pressure_rms_pa": 3.0440039692983456,
+      "peak_face_velocity_m_s": 0.06202131745527493
+    }
+  }
+]
