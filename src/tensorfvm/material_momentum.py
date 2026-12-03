@@ -63,17 +63,17 @@ def phase_velocities(velocity, gas_mass_fraction, *, fraction_rms_floor=0., odd_
         minimum, maximum = velocity.aminmax()
     rise = torch.maximum(gas_velocity, liquid_velocity) - velocity
     fall = velocity - torch.minimum(gas_velocity, liquid_velocity)
-    factor = torch.ones_like(velocity)
-    factor = torch.where(
-        rise > 0.0,
-        factor.minimum((maximum - velocity) / rise.clamp_min(eps**2)),
-        factor,
-    )
-    factor = torch.where(
-        fall > 0.0,
-        factor.minimum((velocity - minimum) / fall.clamp_min(eps**2)),
-        factor,
-    )
+    # Divide only where a bound is actually crossed. The correction and
+    # available margin have velocity units, so a fixed epsilon here would
+    # incorrectly suppress slip when the same field is expressed in large units.
+    room_above = maximum - velocity
+    room_below = velocity - minimum
+    limit_rise = rise > room_above
+    limit_fall = fall > room_below
+    ones = torch.ones_like(velocity)
+    up = torch.where(limit_rise, room_above, ones) / torch.where(limit_rise, rise, ones)
+    down = torch.where(limit_fall, room_below, ones) / torch.where(limit_fall, fall, ones)
+    factor = torch.minimum(up, down)
     slope = slope * factor
     return velocity + (1.0 - fraction) * slope, velocity - fraction * slope
 

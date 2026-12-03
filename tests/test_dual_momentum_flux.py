@@ -240,3 +240,15 @@ def test_regularized_material_fit_slip_and_mass_weighted_momentum():
     for invalid in (-.1, float("nan"), 1.1):
         with pytest.raises(ValueError):
             phase_velocities(mixture, fraction, fraction_rms_floor=invalid)
+
+
+@pytest.mark.parametrize("dtype, base", [(torch.float32, 2.**52), (torch.float64, 2.**120)])
+@pytest.mark.parametrize("floor", [0., .125])
+def test_phase_velocity_bound_preserves_units_for_an_affine_contact(dtype, base, floor):
+    from tensorfvm.material_momentum import phase_velocities
+
+    fraction = torch.tensor([[0., .25, .5, .75, 1.]], dtype=dtype)
+    mixture = (fraction-.25)/base
+    gas, liquid = phase_velocities(mixture, fraction, fraction_rms_floor=floor)
+    torch.testing.assert_close(gas*base, torch.full_like(gas, .75))
+    torch.testing.assert_close(liquid*base, torch.full_like(liquid, -.25))
