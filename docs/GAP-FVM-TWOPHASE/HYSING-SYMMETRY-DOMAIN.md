@@ -160,3 +160,32 @@ for n in 8 16; do for tol in 1e-8 1e-10 1e-12; do
 done; done
 python scripts/verify_hysing_pressure_clock.py reference-ff/src/assets/files/bubble2 --case 2 --cpd 16 --continue-on-step-mismatch --check-against "$d"
 ```
+
+
+## Using a common phase velocity in selected transport components
+
+Keep the Case 1 setup and both local mirror operations. In selected MAC components, use the pre-transport mixture velocity for both phases when computing transported momentum. Compare the native fit and replacements in horizontal, vertical and both components. This is a diagnostic change to the transport model. Compare paired unit systems over three seconds and evaluate the terminal SI speed against each independent group.
+
+| Cells/diameter | Common velocity components | All unit gates passed | Peak field velocity discrepancy (m/s) | Terminal speed − TP2D (mm/s) |
+|---:|---|---|---:|---:|
+| 8 | none | False | 2.21e-05 | +0.74782 |
+| 8 | u | False | 0.00082837 | -4.9251 |
+| 8 | v | True | 3.4784e-09 | -0.77048 |
+| 8 | uv | True | 1.1709e-09 | -0.75695 |
+| 16 | none | False | 2.5717e-07 | +2.253 |
+| 16 | u | True | 3.2878e-09 | +1.8196 |
+| 16 | v | True | 1.2439e-08 | +3.2326 |
+| 16 | uv | True | 4.2524e-08 | +2.702 |
+
+In the independent 16-cell periodic opposed-shear contact, the two prescribed phase velocities are +0.75 and −0.25 m/s at a density ratio of 1000. The geometric reference transports the initial band through the known shear. Across both shear axes and velocity components, the maximum periodic velocity error is 3.636e-15 m/s with the local fit and 0.82809 m/s with the common velocity. An improved paired-unit score can coincide with a substantial error for this exact material contact.
+
+[All Hysing and manufactured contact records](artifacts/leg_hysing/symmetry_slip_components.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/symmetry_slip_components.json
+for n in 8 16; do for m in none u v uv; do
+  python scripts/verify_hysing_slip_components.py reference-ff/src/assets/files/bubble2 --cpd "$n" --components "$m" --check-against "$d" >/dev/null || exit 1
+done; done
+python scripts/verify_hysing_slip_components.py reference-ff/src/assets/files/bubble2 --contact --check-against "$d"
+```
