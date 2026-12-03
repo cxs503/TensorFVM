@@ -95,3 +95,26 @@ python scripts/verify_hysing_affine_rise.py reference-ff/src/assets/files/bubble
 [Measured speeds, per-group errors, analytic controls and reference digests](artifacts/leg_hysing/affine_gas_rise.json)
 
 [Midpoint carrier in gas and liquid transport](HYSING-MIDPOINT-MATERIAL-CARRIER.md) compares a projected half-step against the original step-start velocity.
+
+## Whole-bubble overlap on three spatial grids
+
+Evolve the same two material-momentum arms to 3 s using the full common stable step on each grid. Reference gas areas are the native polygon integrals in the [64-cell geometric control](artifacts/leg_hysing/projected_native_moments64.json), including the detached components. With numerical gas area A, reference area B and cellwise gas-area L1 distance D, the common area is (A+B−D)/2 and the union is (A+B+D)/2. Their ratio is the grid Jaccard index. It measures fractional cell overlap at the stated resolution. Each reported index was also checked directly by summing cellwise minima and maxima against the independent polygon fractions.
+
+| Cells/diameter | Common steps | Flux | TP2D overlap | FreeLIFE overlap | MooNMD overlap | Simulated rise (m/s) |
+|---:|---:|---|---:|---:|---:|---:|
+| 8 | 23 | moments | 0.68025 | 0.70580 | 0.70176 | 0.148759 |
+| 8 | 23 | centroid_bands | 0.68434 | 0.71122 | 0.70630 | 0.152799 |
+| 16 | 56 | moments | 0.88395 | 0.87121 | 0.91129 | 0.208105 |
+| 16 | 56 | centroid_bands | 0.90368 | 0.88379 | 0.92434 | 0.210124 |
+| 32 | 120 | moments | 0.93493 | 0.89947 | 0.95056 | 0.215902 |
+| 32 | 120 | centroid_bands | 0.94445 | 0.90551 | 0.95053 | 0.214744 |
+
+For each group the archive also divides the area L1 by the group's own gas area and the signed speed error by its own published rise speed. Stable time steps, the common warm-up field and the grid on which overlap is observed all depend on spatial resolution. These are observed changes under joint refinement.
+
+Generate three runs using the original four-branch command at the top of this document, with `--cpd 8`, `--cpd 16` and `--cpd 32`, each at step factor 1. Use the resulting files as follows.
+
+```sh
+python scripts/verify_hysing_spatial_centroid.py coupled-8-1.0.json coupled-16-1.0.json coupled-32-1.0.json
+```
+
+[Three grids, three independent references and both fluxes](artifacts/leg_hysing/coupled_centroid_spatial_overlap.json)
