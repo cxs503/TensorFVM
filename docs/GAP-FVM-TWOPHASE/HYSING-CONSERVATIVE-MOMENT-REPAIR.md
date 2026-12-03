@@ -371,10 +371,40 @@ steps from matching warm-start observations. Halving the step decreases
 the rise-speed envelope RMS from 1.961 to 1.645 mm/s for native PLIC
 and from 2.081 to 1.776 mm/s for reconstructed Youngs moments. For
 carried moments it increases from 0.765 to 1.047 mm/s. The RMS speed
-differences between the two trajectories are 0.389, 0.456 and 0.448 mm/s
-respectively. All nine terminal area errors against the three published
+differences are 0.389 mm/s for native PLIC, 0.456 mm/s for reconstructed
+Youngs moments and 0.448 mm/s for carried moments. All nine terminal area errors against the three published
 contours increase. For carried moments the increases are 4.20, 6.06 and
 5.01 cm². Temporal refinement changes which observable improves.
+
+A third run took 466 accepted steps at one quarter of the nominal stable
+step. In the table, the speed error is RMS distance outside the three-group
+reference envelope over 2–3 s. The next column integrates the difference
+between the half- and quarter-step numerical speed histories. The last three
+columns give quarter-step minus half-step terminal area errors.
+
+| Transport | Quarter-step speed error (mm/s) | Successive speed RMS (mm/s) | TP2D (cm²) | FreeLIFE (cm²) | MooNMD (cm²) |
+|---|---:|---:|---:|---:|---:|
+| Native PLIC | 1.570 | 0.231 | +1.932 | +3.177 | −0.250 |
+| Carried moments | 0.720 | 0.409 | +1.641 | +2.788 | −1.655 |
+| Reconstructed Youngs moments | 1.566 | 0.355 | +1.018 | +2.388 | +1.257 |
+
+All three successive speed differences decrease on this refinement, and all
+three quarter-step speed histories are closer to the envelope than their
+half-step counterparts. Seven of nine terminal contour errors increase.
+The carried-moment speed error is nonmonotone across the three step sizes.
+These observations quantify time-step sensitivity at a fixed grid.
+
+To reproduce, set REF to the pinned FEATFLOW Case 2 data directory and run
+
+```sh
+for F in 1 0.5 0.25; do
+  PYTHONPATH=src:scripts python scripts/verify_hysing_moment_feedback.py "$REF" \
+    --cpd 32 --start 2 --paired-phase --material-momentum --exact-disc \
+    --phase-curvature height_parabola --window-fluxes --compare-reconstructed-transport \
+    --feedback-dt-factor "$F" > "step-$F.json"
+done
+PYTHONPATH=src:scripts python scripts/compare_hysing_feedback_steps.py step-1.json step-0.5.json step-0.25.json
+```
 
 [Step settings, reference hashes, and per-method errors](artifacts/leg_hysing/feedback_dt_32.json)
 
