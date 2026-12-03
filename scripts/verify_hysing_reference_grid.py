@@ -99,14 +99,17 @@ def polygon_cell_moments(traces, nx, ny, dx, dy):
     gas = np.zeros((ny,nx))
     moments = np.zeros((ny,nx,2))
     for j,lower,upper,left,right in reference_slabs(traces,ny,dx,dy):
-        mid,half = .5*(lower+upper),.5*(upper-lower)
+        half = .5*(upper-lower)
+        # Integrate in cell-centred coordinates. Adding a Gauss offset to a
+        # large absolute ordinate first can lose the entire moment of a slab.
+        local_y = (lower - (j+.5)*dy) + half
         for delta in (-half/np.sqrt(3.),half/np.sqrt(3.)):
-            lo = np.maximum(centres-.5*dx,left[0]+left[1]*delta)
-            hi = np.minimum(centres+.5*dx,right[0]+right[1]*delta)
+            lo = np.maximum(-.5*dx, (left[0]-centres)+left[1]*delta)
+            hi = np.minimum(.5*dx, (right[0]-centres)+right[1]*delta)
             area = half*np.maximum(hi-lo,0.)/(dx*dy)
             gas[j] += area
-            moments[j,:,0] += area*(.5*(lo+hi)-centres)/dx
-            moments[j,:,1] += area*((mid+delta)/dy-(j+.5))
+            moments[j,:,0] += area*(.5*(lo+hi))/dx
+            moments[j,:,1] += area*(local_y+delta)/dy
     return torch.from_numpy(gas.clip(0.,1.)),torch.from_numpy(moments)
 
 
