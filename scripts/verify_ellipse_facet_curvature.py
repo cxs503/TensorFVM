@@ -36,11 +36,16 @@ def ellipse_arcs(n, radii, angle):
     speed = np.hypot(a*np.sin(t),b*np.cos(t))
     length,turn = np.zeros((2,n,n))
     np.add.at(length,(j,i),half*(speed @ weights))
-    np.add.at(turn,(j,i),half*((a*b/speed**2) @ weights))
+    # The ellipse tangent turns by the circle parameter angle plus a bounded
+    # offset. Taking differences of this unwrapped angle also handles a full
+    # turn inside one cell without cancellation at the atan2 branch cut.
+    sine, cosine = np.sin(bounds), np.cos(bounds)
+    offset = np.arctan2((a-b)*sine*cosine, a*sine**2+b*cosine**2)
+    np.add.at(turn, (j,i), np.diff(bounds) + np.diff(offset))
     return points,length,turn
 
 
-def run(n,ratio,angle,vertices,include_heights=False):
+def run(n,ratio,angle,vertices,include_heights=False, include_baselines=False):
     radii=(.28,.28/ratio)
     points,length,turn = ellipse_arcs(n,radii,np.deg2rad(angle))
     boundary = points(np.arange(vertices)*(2.*np.pi/vertices))
@@ -58,6 +63,12 @@ def run(n,ratio,angle,vertices,include_heights=False):
         curvature = facet_normal_curvature(1.-gas,1./n,1./n,preserve_enclosed=True,
                                            phase_moments=moments,align_moment_normals=aligned,facet_radius=radius)
         record(name,curvature)
+    if include_baselines:
+        from tensorfvm.two_phase_curvature import height_function_curvature
+        from tensorfvm.two_phase_vof import interface_curvature, smooth_alpha
+        liquid = 1.-gas
+        record("divergence", interface_curvature(smooth_alpha(liquid, 3), 1./n, 1./n))
+        record("height_function", height_function_curvature(liquid, 1./n, 1./n))
     if include_heights:
         for name in ("height_facet","height_variational","height_parabola", "height_bracketed"):
             coverage = {}
@@ -86,7 +97,8 @@ if __name__=="__main__":
     parser.add_argument("--angles",type=float,nargs="+",default=[0.,31.])
     parser.add_argument("--vertices",type=int,default=4096)
     parser.add_argument("--heights",action="store_true",help="also compare the two local graph curvature closures")
+    parser.add_argument("--baselines",action="store_true",help="include smoothed divergence and fixed height functions")
     args=parser.parse_args()
     if min(args.cells)<8 or args.vertices<8 or any(not math.isfinite(r) or r<1. for r in args.ratios) or not all(map(math.isfinite,args.angles)):
         parser.error("supply finite angles, major-to-minor axis ratios at least one and at least eight cells and vertices")
-    print(json.dumps([run(n,r,angle,args.vertices,args.heights) for n in args.cells for r in args.ratios for angle in args.angles],indent=2,allow_nan=False))
+    print(json.dumps([run(n,r,angle,args.vertices,args.heights,args.baselines) for n in args.cells for r in args.ratios for angle in args.angles],indent=2,allow_nan=False))

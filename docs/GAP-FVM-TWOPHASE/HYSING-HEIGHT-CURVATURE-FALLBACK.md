@@ -168,3 +168,43 @@ At eight cells per diameter a half-reconstructed donor reduces the resting circl
 The 32-cell LVIRA runs reach the analytic observation period of 0.16031873 s in 1,176 steps. The ellipse period error falls from +3.95% at 16 cells to +2.83% at 32 cells. The initially resting circle instead finishes with 2.262 × 10⁻⁵ J/m of kinetic energy, up from 7.606 × 10⁻⁶ J/m. The applied capillary work on that circle rises from 1.339 × 10⁻⁵ to 3.382 × 10⁻⁵ J/m. Convergence of the ellipse period and decay of parasitic currents therefore need separate checks. [Measured crossing times and accepted-step energy budgets](artifacts/leg_hysing/drop_impulse_work.json)
 
 At 16 cells per diameter and 432 steps, the half-reconstructed resting circle ends with 0.045384 J/m of kinetic energy, compared with 0.042089 J/m for carried moments and 0.00001522 J/m for full Youngs reconstruction. The half-weight ellipse has only one measured quadrupole crossing in the analytic 0.160319 s observation window, so its period error is unresolved. Its terminal energy exceeds the initial capillary energy by at least 0.041627 J/m. [Energy ledgers and quadrupole observations](artifacts/leg_hysing/drop_impulse_work.json)
+
+## Five curvature closures in Case 1 with paired unit systems
+
+Hold the 1 × 2 m tank, initial 0.5 m diameter disk, arithmetic pressure links, default material velocity fit, conservative stress and harmonic vertex viscosity fixed. Integrate to 3 s with the full adaptive time step in SI and bubble units on 8 and 16 cells per initial diameter. At each last accepted time, compare the SI rise speed, circularity and centroid against the independently tabulated TP2D, FreeLIFE and MooNMD results. The maximum field error across the paired runs measures unit sensitivity.
+
+Also test stationary circles and 4:1 ellipses rotated by 31° on 32² and 64² grids. Generate each fraction field by clipping a 4,096-vertex polygon; evaluate the independent curvature integral from the analytic tangent turning angle. The arc-length-weighted absolute curvature error is normalized by the total turn 2π. These static errors are independent of the Hysing trajectories.
+
+| Closure | Cells/diameter | End (s) | Unit gate | Max fraction difference | Max velocity difference (m/s) | Rise speed minus TP2D / FreeLIFE / MooNMD (mm/s) |
+|---|---:|---:|---|---:|---:|---:|
+| height_parabola | 8 | 3.00000 | False | 4.288e-05 | 7.700e-05 | -2.732 / -3.038 / -2.738 |
+| height_facet | 8 | 3.00000 | False | 7.035e-08 | 1.371e-07 | -4.722 / -5.027 / -4.727 |
+| height_variational | 8 | 3.00000 | False | 1.317e-05 | 2.795e-04 | -4.362 / -4.667 / -4.367 |
+| height_function | 8 | 3.00000 | False | 8.608e-05 | 5.163e-04 | +15.755 / +15.449 / +15.749 |
+| divergence | 8 | 3.00000 | False | 3.868e-05 | 1.093e-04 | -2.355 / -2.660 / -2.360 |
+| height_parabola | 16 | 3.00000 | False | 8.551e-07 | 3.718e-05 | +2.253 / +1.948 / +2.248 |
+| height_facet | 16 | 3.00000 | False | 8.401e-07 | 3.862e-05 | +3.369 / +3.064 / +3.364 |
+| height_variational | 16 | 3.00000 | False | 8.212e-07 | 2.949e-06 | +3.494 / +3.189 / +3.489 |
+| height_function | 16 | 3.00000 | False | 1.842e-07 | 4.629e-07 | +5.914 / +5.609 / +5.909 |
+| divergence | 16 | 3.00000 | False | 3.484e-08 | 6.767e-08 | +6.873 / +6.567 / +6.867 |
+
+| Closure | Circle error at 32² / 64² (%) | Rotated 4:1 ellipse error at 32² / 64² (%) |
+|---|---:|---:|
+| height_parabola | 0.652 / 0.157 | 19.271 / 10.668 |
+| height_facet | 0.640 / 0.160 | 41.571 / 17.624 |
+| height_variational | 0.757 / 0.203 | 41.597 / 17.360 |
+| height_function | 4.355 / 1.003 | 123.224 / 61.382 |
+| divergence | 5.141 / 6.402 | 74.507 / 34.363 |
+
+All ten trajectories reach 3 s. None meet every existing paired-unit threshold. For the 16-cell divergence run, the maximum velocity and pressure differences stay below their respective thresholds while the liquid-fraction difference exceeds 1e−8. The ellipse study assesses static interface accuracy and does not determine physical rise-speed accuracy.
+
+[Ten paired trajectories and independent group values](artifacts/leg_hysing/three_second_case1_curvature_comparison.json) · [Analytic integrated-curvature errors](artifacts/leg_hysing/case1_curvature_ellipses.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+python scripts/verify_ellipse_facet_curvature.py --heights --baselines --cells 32 64 --ratios 1 4 --angles 31 > /tmp/ellipse-check.json
+for n in 8 16; do for c in height_parabola height_facet height_variational height_function divergence; do
+  python scripts/verify_hysing_time_refinement.py reference-ff/src/assets/files/bubble2 --cpd "$n" --time-step-factor 1 --curvature "$c" --check-against "$d/three_second_case1_curvature_comparison.json" > /dev/null || exit 1
+done; done
+```
