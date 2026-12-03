@@ -65,3 +65,27 @@ def test_pressure_refinement_is_checked_before_stepping(refinement):
 def test_named_two_subcell_formulation_requires_its_declared_grid():
     with pytest.raises(ValueError, match="requires pressure refinement 2"):
         make_hysing_rt0_solver(1, 8, formulation="rt0_subcells2", pressure_refinement=1)
+
+
+@pytest.mark.parametrize("refinement", [1, 2])
+def test_interface_traction_reproduces_laplace_jump_in_physical_units(refinement):
+    from dataclasses import replace
+    options = dict(formulation="rt0_matched_specific_jump", canonical_material_units=True,
+                   pressure_refinement=refinement)
+    si = make_hysing_rt0_solver(2, 8, **options)
+    units = HysingUnitScales(.5, .25, 999.)
+    other = make_hysing_rt0_solver(2, 8, unit_scales=units, **options)
+    for solver in (si, other):
+        solver.tp = replace(solver.tp, gravity=0.)
+    for _ in range(3):
+        si.step(.00025)
+        other.step(.00025 * units.velocity_m_s / units.length_m)
+    torch.testing.assert_close(si.p, other.p * units.density_kg_m3 * units.velocity_m_s**2,
+                               rtol=1e-10, atol=1e-10)
+    torch.testing.assert_close(si.v, other.v * units.velocity_m_s, rtol=1e-10, atol=1e-12)
+    torch.testing.assert_close(si.alpha, other.alpha, rtol=0., atol=1e-13)
+    jump = si.p[si.alpha < 1e-10].mean() - si.p[si.alpha > 1.-1e-10].mean()
+    assert abs(float(jump) - 1.96 / .25) < .05 * (1.96 / .25)
+    si.props.surface_tension = False
+    si._csf_face_forces()
+    assert si._rt0_jump is None and si._rt0_face_force is None

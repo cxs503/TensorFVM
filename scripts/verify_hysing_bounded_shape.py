@@ -36,7 +36,7 @@ if __name__ == "__main__":
     parser.add_argument("--case", type=int, choices=(1, 2), default=2)
     parser.add_argument("--pressure-refinement", type=int, help="number of RT0 pressure subcells per transport cell axis")
     parser.add_argument("--cells", type=int, required=True)
-    parser.add_argument("--model", choices=("arithmetic", "plic_bounded", "rt0", "rt0_subcells2", "rt0_matched_capillary", "rt0_capillary", "rt0_subcells2_capillary", "rt0_stokes", "rt0_subcells2_stokes", "rt0_specific_stokes", "rt0_specific_clock", "rt0_matched_specific_clock", "rt0_planar_stokes"), required=True)
+    parser.add_argument("--model", choices=("arithmetic", "plic_bounded", "rt0", "rt0_subcells2", "rt0_matched_capillary", "rt0_capillary", "rt0_subcells2_capillary", "rt0_stokes", "rt0_subcells2_stokes", "rt0_specific_stokes", "rt0_specific_clock", "rt0_matched_specific_clock", "rt0_matched_specific_jump", "rt0_planar_stokes"), required=True)
     parser.add_argument("--relative-momentum", action="store_true")
     parser.add_argument("--check-against", type=Path)
     args = parser.parse_args()
