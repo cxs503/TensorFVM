@@ -25,3 +25,16 @@ def test_circular_link_lengths_sum_to_exact_chord():
     for axis,length,offset in [(1,x,height),(0,y,width)]:
         chord=2*np.sqrt(np.maximum(0,.25**2-offset**2))
         np.testing.assert_allclose(dx*(1-length).sum(axis=axis),chord,atol=3e-15)
+
+
+@pytest.mark.parametrize("width", [1.e-12, 2.**-56, float.fromhex("0x1p-1074")])
+@pytest.mark.parametrize("transpose", [False, True])
+def test_centered_parallel_pressure_strip_is_half_liquid(width, transpose):
+    from tensorfvm.vof_plic import pressure_link_liquid_fractions
+
+    alpha = torch.zeros((9, 11), dtype=torch.float64)
+    alpha[:4] = 1.
+    alpha[4] = .5
+    for field in (alpha, 1.-alpha):
+        x, y = pressure_link_liquid_fractions(field.T if transpose else field, width=width)
+        assert (y[4,4] if transpose else x[4,4]).item() == .5
