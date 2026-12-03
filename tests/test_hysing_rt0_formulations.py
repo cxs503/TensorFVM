@@ -38,3 +38,30 @@ def test_specific_pressure_can_share_transport_normals_in_canonical_units(case):
     for key in ("u","v","alpha"):
         torch.testing.assert_close(getattr(si,key), getattr(scaled,key), rtol=0., atol=0.)
     torch.testing.assert_close(si.p, 999.*scaled.p, rtol=1e-12, atol=1e-10)
+
+
+@pytest.mark.parametrize("model", ["rt0_specific_clock", "rt0_matched_specific_clock"])
+def test_refined_implicit_pressure_keeps_the_transport_grid_and_density_units(model):
+    options = dict(formulation=model, canonical_material_units=True, pressure_refinement=2)
+    si = make_hysing_rt0_solver(2, 8, **options)
+    scaled = make_hysing_rt0_solver(2, 8, unit_scales=HysingUnitScales(1., 1., 999.), **options)
+    assert si.refinement == scaled.refinement == 2
+    assert si.alpha.shape == (32, 16)
+    for _ in range(3):
+        si.step(si.stable_time_step())
+        scaled.step(scaled.stable_time_step())
+    assert si.time == scaled.time
+    for key in ("alpha", "u", "v"):
+        torch.testing.assert_close(getattr(si, key), getattr(scaled, key), atol=0., rtol=0.)
+    torch.testing.assert_close(si.p, 999.*scaled.p, rtol=1e-12, atol=1e-10)
+
+
+@pytest.mark.parametrize("refinement", [True, 0, 1.5])
+def test_pressure_refinement_is_checked_before_stepping(refinement):
+    with pytest.raises(ValueError, match="positive integer"):
+        make_hysing_rt0_solver(1, 8, pressure_refinement=refinement)
+
+
+def test_named_two_subcell_formulation_requires_its_declared_grid():
+    with pytest.raises(ValueError, match="requires pressure refinement 2"):
+        make_hysing_rt0_solver(1, 8, formulation="rt0_subcells2", pressure_refinement=1)

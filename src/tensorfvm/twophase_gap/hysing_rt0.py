@@ -1,6 +1,7 @@
 """Coupled RT0 Stokes pressure and capillary projection for sealed Hysing benchmark cases."""
 from copy import copy
 from functools import partial
+from numbers import Integral
 
 import torch
 
@@ -174,10 +175,24 @@ RT0_PRESSURE_TRIALS = {
 }
 
 
+def with_pressure_refinement(factory, formulation, refinement):
+    """Apply an explicit RT0 pressure resolution without changing the transport grid."""
+    if refinement is None:
+        return factory
+    if isinstance(refinement, bool) or not isinstance(refinement, Integral) or refinement < 1:
+        raise ValueError("pressure refinement must be a positive integer")
+    if "subcells2" in formulation and refinement != 2:
+        raise ValueError("a subcells2 formulation requires pressure refinement 2")
+    return partial(factory, refinement=refinement)
+
+
 def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None, planar_viscous_stress=False,
-                           canonical_material_units=False, formulation="rt0_specific_clock", transport_reconstruction="youngs"):
+                           canonical_material_units=False, formulation="rt0_specific_clock", transport_reconstruction="youngs",
+                           pressure_refinement=None):
     """Construct the verified CPU Hysing configuration in SI or supplied computational units.
 
+    pressure_refinement sets the number of RT0 pressure subcells per transport
+    cell on each axis. Omit it to use the formulation default.
     The initial gas disc is integrated geometrically. By default material momentum is
     transported in the relative frame, with liquid-density-normalized RT0
     stresses, capillary work and step estimates. Use hysing_unit_scales to
@@ -203,6 +218,7 @@ def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None,
                           scales=unit_scales or HysingUnitScales(1., 1., 1.))
     if formulation == "rt0_matched_specific_clock":
         factory = partial(factory, match_transport_normal=True)
+    factory = with_pressure_refinement(factory, formulation, pressure_refinement)
     return make_hysing_solver(
         case_number, cells_per_diameter, "plic", solver_type=partial(factory, planar_viscous_stress=planar_viscous_stress),
         exact_disc=True, material_momentum=True, relative_material_momentum=relative,
@@ -231,6 +247,7 @@ def main(argv=None):
                         help="method used to reconstruct transported phase fractions")
     parser.add_argument("--formulation", choices=(*SPECIFIC_CLOCK_MODELS, *RT0_PRESSURE_TRIALS),
                         default="rt0_specific_clock", help="select a verified trajectory formulation")
+    parser.add_argument("--pressure-refinement", type=int, help="RT0 pressure subcells per axis within a transport cell")
     parser.add_argument("--planar-viscous-stress", action="store_true", help="reconstruct planar traction viscosities")
     parser.add_argument("--canonical-material-units", action="store_true",
                         help="form specific coefficients directly from the published SI materials")
@@ -246,7 +263,7 @@ def main(argv=None):
     solver = make_hysing_rt0_solver(args.case, args.cpd, unit_scales=scales,
                                     planar_viscous_stress=args.planar_viscous_stress,
                                     canonical_material_units=args.canonical_material_units, formulation=args.formulation,
-                                    transport_reconstruction=args.transport_reconstruction)
+                                    transport_reconstruction=args.transport_reconstruction, pressure_refinement=args.pressure_refinement)
     samples = compare_hysing_trajectory(solver, reference["cases"][str(args.case)], args.end)
     report = dict(case=args.case, cells_per_diameter=args.cpd, requested_end_s=args.end,
                           unit_scales=vars(scales), source=reference["source"],
@@ -254,6 +271,8 @@ def main(argv=None):
                           accepted_steps=len(solver.history),
                           solver_time_s=solver.time * (scales.length_m / scales.velocity_m_s),
                           samples=samples)
+    if args.pressure_refinement is not None:
+        report["pressure_refinement"] = solver.refinement
     if args.formulation != "rt0_specific_clock":
         report["formulation"] = args.formulation
     if args.transport_reconstruction != "youngs":
