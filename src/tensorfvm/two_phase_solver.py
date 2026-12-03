@@ -817,13 +817,15 @@ class TwoPhaseSolver:
             self._link_densities = tuple(mixture_density(f, self.props.rho_liquid, self.props.rho_gas)
                                          for f in lengths)
 
-    def _projection_inverse_density(self):
+    def _projection_face_densities(self):
+        """Face masses defining both the MAC projection and its transpose."""
         if self.tp.pressure_link_width is not None:
-            return tuple(r.reciprocal() for r in self._link_densities)
+            return self._link_densities
         rho = self.rho_field
-        # A convex mixture of the positive phase densities is positive in any unit system.
-        return (2.0 / (rho[:, :-1]+rho[:, 1:]),
-                2.0 / (rho[:-1, :]+rho[1:, :]))
+        return .5*(rho[:, :-1]+rho[:, 1:]), .5*(rho[:-1]+rho[1:])
+
+    def _projection_inverse_density(self):
+        return tuple(r.reciprocal() for r in self._projection_face_densities())
 
     def set_alpha(self, alpha: torch.Tensor):
         """Set the volume fraction field and update properties."""
@@ -1878,9 +1880,7 @@ class TwoPhaseSolver:
             raise ValueError("weights must match the two staggered velocity shapes")
         if not torch.isfinite(weight_u).all() or not torch.isfinite(weight_v).all():
             raise ValueError("weights must be finite")
-        rho = self.rho_field
-        ru = .5*(rho[:, :-1]+rho[:, 1:])
-        rv = .5*(rho[:-1]+rho[1:])
+        ru, rv = self._projection_face_densities()
         u, v = torch.zeros_like(self.u), torch.zeros_like(self.v)
         u[:, 1:-1] = weight_u[:, 1:-1].to(u)/ru
         v[1:-1] = weight_v[1:-1].to(v)/rv

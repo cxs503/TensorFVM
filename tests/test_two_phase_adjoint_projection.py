@@ -4,17 +4,25 @@ import torch
 from tensorfvm.two_phase_solver import GridConfig, TwoPhaseConfig, TwoPhaseSolver
 
 
-def box():
+def box(width=None):
     mesh = GridConfig(nx=9, ny=13, length=1., height=2.)
     config = TwoPhaseConfig(enabled=True, top_atmosphere=False, sealed_pressure_gauge=True,
-                            warm_start_pressure=True, rho_liquid=1000., rho_gas=1.)
+                            warm_start_pressure=True, rho_liquid=1000., rho_gas=1.,
+                            vof_scheme="plic", pressure_link_width=width)
     solver = TwoPhaseSolver(mesh, config)
-    solver.set_alpha((torch.arange(9)[None, :]+torch.arange(13)[:, None] > 8).double())
+    if width is None:
+        solver.set_alpha((torch.arange(9)[None, :]+torch.arange(13)[:, None] > 8).double())
+    else:
+        solver.set_alpha((torch.arange(9)[None, :] + .7*torch.arange(13)[:, None] - 6.).double().clamp(0., 1.))
     return solver
 
 
-def test_transpose_reciprocity_for_a_density_jump_on_rectangular_cells():
-    s = box()
+@pytest.mark.parametrize("width", [None, 0., .5, 1.])
+def test_transpose_reciprocity_for_a_density_jump_on_rectangular_cells(width):
+    s = box(width)
+    if width is not None:
+        # The reciprocity check compares two independently terminated PCG solves.
+        s.tp.pressure_rtol = 1.e-12
     rng = torch.Generator().manual_seed(391)
     u, v, wu, wv = [torch.randn(f.shape, generator=rng, dtype=f.dtype) for f in (s.u, s.v, s.u, s.v)]
     u[:, [0, -1]], v[[0, -1]] = 0., 0.

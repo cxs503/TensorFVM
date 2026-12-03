@@ -46,3 +46,37 @@ The liquid contribution increases in magnitude by 0.001421 m/s between 32 and 64
 ```sh
 PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_hysing_force_balance.py --cpd 16 32 64 --interval 0 .245 --local-stress
 ```
+
+
+## Projecting force weights with interface-resolved pressure density
+
+Use both published circular bubbles at rest and keep the exact disk, PLIC material transport, conservative stress, harmonic vertex viscosity and nearest-frame height-parabola curvature. At release and at the following accepted step, measure each force's contribution to the gas-volume-weighted vertical acceleration in two ways. The forward method solves the pressure equation for each predictor term and averages its corrected acceleration. The transpose method solves once for the gas-speed weights, then takes a dot product with each unprojected term. A compatible projection has Pᵀ = M P M⁻¹ on free faces; both copies of M must use the pressure link's actual density. The momentum and viscous accelerations still use their own dual-volume masses. The continuum reference for gravity at rest is the independent circular two-fluid transmission potential with the sealed tank's wall conditions.
+
+| Case | Cells/diameter | Pressure link | Peak forward/transpose difference before (m/s²) | After (m/s²) | Computed gravity − potential at release (m/s²) |
+|---:|---:|---|---:|---:|---:|
+| 1 | 8 | arithmetic | 1.187e-11 | 1.187e-11 | -0.04276 |
+| 1 | 8 | 0.0 | 0.082927 | 4.8195e-11 | -0.041058 |
+| 1 | 8 | 0.5 | 0.079823 | 3.1204e-11 | -0.040946 |
+| 1 | 8 | 1.0 | 0.049765 | 2.3974e-11 | -0.038999 |
+| 1 | 16 | arithmetic | 1.4182e-11 | 1.4182e-11 | -0.017674 |
+| 1 | 16 | 0.0 | 0.059872 | 8.5615e-11 | -0.020826 |
+| 1 | 16 | 0.5 | 0.043097 | 6.5324e-11 | -0.019477 |
+| 1 | 16 | 1.0 | 0.023281 | 3.9134e-11 | -0.017419 |
+| 2 | 8 | arithmetic | 3.5908e-10 | 3.5908e-10 | -0.023868 |
+| 2 | 8 | 0.0 | 8.4774 | 3.2668e-10 | -0.037615 |
+| 2 | 8 | 0.5 | 3.0987 | 1.084e-10 | -0.02598 |
+| 2 | 8 | 1.0 | 0.63455 | 4.9062e-11 | -0.020728 |
+| 2 | 16 | arithmetic | 6.7117e-11 | 6.7117e-11 | -0.0056272 |
+| 2 | 16 | 0.0 | 8.3568 | 6.1452e-10 | -0.021091 |
+| 2 | 16 | 0.5 | 1.9457 | 2.2829e-10 | -0.0091344 |
+| 2 | 16 | 1.0 | 0.050353 | 2.174e-10 | -0.0053216 |
+
+Across the 32 accepted steps in this experiment, the largest single-term disagreement decreased from 8.4774 to 6.15 × 10⁻¹⁰ m/s². The largest corrected acceleration budget closure error was 3.18 × 10⁻¹⁰ m/s². The continuum gravity discrepancy in the last column includes grid and geometry error; an algebraically accurate transpose can still have a nonzero continuum discrepancy.
+
+[Corrected component and potential comparisons](artifacts/leg_hysing/plic_link_adjoint_after.json) · [Baseline with arithmetic transpose weights](artifacts/leg_hysing/plic_link_adjoint_before.json) · [Independent transmission potential](HYSING-INITIAL-BUOYANCY.md)
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python scripts/verify_hysing_link_adjoint.py --check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/plic_link_adjoint_after.json
+python -m pytest -q tests/test_two_phase_adjoint_projection.py tests/test_two_phase_projection_operator_matrix.py
+```
