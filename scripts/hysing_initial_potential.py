@@ -23,8 +23,8 @@ def exterior(x, y, nx, ny, width, modes, layers):
     return np.stack(values, axis=1), np.stack(derivatives, axis=1)
 
 
-def acceleration(width_diameters, density_ratio, gravity, modes=12, layers=8):
-    """Return circle-mean acceleration and boundary residuals in nondimensional units.
+def interior_solution(width_diameters, density_ratio, modes=12, layers=8):
+    """Solve for the exterior and regular interior harmonic potential coefficients.
 
     density_ratio is gas density divided by liquid density. The interface
     potentials are scaled by gravity times radius. Pressure continuity gives
@@ -46,6 +46,26 @@ def acceleration(width_diameters, density_ratio, gravity, modes=12, layers=8):
     rhs[0] = -(1.-density_ratio)
     coeff = np.linalg.solve(matrix, rhs)
     interior = (d_modes @ coeff)/k
+    return coeff, interior
+
+
+def interior_acceleration(x, y, interior, gravity):
+    """Acceleration at radius-scaled coordinates about the circular gas centre."""
+    z = np.asarray(x) + 1j*np.asarray(y)
+    k = np.arange(1, len(interior)+1)
+    derivative = (k*interior) * z[..., None]**(k-1)
+    ax = np.where(k % 2, derivative.imag, derivative.real).sum(axis=-1)
+    ay = np.where(k % 2, derivative.real, -derivative.imag).sum(axis=-1)
+    return gravity*np.stack((ax, ay), axis=-1)
+
+
+def acceleration(width_diameters, density_ratio, gravity, modes=12, layers=8):
+    """Disk-mean acceleration and off-grid transmission and wall residuals."""
+    coeff, interior = interior_solution(width_diameters, density_ratio, modes, layers)
+    width = 2.*width_diameters
+    centre = .5*width
+    k = np.arange(1, modes+1)
+    theta = np.arange(4*modes)*2.*np.pi/(4*modes)
     # Check the transmission conditions off the collocation grid as well.
     theta += np.pi/len(theta)
     c, s = np.cos(theta), np.sin(theta)
