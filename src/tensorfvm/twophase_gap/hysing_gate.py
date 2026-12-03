@@ -509,15 +509,31 @@ def bubble_metrics(alpha: torch.Tensor, dx: float, dy: float, *, vertical_face_v
     return metrics
 
 
-def compute_terminal_velocity(history: list[dict], window_frac: float = 0.25) -> float:
-    """Estimate terminal velocity as the mean centroid velocity over the last
-    fraction of the time series."""
+def compute_terminal_velocity(history: list[dict], window_frac: float = 0.25, *,
+                              window_duration: float | None = None) -> float:
+    """Mean centroid velocity over a final window.
+
+    Campaign histories default to a fraction of the sample count. Supply a
+    duration in the same units as history times for a physical-time window.
+    Its left endpoint is linearly interpolated between adjacent observations.
+    """
+    if window_duration is not None:
+        if not math.isfinite(window_duration) or window_duration <= 0 or len(history) < 2:
+            raise ValueError("a duration window requires positive duration and at least two observations")
+        time = np.asarray([row["time"] for row in history])
+        height = np.asarray([row["yc"] for row in history])
+        start = time[-1] - window_duration
+        if (not np.isfinite(time).all() or not np.isfinite(height).all()
+                or not np.all(np.diff(time) > 0) or not time[0] <= start < time[-1]):
+            raise ValueError("duration window must be covered by a finite, strictly increasing history")
+        return float((height[-1] - np.interp(start, time, height)) / window_duration)
+
     if len(history) < 4:
         return 0.0
     n_window = max(2, int(len(history) * window_frac))
     window = history[-n_window:]
     dt = window[-1]["time"] - window[0]["time"]
-    if dt < 1e-12:
+    if dt <= 0.0:
         return 0.0
     dy = window[-1]["yc"] - window[0]["yc"]
     return dy / dt

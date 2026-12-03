@@ -2405,3 +2405,16 @@ def test_reflected_mac_faces_have_one_centreline_face_and_correct_parity():
     assert torch.equal(vt[:, 2:], v.flip((1,)))
     with pytest.raises(ValueError, match="symmetry plane"):
         reflect_hysing_half_fields(alpha, u+1, v)
+
+
+def test_centroid_velocity_window_in_physical_time():
+    history = [dict(time=t, yc=y) for t, y in [(0., 0.), (1., 1.), (2., 3.), (4., 9.)]]
+    # Start at 1.5, halfway between observations with heights 1 and 3.
+    assert compute_terminal_velocity(history, window_duration=2.5) == pytest.approx(2.8)
+    refined = history[:2]+[dict(time=1.25, yc=1.5)]+history[2:]
+    assert compute_terminal_velocity(refined, window_duration=2.5) == pytest.approx(2.8)
+    for invalid in (0., -1., 5., float("nan")):
+        with pytest.raises(ValueError):
+            compute_terminal_velocity(history, window_duration=invalid)
+    scaled = [dict(time=r["time"]/2.**48, yc=r["yc"]) for r in history]
+    assert compute_terminal_velocity(scaled)/2.**48 == compute_terminal_velocity(history)
