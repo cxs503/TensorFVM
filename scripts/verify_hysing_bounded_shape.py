@@ -20,7 +20,7 @@ def measure(directory, cells, model, *, relative_momentum=False, transport_recon
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path)
-    parser.add_argument("--transport-reconstruction", choices=("youngs", "elvira"), default="youngs")
+    parser.add_argument("--transport-reconstruction", choices=("youngs", "elvira", "lvira"), default="youngs")
     parser.add_argument("--compare-shape-reconstructions", action="store_true",
                         help="also integrate the terminal polygon overlap using ELVIRA normals")
     parser.add_argument("--include-terminal-field", action="store_true",

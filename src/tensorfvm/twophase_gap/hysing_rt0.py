@@ -174,7 +174,7 @@ RT0_PRESSURE_TRIALS = {
 
 
 def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None, planar_viscous_stress=False,
-                           canonical_material_units=False, formulation="rt0_specific_clock"):
+                           canonical_material_units=False, formulation="rt0_specific_clock", transport_reconstruction="youngs"):
     """Construct the verified CPU Hysing configuration in SI or supplied computational units.
 
     The initial gas disc is integrated geometrically. By default material momentum is
@@ -186,6 +186,8 @@ def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None,
     increment. rt0_capillary and rt0_matched_capillary apply capillary face work
     with ELVIRA and transport-matched pressure normals respectively. These
     three formulations use the original material momentum and explicit stress.
+    transport_reconstruction selects the Youngs, ELVIRA or LVIRA PLIC normal.
+    Matched capillary pressure uses the selected transport normal as well.
     """
     relative = formulation == "rt0_specific_clock"
     if not relative and formulation not in RT0_PRESSURE_TRIALS:
@@ -200,7 +202,7 @@ def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None,
         case_number, cells_per_diameter, "plic", solver_type=partial(factory, planar_viscous_stress=planar_viscous_stress),
         exact_disc=True, material_momentum=True, relative_material_momentum=relative,
         conservative_stress=True, harmonic_vertex=True, curvature="height_parabola",
-        unit_scales=unit_scales,
+        unit_scales=unit_scales, reconstruction=transport_reconstruction,
     )
 
 
@@ -220,6 +222,8 @@ def main(argv=None):
     parser.add_argument("--end", type=float, default=3., help="last requested physical sample time (s)")
     parser.add_argument("--length-unit", type=float, default=1.)
     parser.add_argument("--velocity-unit", type=float, default=1.)
+    parser.add_argument("--transport-reconstruction", choices=("youngs", "elvira", "lvira"), default="youngs",
+                        help="method used to reconstruct transported phase fractions")
     parser.add_argument("--formulation", choices=("rt0_specific_clock", *RT0_PRESSURE_TRIALS),
                         default="rt0_specific_clock", help="select a verified trajectory formulation")
     parser.add_argument("--planar-viscous-stress", action="store_true", help="reconstruct planar traction viscosities")
@@ -236,7 +240,8 @@ def main(argv=None):
     reference = json.loads(raw)
     solver = make_hysing_rt0_solver(args.case, args.cpd, unit_scales=scales,
                                     planar_viscous_stress=args.planar_viscous_stress,
-                                    canonical_material_units=args.canonical_material_units, formulation=args.formulation)
+                                    canonical_material_units=args.canonical_material_units, formulation=args.formulation,
+                                    transport_reconstruction=args.transport_reconstruction)
     samples = compare_hysing_trajectory(solver, reference["cases"][str(args.case)], args.end)
     report = dict(case=args.case, cells_per_diameter=args.cpd, requested_end_s=args.end,
                           unit_scales=vars(scales), source=reference["source"],
@@ -246,6 +251,8 @@ def main(argv=None):
                           samples=samples)
     if args.formulation != "rt0_specific_clock":
         report["formulation"] = args.formulation
+    if args.transport_reconstruction != "youngs":
+        report["transport_reconstruction"] = args.transport_reconstruction
     if args.canonical_material_units:
         report["canonical_material_units"] = True
     if args.planar_viscous_stress:
