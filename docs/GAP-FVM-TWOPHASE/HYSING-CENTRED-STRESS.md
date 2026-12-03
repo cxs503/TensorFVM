@@ -120,6 +120,13 @@ from 6.580 to 6.568 mm/s for carried moments. All six terminal contour
 comparisons worsen. The breakup experiment uses a different curvature
 model and initialization from the full trajectories.
 
+At 32 cells per diameter the matched breakup window spans 119 steps.
+Switching from backward Euler to SDIRK2 increases the rise-speed envelope
+RMS from 1.934 to 1.979 mm/s for native PLIC and from 0.843 to 0.965 mm/s
+for carried moments. Native PLIC improves two of the three terminal contour
+area errors, while carried moments increases all three. The small speed
+gains at 16 cells therefore do not persist under refinement.
+
 At 32 cells per diameter, Case 2 requires 20.7% more viscous CG iterations
 with SDIRK2. Height MAE rises by 0.358 mm and speed MAE by 0.117 mm/s.
 For Case 1 the speed MAE falls by only 0.004 mm/s while the height error
