@@ -60,3 +60,33 @@ python scripts/verify_hysing_late_drainage.py "$LETHE" --cpd 16 32 64 --pressure
 ```
 
 The [directional momentum comparison](HYSING-COUNTERFLOW-MOMENTUM.md) tests how opposing phase transfers on these faces carry tangential momentum.
+
+## Evolving replay with a bicubic stream function
+
+Hysing Case 2 starts from rest and uses exact disk/cell intersections. Evolve a single fine state through the first accepted step at or after 2.4 s (2.400317321 s at 16 cells/diameter and 2.400115269 s at 32), then copy it for each replay through 2.5 s. Restrict the fine phase by cell-area averages and the fine normal speed by face-length averages. The coarse phase uses split PLIC, conservative bounds and directional compression. At each step the coarse velocity is the face mean, a limited half-face estimate, the two integrated half-face speeds of a bicubic stream function, or the actual pair of fine face speeds. For the spline, remove the coarse divergence residual using the sealed-box Neumann projection before interpolation. The full fine solutions and their accepted time steps match across all four replays.
+
+The skirt is the region below y = 13/16 m. Excess is coarse skirt gas area minus the restricted fine gas area. Jaccard is the PLIC intersection area divided by the union area, using the common coarse grid. Restarting the coarse phase from the restricted fine field every step gives the local transfer error. Subtracting that transfer from the continuously evolved coarse result gives the effect of accumulated phase-state differences.
+
+| Fine → coarse cells/diameter | Speed profile | Steps | Skirt excess (cm²) | Skirt Jaccard | Local transfer error (cm²) | Accumulated state error (cm²) |
+|---|---|---:|---:|---:|---:|---:|
+| 16 → 8 | mean | 101 | +0.35376 | 0.623240 | -0.71060 | +1.06436 |
+| 16 → 8 | limited | 101 | -0.13346 | 0.678891 | -0.77667 | +0.64321 |
+| 16 → 8 | bicubic | 101 | +1.51948 | 0.705431 | +0.35811 | +1.16136 |
+| 16 → 8 | fine_pair | 101 | -1.55397 | 0.699483 | -1.98509 | +0.43113 |
+| 32 → 16 | mean | 400 | -3.81220 | 0.205774 | -5.69412 | +1.88191 |
+| 32 → 16 | limited | 400 | -3.81220 | 0.194531 | -5.81528 | +2.00307 |
+| 32 → 16 | bicubic | 400 | -3.81220 | 0.193839 | -5.94292 | +2.13072 |
+| 32 → 16 | fine_pair | 400 | -3.81220 | 0.191919 | -6.18504 | +2.37284 |
+
+The maximum discrepancy between the two transfer contributions and the measured terminal excess is 2.502e-16 m². At 16 → 8 the bicubic profile improves geometric overlap over the limited profile while increasing the absolute skirt area discrepancy. The restricted fine calculation supplies a matched numerical reference. Published physical comparisons are recorded in the [four-grid Hysing benchmark](HYSING-FULL-BREAKUP-GRIDS.md).
+
+```sh
+python -m pip install -e '.[amg]' pytest
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+for n in 16 32; do
+  python scripts/verify_hysing_restricted_transport.py --cpd "$n" --exact-disc --split-error --compare-profiles
+done
+python -m pytest -q tests/test_hysing_restricted_transport.py tests/test_mac_stream_function.py tests/test_vof_plic_interface.py
+```
+
+[Eight matched replays, local and accumulated contributions and gas inventories](artifacts/leg_hysing/restricted_skirt_spline_evolving.json)
