@@ -271,6 +271,7 @@ class TwoPhaseConfig:
     #: Fit a common spatial gradient when reconstructing bounded phase velocities.
     material_affine_background: bool = False
     pressure_parallel_paths: bool = False
+    pressure_face_flux_matvec: bool = False  # assemble sealed pressure residuals from face jumps
 
     @property
     def uses_plic_momentum(self):
@@ -359,6 +360,8 @@ class TwoPhaseConfig:
             raise ValueError("material mass-fraction RMS floor must lie in [0, 1]")
         if self.material_fraction_rms_floor and self.momentum_advection_scheme != "plic_material_fct":
             raise ValueError("mass-fraction RMS floor requires material momentum")
+        if self.pressure_face_flux_matvec and not self.sealed_pressure_gauge:
+            raise ValueError("pressure_face_flux_matvec requires a sealed pressure gauge")
         if self.pressure_parallel_paths and self.pressure_link_width is None:
             raise ValueError("parallel pressure paths require a pressure-link width")
         if self.pressure_link_width is not None and not 0. <= self.pressure_link_width <= 1.:
@@ -1722,6 +1725,18 @@ class TwoPhaseSolver:
         self._uniform_amg_cache = (diag, east, north, gauge, cycle)
         return cycle
 
+    @staticmethod
+    def _sealed_pressure_flux_sum(q, east, north):
+        """Accumulate each interior conductance times its pressure jump on both cells."""
+        flux_x = east * (q[:, :-1] - q[:, 1:])
+        flux_y = north * (q[:-1, :] - q[1:, :])
+        result = torch.zeros_like(q)
+        result[:, :-1] += flux_x
+        result[:, 1:] -= flux_x
+        result[:-1, :] += flux_y
+        result[1:, :] -= flux_y
+        return result
+
     def _projection_pressure(self, u_star, v_star, dt):
         """Chorin projection pressure solve for variable-density flow.
 
@@ -1803,7 +1818,10 @@ class TwoPhaseSolver:
         gauge_weight = diag.mean() if self.tp.sealed_pressure_gauge else None
 
         def matvec_proj(q):
-            result = diag * q - self._neighbor_sum(q, coeffs_proj)
+            if self.tp.pressure_face_flux_matvec:
+                result = self._sealed_pressure_flux_sum(q, ce, cn)
+            else:
+                result = diag * q - self._neighbor_sum(q, coeffs_proj)
             # A rank-one term fixes the constant mode while preserving the
             # Neumann operator on every zero-mean pressure field.
             if gauge_weight is not None:
