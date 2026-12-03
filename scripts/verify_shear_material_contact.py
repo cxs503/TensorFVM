@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 
 import numpy as np
 import torch
@@ -20,7 +21,9 @@ else:
     from verify_plic_moment_shear import sheared_reference
 
 
-def run(cells, axis, density_ratio, opposed):
+def run(cells, axis, density_ratio, opposed, *, velocity_unit=1.):
+    if not math.isfinite(velocity_unit) or velocity_unit <= 0.:
+        raise ValueError("velocity unit must be finite and positive")
     direction, width = (2, -1), 0.25 * cells
     area, moments, _ = reference(cells, direction, width, (0.0, 0.0))
     edges = (
@@ -47,7 +50,7 @@ def run(cells, axis, density_ratio, opposed):
         # Fixed material velocities in m/s, weighted with their dual-cell mass.
         return (0.75 * f - 0.25 * density_ratio * (1.0 - f)) / (
             f + density_ratio * (1.0 - f)
-        )
+        ) / velocity_unit
 
     components = []
     for component in (0, 1):
@@ -74,7 +77,7 @@ def run(cells, axis, density_ratio, opposed):
             density_ratio,
             forward=forward,
         )
-        error = previous + inc - target
+        error = (previous + inc - target) * velocity_unit
         periodic = periodic_phase_increment(
             field, component, area, moved, gas, liquid, 1.0, density_ratio, forward
         )
@@ -82,7 +85,7 @@ def run(cells, axis, density_ratio, opposed):
             0.5 * (exact.select(component, 0) + exact.select(component, -1))
         ).unsqueeze(component)
         periodic_target = torch.cat((seam, target, seam), dim=component)
-        periodic_error = field + periodic - periodic_target
+        periodic_error = (field + periodic - periodic_target) * velocity_unit
         components.append(
             dict(
                 component=component,
@@ -94,6 +97,7 @@ def run(cells, axis, density_ratio, opposed):
             )
         )
     return dict(
+        **({"velocity_unit_m_s": velocity_unit} if velocity_unit != 1. else {}),
         cells=cells,
         shear_axis=axis,
         liquid_to_gas_density=density_ratio,
@@ -106,11 +110,12 @@ def run(cells, axis, density_ratio, opposed):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--cells", type=int, nargs="+", default=[16, 32])
+    p.add_argument("--velocity-unit", type=float, default=1., help="SI m/s per computational velocity unit")
     args = p.parse_args()
     print(
         json.dumps(
             [
-                run(n, a, r, o)
+                run(n, a, r, o, velocity_unit=args.velocity_unit)
                 for n in args.cells
                 for a in (0, 1)
                 for r in (1.0, 1000.0)

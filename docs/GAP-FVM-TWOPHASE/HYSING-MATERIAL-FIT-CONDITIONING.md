@@ -62,3 +62,35 @@ done
 ```
 
 A numeric gate failure returns exit code 1 and preserves the report for the reference comparison.
+
+
+## Periodic shear-contact regression for the velocity envelope
+
+A periodic gas band crosses a 16 × 16 grid. The transported marker velocities are +0.75 m/s in the gas and −0.25 m/s in the liquid. The verification driver intersects the independently sheared band with the grid and averages the two material momenta over each staggered dual cell. Hold the dimensionless geometric displacement and fluxes fixed. Represent the same marker velocities in m/s and in units of 2¹²⁰ m/s. This deliberately large, exactly representable base isolates the dimensions of the bound on the extrapolated velocities.
+
+The former limiter imposed a dimensionless machine-epsilon-squared floor on a velocity difference. The production limiter now divides the available margin by the excursion only when the unconstrained extrapolation crosses its velocity bound. In the table, each maximum covers both periodic staggered components and includes the seam.
+
+| Shear axis | Density ratio | Profile | Old max velocity error (m/s) | Corrected max velocity error (m/s) |
+|---:|---:|---|---:|---:|
+| 0 | 1 | sine | 0.0544659 | 8.32667e-16 |
+| 0 | 1 | opposed | 0.0989775 | 8.88178e-16 |
+| 0 | 1000 | sine | 0.72937 | 1.11133e-13 |
+| 0 | 1000 | opposed | 0.828087 | 3.63598e-15 |
+| 1 | 1 | sine | 0.1368 | 7.21645e-16 |
+| 1 | 1 | opposed | 0.0829567 | 8.32667e-16 |
+| 1 | 1000 | sine | 0.904592 | 2.22045e-13 |
+| 1 | 1000 | opposed | 0.145862 | 2.7478e-15 |
+
+All eight restored records equal the native SI control, including the geometric fraction errors. Physical validation of a rising bubble additionally requires the trajectory and reference comparisons in [the Hysing units study](HYSING-OBSERVABLE-UNITS.md).
+
+[Former limiter](artifacts/leg_hysing/contact-unit-limiter-before.json) · [Corrected limiter](artifacts/leg_hysing/contact-unit-limiter-after.json) · [SI control](artifacts/leg_hysing/contact-unit-limiter-si.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+python scripts/verify_shear_material_contact.py --cells 16 --velocity-unit 1.329227995784916e36 | diff "$d/contact-unit-limiter-after.json" -
+python scripts/verify_shear_material_contact.py --cells 16 | diff "$d/contact-unit-limiter-si.json" -
+python -m pytest -q tests/test_dual_momentum_flux.py
+```
+
+The pre-fix data used the same verification driver with the material transport module from commit `070b61e35dceefd6943287bbba5efc4e6ac3442d`.
