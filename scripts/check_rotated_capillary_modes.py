@@ -12,12 +12,22 @@ def close(value, reference):
         raise ValueError(f"{value} differs from {reference}")
 
 
-def check(rows):
-    expected = json.loads(ARCHIVE.read_text())
-    key = lambda r: (r["cells_per_diameter"], r["angle_deg"])
-    if sorted(map(key, rows)) != sorted(map(key, expected)):
+def case_key(row):
+    return row["box_diameters"], row["cells_per_diameter"], row["angle_deg"]
+
+
+def check(rows, archive=ARCHIVE):
+    expected = json.loads(archive.read_text())
+    keys = list(map(case_key, expected))
+    if not keys or len(set(keys)) != len(keys):
+        raise ValueError("Empty or ambiguous reference sweep")
+    if sorted(map(case_key, rows)) != sorted(keys):
         raise ValueError("Incomplete or duplicate angular sweep")
-    for r, baseline in zip(sorted(rows, key=key), sorted(expected, key=key)):
+    for r, baseline in zip(sorted(rows, key=case_key), sorted(expected, key=case_key)):
+        for field in ("curvature", "steps", "log_axis_stretch", "radius_m", "sigma_N_m",
+                      "density_inside_kg_m3", "density_outside_kg_m3"):
+            if r[field] != baseline[field]:
+                raise ValueError(f"Different {field} for case {case_key(r)}")
         period = 2 * math.pi * math.sqrt((r["density_inside_kg_m3"] + r["density_outside_kg_m3"])
                                          * r["radius_m"]**3 / (6 * r["sigma_N_m"]))
         close(r["analytic_period_s"], period)
@@ -45,6 +55,7 @@ def check(rows):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("files", nargs="+", type=Path)
+    parser.add_argument("--archive", type=Path, default=ARCHIVE)
     args = parser.parse_args()
-    check([row for path in args.files for row in json.loads(path.read_text())])
-    print("Verified both components, crossings and linear reference for six oscillations.")
+    check([row for path in args.files for row in json.loads(path.read_text())], args.archive)
+    print("Verified both components, crossings and linear reference for the archived sweep.")

@@ -64,3 +64,30 @@ python scripts/verify_capillary_drop_oscillation.py --cpd 8 16 --curvature heigh
 python scripts/check_rotated_capillary_modes.py /tmp/modes.json
 python -m pytest -q tests/test_rotated_ellipse_geometry.py
 ```
+
+## Separate grid refinement from wall distance
+
+Starting with 16 cells per diameter in a sealed square four diameters wide, change one setting at a time. Use 24 cells per diameter at fixed width, or keep 16 cells per diameter and expand the width to six diameters. Use the same surface tension, densities, deformation, directional moment observable and stability policy. Spatial refinement also changes the stable time step. The reference is the small-amplitude unbounded two-fluid mode.
+
+| Cells / diameter | Width / diameter | Angle (°) | Crossings | Period error | Aligned RMS discrepancy | Peak normalised transverse magnitude |
+|---:|---:|---:|---:|---:|---:|---:|
+| 16 | 4 | 0 | 2 | +4.352% | 0.1430 | 2.574e-14 |
+| 16 | 4 | 22.5 | 2 | +5.897% | 0.1310 | 0.11154 |
+| 16 | 4 | 45 | 2 | +9.090% | 0.1694 | 0.0002779 |
+| 24 | 4 | 0 | 2 | +2.811% | 0.0991 | 1.7483e-14 |
+| 24 | 4 | 22.5 | 2 | +5.361% | 0.1191 | 0.030109 |
+| 24 | 4 | 45 | 2 | +3.121% | 0.0888 | 6.6995e-05 |
+| 16 | 6 | 0 | 2 | +4.243% | 0.1405 | 6.6648e-15 |
+| 16 | 6 | 22.5 | 2 | +5.746% | 0.1274 | 0.11315 |
+| 16 | 6 | 45 | 2 | +8.900% | 0.1653 | 0.00035857 |
+
+Each aligned RMS uses the 24 sampled phases of one analytic period. The transverse maximum uses the same phases. Comparison with the 16-cell four-diameter control separates domain width sensitivity from the joint mesh/time refinement; these checks do not measure a spatial convergence order.
+
+[Additional mesh and domain histories](artifacts/leg_hysing/rotated_capillary_controls.json) · [Original four-diameter controls](artifacts/leg_hysing/rotated_capillary_modes.json)
+
+```sh
+export PYTHONPATH=.:src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_capillary_drop_oscillation.py --cpd 24 --curvature height_facet --angle-deg 0 22.5 45 > /tmp/drop24.json
+python scripts/verify_capillary_drop_oscillation.py --cpd 16 --box-diameters 6 --curvature height_facet --angle-deg 0 22.5 45 > /tmp/dropwide.json
+python scripts/check_rotated_capillary_modes.py /tmp/drop24.json /tmp/dropwide.json --archive docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/rotated_capillary_controls.json
+```
