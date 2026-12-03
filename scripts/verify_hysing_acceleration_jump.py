@@ -48,6 +48,19 @@ def check_transmission():
     return records
 
 
+def native_traces(case, n, width, parallel, bound, normal, dt):
+    solver = make_hysing_solver(case, n, 'plic', exact_disc=True, surface_tension=False,
+                                material_momentum=True, conservative_stress=True,
+                                harmonic_vertex=True, pressure_preconditioner='amg',
+                                pressure_link_width=width, pressure_parallel_paths=parallel,
+                                pressure_link_energy_bound=bound)
+    initial = solver.alpha.clone()
+    solver.step(dt)
+    if not solver.cg_diagnostics['converged'] or (solver.alpha != initial).any():
+        raise ValueError("pressure impulse requires converged projection and frozen phase fractions")
+    return traces(solver, normal, dt)
+
+
 def measure(cells, angles):
     theta = (np.arange(angles) + .5)*2*np.pi/angles
     normal = np.stack([np.cos(theta), np.sin(theta)], axis=-1)
@@ -64,16 +77,7 @@ def measure(cells, angles):
             for label, width, parallel, bound in (
                     ("arithmetic", None, False, None), ("series", 1., False, None),
                     ("parallel", 1., True, None), ("limited_parallel", 1., True, 1.25)):
-                solver = make_hysing_solver(case, n, 'plic', exact_disc=True, surface_tension=False,
-                                            material_momentum=True, conservative_stress=True,
-                                            harmonic_vertex=True, pressure_preconditioner='amg',
-                                            pressure_link_width=width, pressure_parallel_paths=parallel,
-                                            pressure_link_energy_bound=bound)
-                initial = solver.alpha.clone()
-                solver.step(dt)
-                if not solver.cg_diagnostics['converged'] or (solver.alpha != initial).any():
-                    raise ValueError("pressure impulse requires converged projection and frozen phase fractions")
-                gas, liquid = traces(solver, normal, dt)
+                gas, liquid = native_traces(case, n, width, parallel, bound, normal, dt)
                 jump = gas - liquid
                 def rms(v):
                     return float(np.sqrt(np.mean(v**2)))

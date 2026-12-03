@@ -1,0 +1,816 @@
+{
+  "units": "m/s\u00b2",
+  "angular_points": 256,
+  "exterior_checks": [
+    {
+      "case": 1,
+      "max_image_check_m_s2": 1.5839890163404924e-13
+    },
+    {
+      "case": 2,
+      "max_image_check_m_s2": 3.107080565056819e-13
+    }
+  ],
+  "rows": [
+    {
+      "case": 1,
+      "cells": 8,
+      "rule": "arithmetic",
+      "radial_extrapolation": {
+        "normal": 0.15487839858125246,
+        "tangent": 0.15496218619591892
+      },
+      "mac_interpolation": {
+        "normal": 0.005396939557015105,
+        "tangent": 0.005195926080591945
+      },
+      "combined_sampling": {
+        "normal": 0.15586511874626885,
+        "tangent": 0.15449785332173976
+      },
+      "native_field": {
+        "normal": 0.12043098868484653,
+        "tangent": 0.1093243003141037
+      },
+      "total": {
+        "normal": 0.2676668207505484,
+        "tangent": 0.08721973537525665
+      }
+    },
+    {
+      "case": 1,
+      "cells": 8,
+      "rule": "series",
+      "radial_extrapolation": {
+        "normal": 0.15487839858125246,
+        "tangent": 0.15496218619591892
+      },
+      "mac_interpolation": {
+        "normal": 0.005396939557015105,
+        "tangent": 0.005195926080591945
+      },
+      "combined_sampling": {
+        "normal": 0.15586511874626885,
+        "tangent": 0.15449785332173976
+      },
+      "native_field": {
+        "normal": 0.09809736770292679,
+        "tangent": 0.08618908083801932
+      },
+      "total": {
+        "normal": 0.24793079674524376,
+        "tangent": 0.10010772273040557
+      }
+    },
+    {
+      "case": 1,
+      "cells": 8,
+      "rule": "parallel",
+      "radial_extrapolation": {
+        "normal": 0.15487839858125246,
+        "tangent": 0.15496218619591892
+      },
+      "mac_interpolation": {
+        "normal": 0.005396939557015105,
+        "tangent": 0.005195926080591945
+      },
+      "combined_sampling": {
+        "normal": 0.15586511874626885,
+        "tangent": 0.15449785332173976
+      },
+      "native_field": {
+        "normal": 0.054419084346582686,
+        "tangent": 0.05391405008543591
+      },
+      "total": {
+        "normal": 0.19865821700233746,
+        "tangent": 0.11563179207875374
+      }
+    },
+    {
+      "case": 1,
+      "cells": 8,
+      "rule": "limited_parallel",
+      "radial_extrapolation": {
+        "normal": 0.15487839858125246,
+        "tangent": 0.15496218619591892
+      },
+      "mac_interpolation": {
+        "normal": 0.005396939557015105,
+        "tangent": 0.005195926080591945
+      },
+      "combined_sampling": {
+        "normal": 0.15586511874626885,
+        "tangent": 0.15449785332173976
+      },
+      "native_field": {
+        "normal": 0.07034556173382832,
+        "tangent": 0.06012322099803495
+      },
+      "total": {
+        "normal": 0.2113870084514599,
+        "tangent": 0.10902475875564671
+      }
+    },
+    {
+      "case": 1,
+      "cells": 16,
+      "rule": "arithmetic",
+      "radial_extrapolation": {
+        "normal": 0.06673154551676272,
+        "tangent": 0.06678075481385501
+      },
+      "mac_interpolation": {
+        "normal": 0.003260868227498712,
+        "tangent": 0.003142266132691307
+      },
+      "combined_sampling": {
+        "normal": 0.0671554884249927,
+        "tangent": 0.06671547063726038
+      },
+      "native_field": {
+        "normal": 0.077773238941626,
+        "tangent": 0.07165513981812607
+      },
+      "total": {
+        "normal": 0.13396153343887127,
+        "tangent": 0.05704523371129464
+      }
+    },
+    {
+      "case": 1,
+      "cells": 16,
+      "rule": "series",
+      "radial_extrapolation": {
+        "normal": 0.06673154551676272,
+        "tangent": 0.06678075481385501
+      },
+      "mac_interpolation": {
+        "normal": 0.003260868227498712,
+        "tangent": 0.003142266132691307
+      },
+      "combined_sampling": {
+        "normal": 0.0671554884249927,
+        "tangent": 0.06671547063726038
+      },
+      "native_field": {
+        "normal": 0.05985222343507739,
+        "tangent": 0.05588737369023612
+      },
+      "total": {
+        "normal": 0.11841284161660258,
+        "tangent": 0.053532550505639584
+      }
+    },
+    {
+      "case": 1,
+      "cells": 16,
+      "rule": "parallel",
+      "radial_extrapolation": {
+        "normal": 0.06673154551676272,
+        "tangent": 0.06678075481385501
+      },
+      "mac_interpolation": {
+        "normal": 0.003260868227498712,
+        "tangent": 0.003142266132691307
+      },
+      "combined_sampling": {
+        "normal": 0.0671554884249927,
+        "tangent": 0.06671547063726038
+      },
+      "native_field": {
+        "normal": 0.047783754386666835,
+        "tangent": 0.0366787746208264
+      },
+      "total": {
+        "normal": 0.09725275549687833,
+        "tangent": 0.05346857301628843
+      }
+    },
+    {
+      "case": 1,
+      "cells": 16,
+      "rule": "limited_parallel",
+      "radial_extrapolation": {
+        "normal": 0.06673154551676272,
+        "tangent": 0.06678075481385501
+      },
+      "mac_interpolation": {
+        "normal": 0.003260868227498712,
+        "tangent": 0.003142266132691307
+      },
+      "combined_sampling": {
+        "normal": 0.0671554884249927,
+        "tangent": 0.06671547063726038
+      },
+      "native_field": {
+        "normal": 0.0592863626336801,
+        "tangent": 0.04882718126261703
+      },
+      "total": {
+        "normal": 0.11116596825779197,
+        "tangent": 0.05414183739735326
+      }
+    },
+    {
+      "case": 1,
+      "cells": 32,
+      "rule": "arithmetic",
+      "radial_extrapolation": {
+        "normal": 0.02319907796661275,
+        "tangent": 0.02321792301899028
+      },
+      "mac_interpolation": {
+        "normal": 0.001084520620441023,
+        "tangent": 0.0009910452049133084
+      },
+      "combined_sampling": {
+        "normal": 0.023316909477131793,
+        "tangent": 0.023188604127182523
+      },
+      "native_field": {
+        "normal": 0.05285130417752398,
+        "tangent": 0.04763732458319853
+      },
+      "total": {
+        "normal": 0.0680607223247118,
+        "tangent": 0.04132037483777954
+      }
+    },
+    {
+      "case": 1,
+      "cells": 32,
+      "rule": "series",
+      "radial_extrapolation": {
+        "normal": 0.02319907796661275,
+        "tangent": 0.02321792301899028
+      },
+      "mac_interpolation": {
+        "normal": 0.001084520620441023,
+        "tangent": 0.0009910452049133084
+      },
+      "combined_sampling": {
+        "normal": 0.023316909477131793,
+        "tangent": 0.023188604127182523
+      },
+      "native_field": {
+        "normal": 0.046853535381296794,
+        "tangent": 0.04382301612903764
+      },
+      "total": {
+        "normal": 0.06115648550041951,
+        "tangent": 0.04088362176391887
+      }
+    },
+    {
+      "case": 1,
+      "cells": 32,
+      "rule": "parallel",
+      "radial_extrapolation": {
+        "normal": 0.02319907796661275,
+        "tangent": 0.02321792301899028
+      },
+      "mac_interpolation": {
+        "normal": 0.001084520620441023,
+        "tangent": 0.0009910452049133084
+      },
+      "combined_sampling": {
+        "normal": 0.023316909477131793,
+        "tangent": 0.023188604127182523
+      },
+      "native_field": {
+        "normal": 0.034320461723098605,
+        "tangent": 0.0267508164112811
+      },
+      "total": {
+        "normal": 0.04696383912581812,
+        "tangent": 0.02586760140520587
+      }
+    },
+    {
+      "case": 1,
+      "cells": 32,
+      "rule": "limited_parallel",
+      "radial_extrapolation": {
+        "normal": 0.02319907796661275,
+        "tangent": 0.02321792301899028
+      },
+      "mac_interpolation": {
+        "normal": 0.001084520620441023,
+        "tangent": 0.0009910452049133084
+      },
+      "combined_sampling": {
+        "normal": 0.023316909477131793,
+        "tangent": 0.023188604127182523
+      },
+      "native_field": {
+        "normal": 0.04106514625753025,
+        "tangent": 0.03784912390905056
+      },
+      "total": {
+        "normal": 0.05405064279467564,
+        "tangent": 0.03590816298290794
+      }
+    },
+    {
+      "case": 1,
+      "cells": 64,
+      "rule": "arithmetic",
+      "radial_extrapolation": {
+        "normal": 0.006972751962110599,
+        "tangent": 0.006978682944831353
+      },
+      "mac_interpolation": {
+        "normal": 0.0004055666434153428,
+        "tangent": 0.0003910848513836098
+      },
+      "combined_sampling": {
+        "normal": 0.0070071165050280965,
+        "tangent": 0.006990811302102869
+      },
+      "native_field": {
+        "normal": 0.04481081550505548,
+        "tangent": 0.04046148487574169
+      },
+      "total": {
+        "normal": 0.047459068963712187,
+        "tangent": 0.03877403577266751
+      }
+    },
+    {
+      "case": 1,
+      "cells": 64,
+      "rule": "series",
+      "radial_extrapolation": {
+        "normal": 0.006972751962110599,
+        "tangent": 0.006978682944831353
+      },
+      "mac_interpolation": {
+        "normal": 0.0004055666434153428,
+        "tangent": 0.0003910848513836098
+      },
+      "combined_sampling": {
+        "normal": 0.0070071165050280965,
+        "tangent": 0.006990811302102869
+      },
+      "native_field": {
+        "normal": 0.04143608900222739,
+        "tangent": 0.03782727920290902
+      },
+      "total": {
+        "normal": 0.04395970419132386,
+        "tangent": 0.03699761534183483
+      }
+    },
+    {
+      "case": 1,
+      "cells": 64,
+      "rule": "parallel",
+      "radial_extrapolation": {
+        "normal": 0.006972751962110599,
+        "tangent": 0.006978682944831353
+      },
+      "mac_interpolation": {
+        "normal": 0.0004055666434153428,
+        "tangent": 0.0003910848513836098
+      },
+      "combined_sampling": {
+        "normal": 0.0070071165050280965,
+        "tangent": 0.006990811302102869
+      },
+      "native_field": {
+        "normal": 0.029483393777432924,
+        "tangent": 0.02113825294429227
+      },
+      "total": {
+        "normal": 0.03165089736522085,
+        "tangent": 0.020445107734732217
+      }
+    },
+    {
+      "case": 1,
+      "cells": 64,
+      "rule": "limited_parallel",
+      "radial_extrapolation": {
+        "normal": 0.006972751962110599,
+        "tangent": 0.006978682944831353
+      },
+      "mac_interpolation": {
+        "normal": 0.0004055666434153428,
+        "tangent": 0.0003910848513836098
+      },
+      "combined_sampling": {
+        "normal": 0.0070071165050280965,
+        "tangent": 0.006990811302102869
+      },
+      "native_field": {
+        "normal": 0.03233224127257231,
+        "tangent": 0.031901185708184135
+      },
+      "total": {
+        "normal": 0.0347527538635542,
+        "tangent": 0.03106694411067242
+      }
+    },
+    {
+      "case": 2,
+      "cells": 8,
+      "rule": "arithmetic",
+      "radial_extrapolation": {
+        "normal": 0.18303109279435043,
+        "tangent": 0.18321697525514832
+      },
+      "mac_interpolation": {
+        "normal": 0.006392657686441911,
+        "tangent": 0.00614259126005341
+      },
+      "combined_sampling": {
+        "normal": 0.18421187053170793,
+        "tangent": 0.18268992936042913
+      },
+      "native_field": {
+        "normal": 0.41543427076445516,
+        "tangent": 0.39218015134683065
+      },
+      "total": {
+        "normal": 0.5717299037874474,
+        "tangent": 0.26779173523526323
+      }
+    },
+    {
+      "case": 2,
+      "cells": 8,
+      "rule": "series",
+      "radial_extrapolation": {
+        "normal": 0.18303109279435043,
+        "tangent": 0.18321697525514832
+      },
+      "mac_interpolation": {
+        "normal": 0.006392657686441911,
+        "tangent": 0.00614259126005341
+      },
+      "combined_sampling": {
+        "normal": 0.18421187053170793,
+        "tangent": 0.18268992936042913
+      },
+      "native_field": {
+        "normal": 0.40853678946481187,
+        "tangent": 0.4068119136315055
+      },
+      "total": {
+        "normal": 0.5367517135085463,
+        "tangent": 0.3462582489252333
+      }
+    },
+    {
+      "case": 2,
+      "cells": 8,
+      "rule": "parallel",
+      "radial_extrapolation": {
+        "normal": 0.18303109279435043,
+        "tangent": 0.18321697525514832
+      },
+      "mac_interpolation": {
+        "normal": 0.006392657686441911,
+        "tangent": 0.00614259126005341
+      },
+      "combined_sampling": {
+        "normal": 0.18421187053170793,
+        "tangent": 0.18268992936042913
+      },
+      "native_field": {
+        "normal": 0.23875984949458023,
+        "tangent": 0.1961962442106187
+      },
+      "total": {
+        "normal": 0.3493744358641586,
+        "tangent": 0.1569477344462955
+      }
+    },
+    {
+      "case": 2,
+      "cells": 8,
+      "rule": "limited_parallel",
+      "radial_extrapolation": {
+        "normal": 0.18303109279435043,
+        "tangent": 0.18321697525514832
+      },
+      "mac_interpolation": {
+        "normal": 0.006392657686441911,
+        "tangent": 0.00614259126005341
+      },
+      "combined_sampling": {
+        "normal": 0.18421187053170793,
+        "tangent": 0.18268992936042913
+      },
+      "native_field": {
+        "normal": 0.40964298468047833,
+        "tangent": 0.3721516503348377
+      },
+      "total": {
+        "normal": 0.5665155471452569,
+        "tangent": 0.2364611436465335
+      }
+    },
+    {
+      "case": 2,
+      "cells": 16,
+      "rule": "arithmetic",
+      "radial_extrapolation": {
+        "normal": 0.07887498096051945,
+        "tangent": 0.07896838048185437
+      },
+      "mac_interpolation": {
+        "normal": 0.0038551820616053636,
+        "tangent": 0.003717243219483516
+      },
+      "combined_sampling": {
+        "normal": 0.07938166791042453,
+        "tangent": 0.07889919439717101
+      },
+      "native_field": {
+        "normal": 0.23500884508730363,
+        "tangent": 0.23881246227155448
+      },
+      "total": {
+        "normal": 0.28925773615354183,
+        "tangent": 0.2056018986625283
+      }
+    },
+    {
+      "case": 2,
+      "cells": 16,
+      "rule": "series",
+      "radial_extrapolation": {
+        "normal": 0.07887498096051945,
+        "tangent": 0.07896838048185437
+      },
+      "mac_interpolation": {
+        "normal": 0.0038551820616053636,
+        "tangent": 0.003717243219483516
+      },
+      "combined_sampling": {
+        "normal": 0.07938166791042453,
+        "tangent": 0.07889919439717101
+      },
+      "native_field": {
+        "normal": 0.19146690907353278,
+        "tangent": 0.1918945662819265
+      },
+      "total": {
+        "normal": 0.24930255238995833,
+        "tangent": 0.15676065629679017
+      }
+    },
+    {
+      "case": 2,
+      "cells": 16,
+      "rule": "parallel",
+      "radial_extrapolation": {
+        "normal": 0.07887498096051945,
+        "tangent": 0.07896838048185437
+      },
+      "mac_interpolation": {
+        "normal": 0.0038551820616053636,
+        "tangent": 0.003717243219483516
+      },
+      "combined_sampling": {
+        "normal": 0.07938166791042453,
+        "tangent": 0.07889919439717101
+      },
+      "native_field": {
+        "normal": 0.23844099970153518,
+        "tangent": 0.205442781251015
+      },
+      "total": {
+        "normal": 0.2652535770825684,
+        "tangent": 0.1972294782665385
+      }
+    },
+    {
+      "case": 2,
+      "cells": 16,
+      "rule": "limited_parallel",
+      "radial_extrapolation": {
+        "normal": 0.07887498096051945,
+        "tangent": 0.07896838048185437
+      },
+      "mac_interpolation": {
+        "normal": 0.0038551820616053636,
+        "tangent": 0.003717243219483516
+      },
+      "combined_sampling": {
+        "normal": 0.07938166791042453,
+        "tangent": 0.07889919439717101
+      },
+      "native_field": {
+        "normal": 0.21063267905962219,
+        "tangent": 0.21675675026539715
+      },
+      "total": {
+        "normal": 0.26694799577480127,
+        "tangent": 0.18205084322603088
+      }
+    },
+    {
+      "case": 2,
+      "cells": 32,
+      "rule": "arithmetic",
+      "radial_extrapolation": {
+        "normal": 0.027425062699575814,
+        "tangent": 0.02745928111558213
+      },
+      "mac_interpolation": {
+        "normal": 0.0012854489670122667,
+        "tangent": 0.0011700171836979622
+      },
+      "combined_sampling": {
+        "normal": 0.027565632558401193,
+        "tangent": 0.027426447203373196
+      },
+      "native_field": {
+        "normal": 0.20784791307409883,
+        "tangent": 0.2098267006689027
+      },
+      "total": {
+        "normal": 0.21914080048536502,
+        "tangent": 0.202021423466663
+      }
+    },
+    {
+      "case": 2,
+      "cells": 32,
+      "rule": "series",
+      "radial_extrapolation": {
+        "normal": 0.027425062699575814,
+        "tangent": 0.02745928111558213
+      },
+      "mac_interpolation": {
+        "normal": 0.0012854489670122667,
+        "tangent": 0.0011700171836979622
+      },
+      "combined_sampling": {
+        "normal": 0.027565632558401193,
+        "tangent": 0.027426447203373196
+      },
+      "native_field": {
+        "normal": 0.19036567142913438,
+        "tangent": 0.1917518630834331
+      },
+      "total": {
+        "normal": 0.19952041167964307,
+        "tangent": 0.18660030083078308
+      }
+    },
+    {
+      "case": 2,
+      "cells": 32,
+      "rule": "parallel",
+      "radial_extrapolation": {
+        "normal": 0.027425062699575814,
+        "tangent": 0.02745928111558213
+      },
+      "mac_interpolation": {
+        "normal": 0.0012854489670122667,
+        "tangent": 0.0011700171836979622
+      },
+      "combined_sampling": {
+        "normal": 0.027565632558401193,
+        "tangent": 0.027426447203373196
+      },
+      "native_field": {
+        "normal": 0.3057596866441943,
+        "tangent": 0.22991073066474957
+      },
+      "total": {
+        "normal": 0.30957849500536755,
+        "tangent": 0.2268183634040607
+      }
+    },
+    {
+      "case": 2,
+      "cells": 32,
+      "rule": "limited_parallel",
+      "radial_extrapolation": {
+        "normal": 0.027425062699575814,
+        "tangent": 0.02745928111558213
+      },
+      "mac_interpolation": {
+        "normal": 0.0012854489670122667,
+        "tangent": 0.0011700171836979622
+      },
+      "combined_sampling": {
+        "normal": 0.027565632558401193,
+        "tangent": 0.027426447203373196
+      },
+      "native_field": {
+        "normal": 0.2045309815780409,
+        "tangent": 0.2105992722774135
+      },
+      "total": {
+        "normal": 0.2158817469222078,
+        "tangent": 0.2029275430795199
+      }
+    },
+    {
+      "case": 2,
+      "cells": 64,
+      "rule": "arithmetic",
+      "radial_extrapolation": {
+        "normal": 0.008243904367779241,
+        "tangent": 0.008254479413225465
+      },
+      "mac_interpolation": {
+        "normal": 0.00048020584955737236,
+        "tangent": 0.0004639434287419118
+      },
+      "combined_sampling": {
+        "normal": 0.008284488421847586,
+        "tangent": 0.008269778592591332
+      },
+      "native_field": {
+        "normal": 0.17662432116657356,
+        "tangent": 0.1803931730803856
+      },
+      "total": {
+        "normal": 0.17845971677759098,
+        "tangent": 0.17886408624343642
+      }
+    },
+    {
+      "case": 2,
+      "cells": 64,
+      "rule": "series",
+      "radial_extrapolation": {
+        "normal": 0.008243904367779241,
+        "tangent": 0.008254479413225465
+      },
+      "mac_interpolation": {
+        "normal": 0.00048020584955737236,
+        "tangent": 0.0004639434287419118
+      },
+      "combined_sampling": {
+        "normal": 0.008284488421847586,
+        "tangent": 0.008269778592591332
+      },
+      "native_field": {
+        "normal": 0.14221921331846327,
+        "tangent": 0.144606002259335
+      },
+      "total": {
+        "normal": 0.1439550797529538,
+        "tangent": 0.14330322931633746
+      }
+    },
+    {
+      "case": 2,
+      "cells": 64,
+      "rule": "parallel",
+      "radial_extrapolation": {
+        "normal": 0.008243904367779241,
+        "tangent": 0.008254479413225465
+      },
+      "mac_interpolation": {
+        "normal": 0.00048020584955737236,
+        "tangent": 0.0004639434287419118
+      },
+      "combined_sampling": {
+        "normal": 0.008284488421847586,
+        "tangent": 0.008269778592591332
+      },
+      "native_field": {
+        "normal": 0.22819577324324652,
+        "tangent": 0.17704757842577867
+      },
+      "total": {
+        "normal": 0.2290122314911465,
+        "tangent": 0.1764898025455813
+      }
+    },
+    {
+      "case": 2,
+      "cells": 64,
+      "rule": "limited_parallel",
+      "radial_extrapolation": {
+        "normal": 0.008243904367779241,
+        "tangent": 0.008254479413225465
+      },
+      "mac_interpolation": {
+        "normal": 0.00048020584955737236,
+        "tangent": 0.0004639434287419118
+      },
+      "combined_sampling": {
+        "normal": 0.008284488421847586,
+        "tangent": 0.008269778592591332
+      },
+      "native_field": {
+        "normal": 0.17971852056843782,
+        "tangent": 0.19287574831651502
+      },
+      "total": {
+        "normal": 0.1815409612894107,
+        "tangent": 0.191458175979976
+      }
+    }
+  ]
+}
