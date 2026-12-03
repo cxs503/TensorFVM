@@ -21,6 +21,8 @@ def trial_solver(model):
         return RT0_PRESSURE_TRIALS[model]
     if model == "rt0_planar_stokes":
         return partial(SpecificClockTrial, planar_viscous_stress=True)
+    if model == "rt0_matched_specific_clock":
+        return partial(SpecificClockTrial, match_transport_normal=True)
     if model == "rt0_specific_clock":
         return SpecificClockTrial
     if model == "rt0_specific_stokes":

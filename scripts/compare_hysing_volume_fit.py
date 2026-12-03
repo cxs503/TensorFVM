@@ -9,10 +9,10 @@ from scripts.check_hysing_centroid_feedback import compare
 from scripts.compare_hysing_jump_consensus import measure as score
 
 
-def check_cli(report, history):
+def check_cli(report, history, *, transport_reconstruction="lvira"):
     """Check the installed command at each independently supplied physical sample."""
     clock = history["time_s"]
-    if (report["transport_reconstruction"] != "lvira"
+    if (report.get("transport_reconstruction", "youngs") != transport_reconstruction
             or report["solver_time_s"] != clock[report["accepted_steps"]] or not report["samples"]):
         raise ValueError("installed solver differs from the source trajectory")
     largest = 0.
