@@ -25,3 +25,18 @@ def test_jump_requires_finite_parent_vertex_values(nodes):
     with pytest.raises(ValueError, match="parent vertices"):
         project_rt0_velocity(np.zeros((3,4)), np.zeros((4,3)), .01, .1, np.ones((3,3)), (1.,10.),
                              interface_pressure_jump=nodes)
+
+
+def test_circle_quadrature_matches_bilinear_harmonic_and_constant_bias():
+    from scripts.verify_hysing_circle_traction import circle_moments
+
+    spacing, radius = .05, .24
+    centre = (.487, .521)
+    x = spacing*np.arange(21)-centre[0]
+    y = spacing*np.arange(23)-centre[1]
+    # At the circle xy=(R²/2)sin(2θ). Its mean vanishes and RMS is R²/sqrt(8).
+    q = -7.84 + .3 + y[:,None]*x
+    obs = circle_moments(q,spacing,centre,radius,-7.84)
+    assert obs["bias_pa"] == pytest.approx(.3,abs=1.e-13)
+    assert obs["spread_pa"] == pytest.approx(radius**2/np.sqrt(8),abs=1.e-13)
+    assert obs["rms_error_pa"] == pytest.approx(np.hypot(.3,radius**2/np.sqrt(8)),abs=1.e-13)
