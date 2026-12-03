@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
+from tensorfvm.two_phase_solver import TwoPhaseSolver
 from tensorfvm.twophase_gap.hysing_gate import bubble_metrics
 from tensorfvm.twophase_gap.hysing_standard import make_hysing_solver, reflect_hysing_half_fields
 if __package__:
@@ -14,10 +15,11 @@ else:
 import numpy as np
 
 
-def run(directory, case, cpd):
+def run(directory, case, cpd, half_solver_type=TwoPhaseSolver):
     histories = {}
     for half in (False, True):
         s = make_hysing_solver(case, cpd, "plic", symmetry_half_domain=half, exact_disc=True,
+                               solver_type=half_solver_type if half else TwoPhaseSolver,
                                curvature="height_parabola", conservative_stress=True,
                                harmonic_vertex=True, material_momentum=True, right_angle_sidewalls=True)
         states = []

@@ -41,3 +41,28 @@ python scripts/compare_hysing_shape_units.py /tmp/symmetry-units.json reference-
 ```
 
 The unit driver writes the report and returns 1 when a numerical threshold is exceeded. The reference check uses the actual accepted time.
+
+
+## Isolating the half-tank transport stencils
+
+Keep the mesh, SI materials, adaptive step policy and observation times above. Independently enable reflection for two operations in the half-domain integration. The phase control reconstructs a full scratch tank for each PLIC update and restricts the resulting fractions and face fluxes to the left half. The momentum control evaluates the material momentum update on even fractions and tangential velocity and odd normal velocity and horizontal gas/liquid flux. The combined control applies both. Pressure, capillarity and the remaining updates still use the half tank. The diagnostic doubles the width for each selected operation.
+
+Each entry is the terminal half-minus-full rise speed in mm/s. The interaction equals combined minus phase minus momentum plus native. Each full-domain comparison reproduced the original full-tank observation history.
+
+| Case | Cells/diameter | Native | Phase only | Momentum only | Combined | Interaction |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 8 | +3.12142 | +2.28991 | -0.531751 | -0.000329533 | +1.36293 |
+| 1 | 16 | +0.076663 | +0.0172037 | +0.0605541 | -3.41067e-08 | -0.00109494 |
+| 2 | 8 | -23.056 | +1.12381 | -21.7308 | +0.0670541 | -2.38201 |
+| 2 | 16 | -3.46216 | -0.106506 | -3.53382 | +0.15021 | +0.328372 |
+
+The coarse Case 2 velocity discrepancy is sensitive to how PLIC supplies the phase and face fluxes. To assess physical accuracy, compare each run separately against the TP2D, FreeLIFE and MooNMD velocities at the sampled times. Their individual time ranges and file hashes accompany the histories. Full-tank agreement measures consistency between domain representations. It does not measure skirt accuracy.
+
+[All sixteen histories, independent reference comparisons and file hashes](artifacts/leg_hysing/symmetry_transport_controls.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+for c in 1 2; do for n in 8 16; do for mode in native phase momentum combined; do
+  python scripts/verify_hysing_transport_symmetry.py reference-ff/src/assets/files/bubble2 --case "$c" --cpd "$n" --control "$mode" --check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/symmetry_transport_controls.json > /dev/null || exit 1
+done; done; done
+```
