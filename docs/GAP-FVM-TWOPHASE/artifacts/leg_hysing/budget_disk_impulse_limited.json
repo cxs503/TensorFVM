@@ -1,0 +1,180 @@
+[
+  {
+    "pressure_parallel_paths": true,
+    "energy_bound": 1.25,
+    "case": 1,
+    "dt_s": 1e-05,
+    "radial_nodes": 24,
+    "angular_nodes": 256,
+    "disk_mean_reference_m_s2": 0.5404410190173876,
+    "references": {
+      "core": {
+        "mean_vertical_m_s2": 0.5404410190173876,
+        "reference_refinement_rms_m_s2": 3.7898346729023003e-06
+      },
+      "rim": {
+        "mean_vertical_m_s2": 0.5404410190173876,
+        "reference_refinement_rms_m_s2": 4.0685939342653345e-06
+      }
+    },
+    "grids": [
+      {
+        "cells_per_diameter": 8,
+        "regions": {
+          "core": {
+            "gravity_only_error_rms_m_s2": 0.08141751228656532,
+            "combined_error_rms_m_s2": 0.08379585663565213,
+            "capillary_change_rms_m_s2": 0.019533684004972095,
+            "combined_vertical_bias_m_s2": 0.06926615056652907
+          },
+          "rim": {
+            "gravity_only_error_rms_m_s2": 0.3450434808312123,
+            "combined_error_rms_m_s2": 0.3471787011649628,
+            "capillary_change_rms_m_s2": 0.038525224451686726,
+            "combined_vertical_bias_m_s2": -0.19577876955110868
+          }
+        }
+      },
+      {
+        "cells_per_diameter": 16,
+        "regions": {
+          "core": {
+            "gravity_only_error_rms_m_s2": 0.04654962008326213,
+            "combined_error_rms_m_s2": 0.046582587437500336,
+            "capillary_change_rms_m_s2": 0.001490868359542626,
+            "combined_vertical_bias_m_s2": 0.04242530386779467
+          },
+          "rim": {
+            "gravity_only_error_rms_m_s2": 0.27790750355162347,
+            "combined_error_rms_m_s2": 0.2779433076192524,
+            "capillary_change_rms_m_s2": 0.004418151964407879,
+            "combined_vertical_bias_m_s2": -0.10349946752307249
+          }
+        }
+      },
+      {
+        "cells_per_diameter": 32,
+        "regions": {
+          "core": {
+            "gravity_only_error_rms_m_s2": 0.021586010966760404,
+            "combined_error_rms_m_s2": 0.021591057323574504,
+            "capillary_change_rms_m_s2": 0.000349702533305055,
+            "combined_vertical_bias_m_s2": 0.02067865405284882
+          },
+          "rim": {
+            "gravity_only_error_rms_m_s2": 0.20018340697982523,
+            "combined_error_rms_m_s2": 0.20019235752779457,
+            "capillary_change_rms_m_s2": 0.0018377003583549209,
+            "combined_vertical_bias_m_s2": -0.048117640412349234
+          }
+        }
+      },
+      {
+        "cells_per_diameter": 64,
+        "regions": {
+          "core": {
+            "gravity_only_error_rms_m_s2": 0.01144116042654712,
+            "combined_error_rms_m_s2": 0.011442047158719056,
+            "capillary_change_rms_m_s2": 8.550142846956168e-05,
+            "combined_vertical_bias_m_s2": 0.01081936597302871
+          },
+          "rim": {
+            "gravity_only_error_rms_m_s2": 0.14760896437270252,
+            "combined_error_rms_m_s2": 0.1476098886478874,
+            "capillary_change_rms_m_s2": 0.0004992040505739042,
+            "combined_vertical_bias_m_s2": -0.02449767705474741
+          }
+        }
+      }
+    ]
+  },
+  {
+    "pressure_parallel_paths": true,
+    "energy_bound": 1.25,
+    "case": 2,
+    "dt_s": 1e-05,
+    "radial_nodes": 24,
+    "angular_nodes": 256,
+    "disk_mean_reference_m_s2": 0.6386677430986359,
+    "references": {
+      "core": {
+        "mean_vertical_m_s2": 0.6386677430986358,
+        "reference_refinement_rms_m_s2": 4.782509890999601e-06
+      },
+      "rim": {
+        "mean_vertical_m_s2": 0.6386677430986358,
+        "reference_refinement_rms_m_s2": 5.152095010030061e-06
+      }
+    },
+    "grids": [
+      {
+        "cells_per_diameter": 8,
+        "regions": {
+          "core": {
+            "gravity_only_error_rms_m_s2": 0.42636538481214653,
+            "combined_error_rms_m_s2": 0.4263818920283544,
+            "capillary_change_rms_m_s2": 0.0025149471845984533,
+            "combined_vertical_bias_m_s2": 0.3454898335316419
+          },
+          "rim": {
+            "gravity_only_error_rms_m_s2": 0.8615349593356872,
+            "combined_error_rms_m_s2": 0.861549209476247,
+            "capillary_change_rms_m_s2": 0.004336376386596009,
+            "combined_vertical_bias_m_s2": -0.49809577688495854
+          }
+        }
+      },
+      {
+        "cells_per_diameter": 16,
+        "regions": {
+          "core": {
+            "gravity_only_error_rms_m_s2": 0.19129266063831754,
+            "combined_error_rms_m_s2": 0.19129390110287117,
+            "capillary_change_rms_m_s2": 0.0002025341396431396,
+            "combined_vertical_bias_m_s2": 0.18324936610648418
+          },
+          "rim": {
+            "gravity_only_error_rms_m_s2": 0.6668657252319645,
+            "combined_error_rms_m_s2": 0.6668665686271665,
+            "capillary_change_rms_m_s2": 0.0005185719400072928,
+            "combined_vertical_bias_m_s2": -0.2520939554577031
+          }
+        }
+      },
+      {
+        "cells_per_diameter": 32,
+        "regions": {
+          "core": {
+            "gravity_only_error_rms_m_s2": 0.10115276386443757,
+            "combined_error_rms_m_s2": 0.10115306200173238,
+            "capillary_change_rms_m_s2": 5.687812986815202e-05,
+            "combined_vertical_bias_m_s2": 0.09725687766418249
+          },
+          "rim": {
+            "gravity_only_error_rms_m_s2": 0.5246765533105786,
+            "combined_error_rms_m_s2": 0.5246774416601355,
+            "capillary_change_rms_m_s2": 0.0007692518175003197,
+            "combined_vertical_bias_m_s2": -0.12867368007890928
+          }
+        }
+      },
+      {
+        "cells_per_diameter": 64,
+        "regions": {
+          "core": {
+            "gravity_only_error_rms_m_s2": 0.044121077022634715,
+            "combined_error_rms_m_s2": 0.04412114236907933,
+            "capillary_change_rms_m_s2": 9.512281101414637e-06,
+            "combined_vertical_bias_m_s2": 0.04267143860036182
+          },
+          "rim": {
+            "gravity_only_error_rms_m_s2": 0.3549514506737912,
+            "combined_error_rms_m_s2": 0.3549515489290658,
+            "capillary_change_rms_m_s2": 0.00013398302491719942,
+            "combined_vertical_bias_m_s2": -0.05689374669734745
+          }
+        }
+      }
+    ]
+  }
+]

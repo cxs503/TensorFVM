@@ -50,3 +50,5 @@ for n in 8 16; do for rule in arithmetic series parallel; do
   python scripts/verify_hysing_projection_work.py --cpd "$n" --rule "$rule" --check-against "$d/projection_work_${n}_${rule}.json" || exit 1
 done; done
 ```
+
+[Energy bound, exact layer mobility and the three-second bubble](HYSING-PRESSURE-LINK-ENERGY-BOUND.md)
