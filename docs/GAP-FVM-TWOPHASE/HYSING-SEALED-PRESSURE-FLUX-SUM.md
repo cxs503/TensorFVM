@@ -36,3 +36,28 @@ export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python scripts/verify_sealed_pressure_flux_sum.py --check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/sealed_pressure_flux_sum.json
 python scripts/verify_hysing_density_neighbors.py --pressure-face-flux-matvec --check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/case2_face_flux_density_neighbors.json
 ```
+
+## Full three-second density conversion
+
+Keep the full sealed tank and the 1000 kg/m³ density unit. Advance both systems independently. For each pressure operator measure peak restored field differences over three seconds and compare the SI endpoint to the published reference groups. Both operators fail the full-duration unit gate at both resolutions.
+
+| Cells/diameter | Operator | Phase difference | Velocity difference (m/s) | Pressure difference (Pa) | SI speed minus TP2D (mm/s) |
+|---:|---|---:|---:|---:|---:|
+| 8 | expanded | 0.026492 | 0.079751 | 212.8 | +0.5317 |
+| 8 | face_flux | 0.60357 | 1.2795 | 163.83 | -0.2092 |
+| 16 | expanded | 1 | 2.0485 | 588.11 | -4.9485 |
+| 16 | face_flux | 0.98217 | 3.3698 | 471.07 | -9.0963 |
+
+```bash
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+for n in 8 16; do
+  f="$d/face_flux_full_units_$n.json"; status=0
+  python scripts/verify_hysing_units.py --cases 2 --cells-per-diameter "$n" --duration 3 --vof-scheme plic --exact-disc --material-momentum --conservative-stress --harmonic-vertex --curvature height_parabola --pressure-link-width 1 --unit-scales 1 1 1000 --audit-fields --continue-on-step-mismatch --parallel-paths --pressure-face-flux-matvec --check-against "$f" >/tmp/face-flux.json || status=$?
+  cmp /tmp/face-flux.json "$f" || exit 1
+  python -c 'import json,sys; assert int(sys.argv[2])==int(not json.load(open(sys.argv[1]))["passed"])' "$f" "$status" || exit 1
+  python scripts/compare_hysing_shape_units.py "$f" reference-ff/src/assets/files/bubble2 --include-failed
+done
+```
+
+[All three group offsets](artifacts/leg_hysing/face_flux_full_duration.json)
