@@ -1,0 +1,70 @@
+{
+  "reference_files_sha256": {
+    "TP2D": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "FreeLIFE": {
+      "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+      "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+    },
+    "MooNMD": {
+      "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+      "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+    }
+  },
+  "regions": {
+    "full": {
+      "reference_m2": {
+        "TP2D": 0.1963482573126744,
+        "FreeLIFE": 0.19635390834001087,
+        "MooNMD": 0.1961824557705
+      },
+      "vote_areas_m2": [
+        1.790996955231174,
+        0.015194963200694023,
+        0.007734586481904726,
+        0.18607349508622728
+      ]
+    },
+    "skirt": {
+      "reference_m2": {
+        "TP2D": 0.0022052496174565983,
+        "FreeLIFE": 0.005190649382857694,
+        "MooNMD": 0.002203072068710936
+      },
+      "vote_areas_m2": [
+        0.8041415252108278,
+        0.007117978509319085,
+        0.0012404962798530702,
+        8.673617379884035e-19
+      ]
+    }
+  },
+  "comparisons": [
+    {
+      "cpd": 48,
+      "curvature": "height_parabola",
+      "pressure_link_width": null,
+      "mirrored_half": true,
+      "regions": {
+        "full": {
+          "simulated_m2": 0.1963495408493832,
+          "mean_difference_m2": 0.011409064858882453,
+          "unconstrained_floor_m2": 0.0076431832275329166,
+          "fixed_area_floor_m2": 0.008490336321283376,
+          "extra_due_to_area_m2": 0.0008471530937504594,
+          "excess_at_fixed_area_m2": 0.002918728537599077
+        },
+        "skirt": {
+          "simulated_m2": 0.0005401098997857021,
+          "mean_difference_m2": 0.0033949095096894224,
+          "unconstrained_floor_m2": 0.0027861582630573853,
+          "fixed_area_floor_m2": 0.0030196203897465083,
+          "extra_due_to_area_m2": 0.000233462126689123,
+          "excess_at_fixed_area_m2": 0.0003752891199429141
+        }
+      }
+    }
+  ]
+}
