@@ -1,0 +1,294 @@
+{
+  "angles": 256,
+  "dt_s": 1e-05,
+  "rows": [
+    {
+      "case": 1,
+      "cells_per_diameter": 8,
+      "rule": "arithmetic",
+      "reference_tangent_rms_m_s2": 0.9677501906695126,
+      "tangent_jump_error_rms_m_s2": 0.08721973537525664,
+      "normal_jump_error_rms_m_s2": 0.2676668207505484,
+      "gas_trace_vector_rms_m_s2": 0.1625022828918984
+    },
+    {
+      "case": 1,
+      "cells_per_diameter": 8,
+      "rule": "series",
+      "reference_tangent_rms_m_s2": 0.9677501906695126,
+      "tangent_jump_error_rms_m_s2": 0.10010772273040555,
+      "normal_jump_error_rms_m_s2": 0.24793079674524376,
+      "gas_trace_vector_rms_m_s2": 0.1340882949324448
+    },
+    {
+      "case": 1,
+      "cells_per_diameter": 8,
+      "rule": "parallel",
+      "reference_tangent_rms_m_s2": 0.9677501906695126,
+      "tangent_jump_error_rms_m_s2": 0.11563179207875376,
+      "normal_jump_error_rms_m_s2": 0.19865821700233752,
+      "gas_trace_vector_rms_m_s2": 0.06501953116166072
+    },
+    {
+      "case": 1,
+      "cells_per_diameter": 8,
+      "rule": "limited_parallel",
+      "reference_tangent_rms_m_s2": 0.9677501906695126,
+      "tangent_jump_error_rms_m_s2": 0.10902475875564671,
+      "normal_jump_error_rms_m_s2": 0.21138700845145983,
+      "gas_trace_vector_rms_m_s2": 0.08731135493045876
+    },
+    {
+      "case": 1,
+      "cells_per_diameter": 16,
+      "rule": "arithmetic",
+      "reference_tangent_rms_m_s2": 0.9677501906695126,
+      "tangent_jump_error_rms_m_s2": 0.05704523371129464,
+      "normal_jump_error_rms_m_s2": 0.13396153343887127,
+      "gas_trace_vector_rms_m_s2": 0.10610912051812788
+    },
+    {
+      "case": 1,
+      "cells_per_diameter": 16,
+      "rule": "series",
+      "reference_tangent_rms_m_s2": 0.9677501906695126,
+      "tangent_jump_error_rms_m_s2": 0.0535325505056396,
+      "normal_jump_error_rms_m_s2": 0.11841284161660255,
+      "gas_trace_vector_rms_m_s2": 0.08231005527687028
+    },
+    {
+      "case": 1,
+      "cells_per_diameter": 16,
+      "rule": "parallel",
+      "reference_tangent_rms_m_s2": 0.9677501906695126,
+      "tangent_jump_error_rms_m_s2": 0.05346857301628841,
+      "normal_jump_error_rms_m_s2": 0.09725275549687834,
+      "gas_trace_vector_rms_m_s2": 0.05512649998725004
+    },
+    {
+      "case": 1,
+      "cells_per_diameter": 16,
+      "rule": "limited_parallel",
+      "reference_tangent_rms_m_s2": 0.9677501906695126,
+      "tangent_jump_error_rms_m_s2": 0.054141837397353273,
+      "normal_jump_error_rms_m_s2": 0.111165968257792,
+      "gas_trace_vector_rms_m_s2": 0.07385374042899515
+    },
+    {
+      "case": 1,
+      "cells_per_diameter": 32,
+      "rule": "arithmetic",
+      "reference_tangent_rms_m_s2": 0.9677501906695126,
+      "tangent_jump_error_rms_m_s2": 0.04132037483777954,
+      "normal_jump_error_rms_m_s2": 0.06806072232471182,
+      "gas_trace_vector_rms_m_s2": 0.07127712818014963
+    },
+    {
+      "case": 1,
+      "cells_per_diameter": 32,
+      "rule": "series",
+      "reference_tangent_rms_m_s2": 0.9677501906695126,
+      "tangent_jump_error_rms_m_s2": 0.04088362176391886,
+      "normal_jump_error_rms_m_s2": 0.061156485500419494,
+      "gas_trace_vector_rms_m_s2": 0.06416985284334936
+    },
+    {
+      "case": 1,
+      "cells_per_diameter": 32,
+      "rule": "parallel",
+      "reference_tangent_rms_m_s2": 0.9677501906695126,
+      "tangent_jump_error_rms_m_s2": 0.025867601405205866,
+      "normal_jump_error_rms_m_s2": 0.04696383912581812,
+      "gas_trace_vector_rms_m_s2": 0.03960533708043233
+    },
+    {
+      "case": 1,
+      "cells_per_diameter": 32,
+      "rule": "limited_parallel",
+      "reference_tangent_rms_m_s2": 0.9677501906695126,
+      "tangent_jump_error_rms_m_s2": 0.035908162982907936,
+      "normal_jump_error_rms_m_s2": 0.054050642794675655,
+      "gas_trace_vector_rms_m_s2": 0.052824915866628935
+    },
+    {
+      "case": 1,
+      "cells_per_diameter": 64,
+      "rule": "arithmetic",
+      "reference_tangent_rms_m_s2": 0.9677501906695126,
+      "tangent_jump_error_rms_m_s2": 0.03877403577266751,
+      "normal_jump_error_rms_m_s2": 0.04745906896371216,
+      "gas_trace_vector_rms_m_s2": 0.060346685890346446
+    },
+    {
+      "case": 1,
+      "cells_per_diameter": 64,
+      "rule": "series",
+      "reference_tangent_rms_m_s2": 0.9677501906695126,
+      "tangent_jump_error_rms_m_s2": 0.036997615341834836,
+      "normal_jump_error_rms_m_s2": 0.043959704191323876,
+      "gas_trace_vector_rms_m_s2": 0.05600454293555874
+    },
+    {
+      "case": 1,
+      "cells_per_diameter": 64,
+      "rule": "parallel",
+      "reference_tangent_rms_m_s2": 0.9677501906695126,
+      "tangent_jump_error_rms_m_s2": 0.020445107734732213,
+      "normal_jump_error_rms_m_s2": 0.031650897365220844,
+      "gas_trace_vector_rms_m_s2": 0.034193345845705506
+    },
+    {
+      "case": 1,
+      "cells_per_diameter": 64,
+      "rule": "limited_parallel",
+      "reference_tangent_rms_m_s2": 0.9677501906695126,
+      "tangent_jump_error_rms_m_s2": 0.031066944110672418,
+      "normal_jump_error_rms_m_s2": 0.0347527538635542,
+      "gas_trace_vector_rms_m_s2": 0.043719539692774805
+    },
+    {
+      "case": 2,
+      "cells_per_diameter": 8,
+      "rule": "arithmetic",
+      "reference_tangent_rms_m_s2": 1.1436849511278846,
+      "tangent_jump_error_rms_m_s2": 0.2677917352352633,
+      "normal_jump_error_rms_m_s2": 0.5717299037874471,
+      "gas_trace_vector_rms_m_s2": 0.5663268320084086
+    },
+    {
+      "case": 2,
+      "cells_per_diameter": 8,
+      "rule": "series",
+      "reference_tangent_rms_m_s2": 1.1436849511278846,
+      "tangent_jump_error_rms_m_s2": 0.3462582489252334,
+      "normal_jump_error_rms_m_s2": 0.5367517135085464,
+      "gas_trace_vector_rms_m_s2": 0.5864518048288437
+    },
+    {
+      "case": 2,
+      "cells_per_diameter": 8,
+      "rule": "parallel",
+      "reference_tangent_rms_m_s2": 1.1436849511278846,
+      "tangent_jump_error_rms_m_s2": 0.1569477344462955,
+      "normal_jump_error_rms_m_s2": 0.34937443586415873,
+      "gas_trace_vector_rms_m_s2": 0.2862870999035833
+    },
+    {
+      "case": 2,
+      "cells_per_diameter": 8,
+      "rule": "limited_parallel",
+      "reference_tangent_rms_m_s2": 1.1436849511278846,
+      "tangent_jump_error_rms_m_s2": 0.23646114364653356,
+      "normal_jump_error_rms_m_s2": 0.5665155471452568,
+      "gas_trace_vector_rms_m_s2": 0.5471890646402623
+    },
+    {
+      "case": 2,
+      "cells_per_diameter": 16,
+      "rule": "arithmetic",
+      "reference_tangent_rms_m_s2": 1.1436849511278846,
+      "tangent_jump_error_rms_m_s2": 0.20560189866252832,
+      "normal_jump_error_rms_m_s2": 0.2892577361535417,
+      "gas_trace_vector_rms_m_s2": 0.3354434811624999
+    },
+    {
+      "case": 2,
+      "cells_per_diameter": 16,
+      "rule": "series",
+      "reference_tangent_rms_m_s2": 1.1436849511278846,
+      "tangent_jump_error_rms_m_s2": 0.15676065629679023,
+      "normal_jump_error_rms_m_s2": 0.24930255238995835,
+      "gas_trace_vector_rms_m_s2": 0.2715021094607431
+    },
+    {
+      "case": 2,
+      "cells_per_diameter": 16,
+      "rule": "parallel",
+      "reference_tangent_rms_m_s2": 1.1436849511278846,
+      "tangent_jump_error_rms_m_s2": 0.19722947826653853,
+      "normal_jump_error_rms_m_s2": 0.2652535770825685,
+      "gas_trace_vector_rms_m_s2": 0.3093245422736221
+    },
+    {
+      "case": 2,
+      "cells_per_diameter": 16,
+      "rule": "limited_parallel",
+      "reference_tangent_rms_m_s2": 1.1436849511278846,
+      "tangent_jump_error_rms_m_s2": 0.1820508432260309,
+      "normal_jump_error_rms_m_s2": 0.26694799577480127,
+      "gas_trace_vector_rms_m_s2": 0.30156362174695334
+    },
+    {
+      "case": 2,
+      "cells_per_diameter": 32,
+      "rule": "arithmetic",
+      "reference_tangent_rms_m_s2": 1.1436849511278846,
+      "tangent_jump_error_rms_m_s2": 0.20202142346666305,
+      "normal_jump_error_rms_m_s2": 0.219140800485365,
+      "gas_trace_vector_rms_m_s2": 0.2953645230857527
+    },
+    {
+      "case": 2,
+      "cells_per_diameter": 32,
+      "rule": "series",
+      "reference_tangent_rms_m_s2": 1.1436849511278846,
+      "tangent_jump_error_rms_m_s2": 0.18660030083078313,
+      "normal_jump_error_rms_m_s2": 0.19952041167964304,
+      "gas_trace_vector_rms_m_s2": 0.27020820010207136
+    },
+    {
+      "case": 2,
+      "cells_per_diameter": 32,
+      "rule": "parallel",
+      "reference_tangent_rms_m_s2": 1.1436849511278846,
+      "tangent_jump_error_rms_m_s2": 0.22681836340406075,
+      "normal_jump_error_rms_m_s2": 0.3095784950053675,
+      "gas_trace_vector_rms_m_s2": 0.3758692436052008
+    },
+    {
+      "case": 2,
+      "cells_per_diameter": 32,
+      "rule": "limited_parallel",
+      "reference_tangent_rms_m_s2": 1.1436849511278846,
+      "tangent_jump_error_rms_m_s2": 0.20292754307951993,
+      "normal_jump_error_rms_m_s2": 0.21588174692220782,
+      "gas_trace_vector_rms_m_s2": 0.29262389726472543
+    },
+    {
+      "case": 2,
+      "cells_per_diameter": 64,
+      "rule": "arithmetic",
+      "reference_tangent_rms_m_s2": 1.1436849511278846,
+      "tangent_jump_error_rms_m_s2": 0.17886408624343647,
+      "normal_jump_error_rms_m_s2": 0.17845971677759098,
+      "gas_trace_vector_rms_m_s2": 0.2524347112827084
+    },
+    {
+      "case": 2,
+      "cells_per_diameter": 64,
+      "rule": "series",
+      "reference_tangent_rms_m_s2": 1.1436849511278846,
+      "tangent_jump_error_rms_m_s2": 0.1433032293163374,
+      "normal_jump_error_rms_m_s2": 0.1439550797529538,
+      "gas_trace_vector_rms_m_s2": 0.20280415251085274
+    },
+    {
+      "case": 2,
+      "cells_per_diameter": 64,
+      "rule": "parallel",
+      "reference_tangent_rms_m_s2": 1.1436849511278846,
+      "tangent_jump_error_rms_m_s2": 0.17648980254558128,
+      "normal_jump_error_rms_m_s2": 0.22901223149114647,
+      "gas_trace_vector_rms_m_s2": 0.28429162698258237
+    },
+    {
+      "case": 2,
+      "cells_per_diameter": 64,
+      "rule": "limited_parallel",
+      "reference_tangent_rms_m_s2": 1.1436849511278846,
+      "tangent_jump_error_rms_m_s2": 0.19145817597997591,
+      "normal_jump_error_rms_m_s2": 0.18154096128941072,
+      "gas_trace_vector_rms_m_s2": 0.2632168325059718
+    }
+  ]
+}
