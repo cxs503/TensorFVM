@@ -149,3 +149,25 @@ d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
 python scripts/verify_hysing_pressure_link_history.py reference-ff/src/assets/files/bubble2 --case 1 --cpd 48 --end 3 --terminal-shape --pressure-link-width 1 --check-against "$d/case1_finite_link48_history.json" > /tmp/full48-pressure.json
 python scripts/verify_hysing_trajectory_spread.py reference-ff/src/assets/files/bubble2 "$d/case1_three_grid_plic_pressure_histories.json" "$d/case1_finite_link48_history.json" --check-against "$d/case1_pressure_link48_spread.json"
 ```
+
+
+## One-cell pressure link on a 128 × 256 mesh
+
+Repeat the preceding complete tank with 64 cells per initial diameter and identical fluid properties, initial disk and face-density reconstruction. The integration reached 3 s in 5029 accepted steps. Over 0.01–3 s the pooled rise-speed RMS is 0.30299 mm/s, including a reference RMS floor of 0.21662 mm/s. The distance to the three-group mean is 0.21185 mm/s (48-cell value 0.20001 mm/s).
+
+| Group | Speed RMS (mm/s) | Centroid RMS (mm) | Final contour Jaccard |
+|---|---:|---:|---:|
+| TP2D | 0.14860 | 0.31596 | 0.992366 |
+| FreeLIFE | 0.48339 | 1.16392 | 0.986507 |
+| MooNMD | 0.14025 | 0.05190 | 0.993676 |
+
+[All accepted steps and terminal shape](artifacts/leg_hysing/case1_finite_link64_history.json) · [Five-grid error decomposition](artifacts/leg_hysing/case1_pressure_link64_spread.json)
+
+Use the external reference checkout and environment above.
+
+```sh
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+ref=reference-ff/src/assets/files/bubble2
+python scripts/verify_hysing_pressure_link_history.py "$ref" --case 1 --cpd 64 --end 3 --terminal-shape --pressure-link-width 1 --check-against "$d/case1_finite_link64_history.json"
+python scripts/verify_hysing_trajectory_spread.py "$ref" "$d/case1_three_grid_plic_pressure_histories.json" "$d/case1_finite_link48_history.json" "$d/case1_finite_link64_history.json" --check-against "$d/case1_pressure_link64_spread.json"
+```
