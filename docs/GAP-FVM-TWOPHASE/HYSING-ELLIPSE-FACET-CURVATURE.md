@@ -98,3 +98,56 @@ python scripts/compare_hysing_shape_units.py /tmp/frame-units.json "$ref" --incl
 ```
 
 The unit driver writes the full report and returns exit code 1 on a numerical gate failure.
+
+
+## Propagation of the curvature change through Case 2
+
+Start from the same disk at rest, at 8, 16 and 32 cells per diameter. Keep both local mirror operators and the arithmetic pressure links fixed. Change only the parabola frame used outside valid height-function graphs. Each half tank selects its own stable time step and lands at 3 s. Compute rise-speed RMS on the union of the numerical and reference time knots over 0.01–3 s. Compare geometric overlap of the reflected PLIC gas with each original terminal outline over the tank and below y = 0.8125 m.
+
+Each entry lists the nearest-facet baseline first, then the length-weighted frame.
+
+| Cells/diameter | Independent group | Rise-speed RMS (mm/s) | Whole Jaccard | Skirt Jaccard |
+|---:|---|---:|---:|---:|
+| 8 | TP2D | 23.4075 / 23.0967 | 0.72757 / 0.73282 | 7.282e-05 / 0.034243 |
+| 8 | FreeLIFE | 19.8190 / 20.0895 | 0.70987 / 0.72169 | 0.068376 / 0.11086 |
+| 8 | MooNMD | 21.2110 / 21.0347 | 0.74457 / 0.73726 | 0.074609 / 0.047164 |
+| 16 | TP2D | 5.7899 / 5.3377 | 0.89327 / 0.90009 | 0.21013 / 0.19706 |
+| 16 | FreeLIFE | 4.9197 / 4.8307 | 0.84727 / 0.85285 | 0.01479 / 0.0088105 |
+| 16 | MooNMD | 4.2175 / 3.9557 | 0.88879 / 0.89847 | 3.5918e-16 / 5.1171e-16 |
+| 32 | TP2D | 1.9356 / 2.1009 | 0.93994 / 0.94601 | 1.5026e-15 / 0.03707 |
+| 32 | FreeLIFE | 5.8574 / 6.2557 | 0.89756 / 0.90243 | 0.031712 / 0.027102 |
+| 32 | MooNMD | 3.2283 / 3.6155 | 0.94234 / 0.94705 | 0.019799 / 0.00095931 |
+
+[Weighted-frame accepted steps, reference hashes and polygon overlaps](artifacts/leg_hysing/weighted_frame_half_histories.json) · [Paired speed, shape, area and placement errors](artifacts/leg_hysing/weighted_frame_half_trajectory_comparison.json) · [Nearest-frame histories](artifacts/leg_hysing/half_tank_three_grid_case2.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+for n in 8 16 32; do
+  python scripts/verify_hysing_pressure_link_history.py reference-ff/src/assets/files/bubble2 --case 2 --cpd "$n" --end 3 --mirrored-half --terminal-shape --curvature height_weighted_parabola --check-against "$d/weighted_frame_half_histories.json" >/dev/null || exit 1
+done
+```
+
+
+## Paired units in the full tank
+
+Repeat the native SI and bubble-unit comparison without the half-domain symmetry restriction. Use the full-tank standard wall settings, exact disk, conservative stress, harmonic vertex viscosity and material momentum. Both frame variants use the same configuration and leave the local mirror operators disabled. Continue on the smaller physical time step if the stability estimates diverge, preserving the first failure in the report. The field discrepancy is the largest over the paired run. The terminal error compares the SI bubble rise speed with independent TP2D data at 3 s.
+
+| Frame | Case | Cells/diameter | Unit gate passed | Max field velocity discrepancy (m/s) | Terminal speed − TP2D (mm/s) |
+|---|---:|---:|---|---:|---:|
+| nearest | 1 | 8 | False | 7.7002e-05 | -2.73245 |
+| nearest | 1 | 16 | False | 3.7183e-05 | +2.25304 |
+| nearest | 2 | 8 | True | 8.6293e-09 | -16.78532 |
+| nearest | 2 | 16 | True | 3.8619e-08 | -6.29120 |
+| weighted | 1 | 8 | False | 0.00038737 | +1.03899 |
+| weighted | 1 | 16 | False | 5.1346e-07 | +2.12889 |
+| weighted | 2 | 8 | True | 2.9766e-09 | +6.03229 |
+| weighted | 2 | 16 | False | 4.3815e-07 | -7.41817 |
+
+[Nearest-frame units](artifacts/leg_hysing/full_tank_nearest_frame_units.json) · [Nearest-frame references](artifacts/leg_hysing/full_tank_nearest_frame_references.json) · [Weighted-frame units](artifacts/leg_hysing/full_tank_weighted_frame_units.json) · [Weighted-frame references](artifacts/leg_hysing/full_tank_weighted_frame_references.json)
+
+```sh
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+python scripts/verify_hysing_units.py --duration 3 --vof-scheme plic --exact-disc --material-momentum --curvature height_weighted_parabola --conservative-stress --harmonic-vertex --continue-on-step-mismatch --audit-fields --check-against "$d/full_tank_weighted_frame_units.json" > /tmp/full-frame-units.json
+python scripts/compare_hysing_shape_units.py /tmp/full-frame-units.json reference-ff/src/assets/files/bubble2 --include-failed --check-against "$d/full_tank_weighted_frame_references.json"
+```
