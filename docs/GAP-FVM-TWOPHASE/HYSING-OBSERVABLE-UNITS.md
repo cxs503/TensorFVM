@@ -23,3 +23,27 @@ python -m pytest -q tests/test_hysing_gate.py -k dimensionless_bubble_observable
 ```
 
 [Four paired runs and their field and observable errors](artifacts/leg_hysing/observable_unit_scales.json)
+
+## Gas shape and independent velocity during the first 0.1 s
+
+Use the material sets above with exact disk fractions, PLIC material momentum, conservative stress, harmonic vertex viscosity and height/parabolic curvature. Integrate the area-normalised covariance of the reconstructed gas about its own centroid in each unit system. Each covariance component scales with D² = 0.25 m². The axis aspect sqrt(Cxx/Cyy) has unit scale. The initial solid disk of radius 0.25 m has Cxx = Cyy = R²/4 = 0.015625 m² and Cxy = 0. Exact disk fractions preserve the initial area while the straight interface reconstruction introduces a small second-moment discrepancy. A tilted ellipse test separately exercises a nonzero cross term.
+
+At 0.1 s (dimensionless time 0.14), the largest covariance conversion discrepancy over four paired runs is 3.83 × 10⁻¹⁷ m² or less. Compare the computed speed with each group's finest available FEATFLOW time history, using linear interpolation between bracketing samples. The original quantity files also supply area, circularity and height at this time. The published terminal outlines describe a later instant and provide no direct early-time covariance measurement.
+
+| Case | Cells/diameter | Initial horizontal variance error (m²) | Speed minus TP2D (mm/s) | Minus FreeLIFE (mm/s) | Minus MooNMD (mm/s) |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 8 | +2.8383 × 10⁻⁷ | −1.848 | −1.187 | −1.933 |
+| 1 | 16 | +4.3957 × 10⁻⁸ | −0.384 | +0.276 | −0.470 |
+| 2 | 8 | +2.8383 × 10⁻⁷ | −1.261 | +0.007 | −0.869 |
+| 2 | 16 | +4.3957 × 10⁻⁸ | −0.224 | +1.044 | +0.168 |
+
+[Paired solver outputs and maximum field conversion errors](artifacts/leg_hysing/early_shape_unit_pairs.json) · [Per-group input hashes, SI reference values and signed differences](artifacts/leg_hysing/early_shape_unit_references.json) · [Published data](https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2)
+
+```sh
+git clone https://github.com/rmuenste/ff-angular.git reference-ff
+git -C reference-ff checkout 903fd64b8de00a7562dc1d133909eae82ab6fbbb
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_hysing_units.py --duration .1 --vof-scheme plic --exact-disc --material-momentum --curvature height_parabola --conservative-stress --harmonic-vertex > /tmp/shape-units.json
+python scripts/compare_hysing_shape_units.py /tmp/shape-units.json reference-ff/src/assets/files/bubble2 --check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/early_shape_unit_references.json
+python -m pytest -q tests/test_plic_phase_covariance.py tests/test_hysing_gate.py -k 'covariance or dimensionless_bubble_observables'
+```

@@ -57,3 +57,22 @@ def test_polygon_covariance_of_translated_rotated_rectangle():
     cov, between = polygon_distribution([vertices, vertices+delta])
     np.testing.assert_allclose(cov, exact+np.outer(delta,delta)/4., atol=2e-14)
     np.testing.assert_allclose(between, np.outer(delta,delta)/4., atol=2e-14)
+
+
+def test_hysing_shape_units_with_nonzero_cross_covariance():
+    from types import SimpleNamespace
+    from scripts.verify_hysing_units import gas_shape
+    from tensorfvm.vof_verification import ellipse_alpha
+
+    angle = .45
+    a, b, dx, dy = .3, .15, .025, .02
+    gas = ellipse_alpha(48, 60, 48*dx, 60*dy, (.58, .65), (a, b), angle)
+    def shape(length_scale):
+        return gas_shape(SimpleNamespace(alpha=1-gas, dx=dx/length_scale, dy=dy/length_scale), "youngs")
+    si, bubble = shape(1.), shape(.5)
+    rotation = np.array([[np.cos(angle), -np.sin(angle)], [np.sin(angle), np.cos(angle)]])
+    exact = rotation @ np.diag([a*a, b*b]) @ rotation.T / 4
+    for key, idx in (("gas_variance_x", (0, 0)), ("gas_covariance_xy", (0, 1)), ("gas_variance_y", (1, 1))):
+        assert si[key] == pytest.approx(exact[idx], abs=5e-5)
+        assert si[key] == pytest.approx(.25*bubble[key], abs=2e-15)
+    assert si["gas_axis_aspect"] == pytest.approx(bubble["gas_axis_aspect"], abs=2e-14)

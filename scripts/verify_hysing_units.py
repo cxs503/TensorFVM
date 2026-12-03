@@ -7,6 +7,7 @@ import torch
 
 from tensorfvm.twophase_gap.hysing_standard import make_hysing_solver
 from tensorfvm.twophase_gap.hysing_gate import bubble_metrics
+from tensorfvm.verification.bubble_rise import plic_phase_covariance
 
 
 def add_viscosity_arguments(parser):
@@ -25,6 +26,13 @@ def viscosity_options(parser, args):
                 planar_shear=args.planar_shear)
 
 
+def gas_shape(solver, reconstruction):
+    covariance = plic_phase_covariance(1. - solver.alpha, solver.dx, solver.dy, method=reconstruction)
+    return dict(gas_variance_x=float(covariance[0, 0]), gas_covariance_xy=float(covariance[0, 1]),
+                gas_variance_y=float(covariance[1, 1]),
+                gas_axis_aspect=float(torch.sqrt(covariance[0, 0] / covariance[1, 1])))
+
+
 def compare(case_number, cpd, duration, vof_scheme, *, conservative_stress=False, harmonic_vertex=False, plic_vertex=False, plic_normal=False, planar_shear=False, curvature="divergence", reconstruction="youngs", exact_disc=False, mass_momentum=False, pressure_preconditioner="jacobi", stress_reconstruction=None, half_face_velocities=False, linear_face_flux=False, directional_momentum=False, reconstruct_counterflow=False, swept_mass_centroids=False, right_angle_sidewalls=False, plic_gravity=False, flux_corrected_momentum=False, unsplit_momentum=False, bound_throughflow=False, material_momentum=False, implicit_viscous_stress=False, viscous_theta=1., viscous_sdirk2=False):
     solvers = [make_hysing_solver(case_number, cpd, vof_scheme, bubble_units=scaled,
                                   conservative_stress=conservative_stress, harmonic_vertex=harmonic_vertex, plic_vertex=plic_vertex, plic_normal=plic_normal, planar_shear=planar_shear, curvature=curvature, reconstruction=reconstruction, exact_disc=exact_disc, mass_momentum=mass_momentum,
@@ -32,6 +40,7 @@ def compare(case_number, cpd, duration, vof_scheme, *, conservative_stress=False
                for scaled in (False, True)]
     si, scaled = solvers
     diameter = 0.5
+    initial_shape = gas_shape(si, reconstruction) if vof_scheme == "plic" else None
     speed = math.sqrt(si.tp.gravity * diameter)
     clock = diameter / speed
     pressure_scale = si.tp.rho_liquid * speed**2
@@ -80,6 +89,13 @@ def compare(case_number, cpd, duration, vof_scheme, *, conservative_stress=False
     observable_scales = {"volume": diameter**2, "xc": diameter, "yc": diameter,
                          "rise_velocity": speed, "circularity": 1.}
     observable_units = {"volume": "m²", "xc": "m", "yc": "m", "rise_velocity": "m/s", "circularity": "1"}
+    if initial_shape is not None:
+        metrics.update(gas_shape(si, reconstruction))
+        scaled_metrics.update(gas_shape(scaled, reconstruction))
+        for key in initial_shape:
+            is_aspect = key == "gas_axis_aspect"
+            observable_scales[key] = 1. if is_aspect else diameter**2
+            observable_units[key] = "1" if is_aspect else "m²"
     observations = {}
     for key, factor in observable_scales.items():
         native, dimensionless = metrics[key], scaled_metrics[key]
@@ -87,7 +103,8 @@ def compare(case_number, cpd, duration, vof_scheme, *, conservative_stress=False
         observations[key] = dict(unit=observable_units[key], si=native, bubble_units=dimensionless,
                                  scale_to_si=factor, absolute_difference=abs(native - restored))
         passed = passed and math.isclose(native, restored, rel_tol=1e-7, abs_tol=1e-9 * factor)
-    return dict(passed=passed, case=case_number, cells_per_diameter=cpd, time_s=si.time, time_bubble_units=scaled.time,
+    geometry = {} if initial_shape is None else {"initial_plic_gas_shape_si": initial_shape}
+    return dict(**geometry, passed=passed, case=case_number, cells_per_diameter=cpd, time_s=si.time, time_bubble_units=scaled.time,
                 final_observables=observations, requested_duration_s=duration, first_stable_step_mismatch=step_mismatch,
                 steps=steps, max_relative_gas_volume_drift=max_gas_volume_drift, first_alpha_mismatch=first_alpha_mismatch, reynolds=viscosity_scale/si.tp.mu_liquid,
                 eotvos=si.tp.rho_liquid*si.tp.gravity*diameter**2/si.tp.sigma, max_conversion_errors=errors,
