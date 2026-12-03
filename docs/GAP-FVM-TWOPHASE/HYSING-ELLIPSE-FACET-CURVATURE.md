@@ -176,3 +176,28 @@ d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
 python scripts/verify_hysing_units.py --cases 1 --cells-per-diameter 24 32 --duration 3 --vof-scheme plic --exact-disc --material-momentum --curvature height_weighted_parabola --conservative-stress --harmonic-vertex --continue-on-step-mismatch --audit-fields --check-against "$d/fine_case1_weighted_units.json" > /tmp/fine-frame.json
 python scripts/compare_hysing_shape_units.py /tmp/fine-frame.json reference-ff/src/assets/files/bubble2 --include-failed --check-against "$d/fine_case1_weighted_references.json"
 ```
+
+
+## Full-tank Case 1 at 48 cells per diameter
+
+On a 96 × 192 grid, integrate the same two full-tank curvature models from rest to 3 s. The 0.01–3 s RMS comparison integrates the piecewise-linear signal difference over both sets of time knots. The terminal overlap uses the original reference polygons and reconstructed gas polygons. Independently repeat the native integration in the SI/explicit-unit driver (0.5 m, 0.5 m/s, 1024 kg/m³) and check the terminal observables and the number of accepted steps.
+
+| Curvature | Group | Steps | Speed RMS (mm/s) | Terminal speed error (mm/s) | Centroid RMS (mm) | Full-domain Jaccard |
+|---|---|---:|---:|---:|---:|---:|
+| height_parabola | TP2D | 2894 | 0.55952 | +0.26147 | 1.1576 | 0.983254 |
+| height_parabola | FreeLIFE | 2894 | 0.43657 | -0.043772 | 2.0056 | 0.975506 |
+| height_parabola | MooNMD | 2894 | 0.55273 | +0.25619 | 0.87784 | 0.985317 |
+| height_weighted_parabola | TP2D | 2894 | 0.55804 | +0.26426 | 1.1544 | 0.983304 |
+| height_weighted_parabola | FreeLIFE | 2894 | 0.43692 | -0.040979 | 2.0024 | 0.975552 |
+| height_weighted_parabola | MooNMD | 2894 | 0.55124 | +0.25898 | 0.87461 | 0.985367 |
+
+[Trajectory and original reference hashes](artifacts/leg_hysing/case1_full48_trajectories.json) · [Error table](artifacts/leg_hysing/case1_full48_errors.json) · [Nearest-frame unit check](artifacts/leg_hysing/case1_full48_height_parabola_unit_pairs.json) · [Weighted-frame unit check](artifacts/leg_hysing/case1_full48_height_weighted_parabola_unit_pairs.json).
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+for frame in height_parabola height_weighted_parabola; do
+  python scripts/verify_hysing_pressure_link_history.py reference-ff/src/assets/files/bubble2 --case 1 --cpd 48 --end 3 --terminal-shape --curvature "$frame" --check-against "$d/case1_full48_trajectories.json" >/dev/null || exit 1
+  python scripts/verify_hysing_units.py --cases 1 --cells-per-diameter 48 --unit-scales .5 .5 1024 --duration 3 --vof-scheme plic --exact-disc --material-momentum --curvature "$frame" --conservative-stress --harmonic-vertex --continue-on-step-mismatch --audit-fields --check-against "$d/case1_full48_${frame}_unit_pairs.json" >/dev/null || exit 1
+done
+```
