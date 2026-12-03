@@ -112,3 +112,5 @@ done
 ```
 
 [Paired runs and the complete skirt budgets](artifacts/leg_hysing/restricted_skirt_quadratic_evolving.json)
+
+The [native-grid overlap measurement](HYSING-NATIVE-GRID-OVERLAP.md) repeats the half-face comparison using the fine interface on its own grid and measures shape loss at fixed phase volumes.

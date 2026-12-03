@@ -1,0 +1,52 @@
+# Intersect the native fine and coarse interfaces
+
+The Hysing Case 2 replay reconstructs each coarse interface from its transported liquid fractions. Restricting fine liquid fractions before reconstructing their geometry loses their original arrangement. The native measurement reconstructs the fine planes on their own stencil, expresses the coarse plane in each fine cell and integrates the geometric intersection there. Summing child areas gives the common gas area. In both measurements the individual gas volumes are identical.
+
+An independent polygon reference clips each child square to the fine gas half-plane, lifts its vertices to parent coordinates, clips against the coarse plane and evaluates area by the shoelace formula. Across four grid ratios and 252 parent cells, the maximum discrepancy is 4.45e-16 parent-cell areas or smaller. A separate test places fine and coarse gas on opposite halves of an otherwise identical parent. The native intersection is zero while the restricted reconstruction gives one half.
+
+The three evolving cases use the bicubic half-face run, exact initial disk and accepted fine trajectory from the [paired transport case](HYSING-HALF-FACE-TRANSPORT.md). The 64-cell replay starts at the saved first step at or after 2.4 s. At 2.5 s its fine fractions, both MAC velocity components and pressure reproduce the archived from-rest checkpoint bit for bit. Both grids cover the same domain. The skirt lies below 0.8125 m. The numerical reference is the contemporaneous fine PLIC field. Published contour errors are reported in the [physical benchmark](HYSING-FULL-BREAKUP-GRIDS.md).
+
+| Fine cells/diameter | Region | Restricted Jaccard | Native Jaccard | Restricted symmetric difference (cm²) | Native symmetric difference (cm²) |
+|---:|---|---:|---:|---:|---:|
+| 16 | full | 0.969503 | 0.952659 | 60.8080 | 95.2081 |
+| 16 | skirt | 0.705431 | 0.596445 | 27.3104 | 39.9691 |
+| 32 | full | 0.986307 | 0.981024 | 27.0718 | 37.6172 |
+| 32 | skirt | 0.193839 | 0.020915 | 13.5310 | 19.2170 |
+| 64 | full | 0.997166 | 0.996502 | 5.5716 | 6.8808 |
+| 64 | skirt | 0.000000 | 0.000000 | 2.9375 | 2.9375 |
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python scripts/verify_plic_nested_overlap.py
+for n in 16 32 64; do
+  python scripts/verify_hysing_restricted_transport.py --cpd "$n" --exact-disc --split-error --spline-velocity --native-overlap
+done
+python -m pytest -q tests/test_vof_plic_interface.py tests/test_hysing_restricted_transport.py
+```
+
+[Intersection areas, unions and polygon controls](artifacts/leg_hysing/native_grid_skirt_overlap.json)
+
+## Preserve the fine gas inventory and vary the coarse geometry
+
+Use the exact-disk 64 cells/diameter Case 2 state at 2.5 s (39,588 accepted steps). Restrict liquid volume conservatively to three parent grids. For the fourth reconstruction also restrict the two centred first moments of the fine PLIC gas polygons. In parent coordinates each fine-cell moment is scaled by the child width and translated by the occupied area times its centre offset, then area-averaged across the block. These moments orient a volume-preserving single plane in each parent. The fine trajectory supplies extra subcell information for this diagnostic. It measures the shape recoverable from a snapshot, independently of time advancement on the parent grid.
+
+| Parent cells/diameter | Parent plane | Whole-field Jaccard | Skirt Jaccard | Skirt symmetric difference (cm²) |
+|---:|---|---:|---:|---:|
+| 32 | youngs | 0.997761 | 0.030711 | 1.66784 |
+| 32 | elvira | 0.997643 | 0.029000 | 1.67356 |
+| 32 | lvira | 0.997567 | 0.012767 | 1.72882 |
+| 32 | moment_aligned | 0.998718 | 0.065670 | 1.55495 |
+| 16 | youngs | 0.994616 | 0.000000 | 1.77353 |
+| 16 | elvira | 0.995356 | 0.000000 | 1.77353 |
+| 16 | lvira | 0.995764 | 0.000000 | 1.77353 |
+| 16 | moment_aligned | 0.996995 | 0.057422 | 1.58091 |
+| 8 | youngs | 0.984452 | 0.001954 | 1.76661 |
+| 8 | elvira | 0.985242 | 0.001963 | 1.76658 |
+| 8 | lvira | 0.986764 | 0.001954 | 1.76662 |
+| 8 | moment_aligned | 0.992641 | 0.002159 | 1.76589 |
+
+In every row the grid-fraction Jaccard is one. All reconstructions reproduce the area inventory exactly to floating-point precision. The native geometric score can still approach zero in the thin skirt. The magnitude of that region is small, so the whole-field score alone gives little indication of its shape.
+
+```sh
+PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_hysing_native_restriction.py --cpd 64 --factors 2 4 8
+```

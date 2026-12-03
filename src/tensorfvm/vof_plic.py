@@ -85,6 +85,8 @@ __all__ = [
     "extend_plic",
     "gas_area_in_trapezoid",
     "common_gas_fraction",
+    "nested_common_gas_fraction",
+    "restrict_centered_moments",
     "youngs_normal",
     "plane_constant",
     "band_plane_constants",
@@ -866,6 +868,70 @@ def common_gas_fraction(alpha, other, *, reconstruction="youngs", other_reconstr
     normal, offset = reconstruct(alpha, method=reconstruction, plane_tolerance=0.)
     other_normal, other_cut = reconstruct(other, method=other_reconstruction or reconstruction,
                                           plane_tolerance=0.)
+    return _common_reconstructed_gas(alpha, normal, offset, other, other_normal, other_cut)
+
+
+def restrict_centered_moments(fraction, moments, refinement):
+    """Conservatively restrict occupied fraction and centred moments to parent cells.
+
+    Components are integrals of (x−1/2, y−1/2) over the occupied region of
+    each unit cell. Refinement is (children along y, children along x).
+    """
+    validate_alpha(fraction)
+    ry, rx = refinement
+    if (fraction.ndim != 2 or moments.shape != (*fraction.shape, 2)
+            or fraction.device != moments.device or not torch.isfinite(moments).all()):
+        raise ValueError("supply two finite moment components per cell on the same grid")
+    if any(type(r) is not int or r < 1 for r in (ry, rx)) or fraction.shape[0] % ry or fraction.shape[1] % rx:
+        raise ValueError("refinement factors must divide the fine grid")
+    ny, nx = fraction.shape[0]//ry, fraction.shape[1]//rx
+    blocks = fraction.to(torch.float64).reshape(ny, ry, nx, rx)
+    mx, my = moments.to(torch.float64).reshape(ny, ry, nx, rx, 2).unbind(-1)
+    x = (torch.arange(rx, dtype=blocks.dtype, device=blocks.device) + .5)/rx - .5
+    y = (torch.arange(ry, dtype=blocks.dtype, device=blocks.device) + .5)/ry - .5
+    mx = (mx/rx + blocks*x).mean(dim=(1, 3))
+    my = (my/ry + blocks*y[None, :, None, None]).mean(dim=(1, 3))
+    return blocks.mean(dim=(1, 3)), torch.stack((mx, my), dim=-1)
+
+
+def nested_common_gas_fraction(coarse, fine, *, reconstruction="youngs", fine_reconstruction=None,
+                               coarse_gas_moments=None):
+    """Area of both reconstructed gas regions in units of each coarse cell.
+
+    The grids share their physical domain, axis orientation and boundary faces.
+    Each coarse cell must contain an integer number of fine cells in each axis.
+    Reconstruction uses the native stencil of each field. Optional centred
+    gas moments orient the parent planes at fixed parent volumes.
+    """
+    if coarse.ndim != 2 or fine.ndim != 2 or coarse.device != fine.device or min(*coarse.shape, *fine.shape) < 1:
+        raise ValueError("expected two nonempty aligned two-dimensional grids on one device")
+    ny, nx = coarse.shape
+    ry, rem_y = divmod(fine.shape[0], ny)
+    rx, rem_x = divmod(fine.shape[1], nx)
+    if min(ry, rx) < 1 or rem_y or rem_x:
+        raise ValueError("fine grid must be an integer refinement on each axis")
+    normal, offset = reconstruct(coarse, method=reconstruction, plane_tolerance=0.)
+    if coarse_gas_moments is not None:
+        normal = moment_aligned_normal(coarse, -coarse_gas_moments, normal)
+        offset = plane_constant(coarse, normal, eps=0.)
+    fine_normal, fine_cut = reconstruct(fine, method=fine_reconstruction or reconstruction, plane_tolerance=0.)
+    # Express the parent plane in each child's local unit square.
+    ax, ay = normal.unbind(dim=-1)
+    ax, ay = ax/rx, ay/ry
+    child_x = torch.arange(rx, device=coarse.device)
+    child_y = torch.arange(ry, device=coarse.device)
+    cuts = (offset[:, None, :, None] - ay[:, None, :, None]*child_y[None, :, None, None]
+            - ax[:, None, :, None]*child_x)
+    child_cut = cuts.reshape(fine.shape)
+    child_normal = torch.stack((ax, ay), dim=-1).repeat_interleave(ry, 0).repeat_interleave(rx, 1)
+    liquid = cut_area(*child_normal.unbind(dim=-1), child_cut)
+    parent = coarse.repeat_interleave(ry, 0).repeat_interleave(rx, 1)
+    liquid = torch.where((parent == 0.) | (parent == 1.), parent, liquid)
+    shared = _common_reconstructed_gas(liquid, child_normal, child_cut, fine, fine_normal, fine_cut)
+    return shared.reshape(ny, ry, nx, rx).mean(dim=(1, 3))
+
+
+def _common_reconstructed_gas(alpha, normal, offset, other, other_normal, other_cut):
     ax, ay = normal.unbind(dim=-1)
     bx, by = other_normal.unbind(dim=-1)
     zero, one = torch.zeros_like(offset), torch.ones_like(offset)

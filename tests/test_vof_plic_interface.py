@@ -1440,3 +1440,55 @@ def test_quadratic_profile_checks_cfl_at_interior_extremum():
     ledger = {}
     advect_plic(alpha, u, v, .5, 1., 1., quadratic_face_flux=True, flux_ledger=ledger)
     assert ledger["peak_courant_x"].max().item() == pytest.approx(.505)
+
+
+def test_nested_gas_overlap_detects_structure_hidden_by_restriction():
+    from tensorfvm.vof_plic import common_gas_fraction, nested_common_gas_fraction
+
+    coarse = torch.tensor([[0., .5, 1.]]*3, dtype=torch.float64)
+    # Each parent contains 3 x 2 children. In the middle column the fine
+    # and coarse gas occupy opposite horizontal halves of the same cell.
+    fine = torch.tensor([[0., 0., 1., 0., 1., 1.]]*9, dtype=torch.float64)
+    averaged = fine.reshape(3, 3, 3, 2).mean(dim=(1, 3))
+    torch.testing.assert_close(averaged, coarse)
+    assert common_gas_fraction(coarse, averaged)[1, 1] == pytest.approx(.5)
+    shared = nested_common_gas_fraction(coarse, fine)
+    torch.testing.assert_close(shared, torch.tensor([[1., 0., 0.]]*3, dtype=torch.float64))
+    torch.testing.assert_close(nested_common_gas_fraction(coarse.T, fine.T), shared.T)
+
+
+def test_nested_intersection_reduces_to_same_grid_and_rejects_unaligned_counts():
+    from tensorfvm.vof_plic import common_gas_fraction, nested_common_gas_fraction
+
+    rng = torch.Generator().manual_seed(815)
+    a, b = [torch.rand(7, 5, generator=rng, dtype=torch.float64) for _ in range(2)]
+    torch.testing.assert_close(nested_common_gas_fraction(a, b), common_gas_fraction(a, b), rtol=0., atol=5.e-14)
+    with pytest.raises(ValueError, match="integer refinement"):
+        nested_common_gas_fraction(a, b.repeat(2, 2)[:-1])
+
+
+def test_restricted_moments_recover_parent_centroid_and_opposed_half():
+    from tensorfvm.vof_plic import nested_common_gas_fraction, restrict_centered_moments
+
+    fine = torch.tensor([[0., 0., 1., 0., 1., 1.]]*9, dtype=torch.float64)
+    gas, moments = restrict_centered_moments(1.-fine, torch.zeros((*fine.shape, 2)), (3, 2))
+    assert moments[1, 1, 0] == pytest.approx(.125)
+    assert moments[..., 1].abs().max() < 1.e-14
+    shared = nested_common_gas_fraction(1.-gas, fine, coarse_gas_moments=moments)
+    torch.testing.assert_close(shared, gas)
+
+
+def test_restrict_oblique_moments_exactly_on_rectangular_children():
+    from tensorfvm.vof_plic import cut_area, cut_centered_moments, restrict_centered_moments
+
+    x = torch.arange(8, dtype=torch.float64)[None, :]
+    y = torch.arange(9, dtype=torch.float64)[:, None]
+    ax, ay, cut = .7, -.43, .84
+    parent_norm = torch.tensor([ax, ay], dtype=torch.float64).expand(3, 4, 2)
+    parent_cut = cut-ax*x[:, :4]-ay*y[:3]
+    expected = cut_area(ax, ay, parent_cut)
+    child_norm = torch.tensor([ax/2, ay/3], dtype=torch.float64).expand(9, 8, 2)
+    fractions = cut_area(ax/2, ay/3, cut-ax*x/2-ay*y/3)
+    coarse, moments = restrict_centered_moments(fractions, cut_centered_moments(fractions, child_norm), (3, 2))
+    torch.testing.assert_close(coarse, expected, rtol=0, atol=5.e-15)
+    torch.testing.assert_close(moments, cut_centered_moments(expected, parent_norm), rtol=0, atol=5.e-15)
