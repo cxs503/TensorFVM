@@ -14,7 +14,7 @@ from tensorfvm.circular_pressure import project_circular_velocity
 from tensorfvm.rt0_pressure import project_rt0_velocity
 
 
-def measure(*, from_fractions=False, rt0=False):
+def measure(*, from_fractions=False, rt0=False, refinement=1):
     records = []
     dt = 1.0e-5
     theta = (np.arange(256) + 0.5) * 2 * np.pi / 256
@@ -62,7 +62,7 @@ def measure(*, from_fractions=False, rt0=False):
                 def solve(density_scale):
                     if rt0:
                         return project_rt0_velocity(u, np.zeros_like(v), dt, h, fraction,
-                                                    rho / density_scale, body_acceleration=(0., -0.98))
+                                                    rho / density_scale, body_acceleration=(0., -0.98), refinement=refinement)
                     if from_fractions:
                         return project_plic_velocity(
                             u, v, dt, h, fraction, rho / density_scale, order=order
@@ -111,6 +111,7 @@ def measure(*, from_fractions=False, rt0=False):
                             if from_fractions or rt0
                             else {}
                         ),
+                        **({"pressure_refinement": refinement} if refinement > 1 else {}),
                         case=case,
                         cells_per_diameter=n,
                         **({"projection": "rt0"} if rt0 else {"order": order}),
@@ -133,8 +134,11 @@ if __name__ == "__main__":
     choice = p.add_mutually_exclusive_group()
     choice.add_argument("--from-fractions", action="store_true")
     choice.add_argument("--rt0", action="store_true", help="integrate a uniform gravity load in the RT0 mass metric")
+    p.add_argument("--refinement", type=int, default=1, help="RT0 pressure subcells per parent axis")
     args = p.parse_args()
-    rows = measure(from_fractions=args.from_fractions, rt0=args.rt0)
+    if args.refinement != 1 and not args.rt0:
+        p.error("pressure refinement requires --rt0")
+    rows = measure(from_fractions=args.from_fractions, rt0=args.rt0, refinement=args.refinement)
     if args.check_against:
         from scripts.check_hysing_centroid_feedback import compare
 
