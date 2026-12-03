@@ -395,7 +395,10 @@ def bubble_metrics(alpha: torch.Tensor, dx: float, dy: float, *, vertical_face_v
 
     The solver stores ``alpha = liquid fraction``, so the bubble is ``1 - alpha``.
     Optionally supply the staggered y-face velocity (ny+1, nx) to measure
-    the gas-volume-weighted rise velocity. Empty gas has no mean velocity.
+    the gas-volume-weighted rise velocity. Alternatively supply the two
+    horizontal-face endpoint speeds (ny+1, nx, 2), ordered left to right.
+    With subcell moments these also integrate the transverse gradient of an
+    affine velocity. Empty gas has no mean velocity.
     Set subcell_reconstruction to youngs, elvira, lvira, height_quadratic or
     height_clipped to integrate position and affine MAC velocity over the gas.
     Alternatively supply dimensionless centered gas first moments (ny, nx, 2)
@@ -428,13 +431,22 @@ def bubble_metrics(alpha: torch.Tensor, dx: float, dy: float, *, vertical_face_v
         metrics["circularity"] = 0.0
     if vertical_face_velocity is not None:
         ny, nx = bubble_np.shape
-        if vertical_face_velocity.shape != (ny+1, nx):
-            raise ValueError("vertical_face_velocity must have shape (ny+1, nx)")
         v = vertical_face_velocity.detach().cpu().numpy()
+        transverse = None
+        if v.shape == (ny+1, nx, 2):
+            # First-order expansion about the cell centre. The two opposing
+            # face profiles give the tangential velocity jump across one cell.
+            jump = v[..., 1] - v[..., 0]
+            transverse = 0.5*(jump[:-1] + jump[1:])
+            v = 0.5*(v[..., 0] + v[..., 1])
+        elif v.shape != (ny+1, nx):
+            raise ValueError("vertical_face_velocity must have shape (ny+1, nx) or (ny+1, nx, 2)")
         metrics["rise_velocity"] = (float(np.sum(bubble_np*(v[:-1]+v[1:])*.5)/total)
                                     if total >= 1e-12 else None)
         if gas_moments is not None and total >= 1e-12:
             metrics["rise_velocity"] += float(np.sum(gas_moments[..., 1]*(v[1:]-v[:-1]))/total)
+            if transverse is not None:
+                metrics["rise_velocity"] += float(np.sum(gas_moments[..., 0]*transverse)/total)
     if total < 1e-12:
         return metrics
 

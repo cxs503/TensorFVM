@@ -1,0 +1,167 @@
+{
+  "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "disks": [
+    {
+      "nx": 9,
+      "ny": 12,
+      "dx_m": 0.1111111111111111,
+      "dy_m": 0.16666666666666666,
+      "centre_m": [
+        0.401,
+        0.723
+      ],
+      "radius_m": 0.193,
+      "velocity_coefficients": [
+        0.25,
+        1.7,
+        -0.35
+      ],
+      "exact_m_s": 0.67865,
+      "speeds_m_s": {
+        "cell_mean": 0.6799080957774848,
+        "normal_linear": 0.680032695461566,
+        "affine": 0.6786500000000001
+      }
+    },
+    {
+      "nx": 17,
+      "ny": 20,
+      "dx_m": 0.058823529411764705,
+      "dy_m": 0.1,
+      "centre_m": [
+        0.401,
+        0.723
+      ],
+      "radius_m": 0.193,
+      "velocity_coefficients": [
+        0.25,
+        1.7,
+        -0.35
+      ],
+      "exact_m_s": 0.67865,
+      "speeds_m_s": {
+        "cell_mean": 0.6785882290774896,
+        "normal_linear": 0.6782043603205793,
+        "affine": 0.67865
+      }
+    },
+    {
+      "nx": 33,
+      "ny": 36,
+      "dx_m": 0.030303030303030304,
+      "dy_m": 0.05555555555555555,
+      "centre_m": [
+        0.401,
+        0.723
+      ],
+      "radius_m": 0.193,
+      "velocity_coefficients": [
+        0.25,
+        1.7,
+        -0.35
+      ],
+      "exact_m_s": 0.67865,
+      "speeds_m_s": {
+        "cell_mean": 0.6787437893989664,
+        "normal_linear": 0.6787488855043806,
+        "affine": 0.6786500000000001
+      }
+    }
+  ],
+  "hysing": [
+    {
+      "cpd": 16,
+      "time_s": 3.0,
+      "measured_m_s": {
+        "cell_mean": 0.20715167913068736,
+        "normal_linear": 0.20748768778565643,
+        "affine": 0.20926017710397746
+      },
+      "reference": {
+        "TP2D": {
+          "rise_m_s": 0.216815,
+          "errors_m_s": {
+            "cell_mean": -0.009663320869312653,
+            "normal_linear": -0.009327312214343575,
+            "affine": -0.0075548228960225505
+          },
+          "files_sha256": {
+            "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+            "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+          }
+        },
+        "FreeLIFE": {
+          "rise_m_s": 0.20535565,
+          "errors_m_s": {
+            "cell_mean": 0.0017960291306873544,
+            "normal_linear": 0.002132037785656432,
+            "affine": 0.0039045271039774565
+          },
+          "files_sha256": {
+            "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+            "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+          }
+        },
+        "MooNMD": {
+          "rise_m_s": 0.21317245656305683,
+          "errors_m_s": {
+            "cell_mean": -0.0060207774323694785,
+            "normal_linear": -0.005684768777400401,
+            "affine": -0.003912279459079376
+          },
+          "files_sha256": {
+            "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+            "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+          }
+        }
+      }
+    },
+    {
+      "cpd": 32,
+      "time_s": 3.0,
+      "measured_m_s": {
+        "cell_mean": 0.2185048223461212,
+        "normal_linear": 0.21856936925980086,
+        "affine": 0.21883484576629159
+      },
+      "reference": {
+        "TP2D": {
+          "rise_m_s": 0.216815,
+          "errors_m_s": {
+            "cell_mean": 0.0016898223461211948,
+            "normal_linear": 0.0017543692598008531,
+            "affine": 0.002019845766291578
+          },
+          "files_sha256": {
+            "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+            "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+          }
+        },
+        "FreeLIFE": {
+          "rise_m_s": 0.20535565,
+          "errors_m_s": {
+            "cell_mean": 0.013149172346121202,
+            "normal_linear": 0.01321371925980086,
+            "affine": 0.013479195766291585
+          },
+          "files_sha256": {
+            "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+            "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+          }
+        },
+        "MooNMD": {
+          "rise_m_s": 0.21317245656305683,
+          "errors_m_s": {
+            "cell_mean": 0.005332365783064369,
+            "normal_linear": 0.005396912696744027,
+            "affine": 0.005662389203234752
+          },
+          "files_sha256": {
+            "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+            "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+          }
+        }
+      }
+    }
+  ]
+}
