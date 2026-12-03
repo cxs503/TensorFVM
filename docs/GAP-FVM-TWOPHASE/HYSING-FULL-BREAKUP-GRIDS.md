@@ -42,7 +42,7 @@ Accepted step counts for the four grids are 22, 57, 120, 322. The 32-to-64 speed
 From the TensorFVM repository root, install the project and fetch the reference revision
 
 ```sh
-python -m pip install -e . pytest
+python -m pip install -e '.[amg]' pytest
 git clone https://github.com/rmuenste/ff-angular.git reference-ff
 git -C reference-ff checkout 903fd64b8de00a7562dc1d133909eae82ab6fbbb
 REF=reference-ff/src/assets/files/bubble2
