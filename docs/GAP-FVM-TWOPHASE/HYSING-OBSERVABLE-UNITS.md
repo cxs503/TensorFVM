@@ -83,3 +83,27 @@ for mode in base full; do
   python scripts/compare_hysing_shape_units.py "/tmp/hysing-half-$mode.json" reference-ff/src/assets/files/bubble2 --include-failed --check-against "$folder/half_second_reference_$mode.json" || exit 1
 done
 ```
+
+## Replay from a common step-start state
+
+For the Case 1 half-second experiment above, evolve independent SI and bubble-unit histories. At each accepted step, start a second bubble-unit solve from the converted SI liquid fraction, MAC face velocities and pressure. Rebuild material fields and use the same physical time step. A fourth, SI-to-SI replay reproduces every measured stage exactly. The projection uses a cold pressure solve. The saved maximum-norm differences cover phase transport, capillary force density, material momentum increment, provisional and projected face velocities, and pressure. The independent reference for the continuous trajectory remains the three FEATFLOW speed histories compared above.
+
+| Cells/diameter | Pressure link | Steps | Continuous max face velocity difference (m/s) | Common-state max (m/s) | Continuous max pressure difference (Pa) | Common-state max (Pa) |
+|---:|---|---:|---:|---:|---:|---:|
+| 8 | arithmetic | 26 | 5.2173e-13 | 4.7823e-14 | 9.8828e-10 | 8.5265e-12 |
+| 16 | arithmetic | 72 | 6.4167e-07 | 8.2113e-15 | 1.6523e-03 | 1.0914e-11 |
+| 8 | full width | 26 | 1.3363e-12 | 2.3555e-14 | 1.6101e-09 | 5.7980e-12 |
+| 16 | full width | 72 | 1.9942e-10 | 8.7789e-15 | 1.7780e-07 | 1.0346e-11 |
+
+For the 16-cell arithmetic pair, independent trajectories have their largest pressure and corrected velocity discrepancies at step 58. Converting the same step-start state yields pressure and velocity discrepancies of 2.84e-13 Pa and 1.04e-16 m/s on that step. This localizes the large discrepancy to the evolution of differences already present in the incoming states. Several coupled stages respond to those differences, so the stage maxima alone cannot assign the amplification to a single operator.
+
+[Peak errors and per-run artifact names](artifacts/leg_hysing/unit_replay_peaks.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+folder=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+for n in 8 16; do
+  python scripts/verify_hysing_unit_replay.py --cpd "$n" --check-against "$folder/unit_replay_base_$n.json" > /dev/null || exit 1
+  python scripts/verify_hysing_unit_replay.py --cpd "$n" --pressure-link-width 1 --check-against "$folder/unit_replay_full_$n.json" > /dev/null || exit 1
+done
+```
