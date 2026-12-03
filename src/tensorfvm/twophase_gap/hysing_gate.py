@@ -20,8 +20,8 @@ Gates
 ======  =============================================================  ==============
 id      quantity                                                       criterion
 ======  =============================================================  ==============
-B1      Terminal velocity vs Hysing ref (Eo=10, M=1e-3)                ``<= 10 %``
-B2      Minimum circularity vs Hysing ref                              ``<= 10 %``
+B1      Window-mean velocity vs legacy campaign target                ``<= 10 %``
+B2      Minimum circularity vs legacy campaign target                              ``<= 10 %``
 B3      Mass conservation (worst per-step |dV|/V0)                     ``<= 1e-6``
 B4      Grid convergence: U_T coarse -> fine change                    ``<= 5 %``
 ======  =============================================================  ==============
@@ -105,7 +105,7 @@ CONVERGENCE_MAX = 0.05
 
 @dataclass(frozen=True)
 class HysingCase:
-    """Hysing Case 2: Eo=10, M=1e-3, density_ratio=1000, viscosity_ratio=10."""
+    """Legacy campaign parameters and shared circular initial geometry."""
 
     eotvos: float = 10.0
     morton: float = 1e-3
@@ -522,7 +522,7 @@ def run_hysing_leg(
     csf_smoothing: int = 3,
     pressure_form: str = "total",
 ) -> dict:
-    """Run the Hysing Case 2 benchmark and return the metrics record.
+    """Run the legacy bubble-unit campaign and return its metrics.
 
     Parameters
     ----------
@@ -601,6 +601,10 @@ def run_hysing_leg(
         "case": "hysing",
         "cells_per_diameter": cells_per_diameter,
         "pressure_form": case.pressure_form,
+        "material_case": "legacy_campaign",
+        "density_ratio": case.density_ratio,
+        "viscosity_ratio": case.viscosity_ratio,
+        "time_unit": "sqrt(diameter/gravity)",
         "eotvos": case.eotvos,
         "morton": case.morton,
         "end_time": end_time,

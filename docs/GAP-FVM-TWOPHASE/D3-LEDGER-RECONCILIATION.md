@@ -1,5 +1,7 @@
 # D3 总账 GAP-FVM-TWOPHASE 状态复核（m16314, 2026-11-12）
 
+工况勘误：下文保留历史测试记录。该材料集使用 Eo=10、密度比 1000、黏度比 10；论文工况 2 使用 Eo=125、密度比 1000、黏度比 100。历史目标值的来源仍待核实。[按物理时钟复核的结果](HYSING-DECLARED-RESOLUTION.md)
+
 - 性质: 验证欠账 D3（`docs/VERIFICATION_DEBT_LEDGER.md` §2）——对总账
   `GAP-FVM-TWOPHASE`（status=in_progress）的验收句逐条核实现状。
 - 结论: **不得升账 done**。验收面两半中 Hysing 半为 HONEST FAIL（气泡下沉，
