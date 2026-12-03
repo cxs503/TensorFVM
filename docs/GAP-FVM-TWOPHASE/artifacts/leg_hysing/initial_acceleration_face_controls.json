@@ -1,0 +1,280 @@
+[
+  {
+    "case": 1,
+    "dt_s": 1e-05,
+    "face_gauss_order": 16,
+    "grids": [
+      {
+        "cells_per_diameter": 8,
+        "regions": {
+          "core": {
+            "face_point": {
+              "observation_rms_m_s2": 0.004044800860889795,
+              "numerical_minus_sample_rms_m_s2": 0.14800605516295567,
+              "cross_term_m2_s4": 1.0252510736735983e-06,
+              "combined_rms_m_s2": 0.1480647764661731
+            },
+            "face_average": {
+              "observation_rms_m_s2": 0.0075982268033297305,
+              "numerical_minus_sample_rms_m_s2": 0.14743274192863692,
+              "cross_term_m2_s4": 0.00012903158682690921,
+              "combined_rms_m_s2": 0.1480647764661731
+            }
+          },
+          "rim": {
+            "face_point": {
+              "observation_rms_m_s2": 0.2773517309331391,
+              "numerical_minus_sample_rms_m_s2": 0.29838388438317454,
+              "cross_term_m2_s4": 0.04637542234760274,
+              "combined_rms_m_s2": 0.4607953422711679
+            },
+            "face_average": {
+              "observation_rms_m_s2": 0.23205054490988214,
+              "numerical_minus_sample_rms_m_s2": 0.26202972913673805,
+              "cross_term_m2_s4": 0.08982531311435724,
+              "combined_rms_m_s2": 0.4607953422711679
+            }
+          }
+        }
+      },
+      {
+        "cells_per_diameter": 16,
+        "regions": {
+          "core": {
+            "face_point": {
+              "observation_rms_m_s2": 4.3921236941371446e-05,
+              "numerical_minus_sample_rms_m_s2": 0.07576856877280697,
+              "cross_term_m2_s4": 7.521574437778517e-08,
+              "combined_rms_m_s2": 0.07576907785303323
+            },
+            "face_average": {
+              "observation_rms_m_s2": 5.568169754194861e-05,
+              "numerical_minus_sample_rms_m_s2": 0.07579926984712337,
+              "cross_term_m2_s4": -4.5792511094576645e-06,
+              "combined_rms_m_s2": 0.07576907785303323
+            }
+          },
+          "rim": {
+            "face_point": {
+              "observation_rms_m_s2": 0.1933967579855373,
+              "numerical_minus_sample_rms_m_s2": 0.24281462812028978,
+              "cross_term_m2_s4": 0.038630413666374895,
+              "combined_rms_m_s2": 0.36741211642362315
+            },
+            "face_average": {
+              "observation_rms_m_s2": 0.16832115493552302,
+              "numerical_minus_sample_rms_m_s2": 0.2290474261670391,
+              "cross_term_m2_s4": 0.05419692866231243,
+              "combined_rms_m_s2": 0.36741211642362315
+            }
+          }
+        }
+      },
+      {
+        "cells_per_diameter": 32,
+        "regions": {
+          "core": {
+            "face_point": {
+              "observation_rms_m_s2": 1.0934331262529483e-05,
+              "numerical_minus_sample_rms_m_s2": 0.037634757933651626,
+              "cross_term_m2_s4": 4.136992361021839e-09,
+              "combined_rms_m_s2": 0.037634814484417425
+            },
+            "face_average": {
+              "observation_rms_m_s2": 1.3911912590035164e-05,
+              "numerical_minus_sample_rms_m_s2": 0.037642503208232855,
+              "cross_term_m2_s4": -5.78980046617351e-07,
+              "combined_rms_m_s2": 0.037634814484417425
+            }
+          },
+          "rim": {
+            "face_point": {
+              "observation_rms_m_s2": 0.14357271679325737,
+              "numerical_minus_sample_rms_m_s2": 0.18403732547665436,
+              "cross_term_m2_s4": 0.01773093443972464,
+              "combined_rms_m_s2": 0.2687262484680675
+            },
+            "face_average": {
+              "observation_rms_m_s2": 0.12307502658523163,
+              "numerical_minus_sample_rms_m_s2": 0.16408545931072724,
+              "cross_term_m2_s4": 0.03014229648955375,
+              "combined_rms_m_s2": 0.2687262484680675
+            }
+          }
+        }
+      },
+      {
+        "cells_per_diameter": 64,
+        "regions": {
+          "core": {
+            "face_point": {
+              "observation_rms_m_s2": 2.699475706927394e-06,
+              "numerical_minus_sample_rms_m_s2": 0.018792228216563733,
+              "cross_term_m2_s4": 8.91458069806816e-11,
+              "combined_rms_m_s2": 0.018792230782331037
+            },
+            "face_average": {
+              "observation_rms_m_s2": 3.4595526131622096e-06,
+              "numerical_minus_sample_rms_m_s2": 0.01879416686218506,
+              "cross_term_m2_s4": -7.278223576913863e-08,
+              "combined_rms_m_s2": 0.018792230782331037
+            }
+          },
+          "rim": {
+            "face_point": {
+              "observation_rms_m_s2": 0.09398184385276977,
+              "numerical_minus_sample_rms_m_s2": 0.13736866176977344,
+              "cross_term_m2_s4": 0.010256289394937636,
+              "combined_rms_m_s2": 0.19483076144521547
+            },
+            "face_average": {
+              "observation_rms_m_s2": 0.08756625788167795,
+              "numerical_minus_sample_rms_m_s2": 0.12212475716913467,
+              "cross_term_m2_s4": 0.01537671977230182,
+              "combined_rms_m_s2": 0.19483076144521547
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "case": 2,
+    "dt_s": 1e-05,
+    "face_gauss_order": 16,
+    "grids": [
+      {
+        "cells_per_diameter": 8,
+        "regions": {
+          "core": {
+            "face_point": {
+              "observation_rms_m_s2": 0.004788767081151536,
+              "numerical_minus_sample_rms_m_s2": 0.429357471727337,
+              "cross_term_m2_s4": 0.000305728202631308,
+              "combined_rms_m_s2": 0.4297400365580101
+            },
+            "face_average": {
+              "observation_rms_m_s2": 0.008980695624235768,
+              "numerical_minus_sample_rms_m_s2": 0.4287432827904464,
+              "cross_term_m2_s4": 0.0007750435890560247,
+              "combined_rms_m_s2": 0.4297400365580101
+            }
+          },
+          "rim": {
+            "face_point": {
+              "observation_rms_m_s2": 0.3281642159525834,
+              "numerical_minus_sample_rms_m_s2": 0.6735743310778227,
+              "cross_term_m2_s4": 0.19264236951491565,
+              "combined_rms_m_s2": 0.8683527518431814
+            },
+            "face_average": {
+              "observation_rms_m_s2": 0.274383109001782,
+              "numerical_minus_sample_rms_m_s2": 0.6513833255794256,
+              "cross_term_m2_s4": 0.2544501742852299,
+              "combined_rms_m_s2": 0.8683527518431814
+            }
+          }
+        }
+      },
+      {
+        "cells_per_diameter": 16,
+        "regions": {
+          "core": {
+            "face_point": {
+              "observation_rms_m_s2": 5.6988037750182365e-05,
+              "numerical_minus_sample_rms_m_s2": 0.20290100136308853,
+              "cross_term_m2_s4": 1.315948159694581e-07,
+              "combined_rms_m_s2": 0.2029013336491322
+            },
+            "face_average": {
+              "observation_rms_m_s2": 7.224719414609845e-05,
+              "numerical_minus_sample_rms_m_s2": 0.20294013179985487,
+              "cross_term_m2_s4": -1.575111800305927e-05,
+              "combined_rms_m_s2": 0.2029013336491322
+            }
+          },
+          "rim": {
+            "face_point": {
+              "observation_rms_m_s2": 0.2287981586368909,
+              "numerical_minus_sample_rms_m_s2": 0.5496082741994068,
+              "cross_term_m2_s4": 0.11537996232555998,
+              "combined_rms_m_s2": 0.6854179854582474
+            },
+            "face_average": {
+              "observation_rms_m_s2": 0.19897990547157543,
+              "numerical_minus_sample_rms_m_s2": 0.5391403717824685,
+              "cross_term_m2_s4": 0.1395324715224267,
+              "combined_rms_m_s2": 0.6854179854582474
+            }
+          }
+        }
+      },
+      {
+        "cells_per_diameter": 32,
+        "regions": {
+          "core": {
+            "face_point": {
+              "observation_rms_m_s2": 1.4187319238517994e-05,
+              "numerical_minus_sample_rms_m_s2": 0.10204304313781877,
+              "cross_term_m2_s4": 1.3374748398214355e-08,
+              "combined_rms_m_s2": 0.1020431096588847
+            },
+            "face_average": {
+              "observation_rms_m_s2": 1.8050741826979854e-05,
+              "numerical_minus_sample_rms_m_s2": 0.1020529515432916,
+              "cross_term_m2_s4": -2.0090156715347213e-06,
+              "combined_rms_m_s2": 0.1020431096588847
+            }
+          },
+          "rim": {
+            "face_point": {
+              "observation_rms_m_s2": 0.16973615272384365,
+              "numerical_minus_sample_rms_m_s2": 0.4386225210373845,
+              "cross_term_m2_s4": 0.05951841760654539,
+              "combined_rms_m_s2": 0.529828741301591
+            },
+            "face_average": {
+              "observation_rms_m_s2": 0.14548000521341897,
+              "numerical_minus_sample_rms_m_s2": 0.4234407589660862,
+              "cross_term_m2_s4": 0.08025198683855665,
+              "combined_rms_m_s2": 0.529828741301591
+            }
+          }
+        }
+      },
+      {
+        "cells_per_diameter": 64,
+        "regions": {
+          "core": {
+            "face_point": {
+              "observation_rms_m_s2": 3.5025903454917346e-06,
+              "numerical_minus_sample_rms_m_s2": 0.04483912268110914,
+              "cross_term_m2_s4": 3.1193060134155534e-10,
+              "combined_rms_m_s2": 0.044839126296241504
+            },
+            "face_average": {
+              "observation_rms_m_s2": 4.488789298278544e-06,
+              "numerical_minus_sample_rms_m_s2": 0.04484162337775266,
+              "cross_term_m2_s4": -2.2396029114600095e-07,
+              "combined_rms_m_s2": 0.044839126296241504
+            }
+          },
+          "rim": {
+            "face_point": {
+              "observation_rms_m_s2": 0.11111093716413205,
+              "numerical_minus_sample_rms_m_s2": 0.29519739027289554,
+              "cross_term_m2_s4": 0.028307274635785352,
+              "combined_rms_m_s2": 0.3574834460743676
+            },
+            "face_average": {
+              "observation_rms_m_s2": 0.10349180081258737,
+              "numerical_minus_sample_rms_m_s2": 0.28187461822256216,
+              "cross_term_m2_s4": 0.037630560983657864,
+              "combined_rms_m_s2": 0.3574834460743676
+            }
+          }
+        }
+      }
+    ]
+  }
+]
