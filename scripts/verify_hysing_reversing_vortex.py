@@ -8,25 +8,33 @@ from tensorfvm.vof_verification.cases import sample_faces, single_vortex_case
 from tensorfvm.vof_verification.geometry import circle_cell_moments
 
 if __package__:
+    from .hysing_vortex_reference import reference_observations
     from .verify_hysing_moment_feedback import advance_phase_moments
 else:
+    from hysing_vortex_reference import reference_observations
     from verify_hysing_moment_feedback import advance_phase_moments
 
 
 METHODS = ("carried", "reconstructed", "split_plic")
 
 
-def run(cells, duration=8.0, methods=METHODS):
+def run(cells, duration=8.0, methods=METHODS, *, reference_vertices=None, max_courant=.25):
     if cells < 4 or not (math.isfinite(duration) and duration > 0):
         raise ValueError("expected at least four cells and positive finite duration")
     case = single_vortex_case(T=duration)
     h = case.lx / cells
-    # Equal quarter intervals; this limits dt times the speed scale / h to 0.25.
-    steps = 4 * math.ceil(duration * case.speed_scale / h)
+    # Round up to equal quarter intervals while respecting the requested time-step bound.
+    if not 0 < max_courant <= 1:
+        raise ValueError("max_courant must be in (0, 1]")
+    steps = 4 * math.ceil(duration * case.speed_scale / (4 * h * max_courant))
     dt = duration / steps
     radius = case.metadata["radius"]
     initial, exact_moments = circle_cell_moments(cells, cells, centre=case.metadata["centre"], radius=radius)
     area = math.pi * radius**2
+    evidence = {}
+    if reference_vertices is not None:
+        reference, checks = reference_observations(case, cells, reference_vertices, initial)
+        evidence["material_contour_refinement"] = checks
     runs = {}
     for name in methods:
         if name not in METHODS:
@@ -47,16 +55,21 @@ def run(cells, duration=8.0, methods=METHODS):
                 samples.append(dict(time_s=(j + 1) * dt,
                                     distance_to_initial_m2=float((gas - initial).abs().sum()) * h**2,
                                     peak_area_drift_m2=peak_drift))
+                if reference_vertices is not None:
+                    exact = reference[(j + 1) // (steps // 4)]
+                    samples[-1]["shape_error_m2"] = float((gas-exact).abs().sum())*h**2
         runs[name] = dict(samples=samples, terminal_area_error_m2=samples[-1]["distance_to_initial_m2"],
                           relative_return_error=samples[-1]["distance_to_initial_m2"] / area)
-    return dict(cells_per_side=cells, duration_s=duration, steps=steps, dt_s=dt, radius_m=radius,
+    return dict(cells_per_side=cells, duration_s=duration, actual_courant=dt*case.speed_scale/h, steps=steps, dt_s=dt, radius_m=radius,
                 centre_m=case.metadata["centre"], analytic_disk_area_m2=area,
-                grid_disk_area_m2=float(initial.sum()) * h**2, methods=runs)
+                grid_disk_area_m2=float(initial.sum()) * h**2, methods=runs, **evidence)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cells", type=int, nargs="+", default=[16, 32])
     parser.add_argument("--methods", choices=METHODS, nargs="+", default=METHODS)
+    parser.add_argument("--reference-vertices", type=int, help="compare intermediate shapes with an advected material contour")
+    parser.add_argument("--max-courant", type=float, default=.25, help="upper bound on dt times speed scale divided by cell width")
     args = parser.parse_args()
-    print(json.dumps([run(n, methods=args.methods) for n in args.cells], indent=2, allow_nan=False))
+    print(json.dumps([run(n, methods=args.methods, reference_vertices=args.reference_vertices, max_courant=args.max_courant) for n in args.cells], indent=2, allow_nan=False))
