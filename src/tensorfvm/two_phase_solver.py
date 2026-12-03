@@ -260,6 +260,8 @@ class TwoPhaseConfig:
     pressure_link_width: float | None = None
     #: RMS gas mass-fraction contrast used to regularize the material slip fit.
     material_fraction_rms_floor: float = 0.
+    #: Even scalar ghosts for Youngs reconstruction at closed x walls.
+    plic_reflect_x_walls: bool = False
 
     @property
     def uses_plic_momentum(self):
@@ -310,6 +312,8 @@ class TwoPhaseConfig:
             raise ValueError("directional PLIC momentum requires PLIC mass transport and resolved face velocities")
         if (self.plic_half_face_velocities or self.plic_linear_face_flux) and self.vof_scheme != "plic":
             raise ValueError("half-face velocities require PLIC transport")
+        if self.plic_reflect_x_walls and (self.vof_scheme != "plic" or self.side_outlet or self.plic_reconstruction != "youngs"):
+            raise ValueError("reflected x walls require closed sidewalls and Youngs PLIC")
         if self.plic_reconstruction not in ("youngs", "elvira", "lvira"):
             raise ValueError("plic_reconstruction must be youngs, elvira or lvira")
         if self.conservative_viscous_stress and not self.hysing_walls:
@@ -1598,10 +1602,8 @@ class TwoPhaseSolver:
         if getattr(self.tp, "vof_scheme", "upwind") == "plic":
             u, v = self.u, self.v
             if not self.tp.side_outlet:
-                # The geometric sweeps index-wrap (periodic stencil).  A closed
-                # domain is reproduced exactly by zeroing the boundary-normal
-                # face velocities: no flux crosses a wall either way, and the
-                # wrapped donor cell is then never asked for a flux.
+                # Closed walls carry zero phase flux. Reconstruction of nearby
+                # interior fluxes uses the separately configured sidewall stencil.
                 u = u.clone()
                 u[:, 0] = 0.0
                 u[:, -1] = 0.0
@@ -1626,6 +1628,7 @@ class TwoPhaseSolver:
                 self.alpha, u, v, dt, self.dx, self.dy, order=order,
                 conservative_bounds=True, split_compression=compression,
                 diagnostics=self.plic_diagnostics, flux_ledger=self.plic_flux_ledger,
+                reflect_x_walls=self.tp.plic_reflect_x_walls,
                 reconstruction=self.tp.plic_reconstruction, half_face_velocities=self.tp.plic_half_face_velocities and not self.tp.plic_linear_face_flux,
                 linear_face_flux=self.tp.plic_linear_face_flux, swept_depth_moments=self.tp.swept_mass_centroids)
         else:

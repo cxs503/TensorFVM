@@ -1946,6 +1946,7 @@ def _sweep_impl(
     linear_face_flux: bool = False,
     swept_depth_moments: bool = False,
     quadratic_face_flux: bool = False,
+    reflect_x_walls: bool = False,
 ) -> torch.Tensor:
     work = alpha if axis == 1 else alpha.T.contiguous()
     vel = face_velocity if axis == 1 else face_velocity.T.contiguous()
@@ -1962,7 +1963,10 @@ def _sweep_impl(
     work = work.clamp(0.0, 1.0)
     if vel.shape != (ny, nx + 1):
         raise ValueError(f"face velocity shape {vel.shape} != {(ny, nx + 1)}")
-    padded = torch.cat((work[:, -1:], work, work[:, :1]), dim=1)
+    if reflect_x_walls and axis == 1:
+        padded = torch.cat((work[:, :1], work, work[:, -1:]), dim=1)
+    else:
+        padded = torch.cat((work[:, -1:], work, work[:, :1]), dim=1)
     n_p, c_p = reconstruct(padded, method=reconstruction)
     cour = vel.to(torch.float64) * float(dt) / float(h)
     cmax = float(cour.abs().max().item())
@@ -2066,8 +2070,12 @@ def advect_plic(
     swept_depth_moments: bool = False,
     subface_velocities: bool = False,
     quadratic_face_flux: bool = False,
+    reflect_x_walls: bool = False,
 ) -> torch.Tensor:
     """Advance ``alpha`` one step with PLIC geometric advection (dimensional split).
+
+    Set reflect_x_walls for impermeable sidewalls and even scalar extension
+    in the horizontal Youngs reconstruction stencil.
 
     Parameters
     ----------
@@ -2134,6 +2142,8 @@ def advect_plic(
     torch.Tensor
         Updated volume fraction, same shape/dtype/device as ``alpha``.
     """
+    if reflect_x_walls and reconstruction != "youngs":
+        raise ValueError("reflected x walls require Youngs reconstruction")
     # Strict guard: a field outside [0, 1] by more than roundoff is a defect and
     # is rejected; the ~1e-16 excursions a previous geometric step may leave are
     # projected, not used to mask an upstream error.
@@ -2166,6 +2176,10 @@ def advect_plic(
         u, v = u.to(torch.float64).mean(dim=-1), v.to(torch.float64).mean(dim=-1)
     else:
         validate_velocity(u, v, dt, dx, dy, cfl_limit=1.0)
+    if reflect_x_walls:
+        wall_speeds = u if half_u is None else half_u
+        if torch.any(wall_speeds[:, 0] != 0.) or torch.any(wall_speeds[:, -1] != 0.):
+            raise ValueError("reflected x walls require zero normal face speeds")
     if order not in ("xy", "yx"):
         raise ValueError(f"order must be 'xy' or 'yx', got {order!r}")
     a = alpha.to(torch.float64)
@@ -2193,7 +2207,7 @@ def advect_plic(
         swept = _sweep_impl(a, faces, dt, spacing, axis, strict=not conservative_bounds,
                             ledger=ledger, reconstruction=reconstruction, half_velocity=half_u if axis == 1 else half_v,
                             linear_face_flux=linear_face_flux, swept_depth_moments=swept_depth_moments,
-                            quadratic_face_flux=quadratic_face_flux)
+                            quadratic_face_flux=quadratic_face_flux, reflect_x_walls=reflect_x_walls)
         sweep_target = target
         if compression is not None or ledger is not None:
             divergence = faces.diff(dim=axis) * (dt/spacing)
