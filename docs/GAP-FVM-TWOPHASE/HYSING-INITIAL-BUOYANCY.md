@@ -277,3 +277,32 @@ for mode in base full; do
   python scripts/verify_hysing_pressure_link_history.py reference-ff/src/assets/files/bubble2 --case 2 --cpd 32 "$@" --end 3 --terminal-shape --check-against "$d/three_second_strip_case2_32_histories.json" > /dev/null || exit 1
 done
 ```
+
+## Smooth Case 1 on the same three grids
+
+Use the same 1 × 2 m tank, 0.5 m diameter at rest and both pressure-density choices. Case 1 has liquid/gas densities 1000/100 kg/m³, viscosities 10/1 Pa·s, surface tension 24.5 N/m and gravity 0.98 m/s². Run to 3 s with the full stable time step. The two independent executions at each setting produce identical accepted histories, including group reference hashes. Compare integrated speed RMS on 0.01–3 s and geometric Jaccard of the full 3 s polygon. All three original Case 1 polygons lie entirely above the Case 2 skirt cut (y = 0.8125 m). Report the computed gas area below it directly. A skirt Jaccard score at a zero-area reference is unsuitable for ranking Case 1.
+
+| Cells/diameter | Pressure link | Group | Speed RMS (mm/s) | Full Jaccard | Computed gas below cut (cm²) |
+|---:|---|---|---:|---:|---:|
+| 8 | arithmetic | TP2D | 4.7593 | 0.919298 | 7.250e+00 |
+| 8 | arithmetic | FreeLIFE | 4.7923 | 0.914609 | 7.250e+00 |
+| 8 | arithmetic | MooNMD | 4.7529 | 0.919004 | 7.250e+00 |
+| 8 | full width | TP2D | 3.2393 | 0.924272 | 6.572e+00 |
+| 8 | full width | FreeLIFE | 3.2305 | 0.917349 | 6.572e+00 |
+| 8 | full width | MooNMD | 3.2318 | 0.925024 | 6.572e+00 |
+| 16 | arithmetic | TP2D | 1.9503 | 0.951735 | 1.038e-11 |
+| 16 | arithmetic | FreeLIFE | 1.5869 | 0.944162 | 1.038e-11 |
+| 16 | arithmetic | MooNMD | 1.9525 | 0.953762 | 1.038e-11 |
+| 16 | full width | TP2D | 1.8383 | 0.951541 | 1.073e-11 |
+| 16 | full width | FreeLIFE | 1.4810 | 0.943951 | 1.073e-11 |
+| 16 | full width | MooNMD | 1.8392 | 0.953573 | 1.073e-11 |
+| 32 | arithmetic | TP2D | 0.8330 | 0.976806 | 1.972e-11 |
+| 32 | arithmetic | FreeLIFE | 0.5974 | 0.969142 | 1.972e-11 |
+| 32 | arithmetic | MooNMD | 0.8281 | 0.978865 | 1.972e-11 |
+| 32 | full width | TP2D | 0.6133 | 0.980584 | 1.977e-11 |
+| 32 | full width | FreeLIFE | 0.3990 | 0.973125 | 1.977e-11 |
+| 32 | full width | MooNMD | 0.6096 | 0.982372 | 1.977e-11 |
+
+[All six accepted trajectories and terminal shape intersections](artifacts/leg_hysing/case1_three_grid_plic_pressure_histories.json) · [Eighteen group comparisons](artifacts/leg_hysing/case1_three_grid_plic_pressure_errors.json)
+
+Use the three-grid reproduction loop above with `--case 1`, each of 8, 16 and 32 cells per diameter, and `--check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/case1_three_grid_plic_pressure_histories.json`.
