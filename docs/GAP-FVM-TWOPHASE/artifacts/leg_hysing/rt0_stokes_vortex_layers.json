@@ -1,0 +1,342 @@
+{
+  "vortex": [
+    {
+      "cells": 8,
+      "steps": 2,
+      "dt_s": 0.2,
+      "end_s": 0.4,
+      "measured_amplitude": 0.5102892043453616,
+      "backward_euler_amplitude": 0.5102892043453724,
+      "exact_amplitude": 0.45404073872724504,
+      "spatial_rate_error_per_s": 0.025495251031581345,
+      "temporal_amplitude_error": 0.060855288316643275,
+      "continuum_amplitude_error": 0.05624846561811658,
+      "max_mode_error_m_s": 1.0602629885170245e-14,
+      "pressure_max_Pa": 3.3357851528768856e-13
+    },
+    {
+      "cells": 8,
+      "steps": 4,
+      "dt_s": 0.1,
+      "end_s": 0.4,
+      "measured_amplitude": 0.4823469553399785,
+      "backward_euler_amplitude": 0.48234695533996547,
+      "exact_amplitude": 0.45404073872724504,
+      "spatial_rate_error_per_s": 0.025495251031581345,
+      "temporal_amplitude_error": 0.03291303931126016,
+      "continuum_amplitude_error": 0.02830621661273347,
+      "max_mode_error_m_s": 1.404432126150823e-14,
+      "pressure_max_Pa": 3.8683520362653434e-13
+    },
+    {
+      "cells": 8,
+      "steps": 8,
+      "dt_s": 0.05,
+      "end_s": 0.4,
+      "measured_amplitude": 0.4666064389783599,
+      "backward_euler_amplitude": 0.46660643897834736,
+      "exact_amplitude": 0.45404073872724504,
+      "spatial_rate_error_per_s": 0.025495251031581345,
+      "temporal_amplitude_error": 0.017172522949641555,
+      "continuum_amplitude_error": 0.012565700251114864,
+      "max_mode_error_m_s": 1.2934098236883074e-14,
+      "pressure_max_Pa": 2.9291890094040873e-13
+    },
+    {
+      "cells": 8,
+      "steps": 16,
+      "dt_s": 0.025,
+      "end_s": 0.4,
+      "measured_amplitude": 0.45821343003359344,
+      "backward_euler_amplitude": 0.45821343003358,
+      "exact_amplitude": 0.45404073872724504,
+      "spatial_rate_error_per_s": 0.025495251031581345,
+      "temporal_amplitude_error": 0.008779514004875089,
+      "continuum_amplitude_error": 0.004172691306348397,
+      "max_mode_error_m_s": 1.6264767310758543e-14,
+      "pressure_max_Pa": 4.041959909134585e-13
+    },
+    {
+      "cells": 16,
+      "steps": 2,
+      "dt_s": 0.2,
+      "end_s": 0.4,
+      "measured_amplitude": 0.5130922723437518,
+      "backward_euler_amplitude": 0.5130922723437157,
+      "exact_amplitude": 0.45404073872724504,
+      "spatial_rate_error_per_s": 0.006349855461922571,
+      "temporal_amplitude_error": 0.06020330750365832,
+      "continuum_amplitude_error": 0.059051533616506724,
+      "max_mode_error_m_s": 4.241051954068098e-14,
+      "pressure_max_Pa": 1.5209158852989976e-12
+    },
+    {
+      "cells": 16,
+      "steps": 4,
+      "dt_s": 0.1,
+      "end_s": 0.4,
+      "measured_amplitude": 0.48543766464322974,
+      "backward_euler_amplitude": 0.4854376646430703,
+      "exact_amplitude": 0.45404073872724504,
+      "spatial_rate_error_per_s": 0.006349855461922571,
+      "temporal_amplitude_error": 0.032548699803136294,
+      "continuum_amplitude_error": 0.0313969259159847,
+      "max_mode_error_m_s": 1.6853185513809876e-13,
+      "pressure_max_Pa": 4.618782146434712e-12
+    },
+    {
+      "cells": 16,
+      "steps": 8,
+      "dt_s": 0.05,
+      "end_s": 0.4,
+      "measured_amplitude": 0.4698677806204295,
+      "backward_euler_amplitude": 0.469867780620541,
+      "exact_amplitude": 0.45404073872724504,
+      "spatial_rate_error_per_s": 0.006349855461922571,
+      "temporal_amplitude_error": 0.016978815780336054,
+      "continuum_amplitude_error": 0.015827041893184457,
+      "max_mode_error_m_s": 1.2734258092450546e-13,
+      "pressure_max_Pa": 3.074150905623546e-12
+    },
+    {
+      "cells": 16,
+      "steps": 16,
+      "dt_s": 0.025,
+      "end_s": 0.4,
+      "measured_amplitude": 0.4615684336984596,
+      "backward_euler_amplitude": 0.4615684336982853,
+      "exact_amplitude": 0.45404073872724504,
+      "spatial_rate_error_per_s": 0.006349855461922571,
+      "temporal_amplitude_error": 0.00867946885836618,
+      "continuum_amplitude_error": 0.007527694971214582,
+      "max_mode_error_m_s": 1.9811929874435918e-13,
+      "pressure_max_Pa": 5.283186065821628e-12
+    },
+    {
+      "cells": 32,
+      "steps": 2,
+      "dt_s": 0.2,
+      "end_s": 0.4,
+      "measured_amplitude": 0.5137933428929102,
+      "backward_euler_amplitude": 0.5137933428920017,
+      "exact_amplitude": 0.45404073872724504,
+      "spatial_rate_error_per_s": 0.0015859432889921976,
+      "temporal_amplitude_error": 0.06004054596913999,
+      "continuum_amplitude_error": 0.05975260416566519,
+      "max_mode_error_m_s": 1.1285417045314716e-12,
+      "pressure_max_Pa": 2.916477734989501e-11
+    },
+    {
+      "cells": 32,
+      "steps": 4,
+      "dt_s": 0.1,
+      "end_s": 0.4,
+      "measured_amplitude": 0.48621056310549454,
+      "backward_euler_amplitude": 0.4862105631045403,
+      "exact_amplitude": 0.45404073872724504,
+      "spatial_rate_error_per_s": 0.0015859432889921976,
+      "temporal_amplitude_error": 0.0324577661817243,
+      "continuum_amplitude_error": 0.0321698243782495,
+      "max_mode_error_m_s": 1.1582956815914258e-12,
+      "pressure_max_Pa": 2.42519051127107e-11
+    },
+    {
+      "cells": 32,
+      "steps": 8,
+      "dt_s": 0.05,
+      "end_s": 0.4,
+      "measured_amplitude": 0.470683273238713,
+      "backward_euler_amplitude": 0.47068327323758397,
+      "exact_amplitude": 0.45404073872724504,
+      "spatial_rate_error_per_s": 0.0015859432889921976,
+      "temporal_amplitude_error": 0.016930476314942766,
+      "continuum_amplitude_error": 0.016642534511467966,
+      "max_mode_error_m_s": 1.313338326980329e-12,
+      "pressure_max_Pa": 2.6882503567968904e-11
+    },
+    {
+      "cells": 32,
+      "steps": 16,
+      "dt_s": 0.025,
+      "end_s": 0.4,
+      "measured_amplitude": 0.4624073016236988,
+      "backward_euler_amplitude": 0.4624073016216193,
+      "exact_amplitude": 0.45404073872724504,
+      "spatial_rate_error_per_s": 0.0015859432889921976,
+      "temporal_amplitude_error": 0.008654504699928567,
+      "continuum_amplitude_error": 0.008366562896453766,
+      "max_mode_error_m_s": 2.239153307215247e-12,
+      "pressure_max_Pa": 5.889726716656386e-11
+    }
+  ],
+  "mixed": [
+    {
+      "no_slip_lids": true,
+      "viscosities_Pa_s": [
+        0.1,
+        10.0
+      ],
+      "density_unit_kg_m3": 1.0,
+      "velocity_error_m_s": 6.217248937900877e-15,
+      "pressure_error_Pa": 8.185452315956354e-12,
+      "projected_energy_ratio": 0.5691271772665837,
+      "dissipation_fraction": 0.04992983834622032,
+      "relative_energy_balance": 7.82350190064254e-17,
+      "divergence_per_s": 1.1102230246251565e-15
+    },
+    {
+      "no_slip_lids": true,
+      "viscosities_Pa_s": [
+        0.1,
+        10.0
+      ],
+      "density_unit_kg_m3": 1000.0,
+      "velocity_error_m_s": 1.6375789613221059e-15,
+      "pressure_error_Pa": 9.769962616701378e-12,
+      "projected_energy_ratio": 0.5691271772665837,
+      "dissipation_fraction": 0.049929838346220334,
+      "relative_energy_balance": 2.037370286625661e-16,
+      "divergence_per_s": 1.1102230246251565e-15
+    },
+    {
+      "no_slip_lids": true,
+      "viscosities_Pa_s": [
+        10.0,
+        0.1
+      ],
+      "density_unit_kg_m3": 1.0,
+      "velocity_error_m_s": 3.3306690738754696e-15,
+      "pressure_error_Pa": 6.139089236967266e-12,
+      "projected_energy_ratio": 0.6065886023576369,
+      "dissipation_fraction": 0.014356914085516441,
+      "relative_energy_balance": 3.042472961360988e-17,
+      "divergence_per_s": 2.220446049250313e-15
+    },
+    {
+      "no_slip_lids": true,
+      "viscosities_Pa_s": [
+        10.0,
+        0.1
+      ],
+      "density_unit_kg_m3": 1000.0,
+      "velocity_error_m_s": 1.8041124150158794e-15,
+      "pressure_error_Pa": 8.881784197001252e-12,
+      "projected_energy_ratio": 0.6065886023576368,
+      "dissipation_fraction": 0.01435691408551644,
+      "relative_energy_balance": 2.737716322653232e-16,
+      "divergence_per_s": 2.220446049250313e-15
+    },
+    {
+      "no_slip_lids": true,
+      "viscosities_Pa_s": [
+        0.0,
+        10.0
+      ],
+      "density_unit_kg_m3": 1.0,
+      "velocity_error_m_s": 4.274358644806853e-15,
+      "pressure_error_Pa": 1.546140993013978e-11,
+      "projected_energy_ratio": 0.5700065269878539,
+      "dissipation_fraction": 0.04905576473332331,
+      "relative_energy_balance": 1.3908447823364514e-16,
+      "divergence_per_s": 1.1102230246251565e-15
+    },
+    {
+      "no_slip_lids": true,
+      "viscosities_Pa_s": [
+        0.0,
+        10.0
+      ],
+      "density_unit_kg_m3": 1000.0,
+      "velocity_error_m_s": 1.1102230246251565e-15,
+      "pressure_error_Pa": 1.4210854715202004e-11,
+      "projected_energy_ratio": 0.5700065269878538,
+      "dissipation_fraction": 0.04905576473332329,
+      "relative_energy_balance": 2.8862745727196864e-16,
+      "divergence_per_s": 1.1102230246251565e-15
+    },
+    {
+      "no_slip_lids": false,
+      "viscosities_Pa_s": [
+        0.1,
+        10.0
+      ],
+      "density_unit_kg_m3": 1.0,
+      "velocity_error_m_s": 1.9984014443252818e-15,
+      "pressure_error_Pa": 5.229594535194337e-12,
+      "projected_energy_ratio": 0.5698834187253594,
+      "dissipation_fraction": 0.049227707653388623,
+      "relative_energy_balance": 1.7385559779205643e-17,
+      "divergence_per_s": 2.220446049250313e-15
+    },
+    {
+      "no_slip_lids": false,
+      "viscosities_Pa_s": [
+        0.1,
+        10.0
+      ],
+      "density_unit_kg_m3": 1000.0,
+      "velocity_error_m_s": 1.4198711650870166e-15,
+      "pressure_error_Pa": 7.327471962526033e-12,
+      "projected_energy_ratio": 0.5698834187253594,
+      "dissipation_fraction": 0.04922770765338865,
+      "relative_energy_balance": 1.697808572188051e-17,
+      "divergence_per_s": 2.220446049250313e-15
+    },
+    {
+      "no_slip_lids": false,
+      "viscosities_Pa_s": [
+        10.0,
+        0.1
+      ],
+      "density_unit_kg_m3": 1.0,
+      "velocity_error_m_s": 3.3306690738754696e-15,
+      "pressure_error_Pa": 1.864464138634503e-11,
+      "projected_energy_ratio": 0.6093547739376252,
+      "dissipation_fraction": 0.011722121155319287,
+      "relative_energy_balance": 5.867626425481904e-17,
+      "divergence_per_s": 2.220446049250313e-15
+    },
+    {
+      "no_slip_lids": false,
+      "viscosities_Pa_s": [
+        10.0,
+        0.1
+      ],
+      "density_unit_kg_m3": 1000.0,
+      "velocity_error_m_s": 2.55351295663786e-15,
+      "pressure_error_Pa": 1.0436096431476471e-11,
+      "projected_energy_ratio": 0.6093547739376249,
+      "dissipation_fraction": 0.011722121155319284,
+      "relative_energy_balance": 3.3107267157666995e-16,
+      "divergence_per_s": 2.220446049250313e-15
+    },
+    {
+      "no_slip_lids": false,
+      "viscosities_Pa_s": [
+        0.0,
+        10.0
+      ],
+      "density_unit_kg_m3": 1.0,
+      "velocity_error_m_s": 1.915134717478395e-15,
+      "pressure_error_Pa": 8.640199666842818e-12,
+      "projected_energy_ratio": 0.5707351734962796,
+      "dissipation_fraction": 0.048381565272740554,
+      "relative_energy_balance": 9.562057878563104e-17,
+      "divergence_per_s": 2.220446049250313e-15
+    },
+    {
+      "no_slip_lids": false,
+      "viscosities_Pa_s": [
+        0.0,
+        10.0
+      ],
+      "density_unit_kg_m3": 1000.0,
+      "velocity_error_m_s": 1.0824674490095276e-15,
+      "pressure_error_Pa": 7.993605777301127e-12,
+      "projected_energy_ratio": 0.5707351734962794,
+      "dissipation_fraction": 0.04838156527274054,
+      "relative_energy_balance": 1.0186851433128305e-16,
+      "divergence_per_s": 2.220446049250313e-15
+    }
+  ]
+}

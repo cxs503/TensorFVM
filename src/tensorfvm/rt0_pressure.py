@@ -68,7 +68,7 @@ def _subdivide(alpha, normal, cut, u, v, refinement):
 
 
 def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_acceleration=(0., 0.), refinement=1,
-                         face_force_density=None):
+                         face_force_density=None, dynamic_viscosities=None, no_slip_lids=True):
     """Project MAC velocities in the consistent RT0 kinetic energy on a square-cell grid.
 
     Supply zero outer normal velocity, liquid volume fractions and (gas, liquid)
@@ -80,6 +80,9 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
     Optional face_force_density supplies force per unit volume on the two
     interior parent face arrays. Its work pairs with the parent face mean;
     the transpose of that averaging lifts it to the refined momentum space.
+    Supplying dynamic_viscosities=(gas, liquid) advances backward-Euler
+    Newtonian stress simultaneously with pressure. Tangential side traction
+    vanishes. Horizontal lids are no-slip by default or free-slip on request.
     """
     u, v = np.asarray(u, dtype=float), np.asarray(v, dtype=float)
     alpha = torch.as_tensor(liquid_fraction, dtype=torch.float64, device="cpu").detach()
@@ -98,6 +101,11 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
         raise ValueError("body acceleration must have two finite components")
     if not np.isfinite([dt, spacing]).all() or min(dt, spacing) <= 0.:
         raise ValueError("time step and spacing must be positive and finite")
+
+    if dynamic_viscosities is not None:
+        viscosity = np.asarray(dynamic_viscosities, dtype=float)
+        if viscosity.shape != (2,) or not np.all(np.isfinite(viscosity) & (viscosity >= 0.)):
+            raise ValueError("both dynamic viscosities must be nonnegative and finite")
 
     if face_force_density is not None:
         fu, fv = (np.asarray(component, dtype=float) for component in face_force_density)
@@ -137,8 +145,11 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
             fu, fv = fine_u[:, 1:-1], fine_v[1:-1]
         momentum += (dt / rho.max()) * np.r_[fu.ravel(), fv.ravel()]
     curl = _vertex_curl(ny, nx)
-    mass_curl = mass @ curl
-    potential = spsolve((curl.T @ mass_curl).tocsc(), curl.T @ momentum)
+    operator = mass
+    if dynamic_viscosities is not None and np.any(viscosity):
+        from .rt0_stress import viscous_stiffness
+        operator = mass + dt * viscous_stiffness(alpha, viscosity / rho.max(), spacing, no_slip_lids)
+    potential = spsolve((curl.T @ (operator @ curl)).tocsc(), curl.T @ momentum)
     corrected = curl @ potential
     u_new, v_new = np.zeros_like(u), np.zeros_like(v)
     u_new[:, 1:-1] = corrected[:fx.size].reshape(fx.shape)
@@ -146,7 +157,7 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
 
     # The RT0 residual annihilates every discrete curl, hence it is a
     # gradient. Integrate pressure jumps first up the wall and then along rows.
-    jump = (momentum - mass @ corrected) * (rho.max() * spacing / dt)
+    jump = (momentum - operator @ corrected) * (rho.max() * spacing / dt)
     x_jump = jump[:fx.size].reshape(fx.shape)
     y_jump = jump[fx.size:].reshape(ny - 1, nx)
     pressure = np.zeros((ny, nx))
