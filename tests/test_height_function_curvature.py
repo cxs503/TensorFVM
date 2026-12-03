@@ -538,3 +538,13 @@ def test_ellipse_turn_when_whole_eccentric_orbit_is_inside_one_cell():
     _, _, turn = ellipse_arcs(8, (.002, .0001), .3)
     assert np.count_nonzero(turn) == 1
     np.testing.assert_allclose(turn.sum(), 2*np.pi, atol=1e-14, rtol=0.)
+
+
+def test_weighted_frame_resolves_rotated_ellipse_tips():
+    from scripts.verify_ellipse_facet_curvature import run
+
+    result = run(64, 4., 31., 4096, include_heights=True, weighted_frame=True)
+    methods = result["methods"]
+    assert methods["height_weighted_parabola"]["relative_l1"] < .09
+    assert (methods["height_weighted_parabola"]["graph_relative_l1"] ==
+            methods["height_parabola"]["graph_relative_l1"])

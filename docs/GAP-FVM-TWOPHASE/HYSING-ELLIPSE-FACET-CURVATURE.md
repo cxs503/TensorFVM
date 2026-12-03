@@ -48,3 +48,53 @@ export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_ellipse_facet_curvature.py
 python scripts/verify_hysing_moment_feedback.py "$FEATFLOW" --cpd 16 --aligned-moment-curvature --facet-radius 1
 ```
+
+
+## Length-weighted frame for the quadratic facet fit
+
+Use `csf_curvature="height_weighted_parabola"` to calculate curvature with a height graph where one exists. For the remaining cells the quadratic fit uses a 5 × 5 neighbourhood of reconstructed facets. In cell-scaled coordinates, a facet of length ℓ with midpoint at distance r from the target centre receives weight ℓ/(1+r²)². Normalize those weights to locate the frame origin and average its normal. Fit the parabola in this frame and blend its curvature with the existing facet-normal estimate using the squared length of the mean normal. Oppositely oriented normals reduce the weight of the parabolic estimate.
+
+The table gives the arc-weighted relative L1 curvature error (%) against the integrated turning angle of a 4:1 ellipse at 31 degrees. Fractions use a 4096-vertex outline. Additional angles and axis ratios are included in the archive.
+
+| Cells per side | Nearest-facet frame | Weighted frame |
+|---:|---:|---:|
+| 32 | 19.271 | 19.165 |
+| 64 | 10.668 | 7.761 |
+| 128 | 3.892 | 3.564 |
+
+Improvements depend on orientation. At 64 cells and 60 degrees the relative error increases from 8.096% to 8.162%. The same 27 grid, orientation and axis-ratio combinations are available for both frames. The original TP2D left satellite polygon supplies a second reference. Across four resolutions and three offsets the weighted frame lowers the L1 error against the edge-distributed turning angle in 8 of 12 comparisons.
+
+To check the capillary force, initialize a static disk with the area of the published TP2D left satellite and integrate for one capillary time. Compare the fitted pressure jump with σ/R. At 16 cells per parent diameter and a quarter-cell shift, the relative pressure error changes from −91.65% to −10.63% and peak parasitic speed falls from 0.03335 to 0.00508 m/s. On the same grid at zero shift the pressure error increases from +12.84% to +17.13%.
+
+The paired Hysing runs use a half tank with reflected Youngs sidewalls and local material momentum symmetry. The field maxima are taken over the entire accepted history. If stability estimates diverge, the audit retains the first failed gate and advances both solutions within the smaller stability limit. Each group is interpolated at the last accepted time.
+
+| Requested duration | Unit checks passed | Total pairs |
+|---:|---:|---:|
+| 0.5 s | 4 | 4 |
+| 3 s | 2 | 4 |
+
+[Ellipse arc comparisons](artifacts/leg_hysing/weighted_frame_ellipse.json) · [TP2D satellite polygon turning angles](artifacts/leg_hysing/weighted_frame_polygon.json) · [Static pressure and parasitic velocities](artifacts/leg_hysing/weighted_frame_laplace.json) · [Half-second unit audit](artifacts/leg_hysing/weighted_frame_units_half.json) · [Three-second audit](artifacts/leg_hysing/weighted_frame_units_three.json) · [Half-second external comparisons](artifacts/leg_hysing/weighted_frame_units_half_references.json) · [Three-second external comparisons](artifacts/leg_hysing/weighted_frame_units_three_references.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+ref=reference-ff/src/assets/files/bubble2
+python scripts/verify_ellipse_facet_curvature.py --cells 32 64 128 --ratios 1 2 4 --angles 0 31 60 --weighted-frame > /tmp/frame-ellipse.json
+python scripts/verify_hysing_satellite_curvature.py "$ref" --weighted-frame > /tmp/frame-polygon.json
+python scripts/verify_hysing_fragment_equilibrium.py --native-directory "$ref" --cpd 16 32 64 --curvature height_parabola height_weighted_parabola > /tmp/frame-laplace.json
+python - "$d" <<'CHECK'
+import json
+import sys
+from pathlib import Path
+from scripts.check_hysing_centroid_feedback import compare
+
+for name in ("ellipse", "polygon", "laplace"):
+    computed = Path(f"/tmp/frame-{name}.json")
+    archived = Path(sys.argv[1]) / f"weighted_frame_{name}.json"
+    compare(json.loads(computed.read_text()), json.loads(archived.read_text()))
+CHECK
+python scripts/verify_hysing_units.py --duration 3 --vof-scheme plic --exact-disc --material-momentum --curvature height_weighted_parabola --conservative-stress --harmonic-vertex --right-angle-sidewalls --symmetry-half-domain --plic-reflect-x-walls --material-right-symmetry --continue-on-step-mismatch --audit-fields --check-against "$d/weighted_frame_units_three.json" > /tmp/frame-units.json
+python scripts/compare_hysing_shape_units.py /tmp/frame-units.json "$ref" --include-failed --check-against "$d/weighted_frame_units_three_references.json"
+```
+
+The unit driver writes the full report and returns exit code 1 on a numerical gate failure.
