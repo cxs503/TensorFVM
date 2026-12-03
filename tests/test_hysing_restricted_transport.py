@@ -19,7 +19,8 @@ def test_face_restriction_preserves_integrated_flux_and_discrete_divergence():
         coarsen_cells(u)
 
 
-def test_restricted_transport_retains_a_stationary_planar_interface():
+@pytest.mark.parametrize("spline", [False, True])
+def test_restricted_transport_retains_a_stationary_planar_interface(spline):
     solver = make_hysing_solver(2, 16, "plic", mass_momentum=True, conservative_stress=True,
                                 harmonic_vertex=True, record_plic_fluxes=True)
     solver.tp.gravity = 0.
@@ -30,7 +31,10 @@ def test_restricted_transport_retains_a_stationary_planar_interface():
     solver.alpha[15] = .25
     solver.p.zero_()
     solver._update_properties()
-    result = replay(solver, .0001)
+    result = replay(solver, .0001, spline_velocity=spline, split_error=True)
+    assert abs(result["skirt_error_m2"]["closure"]) < 1.e-14
+    if spline:
+        assert result["peak_speed_correction_m_s"] == 0.
     assert result["overlap"]["full"]["geometric_jaccard"] == pytest.approx(1., abs=1.e-12)
     for key in ("restricted_fine", "coarse_transport"):
         assert abs(result[key]["gas_drift_m2"]) < 1.e-13
