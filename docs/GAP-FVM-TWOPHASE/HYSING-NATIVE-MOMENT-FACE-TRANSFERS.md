@@ -135,3 +135,5 @@ export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python scripts/verify_hysing_evolving_moment_bands.py --cpd 32 > evolving-32.json
 python scripts/check_hysing_evolving_moment_bands.py evolving-32.json
 ```
+
+The [covariance-weight experiment](HYSING-CENTROID-BAND-WEIGHT.md) tests how the centroid strip weight changes signed face transfer on these three grids.

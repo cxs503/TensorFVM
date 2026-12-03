@@ -67,11 +67,11 @@ def terminal_solver(n):
     return s
 
 
-def run(directory,n, *, centroid_bands=False):
-    return measure_flux(directory, terminal_solver(n), centroid_bands=centroid_bands)
+def run(directory,n, *, centroid_bands=False, anisotropic_bands=False):
+    return measure_flux(directory, terminal_solver(n), centroid_bands=centroid_bands, anisotropic_bands=anisotropic_bands)
 
 
-def measure_flux(directory, s, *, centroid_bands=False):
+def measure_flux(directory, s, *, centroid_bands=False, anisotropic_bands=False):
     h=s.dx
     u,v=linear_half_face_velocities(s.u,s.v,endpoints=True)
     dt=min(s.stable_time_step(),.45*h/max(float(u.abs().max()),float(v.abs().max())))
@@ -84,11 +84,13 @@ def measure_flux(directory, s, *, centroid_bands=False):
         for axis,edges in ((1,u*dt/h),(0,v*dt/h)):
             exact=native_flux(traces,edges.numpy(),h,axis)
             methods = [("youngs", single), ("moments", moments)]
-            if centroid_bands:
+            if centroid_bands or anisotropic_bands:
                 methods.append(("centroid_bands", moments))
+            if anisotropic_bands:
+                methods.append(("anisotropic_bands", moments))
             for name,m in methods:
                 flux=moment_face_transfers(gas,m,edges,axis=axis,detect_bands=name=="moments",
-                                           centroid_bands=name=="centroid_bands")
+                                           centroid_bands=name=="centroid_bands", anisotropic_bands=name=="anisotropic_bands")
                 for k,sign in enumerate(("positive","negative")):
                     values=np.concatenate((flux[sign].numpy()[...,None],flux[sign+"_donor_moment"].numpy()),axis=-1)
                     diff=abs(values-exact[k])
@@ -109,8 +111,9 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory",type=Path)
     parser.add_argument("--cpd",type=int,nargs="+",default=[16,32,64])
+    parser.add_argument("--anisotropic-bands", action="store_true", help="also test covariance-weighted centroid bands")
     parser.add_argument("--centroid-bands", action="store_true", help="also test moment-preserving centroid-oriented strips")
     args=parser.parse_args()
     if any(n<8 or n%8 for n in args.cpd):
         parser.error("use positive multiples of eight cells per diameter")
-    print(json.dumps([run(args.directory,n,centroid_bands=args.centroid_bands) for n in args.cpd],indent=2,allow_nan=False))
+    print(json.dumps([run(args.directory,n,centroid_bands=args.centroid_bands, anisotropic_bands=args.anisotropic_bands) for n in args.cpd],indent=2,allow_nan=False))

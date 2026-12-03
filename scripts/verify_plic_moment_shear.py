@@ -56,7 +56,7 @@ def face_reference(cells,direction,width,edges,axis):
     return torch.from_numpy(positive),torch.from_numpy(negative)
 
 
-def measure(direction,width,axis,profile,cells=16, *, centroid_bands=False):
+def measure(direction,width,axis,profile,cells=16, *, centroid_bands=False, anisotropic_bands=False):
     f,m,_ = reference(cells,direction,width,(0.,0.))
     t = np.arange(cells+1)/cells
     if profile=="tent":
@@ -66,7 +66,7 @@ def measure(direction,width,axis,profile,cells=16, *, centroid_bands=False):
     else:
         edges = .65*np.sin(2.*np.pi*t)
     ledger = {}
-    new,first = shear_periodic_moments(f,m,edges,axis=axis,face_fluxes=True,flux_ledger=ledger,centroid_bands=centroid_bands)
+    new,first = shear_periodic_moments(f,m,edges,axis=axis,face_fluxes=True,flux_ledger=ledger,centroid_bands=centroid_bands, anisotropic_bands=anisotropic_bands)
     tag = "x" if axis==1 else "y"
     positive,negative = face_reference(cells,direction,width,edges,axis)
     pos = ledger["gas_positive_"+tag].narrow(axis,0,cells)
@@ -92,7 +92,8 @@ def measure(direction,width,axis,profile,cells=16, *, centroid_bands=False):
 if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--centroid-bands", action="store_true")
+    parser.add_argument("--anisotropic-bands", action="store_true")
     args = parser.parse_args()
-    results=[measure(n,w,axis,profile,centroid_bands=args.centroid_bands) for n in ((1,0),(0,1),(2,-1),(1,1))
+    results=[measure(n,w,axis,profile,centroid_bands=args.centroid_bands, anisotropic_bands=args.anisotropic_bands) for n in ((1,0),(0,1),(2,-1),(1,1))
              for w in (.25,.75) for axis in (0,1) for profile in ("tent","sine","opposed")]
     print(json.dumps(results,indent=2,allow_nan=False))
