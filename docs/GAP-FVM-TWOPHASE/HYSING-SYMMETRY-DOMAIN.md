@@ -94,3 +94,40 @@ done; done
 python scripts/verify_hysing_units.py --duration 3 --vof-scheme plic --exact-disc --material-momentum --curvature height_parabola --conservative-stress --harmonic-vertex --right-angle-sidewalls --symmetry-half-domain --plic-reflect-x-walls --audit-fields --check-against "$d/local_wall_units_3.json" > /tmp/local-wall-units.json
 python scripts/compare_hysing_shape_units.py /tmp/local-wall-units.json reference-ff/src/assets/files/bubble2 --include-failed --check-against "$d/local_wall_refs_3.json"
 ```
+
+
+## Local material momentum at the symmetry plane
+
+Use `material_right_symmetry=True` with `symmetry_half_domain=True` and material momentum. In this benchmark the interface reconstruction also uses local reflected sidewalls. Four ghost columns (or the whole half-width on a smaller mesh) supply the material fit, throughflow update and bounded correction on the staggered grid. Horizontal velocity and horizontal flux change sign across the centreline. Vertical velocity, vertical flux and cell fractions reflect with the same sign. For the fitted horizontal phase velocities the global upper and lower bounds are ±max|u|, including both signs of each half-domain velocity. A normal flux across the plane is rejected. The experiment uses non-directional phase fluxes.
+
+Full-tank and external-reference velocities use the same three-second observation as above. The mirror column compares against the combined scratch control. All errors are signed and in mm/s.
+
+| Case | Cells/diameter | Steps | Local speed (m/s) | Local − mirror | Local − full tank | Local − TP2D |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 8 | 154 | 0.19156643 | +1.75637e-10 | -0.000329533 | -2.22657 |
+| 1 | 16 | 430 | 0.19606307 | -1.61668e-08 | -5.02736e-08 | +2.27007 |
+| 2 | 8 | 752 | 0.20058987 | -1.11604e-08 | +0.0670541 | -16.2251 |
+| 2 | 16 | 2963 | 0.21063871 | +9.51517e-10 | +0.15021 | -6.17629 |
+
+Paired SI and bubble-unit integrations passed all field thresholds for 4/4 at 0.5 s and 1/4 at 3 s. These audits have their own adaptive step sequence. Field maxima, first crossings, actual accepted times and physical observable errors are archived alongside the trajectories.
+
+The strict unit replay stops when the proposed stable steps differ beyond the relative tolerance of 1e-7. The independent physical trajectory has separate landing times and runs to 3 s. At the 16-cell Case 2 stopping point compare the paired observations against the references at 2.4532855 s.
+
+| Case | Cells/diameter | Last accepted time (s) | Passed | First crossing step | First components |
+|---:|---:|---:|---|---:|---|
+| 1 | 8 | 3.0000000 | False | 48 | mean_free_p_Pa, p_Pa, u_m_s, v_m_s |
+| 1 | 16 | 3.0000000 | False | 219 | u_m_s, v_m_s |
+| 2 | 8 | 3.0000000 | True | — | none |
+| 2 | 16 | 2.4532855 | False | 1476 | mean_free_p_Pa, p_Pa, u_m_s, v_m_s |
+
+[Grid and reference comparisons](artifacts/leg_hysing/material_symmetry_comparison.json) · [0.5 s unit audit](artifacts/leg_hysing/material_symmetry_units_0p5.json) · [0.5 s external references](artifacts/leg_hysing/material_symmetry_refs_0p5.json) · [3 s unit audit](artifacts/leg_hysing/material_symmetry_units_3.json) · [3 s external references](artifacts/leg_hysing/material_symmetry_refs_3.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+for c in 1 2; do for n in 8 16; do
+  python scripts/verify_hysing_symmetry_domain.py reference-ff/src/assets/files/bubble2 --case "$c" --cpd "$n" --reflect-x-walls --material-right-symmetry --check-against "$d/material_symmetry_case${c}_${n}.json" > /dev/null || exit 1
+done; done
+python scripts/verify_hysing_units.py --duration 3 --vof-scheme plic --exact-disc --material-momentum --curvature height_parabola --conservative-stress --harmonic-vertex --right-angle-sidewalls --symmetry-half-domain --plic-reflect-x-walls --material-right-symmetry --audit-fields --check-against "$d/material_symmetry_units_3.json" > /tmp/local-wall-units.json
+python scripts/compare_hysing_shape_units.py /tmp/local-wall-units.json reference-ff/src/assets/files/bubble2 --include-failed --check-against "$d/material_symmetry_refs_3.json"
+```
