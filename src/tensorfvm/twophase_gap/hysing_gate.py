@@ -345,8 +345,12 @@ def interface_contours(alpha: torch.Tensor, dx: float, dy: float):
     return contour_generator(x=x, y=y, z=alpha.detach().cpu().numpy()).lines(0.5)
 
 
-def interface_geometry(alpha: torch.Tensor, dx: float, dy: float) -> dict:
-    """Measure the cell-centred 0.5 contour, retaining each closed loop."""
+def interface_geometry(alpha: torch.Tensor, dx: float, dy: float, *, enclosed_shape: bool = False) -> dict:
+    """Measure the cell-centred 0.5 contour, retaining each closed loop.
+
+    With enclosed_shape, also use the traced polygon for both the gas area
+    and perimeter. The gas must be surrounded by liquid on the sampled grid.
+    """
     lines = interface_contours(alpha, dx, dy)
     if not lines:
         raise ValueError("no bubble interface at level 0.5")
@@ -375,12 +379,20 @@ def interface_geometry(alpha: torch.Tensor, dx: float, dy: float) -> dict:
     gas_area = float((1.-alpha).sum()) * dx * dy
     circularity = (2.*math.sqrt(math.pi*gas_area)/perimeter
                    if open_traces == 0 and perimeter > 0. else None)
-    return dict(bounds_m=bounds, gas_loops=sorted(gas_loops, key=lambda loop: -loop["area_m2"]),
+    result = dict(bounds_m=bounds, gas_loops=sorted(gas_loops, key=lambda loop: -loop["area_m2"]),
                 closed_loop_areas_m2=sorted(map(abs, areas), reverse=True),
                 gas_loop_areas_m2=sorted((-area for area in areas if area < 0.), reverse=True),
                 liquid_loop_areas_m2=sorted((area for area in areas if area > 0.), reverse=True),
                 contour_length_m=perimeter, gas_area_m2=gas_area, circularity=circularity,
                 open_traces=open_traces)
+    if enclosed_shape:
+        boundary = torch.cat((alpha[0], alpha[-1], alpha[1:-1, 0], alpha[1:-1, -1]))
+        enclosed = open_traces == 0 and bool(torch.all(boundary > 0.5))
+        polygon_area = -math.fsum(areas) if enclosed else None
+        result["enclosed_area_m2"] = polygon_area
+        result["enclosed_circularity"] = (2.0 * math.sqrt(math.pi * polygon_area) / perimeter
+                                          if polygon_area is not None and polygon_area > 0.0 else None)
+    return result
 
 
 def interface_bounds(alpha: torch.Tensor, dx: float, dy: float) -> dict:
