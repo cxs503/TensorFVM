@@ -52,7 +52,7 @@ def swept_faces(edges, h, normal, tangent, speed, cross_speed, dt):
     )
 
 
-def run(n, angle, ratio, component, linear=False, *, material_fraction_rms_floor=0., affine_background=False):
+def run(n, angle, ratio, component, linear=False, *, material_fraction_rms_floor=0., affine_background=False, carry_slip=False):
     h = 1.0 / n
     ux, uy = math.cos(math.radians(angle)), math.sin(math.radians(angle))
     duration = 0.13
@@ -99,6 +99,7 @@ def run(n, angle, ratio, component, linear=False, *, material_fraction_rms_floor
     )
     shape = (n, n + 1) if component == 1 else (n + 1, n)
     modes = ("donor", "axis_corrected", "unsplit_fct", "bounded_fct", "material")
+    slip = None
     fields = {mode: torch.zeros(shape, dtype=torch.float64) for mode in modes}
     for field in fields.values():
         field[interior] = exact_momentum(gas, 0.0) / average(density(gas))
@@ -124,7 +125,7 @@ def run(n, angle, ratio, component, linear=False, *, material_fraction_rms_floor
         rho = average(density(new_gas))
         for mode, field in fields.items():
             if mode == "material":
-                field[interior] += phase_increment(
+                result = phase_increment(
                     field,
                     component,
                     gas,
@@ -134,7 +135,13 @@ def run(n, angle, ratio, component, linear=False, *, material_fraction_rms_floor
                     1.0,
                     ratio,
                     fraction_rms_floor=material_fraction_rms_floor, affine_background=affine_background,
+                    previous_slip=slip, return_slip=carry_slip,
                 )
+                if carry_slip:
+                    increment, slip = result
+                else:
+                    increment = result
+                field[interior] += increment
             else:
                 field[interior] += dual_donor_increment(
                     field,
@@ -163,6 +170,7 @@ def run(n, angle, ratio, component, linear=False, *, material_fraction_rms_floor
         )
     return dict(
         linear_marker=linear,
+        **({"carry_slip": True} if carry_slip else {}),
         cells=n,
         angle_deg=angle,
         density_ratio=ratio,
@@ -177,6 +185,7 @@ def run(n, angle, ratio, component, linear=False, *, material_fraction_rms_floor
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--material-fraction-rms-floor", type=float, default=0.)
+    p.add_argument("--carry-slip", action="store_true", help="transport gas-minus-liquid velocity between steps")
     p.add_argument("--cells", type=int, nargs="+", default=[24, 48, 96])
     p.add_argument("--angles", type=float, nargs="+", default=[0.0, 31.0, -42.0])
     p.add_argument("--ratios", type=float, nargs="+", default=[1.0, 1000.0])
@@ -195,7 +204,7 @@ if __name__ == "__main__":
     print(
         json.dumps(
             [
-                run(n, a, r, c, args.linear, material_fraction_rms_floor=args.material_fraction_rms_floor)
+                run(n, a, r, c, args.linear, material_fraction_rms_floor=args.material_fraction_rms_floor, carry_slip=args.carry_slip)
                 for n in args.cells
                 for a in args.angles
                 for r in args.ratios
