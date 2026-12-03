@@ -33,3 +33,29 @@ for pair in '8 1' '8 0.5' '16 1'; do
   python scripts/check_hysing_centroid_feedback.py --archive docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/coupled_midpoint_carrier.json "midpoint-$1-$2.json" || exit 1
 done
 ```
+
+## Smooth-interface control with Hysing Case 1
+
+Keep the 1 × 2 m tank, 0.5 m bubble diameter, exact initial area, gravity of 0.98 m/s² and the same 2–3 s comparison protocol. In Case 1 the gas density is 100 kg/m³, its dynamic viscosity is 1 Pa·s and the surface tension is 24.5 N/m. The liquid remains at 1000 kg/m³ and 10 Pa·s. With scales D, U = √(gD) and liquid density, Re = 35 and Eo = 10. The single intact terminal outline in the TP2D reference yields no detached-satellite observation windows. Read the Case 1 trajectories and polygons for all three groups, retaining their source digests and the common checkpoint clock.
+
+For each scalar pair below the first value uses the step-start centroid-band carrier and the second the projected midpoint. The area L1 is the sum of absolute cell-area differences against the individual contours. Circularity is 2√(πA)/P measured from the numerical contour; compare the published terminal values 0.920648 (TP2D), 0.920157 (FreeLIFE), and 0.920707 (MooNMD).
+
+| Cells/diameter | Steps | TP2D L1 (cm²) | FreeLIFE L1 (cm²) | MooNMD L1 (cm²) | Subcell rise (m/s) | Circularity |
+|---:|---:|---:|---:|---:|---:|---:|
+| 8 | 51 | 200.798 → 198.635 | 209.429 → 209.427 | 201.010 → 198.847 | 0.179930 → 0.180079 | 0.910324 → 0.913491 |
+| 16 | 143 | 163.084 → 170.063 | 162.726 → 170.175 | 161.592 → 168.734 | 0.178590 → 0.179547 | 0.897363 → 0.897860 |
+
+The independent speeds are near 0.194 m/s in Case 1. Both material cases have separate warm and coupled restart files. The area, rise-speed and circularity discrepancies have different units and are archived individually. [Case 1 results, individual reference observations and input digests](artifacts/leg_hysing/case1_coupled_midpoint_carrier.json)
+
+Use the reference checkout and Python environment above.
+
+```sh
+for n in 8 16; do
+  python scripts/verify_hysing_moment_feedback.py reference-ff/src/assets/files/bubble2 \
+    --case 1 --cpd "$n" --start 2 --exact-disc --paired-phase --material-momentum --phase-curvature height_parabola \
+    --donor-tangent --affine-phase-velocity --checkpoint-dir .hysing-coupled-cache --window-fluxes \
+    --compare-centroid-bands --compare-midpoint-carrier > "case1-$n.json" || exit 1
+  python scripts/check_hysing_centroid_feedback.py --archive docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/case1_coupled_midpoint_carrier.json "case1-$n.json" || exit 1
+done
+python -m pytest -q tests/test_hysing_feedback_case.py
+```
