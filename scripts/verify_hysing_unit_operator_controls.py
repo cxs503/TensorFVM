@@ -1,6 +1,7 @@
-"""Pair SI and rescaled Case 1 steps and substitute selected native operator outputs."""
+"""Pair SI and rescaled Hysing steps and substitute selected native operator outputs."""
 import argparse
 import json
+import math
 from unittest.mock import patch
 
 import torch
@@ -12,7 +13,9 @@ SCALES = {"density": (1., 1., 1000.), "velocity": (1., .7, 1.), "combined": (.5,
 MODES = ("independent", "curvature", "transport", "both")
 
 
-def run(component, cells, mode):
+def run(component, cells, mode, *, case=1, duration=3., pressure_link_width=None, parallel_paths=False):
+    if not math.isfinite(duration) or duration <= 0:
+        raise ValueError("duration must be positive and finite")
     scales = units.HysingUnitScales(*SCALES[component])
     create = units.make_hysing_solver
     curvature = two_phase_curvature.adaptive_height_curvature
@@ -58,7 +61,8 @@ def run(component, cells, mode):
 
     with patch.object(units, "make_hysing_solver", instrument):
         result = units.compare(
-            1, cells, 3., "plic", conservative_stress=True, harmonic_vertex=True,
+            case, cells, duration, "plic", pressure_link_width=pressure_link_width,
+            pressure_parallel_paths=parallel_paths, conservative_stress=True, harmonic_vertex=True,
             material_momentum=True, exact_disc=True, curvature="height_parabola",
             audit_fields=True, continue_on_step_mismatch=True, unit_scales=scales)
     if pending or any(x != result["steps"] for x in counts.values()):
@@ -71,7 +75,12 @@ if __name__ == "__main__":
     p.add_argument("component", choices=SCALES)
     p.add_argument("cells", type=int, choices=(8, 16))
     p.add_argument("mode", choices=MODES)
+    p.add_argument("--case", type=int, choices=(1, 2), default=1)
+    p.add_argument("--duration", type=float, default=3.)
+    p.add_argument("--pressure-link-width", type=float)
+    p.add_argument("--parallel-paths", action="store_true")
     args = p.parse_args()
     torch.set_num_threads(1)
-    data = run(args.component, args.cells, args.mode)
+    data = run(args.component, args.cells, args.mode, case=args.case, duration=args.duration,
+               pressure_link_width=args.pressure_link_width, parallel_paths=args.parallel_paths)
     print(json.dumps(data, indent=2, allow_nan=False))
