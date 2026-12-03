@@ -9,9 +9,11 @@ import torch
 from scripts.check_hysing_centroid_feedback import compare
 from tensorfvm.twophase_gap.hysing_rt0 import make_hysing_rt0_solver
 from tensorfvm.twophase_gap.hysing_standard import HysingUnitScales
+from tensorfvm.vof_verification.geometry import circle_alpha
 
 
-def run(case, cells, refinement, density_unit, tension, steps=40, *, formulation="rt0_matched_specific_clock"):
+def run(case, cells, refinement, density_unit, tension, steps=40, *, formulation="rt0_matched_specific_clock",
+        offset_cells=(0., 0.)):
     solver = make_hysing_rt0_solver(
         case, cells, pressure_refinement=refinement, formulation=formulation,
         canonical_material_units=True, unit_scales=HysingUnitScales(1., 1., density_unit))
@@ -21,12 +23,19 @@ def run(case, cells, refinement, density_unit, tension, steps=40, *, formulation
     # Gauge-independent bulk pressure difference. Both masks are separated
     # from the exact interface of radius 0.25 m by at least 0.10 m.
     ny, nx = solver.alpha.shape
-    x = (torch.arange(nx, dtype=torch.float64) + .5) * solver.dx - .5
-    y = (torch.arange(ny, dtype=torch.float64) + .5) * solver.dy - .5
+    xc = .5 + offset_cells[0] * solver.dx
+    yc = .5 + offset_cells[1] * solver.dy
+    if offset_cells != (0., 0.):
+        gas_fraction = circle_alpha(nx, ny, nx*solver.dx, ny*solver.dy, (xc, yc), .25)
+        solver.set_alpha(1. - gas_fraction)
+    x = (torch.arange(nx, dtype=torch.float64) + .5) * solver.dx - xc
+    y = (torch.arange(ny, dtype=torch.float64) + .5) * solver.dy - yc
     r2 = (y[:, None] ** 2 + x ** 2)
     gas, liquid = r2 <= .15**2, r2 >= .35**2
     dt = .00025
     area0 = float((1. - solver.alpha).sum()) * solver.dx * solver.dy
+    if not math.isclose(area0, math.pi * .25**2, rel_tol=0., abs_tol=2e-13):
+        raise ValueError("initial gas area differs from the enclosed analytic disc")
     peak = 0.
     history = []
     for step in range(1, steps + 1):
