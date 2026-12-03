@@ -2370,3 +2370,38 @@ def test_unit_audit_retains_first_signed_face_offset_and_removes_constant_gauge(
     assert crossings == {"v_m_s": dict(step=1, time_s=.1, row=2, column=1,
                                        x_m=.375, y_m=1., signed_si_minus_restored=-1e-7,
                                        threshold=1e-7)}
+
+
+@pytest.mark.parametrize("bubble_units", [False, True])
+def test_hysing_half_domain_rest_geometry_and_public_trajectory(bubble_units):
+    import torch
+    from tensorfvm.twophase_gap import compare_hysing_trajectory, make_hysing_solver, reflect_hysing_half_fields
+
+    full = make_hysing_solver(1, 8, "plic", bubble_units=bubble_units, exact_disc=True)
+    half = make_hysing_solver(1, 8, "plic", bubble_units=bubble_units, exact_disc=True,
+                              symmetry_half_domain=True)
+    assert half.tp.csf_right_angle_sidewalls and not full.tp.csf_right_angle_sidewalls
+    assert half.nx*2 == full.nx and half.ny == full.ny and half.dx == full.dx
+    alpha, u, v = reflect_hysing_half_fields(half.alpha, half.u, half.v)
+    torch.testing.assert_close(alpha, full.alpha, atol=1e-13, rtol=0.)
+    assert torch.equal(u, full.u) and torch.equal(v, full.v)
+    if not bubble_units:
+        data = {"mirror": {"centroid_x_m": [(0., .5), (.001, .5)]}}
+        rows = compare_hysing_trajectory(half, data, end=.001)
+        for row in rows:
+            assert max(map(abs, row["signed_errors"].values())) < 1e-12
+
+
+def test_reflected_mac_faces_have_one_centreline_face_and_correct_parity():
+    import torch
+    from tensorfvm.twophase_gap import reflect_hysing_half_fields
+
+    u = torch.tensor([[1., 2., 0.], [3., 4., 0.]])
+    v = torch.tensor([[1., 2.], [3., 4.], [5., 6.]])
+    alpha = torch.tensor([[0., .1], [.2, 1.]])
+    a, un, vt = reflect_hysing_half_fields(alpha, u, v)
+    assert un.shape == (2, 5) and torch.equal(un[:, 3:], -u[:, :2].flip((1,)))
+    assert torch.equal(a[:, 2:], alpha.flip((1,)))
+    assert torch.equal(vt[:, 2:], v.flip((1,)))
+    with pytest.raises(ValueError, match="symmetry plane"):
+        reflect_hysing_half_fields(alpha, u+1, v)

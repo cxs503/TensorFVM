@@ -6,7 +6,7 @@ from pathlib import Path
 
 import torch
 
-from tensorfvm.twophase_gap.hysing_standard import make_hysing_solver
+from tensorfvm.twophase_gap.hysing_standard import make_hysing_solver, reflect_hysing_half_fields
 from tensorfvm.twophase_gap.hysing_gate import bubble_metrics
 from tensorfvm.verification.bubble_rise import plic_phase_covariance
 
@@ -27,8 +27,18 @@ def viscosity_options(parser, args):
                 planar_shear=args.planar_shear)
 
 
+def observable_fields(solver):
+    if getattr(solver, "hysing_symmetry_half_domain", False):
+        alpha, _, v = reflect_hysing_half_fields(solver.alpha, solver.u, solver.v)
+        return alpha, v
+    return solver.alpha, solver.v
+
+
 def gas_shape(solver, reconstruction):
-    covariance = plic_phase_covariance(1. - solver.alpha, solver.dx, solver.dy, method=reconstruction)
+    alpha = solver.alpha
+    if getattr(solver, "hysing_symmetry_half_domain", False):
+        alpha, _ = observable_fields(solver)
+    covariance = plic_phase_covariance(1. - alpha, solver.dx, solver.dy, method=reconstruction)
     return dict(gas_variance_x=float(covariance[0, 0]), gas_covariance_xy=float(covariance[0, 1]),
                 gas_variance_y=float(covariance[1, 1]),
                 gas_axis_aspect=float(torch.sqrt(covariance[0, 0] / covariance[1, 1])))
@@ -50,10 +60,10 @@ def record_crossings(crossings, fields, solver, step):
                                threshold=tolerance)
 
 
-def compare(case_number, cpd, duration, vof_scheme, *, conservative_stress=False, harmonic_vertex=False, plic_vertex=False, plic_normal=False, planar_shear=False, curvature="divergence", reconstruction="youngs", exact_disc=False, mass_momentum=False, pressure_preconditioner="jacobi", stress_reconstruction=None, half_face_velocities=False, linear_face_flux=False, directional_momentum=False, reconstruct_counterflow=False, swept_mass_centroids=False, right_angle_sidewalls=False, plic_gravity=False, flux_corrected_momentum=False, unsplit_momentum=False, bound_throughflow=False, material_momentum=False, implicit_viscous_stress=False, viscous_theta=1., viscous_sdirk2=False, pressure_link_width=None, audit_fields=False, material_fraction_rms_floor=0., time_step_factor=1.):
+def compare(case_number, cpd, duration, vof_scheme, *, conservative_stress=False, harmonic_vertex=False, plic_vertex=False, plic_normal=False, planar_shear=False, curvature="divergence", reconstruction="youngs", exact_disc=False, mass_momentum=False, pressure_preconditioner="jacobi", stress_reconstruction=None, half_face_velocities=False, linear_face_flux=False, directional_momentum=False, reconstruct_counterflow=False, swept_mass_centroids=False, right_angle_sidewalls=False, plic_gravity=False, flux_corrected_momentum=False, unsplit_momentum=False, bound_throughflow=False, material_momentum=False, implicit_viscous_stress=False, viscous_theta=1., viscous_sdirk2=False, pressure_link_width=None, audit_fields=False, material_fraction_rms_floor=0., time_step_factor=1., symmetry_half_domain=False):
     if not 0. < time_step_factor <= 1.:
         raise ValueError("time-step factor must lie in (0, 1]")
-    solvers = [make_hysing_solver(case_number, cpd, vof_scheme, bubble_units=scaled, pressure_link_width=pressure_link_width, material_fraction_rms_floor=material_fraction_rms_floor,
+    solvers = [make_hysing_solver(case_number, cpd, vof_scheme, bubble_units=scaled, symmetry_half_domain=symmetry_half_domain, pressure_link_width=pressure_link_width, material_fraction_rms_floor=material_fraction_rms_floor,
                                   conservative_stress=conservative_stress, harmonic_vertex=harmonic_vertex, plic_vertex=plic_vertex, plic_normal=plic_normal, planar_shear=planar_shear, curvature=curvature, reconstruction=reconstruction, exact_disc=exact_disc, mass_momentum=mass_momentum,
                                   pressure_preconditioner=pressure_preconditioner, stress_reconstruction=stress_reconstruction, half_face_velocities=half_face_velocities, linear_face_flux=linear_face_flux, directional_momentum=directional_momentum, reconstruct_counterflow=reconstruct_counterflow, swept_mass_centroids=swept_mass_centroids, right_angle_sidewalls=right_angle_sidewalls, plic_gravity=plic_gravity, flux_corrected_momentum=flux_corrected_momentum, unsplit_momentum=unsplit_momentum, bound_throughflow=bound_throughflow, material_momentum=material_momentum, implicit_viscous_stress=implicit_viscous_stress, viscous_theta=viscous_theta, viscous_sdirk2=viscous_sdirk2)
                for scaled in (False, True)]
@@ -113,8 +123,10 @@ def compare(case_number, cpd, duration, vof_scheme, *, conservative_stress=False
               and errors["velocity_m_s"] < 1e-7 and errors["pressure_Pa"] < 1e-3)
     if vof_scheme == "plic":
         passed = passed and max_gas_volume_drift < 1e-9
-    metrics = bubble_metrics(si.alpha, si.dx, si.dy, vertical_face_velocity=si.v)
-    scaled_metrics = bubble_metrics(scaled.alpha, scaled.dx, scaled.dy, vertical_face_velocity=scaled.v)
+    alpha, v = observable_fields(si)
+    metrics = bubble_metrics(alpha, si.dx, si.dy, vertical_face_velocity=v)
+    alpha, v = observable_fields(scaled)
+    scaled_metrics = bubble_metrics(alpha, scaled.dx, scaled.dy, vertical_face_velocity=v)
     observable_scales = {"volume": diameter**2, "xc": diameter, "yc": diameter,
                          "rise_velocity": speed, "circularity": 1.}
     observable_units = {"volume": "m²", "xc": "m", "yc": "m", "rise_velocity": "m/s", "circularity": "1"}
@@ -148,6 +160,7 @@ if __name__ == "__main__":
     parser.add_argument("--check-against", type=Path, help="compare the complete report against an archived run")
     parser.add_argument("--material-fraction-rms-floor", type=float, default=0., help="regularize the fit of material slip velocities using gas mass-fraction contrast")
     parser.add_argument("--audit-fields", action="store_true", help="locate first field threshold crossings in SI coordinates")
+    parser.add_argument("--symmetry-half-domain", action="store_true", help="advance the left half-tank and reflect whole-bubble observables")
     parser.add_argument("--time-step-factor", type=float, default=1., help="fraction of the stable step used in both unit systems")
     parser.add_argument("--duration", type=float, default=.1, help="end time in seconds")
     parser.add_argument("--vof-scheme", choices=("donor_cell", "upwind", "plic"), default="donor_cell")
@@ -182,13 +195,15 @@ if __name__ == "__main__":
     if not math.isfinite(args.duration) or args.duration <= 0:
         parser.error("duration must be finite and positive")
     runs = [compare(case, n, args.duration, args.vof_scheme, conservative_stress=args.conservative_stress, **viscosity,
-                    time_step_factor=args.time_step_factor, audit_fields=args.audit_fields, pressure_link_width=args.pressure_link_width, material_fraction_rms_floor=args.material_fraction_rms_floor, curvature=args.curvature, reconstruction=args.reconstruction, exact_disc=args.exact_disc, mass_momentum=args.mass_momentum,
+                    symmetry_half_domain=args.symmetry_half_domain, time_step_factor=args.time_step_factor, audit_fields=args.audit_fields, pressure_link_width=args.pressure_link_width, material_fraction_rms_floor=args.material_fraction_rms_floor, curvature=args.curvature, reconstruction=args.reconstruction, exact_disc=args.exact_disc, mass_momentum=args.mass_momentum,
                     pressure_preconditioner=args.pressure_preconditioner, stress_reconstruction=args.stress_reconstruction, half_face_velocities=args.half_face_velocities, linear_face_flux=args.linear_face_flux, directional_momentum=args.directional_momentum, reconstruct_counterflow=args.reconstruct_counterflow, swept_mass_centroids=args.swept_mass_centroids, right_angle_sidewalls=args.right_angle_sidewalls, plic_gravity=args.plic_gravity_potential, unsplit_momentum=args.unsplit_momentum, bound_throughflow=args.bound_throughflow, material_momentum=args.material_momentum, flux_corrected_momentum=args.flux_corrected_momentum, implicit_viscous_stress=args.implicit_viscosity or args.sdirk2, viscous_theta=args.viscous_theta, viscous_sdirk2=args.sdirk2) for case in (1, 2) for n in (8, 16)]
     passed = all(row["passed"] for row in runs)
     report = dict(viscous_sdirk2=args.sdirk2, viscous_theta=args.viscous_theta, implicit_viscous_stress=args.implicit_viscosity or args.sdirk2, unsplit_momentum=args.unsplit_momentum, bound_throughflow=args.bound_throughflow, material_momentum=args.material_momentum, flux_corrected_momentum=args.flux_corrected_momentum, plic_gravity=args.plic_gravity_potential, right_angle_sidewalls=args.right_angle_sidewalls, directional_momentum=args.directional_momentum, reconstruct_counterflow=args.reconstruct_counterflow, swept_mass_centroids=args.swept_mass_centroids, half_face_velocities=args.half_face_velocities, linear_face_flux=args.linear_face_flux, stress_reconstruction=args.stress_reconstruction, vof_scheme=args.vof_scheme, curvature=args.curvature, pressure_preconditioner=args.pressure_preconditioner,
                   conservative_stress=args.conservative_stress, **viscosity, reconstruction=args.reconstruction, exact_disc=args.exact_disc, mass_momentum=args.mass_momentum, runs=runs, passed=passed)
     if args.pressure_link_width is not None:
         report["pressure_link_width"] = args.pressure_link_width
+    if args.symmetry_half_domain:
+        report["symmetry_half_domain"] = True
     if args.time_step_factor != 1.:
         report["time_step_factor"] = args.time_step_factor
     if args.material_fraction_rms_floor:

@@ -1,0 +1,43 @@
+# Hysing half-domain and full-tank comparison
+
+The optional `symmetry_half_domain=True` on `make_hysing_solver` advances the left half of a 1 × 2 m tank. The initial 0.5 m diameter disk is centred at (0.5, 0.5) m on the symmetry boundary. Use the published Case 1 and 2 material sets, exact initial fractions, geometric PLIC, harmonic vertex viscosity, conservative stress, material momentum, arithmetic pressure links and height-parabola curvature. Both runs request the even phase extension for capillary forces at vertical walls. The half tank has the same cell size, half the horizontal cells and a free-slip wall at the centreline. Odd reflection of horizontal face velocity preserves a single central face of zero normal velocity. Liquid fraction, vertical face velocity and pressure have even parity. Reflect the fields before measuring bubble area, covariances, circularity and centroid. The public trajectory comparison automatically reconstructs full-domain observables.
+
+The benchmark advances each mesh independently to 0.5, 1, 2 and 3 s, clipping the final step to each observation. The reflected solution is symmetric by construction and suppresses antisymmetric flow and breakup modes. The full-domain solution can develop them. The runs also differ in discrete stencils adjacent to the centreline. Agreement in rise speed alone does not establish equivalence for breakup. Coarse reconstructed circularity can exceed unity.
+
+| Case | Cells/diameter | Full / half accepted steps | Full / half rise speed (m/s) | Full / half speed minus TP2D (mm/s) | Full max mirror fraction difference |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 8 | 154 / 154 | 0.1915668 / 0.1946882 | -2.226 / +0.895 | 3.185e-05 |
+| 1 | 16 | 430 / 430 | 0.1960631 / 0.1961397 | +2.270 / +2.347 | 1.829e-08 |
+| 2 | 8 | 767 / 758 | 0.2005228 / 0.1774668 | -16.292 / -39.348 | 1.495e-09 |
+| 2 | 16 | 2999 / 2972 | 0.2104885 / 0.2070263 | -6.326 / -9.789 | 3.832e-02 |
+
+[Summary and signed speed differences against all three groups](artifacts/leg_hysing/symmetry_domain_summary.json) · [Case 1: 8 cells](artifacts/leg_hysing/symmetry_domain_case1_8.json) · [Case 1: 16 cells](artifacts/leg_hysing/symmetry_domain_case1_16.json) · [Case 2: 8 cells](artifacts/leg_hysing/symmetry_domain_case2_8.json) · [Case 2: 16 cells](artifacts/leg_hysing/symmetry_domain_case2_16.json)
+
+## Paired unit systems on the half tank
+
+Compare native SI and nondimensional runs on the same half tank. The paired unit audit lands only on its requested endpoint; the trajectory table above deliberately lands on intermediate sample times as well. The maximum field errors are over the half domain. Terminal shape and rise observables are for the reflected whole bubble. Compare external SI speeds at the last accepted paired time.
+
+| Requested time (s) | Case | Cells/diameter | Last time (s) | Unit gate | Maximum velocity discrepancy (m/s) |
+|---:|---:|---:|---:|---|---:|
+| 0.5 | 1 | 8 | 0.5000000 | True | 2.2185e-15 |
+| 0.5 | 1 | 16 | 0.5000000 | False | 7.1696e-07 |
+| 0.5 | 2 | 8 | 0.5000000 | True | 5.7593e-14 |
+| 0.5 | 2 | 16 | 0.5000000 | True | 3.0759e-09 |
+| 3 | 1 | 8 | 3.0000000 | False | 5.3352e-04 |
+| 3 | 1 | 16 | 3.0000000 | False | 7.1696e-07 |
+| 3 | 2 | 8 | 3.0000000 | False | 1.1080e-08 |
+| 3 | 2 | 16 | 3.0000000 | False | 2.5920e-08 |
+
+[Half-second unit pairs](artifacts/leg_hysing/symmetry_half_second_units.json) · [Half-second external comparisons](artifacts/leg_hysing/symmetry_half_second_references.json) · [Three-second unit pairs](artifacts/leg_hysing/symmetry_three_second_units.json) · [Three-second external comparisons](artifacts/leg_hysing/symmetry_three_second_references.json) · [Independent time histories](https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2)
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
+for c in 1 2; do for n in 8 16; do
+  python scripts/verify_hysing_symmetry_domain.py reference-ff/src/assets/files/bubble2 --case "$c" --cpd "$n" --check-against "$d/symmetry_domain_case${c}_${n}.json" > /dev/null || exit 1
+done; done
+python scripts/verify_hysing_units.py --duration 3 --vof-scheme plic --exact-disc --material-momentum --curvature height_parabola --conservative-stress --harmonic-vertex --right-angle-sidewalls --symmetry-half-domain --audit-fields --check-against "$d/symmetry_three_second_units.json" > /tmp/symmetry-units.json
+python scripts/compare_hysing_shape_units.py /tmp/symmetry-units.json reference-ff/src/assets/files/bubble2 --include-failed --check-against "$d/symmetry_three_second_references.json"
+```
+
+The unit driver writes the report and returns 1 when a numerical threshold is exceeded. The reference check uses the actual accepted time.

@@ -3,6 +3,8 @@
 import math
 from numbers import Integral
 
+import torch
+
 from ..two_phase_solver import GridConfig, TwoPhaseConfig, TwoPhaseSolver
 from .hysing_gate import HysingCase, bubble_metrics
 
@@ -45,6 +47,7 @@ def make_hysing_solver(
     surface_tension=True,
     pressure_link_width=None,
     material_fraction_rms_floor=0.,
+    symmetry_half_domain=False,
 ):
     """Initialize Hysing Case 1 or 2 at rest on a sealed rectangular MAC grid.
 
@@ -54,11 +57,17 @@ def make_hysing_solver(
     `bubble_units=True` use D, sqrt(gD), and liquid density as base scales.
     The reference PLIC runs enable mass_momentum, conservative_stress and
     harmonic_vertex. AMG is optional and requires the tensorfvm[amg] extra.
+    symmetry_half_domain advances the left half of the tank with a free-slip
+    plane through the initial disk centre and even capillary extension at the
+    vertical walls. Reflect its fields before measuring
+    whole-bubble observables. The symmetry plane excludes asymmetric modes.
     """
     if case_number not in (1, 2):
         raise ValueError("Hysing case must be 1 or 2")
     if isinstance(cpd, bool) or not isinstance(cpd, Integral) or cpd < 1:
         raise ValueError("cells per diameter must be a positive integer")
+    if symmetry_half_domain and cpd < 2:
+        raise ValueError("a half-domain run requires at least two cells per diameter")
     # Hysing et al. 2009, Table I, DOI 10.1002/fld.1934. The common scales
     # are bubble diameter, liquid density, and the gravity velocity sqrt(gD).
     diameter, gravity, liquid_density, liquid_viscosity = 0.5, 0.98, 1000.0, 10.0
@@ -69,7 +78,9 @@ def make_hysing_solver(
     length, density, velocity = (
         (diameter, liquid_density, speed) if bubble_units else (1.0, 1.0, 1.0)
     )
-    mesh = GridConfig(nx=2 * cpd, ny=4 * cpd, length=1 / length, height=2 / length)
+    full_width = 1 / length
+    mesh = GridConfig(nx=cpd if symmetry_half_domain else 2*cpd, ny=4*cpd,
+                      length=full_width/2 if symmetry_half_domain else full_width, height=2/length)
     scheme = "plic_mass" if mass_momentum else "upwind"
     if flux_corrected_momentum:
         scheme = "plic_fct"
@@ -102,7 +113,7 @@ def make_hysing_solver(
         directional_plic_momentum=directional_momentum,
         reconstruct_counterflow=reconstruct_counterflow,
         swept_mass_centroids=swept_mass_centroids,
-        csf_right_angle_sidewalls=right_angle_sidewalls,
+        csf_right_angle_sidewalls=right_angle_sidewalls or symmetry_half_domain,
         plic_gravity_potential=plic_gravity,
         pressure_link_width=pressure_link_width,
         material_fraction_rms_floor=material_fraction_rms_floor,
@@ -120,21 +131,38 @@ def make_hysing_solver(
         vof_scheme=vof_scheme,
     )
     solver = solver_type(mesh, config)
+    solver.hysing_symmetry_half_domain = symmetry_half_domain
     geometry = HysingCase(
-        domain_width=mesh.length,
+        domain_width=full_width,
         domain_height=mesh.height,
         diameter=diameter / length,
         start_y=0.5 / length,
     )
-    solver.set_alpha(
-        geometry.initial_alpha(
-            mesh.nx, mesh.ny, solver.dx, solver.dy, subcell=None if exact_disc else 4
-        )
-    )
+    initial = geometry.initial_alpha(2*cpd, mesh.ny, solver.dx, solver.dy,
+                                     subcell=None if exact_disc else 4)
+    solver.set_alpha(initial[:, :mesh.nx].contiguous())
     return solver
 
 
-def observations(alpha, v, dx, dy):
+def _reflect_even(field):
+    return torch.cat((field, field.flip((1,))), dim=1)
+
+
+def reflect_hysing_half_fields(alpha, u, v):
+    """Reflect a left half-tank onto the full staggered grid about its right wall."""
+    ny, nx = alpha.shape
+    if u.shape != (ny, nx+1) or v.shape != (ny+1, nx):
+        raise ValueError("expected left-domain cell fractions and staggered MAC face velocities")
+    if torch.any(u[:, -1] != 0.):
+        raise ValueError("normal velocity must vanish on the symmetry plane")
+    return (_reflect_even(alpha),
+            torch.cat((u, -u[:, :-1].flip((1,))), dim=1),
+            _reflect_even(v))
+
+
+def observations(alpha, v, dx, dy, *, symmetry_half_domain=False):
+    if symmetry_half_domain:
+        alpha, v = _reflect_even(alpha), _reflect_even(v)
     result = {}
     for method in (None, "youngs", "elvira"):
         values = bubble_metrics(
@@ -175,19 +203,20 @@ def compare_hysing_trajectory(solver, curves, end, from_time=0.0, dt_factor=1.0)
                     events.setdefault(t, []).append((group, name, value))
     if not events:
         return []
+    half = getattr(solver, "hysing_symmetry_half_domain", False)
     times = sorted(events)
     index = 0
     rows = []
     while index < len(times):
         previous, alpha, v = solver.time, solver.alpha, solver.v
         if times[index] == previous:
-            before = after = observations(alpha, v, solver.dx, solver.dy)
+            before = after = observations(alpha, v, solver.dx, solver.dy, symmetry_half_domain=half)
         else:
             solver.step(min(3.0 - previous, dt_factor * solver.stable_time_step()))
             if times[index] > solver.time:
                 continue
-            before = observations(alpha, v, solver.dx, solver.dy)
-            after = observations(solver.alpha, solver.v, solver.dx, solver.dy)
+            before = observations(alpha, v, solver.dx, solver.dy, symmetry_half_domain=half)
+            after = observations(solver.alpha, solver.v, solver.dx, solver.dy, symmetry_half_domain=half)
         while index < len(times) and times[index] <= solver.time:
             t = times[index]
             weight = 0.0 if t == previous else (t - previous) / (solver.time - previous)

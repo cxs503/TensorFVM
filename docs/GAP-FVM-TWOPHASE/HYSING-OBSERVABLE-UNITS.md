@@ -134,3 +134,5 @@ Repeat the half-second reproduction commands with `--duration 3`, omit `--audit-
 [Material velocity fit conditioning and analytic moving-contact errors](HYSING-MATERIAL-FIT-CONDITIONING.md)
 
 [Three-second Case 1 time-step refinement and signed speed discrepancies](HYSING-TIME-REFINEMENT-UNITS.md)
+
+[Half-tank symmetry, mirrored whole-bubble observables and independent speed comparisons](HYSING-SYMMETRY-DOMAIN.md)
