@@ -123,3 +123,13 @@ In the independent finite-depth capillary–gravity release, the unstable mode 6
 The eight-cell breakup run compares cell gravity, equal-weight and length-weighted facets on the same accepted steps for each gas transport. For native PLIC, weighting by physical length reduces terminal contour errors from 641.81, 581.56 and 578.31 to 628.71, 574.99 and 557.62 cm² against TP2D, FreeLIFE and MooNMD. Cell gravity still gives lower contour errors on these steps. With carried moments the length-weighted variant raises all three errors against equal weighting. The respective speed RMS values for equal and length weighting are 36.053 and 35.956 mm/s with native PLIC and 39.255 and 39.817 mm/s with carried moments. Use `--compare-facet-gravity length_weighted` to repeat the six-way comparison. [Common times and per-branch errors](artifacts/leg_hysing/breakup_length_gravity.json)
 
 At 16 cells per diameter all six branches reached 3 s in 58 common steps. The length-weighted native PLIC errors are 197.42, 238.82 and 185.86 cm², up from 195.38, 236.43 and 183.99 cm² with equal weights. With carried moments, weighting by length reduces those errors from 235.03, 279.53 and 183.97 to 228.83, 277.69 and 181.55 cm². Cell gravity gives smaller errors for both transports against every contour. The carried-moment speed RMS outside the reference envelope is 6.577 mm/s with cell gravity, 6.599 mm/s with equal weights and 6.546 mm/s with length weights. The maximum absolute gas-area drift among these six runs is below 1.8×10⁻¹³ m². [Terminal contours, velocity envelope and shared time history](artifacts/leg_hysing/breakup_length_gravity.json)
+
+At 32 cells per diameter, all six branches reach 3 s in 119 common steps.
+For native PLIC, segment weighting gives terminal area errors of 90.15,
+184.07 and 97.91 cm² against TP2D, FreeLIFE and MooNMD, respectively.
+Cell gravity gives 88.77, 184.65 and 97.85 cm². For carried moments,
+segment weighting raises all three errors from 128.36, 205.83 and 101.02
+to 132.71, 209.46 and 105.49 cm². Speed RMS outside the published envelope
+increases from 1.890 to 2.122 mm/s for native PLIC and from 0.808 to
+1.065 mm/s for carried moments. These are within-run comparisons on the
+same accepted time grid. [Six branches on three grids](artifacts/leg_hysing/breakup_length_gravity.json)
