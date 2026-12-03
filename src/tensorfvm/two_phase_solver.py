@@ -817,8 +817,9 @@ class TwoPhaseSolver:
         if self.tp.pressure_link_width is not None:
             return tuple(r.reciprocal() for r in self._link_densities)
         rho = self.rho_field
-        return (2.0 / (rho[:, :-1]+rho[:, 1:]).clamp_min(1e-10),
-                2.0 / (rho[:-1, :]+rho[1:, :]).clamp_min(1e-10))
+        # A convex mixture of the positive phase densities is positive in any unit system.
+        return (2.0 / (rho[:, :-1]+rho[:, 1:]),
+                2.0 / (rho[:-1, :]+rho[1:, :]))
 
     def set_alpha(self, alpha: torch.Tensor):
         """Set the volume fraction field and update properties."""
@@ -1580,7 +1581,7 @@ class TwoPhaseSolver:
             if rate > 0:
                 dt_visc = 8.0 * viscous_safety / rate
         elif self.props is not None and self.mu_field is not None:
-            nu_max = float((self.mu_field / self.rho_field.clamp_min(1e-12)).max())
+            nu_max = float((self.mu_field / self.rho_field).max())
             if nu_max > 0.0:
                 dt_visc = viscous_safety * h * h / nu_max
         dt_cap = math.inf
@@ -1773,7 +1774,7 @@ class TwoPhaseSolver:
         # hydrostatic gradient exact on the topmost interior face:
         #   (p_top - p_below)/dy = -rho_g g   with  p_top = rho_g g dy/2.
         if self.tp.top_atmosphere:
-            inv_rho_top = 1.0 / self.rho_field[-1, :].clamp_min(1e-10)
+            inv_rho_top = 1.0 / self.rho_field[-1, :]
             diag[-1, :] = diag[-1, :] + 2.0 * inv_rho_top * self.dx / self.dy
 
         # Bottom wall: no flux (Neumann) → south face already 0 at j=0 (cn_s[0]=0)
@@ -1925,7 +1926,7 @@ class TwoPhaseSolver:
         # with the half-cell gradient.  This is what closes the divergence of
         # the top cell and makes the projection an exact projection.
         if self.tp.top_atmosphere:
-            inv_rho_top = 1.0 / self.rho_field[-1, :].clamp_min(1e-10)
+            inv_rho_top = 1.0 / self.rho_field[-1, :]
             v[-1, :] = v_star[-1, :] + dt * inv_rho_top * dp[-1, :] / (0.5 * self.dy)
         return u, v
 
