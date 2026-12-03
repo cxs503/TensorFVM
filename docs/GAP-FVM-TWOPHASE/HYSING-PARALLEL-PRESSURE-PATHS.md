@@ -50,3 +50,5 @@ python scripts/verify_pressure_path_density_units.py --check-against "$d/paralle
 ```
 
 [Original failures at commit 280da864](artifacts/leg_hysing/parallel_path_density_units_before.json) · [Corrected coefficients and rounded exact references](artifacts/leg_hysing/parallel_path_density_units.json)
+
+[Compare adjacent density units through 0.5 s of Case 2](HYSING-DENSITY-NEIGHBORS.md).
