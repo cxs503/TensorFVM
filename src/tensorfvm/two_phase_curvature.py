@@ -53,7 +53,7 @@ from __future__ import annotations
 
 import torch
 
-from .two_phase_vof import interface_curvature, smooth_alpha
+from .two_phase_vof import interface_curvature, interface_normal as _normal, smooth_alpha
 
 __all__ = [
     "HEIGHT_FUNCTION_STENCIL",
@@ -148,13 +148,6 @@ def height_function(
     lower = base + sums * spacing
     upper = base + (width - sums) * spacing
     return torch.where(comp > 0, lower, upper)
-
-
-def _normal(alpha: torch.Tensor, dx: float, dy: float) -> torch.Tensor:
-    gx = _central(alpha, 1, dx)
-    gy = _central(alpha, 0, dy)
-    mag = torch.sqrt(gx * gx + gy * gy).clamp_min(1e-300)
-    return torch.stack([-gx / mag, -gy / mag], dim=-1)
 
 
 def height_function_curvature(

@@ -10,6 +10,7 @@ Tests cover:
 - Free surface BC
 """
 
+import pytest
 import torch
 
 from tensorfvm.two_phase_vof import (
@@ -405,3 +406,13 @@ def test_harmonic_viscosity_with_one_inviscid_phase():
     for liquid, gas in [(0., .1), (.1, 0.), (0., 0.)]:
         expected = torch.tensor([gas, 0., 0., liquid], dtype=alpha.dtype)
         torch.testing.assert_close(mixture_viscosity(alpha, liquid, gas), expected, rtol=0., atol=0.)
+
+
+@pytest.mark.parametrize("dtype,tolerance", [(torch.float32, 2.e-6), (torch.float64, 1.e-14)])
+@pytest.mark.parametrize("length", [1.e-24, 1., 1.e24])
+def test_planar_gradient_normal_in_different_length_units(dtype, tolerance, length):
+    from scripts.verify_interface_normal_units import measure
+    row = measure(dtype, length, 1.)
+    assert row['plane_normal_max_error'] < tolerance
+    assert row['radial_scaled_curvature_error'] < tolerance
+    assert row['flat_normal_max'] == 0.
