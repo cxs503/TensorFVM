@@ -79,3 +79,23 @@ PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts
 [Both terminal gas fields' inventory and moment error summaries](artifacts/leg_hysing/evolving_coarse_moment_bands.json)
 
 [Coupled centroid-band experiment](HYSING-COUPLED-CENTROID-BAND-FLUX.md) follows both reconstructions through the final second with momentum and pressure feedback.
+
+## Check the reference polygon moments before measuring a face flux
+
+At 64 cells per bubble diameter, the Case 2 tank contains 128 × 256 cells with width 0.0078125 m. Subdivide each of the three terminal outlines into horizontal slabs and integrate its area and both cell-centred first moments by two-point Gauss quadrature. The dimensionless cell moment is the physical first moment divided by the cell area and the corresponding cell width. For a completely filled cell it is exactly zero by symmetry. For any area fraction, a supporting planar cut gives the largest attainable moment projection along a specified unit normal.
+
+Adding the quadrature offset to a global coordinate before subtracting the cell centre caused a loss of precision in full cells. On FreeLIFE and MooNMD, respectively, 2 and 48 cells exceeded the band fitter's 32-epsilon tolerance. Integrating the offsets in cell-centred coordinates retains the small signed contributions before summing them. The same three independent outlines now give the following results with the original tolerance.
+
+| Outline | Gas area (m²) | Largest absolute component in a full or empty cell | Largest excess over the projected bound | Cells outside tolerance |
+|---|---:|---:|---:|---:|
+| TP2D | 0.1963482573 | 1.071e-16 | 8.632e-17 | 0 |
+| FreeLIFE | 0.1963539083 | 1.015e-16 | 9.835e-17 | 0 |
+| MooNMD | 0.1961824558 | 8.270e-17 | 7.986e-17 | 0 |
+
+The analytic control is a rectangle in row 145 with 73 unevenly spaced edge vertices. The leftmost gas cell is three-quarters full with horizontal first moment 0.09375 and zero vertical moment. This case isolates the accuracy of the reference integral before velocity or pressure enters the comparison. [Independent outlines and six input digests](artifacts/leg_hysing/projected_native_moments64.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python -m pytest -q tests/test_hysing_gate.py -k subdivided_row
+python scripts/verify_hysing_projected_moments.py "$FEATFLOW" --cpd 64
+```

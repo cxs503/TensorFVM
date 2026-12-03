@@ -2324,3 +2324,20 @@ def test_hysing_dimensionless_bubble_observables_recover_si():
     assert observations["volume"]["si"] == pytest.approx(math.pi / 16, abs=1e-12)
     assert observations["xc"]["si"] == pytest.approx(.5, abs=1e-9)
     assert observations["rise_velocity"]["si"] > 0
+
+
+def test_polygon_moments_in_a_subdivided_row_far_from_origin():
+    import numpy as np
+    from scripts.verify_hysing_reference_grid import polygon_cell_moments
+
+    h, row = 1/128, 145
+    cuts = np.sort(np.random.default_rng(133).uniform(size=73))
+    heights = (row + np.r_[0., cuts, 1.]) * h
+    # A rectangle covering the rightmost 3/4 of column 32, then 63 full cells.
+    left = 32.25*h
+    polygon = [(left, heights[0]), *((.75, y) for y in heights), (left, heights[-1])]
+    gas, moment = polygon_cell_moments([polygon], 128, 256, h, h)
+    assert gas[row, 32] == pytest.approx(.75)
+    assert moment[row, 32, 0] == pytest.approx(.75*.125)
+    assert moment[row, 32:96, 1].abs().max() < 5e-16
+    assert moment[row, 33:96, 0].abs().max() < 5e-16
