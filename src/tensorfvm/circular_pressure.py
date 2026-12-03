@@ -15,6 +15,9 @@ class _CircularCut:
         self.radius = radius
         self.nodes, self.weights = np.polynomial.legendre.leggauss(5)
 
+    def centre_distances(self, x, y, origin):
+        return np.hypot(x - origin[0], y - origin[1]) - self.radius
+
     def patches(
         self, axis, h, x, y, origin, distance, cell_rho, rho, left, right, order
     ):

@@ -13,7 +13,7 @@ from scripts.verify_hysing_trace_sampling import liquid_field, staggered_samples
 from tensorfvm.circular_pressure import project_circular_velocity
 
 
-def measure():
+def measure(*, from_fractions=False):
     records = []
     dt = 1.0e-5
     theta = (np.arange(256) + 0.5) * 2 * np.pi / 256
@@ -37,6 +37,11 @@ def measure():
             x, y, w = disk_nodes(lo, hi, 24, 256)
             regions[label] = x, y, w, interior_acceleration(x, y, inner, 0.98)
         for n in (8, 16, 32, 64):
+            if from_fractions:
+                from tensorfvm.plic_pressure import project_plic_velocity
+                from tensorfvm.twophase_gap.hysing_standard import make_hysing_solver
+
+                fraction = make_hysing_solver(case, n, "plic", exact_disc=True).alpha
             h = 0.5 / n
             u = np.zeros((4 * n, 2 * n + 1))
             v = np.zeros((4 * n + 1, 2 * n))
@@ -54,6 +59,10 @@ def measure():
             for order in (1, 2):
 
                 def solve(density_scale):
+                    if from_fractions:
+                        return project_plic_velocity(
+                            u, v, dt, h, fraction, rho / density_scale, order=order
+                        )
                     return project_circular_velocity(
                         u, v, dt, h, [0.5, 0.5], 0.25, rho / density_scale, order=order
                     )
@@ -93,6 +102,11 @@ def measure():
                 div = (np.diff(result.u, axis=1) + np.diff(result.v, axis=0)) / h
                 records.append(
                     dict(
+                        **(
+                            {"geometry_source": "elvira_fractions"}
+                            if from_fractions
+                            else {}
+                        ),
                         case=case,
                         cells_per_diameter=n,
                         order=order,
@@ -112,8 +126,9 @@ def measure():
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--check-against", type=Path)
+    p.add_argument("--from-fractions", action="store_true")
     args = p.parse_args()
-    rows = measure()
+    rows = measure(from_fractions=args.from_fractions)
     if args.check_against:
         from scripts.check_hysing_centroid_feedback import compare
 

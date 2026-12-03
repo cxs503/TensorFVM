@@ -14,6 +14,63 @@ class PlanarPressureResult:
     acceleration_y: np.ndarray
 
 
+def _plane_constraints(
+    axis, spacing, direction, tangent, dx, dy, depth_m, mass, face_offset, rho, order
+):
+    normal_column = mass * depth_m
+    basis = np.column_stack(
+        (
+            np.ones(len(mass)),
+            (dx * tangent[0] + dy * tangent[1]) / spacing,
+            normal_column / (max(rho) * spacing),
+        )
+    )
+    length_across = spacing * abs(direction[1 - axis])
+    fraction = (
+        np.clip(0.5 - face_offset / length_across, 0.0, 1.0)
+        if length_across
+        else float(face_offset <= 0.0)
+    )
+    parallel = fraction / rho[0] + (1 - fraction) / rho[1]
+    exact = np.array(
+        [
+            0.0,
+            -tangent[axis] * parallel / spacing,
+            -direction[axis] / (max(rho) * spacing),
+        ]
+    )
+    if order == 2:
+        # Quadratic traces share their value and normal mobility at all
+        # points on the plane. Normal curvature can differ by material.
+        along = basis[:, 1]
+        depth = depth_m / spacing
+        basis = np.column_stack(
+            (
+                basis,
+                along**2,
+                along * basis[:, 2],
+                np.minimum(depth, 0.0) ** 2,
+                np.maximum(depth, 0.0) ** 2,
+            )
+        )
+        across = direction[1 - axis]
+        depth0 = face_offset / spacing
+        split = np.clip(-depth0 / across, -0.5, 0.5) if across else 0.0
+        moment = np.zeros(4)
+        for lo, hi in ((-0.5, split), (split, 0.5)):
+            mid = (lo + hi) / 2
+            d_mid = depth0 + mid * across
+            t_mid = mid * tangent[1 - axis]
+            phase = int(d_mid > 0.0)
+            moment[0] += (hi - lo) * 2 * t_mid * tangent[axis] / rho[phase]
+            moment[1] += (
+                (hi - lo) * (t_mid * direction[axis] + d_mid * tangent[axis]) / max(rho)
+            )
+            moment[2 + phase] += (hi - lo) * 2 * d_mid * direction[axis] / rho[phase]
+        exact = np.r_[exact, -moment / spacing]
+    return basis, exact
+
+
 def solve_planar_pressure(
     boundary_pressure, source, spacing, interface_point, normal, densities, *, order=1
 ):
@@ -49,7 +106,7 @@ def _solve_interface_pressure(
     normal,
     densities,
     order,
-    circle,
+    interface_geometry,
 ):
     if isinstance(order, bool) or order not in (1, 2):
         raise ValueError("transmission fit order must be 1 or 2")
@@ -79,7 +136,7 @@ def _solve_interface_pressure(
         raise ValueError("spacing and both densities must be positive and finite")
     if origin.shape != (2,) or not np.isfinite(origin).all():
         raise ValueError("interface point must be a finite 2D vector")
-    if circle is None:
+    if interface_geometry is None:
         if direction.shape != (2,) or not np.isfinite(direction).all():
             raise ValueError("interface normal must be a finite 2D vector")
         length = np.hypot(*direction)
@@ -109,10 +166,10 @@ def _solve_interface_pressure(
             raise ValueError("boundary pressure and interior source must be finite")
     interior = ids[~boundary]
     y, x = (np.indices(rhs.shape) + 0.5) * spacing
-    if circle is None:
+    if interface_geometry is None:
         distance = (x - origin[0]) * direction[0] + (y - origin[1]) * direction[1]
     else:
-        distance = np.hypot(x - origin[0], y - origin[1]) - circle.radius
+        distance = interface_geometry.centre_distances(x, y, origin)
     cell_rho = np.where(distance <= 0, rho[0], rho[1])
 
     def flux_matrix(axis):
@@ -127,70 +184,27 @@ def _solve_interface_pressure(
             # Work relative to the face centre to avoid a distant tangential origin.
             dx = x.ravel()[patch] - 0.5 * (x.ravel()[left[k]] + x.ravel()[right[k]])
             dy = y.ravel()[patch] - 0.5 * (y.ravel()[left[k]] + y.ravel()[right[k]])
-            normal_column = cell_rho.ravel()[patch] * distance.ravel()[patch]
-            basis = np.column_stack(
-                (
-                    np.ones(len(patch)),
-                    (dx * tangent[0] + dy * tangent[1]) / spacing,
-                    normal_column / (max(rho) * spacing),
-                )
+            return _plane_constraints(
+                axis,
+                spacing,
+                direction,
+                tangent,
+                dx,
+                dy,
+                distance.ravel()[patch],
+                cell_rho.ravel()[patch],
+                dist[k],
+                rho,
+                order,
             )
-            length_across = spacing * abs(direction[1 - axis])
-            fraction = (
-                np.clip(0.5 - dist[k] / length_across, 0.0, 1.0)
-                if length_across
-                else float(dist[k] <= 0.0)
-            )
-            parallel = fraction / rho[0] + (1 - fraction) / rho[1]
-            exact = np.array(
-                [
-                    0.0,
-                    -tangent[axis] * parallel / spacing,
-                    -direction[axis] / (max(rho) * spacing),
-                ]
-            )
-            if order == 2:
-                # Quadratic traces share their value and normal mobility at all
-                # points on the plane. Normal curvature can differ by material.
-                along = basis[:, 1]
-                depth = distance.ravel()[patch] / spacing
-                basis = np.column_stack(
-                    (
-                        basis,
-                        along**2,
-                        along * basis[:, 2],
-                        np.minimum(depth, 0.0) ** 2,
-                        np.maximum(depth, 0.0) ** 2,
-                    )
-                )
-                across = direction[1 - axis]
-                depth0 = dist[k] / spacing
-                split = np.clip(-depth0 / across, -0.5, 0.5) if across else 0.0
-                moment = np.zeros(4)
-                for lo, hi in ((-0.5, split), (split, 0.5)):
-                    mid = (lo + hi) / 2
-                    d_mid = depth0 + mid * across
-                    t_mid = mid * tangent[1 - axis]
-                    phase = int(d_mid > 0.0)
-                    moment[0] += (hi - lo) * 2 * t_mid * tangent[axis] / rho[phase]
-                    moment[1] += (
-                        (hi - lo)
-                        * (t_mid * direction[axis] + d_mid * tangent[axis])
-                        / max(rho)
-                    )
-                    moment[2 + phase] += (
-                        (hi - lo) * 2 * d_mid * direction[axis] / rho[phase]
-                    )
-                exact = np.r_[exact, -moment / spacing]
-            return basis, exact
 
-        if circle is None:
+        if interface_geometry is None:
             dist = (distance.ravel()[left] + distance.ravel()[right]) / 2
             reaches = 0.5 * spacing * max(abs(direction))
             crossed = np.flatnonzero(abs(dist) <= reaches)
             make_patch = planar_patch
         else:
-            crossed, make_patch = circle.patches(
+            crossed, make_patch = interface_geometry.patches(
                 axis, spacing, x, y, origin, distance, cell_rho, rho, left, right, order
             )
         if rho[0] == rho[1]:
@@ -215,7 +229,7 @@ def _solve_interface_pressure(
             # acceleration effect in the light phase.
             scale = (
                 min(rho) / cell_rho.ravel()[patch]
-                if order == 2 or circle is not None
+                if order == 2 or interface_geometry is not None
                 else np.ones(len(patch))
             )
             weights, _, rank, _ = np.linalg.lstsq(
@@ -254,8 +268,8 @@ def _solve_interface_pressure(
     # A constant Laplace jump has zero gradient inside each material. Apply
     # boundary data to the continuous part; restore the jump for physical pressure.
     jump = None
-    if circle is not None and circle.pressure_jump:
-        jump = np.where(distance <= 0.0, circle.pressure_jump, 0.0)
+    if interface_geometry is not None and interface_geometry.pressure_jump:
+        jump = np.where(distance <= 0.0, interface_geometry.pressure_jump, 0.0)
         if rim is not None:
             rim = rim - jump
     # Assemble pressure differences around a prescribed datum before multiplying.
