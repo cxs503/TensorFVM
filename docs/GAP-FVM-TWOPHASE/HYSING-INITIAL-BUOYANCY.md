@@ -181,3 +181,33 @@ done
 python scripts/compare_hysing_pressure_link_widths.py reference-ff/src/assets/files/bubble2 docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/early_shape_unit_pairs.json /tmp/link-0.json /tmp/link-.5.json /tmp/link-1.json --check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/coupled_pressure_link_widths.json
 python -m pytest -q tests/test_plic_link_pressure.py
 ```
+
+## First second of coupled motion with full-width pressure strips
+
+Use the initial disk, materials and transport settings from the preceding section. Advance every run from rest to 1 s without a restart. Compare the conventional density and a full-cell-wide strip. For each of the three published time histories, integrate the piecewise linear discrepancy from 0.01 to 1 s. The common lower limit avoids extrapolation through missing early source samples. Cross-check all available RMS discrepancies with two-point Gauss quadrature on the union of accepted times and original reference knots. MooNMD supplies speed, height and circularity; its zero-filled area column is excluded.
+
+| Case | Cells/diameter | Pressure density | Steps | Speed RMS vs TP2D (mm/s) | FreeLIFE (mm/s) | MooNMD (mm/s) |
+|---:|---:|---|---:|---:|---:|---:|
+| 1 | 8 | arithmetic | 51 | 1.718 | 1.392 | 1.789 |
+| 1 | 8 | full strip | 51 | 2.051 | 1.805 | 2.087 |
+| 1 | 16 | arithmetic | 143 | 1.372 | 1.229 | 1.387 |
+| 1 | 16 | full strip | 143 | 1.391 | 1.274 | 1.400 |
+| 2 | 8 | arithmetic | 252 | 6.928 | 6.350 | 6.036 |
+| 2 | 8 | full strip | 250 | 5.088 | 4.891 | 4.803 |
+| 2 | 16 | arithmetic | 989 | 2.976 | 2.875 | 2.806 |
+| 2 | 16 | full strip | 988 | 2.902 | 2.864 | 2.817 |
+
+Full-width strips reduce speed RMS against every group on the coarse Case 2 mesh. The finer Case 2 grid gives mixed changes and Case 1 speed RMS increases on both meshes. An improved initial pressure response does not ensure improved transient motion for both materials.
+
+[Whole-window discrepancies and kinematic balances](artifacts/leg_hysing/one_second_strip_pressure_errors.json) · [Every accepted observation and independent input hashes](artifacts/leg_hysing/one_second_strip_pressure_histories.json)
+
+```sh
+export PYTHONPATH=.:src:scripts OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+for c in 1 2; do for n in 8 16; do
+  for setting in arithmetic full; do
+    set --
+    if [ "$setting" = full ]; then set -- --pressure-link-width 1; fi
+    python scripts/verify_hysing_pressure_link_history.py reference-ff/src/assets/files/bubble2 --case "$c" --cpd "$n" "$@" --end 1 --check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/one_second_strip_pressure_histories.json > "/tmp/hysing-$c-$n-$setting.json" || exit 1
+  done
+done; done
+```
