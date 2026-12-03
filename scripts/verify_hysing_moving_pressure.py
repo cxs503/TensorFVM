@@ -1,0 +1,89 @@
+"""Measure a total-pressure PLIC projection on moving Hysing Case 2 fractions."""
+import argparse
+import json
+from functools import partial
+from pathlib import Path
+
+import torch
+
+from scripts.compare_hysing_shape_units import summarize
+from scripts.verify_hysing_units import compare
+from tensorfvm.plic_pressure import project_plic_velocity
+from tensorfvm.twophase_gap.hysing_standard import HysingUnitScales
+from tensorfvm.two_phase_solver import TwoPhaseSolver
+
+
+class MovingPressureTrial(TwoPhaseSolver):
+    """Sealed explicit benchmark, using the original momentum and capillary forces."""
+
+    def __init__(self, *args, normalize_density=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.normalize_density = normalize_density
+
+    def _projection_step(self, dt):
+        # A total-pressure projection needs a pressure-free predictor.
+        # The parent step then adds the returned total pressure to zero.
+        previous = self.p
+        self.p = torch.zeros_like(previous)
+        try:
+            return super()._projection_step(dt)
+        except Exception:
+            self.p = previous
+            raise
+        finally:
+            self._trial_velocity = None
+
+    def _projection_pressure(self, u_star, v_star, dt):
+        scale = self.props.rho_liquid if self.normalize_density else 1.
+        result = project_plic_velocity(
+            u_star.numpy(), v_star.numpy(), dt, self.dx, self.alpha,
+            (self.props.rho_gas / scale, self.props.rho_liquid / scale), order=2,
+        )
+        u, v = torch.from_numpy(result.u), torch.from_numpy(result.v)
+        divergence = (u.diff(dim=1) / self.dx + v.diff(dim=0) / self.dy).abs().max().item()
+        if not divergence < 1e-6:
+            raise ArithmeticError(f"projected divergence {divergence} at step start {self.time}")
+        self.cg_diagnostics = dict(converged=True, iterations=1, residual=divergence)
+        self._trial_velocity = (u, v)
+        return torch.from_numpy(result.pressure) * scale
+
+    def _velocity_correction(self, u_star, v_star, dp, dt):
+        return self._trial_velocity
+
+
+def study(reference, cells, duration, model):
+    solver_type = TwoPhaseSolver if model == "arithmetic" else partial(
+        MovingPressureTrial, normalize_density=(model == "plic_normalized")
+    )
+    row = compare(
+        2, cells, duration, "plic", exact_disc=True, material_momentum=True,
+        conservative_stress=True, harmonic_vertex=True, curvature="height_parabola",
+        unit_scales=HysingUnitScales(1., 1., 1000.), audit_fields=True,
+        continue_on_step_mismatch=True, solver_type=solver_type,
+    )
+    report = dict(passed=row["passed"], exact_disc=True, vof_scheme="plic", runs=[row])
+    independent = summarize(report, reference, include_failed=True)
+    return dict(model=model, run=row, reference=independent)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("reference", type=Path)
+    parser.add_argument("--cells", required=True, type=int)
+    parser.add_argument("--duration", required=True, type=float)
+    parser.add_argument("--model", required=True, choices=("arithmetic", "plic", "plic_normalized"))
+    parser.add_argument("--check-against", type=Path)
+    args = parser.parse_args()
+    result = study(args.reference, args.cells, args.duration, args.model)
+    if args.check_against:
+        from scripts.check_hysing_centroid_feedback import compare as compare_archive
+        rows = json.loads(args.check_against.read_text())
+        matching = [
+            row for row in rows if row["model"] == args.model
+            and row["run"]["cells_per_diameter"] == args.cells
+            and row["run"]["requested_duration_s"] == args.duration
+        ]
+        if len(matching) != 1:
+            parser.error("expected one matching archived trajectory")
+        compare_archive(result, matching[0])
+    print(json.dumps(result, indent=2, allow_nan=False))
