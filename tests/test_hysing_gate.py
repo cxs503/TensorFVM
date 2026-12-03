@@ -2309,3 +2309,18 @@ def test_terminal_reflection_budget_preserves_rows_and_reports_signed_error_chan
     assert result["gas_area_change_m2"] == 0
     assert result["references"]["original"] == dict(raw_m2=0, symmetric_m2=.375, change_m2=.375)
     assert result["references"]["mirror_mean"] == dict(raw_m2=.375, symmetric_m2=0, change_m2=-.375)
+
+
+def test_hysing_dimensionless_bubble_observables_recover_si():
+    from scripts.verify_hysing_units import compare
+
+    run = compare(2, 8, .01, "plic", exact_disc=True)
+    assert run["passed"]
+    observations = run["final_observables"]
+    for name, scale in {"volume": .25, "xc": .5, "yc": .5, "rise_velocity": .7, "circularity": 1}.items():
+        metric = observations[name]
+        assert metric["scale_to_si"] == pytest.approx(scale)
+        assert metric["bubble_units"] * scale == pytest.approx(metric["si"], abs=1e-10)
+    assert observations["volume"]["si"] == pytest.approx(math.pi / 16, abs=1e-12)
+    assert observations["xc"]["si"] == pytest.approx(.5, abs=1e-9)
+    assert observations["rise_velocity"]["si"] > 0

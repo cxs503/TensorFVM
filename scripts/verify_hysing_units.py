@@ -76,8 +76,19 @@ def compare(case_number, cpd, duration, vof_scheme, *, conservative_stress=False
     if vof_scheme == "plic":
         passed = passed and max_gas_volume_drift < 1e-9
     metrics = bubble_metrics(si.alpha, si.dx, si.dy, vertical_face_velocity=si.v)
+    scaled_metrics = bubble_metrics(scaled.alpha, scaled.dx, scaled.dy, vertical_face_velocity=scaled.v)
+    observable_scales = {"volume": diameter**2, "xc": diameter, "yc": diameter,
+                         "rise_velocity": speed, "circularity": 1.}
+    observable_units = {"volume": "m²", "xc": "m", "yc": "m", "rise_velocity": "m/s", "circularity": "1"}
+    observations = {}
+    for key, factor in observable_scales.items():
+        native, dimensionless = metrics[key], scaled_metrics[key]
+        restored = dimensionless * factor
+        observations[key] = dict(unit=observable_units[key], si=native, bubble_units=dimensionless,
+                                 scale_to_si=factor, absolute_difference=abs(native - restored))
+        passed = passed and math.isclose(native, restored, rel_tol=1e-7, abs_tol=1e-9 * factor)
     return dict(passed=passed, case=case_number, cells_per_diameter=cpd, time_s=si.time, time_bubble_units=scaled.time,
-                requested_duration_s=duration, first_stable_step_mismatch=step_mismatch,
+                final_observables=observations, requested_duration_s=duration, first_stable_step_mismatch=step_mismatch,
                 steps=steps, max_relative_gas_volume_drift=max_gas_volume_drift, first_alpha_mismatch=first_alpha_mismatch, reynolds=viscosity_scale/si.tp.mu_liquid,
                 eotvos=si.tp.rho_liquid*si.tp.gravity*diameter**2/si.tp.sigma, max_conversion_errors=errors,
                 final_gas_rise_velocity_m_s=metrics["rise_velocity"], final_centroid_y_m=metrics["yc"])
