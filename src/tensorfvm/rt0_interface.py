@@ -5,10 +5,10 @@ import numpy as np
 from .two_phase_curvature import adaptive_height_curvature
 
 
-def vertex_jump(alpha, spacing, sigma):
+def vertex_jump(alpha, spacing, sigma, *, fourth_order=False):
     """Average cell curvature at each vertex, weighting cuts by liquid/gas coexistence."""
     curvature = adaptive_height_curvature(alpha, spacing, spacing, smoothing=3,
-                                           facet_fallback=True, parabola_fallback=True).numpy()
+                                           facet_fallback=True, parabola_fallback=True, fourth_order=fourth_order).numpy()
     a = alpha.numpy()
     weights = a * (1.-a)
     # At a grid-aligned material face both incident cells can be pure.
