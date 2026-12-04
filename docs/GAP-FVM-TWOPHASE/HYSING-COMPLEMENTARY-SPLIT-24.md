@@ -23,3 +23,5 @@ python scripts/verify_rt0_independent_clocks.py --case 2 --cells 24 --duration 3
 ```
 
 [轨迹](artifacts/leg_hysing/case2_complementary_split_24_history.json) · [外部参考评分](artifacts/leg_hysing/case2_complementary_split_24_score.json) · [独立单位换算](artifacts/leg_hysing/case2_complementary_split_24_units.json) · [两种更新对照](artifacts/leg_hysing/case2_complementary_split_24_comparison.json)
+
+[在同一物理终点分相区复算压差](HYSING-COMPLEMENTARY-PHASE-PRESSURE-24.md)
