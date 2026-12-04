@@ -45,7 +45,7 @@ def errors(nodes, spacing, amplitude, phase, sigma, order):
                 rms_error_pa=float(np.sqrt(np.sum(weights*residual**2)/length)))
 
 
-def measure(*, graph_vertices=False):
+def measure(*, graph_vertices=False, cubic_graph_vertices=False):
     rows = []
     sigma, amplitude = 1.96, .07
     for n in (32,64,128):
@@ -53,20 +53,21 @@ def measure(*, graph_vertices=False):
         for phase in (0., .31):
             fraction = cosine_fractions(n,amplitude,2.*math.pi,phase)
             for smooth in (False, True):
-                nodes = vertex_jump(fraction,dx,sigma,fourth_order=True,smooth_curvature=smooth, graph_vertices=graph_vertices)
+                nodes = vertex_jump(fraction,dx,sigma,fourth_order=True,smooth_curvature=smooth, graph_vertices=graph_vertices, cubic_graph_vertices=cubic_graph_vertices)
                 result = errors(nodes,dx,amplitude,phase,sigma,12)
                 fine = errors(nodes,dx,amplitude,phase,sigma,24)
                 np.testing.assert_allclose(list(result.values()),list(fine.values()),rtol=0.,atol=1.e-11)
                 rows.append(dict(cells_per_wavelength=n,phase_rad=phase,smooth_jump=smooth,**result))
-    return dict(**({"graph_vertices":True} if graph_vertices else {}), wavelength_m=1.,amplitude_m=amplitude,surface_tension_N_m=sigma,x_interval_m=[.125,.875],rows=rows)
+    return dict(**({"cubic_graph_vertices":True} if cubic_graph_vertices else {}), **({"graph_vertices":True} if graph_vertices else {}), wavelength_m=1.,amplitude_m=amplitude,surface_tension_N_m=sigma,x_interval_m=[.125,.875],rows=rows)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check-against",type=Path)
+    parser.add_argument("--cubic-graph-vertices", action="store_true")
     parser.add_argument("--graph-vertices", action="store_true")
     args = parser.parse_args()
-    result = measure(graph_vertices=args.graph_vertices)
+    result = measure(graph_vertices=args.graph_vertices, cubic_graph_vertices=args.cubic_graph_vertices)
     if args.check_against:
         compare(result,json.loads(args.check_against.read_bytes()))
     print(json.dumps(result,indent=2,allow_nan=False))

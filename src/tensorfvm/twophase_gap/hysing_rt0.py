@@ -106,9 +106,10 @@ class ImplicitStressWorkTrial(CapillaryWorkTrial):
 class SpecificStressWorkTrial(ImplicitStressWorkTrial):
     """Assemble viscous and capillary loads per liquid density before face operations."""
 
-    def __init__(self, *args, interface_traction=False, fourth_order_jump=False, smooth_jump=False, graph_vertices=False, **kwargs):
+    def __init__(self, *args, interface_traction=False, fourth_order_jump=False, smooth_jump=False, graph_vertices=False, cubic_graph_vertices=False, **kwargs):
         self.smooth_jump = smooth_jump
         self.graph_vertices = graph_vertices
+        self.cubic_graph_vertices = cubic_graph_vertices
         self.fourth_order_jump = fourth_order_jump
         self.interface_traction = interface_traction
         super().__init__(*args, normalize_density=True, **kwargs)
@@ -126,7 +127,7 @@ class SpecificStressWorkTrial(ImplicitStressWorkTrial):
         if self.interface_traction:
             self._rt0_jump = vertex_jump(self.alpha, self.dx, self._specific_surface_tension(),
                                          fourth_order=self.fourth_order_jump, smooth_curvature=self.smooth_jump,
-                                         graph_vertices=self.graph_vertices)
+                                         graph_vertices=self.graph_vertices, cubic_graph_vertices=self.cubic_graph_vertices)
         else:
             fu, fv = self._balanced_csf_face_forces(self._specific_surface_tension())
             self._rt0_face_force = (fu.numpy(), fv.numpy())
@@ -191,12 +192,12 @@ RT0_PRESSURE_TRIALS = {
 }
 
 
-def with_jump_curvature(factory, formulation, fourth_order_jump, smooth_jump=False, graph_vertices=False):
-    if not (fourth_order_jump or smooth_jump or graph_vertices):
+def with_jump_curvature(factory, formulation, fourth_order_jump, smooth_jump=False, graph_vertices=False, cubic_graph_vertices=False):
+    if not (fourth_order_jump or smooth_jump or graph_vertices or cubic_graph_vertices):
         return factory
     if formulation != "rt0_matched_specific_jump":
         raise ValueError("jump curvature requires rt0_matched_specific_jump")
-    return partial(factory, fourth_order_jump=fourth_order_jump, smooth_jump=smooth_jump, graph_vertices=graph_vertices)
+    return partial(factory, fourth_order_jump=fourth_order_jump, smooth_jump=smooth_jump, graph_vertices=graph_vertices, cubic_graph_vertices=cubic_graph_vertices)
 
 
 def with_pressure_refinement(factory, formulation, refinement):
@@ -212,7 +213,7 @@ def with_pressure_refinement(factory, formulation, refinement):
 
 def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None, planar_viscous_stress=False,
                            canonical_material_units=False, formulation="rt0_specific_clock", transport_reconstruction="youngs",
-                           pressure_refinement=None, fourth_order_jump=False, smooth_jump=False, parent_viscosity=False, pressure_aligned_stress=False, graph_vertices=False):
+                           pressure_refinement=None, fourth_order_jump=False, smooth_jump=False, parent_viscosity=False, pressure_aligned_stress=False, graph_vertices=False, cubic_graph_vertices=False):
     """Construct the verified CPU Hysing configuration in SI or supplied computational units.
 
     pressure_refinement sets the number of RT0 pressure subcells per transport
@@ -250,7 +251,7 @@ def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None,
                           scales=unit_scales or HysingUnitScales(1., 1., 1.))
     if formulation in ("rt0_matched_specific_clock", "rt0_matched_specific_jump"):
         factory = partial(factory, match_transport_normal=True, interface_traction=formulation == "rt0_matched_specific_jump")
-    factory = with_jump_curvature(factory, formulation, fourth_order_jump, smooth_jump, graph_vertices)
+    factory = with_jump_curvature(factory, formulation, fourth_order_jump, smooth_jump, graph_vertices, cubic_graph_vertices)
     factory = with_pressure_refinement(factory, formulation, pressure_refinement)
     return make_hysing_solver(
         case_number, cells_per_diameter, "plic", solver_type=partial(factory, planar_viscous_stress=planar_viscous_stress, parent_viscosity=parent_viscosity,
@@ -283,6 +284,7 @@ def main(argv=None):
                         default="rt0_specific_clock", help="select a verified trajectory formulation")
     parser.add_argument("--pressure-aligned-stress", action="store_true", help="integrate viscous traction using the pressure interface normals")
     parser.add_argument("--parent-viscosity", action="store_true", help="use parent mixture fractions for subcell viscous stress")
+    parser.add_argument("--cubic-graph-vertices", action="store_true", help="interpolate vertex curvature along four consistently oriented graph columns")
     parser.add_argument("--graph-vertices", action="store_true", help="average all four incident height curvatures where supported")
     parser.add_argument("--smooth-jump", action="store_true", help="exchange curvature conservatively between neighbouring cut cells")
     parser.add_argument("--fourth-order-jump", action="store_true", help="use five-column height curvature where a consistent interface graph exists")
@@ -303,7 +305,7 @@ def main(argv=None):
                                     planar_viscous_stress=args.planar_viscous_stress,
                                     canonical_material_units=args.canonical_material_units, formulation=args.formulation,
                                     transport_reconstruction=args.transport_reconstruction, pressure_refinement=args.pressure_refinement,
-                                    fourth_order_jump=args.fourth_order_jump, smooth_jump=args.smooth_jump, parent_viscosity=args.parent_viscosity, pressure_aligned_stress=args.pressure_aligned_stress, graph_vertices=args.graph_vertices)
+                                    fourth_order_jump=args.fourth_order_jump, smooth_jump=args.smooth_jump, parent_viscosity=args.parent_viscosity, pressure_aligned_stress=args.pressure_aligned_stress, graph_vertices=args.graph_vertices, cubic_graph_vertices=args.cubic_graph_vertices)
     samples = compare_hysing_trajectory(solver, reference["cases"][str(args.case)], args.end)
     report = dict(case=args.case, cells_per_diameter=args.cpd, requested_end_s=args.end,
                           unit_scales=vars(scales), source=reference["source"],
@@ -315,6 +317,8 @@ def main(argv=None):
         report["pressure_aligned_stress"] = True
     if args.parent_viscosity:
         report["parent_viscosity"] = True
+    if args.cubic_graph_vertices:
+        report["cubic_graph_vertices"] = True
     if args.graph_vertices:
         report["graph_vertices"] = True
     if args.smooth_jump:
