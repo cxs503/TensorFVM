@@ -69,6 +69,12 @@ def measure(directory, history, *, horizontal_budget=False):
     times = history["time_s"]
     if times[0] != 0. or times[-1] != 3.:
         raise ValueError("need an accepted clock from 0 to 3 s")
+    refinement = history.get("time_refinement")
+    if refinement is not None:
+        lo, hi, factor = (refinement[k] for k in ("start_s", "stop_s", "factor"))
+        if not (0. <= lo < hi <= 3. and 0. < factor < 1.):
+            raise ValueError("invalid archived time-refinement window")
+        refined_starts = []
     start = 0
     initial = area*band_sum(1.-s.alpha, stride)
     windows = []
@@ -78,7 +84,11 @@ def measure(directory, history, *, horizontal_budget=False):
     up, down = np.zeros(14), np.zeros(14)
     compression, bounds = np.zeros(13), np.zeros(13)
     for step, t in enumerate(times[1:], start=1):
-        s.step(min(s.stable_time_step(), 3.-s.time))
+        dt = s.stable_time_step()
+        if refinement is not None and lo <= s.time < hi:
+            refined_starts.append(s.time)
+            dt *= factor
+        s.step(min(dt, 3.-s.time))
         if s.time != t:
             raise ArithmeticError(f"accepted clock differs at step {step}")
         u, d, c, b = transport(s.plic_flux_ledger, stride, area)
@@ -121,6 +131,13 @@ def measure(directory, history, *, horizontal_budget=False):
             v.fill(0.)
     if len(windows) != 12 or start != len(times)-1:
         raise ArithmeticError("expected twelve accepted quarter-second windows")
+    if refinement is not None:
+        count = len(refined_starts)
+        first = refined_starts[0] if count else None
+        last = refined_starts[-1] if count else None
+        if (count, first, last) != (refinement["refined_steps"], refinement["first_start_s"],
+                                    refinement["last_start_s"]):
+            raise ArithmeticError("archived time-refinement coverage differs from the replay")
     if "terminal_liquid_fraction" in history:
         np.testing.assert_array_equal(s.alpha.numpy(), history["terminal_liquid_fraction"])
     ref, hashes = reference_regions(directory, 8)
@@ -131,7 +148,7 @@ def measure(directory, history, *, horizontal_budget=False):
         expected = shape["union_m2"] + shape["common_m2"] - target
         if abs(float(initial.sum())-expected) > 1.e-12:
             raise ArithmeticError("final inventory differs from the archived polygon comparison")
-    settings = {k: history[k] for k in ("transport_reconstruction", "curvature", "viscous_bound_iterations") if k in history}
+    settings = {k: history[k] for k in ("transport_reconstruction", "curvature", "viscous_bound_iterations", "time_refinement") if k in history}
     return dict(model=model, **settings, **({"graph_vertices":history.get("graph_vertices",False)} if graph_model else {}), cells_per_diameter=n, heights_m=[i/16 for i in range(14)],
                 reference_files_sha256=hashes, reference_skirt_m2=ref["skirt"]["reference_m2"], windows=windows)
 
