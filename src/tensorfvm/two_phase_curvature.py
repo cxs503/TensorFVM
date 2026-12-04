@@ -438,6 +438,8 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
                 total[target] += share
                 moment[target] += share*result[donor]
         use = (weight == 0.) & (mixed > 0.) & (total > 0.)
+        if coverage is not None:
+            coverage["extended_graph"] = use
         result = torch.where(use, moment/torch.where(use, total, 1.), result)
     return result
 
