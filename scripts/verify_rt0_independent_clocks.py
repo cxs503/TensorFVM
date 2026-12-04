@@ -158,7 +158,7 @@ if __name__ == "__main__":
     parser.add_argument("--direct-phase-flux", action="store_true", help="integrate each phase directly for uniform face velocities")
     parser.add_argument("--complementary-split-flux", action="store_true")
     parser.add_argument("--canonical-material-units", action="store_true", help="use the published explicit RT0 material coefficients")
-    parser.add_argument("--face-curvature", choices=("height_parabola", "height_circular", "height_circular_extended", "height_circular_fitted_extension", "height_circular_resolved_extension", "height_circular_length_extension", "height_circular_angular_extension", "height_circular_local_length_extension", "height_circular_length_weighted_frame_extension", "height_circular_facet_midpoint_extension", "height_circular_weighted_frame_extension", "height_circular_opposite_extension"),
+    parser.add_argument("--face-curvature", choices=("height_parabola", "height_circular", "height_circular_extended", "height_circular_fitted_extension", "height_circular_resolved_extension", "height_circular_length_extension", "height_circular_angular_extension", "height_circular_local_length_extension", "height_circular_length_weighted_frame_extension", "height_circular_facet_midpoint_extension", "height_circular_integrated_segment_extension", "height_circular_weighted_frame_extension", "height_circular_opposite_extension"),
                         default="height_parabola")
     parser.add_argument("--check-against", type=Path)
     parser.add_argument("--pressure-gauge", action="store_true",

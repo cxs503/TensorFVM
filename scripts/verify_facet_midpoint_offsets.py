@@ -12,7 +12,7 @@ from tensorfvm.two_phase_curvature import adaptive_height_curvature
 from tensorfvm.vof_verification.geometry import ellipse_alpha
 
 
-def measure(cells, angle, offsets):
+def measure(cells, angle, offsets, *, integrate_segments=False):
     centre = tuple(.5 + delta/cells for delta in offsets)
     radii = (.28, .07)
     theta = math.radians(angle)
@@ -22,8 +22,8 @@ def measure(cells, angle, offsets):
     np.testing.assert_allclose(gas.sum().item()/cells**2,math.pi*radii[0]*radii[1],rtol=0.,atol=1.e-13)
     opts = dict(resolved_donors=True,weighted_frame=True)
     coverage = {}
-    base = adaptive_height_curvature(1-gas,1/cells,1/cells,coverage=coverage,**opts).numpy()
-    trial = adaptive_height_curvature(1-gas,1/cells,1/cells,facet_midpoint=True,**opts).numpy()
+    base = adaptive_height_curvature(1-gas,1/cells,1/cells,coverage=coverage,facet_midpoint=integrate_segments,**opts).numpy()
+    trial = adaptive_height_curvature(1-gas,1/cells,1/cells,facet_midpoint=True,integrate_segments=integrate_segments,**opts).numpy()
     supplied = (coverage["used_graph"] | coverage["extended_graph"]).numpy()
     np.testing.assert_array_equal(base[supplied], trial[supplied])
     altered = (base != trial) & (length > 0.)
@@ -31,19 +31,24 @@ def measure(cells, angle, offsets):
     tested = abs(length*trial + turn)
     outside = ~altered
     np.testing.assert_array_equal(baseline[outside],tested[outside])
-    return dict(cells=cells,axis_ratio=4,angle_deg=angle,offset_cells=list(offsets),
-                changed_arc_cells=int(altered.sum()),changed_arc_length_m=float(length[altered].sum()),
-                total_arc_length_m=float(length.sum()), centroid_relative_l1=float(baseline.sum()/turn.sum()),
-                midpoint_relative_l1=float(tested.sum()/turn.sum()),
-                affected_centroid_error_rad=float(baseline[altered].sum()),
-                affected_midpoint_error_rad=float(tested[altered].sum()))
+    row = dict(cells=cells,axis_ratio=4,angle_deg=angle,offset_cells=list(offsets),
+               changed_arc_cells=int(altered.sum()),changed_arc_length_m=float(length[altered].sum()),
+               total_arc_length_m=float(length.sum()))
+    control, candidate = ("midpoint", "integrated") if integrate_segments else ("centroid", "midpoint")
+    row[f"{control}_relative_l1"] = float(baseline.sum()/turn.sum())
+    row[f"{candidate}_relative_l1"] = float(tested.sum()/turn.sum())
+    row[f"affected_{control}_error_rad"] = float(baseline[altered].sum())
+    row[f"affected_{candidate}_error_rad"] = float(tested[altered].sum())
+    return row
 
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check-against",type=Path)
+    parser.add_argument("--integrate-segments", action="store_true",
+                        help="compare midpoint fitting with the full segment integral at the same evaluation point")
     args=parser.parse_args()
-    rows=[measure(n,angle,(x,y)) for n in (32,64,128) for angle in (0,31)
+    rows=[measure(n,angle,(x,y),integrate_segments=args.integrate_segments) for n in (32,64,128) for angle in (0,31)
           for x in (.125,.625) for y in (.125,.625)]
     if args.check_against:
         compare(rows,json.loads(args.check_against.read_bytes()))
