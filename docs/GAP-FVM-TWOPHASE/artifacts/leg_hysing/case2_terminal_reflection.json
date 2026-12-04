@@ -1,0 +1,145 @@
+{
+  "time_s": 3.0,
+  "reflection_x_m": 0.5,
+  "reference_source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "reference_sha256": {
+    "TP2D": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "FreeLIFE": {
+      "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+      "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+    },
+    "MooNMD": {
+      "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+      "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+    }
+  },
+  "rows": [
+    {
+      "cells_per_diameter": 8,
+      "history": "case2_complementary_split_8_history.json",
+      "sha256": "51cbcb1ccea75d463069830d081fd8cc3fe371ce716ac508daf338636d6b7eda",
+      "groups": {
+        "TP2D": {
+          "total_m2": 0.039720478872714356,
+          "even_m2": 0.03972046414160376,
+          "odd_m2": 1.4731110595966502e-08,
+          "solver_odd_m2": 1.147872943561054e-09,
+          "reference_odd_m2": 1.588491648608261e-08,
+          "symmetrized_solver_error_m2": 0.03972048002652025
+        },
+        "FreeLIFE": {
+          "total_m2": 0.041190114259074095,
+          "even_m2": 0.041178105552963105,
+          "odd_m2": 1.2008706110993133e-05,
+          "solver_odd_m2": 1.147872943561054e-09,
+          "reference_odd_m2": 1.1986939547723517e-05,
+          "symmetrized_solver_error_m2": 0.04119009249251083
+        },
+        "MooNMD": {
+          "total_m2": 0.039227104412298514,
+          "even_m2": 0.03922710307148371,
+          "odd_m2": 1.3408148037097118e-09,
+          "solver_odd_m2": 1.147872943561054e-09,
+          "reference_odd_m2": 5.922076587749367e-11,
+          "symmetrized_solver_error_m2": 0.039227103130704474
+        }
+      }
+    },
+    {
+      "cells_per_diameter": 16,
+      "history": "case2_complementary_split_16_history.json",
+      "sha256": "1ff2d992150baee274816ce9a5f650b9645d5bc7e4530989f3323b2655fd56c1",
+      "groups": {
+        "TP2D": {
+          "total_m2": 0.005764205826346071,
+          "even_m2": 0.005761402756441254,
+          "odd_m2": 2.8030699048160828e-06,
+          "solver_odd_m2": 2.886746007415297e-06,
+          "reference_odd_m2": 7.308921561043066e-08,
+          "symmetrized_solver_error_m2": 0.005761475845656864
+        },
+        "FreeLIFE": {
+          "total_m2": 0.00864544641495285,
+          "even_m2": 0.008586184580257391,
+          "odd_m2": 5.926183469545742e-05,
+          "solver_odd_m2": 2.886746007415297e-06,
+          "reference_odd_m2": 5.8498801258564856e-05,
+          "symmetrized_solver_error_m2": 0.008644683381515958
+        },
+        "MooNMD": {
+          "total_m2": 0.005468478038049524,
+          "even_m2": 0.005465593506573933,
+          "odd_m2": 2.884531475589805e-06,
+          "solver_odd_m2": 2.886746007415297e-06,
+          "reference_odd_m2": 2.0881887921668802e-10,
+          "symmetrized_solver_error_m2": 0.005465593715392812
+        }
+      }
+    },
+    {
+      "cells_per_diameter": 24,
+      "history": "case2_complementary_split_24_history.json",
+      "sha256": "64c4ae7d92f44b5f1df64bf648a7d3bb83c6afe19a54782ed41ef6431765e5a6",
+      "groups": {
+        "TP2D": {
+          "total_m2": 0.006179613246890507,
+          "even_m2": 0.005521279558752737,
+          "odd_m2": 0.000658333688137768,
+          "solver_odd_m2": 0.0006557804378642267,
+          "reference_odd_m2": 1.4305397258211416e-07,
+          "symmetrized_solver_error_m2": 0.005521422612725321
+        },
+        "FreeLIFE": {
+          "total_m2": 0.009630296490763442,
+          "even_m2": 0.008825360798243465,
+          "odd_m2": 0.0008049356925199764,
+          "solver_odd_m2": 0.0006557804378642267,
+          "reference_odd_m2": 9.85982938270142e-05,
+          "symmetrized_solver_error_m2": 0.00892395909207048
+        },
+        "MooNMD": {
+          "total_m2": 0.004654332849885073,
+          "even_m2": 0.003998762535692066,
+          "odd_m2": 0.0006555703141930057,
+          "solver_odd_m2": 0.0006557804378642267,
+          "reference_odd_m2": 3.571954808995243e-10,
+          "symmetrized_solver_error_m2": 0.003998762892887547
+        }
+      }
+    },
+    {
+      "cells_per_diameter": 32,
+      "history": "case2_complementary_split_32_history.json",
+      "sha256": "6e04bf8724fd3d9038a2a68fe21989678760474aba9b703c4e1b5afcbe655731",
+      "groups": {
+        "TP2D": {
+          "total_m2": 0.0027432484209011783,
+          "even_m2": 0.0026026420203243477,
+          "odd_m2": 0.00014060640057683016,
+          "solver_odd_m2": 0.00014079569991199353,
+          "reference_odd_m2": 2.470947805600969e-07,
+          "symmetrized_solver_error_m2": 0.0026028891151049084
+        },
+        "FreeLIFE": {
+          "total_m2": 0.007035215814672429,
+          "even_m2": 0.006678558886516123,
+          "odd_m2": 0.0003566569281563061,
+          "solver_odd_m2": 0.00014079569991199353,
+          "reference_odd_m2": 0.00022544320041318909,
+          "symmetrized_solver_error_m2": 0.006904002086929312
+        },
+        "MooNMD": {
+          "total_m2": 0.002724366056261853,
+          "even_m2": 0.002583579602513847,
+          "odd_m2": 0.00014078645374800548,
+          "solver_odd_m2": 0.00014079569991199353,
+          "reference_odd_m2": 4.818367018980219e-10,
+          "symmetrized_solver_error_m2": 0.002583580084350549
+        }
+      }
+    }
+  ]
+}
