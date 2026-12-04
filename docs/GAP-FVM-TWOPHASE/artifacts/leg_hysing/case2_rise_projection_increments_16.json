@@ -1,0 +1,376 @@
+{
+  "case": 2,
+  "cells_per_diameter": 16,
+  "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "files_sha256": {
+    "TP2D": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "FreeLIFE": {
+      "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+      "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+    },
+    "MooNMD": {
+      "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+      "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+    }
+  },
+  "archive": "rt0_capillary_resolved_face_history_16.json",
+  "archive_sha256": "9aaaba38eb0e805366bdad80c0351f9abc7bd7bd029363c07a45fb43957c9454",
+  "verified_accepted_steps": 3005,
+  "windows": [
+    {
+      "interval_s": [
+        1.5,
+        1.75
+      ],
+      "speed_gain_m_s": 0.005269064236929466,
+      "field_gain_m_s": 0.06094124373806342,
+      "gas_weight_gain_m_s": -0.05567217950113307,
+      "mean_field_gain_m_s": 0.029524106067611786,
+      "mean_gas_weight_gain_m_s": -0.02816314509989814,
+      "references": {
+        "TP2D": {
+          "entry_error_m_s": 0.002737021015819824,
+          "reference_gain_m_s": 0.0070119999999999905,
+          "reference_mean_gain_m_s": 0.002853599779999997,
+          "mean_bias_m_s": 0.0012443822035328456,
+          "mean_closure_m_s": -6.279698983036042e-16
+        },
+        "FreeLIFE": {
+          "entry_error_m_s": 0.004529221015819818,
+          "reference_gain_m_s": 0.008828449999999988,
+          "reference_mean_gain_m_s": 0.0034208854374999896,
+          "mean_bias_m_s": 0.0024692965460328398,
+          "mean_closure_m_s": -6.349087922075114e-16
+        },
+        "MooNMD": {
+          "entry_error_m_s": 0.00597903699285407,
+          "reference_gain_m_s": 0.006568504095846139,
+          "reference_mean_gain_m_s": 0.002626175180169454,
+          "mean_bias_m_s": 0.004713822780397642,
+          "mean_closure_m_s": -6.210310043996969e-16
+        }
+      },
+      "velocity_operators": {
+        "predictor": {
+          "net_m_s": -1.9749363642429625,
+          "mean_gain_m_s": -0.9411136470680733
+        },
+        "projection": {
+          "net_m_s": 2.03587760798103,
+          "mean_gain_m_s": 0.9706377531356855
+        }
+      }
+    },
+    {
+      "interval_s": [
+        1.75,
+        2.0
+      ],
+      "speed_gain_m_s": -0.004555248044419369,
+      "field_gain_m_s": 0.05090523714368922,
+      "gas_weight_gain_m_s": -0.05546048518810731,
+      "mean_field_gain_m_s": 0.025455749326416713,
+      "mean_gas_weight_gain_m_s": -0.027308034253444618,
+      "references": {
+        "TP2D": {
+          "entry_error_m_s": 0.0009940852527492994,
+          "reference_gain_m_s": 0.010035000000000016,
+          "reference_mean_gain_m_s": 0.005292277820000007,
+          "mean_bias_m_s": -0.00615047749427905,
+          "mean_closure_m_s": -4.371503159461554e-16
+        },
+        "FreeLIFE": {
+          "entry_error_m_s": 0.0009698352527492959,
+          "reference_gain_m_s": 0.011425870000000005,
+          "reference_mean_gain_m_s": 0.006436615812500003,
+          "mean_bias_m_s": -0.007319065486779047,
+          "mean_closure_m_s": -4.354155924701786e-16
+        },
+        "MooNMD": {
+          "entry_error_m_s": 0.0046795971339373965,
+          "reference_gain_m_s": 0.009865093587780843,
+          "reference_mean_gain_m_s": 0.005191631181848458,
+          "mean_bias_m_s": -0.002364318974939411,
+          "mean_closure_m_s": -4.44956571588051e-16
+        }
+      },
+      "velocity_operators": {
+        "predictor": {
+          "net_m_s": -2.049820446329658,
+          "mean_gain_m_s": -1.0712726490693696
+        },
+        "projection": {
+          "net_m_s": 2.1007256834733443,
+          "mean_gain_m_s": 1.0967283983957867
+        }
+      }
+    },
+    {
+      "interval_s": [
+        2.0,
+        2.25
+      ],
+      "speed_gain_m_s": -0.00010522980604310561,
+      "field_gain_m_s": 0.05108860933470616,
+      "gas_weight_gain_m_s": -0.051193839140748154,
+      "mean_field_gain_m_s": 0.027833900854695698,
+      "mean_gas_weight_gain_m_s": -0.02593838413324833,
+      "references": {
+        "TP2D": {
+          "entry_error_m_s": -0.013596162791670086,
+          "reference_gain_m_s": -0.01038,
+          "reference_mean_gain_m_s": -0.0023211647600000097,
+          "mean_bias_m_s": -0.009379481310223287,
+          "mean_closure_m_s": -5.776629175002768e-16
+        },
+        "FreeLIFE": {
+          "entry_error_m_s": -0.015011282791670078,
+          "reference_gain_m_s": -0.018997420000000015,
+          "reference_mean_gain_m_s": -0.008447532875,
+          "mean_bias_m_s": -0.004668233195223304,
+          "mean_closure_m_s": -5.93275428784068e-16
+        },
+        "MooNMD": {
+          "entry_error_m_s": -0.009740744498262816,
+          "reference_gain_m_s": -0.009540782597505432,
+          "reference_mean_gain_m_s": -0.0021831975639698153,
+          "mean_bias_m_s": -0.005662030212846225,
+          "mean_closure_m_s": -5.915407053080912e-16
+        }
+      },
+      "velocity_operators": {
+        "predictor": {
+          "net_m_s": -1.5869854155371765,
+          "mean_gain_m_s": -0.8046048582281183
+        },
+        "projection": {
+          "net_m_s": 1.6380740248718926,
+          "mean_gain_m_s": 0.8324387590828162
+        }
+      }
+    },
+    {
+      "interval_s": [
+        2.25,
+        2.5
+      ],
+      "speed_gain_m_s": -0.010026518000400414,
+      "field_gain_m_s": 0.02762744889855684,
+      "gas_weight_gain_m_s": -0.037653966898957725,
+      "mean_field_gain_m_s": 0.014600406736062103,
+      "mean_gas_weight_gain_m_s": -0.02030507954654896,
+      "references": {
+        "TP2D": {
+          "entry_error_m_s": -0.003321392597713191,
+          "reference_gain_m_s": -0.01186100000000001,
+          "reference_mean_gain_m_s": -0.006504819180000009,
+          "mean_bias_m_s": -0.002521246228199603,
+          "mean_closure_m_s": 4.345482307321902e-16
+        },
+        "FreeLIFE": {
+          "entry_error_m_s": 0.0038809074022868317,
+          "reference_gain_m_s": -0.012881539999999997,
+          "reference_mean_gain_m_s": -0.0072998032499999865,
+          "mean_bias_m_s": 0.005476037841800396,
+          "mean_closure_m_s": 4.3368086899420177e-16
+        },
+        "MooNMD": {
+          "entry_error_m_s": -0.00030519170680048946,
+          "reference_gain_m_s": -0.011228596218570558,
+          "reference_mean_gain_m_s": -0.006614304005125636,
+          "mean_bias_m_s": 0.000604439487838726,
+          "mean_closure_m_s": 4.354155924701786e-16
+        }
+      },
+      "velocity_operators": {
+        "predictor": {
+          "net_m_s": -1.5646458364903353,
+          "mean_gain_m_s": -0.801243620415787
+        },
+        "projection": {
+          "net_m_s": 1.5922732853888775,
+          "mean_gain_m_s": 0.8158440271518395
+        }
+      }
+    },
+    {
+      "interval_s": [
+        2.5,
+        2.75
+      ],
+      "speed_gain_m_s": -0.002741944026269899,
+      "field_gain_m_s": 0.032862825128954776,
+      "gas_weight_gain_m_s": -0.035604769155225036,
+      "mean_field_gain_m_s": 0.01575437984454997,
+      "mean_gas_weight_gain_m_s": -0.017843212560118345,
+      "references": {
+        "TP2D": {
+          "entry_error_m_s": -0.0014869105981135944,
+          "reference_gain_m_s": -0.003383999999999998,
+          "reference_mean_gain_m_s": -0.0022567267399999993,
+          "mean_bias_m_s": -0.0013190165736820247,
+          "mean_closure_m_s": -5.551115123125783e-17
+        },
+        "FreeLIFE": {
+          "entry_error_m_s": 0.006735929401886415,
+          "reference_gain_m_s": -0.003879079999999979,
+          "reference_mean_gain_m_s": -0.0023893854999999897,
+          "mean_bias_m_s": 0.007036482186317972,
+          "mean_closure_m_s": -5.898059818321144e-17
+        },
+        "MooNMD": {
+          "entry_error_m_s": 0.0008968865113696545,
+          "reference_gain_m_s": -0.0032792447122989288,
+          "reference_mean_gain_m_s": -0.001972431806321622,
+          "mean_bias_m_s": 0.000780485602122849,
+          "mean_closure_m_s": -5.334274688628682e-17
+        }
+      },
+      "velocity_operators": {
+        "predictor": {
+          "net_m_s": -1.302627930858531,
+          "mean_gain_m_s": -0.6725593670935438
+        },
+        "projection": {
+          "net_m_s": 1.335490755987486,
+          "mean_gain_m_s": 0.6883137469380927
+        }
+      }
+    },
+    {
+      "interval_s": [
+        2.75,
+        3.0
+      ],
+      "speed_gain_m_s": -0.002016841456547791,
+      "field_gain_m_s": 0.0368591276873419,
+      "gas_weight_gain_m_s": -0.038875969143889466,
+      "mean_field_gain_m_s": 0.01843569642455651,
+      "mean_gas_weight_gain_m_s": -0.019095237651083133,
+      "references": {
+        "TP2D": {
+          "entry_error_m_s": -0.0008448546243834953,
+          "reference_gain_m_s": 0.00011800000000000699,
+          "reference_mean_gain_m_s": -0.00014673162000000093,
+          "mean_bias_m_s": -0.0013576642309100773,
+          "mean_closure_m_s": 4.0549161250957866e-17
+        },
+        "FreeLIFE": {
+          "entry_error_m_s": 0.007873065375616495,
+          "reference_gain_m_s": -0.00262343000000001,
+          "reference_mean_gain_m_s": -0.0014821898125000133,
+          "mean_bias_m_s": 0.008695713961589913,
+          "mean_closure_m_s": 2.7755575615628914e-17
+        },
+        "MooNMD": {
+          "entry_error_m_s": 0.0014341871973986842,
+          "reference_gain_m_s": -0.0012455016151609877,
+          "reference_mean_gain_m_s": -0.0006766039189426671,
+          "mean_bias_m_s": 0.0014512498898147652,
+          "mean_closure_m_s": 3.729655473350135e-17
+        }
+      },
+      "velocity_operators": {
+        "predictor": {
+          "net_m_s": -1.1852808657983172,
+          "mean_gain_m_s": -0.6004552264150973
+        },
+        "projection": {
+          "net_m_s": 1.2221399934856496,
+          "mean_gain_m_s": 0.6188909228396487
+        }
+      }
+    },
+    {
+      "interval_s": [
+        1.5,
+        2.25
+      ],
+      "speed_gain_m_s": 0.0006085863864669916,
+      "field_gain_m_s": 0.1629350902164588,
+      "gas_weight_gain_m_s": -0.16232650382998853,
+      "mean_field_gain_m_s": 0.08520049362284678,
+      "mean_gas_weight_gain_m_s": -0.0827381358923215,
+      "references": {
+        "TP2D": {
+          "entry_error_m_s": 0.002737021015819824,
+          "reference_gain_m_s": 0.006667000000000006,
+          "reference_mean_gain_m_s": 0.009961237613333332,
+          "mean_bias_m_s": -0.004761858866989849,
+          "mean_closure_m_s": -1.618497003086361e-15
+        },
+        "FreeLIFE": {
+          "entry_error_m_s": 0.004529221015819818,
+          "reference_gain_m_s": 0.0012568999999999775,
+          "reference_mean_gain_m_s": 0.010164246124999991,
+          "mean_bias_m_s": -0.003172667378656513,
+          "mean_closure_m_s": -1.6167622796103842e-15
+        },
+        "MooNMD": {
+          "entry_error_m_s": 0.00597903699285407,
+          "reference_gain_m_s": 0.006892815086121551,
+          "reference_mean_gain_m_s": 0.009545570192507073,
+          "mean_bias_m_s": -0.0011041754691293315,
+          "mean_closure_m_s": -1.6063539387545234e-15
+        }
+      },
+      "velocity_operators": {
+        "predictor": {
+          "net_m_s": -5.611742226109797,
+          "mean_gain_m_s": -2.9388947763937154
+        },
+        "projection": {
+          "net_m_s": 5.774677316326267,
+          "mean_gain_m_s": 3.024095270016564
+        }
+      }
+    },
+    {
+      "interval_s": [
+        2.25,
+        3.0
+      ],
+      "speed_gain_m_s": -0.014785303483218104,
+      "field_gain_m_s": 0.09734940171485351,
+      "gas_weight_gain_m_s": -0.11213470519807223,
+      "mean_field_gain_m_s": 0.04563606864374568,
+      "mean_gas_weight_gain_m_s": -0.05605207757029698,
+      "references": {
+        "TP2D": {
+          "entry_error_m_s": -0.003321392597713191,
+          "reference_gain_m_s": -0.015127000000000002,
+          "reference_mean_gain_m_s": -0.01200475918000001,
+          "mean_bias_m_s": -0.0017326423442639016,
+          "mean_closure_m_s": 5.84601811404184e-16
+        },
+        "FreeLIFE": {
+          "entry_error_m_s": 0.0038809074022868317,
+          "reference_gain_m_s": -0.019384049999999986,
+          "reference_mean_gain_m_s": -0.013604512854166653,
+          "mean_bias_m_s": 0.007069411329902742,
+          "mean_closure_m_s": 5.620504062164855e-16
+        },
+        "MooNMD": {
+          "entry_error_m_s": -0.00030519170680048946,
+          "reference_gain_m_s": -0.015753342546030474,
+          "reference_mean_gain_m_s": -0.011666592293276656,
+          "mean_bias_m_s": 0.0009453916599254375,
+          "mean_closure_m_s": 5.759281940243e-16
+        }
+      },
+      "velocity_operators": {
+        "predictor": {
+          "net_m_s": -4.052554633147183,
+          "mean_gain_m_s": -2.1687259392545433
+        },
+        "projection": {
+          "net_m_s": 4.149904034862013,
+          "mean_gain_m_s": 2.2143620078982735
+        }
+      }
+    }
+  ]
+}
