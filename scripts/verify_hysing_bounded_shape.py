@@ -11,7 +11,7 @@ from tensorfvm.twophase_gap.hysing_rt0 import with_jump_curvature, with_pressure
 
 
 def measure(directory, cells, model, *, case=2, relative_momentum=False, transport_reconstruction="youngs", observation_reconstruction=None, raw_contours=False,
-            compare_shape_reconstructions=False, include_terminal_field=False, time_refinement=None, pressure_refinement=None,
+            compare_shape_reconstructions=False, include_terminal_field=False, complementary_split_flux=False, time_refinement=None, pressure_refinement=None,
             fourth_order_jump=False, smooth_jump=False, parent_viscosity=False, planar_stress=False, pressure_aligned_stress=False, graph_vertices=False, cubic_graph_vertices=False, face_curvature="height_parabola"):
     if model == "rt0_matched_specific_jump" and face_curvature != "height_parabola":
         raise ValueError("face curvature requires a continuum-surface-force formulation")
@@ -31,7 +31,7 @@ def measure(directory, cells, model, *, case=2, relative_momentum=False, transpo
                   relative_material_momentum=relative_momentum, transport_reconstruction=transport_reconstruction,
                   observation_reconstruction=observation_reconstruction, raw_contours=raw_contours,
                   compare_shape_reconstructions=compare_shape_reconstructions,
-                  include_terminal_field=include_terminal_field, time_refinement=time_refinement)
+                  include_terminal_field=include_terminal_field, complementary_split_flux=complementary_split_flux, time_refinement=time_refinement)
     if pressure_aligned_stress:
         history["pressure_aligned_stress"] = True
     if planar_stress or pressure_aligned_stress:
@@ -54,6 +54,7 @@ def measure(directory, cells, model, *, case=2, relative_momentum=False, transpo
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path)
+    parser.add_argument("--complementary-split-flux", action="store_true")
     parser.add_argument("--transport-reconstruction", choices=("youngs", "elvira", "lvira"), default="youngs")
     parser.add_argument("--raw-contours", action="store_true",
                         help="also measure the unsmoothed half-fraction contour at each accepted step")
@@ -82,7 +83,7 @@ if __name__ == "__main__":
     parser.add_argument("--check-against", type=Path)
     args = parser.parse_args()
     result = measure(args.reference, args.cells, args.model, case=args.case, relative_momentum=args.relative_momentum,
-                     transport_reconstruction=args.transport_reconstruction,
+                     transport_reconstruction=args.transport_reconstruction, complementary_split_flux=args.complementary_split_flux,
                      observation_reconstruction=args.observation_reconstruction, raw_contours=args.raw_contours,
                      compare_shape_reconstructions=args.compare_shape_reconstructions,
                      include_terminal_field=args.include_terminal_field, time_refinement=args.time_refinement,
