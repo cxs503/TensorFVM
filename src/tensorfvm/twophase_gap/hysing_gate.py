@@ -400,6 +400,32 @@ def interface_bounds(alpha: torch.Tensor, dx: float, dy: float) -> dict:
     return interface_geometry(alpha, dx, dy)["bounds_m"]
 
 
+def row_adjusted_phase_pressure(alpha: torch.Tensor, pressure: torch.Tensor) -> float:
+    """Fit gas-minus-liquid pressure contrast with an independent offset per row.
+
+    On a uniform Cartesian grid fit p[j,i] = a[j] + jump * (1 - alpha[j,i])
+    in least squares, including mixed cells. Return jump in the input pressure
+    units. A row-constant pressure field contributes zero contrast.
+    """
+    if alpha.ndim != 2 or alpha.shape != pressure.shape or alpha.numel() == 0:
+        raise ValueError("expected nonempty matching pressure and liquid fraction grids")
+    if (not torch.isfinite(pressure).all() or not torch.isfinite(alpha).all()
+            or ((alpha < 0.) | (alpha > 1.)).any()):
+        raise ValueError("expected finite pressure and liquid fractions in [0, 1]")
+    # Contrasts are within rows. Use the first column as a shift before
+    # averaging so an exactly constant row produces an exact zero predictor.
+    liquid = alpha.to(dtype=torch.float64)
+    p = pressure.to(dtype=torch.float64)
+    gas_shift = liquid[:, :1] - liquid
+    p_shift = p - p[:, :1]
+    gas_centered = gas_shift - gas_shift.mean(dim=1, keepdim=True)
+    denominator = gas_centered.square().sum()
+    if denominator == 0.:
+        raise ValueError("phase contrast requires within-row variation in volume fraction")
+    p_centered = p_shift - p_shift.mean(dim=1, keepdim=True)
+    return ((gas_centered * p_centered).sum() / denominator).item()
+
+
 def gas_centroid_height_bounds(alpha: torch.Tensor, dy: float) -> tuple[float, float]:
     """Sharp vertical centroid interval for given cell-average liquid fractions.
 
