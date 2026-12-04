@@ -58,10 +58,13 @@ def measure(directory, history, *, horizontal_budget=False):
         factory = with_pressure_refinement(factory, model, 2)
         factory = with_jump_curvature(factory, model, True, history.get("smooth_jump",False),
                                      history.get("graph_vertices",False))
+    reconstruction = history.get("transport_reconstruction", "youngs")
+    curvature = history.get("curvature", "height_parabola")
     s = make_hysing_solver(2, n, "plic", solver_type=factory, exact_disc=True,
+                           reconstruction=reconstruction,
                            relative_material_momentum=history.get("relative_material_momentum",False),
                            material_momentum=True, conservative_stress=True, harmonic_vertex=True,
-                           curvature="height_parabola")
+                           curvature=curvature)
     stride, area = n//8, s.dx*s.dy
     times = history["time_s"]
     if times[0] != 0. or times[-1] != 3.:
@@ -118,6 +121,8 @@ def measure(directory, history, *, horizontal_budget=False):
             v.fill(0.)
     if len(windows) != 12 or start != len(times)-1:
         raise ArithmeticError("expected twelve accepted quarter-second windows")
+    if "terminal_liquid_fraction" in history:
+        np.testing.assert_array_equal(s.alpha.numpy(), history["terminal_liquid_fraction"])
     ref, hashes = reference_regions(directory, 8)
     if hashes != history["files_sha256"]:
         raise ValueError("external reference files differ from the archived trajectory")
@@ -126,7 +131,8 @@ def measure(directory, history, *, horizontal_budget=False):
         expected = shape["union_m2"] + shape["common_m2"] - target
         if abs(float(initial.sum())-expected) > 1.e-12:
             raise ArithmeticError("final inventory differs from the archived polygon comparison")
-    return dict(model=model, **({"graph_vertices":history.get("graph_vertices",False)} if graph_model else {}), cells_per_diameter=n, heights_m=[i/16 for i in range(14)],
+    settings = {k: history[k] for k in ("transport_reconstruction", "curvature") if k in history}
+    return dict(model=model, **settings, **({"graph_vertices":history.get("graph_vertices",False)} if graph_model else {}), cells_per_diameter=n, heights_m=[i/16 for i in range(14)],
                 reference_files_sha256=hashes, reference_skirt_m2=ref["skirt"]["reference_m2"], windows=windows)
 
 
