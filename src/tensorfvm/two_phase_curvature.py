@@ -205,7 +205,7 @@ def _variational_graph_curvature(heights, spacing):
     return -tangent.diff(dim=-1) / spacing
 
 
-def _circular_graph_curvature(left, centre, right, spacing, fallback):
+def _circular_graph_curvature(left, centre, right, spacing, fallback, *, return_support=False):
     """Fit a circular graph to three column means in units of one column width."""
     dl = (centre-left)/spacing
     dr = (right-centre)/spacing
@@ -241,7 +241,8 @@ def _circular_graph_curvature(left, centre, right, spacing, fallback):
         slope = torch.where(valid, slope-(d*r-c*s)/det, slope)
         coefficient = torch.where(valid, coefficient-(a*s-b*r)/det, coefficient)
     fitted = valid & (residual.abs().amax(dim=-1) <= tol)
-    return torch.where(fitted, -coefficient/(spacing*(1+slope.square()).sqrt()), fallback)
+    value = torch.where(fitted, -coefficient/(spacing*(1+slope.square()).sqrt()), fallback)
+    return (value, fitted) if return_support else value
 
 
 def _parabolic_facet_fallback(fields, dx, dy, missing, fallback, bracketed=False, weighted_frame=False):
@@ -333,7 +334,7 @@ def _parabolic_facet_fallback(fields, dx, dy, missing, fallback, bracketed=False
 
 
 def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=False, fourth_order=False,
-                              variational=False, coverage=None, parabola_fallback=False, bracketed=False, weighted_frame=False, circular_graph=False, extend_circular_graph=False):
+                              variational=False, coverage=None, parabola_fallback=False, bracketed=False, weighted_frame=False, circular_graph=False, extend_circular_graph=False, fitted_donors=False):
     """Use three neighbouring, single-interface heights where a monotone graph exists.
 
     Try the shortest complete, monotone column shared by all three heights.
@@ -345,6 +346,7 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
     circular_graph fits three column means to a circular arc and uses the
     three-column difference wherever the fitted arc cannot span the stencil.
     """
+    extend_circular_graph = extend_circular_graph or fitted_donors
     circular_graph = circular_graph or extend_circular_graph
     if sum((fourth_order, variational, circular_graph)) > 1:
         raise ValueError("choose one graph differentiation rule")
@@ -363,8 +365,9 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
         valid = torch.zeros_like(field, dtype=torch.bool)
         kappa = torch.zeros_like(field)
         fitted_five = torch.zeros_like(valid) if fourth_order and cols >= 5 else None
+        supported = torch.zeros_like(valid) if fitted_donors else None
         if cols < 3:
-            return kappa, valid
+            return kappa, valid, supported
         for half in range(1, min(HEIGHT_FUNCTION_STENCIL, (rows-1)//2)+1):
             window = field.unfold(0, 2*half+1, 1)
             first, last = window[..., 0], window[..., -1]
@@ -383,8 +386,12 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
                 slope = (right-left)/(2.*across)
                 curvature = -(right-2.*centre+left)/(across**2 * (1.+slope.square())**1.5)
             if circular_graph and bool(use.any()):
-                curvature[use] = _circular_graph_curvature(left[use], centre[use], right[use],
-                                                         across, curvature[use])
+                value, fitted = _circular_graph_curvature(
+                    left[use], centre[use], right[use], across, curvature[use], return_support=True
+                )
+                curvature[use] = value
+                if fitted_donors:
+                    supported[slot] |= torch.zeros_like(use).masked_scatter(use, fitted)
             kappa[slot] = torch.where(use, curvature, kappa[slot])
             valid[slot] |= consistent
             if fitted_five is not None:
@@ -401,10 +408,10 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
                 inner = (slice(half, -half), slice(2, -2))
                 kappa[inner] = torch.where(five & ~fitted_five[inner], value, kappa[inner])
                 fitted_five[inner] |= five
-        return kappa, valid
+        return kappa, valid, supported
 
-    vertical, ok_y = graph(alpha, dy, dx)
-    horizontal, ok_x = graph(alpha.T, dx, dy)
+    vertical, ok_y, fit_y = graph(alpha, dy, dx)
+    horizontal, ok_x, fit_x = graph(alpha.T, dx, dy)
     # Equal-magnitude normals represent the crossing of two valid graph
     # orientations. Blend the two estimates continuously by normal strength.
     wy = normal[..., 1].square()*ok_y
@@ -427,6 +434,10 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
         # the extension, so unsupported regions retain their local facet fit.
         mixed = alpha*(1-alpha)
         source_weight = mixed*(weight > 0.)
+        if fitted_donors:
+            # A monotone height stencil may still reject the circular fit.
+            # Every orientation contributing to a donor must have converged.
+            source_weight = source_weight * ((wy == 0.) | fit_y) * ((wx == 0.) | fit_x.T)
         total = torch.zeros_like(alpha)
         moment = torch.zeros_like(alpha)
         for axis in (0, 1):

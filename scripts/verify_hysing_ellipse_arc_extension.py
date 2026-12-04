@@ -12,7 +12,7 @@ from tensorfvm.two_phase_curvature import adaptive_height_curvature
 from tensorfvm.vof_verification.geometry import ellipse_alpha
 
 
-def measure(cells, ratio, angle):
+def measure(cells, ratio, angle, *, fitted_donors=False):
     radii = (.28, .28 / ratio)
     radians = math.radians(angle)
     fraction = ellipse_alpha(cells, cells, 1., 1., (.487, .493), radii, radians)
@@ -26,7 +26,7 @@ def measure(cells, ratio, angle):
     common = dict(parabola_fallback=True, circular_graph=True)
     native = adaptive_height_curvature(1 - fraction, 1 / cells, 1 / cells, **common).numpy()
     extended = adaptive_height_curvature(1 - fraction, 1 / cells, 1 / cells, **common,
-                                         extend_circular_graph=True, coverage=coverage).numpy()
+                                         extend_circular_graph=True, fitted_donors=fitted_donors, coverage=coverage).numpy()
     receivers = coverage["extended_graph"].numpy()
     if not np.array_equal(native[~receivers], extended[~receivers]):
         raise ArithmeticError("the extension altered cells without a donor")
@@ -36,6 +36,8 @@ def measure(cells, ratio, angle):
                total_turn_error_rad=abs(float(turn.sum()) - 2 * math.pi),
                receiver_cells=int((on_arc & receivers).sum()),
                receiver_arc_fraction=float(length[receivers].sum() / length.sum()))
+    if fitted_donors:
+        row["fitted_donors"] = True
     for method, kappa in (("original", native), ("extended", extended)):
         # With exterior liquid the signed curvature is minus tangent turn per length.
         error = np.abs(length * kappa + turn)
@@ -46,9 +48,10 @@ def measure(cells, ratio, angle):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--fitted-donors", action="store_true")
     parser.add_argument("--check-against", type=Path)
     args = parser.parse_args()
-    rows = [measure(n, ratio, angle) for n in (32, 64, 128)
+    rows = [measure(n, ratio, angle, fitted_donors=args.fitted_donors) for n in (32, 64, 128)
             for ratio in (1, 2, 4) for angle in ((0,) if ratio == 1 else (0, 31))]
     if args.check_against:
         compare(rows, json.loads(args.check_against.read_text()))
