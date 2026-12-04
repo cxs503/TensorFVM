@@ -1,0 +1,59 @@
+{
+  "local": {
+    "model": "rt0_capillary",
+    "cells_per_diameter": 16,
+    "duration_s": 3.0,
+    "density_unit_kg_m3": 1000.0,
+    "si_steps": 3021,
+    "converted_steps": 3021,
+    "first_different_accepted_clock": 7,
+    "peak_equal_index_clock_skew_s": 4.4135477427431624e-05,
+    "final_fraction_difference": 0.016838017622054724,
+    "final_velocity_difference_m_s": 0.007188944673165845,
+    "final_pressure_difference_Pa": 7.44824206974809,
+    "transport_reconstruction": "lvira_l1",
+    "pressure_gauge": {
+      "offset_Pa": 3.128226844228976e-14,
+      "rms_Pa": 0.5744012015606212,
+      "mean_free_rms_Pa": 0.5744012015606212,
+      "mean_free_max_Pa": 7.4482420697481215,
+      "x_jump_max_Pa": 11.422065904000078,
+      "y_jump_max_Pa": 10.642065163550797,
+      "gradient_component_max_Pa_m": 365.5061089280025
+    },
+    "canonical_material_units": true,
+    "face_curvature": "height_circular_resolved_extension",
+    "length_unit_m": 0.5,
+    "velocity_unit_m_s": 0.7,
+    "converted_endpoint_time_s": 3.0
+  },
+  "si": {
+    "model": "rt0_capillary",
+    "cells_per_diameter": 16,
+    "duration_s": 3.0,
+    "density_unit_kg_m3": 1000.0,
+    "si_steps": 3021,
+    "converted_steps": 3021,
+    "first_different_accepted_clock": 7,
+    "peak_equal_index_clock_skew_s": 4.414131711749647e-05,
+    "final_fraction_difference": 0.016838030802385773,
+    "final_velocity_difference_m_s": 0.007188940277628675,
+    "final_pressure_difference_Pa": 7.448247389992844,
+    "transport_reconstruction": "lvira_l1",
+    "si_step_estimator": true,
+    "pressure_gauge": {
+      "offset_Pa": 2.7878740982423267e-14,
+      "rms_Pa": 0.5744026889036634,
+      "mean_free_rms_Pa": 0.5744026889036634,
+      "mean_free_max_Pa": 7.448247389992871,
+      "x_jump_max_Pa": 11.422066231173432,
+      "y_jump_max_Pa": 10.64206206727232,
+      "gradient_component_max_Pa_m": 365.5061193975498
+    },
+    "canonical_material_units": true,
+    "face_curvature": "height_circular_resolved_extension",
+    "length_unit_m": 0.5,
+    "velocity_unit_m_s": 0.7,
+    "converted_endpoint_time_s": 3.0
+  }
+}
