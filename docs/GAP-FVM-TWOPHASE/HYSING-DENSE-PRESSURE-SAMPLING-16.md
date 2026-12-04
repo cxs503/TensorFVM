@@ -31,3 +31,5 @@ python -m pytest -q tests/test_hysing_pressure_history.py tests/test_tank_pressu
 [用解析壁面力验证时间冲量积分](TANK-WALL-IMPULSE-CLOCK.md)
 
 [按所有接受时间步核对冲量](HYSING-ACCEPTED-WALL-IMPULSE-16.md)
+
+[逐壁核对压力力与中心力矩](HYSING-INDIVIDUAL-WALL-LOADS-16.md)
