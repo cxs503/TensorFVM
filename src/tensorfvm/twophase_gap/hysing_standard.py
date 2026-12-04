@@ -191,10 +191,36 @@ def make_hysing_solver(
         diameter=diameter / length,
         start_y=0.5 / length,
     )
+    solver.hysing_initial_diameter = geometry.diameter
     initial = geometry.initial_alpha(2*cpd, mesh.ny, solver.dx, solver.dy,
                                      subcell=None if exact_disc else 4)
     solver.set_alpha(initial[:, :mesh.nx].contiguous())
     return solver
+
+
+def hysing_reference_quantities(solver):
+    """Compute Table I similitude groups and physical scales from configured inputs.
+
+    The reference pressure is liquid density times gD. The Eötvös number
+    uses liquid density, following the Hysing benchmark convention.
+    """
+    units = solver.hysing_unit_scales
+    diameter = solver.hysing_initial_diameter
+    materials = solver.props
+    speed = math.sqrt(solver.tp.gravity * diameter)
+    pressure = materials.rho_liquid * speed**2
+    return dict(
+        diameter_m=diameter * units.length_m,
+        gravity_velocity_m_s=speed * units.velocity_m_s,
+        gravity_time_s=(diameter / speed) * (units.length_m / units.velocity_m_s),
+        liquid_inertial_pressure_Pa=pressure * (units.density_kg_m3 * units.velocity_m_s**2),
+        reynolds=materials.rho_liquid * speed * diameter / materials.mu_liquid,
+        eotvos=pressure * diameter / materials.sigma,
+        liquid_to_gas_density=materials.rho_liquid / materials.rho_gas,
+        liquid_to_gas_viscosity=materials.mu_liquid / materials.mu_gas,
+        computational_time_unit_s=units.length_m / units.velocity_m_s,
+        computational_pressure_unit_Pa=units.density_kg_m3 * units.velocity_m_s**2,
+    )
 
 
 def _reflect_even(field):
