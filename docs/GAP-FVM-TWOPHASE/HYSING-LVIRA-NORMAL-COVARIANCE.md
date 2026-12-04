@@ -46,3 +46,5 @@ python -m pytest -q tests/test_vof_elvira.py
 每份 JSON 已由两次运行逐字节核对。修正仅用于 lvira_l1。
 
 [修正前](artifacts/leg_hysing/case2_lvira_covariance_before.json) · [修正后](artifacts/leg_hysing/case2_lvira_covariance_after.json) · [九组平移结果](artifacts/leg_hysing/case2_lvira_covariance_translation.json)
+
+[修正反射对称性后，完整气泡轨迹的单位偏差会怎样变化？](HYSING-LVIRA-COVARIANCE-CASE2-8.md)
