@@ -685,3 +685,25 @@ def test_receiver_facet_average_is_bounded_and_recovers_inverse_length_scaling()
     assert (actual <= torch.maximum(local, borrowed)+1e-12).all()
     torch.testing.assert_close(actual[~used], local[~used], rtol=0., atol=0.)
     torch.testing.assert_close(2*field(2/n, include_receiver_facet=True),actual,rtol=1e-10,atol=1e-10)
+
+
+def test_tangent_bracket_reproduces_affine_curvature_on_unequal_donor_offsets():
+    from tensorfvm.two_phase_curvature import _bracket_facet_estimate
+
+    fields = torch.zeros(5, 5, 5, dtype=torch.float64)
+    fields[4] = 1.
+    fields[1, 2, 1], fields[1, 2, 4] = .25, -.125
+    donors = torch.zeros_like(fields[0])
+    donors[2, 1], donors[2, 4] = 1., .5
+    values = torch.zeros_like(donors)
+    # Relative to receiver x=0, the donor abscissas are -0.75 and +1.875.
+    values[2, 1], values[2, 4] = 5. - 3.*.75, 5. + 3.*1.875
+    receivers = torch.zeros_like(donors, dtype=torch.bool)
+    receivers[2, 2] = True
+    fallback = torch.full_like(donors, -1.)
+    field, used = _bracket_facet_estimate(fields, donors, values, fallback, receivers, 1., 1.)
+    assert torch.equal(used, receivers)
+    assert field[2, 2].item() == 5.
+    donors[2, 4] = 0.
+    field, used = _bracket_facet_estimate(fields, donors, values, fallback, receivers, 1., 1.)
+    assert not used.any() and torch.equal(field, fallback)

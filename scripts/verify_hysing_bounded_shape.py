@@ -65,7 +65,7 @@ if __name__ == "__main__":
                         help="multiply the stable step for accepted starts in [START, STOP), in seconds")
     parser.add_argument("--include-terminal-field", action="store_true",
                         help="include the final full-tank liquid fractions for spatial diagnostics")
-    parser.add_argument("--face-curvature", choices=("height_parabola","height_circular","height_circular_extended", "height_circular_fitted_extension", "height_circular_resolved_extension", "height_circular_length_extension", "height_circular_angular_extension", "height_circular_local_length_extension"),
+    parser.add_argument("--face-curvature", choices=("height_parabola","height_circular","height_circular_extended", "height_circular_fitted_extension", "height_circular_resolved_extension", "height_circular_length_extension", "height_circular_angular_extension", "height_circular_local_length_extension", "height_circular_opposite_extension"),
                         default="height_parabola")
     parser.add_argument("--case", type=int, choices=(1, 2), default=2)
     parser.add_argument("--planar-viscous-stress", action="store_true")

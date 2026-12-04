@@ -333,8 +333,43 @@ def _parabolic_facet_fallback(fields, dx, dy, missing, fallback, bracketed=False
     return result
 
 
+def _bracket_facet_estimate(fields, source_weight, curvature, estimate, receivers, dx, dy):
+    """Interpolate graph curvature across the receiving PLIC facet's tangent."""
+    paired = torch.zeros_like(receivers)
+    if not receivers.any():
+        return estimate, paired
+
+    def patch(field):
+        padded = torch.nn.functional.pad(field, (2, 2, 2, 2))
+        return padded.unfold(0, 5, 1).unfold(1, 5, 1)[receivers].flatten(1)
+
+    shift = torch.arange(-2, 3, dtype=curvature.dtype, device=curvature.device)
+    oy, ox = torch.meshgrid(shift, shift, indexing="ij")
+    h = min(dx, dy)
+    rx = patch(fields[1]) - fields[1][receivers][:, None] + ox.flatten() * (dx/h)
+    ry = patch(fields[2]) - fields[2][receivers][:, None] + oy.flatten() * (dy/h)
+    nx = fields[3][receivers][:, None]
+    ny = fields[4][receivers][:, None]
+    tangent = nx*ry - ny*rx
+    across = nx*rx + ny*ry
+    aligned = nx*patch(fields[3]) + ny*patch(fields[4]) > 2**-.5
+    valid = (patch(source_weight) > 0.) & aligned & (across.abs() <= tangent.abs())
+    distance = rx.square() + ry.square()
+    left = distance.masked_fill(~(valid & (tangent < 0.)), torch.inf)
+    right = distance.masked_fill(~(valid & (tangent > 0.)), torch.inf)
+    li, ri = left.argmin(1, keepdim=True), right.argmin(1, keepdim=True)
+    bracket = torch.isfinite(left.gather(1, li)) & torch.isfinite(right.gather(1, ri))
+    lt, rt = tangent.gather(1, li), tangent.gather(1, ri)
+    samples = patch(curvature)
+    linear = (rt*samples.gather(1, li) - lt*samples.gather(1, ri)) / torch.where(bracket, rt-lt, 1.)
+    paired[receivers] = bracket.flatten()
+    estimate = estimate.clone()
+    estimate[paired] = linear[bracket]
+    return estimate, paired
+
+
 def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=False, fourth_order=False,
-                              variational=False, coverage=None, parabola_fallback=False, bracketed=False, weighted_frame=False, circular_graph=False, extend_circular_graph=False, fitted_donors=False, resolved_donors=False, length_weighted_donors=False, angular_donors=False, include_receiver_facet=False):
+                              variational=False, coverage=None, parabola_fallback=False, bracketed=False, weighted_frame=False, circular_graph=False, extend_circular_graph=False, fitted_donors=False, resolved_donors=False, length_weighted_donors=False, angular_donors=False, include_receiver_facet=False, opposite_donors=False):
     """Use three neighbouring, single-interface heights where a monotone graph exists.
 
     Try the shortest complete, monotone column shared by all three heights.
@@ -346,9 +381,11 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
     circular_graph fits three column means to a circular arc and uses the
     three-column difference wherever the fitted arc cannot span the stencil.
     """
+    if opposite_donors and (angular_donors or include_receiver_facet):
+        raise ValueError("opposite donors require length-only weighting")
     if angular_donors and include_receiver_facet:
         raise ValueError("choose either angular or receiver-facet weighting")
-    length_weighted_donors = length_weighted_donors or angular_donors or include_receiver_facet
+    length_weighted_donors = length_weighted_donors or angular_donors or include_receiver_facet or opposite_donors
     resolved_donors = resolved_donors or length_weighted_donors
     if resolved_donors:
         parabola_fallback = True
@@ -489,6 +526,10 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
             moment = moment + fields[0]*result
             total = total + fields[0]
         estimate = moment/torch.where(use, total, 1.)
+        if opposite_donors:
+            estimate, paired = _bracket_facet_estimate(fields, source_weight, result, estimate, use, dx, dy)
+            if coverage is not None:
+                coverage["opposite_pair"] = paired
         result = torch.where(use, result + estimate if angular_donors else estimate, result)
     return result
 
