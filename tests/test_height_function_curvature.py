@@ -665,3 +665,23 @@ def test_angular_extension_preserves_supported_cells_and_inverse_length_units():
     assert (field[used] - length[used]).abs().max() > 1e-4
     scaled = adaptive_height_curvature(alpha, 2/n, 2/n, angular_donors=True)
     torch.testing.assert_close(2*scaled, field, rtol=1e-10, atol=1e-10)
+
+
+def test_receiver_facet_average_is_bounded_and_recovers_inverse_length_scaling():
+    from tensorfvm.two_phase_curvature import adaptive_height_curvature
+    from tensorfvm.vof_verification.geometry import ellipse_alpha
+
+    n = 32
+    alpha = 1 - ellipse_alpha(n, n, 1., 1., (.487, .493), (.28, .07), .54)
+    def field(h, **options):
+        return adaptive_height_curvature(alpha, h, h, parabola_fallback=True, circular_graph=True, **options)
+    local = field(1/n)
+    borrowed = field(1/n, length_weighted_donors=True)
+    coverage = {}
+    actual = field(1/n, include_receiver_facet=True, coverage=coverage)
+    used = coverage["extended_graph"]
+    assert used.any() and (actual[used]-borrowed[used]).abs().max() > .001
+    assert (actual >= torch.minimum(local, borrowed)-1e-12).all()
+    assert (actual <= torch.maximum(local, borrowed)+1e-12).all()
+    torch.testing.assert_close(actual[~used], local[~used], rtol=0., atol=0.)
+    torch.testing.assert_close(2*field(2/n, include_receiver_facet=True),actual,rtol=1e-10,atol=1e-10)

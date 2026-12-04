@@ -334,7 +334,7 @@ def _parabolic_facet_fallback(fields, dx, dy, missing, fallback, bracketed=False
 
 
 def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=False, fourth_order=False,
-                              variational=False, coverage=None, parabola_fallback=False, bracketed=False, weighted_frame=False, circular_graph=False, extend_circular_graph=False, fitted_donors=False, resolved_donors=False, length_weighted_donors=False, angular_donors=False):
+                              variational=False, coverage=None, parabola_fallback=False, bracketed=False, weighted_frame=False, circular_graph=False, extend_circular_graph=False, fitted_donors=False, resolved_donors=False, length_weighted_donors=False, angular_donors=False, include_receiver_facet=False):
     """Use three neighbouring, single-interface heights where a monotone graph exists.
 
     Try the shortest complete, monotone column shared by all three heights.
@@ -346,7 +346,9 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
     circular_graph fits three column means to a circular arc and uses the
     three-column difference wherever the fitted arc cannot span the stencil.
     """
-    length_weighted_donors = length_weighted_donors or angular_donors
+    if angular_donors and include_receiver_facet:
+        raise ValueError("choose either angular or receiver-facet weighting")
+    length_weighted_donors = length_weighted_donors or angular_donors or include_receiver_facet
     resolved_donors = resolved_donors or length_weighted_donors
     if resolved_donors:
         parabola_fallback = True
@@ -481,6 +483,11 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
             use &= has_aligned
         if coverage is not None:
             coverage["extended_graph"] = use
+        if include_receiver_facet:
+            # Include the curvature of the receiving facet in the same
+            # length-weighted quadrature as the aligned neighbouring facets.
+            moment = moment + fields[0]*result
+            total = total + fields[0]
         estimate = moment/torch.where(use, total, 1.)
         result = torch.where(use, result + estimate if angular_donors else estimate, result)
     return result
