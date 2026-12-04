@@ -245,7 +245,7 @@ def _circular_graph_curvature(left, centre, right, spacing, fallback, *, return_
     return (value, fitted) if return_support else value
 
 
-def _parabolic_facet_fallback(fields, dx, dy, missing, fallback, bracketed=False, weighted_frame=False, facet_midpoint=False):
+def _parabolic_facet_fallback(fields, dx, dy, missing, fallback, bracketed=False, weighted_frame=False, facet_midpoint=False, integrate_segments=False):
     """Fit a quadratic to oriented PLIC facets around cells without a height graph."""
     h = min(dx, dy)
     nearby_length = torch.nn.functional.max_pool2d(fields[:1], 5, stride=1, padding=2)[
@@ -302,15 +302,20 @@ def _parabolic_facet_fallback(fields, dx, dy, missing, fallback, bracketed=False
     # A segment contributes an additional squared tangent residual with
     # its centred second moment, length²/12, as the relative weight.
     t = centred(tangent)
-    q = centred(tangent.square())
     z = centred(height)
     segment_variance = length.square() / 12.0
     derivative_weight = segment_variance * alignment.square()
+    # The projected tangential offset is uniform on each straight facet.
+    # Its second moment shifts the mean of t² away from the midpoint value.
+    q = centred(tangent.square() + derivative_weight) if integrate_segments else centred(tangent.square())
     normal_tangent = -nx * v + ny * u
     derivative_rhs = -segment_variance * alignment * normal_tangent
     tt = weighted_sum(t.square() + derivative_weight)
     tq = weighted_sum(t * q + 2 * tangent * derivative_weight)
     qq = weighted_sum(q.square() + 4 * tangent.square() * derivative_weight)
+    if integrate_segments:
+        # Var(offset²) = projected_length⁴/180 = (4/5) E[offset²]².
+        qq = qq + weighted_sum((4./5.) * derivative_weight.square())
     tz = weighted_sum(t * z + derivative_rhs)
     qz = weighted_sum(q * z + 2 * tangent * derivative_rhs)
     determinant = tt * qq - tq.square()
@@ -374,7 +379,7 @@ def _bracket_facet_estimate(fields, source_weight, curvature, estimate, receiver
 
 
 def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=False, fourth_order=False,
-                              variational=False, coverage=None, parabola_fallback=False, bracketed=False, weighted_frame=False, circular_graph=False, extend_circular_graph=False, fitted_donors=False, resolved_donors=False, length_weighted_donors=False, angular_donors=False, include_receiver_facet=False, opposite_donors=False, facet_midpoint=False):
+                              variational=False, coverage=None, parabola_fallback=False, bracketed=False, weighted_frame=False, circular_graph=False, extend_circular_graph=False, fitted_donors=False, resolved_donors=False, length_weighted_donors=False, angular_donors=False, include_receiver_facet=False, opposite_donors=False, facet_midpoint=False, integrate_segments=False):
     """Use three neighbouring, single-interface heights where a monotone graph exists.
 
     Try the shortest complete, monotone column shared by all three heights.
@@ -474,7 +479,7 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
             # A single pure-phase rim around the fit stencil encloses a whole
             # component. Fitting its near side as an open arc is ambiguous.
             missing &= ~_enclosed_interface(alpha, 3)
-        fallback = _parabolic_facet_fallback(fields,dx,dy,missing,fallback,bracketed,weighted_frame,facet_midpoint)
+        fallback = _parabolic_facet_fallback(fields,dx,dy,missing,fallback,bracketed,weighted_frame,facet_midpoint,integrate_segments)
     result = torch.where(weight > 0., (wy*vertical + wx*horizontal.T)/weight.clamp_min(1.e-30),
                          fallback)
     if extend_circular_graph:

@@ -731,3 +731,45 @@ def test_weighted_frame_resolved_curvature_reaches_both_mac_face_directions(leng
         torch.testing.assert_close(force, (left+right)*.5*alpha.diff(dim=axis)/dx)
     baseline = balanced_csf_face_forces(alpha, 1., dx, dx, curvature=control)
     assert any((a-b).abs().max().item() > 1e-4 for a, b in zip(actual, baseline))
+
+
+@pytest.mark.parametrize("dx,dy", [(.04,.04), (.04,.07), (.08,.05)])
+def test_integrated_segment_fit_matches_independent_gauss_least_squares(dx, dy):
+    import numpy as np
+    from tensorfvm.two_phase_curvature import _parabolic_facet_fallback
+
+    h = min(dx, dy)
+    fields = torch.zeros((5,5,5), dtype=torch.float64)
+    j = np.arange(5)
+    length = np.array([.8, .55, 1., .68, .73])
+    mx = np.array([-.19, .04, .13, -.06, .17])
+    my = np.array([.33, -.01, -.12, -.04, .25])
+    angles = np.array([.39,.2,.01,-.22,-.36])
+    normals = np.column_stack((np.sin(angles), np.cos(angles)))
+    fields[:,2,:] = torch.tensor(np.vstack((length, mx, my, normals.T)))
+    selected = torch.zeros((5,5), dtype=torch.bool)
+    selected[2,2] = True
+    fallback = torch.full((5,5), .75, dtype=torch.float64)
+    actual = _parabolic_facet_fallback(fields, dx, dy, selected, fallback, weighted_frame=True,
+                                       facet_midpoint=True, integrate_segments=True)
+
+    centers = np.column_stack((mx + (j-2)*dx/h, my))
+    kernel = length/(1 + (centers**2).sum(axis=1))**2
+    kernel /= kernel.sum()
+    resultant = kernel @ normals
+    coherence = np.linalg.norm(resultant)
+    normal = resultant/coherence
+    tangent = np.array([-normal[1], normal[0]])
+    centers -= kernel @ centers
+    weights = length * np.maximum(normals @ normal, 0.)**2 / (1 + (centers**2).sum(axis=1))
+    nodes, wg = np.polynomial.legendre.leggauss(5)
+    directions = np.column_stack((-normals[:,1], normals[:,0]))
+    points = centers[:,None,:] + (length[:,None]*nodes/2)[:,:,None] * directions[:,None,:]
+    t, z = points @ tangent, points @ normal
+    scale = np.sqrt(weights[:,None]*wg/2).ravel()
+    design = np.column_stack((np.ones(t.size), t.ravel(), (t**2).ravel()))
+    _, b, c = np.linalg.lstsq(scale[:,None]*design, scale*z.ravel(), rcond=None)[0]
+    slope = b + 2*c*(centers[2] @ tangent)
+    expected = -2*c/(h*(1+slope**2)**1.5)
+    assert actual[2,2].item() == pytest.approx(.75 + coherence**2*(expected-.75), abs=1e-12)
+    torch.testing.assert_close(actual[~selected], fallback[~selected])
