@@ -88,6 +88,7 @@ __all__ = [
     "nested_common_gas_fraction",
     "nested_band_gas_fraction",
     "restrict_centered_moments",
+    "fit_nested_band_moments",
     "youngs_normal",
     "plane_constant",
     "band_plane_constants",
@@ -1003,6 +1004,65 @@ def restrict_centered_moments(fraction, moments, refinement):
     mx = (mx/rx + blocks*x).mean(dim=(1, 3))
     my = (my/ry + blocks*y[None, :, None, None]).mean(dim=(1, 3))
     return blocks.mean(dim=(1, 3)), torch.stack((mx, my), dim=-1)
+
+
+def fit_nested_band_moments(fine_fraction, normal):
+    """Estimate parent first moments for parallel sheets with supplied normals.
+
+    Each parent normal is expressed in unit parent-cell coordinates. Fractions
+    are on a nested uniform rectangular mesh. Candidates use a child fraction
+    to place one boundary and the parent area to place the opposite boundary.
+    Select the smallest mean squared child-fraction residual. Return the parent
+    area, centred first moments and child-fraction RMS residual. A zero residual
+    need not uniquely determine the sheet when child areas are underresolved.
+    """
+    validate_alpha(fine_fraction)
+    if fine_fraction.ndim != 2 or normal.ndim != 3 or normal.shape[-1] != 2:
+        raise ValueError("expected fine fractions and two normal components per parent cell")
+    ny, nx = normal.shape[:2]
+    fy, fx = fine_fraction.shape
+    if not (ny and nx and fy and fx) or fy % ny or fx % nx:
+        raise ValueError("fine dimensions must be positive integer multiples of the parent grid")
+    f = fine_fraction.to(torch.float64)
+    n = normal.to(device=f.device, dtype=f.dtype)
+    norm = n.abs().amax(-1, keepdim=True)
+    if not bool(torch.isfinite(norm).all() and (norm > 0.).all()):
+        raise ValueError("parent normals must be finite and nonzero")
+    # A pair of parallel cuts is unchanged by normal reversal. Canonicalize
+    # its sign so underdetermined cells also use the same candidate order.
+    dominant = n.gather(-1, n.abs().argmax(-1, keepdim=True))
+    n = n / dominant
+    ry, rx = fy // ny, fx // nx
+    child = f.reshape(ny, ry, nx, rx).permute(0, 2, 1, 3).reshape(ny, nx, ry*rx)
+    area = child.mean(-1)
+    j, i = torch.meshgrid(torch.arange(ry, device=f.device), torch.arange(rx, device=f.device), indexing="ij")
+    child_n = n / n.new_tensor((rx, ry))
+    ax, ay = child_n.unbind(-1)
+    offsets = ax[..., None]*i.flatten() + ay[..., None]*j.flatten()
+    ax, ay = ax[..., None], ay[..., None]
+
+    def residual(lower_mass):
+        low = plane_constant(lower_mass, n, eps=0.)[..., None] - offsets
+        high = plane_constant((lower_mass+area).clamp_max(1.), n, eps=0.)[..., None] - offsets
+        return ((cut_area(ax, ay, high) - cut_area(ax, ay, low) - child)**2).mean(-1)
+
+    # For ambiguous data start with the band centred in cumulative area.
+    best = .5*(1.-area)
+    best_error = residual(best)
+    for upper_boundary in (False, True):
+        # In a child crossed by a single boundary, its occupied fraction is
+        # either the lower half-plane area or its complement.
+        local = plane_constant(child if upper_boundary else 1.-child, child_n[..., None, :], eps=0.)
+        cumulative = cut_area(n[..., 0, None], n[..., 1, None], local + offsets)
+        candidates = cumulative - area[..., None] if upper_boundary else cumulative
+        for candidate in candidates.unbind(-1):
+            candidate = torch.minimum(candidate.clamp_min(0.), 1.-area)
+            error = residual(candidate)
+            improved = error < best_error
+            best = torch.where(improved, candidate, best)
+            best_error = torch.minimum(error, best_error)
+    moment = cut_centered_moments((best+area).clamp_max(1.), n) - cut_centered_moments(best, n)
+    return area, moment, best_error.sqrt()
 
 
 def nested_common_gas_fraction(coarse, fine, *, reconstruction="youngs", fine_reconstruction=None,
