@@ -20,9 +20,10 @@ def interpolate(left, right, t_left, t_right, time):
 
 
 def run(cells, reference):
+    curvature = reference["face_curvature"]
     scales = (HysingUnitScales(1., 1., 1.), HysingUnitScales(.5, .7, 1000.))
     si, other = [make_hysing_rt0_solver(2, cells, unit_scales=s, formulation="rt0_capillary",
-                 canonical_material_units=True, face_curvature="height_circular_resolved_extension")
+                 canonical_material_units=True, face_curvature=curvature)
                  for s in scales]
     time_unit = scales[1].length_m / scales[1].velocity_m_s
     pressure_unit = scales[1].density_kg_m3 * scales[1].velocity_m_s**2
@@ -63,7 +64,8 @@ def run(cells, reference):
     if abs(raw_max-reference["final_pressure_difference_Pa"]) > 1e-11:
         raise ArithmeticError("terminal pressure differs from independently archived endpoint")
     return dict(cells_per_diameter=cells, si_steps=si_steps, converted_steps=other_steps,
-                terminal_raw_max_Pa=raw_max, windows=windows)
+                terminal_raw_max_Pa=raw_max, windows=windows,
+                **({"face_curvature": curvature} if curvature != "height_circular_resolved_extension" else {}))
 
 
 if __name__ == "__main__":
@@ -71,13 +73,16 @@ if __name__ == "__main__":
     parser.add_argument("endpoints", type=Path)
     parser.add_argument("--cells",type=int,required=True)
     parser.add_argument("--check-against",type=Path)
+    parser.add_argument("--face-curvature", choices=("height_circular_resolved_extension",
+                        "height_circular_length_extension"), default="height_circular_resolved_extension")
     args = parser.parse_args()
     refs = json.loads(args.endpoints.read_bytes())
     ref, = [r for r in refs if r["cells_per_diameter"] == args.cells
-            and r["face_curvature"] == "height_circular_resolved_extension"]
+            and r["face_curvature"] == args.face_curvature]
     data = run(args.cells, ref)
     if args.check_against:
         expected, = [r for r in json.loads(args.check_against.read_bytes())
-                     if r["cells_per_diameter"] == args.cells]
+                     if r["cells_per_diameter"] == args.cells
+                     and r.get("face_curvature", "height_circular_resolved_extension") == args.face_curvature]
         compare(data, expected)
     print(json.dumps(data, indent=2, allow_nan=False))
