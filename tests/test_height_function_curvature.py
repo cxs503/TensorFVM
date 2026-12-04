@@ -649,3 +649,19 @@ def test_facet_length_weighting_changes_only_receivers_and_scales_as_inverse_len
     assert (weighted[used] - control[used]).abs().max() > 1e-3
     scaled = adaptive_height_curvature(alpha, 2/n, 2/n, length_weighted_donors=True)
     torch.testing.assert_close(scaled * 2, weighted, atol=1e-10, rtol=1e-10)
+
+
+def test_angular_extension_preserves_supported_cells_and_inverse_length_units():
+    from tensorfvm.two_phase_curvature import adaptive_height_curvature
+    from tensorfvm.vof_verification.geometry import ellipse_alpha
+
+    n = 32
+    alpha = 1 - ellipse_alpha(n, n, 1., 1., (.487, .493), (.28, .07), .54)
+    coverage = {}
+    field = adaptive_height_curvature(alpha, 1/n, 1/n, angular_donors=True, coverage=coverage)
+    length = adaptive_height_curvature(alpha, 1/n, 1/n, length_weighted_donors=True)
+    used = coverage["extended_graph"]
+    torch.testing.assert_close(field[~used], length[~used], rtol=0., atol=0.)
+    assert (field[used] - length[used]).abs().max() > 1e-4
+    scaled = adaptive_height_curvature(alpha, 2/n, 2/n, angular_donors=True)
+    torch.testing.assert_close(2*scaled, field, rtol=1e-10, atol=1e-10)

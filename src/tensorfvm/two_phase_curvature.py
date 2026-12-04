@@ -334,7 +334,7 @@ def _parabolic_facet_fallback(fields, dx, dy, missing, fallback, bracketed=False
 
 
 def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=False, fourth_order=False,
-                              variational=False, coverage=None, parabola_fallback=False, bracketed=False, weighted_frame=False, circular_graph=False, extend_circular_graph=False, fitted_donors=False, resolved_donors=False, length_weighted_donors=False):
+                              variational=False, coverage=None, parabola_fallback=False, bracketed=False, weighted_frame=False, circular_graph=False, extend_circular_graph=False, fitted_donors=False, resolved_donors=False, length_weighted_donors=False, angular_donors=False):
     """Use three neighbouring, single-interface heights where a monotone graph exists.
 
     Try the shortest complete, monotone column shared by all three heights.
@@ -346,6 +346,7 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
     circular_graph fits three column means to a circular arc and uses the
     three-column difference wherever the fitted arc cannot span the stencil.
     """
+    length_weighted_donors = length_weighted_donors or angular_donors
     resolved_donors = resolved_donors or length_weighted_donors
     if resolved_donors:
         parabola_fallback = True
@@ -451,20 +452,37 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
             source_weight = source_weight * ((wy == 0.) | fit_y) * ((wx == 0.) | fit_x.T)
         total = torch.zeros_like(alpha)
         moment = torch.zeros_like(alpha)
+        if angular_donors:
+            has_aligned = torch.zeros_like(alpha, dtype=torch.bool)
         for axis in (0, 1):
             lo = (slice(None, -1), slice(None)) if axis == 0 else (slice(None), slice(None, -1))
             hi = (slice(1, None), slice(None)) if axis == 0 else (slice(None), slice(1, None))
-            aligned = (normal[lo]*normal[hi]).sum(-1) > 2**-.5
+            cosine = (normal[lo]*normal[hi]).sum(-1)
+            threshold = 2**-.5
+            aligned = cosine > threshold
+            if angular_donors:
+                confidence = ((cosine - threshold) / (1. - threshold)).clamp(0., 1.)
             for donor, target in ((lo, hi), (hi, lo)):
-                share = source_weight[donor]*aligned
+                if angular_donors:
+                    # Retain the local estimate for the unaligned fraction of
+                    # each facet. A lone donor thus fades continuously too.
+                    share = source_weight[donor]
+                    value = confidence*(result[donor]-result[target])
+                    has_aligned[target] |= (share > 0.) & aligned
+                else:
+                    share = source_weight[donor]*aligned
+                    value = result[donor]
                 total[target] += share
-                moment[target] += share*result[donor]
+                moment[target] += share*value
         use = (weight == 0.) & (mixed > 0.) & (total > 0.)
         if resolved_donors:
             use = use & (fields[0] > 0.)
+        if angular_donors:
+            use &= has_aligned
         if coverage is not None:
             coverage["extended_graph"] = use
-        result = torch.where(use, moment/torch.where(use, total, 1.), result)
+        estimate = moment/torch.where(use, total, 1.)
+        result = torch.where(use, result + estimate if angular_donors else estimate, result)
     return result
 
 
