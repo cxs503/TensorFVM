@@ -25,7 +25,25 @@ def transport(ledger, stride, cell_area):
     return tuple(cell_area*x for x in (up, down, compression, bounds))
 
 
-def measure(directory, history):
+def block_areas(cells, stride, cell_area):
+    """Gas or cellwise sources in four equal columns below y=13/16 m."""
+    return cell_area*cells[:13*stride].reshape(13*stride, 4, -1).sum(dim=(0, 2)).numpy()
+
+
+def block_fluxes(ledger, stride, cell_area):
+    nx = ledger["gas_flux_y"].shape[1]
+    y_faces = ledger["gas_flux_y"][13*stride].reshape(4, -1)
+    x_faces = ledger["gas_flux_x"][:13*stride, ::(nx//4)]
+    return dict(up=cell_area*y_faces.clamp_min(0.).sum(1).numpy(),
+                down=cell_area*(-y_faces).clamp_min(0.).sum(1).numpy(),
+                right=cell_area*x_faces.clamp_min(0.).sum(0).numpy(),
+                left=cell_area*(-x_faces).clamp_min(0.).sum(0).numpy(),
+                bottom=cell_area*ledger["gas_flux_y"][0].reshape(4, -1).sum(1).numpy(),
+                compression=block_areas(ledger["gas_compression"], stride, cell_area),
+                bounds=block_areas(ledger["gas_bounds_change"], stride, cell_area))
+
+
+def measure(directory, history, *, horizontal_budget=False):
     model, n = history["model"], history["cpd"]
     graph_model = model == "rt0_matched_specific_jump"
     if (model not in ("rt0_capillary", "rt0_matched_capillary", "rt0_matched_specific_jump") or n < 8 or n % 8
@@ -51,6 +69,9 @@ def measure(directory, history):
     start = 0
     initial = area*band_sum(1.-s.alpha, stride)
     windows = []
+    if horizontal_budget:
+        block_initial = block_areas(1.-s.alpha, stride, area)
+        fluxes = {}
     up, down = np.zeros(14), np.zeros(14)
     compression, bounds = np.zeros(13), np.zeros(13)
     for step, t in enumerate(times[1:], start=1):
@@ -58,6 +79,11 @@ def measure(directory, history):
         if s.time != t:
             raise ArithmeticError(f"accepted clock differs at step {step}")
         u, d, c, b = transport(s.plic_flux_ledger, stride, area)
+        if horizontal_budget:
+            for key, value in block_fluxes(s.plic_flux_ledger, stride, area).items():
+                if key not in fluxes:
+                    fluxes[key] = np.zeros_like(value)
+                fluxes[key] += value
         up += u
         down += d
         compression += c
@@ -73,6 +99,20 @@ def measure(directory, history):
                             upward_m2=up.tolist(), downward_m2=down.tolist(),
                             compression_m2=compression.tolist(), bounds_change_m2=bounds.tolist(),
                             residual_m2=residual.tolist()))
+        if horizontal_budget:
+            block_final = block_areas(1.-s.alpha, stride, area)
+            block_residual = (block_final - block_initial + fluxes["up"] - fluxes["down"]
+                              - fluxes["bottom"] + np.diff(fluxes["right"]-fluxes["left"])
+                              - fluxes["compression"] - fluxes["bounds"])
+            if max(np.max(np.abs(block_residual)), abs(block_final.sum()-final.sum()),
+                   abs(fluxes["up"].sum()-up[-1]), abs(fluxes["down"].sum()-down[-1])) > 1e-12:
+                raise ArithmeticError("column balance differs from the full-width inventory")
+            windows[-1]["horizontal_budget"] = dict(
+                initial_m2=block_initial.tolist(), final_m2=block_final.tolist(),
+                residual_m2=block_residual.tolist(), **{k+"_m2": v.tolist() for k, v in fluxes.items()})
+            block_initial = block_final
+            for value in fluxes.values():
+                value.fill(0.)
         start, initial = step, final
         for v in (up, down, compression, bounds):
             v.fill(0.)
@@ -95,8 +135,9 @@ if __name__ == "__main__":
     parser.add_argument("references", type=Path)
     parser.add_argument("history", type=Path)
     parser.add_argument("--check-against", type=Path)
+    parser.add_argument("--horizontal-budget", action="store_true", help="resolve four columns below the skirt cut")
     args = parser.parse_args()
-    result = measure(args.references, json.loads(args.history.read_text()))
+    result = measure(args.references, json.loads(args.history.read_text()), horizontal_budget=args.horizontal_budget)
     if args.check_against:
         compare(result, json.loads(args.check_against.read_text()))
     print(json.dumps(result, indent=2, allow_nan=False))
