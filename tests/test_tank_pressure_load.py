@@ -24,3 +24,39 @@ def test_hydrostatic_tank_load_and_constant_gauge():
     p = torch.arange(4,dtype=torch.float64)[:,None].expand(4,2)*(-980*.5)
     assert tank_pressure_load(p,.5,.5) == dict(force_x_N_per_m=0.,force_y_N_per_m=-1960.,moment_about_centre_N=0.)
     assert all(v==0 for v in tank_pressure_load(torch.ones_like(p),.5,.5).values())
+
+
+@pytest.mark.parametrize("half", [False, True])
+def test_wall_loads_follow_physical_observations_on_full_and_reflected_tank(half):
+    from types import SimpleNamespace
+
+    from tensorfvm.twophase_gap.hysing_standard import HysingUnitScales, compare_hysing_trajectory
+
+    scales = HysingUnitScales(.5, 2., 4.)
+    nx = 4 if half else 8
+    dx = .125
+    dy = .25
+    x = (torch.arange(nx, dtype=torch.float64) + .5)*dx - .5
+    y = (torch.arange(8, dtype=torch.float64)[:, None] + .5)*dy - 1.
+    pressure_shape = -3*y + (0 if half else 2*x + 5*x*y)
+    solver = SimpleNamespace(time=0., dx=dx/scales.length_m, dy=dy/scales.length_m,
+                             alpha=torch.full((8,nx), .5, dtype=torch.float64),
+                             v=torch.zeros(9,nx, dtype=torch.float64),
+                             p=torch.zeros(8,nx, dtype=torch.float64),
+                             hysing_unit_scales=scales, hysing_symmetry_half_domain=half)
+    def advance(dt):
+        solver.time += dt
+        physical_time = solver.time*scales.length_m/scales.velocity_m_s
+        solver.p.copy_((1024. + physical_time*pressure_shape) / 16.)
+
+    solver.step = advance
+    solver.stable_time_step = lambda: .4
+    times = [0., .025, .075, .2]
+    curves = {"manufactured": {"rise_velocity_m_s": [(t,0.) for t in times]}}
+    rows = compare_hysing_trajectory(solver, curves, .2, wall_pressure_loads=True)
+    assert len(rows) == len(times)
+    for row,t in zip(rows,times,strict=True):
+        load = row["wall_pressure_load"]
+        assert load["force_y_N_per_m"] == pytest.approx(-6*t, abs=1e-11)
+        assert load["force_x_N_per_m"] == pytest.approx(0. if half else 4*t, abs=1e-11)
+        assert load["moment_about_centre_N"] == pytest.approx(0. if half else -2.5*t, abs=1e-11)

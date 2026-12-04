@@ -360,6 +360,8 @@ def main(argv=None):
     parser.add_argument("--end", type=float, default=3., help="last requested physical sample time (s)")
     parser.add_argument("--rise-speed-groups", action="store_true",
                         help="report Re, We, Ca and Fr for each reference and measured SI rise velocity")
+    parser.add_argument("--wall-pressure-loads", action="store_true",
+                        help="report fluid-on-wall net force and centre moment per unit depth at each physical sample")
     parser.add_argument("--pressure-scales", action="store_true",
                         help="report the 2-D Laplace jump, liquid heads and buoyancy scale in Pa")
     parser.add_argument("--reference-quantities", action="store_true",
@@ -406,7 +408,8 @@ def main(argv=None):
                                     canonical_material_units=args.canonical_material_units, formulation=args.formulation,
                                     transport_reconstruction=args.transport_reconstruction, complementary_split_flux=args.complementary_split_flux, direct_phase_flux=args.direct_phase_flux, pressure_refinement=args.pressure_refinement,
                                     fourth_order_jump=args.fourth_order_jump, smooth_jump=args.smooth_jump, parent_viscosity=args.parent_viscosity, pressure_aligned_stress=args.pressure_aligned_stress, graph_vertices=args.graph_vertices, cubic_graph_vertices=args.cubic_graph_vertices, face_curvature=args.face_curvature)
-    samples = compare_hysing_trajectory(solver, reference["cases"][str(args.case)], args.end)
+    samples = compare_hysing_trajectory(solver, reference["cases"][str(args.case)], args.end,
+                                        wall_pressure_loads=args.wall_pressure_loads)
     report = dict(case=args.case, cells_per_diameter=args.cpd, requested_end_s=args.end,
                           unit_scales=vars(scales), source=reference["source"],
                           reference_sha256=hashlib.sha256(raw).hexdigest(),
