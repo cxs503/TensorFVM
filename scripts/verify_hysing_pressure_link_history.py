@@ -1,5 +1,6 @@
 """Measure a complete Hysing trajectory with arithmetic or finite-width pressure density."""
 import argparse
+from dataclasses import replace
 import json
 
 from pathlib import Path
@@ -19,7 +20,7 @@ else:
     from verify_hysing_reference_grid import cell_fractions
 
 
-def run(directory, case, n, width, end, *, pressure_link_energy_bound=None, terminal_shape=False, mirrored_half=False, curvature="height_parabola", raw_contours=False, pressure_parallel_paths=False, advect_material_slip=False, relative_material_momentum=False, solver_type=TwoPhaseSolver, transport_reconstruction="youngs", compare_shape_reconstructions=False, include_terminal_field=False, time_refinement=None, mixed_cell_weighting=False, observation_reconstruction=None, complementary_split_flux=False, direct_phase_flux=False, viscous_bound_iterations=0):
+def run(directory, case, n, width, end, *, pressure_link_energy_bound=None, terminal_shape=False, mirrored_half=False, curvature="height_parabola", raw_contours=False, pressure_parallel_paths=False, advect_material_slip=False, relative_material_momentum=False, solver_type=TwoPhaseSolver, transport_reconstruction="youngs", compare_shape_reconstructions=False, include_terminal_field=False, time_refinement=None, mixed_cell_weighting=False, observation_reconstruction=None, complementary_split_flux=False, direct_phase_flux=False, viscous_bound_iterations=0, transport_switch=None):
     if terminal_shape and (end != 3. or n % 8):
         raise ValueError("terminal outlines require t = 3 s and a grid aligned with the skirt cut")
     solver = make_hysing_solver(case, n, "plic", solver_type=solver_type, reconstruction=transport_reconstruction, exact_disc=True, material_momentum=True,
@@ -31,6 +32,13 @@ def run(directory, case, n, width, end, *, pressure_link_energy_bound=None, term
         start_time, stop_time, factor = time_refinement
         if not (0. <= start_time < stop_time <= end and 0. < factor < 1.):
             raise ValueError("time refinement needs a window within the run and a factor in (0, 1)")
+    if transport_switch is not None:
+        switch_time, switch_method = transport_switch
+        if not (0. < switch_time < end and switch_method in ("elvira", "elvira_l1")):
+            raise ValueError("expected an interior time and a supported ELVIRA method")
+        # Check the later configuration against the same wall and VOF constraints.
+        replace(solver.tp, plic_reconstruction=switch_method)
+    first_switch = None
     refined_starts = []
     times, observations = [], []
     raw_history = []
@@ -48,6 +56,9 @@ def run(directory, case, n, width, end, *, pressure_link_energy_bound=None, term
                                     gas_loops=len(geom["gas_loop_areas_m2"]), open_traces=geom["open_traces"]))
         if solver.time >= end:
             break
+        if transport_switch is not None and first_switch is None and solver.time >= switch_time:
+            solver.tp.plic_reconstruction = switch_method
+            first_switch = solver.time
         step = solver.stable_time_step()
         if time_refinement is not None and start_time <= solver.time < stop_time:
             refined_starts.append(solver.time)
@@ -74,6 +85,11 @@ def run(directory, case, n, width, end, *, pressure_link_energy_bound=None, term
     index = int(np.searchsorted(times, start, side="right"))
     errors = integrated_history_errors([start, *times[index:]], [first, *observations[index:]], tables)
     extras = {"terminal_shape": shapes} if terminal_shape else {}
+    if transport_switch is not None:
+        if first_switch is None:
+            raise ValueError("no accepted step started in the requested switching interval")
+        extras["transport_switch"] = dict(requested_s=switch_time, first_start_s=first_switch,
+                                         initial=transport_reconstruction, final=switch_method)
     if viscous_bound_iterations:
         extras["viscous_bound_iterations"] = viscous_bound_iterations
     if complementary_split_flux:
