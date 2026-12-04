@@ -43,7 +43,7 @@ def circle_moments(nodes, spacing, centre, radius, expected, order=12):
                 rms_error_pa=float(np.sqrt(np.sum(factors*error**2))))
 
 
-def measure(*, smooth_jump=False, graph_vertices=False):
+def measure(*, smooth_jump=False, graph_vertices=False, cubic_graph_vertices=False):
     radius, sigma = .25, 1.96
     # The nodal force multiplies grad(liquid fraction), hence q=p_liquid-p_gas.
     expected = -sigma/radius
@@ -54,21 +54,22 @@ def measure(*, smooth_jump=False, graph_vertices=False):
             centre = (.5+ox*dx, .5+oy*dx)
             alpha = 1.-circle_alpha(2*n,4*n,1.,2.,centre,radius)
             for fourth in (False,True):
-                q = vertex_jump(alpha,dx,sigma,fourth_order=fourth,smooth_curvature=smooth_jump, graph_vertices=graph_vertices)
+                q = vertex_jump(alpha,dx,sigma,fourth_order=fourth,smooth_curvature=smooth_jump, graph_vertices=graph_vertices, cubic_graph_vertices=cubic_graph_vertices)
                 moments = circle_moments(q,dx,centre,radius,expected)
                 fine = circle_moments(q,dx,centre,radius,expected,24)
                 np.testing.assert_allclose(list(moments.values()),list(fine.values()),rtol=0.,atol=3.e-12)
                 rows.append(dict(cells=n,offset_cells=[ox,oy],height_columns=5 if fourth else 3,**moments))
-    return dict(**({"graph_vertices":True} if graph_vertices else {}), **({"smooth_jump": True} if smooth_jump else {}), radius_m=radius,sigma_N_m=sigma,liquid_minus_gas_reference_pa=expected,rows=rows)
+    return dict(**({"cubic_graph_vertices":True} if cubic_graph_vertices else {}), **({"graph_vertices":True} if graph_vertices else {}), **({"smooth_jump": True} if smooth_jump else {}), radius_m=radius,sigma_N_m=sigma,liquid_minus_gas_reference_pa=expected,rows=rows)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check-against", type=Path)
     parser.add_argument("--smooth-jump", action="store_true")
+    parser.add_argument("--cubic-graph-vertices", action="store_true")
     parser.add_argument("--graph-vertices", action="store_true")
     args = parser.parse_args()
-    result = measure(smooth_jump=args.smooth_jump, graph_vertices=args.graph_vertices)
+    result = measure(smooth_jump=args.smooth_jump, graph_vertices=args.graph_vertices, cubic_graph_vertices=args.cubic_graph_vertices)
     if args.check_against:
         compare(result,json.loads(args.check_against.read_bytes()))
     print(json.dumps(result,indent=2,allow_nan=False))

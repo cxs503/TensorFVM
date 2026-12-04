@@ -22,9 +22,9 @@ def _smooth_cut_curvature(curvature, weights):
     return curvature + change
 
 
-def vertex_jump(alpha, spacing, sigma, *, fourth_order=False, smooth_curvature=False, graph_vertices=False):
+def vertex_jump(alpha, spacing, sigma, *, fourth_order=False, smooth_curvature=False, graph_vertices=False, cubic_graph_vertices=False):
     """Average cell curvature at each vertex, weighting cuts by liquid/gas coexistence."""
-    coverage = {} if graph_vertices else None
+    coverage = {} if graph_vertices or cubic_graph_vertices else None
     curvature = adaptive_height_curvature(alpha, spacing, spacing, smoothing=3,
                                            facet_fallback=True, parabola_fallback=True, fourth_order=fourth_order, coverage=coverage).numpy()
     a = alpha.numpy()
@@ -42,12 +42,29 @@ def vertex_jump(alpha, spacing, sigma, *, fourth_order=False, smooth_curvature=F
     total = adjacent_sum(weights)
     value = .25 * adjacent_sum(curvature)
     np.divide(adjacent_sum(weights*curvature), total, out=value, where=total>0.)
-    if graph_vertices:
+    if coverage is not None:
         # A complete height column also defines curvature in adjacent pure cells.
         # Sample all four cell centres symmetrically only where every estimate
         # has graph support, preserving the mixed-cell rule elsewhere.
         graph = np.pad(coverage["used_graph"].numpy().astype(int), 1, mode="edge")
         value = np.where(adjacent_sum(graph) == 4, .25*adjacent_sum(curvature), value)
+    if cubic_graph_vertices:
+        # Interpolate along four columns of the same graph orientation, then
+        # average its two incident rows. Leave near-wall and ambiguous cuts
+        # on the four-centre reconstruction.
+        for transpose, along, other in ((False, "vertical", "horizontal"),
+                                        (True, "horizontal", "vertical")):
+            field = curvature[1:-1, 1:-1]
+            supported = (coverage[along] & ~coverage[other] & coverage["used_graph"]).numpy()
+            vertices = value
+            if transpose:
+                field, supported, vertices = field.T, supported.T, vertices.T
+            if field.shape[1] < 4:
+                continue
+            stencil = np.lib.stride_tricks.sliding_window_view(field, 4, axis=1)
+            valid = np.lib.stride_tricks.sliding_window_view(supported, 4, axis=1).all(-1)
+            centre = (9*(stencil[..., 1]+stencil[..., 2]) - stencil[..., 0] - stencil[..., 3])/16
+            np.copyto(vertices[1:-1, 2:-2], .5*(centre[:-1]+centre[1:]), where=valid[:-1] & valid[1:])
     return sigma * value
 
 

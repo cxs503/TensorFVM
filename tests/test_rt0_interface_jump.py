@@ -79,3 +79,16 @@ def test_graph_supported_vertices_resolve_nonuniform_wave_pressure():
         values.append(errors(nodes, 1/n, .07, .31, 1.96, 12)["rms_error_pa"])
     assert values[0] < .03
     assert values[1] < values[0]/3.8
+
+
+def test_cubic_graph_vertices_resolve_wave_in_both_grid_orientations():
+    from scripts.verify_capillary_wave_geometry import cosine_fractions
+    from scripts.verify_rt0_wave_traction import errors
+    from tensorfvm.rt0_interface import vertex_jump
+
+    alpha = cosine_fractions(32, .07, 2*np.pi, .31)
+    def nodes(a):
+        return vertex_jump(a, 1/32, 1.96, fourth_order=True, cubic_graph_vertices=True)
+    pressure = nodes(alpha)
+    np.testing.assert_allclose(nodes(alpha.T).T, pressure, rtol=0., atol=1.e-11)
+    assert errors(pressure, 1/32, .07, .31, 1.96, 12)["rms_error_pa"] < .014
