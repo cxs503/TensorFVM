@@ -34,3 +34,5 @@ python scripts/verify_rt0_independent_clocks.py "${args[@]}" --duration 3 --cano
 [量化误差与运行条件](artifacts/leg_hysing/case2_lvira_covariance_case2_16.json) · [初版完整气泡轨迹](HYSING-LVIRA-ABSOLUTE-CASE2-8.md)
 
 [修正后的完整 SI 轨迹](artifacts/leg_hysing/case2_lvira_covariance_history_16.json)
+
+[每直径 16 格时，让两套单位走同一个物理时间步会怎样？](HYSING-LVIRA-COMMON-CLOCK-16.md)
