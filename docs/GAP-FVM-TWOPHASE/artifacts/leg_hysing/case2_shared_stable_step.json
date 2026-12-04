@@ -1,0 +1,100 @@
+[
+  {
+    "cells_per_diameter": 8,
+    "shared_steps": 767,
+    "maximum_clock_difference_s": 7.549516567451064e-15,
+    "terminal_time_s": 3.0,
+    "converted_terminal_time_s": 2.9999999999999925,
+    "first_threshold_crossings": {
+      "u_m_s": {
+        "step": 252,
+        "time_s": 1.0035649547052041,
+        "row": 8,
+        "column": 5,
+        "x_m": 0.3125,
+        "y_m": 0.53125,
+        "signed_si_minus_restored": -7.20768164041985e-07,
+        "threshold": 1e-07
+      },
+      "v_m_s": {
+        "step": 252,
+        "time_s": 1.0035649547052041,
+        "row": 9,
+        "column": 5,
+        "x_m": 0.34375,
+        "y_m": 0.5625,
+        "signed_si_minus_restored": -7.232041399074518e-07,
+        "threshold": 1e-07
+      },
+      "alpha": {
+        "step": 549,
+        "time_s": 2.140928667156823,
+        "row": 12,
+        "column": 4,
+        "x_m": 0.28125,
+        "y_m": 0.78125,
+        "signed_si_minus_restored": 1.006621841437294e-08,
+        "threshold": 1e-08
+      }
+    },
+    "peak_centered_pressure_difference_Pa": 6.291216315314728e-05,
+    "final_fraction_difference": 1.4476872034485666e-08,
+    "final_velocity_difference_m_s": 1.1035919289525964e-08,
+    "final_pressure_difference_Pa": 1.0323017818336666e-06,
+    "independent_final_pressure_difference_Pa": 2.0796027513370063e-06
+  },
+  {
+    "cells_per_diameter": 24,
+    "shared_steps": 6697,
+    "maximum_clock_difference_s": 6.439293542825908e-15,
+    "terminal_time_s": 3.0,
+    "converted_terminal_time_s": 2.9999999999999996,
+    "first_threshold_crossings": {
+      "alpha": {
+        "step": 3064,
+        "time_s": 1.3839272805697558,
+        "row": 32,
+        "column": 39,
+        "x_m": 0.8229166666666666,
+        "y_m": 0.6770833333333333,
+        "signed_si_minus_restored": -1.0000895667161558e-08,
+        "threshold": 1e-08
+      },
+      "v_m_s": {
+        "step": 3398,
+        "time_s": 1.5343360600501914,
+        "row": 28,
+        "column": 36,
+        "x_m": 0.7604166666666666,
+        "y_m": 0.5833333333333333,
+        "signed_si_minus_restored": -1.0100955738501227e-07,
+        "threshold": 1e-07
+      },
+      "u_m_s": {
+        "step": 4732,
+        "time_s": 2.1285417393107635,
+        "row": 35,
+        "column": 39,
+        "x_m": 0.8125,
+        "y_m": 0.7395833333333333,
+        "signed_si_minus_restored": -1.272749736713763e-07,
+        "threshold": 1e-07
+      },
+      "mean_free_p_Pa": {
+        "step": 5384,
+        "time_s": 2.418292202278985,
+        "row": 30,
+        "column": 36,
+        "x_m": 0.7604166666666666,
+        "y_m": 0.6354166666666666,
+        "signed_si_minus_restored": 0.006646083066454846,
+        "threshold": 0.001
+      }
+    },
+    "peak_centered_pressure_difference_Pa": 87.73737746888715,
+    "final_fraction_difference": 0.0018797873765765694,
+    "final_velocity_difference_m_s": 0.0013080191738398042,
+    "final_pressure_difference_Pa": 0.5212577884586835,
+    "independent_final_pressure_difference_Pa": 19.78205920392645
+  }
+]
