@@ -43,3 +43,5 @@ python -m pytest -q tests/test_hysing_terminal_reflection.py
 回归包括求解器与参考具有相同左右偏差、具有相反左右偏差的两个解析算例。四网格的后处理独立执行两次并逐字节比较，同时核对每份求解器轨迹对应的参考文件摘要。
 
 [四网格逐项数值及输入摘要](artifacts/leg_hysing/case2_terminal_reflection.json) · [三组原始外部轮廓](https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2)
+
+[气泡的高度分布与参考相差多少毫米？](HYSING-PROJECTED-TRANSPORT-DISTANCE.md)
