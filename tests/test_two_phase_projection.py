@@ -159,3 +159,23 @@ def test_csf_acceleration_matches_sigma_kappa_over_rho():
     outside = float(solver.p[rr > 1.6 * radius].mean())
     exact = sigma / radius
     assert abs((inside - outside) - exact) / exact < 0.03, (inside - outside, exact)
+
+def test_hydrostatic_cell_averages_integrate_both_sides_of_interface():
+    import pytest
+
+    solver = TwoPhaseSolver(GridConfig(nx=3, ny=8, height=1.),
+                            TwoPhaseConfig(enabled=True, rho_liquid=3., rho_gas=7., gravity=2.))
+    for interface in (0., .25, .28, .3125, .35, 1.):
+        def pressure(y):
+            return 2.*(7.*(1.-y) - 4.*max(interface-y, 0.))
+        expected = []
+        for j in range(8):
+            lo, hi = j/8, (j+1)/8
+            cut = min(max(lo,interface),hi)
+            integral = (cut-lo)*(pressure(lo)+pressure(cut)) + (hi-cut)*(pressure(cut)+pressure(hi))
+            expected.append(integral/(2*solver.dy))
+        solver.initialize_hydrostatic_pressure(interface,cell_average=True)
+        reference = solver.p.new_tensor(expected)[:,None].expand_as(solver.p)
+        torch.testing.assert_close(solver.p,reference,rtol=0.,atol=1.e-13)
+    with pytest.raises(ValueError,match="cell-average"):
+        solver.initialize_hydrostatic_pressure(.28,cell_average=True,discrete=True)

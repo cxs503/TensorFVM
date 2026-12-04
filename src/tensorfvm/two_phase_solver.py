@@ -878,17 +878,21 @@ class TwoPhaseSolver:
         self._update_properties()
 
     def initialize_hydrostatic_pressure(self, interface_y: float = 0.5,
-                                       *, discrete: bool = False):
+                                       *, discrete: bool = False, cell_average: bool = False):
         """Initialise pressure to the analytical hydrostatic profile.
 
         For a stratified two-phase column with the interface at height
         ``interface_y``:
 
-        * Liquid (y < interface_y):  p = ρ_l · g · (interface_y − y)
+        * Liquid (y < interface_y):  p = ρ_g · g · (height − interface_y) + ρ_l · g · (interface_y − y)
         * Gas    (y ≥ interface_y):  p = ρ_g · g · (height   − y)
 
-        The top boundary is set to zero (atmospheric gauge).
+        The top boundary is set to zero (atmospheric gauge). By default the
+        profile is sampled at cell centers. Pass cell_average=True to integrate
+        it across each row, or discrete=True to integrate face densities.
         """
+        if discrete and cell_average:
+            raise ValueError("select either the cell-average or discrete face-density pressure")
         if discrete:
             # Well-balanced variant: integrates the *face* densities the
             # momentum equation uses, so dp/dy + rho_face g = 0 holds exactly
@@ -912,6 +916,12 @@ class TwoPhaseSolver:
             p_iface + rho_l * g * (interface_y - y_grid),
             rho_g * g * (c.height - y_grid),
         ).to(dtype=self.p.dtype, device=c.device)
+        if cell_average:
+            # Only the row cut by the density jump has a non-linear profile.
+            # The triangular area between the two linear branches supplies
+            # its exact mean-minus-midpoint correction.
+            short_depth = (0.5*self.dy - (y-interface_y).abs()).clamp_min(0.)
+            self.p += (rho_l-rho_g)*g*short_depth.square()/(2*self.dy)
         # No cell-centre pinning here: the atmospheric datum p = 0 is imposed on
         # the top *face* by the projection pressure operator, so the top cell
         # centre carries the discrete-consistent value rho_g g dy/2.
