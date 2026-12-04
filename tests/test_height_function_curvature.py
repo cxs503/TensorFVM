@@ -560,7 +560,8 @@ def test_circular_column_means_recover_arc_line_and_fallback():
         return math.sqrt(4-(x-.3)**2)
     means = [quad(surface, (i-.5)*h, (i+.5)*h)[0]/h for i in (-1, 0, 1)]
     columns = torch.tensor([means, [-1., 0., 1.], [0., 8., 0.]], dtype=torch.float64).T
-    result = _circular_graph_curvature(*columns, h, torch.full((3,), -123.))
+    result, supported = _circular_graph_curvature(*columns, h, torch.full((3,), -123.), return_support=True)
+    assert supported.tolist() == [True, True, False]
     torch.testing.assert_close(result, torch.tensor([.5, 0., -123.]), atol=1.e-10, rtol=0.)
 
 
@@ -598,3 +599,19 @@ def test_circular_extension_improves_offset_disk_and_preserves_graph_cells():
     transposed = adaptive_height_curvature(alpha.T, h, h, extend_circular_graph=True,
                                            parabola_fallback=True)
     torch.testing.assert_close(transposed.T[mixed], improved[mixed], atol=1e-10, rtol=0.)
+
+def test_only_converged_circular_fits_supply_extended_curvature():
+    from tensorfvm.two_phase_curvature import adaptive_height_curvature
+    from tensorfvm.vof_verification.geometry import ellipse_alpha
+
+    h = 1. / 64
+    liquid = 1. - ellipse_alpha(64, 64, 1., 1., (.487, .493), (.28, .07))
+    shared = dict(circular_graph=True, parabola_fallback=True)
+    unrestricted, restricted = {}, {}
+    base = adaptive_height_curvature(liquid, h, h, **shared)
+    adaptive_height_curvature(liquid, h, h, **shared, extend_circular_graph=True, coverage=unrestricted)
+    result = adaptive_height_curvature(liquid, h, h, **shared, fitted_donors=True, coverage=restricted)
+    used = restricted["extended_graph"]
+    assert used.any() and (unrestricted["extended_graph"] & ~used).any()
+    assert not (used & ~unrestricted["extended_graph"]).any()
+    torch.testing.assert_close(result[~used], base[~used], rtol=0., atol=0.)

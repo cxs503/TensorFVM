@@ -74,7 +74,7 @@ if __name__ == "__main__":
     parser.add_argument("--model", choices=("rt0_capillary", "rt0_stokes", "rt0_specific_stokes", "rt0_specific_clock", "rt0_planar_stokes"),
                         default="rt0_specific_stokes")
     parser.add_argument("--canonical-material-units", action="store_true", help="use the published explicit RT0 material coefficients")
-    parser.add_argument("--face-curvature", choices=("height_parabola", "height_circular", "height_circular_extended"),
+    parser.add_argument("--face-curvature", choices=("height_parabola", "height_circular", "height_circular_extended", "height_circular_fitted_extension"),
                         default="height_parabola")
     parser.add_argument("--check-against", type=Path)
     args = parser.parse_args()
