@@ -1,0 +1,113 @@
+{
+  "displacement_m": [
+    0.0625,
+    0.03125
+  ],
+  "duration_s": 1.0,
+  "reference_hashes": {
+    "TP2D": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "FreeLIFE": {
+      "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+      "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+    },
+    "MooNMD": {
+      "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+      "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+    }
+  },
+  "rows": [
+    {
+      "reference": "TP2D",
+      "cells_per_diameter": 16,
+      "method": "lvira_l1",
+      "steps": 8,
+      "net_gas_error_m2": 5.421010862427522e-19,
+      "full_inventory_l1_cm2": 25.077570680231585,
+      "skirt_inventory_l1_cm2": 9.512427261317884,
+      "skirt_difference_cm2": 11.810854656770022
+    },
+    {
+      "reference": "TP2D",
+      "cells_per_diameter": 32,
+      "method": "lvira_l1",
+      "steps": 16,
+      "net_gas_error_m2": -7.318364664277155e-19,
+      "full_inventory_l1_cm2": 12.563691868088089,
+      "skirt_inventory_l1_cm2": 6.134285752344179,
+      "skirt_difference_cm2": 6.438667736242906
+    },
+    {
+      "reference": "TP2D",
+      "cells_per_diameter": 64,
+      "method": "lvira_l1",
+      "steps": 32,
+      "net_gas_error_m2": -1.4535085374883794e-18,
+      "full_inventory_l1_cm2": 3.6052521906715866,
+      "skirt_inventory_l1_cm2": 1.844554787284194,
+      "skirt_difference_cm2": 1.9780760750337985
+    },
+    {
+      "reference": "FreeLIFE",
+      "cells_per_diameter": 16,
+      "method": "lvira_l1",
+      "steps": 8,
+      "net_gas_error_m2": -1.1709383462843448e-17,
+      "full_inventory_l1_cm2": 76.67437512442433,
+      "skirt_inventory_l1_cm2": 24.21071314978365,
+      "skirt_difference_cm2": 41.7992509999386
+    },
+    {
+      "reference": "FreeLIFE",
+      "cells_per_diameter": 32,
+      "method": "lvira_l1",
+      "steps": 16,
+      "net_gas_error_m2": -1.5016200088924236e-17,
+      "full_inventory_l1_cm2": 33.11528772780124,
+      "skirt_inventory_l1_cm2": 15.03612576897017,
+      "skirt_difference_cm2": 21.907374870762705
+    },
+    {
+      "reference": "FreeLIFE",
+      "cells_per_diameter": 64,
+      "method": "lvira_l1",
+      "steps": 32,
+      "net_gas_error_m2": -1.4955213716721927e-17,
+      "full_inventory_l1_cm2": 12.604050103212693,
+      "skirt_inventory_l1_cm2": 10.270183136599968,
+      "skirt_difference_cm2": 13.392197421676947
+    },
+    {
+      "reference": "MooNMD",
+      "cells_per_diameter": 16,
+      "method": "lvira_l1",
+      "steps": 8,
+      "net_gas_error_m2": 1.8431436932253575e-17,
+      "full_inventory_l1_cm2": 50.166402208448964,
+      "skirt_inventory_l1_cm2": 19.465276636876556,
+      "skirt_difference_cm2": 27.331224349090732
+    },
+    {
+      "reference": "MooNMD",
+      "cells_per_diameter": 32,
+      "method": "lvira_l1",
+      "steps": 16,
+      "net_gas_error_m2": 2.168404344971009e-17,
+      "full_inventory_l1_cm2": 34.025866208893525,
+      "skirt_inventory_l1_cm2": 14.069265495414763,
+      "skirt_difference_cm2": 19.273571931909625
+    },
+    {
+      "reference": "MooNMD",
+      "cells_per_diameter": 64,
+      "method": "lvira_l1",
+      "steps": 32,
+      "net_gas_error_m2": 1.5720931501039814e-17,
+      "full_inventory_l1_cm2": 16.44641320688244,
+      "skirt_inventory_l1_cm2": 8.026234005608556,
+      "skirt_difference_cm2": 10.438789538019417
+    }
+  ]
+}
