@@ -35,3 +35,5 @@ python -m pytest -q tests/test_hysing_external_refinement.py tests/test_hysing_p
 [全部级别、三项误差及数据摘要](artifacts/leg_hysing/published_refinement.json) · [原始发布文件](https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2/quantities)
 
 [用相同方法检查末态参考轮廓](HYSING-PUBLISHED-SHAPE-LEVELS.md)
+
+[检验绝对气体面积与相对首样本的漂移](HYSING-AREA-CONSERVATION.md)
