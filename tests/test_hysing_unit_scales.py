@@ -91,3 +91,22 @@ def test_independent_clock_pressure_offset_and_tilt():
         assert values["gradient_component_max_Pa_m"] == pytest.approx(12.)
     constant = pressure_difference_metrics(torch.ones_like(tilt)*17., .25)
     assert constant["mean_free_rms_Pa"] == constant["x_jump_max_Pa"] == constant["y_jump_max_Pa"] == 0.
+
+
+def test_pressure_regions_use_both_fields_and_remove_uniform_offset():
+    import torch
+    from scripts.verify_rt0_independent_clocks import phase_pressure_residuals
+
+    pressure = torch.tensor([[0., 2.], [4., 10.]], dtype=torch.float64)
+    liquid = torch.tensor([[1., 0.], [.5, 1.]], dtype=torch.float64)
+    other = torch.tensor([[1., 0.], [.5, 0.]], dtype=torch.float64)
+    budget = phase_pressure_residuals(pressure, liquid, other, .25, .5)
+    assert budget == phase_pressure_residuals(pressure + 20., liquid, other, .25, .5)
+    assert budget["peak_cell_center_m"] == [.375, .75]
+    assert budget["peak_signed_centered_Pa"] == 6.
+    assert budget["regions"]["mixed_or_disagreeing"]["squared_error_sum_Pa2"] == 36.
+    assert budget["regions"]["gas"]["squared_error_sum_Pa2"] == 4.
+    assert budget["regions"]["liquid"]["squared_error_sum_Pa2"] == 16.
+    empty = phase_pressure_residuals(pressure*0, liquid*0, other*0, .25, .5)
+    assert empty["regions"]["gas"]["squared_error_share"] == 0.
+    assert empty["regions"]["liquid"]["rms_Pa"] is None

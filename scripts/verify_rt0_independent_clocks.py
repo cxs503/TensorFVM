@@ -29,8 +29,33 @@ def pressure_difference_metrics(pressure_error, cell_size_m):
                 gradient_component_max_Pa_m=max(jump_x, jump_y)/cell_size_m)
 
 
+def phase_pressure_residuals(error, alpha_si, alpha_converted, dx, dy):
+    """Partition a mean-free cell pressure error by phase agreement at the endpoint."""
+    if error.shape != alpha_si.shape or error.shape != alpha_converted.shape:
+        raise ValueError("pressure and both liquid fraction fields must share a grid")
+    centered = error - error.mean()
+    square = centered.square()
+    total = square.sum().item()
+    cutoff = 1e-6
+    gas = (alpha_si <= cutoff) & (alpha_converted <= cutoff)
+    liquid = (alpha_si >= 1-cutoff) & (alpha_converted >= 1-cutoff)
+    regions = {}
+    for name, mask in (("gas", gas), ("liquid", liquid), ("mixed_or_disagreeing", ~(gas | liquid))):
+        samples = centered[mask]
+        energy = square[mask].sum().item()
+        regions[name] = dict(cells=samples.numel(), squared_error_sum_Pa2=energy,
+                             squared_error_share=energy/total if total else 0.,
+                             rms_Pa=math.sqrt(energy/samples.numel()) if samples.numel() else None)
+    if not math.isclose(sum(r["squared_error_sum_Pa2"] for r in regions.values()), total, rel_tol=1e-12):
+        raise ArithmeticError("regional budgets do not recover the full pressure residual")
+    y, x = divmod(centered.abs().argmax().item(), error.shape[1])
+    return dict(pure_phase_tolerance=cutoff, regions=regions, peak_cell_center_m=[(x+.5)*dx,(y+.5)*dy],
+                peak_signed_centered_Pa=centered[y,x].item(), peak_alpha_si=alpha_si[y,x].item(),
+                peak_alpha_converted=alpha_converted[y,x].item())
+
+
 def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_unit=1., velocity_unit=1.,
-        face_curvature="height_parabola", canonical_material_units=False, case=2, pressure_gauge=False):
+        face_curvature="height_parabola", canonical_material_units=False, case=2, pressure_gauge=False, pressure_regions=False):
     if case not in (1, 2):
         raise ValueError("expected Hysing case 1 or 2")
     if not math.isfinite(duration) or duration <= 0:
@@ -75,9 +100,12 @@ def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_un
         final_pressure_difference_Pa=(si.p - (density_unit * velocity_unit**2) * converted.p).abs().max().item(),
     )
 
-    if pressure_gauge:
+    if pressure_gauge or pressure_regions:
         error = si.p - density_unit * velocity_unit**2 * converted.p
-        result["pressure_gauge"] = pressure_difference_metrics(error, si.dx)
+        if pressure_gauge:
+            result["pressure_gauge"] = pressure_difference_metrics(error, si.dx)
+        if pressure_regions:
+            result["pressure_regions"] = phase_pressure_residuals(error, si.alpha, converted.alpha, si.dx, si.dy)
     if case != 2:
         result["case"] = case
     if canonical_material_units:
@@ -106,14 +134,18 @@ if __name__ == "__main__":
     parser.add_argument("--check-against", type=Path)
     parser.add_argument("--pressure-gauge", action="store_true",
                         help="compare pressure fluctuations and adjacent-cell pressure differences in SI")
+    parser.add_argument("--pressure-regions", action="store_true",
+                        help="partition mean-free pressure residuals by both endpoint phase fields")
     args = parser.parse_args()
     result = run(args.cells, args.duration, args.density_unit, args.model, length_unit=args.length_unit,
                  velocity_unit=args.velocity_unit, face_curvature=args.face_curvature,
-                 canonical_material_units=args.canonical_material_units, case=args.case, pressure_gauge=args.pressure_gauge)
+                 canonical_material_units=args.canonical_material_units, case=args.case, pressure_gauge=args.pressure_gauge,
+                 pressure_regions=args.pressure_regions)
     if args.check_against:
         archive = json.loads(args.check_against.read_text())
         keys = ("model", "duration_s", "density_unit_kg_m3", "cells_per_diameter")
         rows = [row for row in archive if all(row[k] == result[k] for k in keys)
+                and ("pressure_regions" in row) == args.pressure_regions
                 and ("pressure_gauge" in row) == args.pressure_gauge
                 and row.get("case", 2) == args.case
                 and row.get("canonical_material_units", False) == args.canonical_material_units
