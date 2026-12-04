@@ -12,10 +12,10 @@ else:
     from verify_hysing_reference_grid import polygon_cell_moments
 
 
-def ellipse_arcs(n, radii, angle):
+def ellipse_arcs(n, radii, angle, *, centre=(.487, .493)):
     """Integrate arc length and tangent turning angle between Cartesian face crossings."""
     a,b = radii
-    centre = np.array([.487,.493])
+    centre = np.asarray(centre)
     rotation = np.array([[np.cos(angle),-np.sin(angle)],[np.sin(angle),np.cos(angle)]])
     matrix = rotation @ np.diag(radii)
     bounds = [0.,2.*np.pi]

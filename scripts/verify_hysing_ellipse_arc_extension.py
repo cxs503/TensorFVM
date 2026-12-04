@@ -12,11 +12,11 @@ from tensorfvm.two_phase_curvature import adaptive_height_curvature
 from tensorfvm.vof_verification.geometry import ellipse_alpha
 
 
-def measure(cells, ratio, angle, *, fitted_donors=False, resolved_donors=False, length_weighted_donors=False):
+def measure(cells, ratio, angle, *, centre=(.487, .493), fitted_donors=False, resolved_donors=False, length_weighted_donors=False):
     radii = (.28, .28 / ratio)
     radians = math.radians(angle)
-    fraction = ellipse_alpha(cells, cells, 1., 1., (.487, .493), radii, radians)
-    _, length, turn = ellipse_arcs(cells, radii, radians)
+    fraction = ellipse_alpha(cells, cells, 1., 1., centre, radii, radians)
+    _, length, turn = ellipse_arcs(cells, radii, radians, centre=centre)
     if not math.isclose(float(turn.sum()), 2 * math.pi, abs_tol=1e-12, rel_tol=0.):
         raise ArithmeticError("ellipse cell turns must sum to a full turn")
     if not math.isclose(float(fraction.sum()) / cells**2, math.pi * radii[0] * radii[1],
