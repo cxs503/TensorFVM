@@ -585,10 +585,14 @@ def test_circular_extension_improves_offset_disk_and_preserves_graph_cells():
     coverage = {}
     original = adaptive_height_curvature(alpha, h, h, circular_graph=True,
                                          parabola_fallback=True, coverage=coverage)
+    extended = {}
     improved = adaptive_height_curvature(alpha, h, h, extend_circular_graph=True,
-                                         parabola_fallback=True)
+                                         parabola_fallback=True, coverage=extended)
     mixed = (alpha > 0) & (alpha < 1)
-    keep = coverage["used_graph"] | ~mixed
+    receivers = extended["extended_graph"]
+    assert receivers.any()
+    assert not (receivers & (coverage["used_graph"] | ~mixed)).any()
+    keep = ~receivers
     torch.testing.assert_close(improved[keep], original[keep], atol=0., rtol=0.)
     assert (improved[mixed]+4).square().mean() < .01*(original[mixed]+4).square().mean()
     transposed = adaptive_height_curvature(alpha.T, h, h, extend_circular_graph=True,
