@@ -26,3 +26,5 @@ python -m pytest -q tests/test_tank_pressure_load.py
 ```
 
 [完整压力、载荷与单位回归](artifacts/leg_hysing/hysing_wall_pressure_startup.json) · [32 格工况的 3 s 对照](HYSING-COMPLEMENTARY-SPLIT-32.md)
+
+[在自然时间步之间比较压力轨迹](HYSING-PRESSURE-SAMPLING.md)
