@@ -630,3 +630,22 @@ def test_resolved_arc_donors_ignore_roundoff_phase_in_pure_cells():
                                          extend_circular_graph=True, resolved_donors=resolved)[mixed]
     assert (field(rounded, False) - field(alpha, False)).abs().max() > 1.
     torch.testing.assert_close(field(rounded, True), field(alpha, True), atol=1e-11, rtol=0.)
+
+
+def test_facet_length_weighting_changes_only_receivers_and_scales_as_inverse_length():
+    from tensorfvm.two_phase_curvature import adaptive_height_curvature
+    from tensorfvm.vof_verification.geometry import ellipse_alpha
+
+    n = 64
+    alpha = 1 - ellipse_alpha(n, n, 1., 1., (.487, .493), (.28, .07))
+    coverage = {}
+    control = adaptive_height_curvature(alpha, 1/n, 1/n, resolved_donors=True, coverage=coverage)
+    length_coverage = {}
+    weighted = adaptive_height_curvature(alpha, 1/n, 1/n, length_weighted_donors=True,
+                                         coverage=length_coverage)
+    used = coverage["extended_graph"]
+    assert torch.equal(used, length_coverage["extended_graph"])
+    torch.testing.assert_close(weighted[~used], control[~used], rtol=0., atol=0.)
+    assert (weighted[used] - control[used]).abs().max() > 1e-3
+    scaled = adaptive_height_curvature(alpha, 2/n, 2/n, length_weighted_donors=True)
+    torch.testing.assert_close(scaled * 2, weighted, atol=1e-10, rtol=1e-10)
