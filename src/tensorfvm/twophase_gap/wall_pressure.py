@@ -1,0 +1,33 @@
+"""Integrate a cell-centred pressure field on the four sides of a rectangular tank."""
+import math
+
+import torch
+
+
+def tank_pressure_load(pressure, dx, dy):
+    """Return fluid-on-wall pressure force and centre moment per unit depth.
+
+    Pressure is in Pa, spacing in m. Reconstruct each face pressure by linear
+    extrapolation from its two adjacent cell means. Integrate linearly varying
+    tangential profiles with a second-order correction for their first moment.
+    """
+    if pressure.ndim != 2 or min(pressure.shape) < 2 or not pressure.is_floating_point():
+        raise ValueError("expected a floating pressure grid with at least two rows and columns")
+    if not all(math.isfinite(s) and s > 0 for s in (dx,dy)):
+        raise ValueError("expected positive finite cell spacing")
+    # Remove a single gauge value before extrapolation to preserve small differences.
+    p = pressure - pressure[0,0]
+    horizontal = 1.5*(p[:,-1]-p[:,0]) - .5*(p[:,-2]-p[:,1])
+    vertical = 1.5*(p[-1]-p[0]) - .5*(p[-2]-p[1])
+
+    def moment(profile, step):
+        coordinate = torch.arange(len(profile), dtype=p.dtype, device=p.device) - (len(profile)-1)/2
+        # Within each boundary segment integrate r*p using the local slope.
+        slope = torch.empty_like(profile)
+        slope[0], slope[-1] = profile[1]-profile[0], profile[-1]-profile[-2]
+        slope[1:-1] = .5*(profile[2:]-profile[:-2])
+        return step**2*((coordinate*profile).sum()+slope.sum()/12)
+
+    return dict(force_x_N_per_m=(dy*horizontal.sum()).item(),
+                force_y_N_per_m=(dx*vertical.sum()).item(),
+                moment_about_centre_N=(moment(vertical,dx)-moment(horizontal,dy)).item())
