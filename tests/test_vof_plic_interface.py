@@ -483,7 +483,7 @@ def test_unsplit_periodic_translation_across_both_boundaries(reconstruction):
     torch.testing.assert_close(translate_periodic_plic(alpha, 2., -4.), alpha.roll((-4, 2), (0, 1)))
 
 
-@pytest.mark.parametrize("reconstruction", ["youngs", "elvira"])
+@pytest.mark.parametrize("reconstruction", ["youngs", "elvira", "elvira_l1"])
 def test_unsplit_translation_of_mixed_diagonal_plane(reconstruction):
     from tensorfvm.vof_plic import translate_periodic_plic
 
@@ -1569,3 +1569,19 @@ def test_rectangular_cell_reconstruction_keeps_the_unit_cell_plane():
             assert row["errors"]["youngs"]["max_face_fraction_error"] < 1e-12
             assert row["errors"]["youngs"]["max_physical_angle_error_deg"] < 1e-10
             assert row["errors"]["physical_gradient_as_cell_plane"]["max_face_fraction_error"] > .05
+
+
+
+def test_absolute_residual_normal_with_one_perturbed_neighbour():
+    from scripts.verify_plic_single_neighbour_error import fractions
+    from tensorfvm.vof_plic import reconstruct
+
+    angle = math.radians(30.)
+    field = fractions(angle, .25)
+    field[1, 2] += .2
+    normal, _ = reconstruct(field, method="elvira_l1")
+    expected = field.new_tensor([math.cos(angle), math.sin(angle)])
+    torch.testing.assert_close(normal[2, 2], expected, atol=2.e-14, rtol=0.)
+    reflected, _ = reconstruct(field.flip((1,)), method="elvira_l1")
+    torch.testing.assert_close(reflected[2, 2], expected * field.new_tensor([-1., 1.]),
+                               atol=2.e-14, rtol=0.)

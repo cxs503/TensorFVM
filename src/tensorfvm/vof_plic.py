@@ -771,7 +771,7 @@ def _refine_volume_fit(fractions, patches, normal):
     return normal
 
 
-def _elvira_normal(alpha, refine=False):
+def _elvira_normal(alpha, refine=False, *, absolute_residual=False):
     """Fit line cuts to a 3x3 stencil in unit-cell coordinates.
 
     Column and row sums supply forward, backward and centred slope candidates
@@ -797,13 +797,15 @@ def _elvira_normal(alpha, refine=False):
                             torch.stack((sign_x, -row_slope), dim=2)), dim=1)
     candidates = candidates / candidates.norm(dim=2, keepdim=True)
     fractions = alpha[active]
-    error = _stencil_residual(fractions, patches, candidates).square().sum(dim=(-1, -2))
+    residual = _stencil_residual(fractions, patches, candidates)
+    error = (residual.abs() if absolute_residual else residual.square()).sum(dim=(-1, -2))
     # At a reflection-symmetric unresolved interface two distinct slopes
     # may have indistinguishable 3x3 residuals. Preserve that symmetry when
     # roundoff perturbs the squared residual instead of switching slopes.
     minimum = error.amin(dim=1, keepdim=True)
     residual_tol = 256.*torch.finfo(error.dtype).eps
-    tied = error <= minimum + residual_tol*(minimum.sqrt() + residual_tol)
+    tolerance = residual_tol if absolute_residual else residual_tol*(minimum.sqrt() + residual_tol)
+    tied = error <= minimum + tolerance
     mean = (candidates*tied.unsqueeze(-1)).sum(dim=1)
     magnitude = mean.norm(dim=1, keepdim=True)
     fitted = torch.where(magnitude > residual_tol, mean/magnitude.clamp_min(residual_tol), initial)
@@ -837,12 +839,14 @@ def reconstruct(
     The plane uses coordinates (x/dx, y/dy) relative to the cell origin.
     Divide the two normal components by dx and dy and renormalize to obtain
     a physical unit normal. ELVIRA and LVIRA fit cell volumes in this same frame.
+    elvira_l1 ranks the ELVIRA candidates by total absolute fraction residual.
     """
     if not (math.isfinite(dx) and dx > 0 and math.isfinite(dy) and dy > 0):
         raise ValueError("cell spacings must be finite and positive")
     validate_alpha(alpha, "alpha")
-    if method in ("elvira", "lvira"):
-        n = _elvira_normal(alpha.to(torch.float64), refine=method == "lvira")
+    if method in ("elvira", "lvira", "elvira_l1"):
+        n = _elvira_normal(alpha.to(torch.float64), refine=method == "lvira",
+                           absolute_residual=method == "elvira_l1")
     elif method == "youngs":
         # In unit-cell coordinates, the chain-rule factors dx and dy
         # cancel the physical gradient's inverse spacings componentwise.
@@ -1205,7 +1209,7 @@ def translate_periodic_plic(alpha, x_cells, y_cells, *, reconstruction="youngs",
     validate_alpha(alpha)
     if alpha.ndim != 2 or not alpha.is_floating_point():
         raise ValueError("alpha must be a two-dimensional floating-point field")
-    if reconstruction not in ("youngs", "elvira", "lvira"):
+    if reconstruction not in ("youngs", "elvira", "lvira", "elvira_l1"):
         raise ValueError(f"unknown PLIC reconstruction {reconstruction!r}")
     if not math.isfinite(x_cells) or not math.isfinite(y_cells):
         raise ValueError("translation must be finite")
@@ -2325,7 +2329,7 @@ def advect_plic(
         directional compression term with a phase indicator frozen for both
         sweeps. This preserves a pure phase under directional divergence. A
         cell mask restricts this correction to cells with solenoidal face fluxes.
-    reconstruction : {"youngs", "elvira", "lvira"}, optional
+    reconstruction : {"youngs", "elvira", "lvira", "elvira_l1"}, optional
         Select the interface normal estimator for each directional sweep.
     half_face_velocities : bool, optional
         Supply two signed normal speeds per face as a final axis of length two,
