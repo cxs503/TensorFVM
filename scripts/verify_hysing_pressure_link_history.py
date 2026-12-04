@@ -19,7 +19,7 @@ else:
     from verify_hysing_reference_grid import cell_fractions
 
 
-def run(directory, case, n, width, end, *, pressure_link_energy_bound=None, terminal_shape=False, mirrored_half=False, curvature="height_parabola", raw_contours=False, pressure_parallel_paths=False, advect_material_slip=False, relative_material_momentum=False, solver_type=TwoPhaseSolver, transport_reconstruction="youngs", compare_shape_reconstructions=False, include_terminal_field=False, time_refinement=None, mixed_cell_weighting=False):
+def run(directory, case, n, width, end, *, pressure_link_energy_bound=None, terminal_shape=False, mirrored_half=False, curvature="height_parabola", raw_contours=False, pressure_parallel_paths=False, advect_material_slip=False, relative_material_momentum=False, solver_type=TwoPhaseSolver, transport_reconstruction="youngs", compare_shape_reconstructions=False, include_terminal_field=False, time_refinement=None, mixed_cell_weighting=False, observation_reconstruction=None):
     if terminal_shape and (end != 3. or n % 8):
         raise ValueError("terminal outlines require t = 3 s and a grid aligned with the skirt cut")
     solver = make_hysing_solver(case, n, "plic", solver_type=solver_type, reconstruction=transport_reconstruction, exact_disc=True, material_momentum=True,
@@ -37,7 +37,8 @@ def run(directory, case, n, width, end, *, pressure_link_energy_bound=None, term
     while True:
         alpha, _, v = (reflect_hysing_half_fields(solver.alpha, solver.u, solver.v) if mirrored_half
                        else (solver.alpha, solver.u, solver.v))
-        metrics = bubble_metrics(alpha, solver.dx, solver.dy, vertical_face_velocity=v)
+        metrics = bubble_metrics(alpha, solver.dx, solver.dy, vertical_face_velocity=v,
+                                 subcell_reconstruction=observation_reconstruction)
         times.append(solver.time)
         observations.append(dict(area_m2=metrics["volume"], centroid_y_m=metrics["yc"],
                                  circularity=metrics["circularity"], rise_velocity_m_s=metrics["rise_velocity"]))
@@ -78,6 +79,8 @@ def run(directory, case, n, width, end, *, pressure_link_energy_bound=None, term
                                          refined_steps=len(refined_starts),
                                          first_start_s=refined_starts[0] if refined_starts else None,
                                          last_start_s=refined_starts[-1] if refined_starts else None)
+    if observation_reconstruction is not None:
+        extras["observation_reconstruction"] = observation_reconstruction
     if include_terminal_field:
         extras["terminal_liquid_fraction"] = alpha.tolist()
     if elvira_shapes:
