@@ -263,7 +263,7 @@ def with_pressure_refinement(factory, formulation, refinement):
 
 
 def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None, symmetric_ordering=False, planar_viscous_stress=False,
-                           canonical_material_units=False, formulation="rt0_specific_clock", transport_reconstruction="youngs", complementary_split_flux=False, direct_phase_flux=False,
+                           canonical_material_units=False, viscous_bound_iterations=0, formulation="rt0_specific_clock", transport_reconstruction="youngs", complementary_split_flux=False, direct_phase_flux=False,
                            pressure_refinement=None, fourth_order_jump=False, smooth_jump=False, parent_viscosity=False, pressure_aligned_stress=False, graph_vertices=False, cubic_graph_vertices=False, face_curvature="height_parabola"):
     """Construct the verified CPU Hysing configuration in SI or supplied computational units.
 
@@ -315,6 +315,7 @@ def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None,
                                                                            pressure_aligned_stress=pressure_aligned_stress),
         exact_disc=True, material_momentum=True, relative_material_momentum=relative,
         conservative_stress=True, harmonic_vertex=True, curvature=face_curvature,
+        viscous_bound_iterations=viscous_bound_iterations,
         unit_scales=unit_scales, reconstruction=transport_reconstruction, complementary_split_flux=complementary_split_flux, direct_phase_flux=direct_phase_flux,
     )
 
@@ -358,6 +359,8 @@ def main(argv=None):
     parser.add_argument("--planar-viscous-stress", action="store_true", help="reconstruct planar traction viscosities")
     parser.add_argument("--canonical-material-units", action="store_true",
                         help="form specific coefficients directly from the published SI materials")
+    parser.add_argument("--viscous-bound-iterations", type=int, default=0,
+                        help="positive diagonal rescalings of the explicit viscous step bound")
     parser.add_argument("--density-unit", type=float, default=1.)
     args = parser.parse_args(argv)
     if args.cpd < 4 or not 0. <= args.end <= 3.:
@@ -368,7 +371,7 @@ def main(argv=None):
     raw = args.reference.read_bytes()
     reference = json.loads(raw)
     solver = make_hysing_rt0_solver(args.case, args.cpd, unit_scales=scales, symmetric_ordering=args.symmetric_ordering,
-                                    planar_viscous_stress=args.planar_viscous_stress,
+                                    planar_viscous_stress=args.planar_viscous_stress, viscous_bound_iterations=args.viscous_bound_iterations,
                                     canonical_material_units=args.canonical_material_units, formulation=args.formulation,
                                     transport_reconstruction=args.transport_reconstruction, complementary_split_flux=args.complementary_split_flux, direct_phase_flux=args.direct_phase_flux, pressure_refinement=args.pressure_refinement,
                                     fourth_order_jump=args.fourth_order_jump, smooth_jump=args.smooth_jump, parent_viscosity=args.parent_viscosity, pressure_aligned_stress=args.pressure_aligned_stress, graph_vertices=args.graph_vertices, cubic_graph_vertices=args.cubic_graph_vertices, face_curvature=args.face_curvature)
@@ -379,6 +382,8 @@ def main(argv=None):
                           accepted_steps=len(solver.history),
                           solver_time_s=solver.time * (scales.length_m / scales.velocity_m_s),
                           samples=samples)
+    if args.viscous_bound_iterations:
+        report["viscous_bound_iterations"] = args.viscous_bound_iterations
     if args.pressure_scales:
         report["pressure_scales"] = hysing_pressure_scales(solver)
     if args.reference_quantities:

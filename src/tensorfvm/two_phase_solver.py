@@ -293,6 +293,9 @@ class TwoPhaseConfig:
     #: Integrate each phase in the swept face strip using its own half-plane.
     plic_direct_phase_flux: bool = False
 
+    # Positive diagonal rescalings of the explicit full-stress row bound.
+    viscous_bound_iterations: int = 0
+
     @property
     def uses_plic_momentum(self):
         return self.momentum_advection_scheme in ("plic_mass", "plic_fct", "plic_unsplit_fct", "plic_bounded_fct", "plic_material_fct")
@@ -308,6 +311,10 @@ class TwoPhaseConfig:
             raise ValueError("viscous_theta must be in [0.5, 1] and requires implicit stress when below 1")
         if self.viscous_sdirk2 and (not self.implicit_viscous_stress or self.viscous_theta != 1.):
             raise ValueError("viscous_sdirk2 requires implicit stress and is an alternative to theta weighting")
+        if type(self.viscous_bound_iterations) is not int or self.viscous_bound_iterations < 0:
+            raise ValueError("viscous_bound_iterations must be a nonnegative integer")
+        if self.viscous_bound_iterations and not self.conservative_viscous_stress:
+            raise ValueError("viscous_bound_iterations requires conservative_viscous_stress")
         if self.implicit_viscous_stress and not self.conservative_viscous_stress:
             raise ValueError("implicit_viscous_stress requires conservative_viscous_stress")
         if self.free_slip_lids and not self.hysing_walls:
@@ -1437,8 +1444,37 @@ class TwoPhaseSolver:
         adjacent_x = shear_mu[1:-1, 1:] + shear_mu[1:-1, :-1]
         row_u = (4*mu_x/self.dx**2 + 2*adjacent_y*(1/self.dy**2 + 1/(self.dx*self.dy)))
         row_v = (4*mu_y/self.dy**2 + 2*adjacent_x*(1/self.dx**2 + 1/(self.dx*self.dy)))
-        return max((2*row_u/(rho[:, :-1] + rho[:, 1:])).max().item(),
-                   (2*row_v/(rho[:-1] + rho[1:])).max().item())
+        mass_u = (rho[:, :-1] + rho[:, 1:]) / 2
+        mass_v = (rho[:-1] + rho[1:]) / 2
+        bound = max((row_u / mass_u).max().item(), (row_v / mass_v).max().item())
+        if not self.tp.viscous_bound_iterations or bound == 0.:
+            return bound
+
+        # For K=B.T W B, C=M^-1 |B|.T W |B| dominates |M^-1 K|
+        # entrywise. For every positive q, max(Cq/q) bounds the spectral
+        # radius by the infinity norm after diagonal similarity scaling.
+        # The normal wall velocities are fixed and have no matrix columns.
+        qu = torch.ones_like(mass_u)
+        qv = torch.ones_like(mass_v)
+        for _ in range(self.tp.viscous_bound_iterations):
+            u = torch.nn.functional.pad(qu, (1,1))
+            v = torch.nn.functional.pad(qv, (0,0,1,1))
+            xx = 2*normal_x*(u[:,1:] + u[:,:-1]) / self.dx**2
+            yy = 2*normal_y*(v[1:] + v[:-1]) / self.dy**2
+            shear = vertex*((qu[1:] + qu[:-1])/self.dy + (qv[:,1:] + qv[:,:-1])/self.dx)
+            u_shear = torch.cat((2*lids[:1]*qu[:1]/self.dy, shear,
+                                 2*lids[1:]*qu[-1:]/self.dy))
+            v_shear = torch.nn.functional.pad(shear, (1,1))
+            ru = (xx[:,1:] + xx[:,:-1] + (u_shear[1:] + u_shear[:-1])/self.dy) / mass_u
+            rv = (yy[1:] + yy[:-1] + (v_shear[:,1:] + v_shear[:,:-1])/self.dx) / mass_v
+            bound = min(bound, max((ru / qu).max().item(), (rv / qv).max().item()))
+            scale = torch.maximum(ru.max(), rv.max())
+            if scale == 0.:
+                return 0.
+            # Keep zero-viscosity faces in the positive scaling domain.
+            qu = (ru / scale).clamp_min(torch.finfo(ru.dtype).eps)
+            qv = (rv / scale).clamp_min(torch.finfo(rv.dtype).eps)
+        return bound
 
     def _hysing_stresses(self, u, v, viscosities=None):
         """Normal stresses at cell centres and shear stress at vertices."""
