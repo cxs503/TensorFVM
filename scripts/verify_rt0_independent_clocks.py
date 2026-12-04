@@ -55,7 +55,9 @@ def phase_pressure_residuals(error, alpha_si, alpha_converted, dx, dy):
 
 
 def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_unit=1., velocity_unit=1.,
-        face_curvature="height_parabola", canonical_material_units=False, case=2, pressure_gauge=False, pressure_regions=False, complementary_split_flux=False, direct_phase_flux=False):
+        face_curvature="height_parabola", canonical_material_units=False, case=2, pressure_gauge=False, pressure_regions=False, complementary_split_flux=False, direct_phase_flux=False, stable_step_fraction=1.):
+    if not 0. < stable_step_fraction <= 1.:
+        raise ValueError("stable step fraction must lie in (0, 1]")
     if case not in (1, 2):
         raise ValueError("expected Hysing case 1 or 2")
     if not math.isfinite(duration) or duration <= 0:
@@ -83,7 +85,7 @@ def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_un
             )
         times = []
         while solver.time < end:
-            solver.step(min(solver.stable_time_step(), end - solver.time))
+            solver.step(min(stable_step_fraction * solver.stable_time_step(), end - solver.time))
             times.append(solver.time * time_unit)
         return solver, times
 
@@ -103,6 +105,8 @@ def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_un
         final_pressure_difference_Pa=(si.p - (density_unit * velocity_unit**2) * converted.p).abs().max().item(),
     )
 
+    if stable_step_fraction != 1.:
+        result["stable_step_fraction"] = stable_step_fraction
     if pressure_gauge or pressure_regions:
         error = si.p - density_unit * velocity_unit**2 * converted.p
         if pressure_gauge:
@@ -127,6 +131,8 @@ def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_un
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--stable-step-fraction", type=float, default=1.,
+                        help="multiply each trajectory's own stable step before truncating at its endpoint")
     parser.add_argument("--case", type=int, choices=(1,2), default=2)
     parser.add_argument("--cells", type=int, required=True)
     parser.add_argument("--duration", type=float, required=True)
@@ -149,13 +155,14 @@ if __name__ == "__main__":
     result = run(args.cells, args.duration, args.density_unit, args.model, length_unit=args.length_unit,
                  velocity_unit=args.velocity_unit, face_curvature=args.face_curvature,
                  canonical_material_units=args.canonical_material_units, case=args.case, pressure_gauge=args.pressure_gauge,
-                 pressure_regions=args.pressure_regions, complementary_split_flux=args.complementary_split_flux, direct_phase_flux=args.direct_phase_flux)
+                 pressure_regions=args.pressure_regions, complementary_split_flux=args.complementary_split_flux, direct_phase_flux=args.direct_phase_flux, stable_step_fraction=args.stable_step_fraction)
     if args.check_against:
         archive = json.loads(args.check_against.read_text())
         keys = ("model", "duration_s", "density_unit_kg_m3", "cells_per_diameter")
         rows = [row for row in archive if all(row[k] == result[k] for k in keys)
                 and ("pressure_regions" in row) == args.pressure_regions
                 and ("pressure_gauge" in row) == args.pressure_gauge
+                and row.get("stable_step_fraction", 1.) == args.stable_step_fraction
                 and row.get("direct_phase_flux", False) == args.direct_phase_flux
                 and row.get("complementary_split_flux", False) == args.complementary_split_flux
                 and row.get("case", 2) == args.case
