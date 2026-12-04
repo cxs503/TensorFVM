@@ -95,9 +95,12 @@ class CapillaryWorkTrial(RT0PressureTrial):
 class CanonicalCapillaryWorkTrial(CapillaryWorkTrial):
     """Assemble the explicit benchmark in a fixed density unit of 1 kg/m³."""
 
-    def __init__(self, *args, materials_si, scales, **kwargs):
+    def __init__(self, *args, materials_si, scales, si_step_estimator=False, **kwargs):
         super().__init__(*args, **kwargs)
         self._density_unit = scales.density_kg_m3
+        self._scales = scales
+        self._materials_si = copy(materials_si)
+        self._si_step_estimator = si_step_estimator
         self._input_materials = copy(self.props)
         self._canonical_materials = TwoPhaseProperties(
             materials_si.rho_liquid, materials_si.rho_gas,
@@ -107,14 +110,20 @@ class CanonicalCapillaryWorkTrial(CapillaryWorkTrial):
             materials_si.surface_tension,
         )
 
-    def _assembly_materials(self):
+    def _assembly_materials(self, *, physical=False):
         # Take the original coefficients from Table I without a round trip
         # through the caller's density unit. Honour edits to public properties.
-        result = copy(self._canonical_materials)
+        result = copy(self._materials_si if physical else self._canonical_materials)
+        units = self._scales
         for key in ("rho_gas", "rho_liquid", "mu_gas", "mu_liquid", "sigma"):
             value = getattr(self.props, key)
             if value != getattr(self._input_materials, key):
-                setattr(result, key, value * self._density_unit)
+                scale = self._density_unit
+                if physical and key in ("mu_gas", "mu_liquid"):
+                    scale *= units.length_m * units.velocity_m_s
+                elif physical and key == "sigma":
+                    scale *= units.length_m * units.velocity_m_s**2
+                setattr(result, key, value * scale)
         result.surface_tension = self.props.surface_tension
         return result
 
@@ -123,9 +132,20 @@ class CanonicalCapillaryWorkTrial(CapillaryWorkTrial):
 
     def stable_time_step(self, cfl=0.4, capillary_safety=0.5, viscous_safety=0.25):
         clock = copy(self)
-        clock.props = self._assembly_materials()
+        clock.props = self._assembly_materials(physical=self._si_step_estimator)
+        time_unit = 1.
+        if self._si_step_estimator:
+            units = self._scales
+            time_unit = units.length_m / units.velocity_m_s
+            clock.dx = self.dx * units.length_m
+            clock.dy = self.dy * units.length_m
+            clock.u = self.u * units.velocity_m_s
+            clock.v = self.v * units.velocity_m_s
+            clock.tp = copy(self.tp)
+            clock.tp.gravity = self.tp.gravity * units.velocity_m_s**2 / units.length_m
         clock._update_properties()
-        return TwoPhaseSolver.stable_time_step(clock, cfl, capillary_safety, viscous_safety)
+        dt = TwoPhaseSolver.stable_time_step(clock, cfl, capillary_safety, viscous_safety)
+        return dt / time_unit
 
     def _projection_step(self, dt):
         public = self.props
@@ -263,7 +283,7 @@ def with_pressure_refinement(factory, formulation, refinement):
 
 
 def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None, symmetric_ordering=False, planar_viscous_stress=False,
-                           canonical_material_units=False, viscous_bound_iterations=0, formulation="rt0_specific_clock", transport_reconstruction="youngs", complementary_split_flux=False, direct_phase_flux=False,
+                           canonical_material_units=False, viscous_bound_iterations=0, si_step_estimator=False, formulation="rt0_specific_clock", transport_reconstruction="youngs", complementary_split_flux=False, direct_phase_flux=False,
                            pressure_refinement=None, fourth_order_jump=False, smooth_jump=False, parent_viscosity=False, pressure_aligned_stress=False, graph_vertices=False, cubic_graph_vertices=False, face_curvature="height_parabola"):
     """Construct the verified CPU Hysing configuration in SI or supplied computational units.
 
@@ -292,6 +312,8 @@ def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None,
     """
     if formulation == "rt0_matched_specific_jump" and face_curvature != "height_parabola":
         raise ValueError("face curvature requires a continuum-surface-force formulation")
+    if si_step_estimator and (formulation != "rt0_capillary" or not canonical_material_units):
+        raise ValueError("SI step estimation requires rt0_capillary with canonical material units")
     relative = formulation in SPECIFIC_CLOCK_MODELS
     if not relative and formulation not in RT0_PRESSURE_TRIALS:
         raise ValueError(f"unknown Hysing RT0 formulation {formulation!r}")
@@ -304,6 +326,8 @@ def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None,
     factory = SpecificClockTrial if relative else RT0_PRESSURE_TRIALS[formulation]
     if canonical_material_units:
         canonical = CanonicalMaterialTrial if relative else CanonicalCapillaryWorkTrial
+        if si_step_estimator:
+            canonical = partial(canonical, si_step_estimator=True)
         factory = partial(canonical, materials_si=hysing_si_materials(case_number),
                           scales=unit_scales or HysingUnitScales(1., 1., 1.))
     if formulation in ("rt0_matched_specific_clock", "rt0_matched_specific_jump"):
@@ -359,6 +383,8 @@ def main(argv=None):
     parser.add_argument("--planar-viscous-stress", action="store_true", help="reconstruct planar traction viscosities")
     parser.add_argument("--canonical-material-units", action="store_true",
                         help="form specific coefficients directly from the published SI materials")
+    parser.add_argument("--si-step-estimator", action="store_true",
+                        help="evaluate the canonical explicit capillary step estimate in SI")
     parser.add_argument("--viscous-bound-iterations", type=int, default=0,
                         help="positive diagonal rescalings of the explicit viscous step bound")
     parser.add_argument("--density-unit", type=float, default=1.)
@@ -367,11 +393,14 @@ def main(argv=None):
         parser.error("use at least four cells per diameter and an end time in [0, 3] s")
     if args.formulation not in SPECIFIC_CLOCK_MODELS and (args.planar_viscous_stress or (args.canonical_material_units and args.formulation != "rt0_capillary")):
         parser.error("these options require a specific-clock formulation; rt0_capillary also supports --canonical-material-units")
+    if args.si_step_estimator and (args.formulation != "rt0_capillary" or not args.canonical_material_units):
+        parser.error("--si-step-estimator requires --formulation rt0_capillary and --canonical-material-units")
     scales = HysingUnitScales(args.length_unit, args.velocity_unit, args.density_unit)
     raw = args.reference.read_bytes()
     reference = json.loads(raw)
     solver = make_hysing_rt0_solver(args.case, args.cpd, unit_scales=scales, symmetric_ordering=args.symmetric_ordering,
                                     planar_viscous_stress=args.planar_viscous_stress, viscous_bound_iterations=args.viscous_bound_iterations,
+                                    si_step_estimator=args.si_step_estimator,
                                     canonical_material_units=args.canonical_material_units, formulation=args.formulation,
                                     transport_reconstruction=args.transport_reconstruction, complementary_split_flux=args.complementary_split_flux, direct_phase_flux=args.direct_phase_flux, pressure_refinement=args.pressure_refinement,
                                     fourth_order_jump=args.fourth_order_jump, smooth_jump=args.smooth_jump, parent_viscosity=args.parent_viscosity, pressure_aligned_stress=args.pressure_aligned_stress, graph_vertices=args.graph_vertices, cubic_graph_vertices=args.cubic_graph_vertices, face_curvature=args.face_curvature)
@@ -382,6 +411,8 @@ def main(argv=None):
                           accepted_steps=len(solver.history),
                           solver_time_s=solver.time * (scales.length_m / scales.velocity_m_s),
                           samples=samples)
+    if args.si_step_estimator:
+        report["si_step_estimator"] = True
     if args.viscous_bound_iterations:
         report["viscous_bound_iterations"] = args.viscous_bound_iterations
     if args.pressure_scales:
