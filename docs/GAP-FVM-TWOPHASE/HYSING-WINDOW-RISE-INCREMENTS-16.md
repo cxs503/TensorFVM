@@ -35,3 +35,5 @@ d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
 python scripts/verify_hysing_window_rise_increments.py ff-angular/src/assets/files/bubble2 "$d/rt0_capillary_resolved_face_history_16.json" --check-against "$d/case2_window_rise_increments_16.json"
 python -m pytest -q tests/test_hysing_window_rise_increments.py tests/test_hysing_rise_speed_budget.py
 ```
+
+[将速度场增量分到预测与投影步骤](HYSING-RISE-PROJECTION-INCREMENTS-16.md)
