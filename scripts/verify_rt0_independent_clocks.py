@@ -11,11 +11,11 @@ from tensorfvm.twophase_gap.hysing_standard import HysingUnitScales, make_hysing
 
 
 def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_unit=1., velocity_unit=1.,
-        face_curvature="height_parabola"):
+        face_curvature="height_parabola", canonical_material_units=False):
     if not math.isfinite(duration) or duration <= 0:
         raise ValueError("duration must be finite and positive")
 
-    if face_curvature != "height_parabola" and model != "rt0_capillary":
+    if (face_curvature != "height_parabola" or canonical_material_units) and model != "rt0_capillary":
         raise ValueError("this curvature comparison requires rt0_capillary")
 
     def solve(scale):
@@ -23,7 +23,7 @@ def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_un
         end = duration / time_unit
         if model == "rt0_capillary":
             solver = make_hysing_rt0_solver(2, cells, unit_scales=scale, formulation=model,
-                                             face_curvature=face_curvature)
+                                             face_curvature=face_curvature, canonical_material_units=canonical_material_units)
         elif model in ("rt0_specific_clock", "rt0_planar_stokes"):
             solver = make_hysing_rt0_solver(2, cells, unit_scales=scale, planar_viscous_stress=model=="rt0_planar_stokes")
         else:
@@ -54,6 +54,8 @@ def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_un
         final_pressure_difference_Pa=(si.p - (density_unit * velocity_unit**2) * converted.p).abs().max().item(),
     )
 
+    if canonical_material_units:
+        result["canonical_material_units"] = True
     if face_curvature != "height_parabola":
         result["face_curvature"] = face_curvature
     if length_unit != 1. or velocity_unit != 1.:
@@ -71,16 +73,19 @@ if __name__ == "__main__":
     parser.add_argument("--density-unit", type=float, required=True)
     parser.add_argument("--model", choices=("rt0_capillary", "rt0_stokes", "rt0_specific_stokes", "rt0_specific_clock", "rt0_planar_stokes"),
                         default="rt0_specific_stokes")
+    parser.add_argument("--canonical-material-units", action="store_true", help="use the published explicit RT0 material coefficients")
     parser.add_argument("--face-curvature", choices=("height_parabola", "height_circular", "height_circular_extended", "height_circular_fitted_extension"),
                         default="height_parabola")
     parser.add_argument("--check-against", type=Path)
     args = parser.parse_args()
     result = run(args.cells, args.duration, args.density_unit, args.model, length_unit=args.length_unit,
-                 velocity_unit=args.velocity_unit, face_curvature=args.face_curvature)
+                 velocity_unit=args.velocity_unit, face_curvature=args.face_curvature,
+                 canonical_material_units=args.canonical_material_units)
     if args.check_against:
         archive = json.loads(args.check_against.read_text())
         keys = ("model", "duration_s", "density_unit_kg_m3", "cells_per_diameter")
         rows = [row for row in archive if all(row[k] == result[k] for k in keys)
+                and row.get("canonical_material_units", False) == args.canonical_material_units
                 and row.get("face_curvature", "height_parabola") == args.face_curvature
                 and row.get("length_unit_m", 1.) == args.length_unit
                 and row.get("velocity_unit_m_s", 1.) == args.velocity_unit]

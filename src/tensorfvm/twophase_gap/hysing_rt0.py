@@ -90,6 +90,55 @@ class CapillaryWorkTrial(RT0PressureTrial):
         return None, None
 
 
+class CanonicalCapillaryWorkTrial(CapillaryWorkTrial):
+    """Assemble the explicit benchmark in a fixed density unit of 1 kg/m³."""
+
+    def __init__(self, *args, materials_si, scales, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._density_unit = scales.density_kg_m3
+        self._input_materials = copy(self.props)
+        self._canonical_materials = TwoPhaseProperties(
+            materials_si.rho_liquid, materials_si.rho_gas,
+            materials_si.mu_liquid / (scales.length_m * scales.velocity_m_s),
+            materials_si.mu_gas / (scales.length_m * scales.velocity_m_s),
+            materials_si.sigma / (scales.length_m * scales.velocity_m_s**2),
+            materials_si.surface_tension,
+        )
+
+    def _assembly_materials(self):
+        # Take the original coefficients from Table I without a round trip
+        # through the caller's density unit. Honour edits to public properties.
+        result = copy(self._canonical_materials)
+        for key in ("rho_gas", "rho_liquid", "mu_gas", "mu_liquid", "sigma"):
+            value = getattr(self.props, key)
+            if value != getattr(self._input_materials, key):
+                setattr(result, key, value * self._density_unit)
+        result.surface_tension = self.props.surface_tension
+        return result
+
+    def _material_transport_densities(self):
+        return self.props.rho_gas, self.props.rho_liquid
+
+    def stable_time_step(self, cfl=0.4, capillary_safety=0.5, viscous_safety=0.25):
+        clock = copy(self)
+        clock.props = self._assembly_materials()
+        clock._update_properties()
+        return TwoPhaseSolver.stable_time_step(clock, cfl, capillary_safety, viscous_safety)
+
+    def _projection_step(self, dt):
+        public = self.props
+        self.props = self._assembly_materials()
+        try:
+            # Material transport updates density and viscosity from the newly
+            # advected fraction before explicit stress and total-pressure work.
+            result = super()._projection_step(dt)
+            self.p = self.p / self._density_unit
+            return result
+        finally:
+            self.props = public
+            self._update_properties()
+
+
 class ImplicitStressWorkTrial(CapillaryWorkTrial):
     """Advance viscous stress in the RT0 projection using the original step controller."""
 
@@ -223,6 +272,8 @@ def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None,
     stresses, capillary work and step estimates. Use hysing_unit_scales to
     convert the resulting computational fields to physical quantities. Set
     canonical_material_units to form specific coefficients directly from SI.
+    With rt0_capillary this option instead assembles explicit stress, material
+    transport and surface work in a fixed density unit before restoring pressure.
     rt0_subcells2 uses a 2-by-2 refined pressure grid and a capillary velocity
     increment. rt0_capillary and rt0_matched_capillary apply capillary face work
     with ELVIRA and transport-matched pressure normals respectively. These
@@ -244,13 +295,14 @@ def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None,
         raise ValueError(f"unknown Hysing RT0 formulation {formulation!r}")
     if pressure_aligned_stress:
         planar_viscous_stress = True
-    if not relative and (canonical_material_units or planar_viscous_stress):
-        raise ValueError("canonical material units and planar viscous stress require rt0_specific_clock, rt0_matched_specific_clock or rt0_matched_specific_jump")
+    if not relative and (planar_viscous_stress or (canonical_material_units and formulation != "rt0_capillary")):
+        raise ValueError("these options require rt0_specific_clock or a matched specific formulation; rt0_capillary also supports canonical material units")
     if parent_viscosity and (not relative or planar_viscous_stress):
         raise ValueError("parent viscosity requires the mixture viscous stress")
     factory = SpecificClockTrial if relative else RT0_PRESSURE_TRIALS[formulation]
     if canonical_material_units:
-        factory = partial(CanonicalMaterialTrial, materials_si=hysing_si_materials(case_number),
+        canonical = CanonicalMaterialTrial if relative else CanonicalCapillaryWorkTrial
+        factory = partial(canonical, materials_si=hysing_si_materials(case_number),
                           scales=unit_scales or HysingUnitScales(1., 1., 1.))
     if formulation in ("rt0_matched_specific_clock", "rt0_matched_specific_jump"):
         factory = partial(factory, match_transport_normal=True, interface_traction=formulation == "rt0_matched_specific_jump")
@@ -301,8 +353,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.cpd < 4 or not 0. <= args.end <= 3.:
         parser.error("use at least four cells per diameter and an end time in [0, 3] s")
-    if args.formulation not in SPECIFIC_CLOCK_MODELS and (args.planar_viscous_stress or args.canonical_material_units):
-        parser.error("--planar-viscous-stress and --canonical-material-units require rt0_specific_clock, rt0_matched_specific_clock or rt0_matched_specific_jump")
+    if args.formulation not in SPECIFIC_CLOCK_MODELS and (args.planar_viscous_stress or (args.canonical_material_units and args.formulation != "rt0_capillary")):
+        parser.error("these options require a specific-clock formulation; rt0_capillary also supports --canonical-material-units")
     scales = HysingUnitScales(args.length_unit, args.velocity_unit, args.density_unit)
     raw = args.reference.read_bytes()
     reference = json.loads(raw)
