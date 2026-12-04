@@ -20,7 +20,7 @@ def main(argv=None):
     )
     parser.add_argument(
         "--curvature",
-        choices=("divergence", "height_function", "adaptive_height", "height_fourth", "height_circular", "height_circular_extended", "height_circular_fitted_extension", "height_circular_resolved_extension", "height_circular_length_extension", "height_circular_angular_extension", "height_circular_local_length_extension", "height_circular_length_weighted_frame_extension", "height_circular_weighted_frame_extension", "height_circular_opposite_extension",
+        choices=("divergence", "height_function", "adaptive_height", "height_fourth", "height_circular", "height_circular_extended", "height_circular_fitted_extension", "height_circular_resolved_extension", "height_circular_length_extension", "height_circular_angular_extension", "height_circular_local_length_extension", "height_circular_length_weighted_frame_extension", "height_circular_facet_midpoint_extension", "height_circular_weighted_frame_extension", "height_circular_opposite_extension",
                  "height_facet", "facet_normal", "oriented_facet", "component_facet", "graph_height", "graph_variational"),
         default="divergence",
         help="curvature used in the balanced surface-tension force",
