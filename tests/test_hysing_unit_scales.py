@@ -158,3 +158,13 @@ def test_measured_rise_groups_follow_velocity_and_active_forces():
         values = hysing_rise_groups(no_tension, .14)
         assert values["weber"] is None and values["capillary"] is None
         assert values["reynolds"] == pytest.approx(7.)
+
+
+def test_weber_duration_counts_both_signs_and_clips_time():
+    from scripts.verify_hysing_weber_history import measure
+
+    # u goes from -2 to +2 in the first second and stays at +2 for another.
+    result = measure([-1, 0, 1, 3], [-2, -2, 2, 2], duration=2., coefficient=1., thresholds=(1., 4.))
+    assert result["weber_time_integral_s"] == pytest.approx(4/3 + 4)
+    assert result["seconds_strictly_above"] == pytest.approx({"1": 1.5, "4": 0.})
+    assert result["first_entry_last_exit_s"] == {"1": [0., 2.], "4": None}
