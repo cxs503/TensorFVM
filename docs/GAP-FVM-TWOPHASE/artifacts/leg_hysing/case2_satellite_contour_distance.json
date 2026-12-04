@@ -1,0 +1,284 @@
+{
+  "reference_hashes": {
+    "TP2D": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "FreeLIFE": {
+      "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+      "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+    },
+    "MooNMD": {
+      "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+      "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+    }
+  },
+  "native_reference_controls": {
+    "TP2D": {
+      "left": {
+        "minimum_interval_mm": [
+          0.0,
+          1.9310702725761074e-11
+        ],
+        "directed_hausdorff_interval_mm": [
+          0.0,
+          0.009999981056703135
+        ],
+        "arc_mean_mm": 1.7832966459958118e-14,
+        "arc_mean_bound_mm": 0.004999990537978309
+      },
+      "right": {
+        "minimum_interval_mm": [
+          0.0,
+          1.9310702725761074e-11
+        ],
+        "directed_hausdorff_interval_mm": [
+          0.0,
+          0.00999970165096723
+        ],
+        "arc_mean_mm": 2.7364263348829375e-14,
+        "arc_mean_bound_mm": 0.004999850835099719
+      }
+    },
+    "FreeLIFE": {
+      "left": {
+        "minimum_interval_mm": [
+          0.0,
+          0.0027400626772379638
+        ],
+        "directed_hausdorff_interval_mm": [
+          21.287662778380483,
+          21.29766275945624
+        ],
+        "arc_mean_mm": 9.900532722886515,
+        "arc_mean_bound_mm": 0.0049999905378769575
+      },
+      "right": {
+        "minimum_interval_mm": [
+          0.0,
+          0.004100986398376583
+        ],
+        "directed_hausdorff_interval_mm": [
+          19.272410942096062,
+          19.28241064376606
+        ],
+        "arc_mean_mm": 9.832165848607033,
+        "arc_mean_bound_mm": 0.004999850834998367
+      }
+    },
+    "MooNMD": {
+      "left": {
+        "minimum_interval_mm": [
+          23.8956183340709,
+          23.905618315146807
+        ],
+        "directed_hausdorff_interval_mm": [
+          59.13663884425106,
+          59.14663882532698
+        ],
+        "arc_mean_mm": 43.217035485337234,
+        "arc_mean_bound_mm": 0.004999990537955288
+      },
+      "right": {
+        "minimum_interval_mm": [
+          24.079434791799997,
+          24.08943449347015
+        ],
+        "directed_hausdorff_interval_mm": [
+          59.03727602611093,
+          59.04727572778109
+        ],
+        "arc_mean_mm": 43.241631271458715,
+        "arc_mean_bound_mm": 0.004999850835076698
+      }
+    }
+  },
+  "grids": [
+    {
+      "cells": 24,
+      "field": "rasterized_TP2D",
+      "contour_count": 3,
+      "distances": {
+        "left": {
+          "minimum_interval_mm": [
+            0.0,
+            0.0013638577266874236
+          ],
+          "directed_hausdorff_interval_mm": [
+            13.018159064405685,
+            13.02815904548159
+          ],
+          "arc_mean_mm": 5.12711971377385,
+          "arc_mean_bound_mm": 0.004999990537951733
+        },
+        "right": {
+          "minimum_interval_mm": [
+            0.0,
+            0.0026165844225645605
+          ],
+          "directed_hausdorff_interval_mm": [
+            12.903408357379734,
+            12.91340805904988
+          ],
+          "arc_mean_mm": 5.096151107053248,
+          "arc_mean_bound_mm": 0.004999850835073142
+        }
+      }
+    },
+    {
+      "cells": 24,
+      "field": "original",
+      "contour_count": 3,
+      "distances": {
+        "left": {
+          "minimum_interval_mm": [
+            0.0,
+            0.0018363665261410392
+          ],
+          "directed_hausdorff_interval_mm": [
+            21.461565843648657,
+            21.47156582472465
+          ],
+          "arc_mean_mm": 9.766585519872097,
+          "arc_mean_bound_mm": 0.004999990537995682
+        },
+        "right": {
+          "minimum_interval_mm": [
+            0.0,
+            0.0013027736869318214
+          ],
+          "directed_hausdorff_interval_mm": [
+            21.455040933073587,
+            21.465040634743822
+          ],
+          "arc_mean_mm": 9.805904184733135,
+          "arc_mean_bound_mm": 0.004999850835117092
+        }
+      }
+    },
+    {
+      "cells": 24,
+      "field": "refined",
+      "contour_count": 3,
+      "distances": {
+        "left": {
+          "minimum_interval_mm": [
+            0.0,
+            0.0006693352299413061
+          ],
+          "directed_hausdorff_interval_mm": [
+            26.576007970403314,
+            26.586007951479306
+          ],
+          "arc_mean_mm": 12.587486474681983,
+          "arc_mean_bound_mm": 0.004999990537995258
+        },
+        "right": {
+          "minimum_interval_mm": [
+            0.0,
+            0.0030452635329683096
+          ],
+          "directed_hausdorff_interval_mm": [
+            24.117750145268392,
+            24.127749846938627
+          ],
+          "arc_mean_mm": 11.645811914084033,
+          "arc_mean_bound_mm": 0.004999850835116668
+        }
+      }
+    },
+    {
+      "cells": 32,
+      "field": "rasterized_TP2D",
+      "contour_count": 3,
+      "distances": {
+        "left": {
+          "minimum_interval_mm": [
+            0.0,
+            7.576037273805846e-05
+          ],
+          "directed_hausdorff_interval_mm": [
+            5.18566717890507,
+            5.1956671599810305
+          ],
+          "arc_mean_mm": 1.7645935766627778,
+          "arc_mean_bound_mm": 0.004999990537980705
+        },
+        "right": {
+          "minimum_interval_mm": [
+            0.0,
+            0.00019856534219956257
+          ],
+          "directed_hausdorff_interval_mm": [
+            5.260693208920305,
+            5.270692910590508
+          ],
+          "arc_mean_mm": 1.7486233483488651,
+          "arc_mean_bound_mm": 0.004999850835102114
+        }
+      }
+    },
+    {
+      "cells": 32,
+      "field": "original",
+      "contour_count": 1,
+      "distances": {
+        "left": {
+          "minimum_interval_mm": [
+            313.72263832207057,
+            313.7326383031466
+          ],
+          "directed_hausdorff_interval_mm": [
+            354.98875832291964,
+            354.99875830399566
+          ],
+          "arc_mean_mm": 334.4733966049732,
+          "arc_mean_bound_mm": 0.004999990537967027
+        },
+        "right": {
+          "minimum_interval_mm": [
+            313.82643503231577,
+            313.836434733986
+          ],
+          "directed_hausdorff_interval_mm": [
+            354.9837614168654,
+            354.9937611185356
+          ],
+          "arc_mean_mm": 334.58786444013367,
+          "arc_mean_bound_mm": 0.004999850835088437
+        }
+      }
+    },
+    {
+      "cells": 32,
+      "field": "refined",
+      "contour_count": 2,
+      "distances": {
+        "left": {
+          "minimum_interval_mm": [
+            313.6492203020314,
+            313.6592202831074
+          ],
+          "directed_hausdorff_interval_mm": [
+            354.9150601388686,
+            354.92506011994465
+          ],
+          "arc_mean_mm": 334.3998776957156,
+          "arc_mean_bound_mm": 0.0049999905379668735
+        },
+        "right": {
+          "minimum_interval_mm": [
+            20.37389292105151,
+            20.383892622721692
+          ],
+          "directed_hausdorff_interval_mm": [
+            51.557829723641106,
+            51.567829425311274
+          ],
+          "arc_mean_mm": 38.970446022437635,
+          "arc_mean_bound_mm": 0.0049998508350882825
+        }
+      }
+    }
+  ]
+}
