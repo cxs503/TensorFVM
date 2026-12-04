@@ -831,12 +831,21 @@ def reconstruct(
     alpha: torch.Tensor, dx: float = 1.0, dy: float = 1.0, *, method: str = "youngs",
     plane_tolerance: float = _EPS,
 ) -> tuple[torch.Tensor, torch.Tensor]:
-    """Return normals and offsets. ELVIRA and its iterative LVIRA refinement fit cut volumes in unit-cell coordinates."""
+    """Return unit-cell plane coefficients for the liquid volume fraction.
+
+    The plane uses coordinates (x/dx, y/dy) relative to the cell origin.
+    Divide the two normal components by dx and dy and renormalize to obtain
+    a physical unit normal. ELVIRA and LVIRA fit cell volumes in this same frame.
+    """
+    if not (math.isfinite(dx) and dx > 0 and math.isfinite(dy) and dy > 0):
+        raise ValueError("cell spacings must be finite and positive")
     validate_alpha(alpha, "alpha")
     if method in ("elvira", "lvira"):
         n = _elvira_normal(alpha.to(torch.float64), refine=method == "lvira")
     elif method == "youngs":
-        n = youngs_normal(alpha, dx, dy)
+        # In unit-cell coordinates, the chain-rule factors dx and dy
+        # cancel the physical gradient's inverse spacings componentwise.
+        n = youngs_normal(alpha)
     else:
         raise ValueError(f"unknown PLIC reconstruction {method!r}")
     return n, plane_constant(alpha, n, eps=plane_tolerance)
