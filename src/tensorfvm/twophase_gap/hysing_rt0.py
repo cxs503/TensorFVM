@@ -300,7 +300,7 @@ def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None,
     increment. rt0_capillary and rt0_matched_capillary apply capillary face work
     with ELVIRA and transport-matched pressure normals respectively. These
     three formulations use the original material momentum and explicit stress.
-    transport_reconstruction selects the Youngs, ELVIRA or LVIRA PLIC normal.
+    transport_reconstruction selects Youngs, ELVIRA, LVIRA or the absolute-residual ELVIRA normal.
     The matched formulations use the selected transport normal in pressure geometry.
     rt0_matched_specific_clock combines this geometry with relative material
     momentum, implicit viscous work and liquid-specific timestep coefficients.
@@ -366,7 +366,7 @@ def main(argv=None):
     parser.add_argument("--velocity-unit", type=float, default=1.)
     parser.add_argument("--direct-phase-flux", action="store_true", help="integrate each phase directly for uniform face velocities")
     parser.add_argument("--complementary-split-flux", action="store_true", help="difference gas fluxes in liquid-dominant cells")
-    parser.add_argument("--transport-reconstruction", choices=("youngs", "elvira", "lvira"), default="youngs",
+    parser.add_argument("--transport-reconstruction", choices=("youngs", "elvira", "lvira", "elvira_l1"), default="youngs",
                         help="method used to reconstruct transported phase fractions")
     parser.add_argument("--formulation", choices=(*SPECIFIC_CLOCK_MODELS, *RT0_PRESSURE_TRIALS),
                         default="rt0_specific_clock", help="select a verified trajectory formulation")
