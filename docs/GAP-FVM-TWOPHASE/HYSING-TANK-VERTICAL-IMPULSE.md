@@ -24,3 +24,5 @@ python -m pytest -q tests/test_tank_pressure_load.py tests/test_hysing_pressure_
 ```
 
 [六组轨迹与独立误差](artifacts/leg_hysing/case2_tank_vertical_impulse.json) · [轨迹观测时刻的壁面合力](HYSING-OBSERVED-WALL-LOADS.md)
+
+[用内面质量和压差重算剩余项](HYSING-MAC-INTERIOR-VERTICAL-IMPULSE.md)
