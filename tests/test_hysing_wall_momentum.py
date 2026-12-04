@@ -133,7 +133,12 @@ def test_stress_work_and_stable_step_on_heterogeneous_rectangle(harmonic, plic_v
     diffusion = stiffness / (mass.sqrt()[:, None] * mass.sqrt()[None, :])
     eigenvalues = torch.linalg.eigvalsh(diffusion)
     assert eigenvalues.max().item() < 0.
-    assert s._stress_viscous_rate() >= -eigenvalues.min().item()
+    bound = s._stress_viscous_rate()
+    for iterations in (1, 2, 4):
+        s.tp.viscous_bound_iterations = iterations
+        refined = s._stress_viscous_rate()
+        assert -eigenvalues.min().item() <= refined <= bound
+        bound = refined
     assert (1. + s.stable_time_step() * eigenvalues).abs().max().item() <= 1.
 
 
@@ -536,3 +541,23 @@ def test_sdirk2_preserves_vortex_balanced_by_steady_body_force(monkeypatch):
     monkeypatch.setattr(TwoPhaseSolver, "_csf_face_forces", manufactured_load)
     result = decay(n, 1, sdirk2=True)
     assert abs(result["measured_amplitude"] - 1.) < 1.e-9
+
+
+@pytest.mark.parametrize("iterations", [-1, True, 1.5])
+def test_viscous_bound_iterations_require_nonnegative_integer(iterations):
+    with pytest.raises(ValueError, match="viscous_bound_iterations"):
+        TwoPhaseConfig(viscous_bound_iterations=iterations)
+
+
+def test_weighted_viscous_bound_with_inviscid_faces():
+    s = sealed_solver(8, conservative_viscous_stress=True, free_slip_lids=True)
+    s.props.mu_gas = 0.
+    alpha = torch.zeros_like(s.alpha)
+    s.tp.viscous_bound_iterations = 4
+    s.set_alpha(alpha)
+    assert s._stress_viscous_rate() == 0.
+    alpha[:4] = 1.
+    s.set_alpha(alpha)
+    refined = s._stress_viscous_rate()
+    s.tp.viscous_bound_iterations = 0
+    assert 0. < refined <= s._stress_viscous_rate()

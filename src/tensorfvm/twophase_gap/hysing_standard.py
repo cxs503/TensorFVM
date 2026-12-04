@@ -84,6 +84,7 @@ def make_hysing_solver(
     pressure_face_flux_matvec=False,
     advect_material_slip=False,
     pressure_link_energy_bound=None,
+    viscous_bound_iterations=0,
 ):
     """Initialize Hysing Case 1 or 2 at rest on a sealed rectangular MAC grid.
 
@@ -139,6 +140,7 @@ def make_hysing_solver(
         sealed_pressure_gauge=True,
         hysing_walls=True,
         conservative_viscous_stress=conservative_stress,
+        viscous_bound_iterations=viscous_bound_iterations,
         implicit_viscous_stress=implicit_viscous_stress,
         viscous_theta=viscous_theta,
         viscous_sdirk2=viscous_sdirk2,
