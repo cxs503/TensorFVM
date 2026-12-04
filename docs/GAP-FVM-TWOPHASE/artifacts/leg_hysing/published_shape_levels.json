@@ -1,0 +1,144 @@
+{
+  "reference_source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "history": "case2_transport_youngs_history_48.json",
+  "history_sha256": "f4902b3c23cf1b94e58a176fd803341884d69850d3b63423febae183f21eadf2",
+  "cells_per_diameter": 48,
+  "skirt_cut_m": 0.8125,
+  "groups": {
+    "TP2D": [
+      {
+        "level": 4,
+        "components": 3,
+        "sha256": "e01e01a5a4f79c71c0557bccfdbaf23b6baa0a6baef5bf2566e33dfcd4e3e649",
+        "full": {
+          "gas_cm2": 1960.1204429776371,
+          "solver_difference_cm2": 282.66246012677686
+        },
+        "skirt": {
+          "gas_cm2": 87.4366072228316,
+          "solver_difference_cm2": 88.520707903203
+        }
+      },
+      {
+        "level": 5,
+        "components": 3,
+        "sha256": "0e969a21f262d8ba4065c2ce48898568efcdf1445823e41bd6420ed69c367bbc",
+        "full": {
+          "gas_cm2": 1962.6697851804074,
+          "solver_difference_cm2": 131.85700837019033,
+          "previous_level_difference_cm2": 205.26386148707098
+        },
+        "skirt": {
+          "gas_cm2": 44.02977741058289,
+          "solver_difference_cm2": 45.37042723969943,
+          "previous_level_difference_cm2": 49.91285839495648
+        }
+      },
+      {
+        "level": 6,
+        "components": 3,
+        "sha256": "070b477b57b38b5251860f0521dac748571dc0029d5f99cedd5ba2469f486e7a",
+        "full": {
+          "gas_cm2": 1963.292926815977,
+          "solver_difference_cm2": 98.88404992874355,
+          "previous_level_difference_cm2": 50.82520471628364
+        },
+        "skirt": {
+          "gas_cm2": 25.728649678044427,
+          "solver_difference_cm2": 27.070737474546675,
+          "previous_level_difference_cm2": 21.036973084078166
+        }
+      },
+      {
+        "level": 7,
+        "components": 6,
+        "sha256": "4d892a83911e79b917f7edea07efef2f66cdbbe007d9c033a47a4f1fe29bf478",
+        "full": {
+          "gas_cm2": 1963.4437364173154,
+          "solver_difference_cm2": 92.23646601740076,
+          "previous_level_difference_cm2": 21.721195071462503
+        },
+        "skirt": {
+          "gas_cm2": 17.99667252092394,
+          "solver_difference_cm2": 19.3257925470695,
+          "previous_level_difference_cm2": 10.784926397436754
+        }
+      },
+      {
+        "level": 8,
+        "components": 6,
+        "sha256": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4",
+        "full": {
+          "gas_cm2": 1963.4825731267345,
+          "solver_difference_cm2": 106.43985577764859,
+          "previous_level_difference_cm2": 40.53796694259703
+        },
+        "skirt": {
+          "gas_cm2": 22.05249617456591,
+          "solver_difference_cm2": 23.394583971068162,
+          "previous_level_difference_cm2": 24.905086557165056
+        }
+      }
+    ],
+    "FreeLIFE": [
+      {
+        "level": 1,
+        "components": 3,
+        "sha256": "9138e75d0edb07f4a15a49f9b3fc693310ce043b1c258868c8d84497c38e83de",
+        "full": {
+          "gas_cm2": 1961.6923926555266,
+          "solver_difference_cm2": 521.8145925020079
+        },
+        "skirt": {
+          "gas_cm2": 181.74521780061602,
+          "solver_difference_cm2": 183.05165046062746
+        }
+      },
+      {
+        "level": 2,
+        "components": 7,
+        "sha256": "106e02f152339071fcf6ea13d92b120fbd08a80938309a065f3419e8951249f3",
+        "full": {
+          "gas_cm2": 1962.8128882692854,
+          "solver_difference_cm2": 255.77830451406325,
+          "previous_level_difference_cm2": 336.4432702650523
+        },
+        "skirt": {
+          "gas_cm2": 103.0217166282307,
+          "solver_difference_cm2": 104.1058173086022,
+          "previous_level_difference_cm2": 91.14215725255706
+        }
+      },
+      {
+        "level": 3,
+        "components": 4,
+        "sha256": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba",
+        "full": {
+          "gas_cm2": 1963.5390834000996,
+          "solver_difference_cm2": 155.33150973424281,
+          "previous_level_difference_cm2": 152.27498922931048
+        },
+        "skirt": {
+          "gas_cm2": 51.90649382857681,
+          "solver_difference_cm2": 53.026249645438114,
+          "previous_level_difference_cm2": 70.78664790976396
+        }
+      }
+    ],
+    "MooNMD": [
+      {
+        "level": 4,
+        "components": 1,
+        "sha256": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1",
+        "full": {
+          "gas_cm2": 1961.8245577049909,
+          "solver_difference_cm2": 138.37992045279913
+        },
+        "skirt": {
+          "gas_cm2": 22.030720687109273,
+          "solver_difference_cm2": 23.372808483611653
+        }
+      }
+    ]
+  }
+}
