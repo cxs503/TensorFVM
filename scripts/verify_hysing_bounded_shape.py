@@ -10,7 +10,7 @@ from scripts.verify_hysing_pressure_link_history import run
 from tensorfvm.twophase_gap.hysing_rt0 import with_jump_curvature, with_pressure_refinement
 
 
-def measure(directory, cells, model, *, case=2, relative_momentum=False, transport_reconstruction="youngs", observation_reconstruction=None,
+def measure(directory, cells, model, *, case=2, relative_momentum=False, transport_reconstruction="youngs", observation_reconstruction=None, raw_contours=False,
             compare_shape_reconstructions=False, include_terminal_field=False, time_refinement=None, pressure_refinement=None,
             fourth_order_jump=False, smooth_jump=False, parent_viscosity=False, planar_stress=False, pressure_aligned_stress=False, graph_vertices=False, cubic_graph_vertices=False, face_curvature="height_parabola"):
     if model == "rt0_matched_specific_jump" and face_curvature != "height_parabola":
@@ -29,7 +29,7 @@ def measure(directory, cells, model, *, case=2, relative_momentum=False, transpo
                           pressure_aligned_stress=pressure_aligned_stress)
     history = run(directory, case, cells, None, 3., terminal_shape=True, solver_type=factory, curvature=face_curvature,
                   relative_material_momentum=relative_momentum, transport_reconstruction=transport_reconstruction,
-                  observation_reconstruction=observation_reconstruction,
+                  observation_reconstruction=observation_reconstruction, raw_contours=raw_contours,
                   compare_shape_reconstructions=compare_shape_reconstructions,
                   include_terminal_field=include_terminal_field, time_refinement=time_refinement)
     if pressure_aligned_stress:
@@ -55,6 +55,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path)
     parser.add_argument("--transport-reconstruction", choices=("youngs", "elvira", "lvira"), default="youngs")
+    parser.add_argument("--raw-contours", action="store_true",
+                        help="also measure the unsmoothed half-fraction contour at each accepted step")
     parser.add_argument("--observation-reconstruction", choices=("youngs", "elvira", "lvira", "height_quadratic", "height_clipped"),
                         help="integrate centroid and vertical velocity over each reconstructed gas polygon")
     parser.add_argument("--compare-shape-reconstructions", action="store_true",
@@ -81,7 +83,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     result = measure(args.reference, args.cells, args.model, case=args.case, relative_momentum=args.relative_momentum,
                      transport_reconstruction=args.transport_reconstruction,
-                     observation_reconstruction=args.observation_reconstruction,
+                     observation_reconstruction=args.observation_reconstruction, raw_contours=args.raw_contours,
                      compare_shape_reconstructions=args.compare_shape_reconstructions,
                      include_terminal_field=args.include_terminal_field, time_refinement=args.time_refinement,
                      pressure_refinement=args.pressure_refinement, fourth_order_jump=args.fourth_order_jump, smooth_jump=args.smooth_jump, graph_vertices=args.graph_vertices, cubic_graph_vertices=args.cubic_graph_vertices, parent_viscosity=args.parent_viscosity, planar_stress=args.planar_viscous_stress,
