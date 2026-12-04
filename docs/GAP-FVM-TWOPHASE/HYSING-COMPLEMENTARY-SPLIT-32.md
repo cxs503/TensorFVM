@@ -25,3 +25,5 @@ python scripts/verify_rt0_independent_clocks.py --case 2 --cells 32 --duration 3
 [轨迹](artifacts/leg_hysing/case2_complementary_split_32_history.json) · [外部参考评分](artifacts/leg_hysing/case2_complementary_split_32_score.json) · [独立单位换算](artifacts/leg_hysing/case2_complementary_split_32_units.json) · [两种更新对照](artifacts/leg_hysing/case2_complementary_split_32_comparison.json)
 
 [比较短时跨单位压差对壁面合力的影响](HYSING-TANK-WALL-PRESSURE.md)
+
+[在同一物理终点分相区复算压差](HYSING-COMPLEMENTARY-PHASE-PRESSURE-32.md)
