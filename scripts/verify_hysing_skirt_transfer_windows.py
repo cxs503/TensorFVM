@@ -27,10 +27,21 @@ def transport(ledger, stride, cell_area):
 
 def measure(directory, history):
     model, n = history["model"], history["cpd"]
-    if (model not in ("rt0_capillary", "rt0_matched_capillary") or n < 8 or n % 8
+    graph_model = model == "rt0_matched_specific_jump"
+    if (model not in ("rt0_capillary", "rt0_matched_capillary", "rt0_matched_specific_jump") or n < 8 or n % 8
             or history["case"] != 2 or history.get("mirrored_half")):
         raise ValueError("expected an aligned full-tank Case 2 capillary trajectory")
-    s = make_hysing_solver(2, n, "plic", solver_type=trial_solver(model), exact_disc=True,
+    factory = trial_solver(model)
+    if graph_model:
+        from tensorfvm.twophase_gap.hysing_rt0 import with_jump_curvature, with_pressure_refinement
+        if (history.get("pressure_refinement") != 2 or not history.get("fourth_order_jump")
+                or not history.get("relative_material_momentum")):
+            raise ValueError("expected the five-column relative-momentum trajectory at 2x2 pressure refinement")
+        factory = with_pressure_refinement(factory, model, 2)
+        factory = with_jump_curvature(factory, model, True, history.get("smooth_jump",False),
+                                     history.get("graph_vertices",False))
+    s = make_hysing_solver(2, n, "plic", solver_type=factory, exact_disc=True,
+                           relative_material_momentum=history.get("relative_material_momentum",False),
                            material_momentum=True, conservative_stress=True, harmonic_vertex=True,
                            curvature="height_parabola")
     stride, area = n//8, s.dx*s.dy
@@ -75,7 +86,7 @@ def measure(directory, history):
         expected = shape["union_m2"] + shape["common_m2"] - target
         if abs(float(initial.sum())-expected) > 1.e-12:
             raise ArithmeticError("final inventory differs from the archived polygon comparison")
-    return dict(model=model, cells_per_diameter=n, heights_m=[i/16 for i in range(14)],
+    return dict(model=model, **({"graph_vertices":history.get("graph_vertices",False)} if graph_model else {}), cells_per_diameter=n, heights_m=[i/16 for i in range(14)],
                 reference_files_sha256=hashes, reference_skirt_m2=ref["skirt"]["reference_m2"], windows=windows)
 
 
