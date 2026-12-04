@@ -213,7 +213,7 @@ def with_pressure_refinement(factory, formulation, refinement):
 
 def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None, planar_viscous_stress=False,
                            canonical_material_units=False, formulation="rt0_specific_clock", transport_reconstruction="youngs",
-                           pressure_refinement=None, fourth_order_jump=False, smooth_jump=False, parent_viscosity=False, pressure_aligned_stress=False, graph_vertices=False, cubic_graph_vertices=False):
+                           pressure_refinement=None, fourth_order_jump=False, smooth_jump=False, parent_viscosity=False, pressure_aligned_stress=False, graph_vertices=False, cubic_graph_vertices=False, face_curvature="height_parabola"):
     """Construct the verified CPU Hysing configuration in SI or supplied computational units.
 
     pressure_refinement sets the number of RT0 pressure subcells per transport
@@ -233,9 +233,12 @@ def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None,
     momentum, implicit viscous work and liquid-specific timestep coefficients.
     rt0_matched_specific_jump integrates the reconstructed liquid-specific capillary
     pressure jump against the PLIC interface on that same pressure grid.
+    face_curvature selects the continuum-surface-force curvature used for face work or a velocity kick.
     Set fourth_order_jump to differentiate five cell-average heights on
     consistent graphs while retaining the existing fallback elsewhere.
     """
+    if formulation == "rt0_matched_specific_jump" and face_curvature != "height_parabola":
+        raise ValueError("face curvature requires a continuum-surface-force formulation")
     relative = formulation in SPECIFIC_CLOCK_MODELS
     if not relative and formulation not in RT0_PRESSURE_TRIALS:
         raise ValueError(f"unknown Hysing RT0 formulation {formulation!r}")
@@ -257,7 +260,7 @@ def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None,
         case_number, cells_per_diameter, "plic", solver_type=partial(factory, planar_viscous_stress=planar_viscous_stress, parent_viscosity=parent_viscosity,
                                                                            pressure_aligned_stress=pressure_aligned_stress),
         exact_disc=True, material_momentum=True, relative_material_momentum=relative,
-        conservative_stress=True, harmonic_vertex=True, curvature="height_parabola",
+        conservative_stress=True, harmonic_vertex=True, curvature=face_curvature,
         unit_scales=unit_scales, reconstruction=transport_reconstruction,
     )
 
@@ -285,6 +288,8 @@ def main(argv=None):
     parser.add_argument("--pressure-aligned-stress", action="store_true", help="integrate viscous traction using the pressure interface normals")
     parser.add_argument("--parent-viscosity", action="store_true", help="use parent mixture fractions for subcell viscous stress")
     parser.add_argument("--cubic-graph-vertices", action="store_true", help="interpolate vertex curvature along four consistently oriented graph columns")
+    parser.add_argument("--face-curvature", choices=("height_parabola", "height_circular", "height_circular_extended"),
+                        default="height_parabola", help="curvature reconstruction for continuum surface forces")
     parser.add_argument("--graph-vertices", action="store_true", help="average all four incident height curvatures where supported")
     parser.add_argument("--smooth-jump", action="store_true", help="exchange curvature conservatively between neighbouring cut cells")
     parser.add_argument("--fourth-order-jump", action="store_true", help="use five-column height curvature where a consistent interface graph exists")
@@ -305,7 +310,7 @@ def main(argv=None):
                                     planar_viscous_stress=args.planar_viscous_stress,
                                     canonical_material_units=args.canonical_material_units, formulation=args.formulation,
                                     transport_reconstruction=args.transport_reconstruction, pressure_refinement=args.pressure_refinement,
-                                    fourth_order_jump=args.fourth_order_jump, smooth_jump=args.smooth_jump, parent_viscosity=args.parent_viscosity, pressure_aligned_stress=args.pressure_aligned_stress, graph_vertices=args.graph_vertices, cubic_graph_vertices=args.cubic_graph_vertices)
+                                    fourth_order_jump=args.fourth_order_jump, smooth_jump=args.smooth_jump, parent_viscosity=args.parent_viscosity, pressure_aligned_stress=args.pressure_aligned_stress, graph_vertices=args.graph_vertices, cubic_graph_vertices=args.cubic_graph_vertices, face_curvature=args.face_curvature)
     samples = compare_hysing_trajectory(solver, reference["cases"][str(args.case)], args.end)
     report = dict(case=args.case, cells_per_diameter=args.cpd, requested_end_s=args.end,
                           unit_scales=vars(scales), source=reference["source"],
@@ -317,6 +322,8 @@ def main(argv=None):
         report["pressure_aligned_stress"] = True
     if args.parent_viscosity:
         report["parent_viscosity"] = True
+    if args.face_curvature != "height_parabola":
+        report["face_curvature"] = args.face_curvature
     if args.cubic_graph_vertices:
         report["cubic_graph_vertices"] = True
     if args.graph_vertices:
