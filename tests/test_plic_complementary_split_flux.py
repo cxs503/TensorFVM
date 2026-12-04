@@ -46,3 +46,26 @@ def test_rt0_factory_accepts_complementary_flux():
     assert solver.tp.plic_complementary_split_flux
     solver.step(.0001)
     assert torch.isfinite(solver.alpha).all()
+
+
+def test_direct_phase_flux_integrates_oblique_gas_corner():
+    from tensorfvm.vof_plic import _direct_phase_fluxes
+
+    depth = 2.**-12
+    normal = torch.tensor([1.,1.],dtype=torch.float64)
+    c = torch.tensor(2.-depth,dtype=torch.float64)
+    for width in (.2, depth, depth/2):
+        courant = c.new_tensor([width,-width])
+        liquid, gas = _direct_phase_fluxes(normal,c,normal,c,courant)
+        corner = (depth**2 - max(depth-width,0.)**2)/2
+        torch.testing.assert_close(gas,c.new_tensor([corner,0.]),rtol=1e-12,atol=0.)
+        torch.testing.assert_close(liquid+gas,courant,rtol=2e-15,atol=0.)
+
+
+def test_direct_phase_flux_supports_the_rt0_factory():
+    from tensorfvm.twophase_gap.hysing_rt0 import make_hysing_rt0_solver
+
+    solver = make_hysing_rt0_solver(2,8,formulation="rt0_capillary",direct_phase_flux=True)
+    assert solver.tp.plic_direct_phase_flux
+    solver.step(.0001)
+    assert torch.isfinite(solver.alpha).all()
