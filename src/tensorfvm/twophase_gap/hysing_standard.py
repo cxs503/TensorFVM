@@ -204,7 +204,8 @@ def hysing_reference_quantities(solver):
     """Compute Table I similitude groups and physical scales from configured inputs.
 
     The reference pressure is liquid density times gD. The Eötvös number
-    uses liquid density, following the Hysing benchmark convention.
+    uses liquid density, following the Hysing benchmark convention. An
+    undefined gravity time or zero-tension Eötvös number is returned as None.
     """
     units = solver.hysing_unit_scales
     diameter = solver.hysing_initial_diameter
@@ -214,15 +215,34 @@ def hysing_reference_quantities(solver):
     return dict(
         diameter_m=diameter * units.length_m,
         gravity_velocity_m_s=speed * units.velocity_m_s,
-        gravity_time_s=(diameter / speed) * (units.length_m / units.velocity_m_s),
+        gravity_time_s=(diameter / speed) * (units.length_m / units.velocity_m_s) if speed else None,
         liquid_inertial_pressure_Pa=pressure * (units.density_kg_m3 * units.velocity_m_s**2),
         reynolds=materials.rho_liquid * speed * diameter / materials.mu_liquid,
-        eotvos=pressure * diameter / materials.sigma,
+        eotvos=pressure * diameter / materials.sigma if materials.sigma else None,
         liquid_to_gas_density=materials.rho_liquid / materials.rho_gas,
         liquid_to_gas_viscosity=materials.mu_liquid / materials.mu_gas,
         computational_time_unit_s=units.length_m / units.velocity_m_s,
         computational_pressure_unit_Pa=units.density_kg_m3 * units.velocity_m_s**2,
     )
+
+
+def hysing_pressure_scales(solver):
+    """Return driving pressure scales in Pa from the active geometry and forces.
+
+    The Young–Laplace jump uses the curvature of a two-dimensional circle.
+    The full-height head assumes liquid throughout the tank. The buoyancy
+    scale uses the density difference across one initial bubble diameter.
+    """
+    units = solver.hysing_unit_scales
+    pressure_unit = units.density_kg_m3 * units.velocity_m_s**2
+    diameter = solver.hysing_initial_diameter
+    gravity = solver.tp.gravity
+    props = solver.props
+    height = solver.alpha.shape[0] * solver.dy
+    return dict(liquid_inertial_pressure_Pa=props.rho_liquid * gravity * diameter * pressure_unit,
+                full_liquid_head_Pa=props.rho_liquid * gravity * height * pressure_unit,
+                diameter_buoyancy_pressure_Pa=(props.rho_liquid-props.rho_gas) * gravity * diameter * pressure_unit,
+                initial_laplace_jump_Pa=(2. * props.sigma / diameter * pressure_unit if props.surface_tension else 0.))
 
 
 def _reflect_even(field):

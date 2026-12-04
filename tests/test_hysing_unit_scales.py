@@ -124,3 +124,22 @@ def test_reference_quantities_follow_configured_surface_tension_and_gravity():
     assert q["gravity_time_s"] == pytest.approx(5/14)
     assert q["liquid_inertial_pressure_Pa"] == pytest.approx(1960.)
     assert q["computational_pressure_unit_Pa"] == pytest.approx(490.)
+
+
+def test_hysing_pressure_scales_follow_active_forces_and_geometry():
+    from tensorfvm.twophase_gap.hysing_standard import hysing_pressure_scales, hysing_reference_quantities
+
+    solver = make_hysing_solver(2, 8, "plic", bubble_units=True)
+    expected = dict(liquid_inertial_pressure_Pa=490., full_liquid_head_Pa=1960.,
+                    diameter_buoyancy_pressure_Pa=489.51, initial_laplace_jump_Pa=7.84)
+    assert hysing_pressure_scales(solver) == pytest.approx(expected)
+    solver.tp.gravity = 0.
+    solver.props.sigma *= 2
+    static = hysing_pressure_scales(solver)
+    assert static["diameter_buoyancy_pressure_Pa"] == 0.
+    assert static["initial_laplace_jump_Pa"] == pytest.approx(15.68)
+    assert hysing_reference_quantities(solver)["gravity_time_s"] is None
+    solver.props.surface_tension = False
+    assert hysing_pressure_scales(solver)["initial_laplace_jump_Pa"] == 0.
+    solver.props.sigma = 0.
+    assert hysing_reference_quantities(solver)["eotvos"] is None
