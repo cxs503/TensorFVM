@@ -11,7 +11,7 @@ from scripts.verify_hysing_crossed_endpoint_state import SI, make
 from scripts.verify_rt0_independent_clocks import pressure_difference_metrics
 
 
-def measure(state, reference=None):
+def measure(state, reference=None, *, step_s=.0001):
     def advance(phase, imposed=None):
         solver = make(SI)
         solver.time = 3.
@@ -29,7 +29,9 @@ def measure(state, reference=None):
             return None, None
 
         solver._csf_face_forces = supply
-        solver.step(.0001)
+        if not 0. < step_s <= solver.stable_time_step():
+            raise ValueError("crossed-load step must satisfy the restored state’s stability limit")
+        solver.step(step_s)
         force, = captured
         return solver.p, force
 
@@ -53,7 +55,7 @@ def measure(state, reference=None):
         compare(stats["total"], reference["phase_pressure"]["full"])
     shares = {k:float(((x-x.mean())*centered).mean()/energy) if energy else None
               for k,x in fields.items()}
-    return dict(duration_s=3., step_s=.0001, pressure=stats, centered_covariance_share=shares)
+    return dict(duration_s=3., step_s=step_s, pressure=stats, centered_covariance_share=shares)
 
 
 if __name__ == "__main__":
