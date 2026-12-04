@@ -301,6 +301,8 @@ class TwoPhaseConfig:
 
     # Positive diagonal rescalings of the explicit full-stress row bound.
     viscous_bound_iterations: int = 0
+    #: Fit a centred inclusion in isolated mixed cells for face-constant PLIC fluxes.
+    plic_isolated_disk_flux: bool = False
 
     @property
     def uses_plic_momentum(self):
@@ -360,6 +362,8 @@ class TwoPhaseConfig:
         if self.material_right_symmetry and (self.momentum_advection_scheme != "plic_material_fct"
                                              or self.directional_plic_momentum or self.side_outlet):
             raise ValueError("right symmetry requires non-directional PLIC material momentum and closed sides")
+        if self.plic_isolated_disk_flux and (self.vof_scheme != "plic" or self.plic_half_face_velocities or self.plic_linear_face_flux):
+            raise ValueError("isolated disk flux requires PLIC with face-constant velocities")
         if self.plic_direct_phase_flux and (self.plic_half_face_velocities or self.plic_linear_face_flux):
             raise ValueError("direct phase integration requires face-constant velocities")
         if (self.plic_complementary_split_flux or self.plic_direct_phase_flux) and (self.vof_scheme != "plic" or not (self.sealed_pressure_gauge or self.atmospheric_plic_compression)):
@@ -1808,6 +1812,7 @@ class TwoPhaseSolver:
                 reflect_x_walls=self.tp.plic_reflect_x_walls,
                 complementary_split_flux=self.tp.plic_complementary_split_flux,
                 direct_phase_flux=self.tp.plic_direct_phase_flux,
+                isolated_disk_flux=self.tp.plic_isolated_disk_flux,
                 reconstruction=self.tp.plic_reconstruction, half_face_velocities=self.tp.plic_half_face_velocities and not self.tp.plic_linear_face_flux,
                 linear_face_flux=self.tp.plic_linear_face_flux, swept_depth_moments=self.tp.swept_mass_centroids)
         else:

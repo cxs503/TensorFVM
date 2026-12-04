@@ -2202,6 +2202,42 @@ def _direct_phase_fluxes(nw, cw, ne, ce, courant):
     return liquid, gas
 
 
+def _isolated_disk_fluxes(work, courant, liquid_flux, gas_flux):
+    """Sweep a centred disk when all eight measured neighbours are the same pure phase."""
+    centre = work[1:-1, 1:-1]
+    surrounded_by_liquid = torch.ones_like(centre, dtype=torch.bool)
+    surrounded_by_gas = surrounded_by_liquid.clone()
+    for j, i in ((0, 0), (0, 1), (0, 2), (1, 0), (1, 2), (2, 0), (2, 1), (2, 2)):
+        neighbour = work[j:j + centre.shape[0], i:i + centre.shape[1]]
+        surrounded_by_liquid &= neighbour == 1.
+        surrounded_by_gas &= neighbour == 0.
+    inclusion = torch.where(surrounded_by_liquid, 1. - centre, centre)
+    eligible = ((surrounded_by_liquid | surrounded_by_gas)
+                & (inclusion > 0.) & (inclusion <= math.pi / 4))
+    if not eligible.any():
+        return liquid_flux, gas_flux
+
+    # A positive velocity exports across the cell's right face, a negative
+    # velocity across its left face. At a shared face exactly one cell donates.
+    rows, cols = torch.where(eligible)
+    area = inclusion[rows, cols]
+    is_gas = surrounded_by_liquid[rows, cols]
+    radius = torch.sqrt(area / math.pi)
+    for shift, sign in ((1, 1), (0, -1)):
+        face = (rows + 1, cols + 1 + shift)
+        width = (sign * courant[face]).clamp(0., 1.)
+        distance = .5 - width
+        ratio = (distance / radius).clamp(-1., 1.)
+        cap = area / math.pi * (torch.acos(ratio) - ratio * (1. - ratio.square()).clamp_min(0.).sqrt())
+        cap = torch.where(distance >= radius, 0., torch.where(distance <= -radius, area, cap))
+        cap = cap.clamp(min=0.).minimum(width).minimum(area)
+        liquid = sign * torch.where(is_gas, width - cap, cap)
+        gas = sign * torch.where(is_gas, cap, width - cap)
+        liquid_flux[face] = torch.where(width > 0., liquid, liquid_flux[face])
+        gas_flux[face] = torch.where(width > 0., gas, gas_flux[face])
+    return liquid_flux, gas_flux
+
+
 def _sweep_impl(
     alpha: torch.Tensor,
     face_velocity: torch.Tensor,
@@ -2218,6 +2254,7 @@ def _sweep_impl(
     reflect_x_walls: bool = False,
     compression_phase: torch.Tensor | None = None,
     direct_phase_flux: bool = False,
+    isolated_disk_flux: bool = False,
 ) -> torch.Tensor:
     work = alpha if axis == 1 else alpha.T.contiguous()
     vel = face_velocity if axis == 1 else face_velocity.T.contiguous()
@@ -2307,6 +2344,10 @@ def _sweep_impl(
             liquid_positive = strip_liquid.clamp_min(0.).sum(dim=-1)
             ledger["gas_positive_"+tag] = gas_positive if axis == 1 else gas_positive.T.contiguous()
             ledger["liquid_positive_"+tag] = liquid_positive if axis == 1 else liquid_positive.T.contiguous()
+    if isolated_disk_flux:
+        if gas_flux is None:
+            gas_flux = cour - flux
+        flux, gas_flux = _isolated_disk_fluxes(work, cour, flux, gas_flux)
     if compression_phase is not None:
         # A full upwind cell contributes the entire face volume. Cancelling
         # two independently rounded volumes can leave a spurious gas sliver.
@@ -2368,6 +2409,7 @@ def advect_plic(
     reflect_x_walls: bool = False,
     complementary_split_flux: bool = False,
     direct_phase_flux: bool = False,
+    isolated_disk_flux: bool = False,
 ) -> torch.Tensor:
     """Advance ``alpha`` one step with PLIC geometric advection (dimensional split).
 
@@ -2408,6 +2450,10 @@ def advect_plic(
         cell mask restricts this correction to cells with solenoidal face fluxes.
     reconstruction : {"youngs", "elvira", "lvira", "elvira_l1", "lvira_l1"}, optional
         Select the interface normal estimator for each directional sweep.
+    isolated_disk_flux : bool, optional
+        For interior mixed cells surrounded by eight identical pure cells,
+        sweep a centred circular inclusion in unit-cell coordinates if it fits.
+        Re-evaluate eligibility each sweep. Requires face-constant velocities.
     half_face_velocities : bool, optional
         Supply two signed normal speeds per face as a final axis of length two,
         ordered by increasing tangential coordinate. Each speed sweeps one
@@ -2493,6 +2539,8 @@ def advect_plic(
         if eligible.dtype != torch.bool or eligible.shape != a.shape or eligible.device != a.device:
             raise ValueError("split compression mask must be boolean and match the phase grid and device")
         split_compression = True
+    if isolated_disk_flux and half_u is not None:
+        raise ValueError("isolated disk flux requires face-constant velocities")
     if direct_phase_flux and half_u is not None:
         raise ValueError("direct phase integration requires face-constant velocities")
     complementary_split_flux = complementary_split_flux or direct_phase_flux
@@ -2516,7 +2564,7 @@ def advect_plic(
                             linear_face_flux=linear_face_flux, swept_depth_moments=swept_depth_moments,
                             quadratic_face_flux=quadratic_face_flux, reflect_x_walls=reflect_x_walls,
                             compression_phase=compression if complementary_split_flux else None,
-                            direct_phase_flux=direct_phase_flux)
+                            direct_phase_flux=direct_phase_flux, isolated_disk_flux=isolated_disk_flux)
         sweep_target = target
         if compression is not None or ledger is not None:
             divergence = faces.diff(dim=axis) * (dt/spacing)
