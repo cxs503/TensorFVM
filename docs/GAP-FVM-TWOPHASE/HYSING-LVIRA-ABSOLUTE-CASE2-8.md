@@ -46,3 +46,5 @@ python -m pytest -q tests/test_vof_elvira.py
 ```
 
 [完整轨迹与终态场](artifacts/leg_hysing/case2_lvira_absolute_8_history.json) · [独立评分](artifacts/leg_hysing/case2_lvira_absolute_8_score.json) · [参考量与跨单位误差](artifacts/leg_hysing/case2_lvira_absolute_8_units.json) · [Youngs 与 ELVIRA 同工况对照](artifacts/leg_hysing/case2_lvira_absolute_8_controls.json)
+
+[哪些参考量的改变会带来可测的气泡场偏差？](HYSING-LVIRA-UNIT-SCALES-8.md)
