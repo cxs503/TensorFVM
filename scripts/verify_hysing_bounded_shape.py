@@ -57,7 +57,7 @@ if __name__ == "__main__":
     parser.add_argument("--viscous-bound-iterations", type=int, default=0, help="rescale the explicit viscous step bound")
     parser.add_argument("--direct-phase-flux", action="store_true", help="integrate each phase directly for uniform face velocities")
     parser.add_argument("--complementary-split-flux", action="store_true")
-    parser.add_argument("--transport-reconstruction", choices=("youngs", "elvira", "lvira", "elvira_l1"), default="youngs")
+    parser.add_argument("--transport-reconstruction", choices=("youngs", "elvira", "lvira", "elvira_l1", "lvira_l1"), default="youngs")
     parser.add_argument("--raw-contours", action="store_true",
                         help="also measure the unsmoothed half-fraction contour at each accepted step")
     parser.add_argument("--observation-reconstruction", choices=("youngs", "elvira", "lvira", "height_quadratic", "height_clipped"),

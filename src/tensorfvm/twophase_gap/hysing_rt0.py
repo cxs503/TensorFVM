@@ -370,7 +370,7 @@ def main(argv=None):
     parser.add_argument("--velocity-unit", type=float, default=1.)
     parser.add_argument("--direct-phase-flux", action="store_true", help="integrate each phase directly for uniform face velocities")
     parser.add_argument("--complementary-split-flux", action="store_true", help="difference gas fluxes in liquid-dominant cells")
-    parser.add_argument("--transport-reconstruction", choices=("youngs", "elvira", "lvira", "elvira_l1"), default="youngs",
+    parser.add_argument("--transport-reconstruction", choices=("youngs", "elvira", "lvira", "elvira_l1", "lvira_l1"), default="youngs",
                         help="method used to reconstruct transported phase fractions")
     parser.add_argument("--formulation", choices=(*SPECIFIC_CLOCK_MODELS, *RT0_PRESSURE_TRIALS),
                         default="rt0_specific_clock", help="select a verified trajectory formulation")
