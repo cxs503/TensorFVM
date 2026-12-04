@@ -38,3 +38,5 @@ python scripts/verify_rt0_independent_clocks.py "${args[@]}" --duration 3 --cano
 [气泡重心走了多远？用速度积分核对 Hysing 的位移](HYSING-LVIRA-CENTROID-DISPLACEMENT-8.md)
 
 [每直径 8 格时，让两套单位走同一个物理时间步会怎样？](HYSING-LVIRA-COMMON-CLOCK-8.md)
+
+[加密到每直径 16 格后，修正的绝对残差 LVIRA 能复现哪些物理量？](HYSING-LVIRA-COVARIANCE-CASE2-16.md)
