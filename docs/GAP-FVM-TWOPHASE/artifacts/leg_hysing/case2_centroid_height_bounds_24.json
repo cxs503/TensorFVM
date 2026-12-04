@@ -1,0 +1,77 @@
+[
+  {
+    "method": "curvature_length",
+    "lower_m": 1.1400566067582678,
+    "upper_m": 1.1409300266093785,
+    "centre_m": 1.1404933166838227,
+    "halfwidth_mm": 0.43670992555533417,
+    "reconstructed_m": {
+      "youngs": 1.1405001246872513,
+      "elvira": 1.1404941760420093
+    },
+    "groups": {
+      "TP2D": {
+        "reference_m": 1.13803,
+        "minimum_error_mm": 2.0266067582677127
+      },
+      "FreeLIFE": {
+        "reference_m": 1.12492366,
+        "minimum_error_mm": 15.132946758267707
+      },
+      "MooNMD": {
+        "reference_m": 1.1376996192833102,
+        "minimum_error_mm": 2.356987474957606
+      }
+    }
+  },
+  {
+    "method": "curvature_resolved",
+    "lower_m": 1.1399234369970337,
+    "upper_m": 1.1408379670081399,
+    "centre_m": 1.1403807020025865,
+    "halfwidth_mm": 0.457265005553098,
+    "reconstructed_m": {
+      "youngs": 1.1403937532137303,
+      "elvira": 1.1403924816688735
+    },
+    "groups": {
+      "TP2D": {
+        "reference_m": 1.13803,
+        "minimum_error_mm": 1.893436997033593
+      },
+      "FreeLIFE": {
+        "reference_m": 1.12492366,
+        "minimum_error_mm": 14.999776997033587
+      },
+      "MooNMD": {
+        "reference_m": 1.1376996192833102,
+        "minimum_error_mm": 2.223817713723486
+      }
+    }
+  },
+  {
+    "method": "resolved_elvira",
+    "lower_m": 1.139962532079237,
+    "upper_m": 1.1408558203111039,
+    "centre_m": 1.1404091761951707,
+    "halfwidth_mm": 0.44664411593342557,
+    "reconstructed_m": {
+      "youngs": 1.1404363072087567,
+      "elvira": 1.1404434793245863
+    },
+    "groups": {
+      "TP2D": {
+        "reference_m": 1.13803,
+        "minimum_error_mm": 1.9325320792369372
+      },
+      "FreeLIFE": {
+        "reference_m": 1.12492366,
+        "minimum_error_mm": 15.038872079236931
+      },
+      "MooNMD": {
+        "reference_m": 1.1376996192833102,
+        "minimum_error_mm": 2.2629127959268303
+      }
+    }
+  }
+]
