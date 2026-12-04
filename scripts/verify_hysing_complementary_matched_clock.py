@@ -10,8 +10,9 @@ from scripts.verify_rt0_independent_clocks import pressure_difference_metrics
 from tensorfvm.twophase_gap.hysing_rt0 import make_hysing_rt0_solver
 
 
-def make(scale, complementary):
-    return make_hysing_rt0_solver(2,8,unit_scales=scale,formulation='rt0_capillary',
+def make(scale, complementary, *, cells=8, reconstruction="youngs"):
+    return make_hysing_rt0_solver(2,cells,unit_scales=scale,formulation='rt0_capillary',
+                                  transport_reconstruction=reconstruction,
                                   complementary_split_flux=complementary,canonical_material_units=True,
                                   face_curvature='height_circular_resolved_extension')
 
