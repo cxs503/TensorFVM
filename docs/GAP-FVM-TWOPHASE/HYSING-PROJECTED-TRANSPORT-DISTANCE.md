@@ -43,3 +43,5 @@ python -m pytest -q tests/test_hysing_projected_distance.py
 三种解析回归涉及整格平移、同形心的不同分布、被空区间分隔的相同分布。12 组真实场的两个方向均核对两种积分公式；重复后处理两次并逐字节比较归档。
 
 [原始气相面积、两个方向的距离及形心偏差](artifacts/leg_hysing/case2_projected_transport_distance.json) · [独立参考文件](https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2)
+
+[改变界面法向重构，气量分布在哪个方向更接近参考？](HYSING-TRANSPORT-NORMAL-DISTANCES.md)
