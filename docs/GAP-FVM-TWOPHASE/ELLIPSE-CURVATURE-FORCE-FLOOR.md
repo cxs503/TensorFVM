@@ -27,3 +27,5 @@ python -m pytest -q tests/test_ellipse_capillary_resultants.py
 ```
 
 [24 组完整结果](artifacts/leg_hysing/ellipse_curvature_force_floor.json) · [端点切线给出的独立参考](ELLIPSE-CAPILLARY-RESULTANTS.md)
+
+[用拟合抛物线的切线差计算曲率](ELLIPSE-TANGENT-FORCE-CURVATURE.md)

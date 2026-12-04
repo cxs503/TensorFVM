@@ -200,6 +200,7 @@ class TwoPhaseConfig:
     #: height_circular_fitted_extension restricts donors to converged circular fits.
     #: height_circular_local_length_extension includes the resolved receiving facet in the length average.
     #: height_circular_length_weighted_frame_extension also weights graph donors by their facet lengths.
+    #: height_circular_tangent_force_extension projects the fitted tangent jump onto the chord normal.
     #: height_circular_arc_average_extension averages fitted curvature along the reconstructed parabolic arc.
     #: height_circular_projected_average_extension averages fitted curvature over the receiving facet projection.
     #: height_circular_integrated_segment_extension fits the squared residual integrated over straight PLIC facets.
