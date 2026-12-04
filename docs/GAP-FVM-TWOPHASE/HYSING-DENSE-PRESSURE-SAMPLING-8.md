@@ -31,3 +31,5 @@ python -m pytest -q tests/test_hysing_pressure_history.py tests/test_tank_pressu
 [将压差分解到端点场和时间权重](HYSING-PRESSURE-INTERPOLATION-FRACTIONS-8.md)
 
 [按所有接受时间步核对冲量](HYSING-ACCEPTED-WALL-IMPULSE-8.md)
+
+[逐壁核对压力力与中心力矩](HYSING-INDIVIDUAL-WALL-LOADS-8.md)

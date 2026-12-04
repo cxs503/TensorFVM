@@ -70,7 +70,7 @@ def interpolation_budget(si, scaled):
     return result
 
 
-def measure(cells, times, *, decompose=False):
+def measure(cells, times, *, decompose=False, resolve_walls=False):
     scales = [HysingUnitScales(1.,1.,1.), HysingUnitScales(.5,.7,1000.)]
     streams = []
     for scale in scales:
@@ -84,7 +84,7 @@ def measure(cells, times, *, decompose=False):
         si,clock_si = native[:2]
         scaled,clock_scaled = converted[:2]
         error = si-scaled
-        wall = tank_pressure_load(error,dx,dx)
+        wall = tank_pressure_load(error,dx,dx,resolve_walls=resolve_walls)
         records.append(dict(time_s=t, si_clock=clock_si, scaled_clock=clock_scaled,
                             pressure_gauge=pressure_difference_metrics(error,dx), wall_residual=wall))
         if decompose:
@@ -98,5 +98,6 @@ if __name__ == "__main__":
     parser.add_argument("--cells", type=int, required=True)
     parser.add_argument("--times", type=float, nargs="+", required=True)
     parser.add_argument("--decompose", action="store_true", help="measure pressure changes due to endpoints and interpolation weights")
+    parser.add_argument("--resolve-walls", action="store_true", help="report each wall load relative to the mean pressure difference")
     args=parser.parse_args()
-    print(json.dumps(measure(args.cells,args.times,decompose=args.decompose),indent=2,allow_nan=False))
+    print(json.dumps(measure(args.cells,args.times,decompose=args.decompose,resolve_walls=args.resolve_walls),indent=2,allow_nan=False))
