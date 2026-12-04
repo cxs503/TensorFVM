@@ -89,7 +89,7 @@ def rise_speed_budget(alpha_si, v_si, alpha_converted, v_converted):
 
 
 def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_unit=1., velocity_unit=1.,
-        face_curvature="height_parabola", canonical_material_units=False, case=2, rise_budget=False, pressure_gauge=False, pressure_regions=False, complementary_split_flux=False, direct_phase_flux=False, stable_step_fraction=1., viscous_bound_iterations=0, si_step_estimator=False, transport_reconstruction="youngs"):
+        face_curvature="height_parabola", canonical_material_units=False, case=2, rise_budget=False, pressure_gauge=False, pressure_regions=False, wall_load=False, complementary_split_flux=False, direct_phase_flux=False, stable_step_fraction=1., viscous_bound_iterations=0, si_step_estimator=False, transport_reconstruction="youngs"):
     if not 0. < stable_step_fraction <= 1.:
         raise ValueError("stable step fraction must lie in (0, 1]")
     if case not in (1, 2):
@@ -153,6 +153,16 @@ def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_un
         result["stable_step_fraction"] = stable_step_fraction
     if rise_budget:
         result["rise_speed_budget"] = rise_speed_budget(si.alpha, si.v, converted.alpha, velocity_unit * converted.v)
+    if wall_load:
+        from tensorfvm.twophase_gap.wall_pressure import tank_pressure_load
+
+        pressure_si = converted.p * (density_unit * velocity_unit**2)
+        loads = {name: tank_pressure_load(field, si.dx, si.dy) for name,field in (
+            ("si", si.p), ("converted", pressure_si), ("si_minus_converted", si.p-pressure_si))}
+        for key, residual in loads["si_minus_converted"].items():
+            if not math.isclose(loads["si"][key]-loads["converted"][key], residual, abs_tol=1e-9, rel_tol=1e-10):
+                raise ArithmeticError("boundary pressure load difference fails linear superposition")
+        result["wall_pressure_load"] = loads
     if pressure_gauge or pressure_regions:
         error = si.p - density_unit * velocity_unit**2 * converted.p
         if pressure_gauge:
@@ -197,6 +207,7 @@ if __name__ == "__main__":
     parser.add_argument("--face-curvature", choices=("height_parabola", "height_circular", "height_circular_extended", "height_circular_fitted_extension", "height_circular_resolved_extension", "height_circular_length_extension", "height_circular_angular_extension", "height_circular_local_length_extension", "height_circular_length_weighted_frame_extension", "height_circular_facet_midpoint_extension", "height_circular_integrated_segment_extension", "height_circular_projected_average_extension", "height_circular_limited_extension", "height_circular_tangent_force_extension", "height_circular_arc_average_extension", "height_circular_weighted_frame_extension", "height_circular_opposite_extension"),
                         default="height_parabola")
     parser.add_argument("--check-against", type=Path)
+    parser.add_argument("--wall-load", action="store_true", help="compare gauge-invariant pressure loads on the four tank walls")
     parser.add_argument("--rise-speed-budget", action="store_true", help="split the cell-centred mean rise-speed change in SI")
     parser.add_argument("--pressure-gauge", action="store_true",
                         help="compare pressure fluctuations and adjacent-cell pressure differences in SI")
@@ -206,7 +217,7 @@ if __name__ == "__main__":
     result = run(args.cells, args.duration, args.density_unit, args.model, length_unit=args.length_unit,
                  velocity_unit=args.velocity_unit, face_curvature=args.face_curvature,
                  canonical_material_units=args.canonical_material_units, case=args.case, rise_budget=args.rise_speed_budget, pressure_gauge=args.pressure_gauge,
-                 pressure_regions=args.pressure_regions, complementary_split_flux=args.complementary_split_flux, direct_phase_flux=args.direct_phase_flux, stable_step_fraction=args.stable_step_fraction,
+                 pressure_regions=args.pressure_regions, wall_load=args.wall_load, complementary_split_flux=args.complementary_split_flux, direct_phase_flux=args.direct_phase_flux, stable_step_fraction=args.stable_step_fraction,
                  viscous_bound_iterations=args.viscous_bound_iterations, si_step_estimator=args.si_step_estimator,
                  transport_reconstruction=args.transport_reconstruction)
     if args.check_against:
@@ -215,6 +226,7 @@ if __name__ == "__main__":
         rows = [row for row in archive if all(row[k] == result[k] for k in keys)
                 and ("rise_speed_budget" in row) == args.rise_speed_budget
                 and ("pressure_regions" in row) == args.pressure_regions
+                and ("wall_pressure_load" in row) == args.wall_load
                 and ("pressure_gauge" in row) == args.pressure_gauge
                 and row.get("si_step_estimator", False) == args.si_step_estimator
                 and row.get("viscous_bound_iterations", 0) == args.viscous_bound_iterations
