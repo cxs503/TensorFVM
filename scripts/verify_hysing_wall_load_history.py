@@ -1,0 +1,65 @@
+"""Sample pressure loads on independent Hysing time grids without adding time steps."""
+import argparse
+import json
+import math
+
+from scripts.verify_rt0_independent_clocks import pressure_difference_metrics
+from tensorfvm.twophase_gap.hysing_rt0 import make_hysing_rt0_solver
+from tensorfvm.twophase_gap.hysing_standard import HysingUnitScales
+from tensorfvm.twophase_gap.wall_pressure import tank_pressure_load
+
+
+def pressure_samples(solver, units, sample_times):
+    """Interpolate the pressure between accepted states bracketing each physical time."""
+    if not sample_times or not all(math.isfinite(t) and t > 0 for t in sample_times) or any(
+            t1 >= t2 for t1,t2 in zip(sample_times,sample_times[1:])):
+        raise ValueError("expected strictly increasing positive finite observation times")
+    clock = units.length_m / units.velocity_m_s
+    pressure_unit = units.density_kg_m3 * units.velocity_m_s**2
+    if sample_times[0] / clock <= solver.time:
+        raise ValueError("first observation must follow the initial solver time")
+    end = sample_times[-1] / clock
+    left = solver.p.clone()
+    left_time = solver.time
+    steps = 0
+    for target in sample_times:
+        target_time = target / clock
+        while solver.time < target_time:
+            left = solver.p.clone()
+            left_time = solver.time
+            solver.step(min(solver.stable_time_step(), end-solver.time))
+            if solver.time <= left_time:
+                raise ArithmeticError("pressure sampling requires an advancing clock")
+            steps += 1
+        span = solver.time-left_time
+        weight = (target_time-left_time)/span
+        value = solver.p if target_time == solver.time else left.lerp(solver.p, weight)
+        yield value*pressure_unit, dict(left_s=left_time*clock, right_s=solver.time*clock,
+                                        right_weight=weight, accepted_steps=steps)
+
+
+def measure(cells, times):
+    scales = [HysingUnitScales(1.,1.,1.), HysingUnitScales(.5,.7,1000.)]
+    streams = []
+    for scale in scales:
+        solver = make_hysing_rt0_solver(2,cells,unit_scales=scale,formulation="rt0_capillary",
+                                         canonical_material_units=True, complementary_split_flux=True,
+                                         face_curvature="height_circular_resolved_extension")
+        streams.append(pressure_samples(solver, scale, times))
+    dx = .5/cells
+    records = []
+    for t,(si,clock_si),(scaled,clock_scaled) in zip(times,*streams,strict=True):
+        error = si-scaled
+        wall = tank_pressure_load(error,dx,dx)
+        records.append(dict(time_s=t, si_clock=clock_si, scaled_clock=clock_scaled,
+                            pressure_gauge=pressure_difference_metrics(error,dx), wall_residual=wall))
+    return dict(cells_per_diameter=cells,case=2,scaled_units=dict(length_m=.5,velocity_m_s=.7,density_kg_m3=1000.),
+                samples=records)
+
+
+if __name__ == "__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cells", type=int, required=True)
+    parser.add_argument("--times", type=float, nargs="+", required=True)
+    args=parser.parse_args()
+    print(json.dumps(measure(args.cells,args.times),indent=2,allow_nan=False))
