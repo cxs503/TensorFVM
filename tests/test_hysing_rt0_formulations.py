@@ -97,3 +97,26 @@ def test_interface_traction_reproduces_laplace_jump_in_physical_units(refinement
 def test_jump_curvature_options_require_interface_traction(option):
     with pytest.raises(ValueError, match="requires rt0_matched_specific_jump"):
         make_hysing_rt0_solver(2, 8, **{option: True})
+
+
+@pytest.mark.parametrize("curvature", ["height_circular", "height_circular_extended"])
+def test_curved_face_force_uses_physical_units(curvature):
+    options = dict(formulation="rt0_capillary", face_curvature=curvature)
+    scales = HysingUnitScales(.5, .25, 1024.)
+    si = make_hysing_rt0_solver(2, 8, **options)
+    scaled = make_hysing_rt0_solver(2, 8, unit_scales=scales, **options)
+    assert si.tp.csf_curvature == scaled.tp.csf_curvature == curvature
+    dt = min(si.stable_time_step(), scaled.stable_time_step()*scales.length_m/scales.velocity_m_s)
+    si.step(dt)
+    scaled.step(dt*scales.velocity_m_s/scales.length_m)
+    for key in ("u", "v"):
+        torch.testing.assert_close(getattr(scaled, key)*scales.velocity_m_s, getattr(si, key),
+                                   atol=1.e-12, rtol=1.e-10)
+    torch.testing.assert_close(scaled.p*scales.density_kg_m3*scales.velocity_m_s**2,
+                               si.p, atol=1.e-9, rtol=1.e-10)
+
+
+def test_interface_pressure_jump_rejects_unused_face_curvature():
+    with pytest.raises(ValueError, match="face curvature"):
+        make_hysing_rt0_solver(2, 8, formulation="rt0_matched_specific_jump",
+                               face_curvature="height_circular")

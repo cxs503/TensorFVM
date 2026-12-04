@@ -12,7 +12,9 @@ from tensorfvm.twophase_gap.hysing_rt0 import with_jump_curvature, with_pressure
 
 def measure(directory, cells, model, *, case=2, relative_momentum=False, transport_reconstruction="youngs",
             compare_shape_reconstructions=False, include_terminal_field=False, time_refinement=None, pressure_refinement=None,
-            fourth_order_jump=False, smooth_jump=False, parent_viscosity=False, planar_stress=False, pressure_aligned_stress=False, graph_vertices=False, cubic_graph_vertices=False):
+            fourth_order_jump=False, smooth_jump=False, parent_viscosity=False, planar_stress=False, pressure_aligned_stress=False, graph_vertices=False, cubic_graph_vertices=False, face_curvature="height_parabola"):
+    if model == "rt0_matched_specific_jump" and face_curvature != "height_parabola":
+        raise ValueError("face curvature requires a continuum-surface-force formulation")
     if pressure_refinement is not None and not model.startswith("rt0"):
         raise ValueError("pressure refinement requires an RT0 formulation")
     factory = with_pressure_refinement(trial_solver(model), model, pressure_refinement)
@@ -25,7 +27,7 @@ def measure(directory, cells, model, *, case=2, relative_momentum=False, transpo
             raise ValueError("parent viscosity requires the mixture viscous stress")
         factory = partial(factory, parent_viscosity=parent_viscosity, planar_viscous_stress=planar_stress or pressure_aligned_stress,
                           pressure_aligned_stress=pressure_aligned_stress)
-    history = run(directory, case, cells, None, 3., terminal_shape=True, solver_type=factory,
+    history = run(directory, case, cells, None, 3., terminal_shape=True, solver_type=factory, curvature=face_curvature,
                   relative_material_momentum=relative_momentum, transport_reconstruction=transport_reconstruction,
                   compare_shape_reconstructions=compare_shape_reconstructions,
                   include_terminal_field=include_terminal_field, time_refinement=time_refinement)
@@ -58,6 +60,8 @@ if __name__ == "__main__":
                         help="multiply the stable step for accepted starts in [START, STOP), in seconds")
     parser.add_argument("--include-terminal-field", action="store_true",
                         help="include the final full-tank liquid fractions for spatial diagnostics")
+    parser.add_argument("--face-curvature", choices=("height_parabola","height_circular","height_circular_extended"),
+                        default="height_parabola")
     parser.add_argument("--case", type=int, choices=(1, 2), default=2)
     parser.add_argument("--planar-viscous-stress", action="store_true")
     parser.add_argument("--pressure-aligned-stress", action="store_true")
@@ -77,7 +81,7 @@ if __name__ == "__main__":
                      compare_shape_reconstructions=args.compare_shape_reconstructions,
                      include_terminal_field=args.include_terminal_field, time_refinement=args.time_refinement,
                      pressure_refinement=args.pressure_refinement, fourth_order_jump=args.fourth_order_jump, smooth_jump=args.smooth_jump, graph_vertices=args.graph_vertices, cubic_graph_vertices=args.cubic_graph_vertices, parent_viscosity=args.parent_viscosity, planar_stress=args.planar_viscous_stress,
-                     pressure_aligned_stress=args.pressure_aligned_stress)
+                     pressure_aligned_stress=args.pressure_aligned_stress, face_curvature=args.face_curvature)
     if args.check_against:
         compare(result, json.loads(args.check_against.read_text()))
     print(json.dumps(result, indent=2, allow_nan=False))

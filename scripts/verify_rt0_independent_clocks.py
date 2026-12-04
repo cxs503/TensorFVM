@@ -10,14 +10,21 @@ from tensorfvm.twophase_gap.hysing_rt0 import make_hysing_rt0_solver
 from tensorfvm.twophase_gap.hysing_standard import HysingUnitScales, make_hysing_solver
 
 
-def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_unit=1., velocity_unit=1.):
+def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_unit=1., velocity_unit=1.,
+        face_curvature="height_parabola"):
     if not math.isfinite(duration) or duration <= 0:
         raise ValueError("duration must be finite and positive")
+
+    if face_curvature != "height_parabola" and model != "rt0_capillary":
+        raise ValueError("this curvature comparison requires rt0_capillary")
 
     def solve(scale):
         time_unit = scale.length_m / scale.velocity_m_s
         end = duration / time_unit
-        if model in ("rt0_specific_clock", "rt0_planar_stokes"):
+        if model == "rt0_capillary":
+            solver = make_hysing_rt0_solver(2, cells, unit_scales=scale, formulation=model,
+                                             face_curvature=face_curvature)
+        elif model in ("rt0_specific_clock", "rt0_planar_stokes"):
             solver = make_hysing_rt0_solver(2, cells, unit_scales=scale, planar_viscous_stress=model=="rt0_planar_stokes")
         else:
             solver = make_hysing_solver(
@@ -47,6 +54,8 @@ def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_un
         final_pressure_difference_Pa=(si.p - (density_unit * velocity_unit**2) * converted.p).abs().max().item(),
     )
 
+    if face_curvature != "height_parabola":
+        result["face_curvature"] = face_curvature
     if length_unit != 1. or velocity_unit != 1.:
         result.update(length_unit_m=length_unit, velocity_unit_m_s=velocity_unit,
                       converted_endpoint_time_s=converted_times[-1])
@@ -60,16 +69,19 @@ if __name__ == "__main__":
     parser.add_argument("--length-unit", type=float, default=1.)
     parser.add_argument("--velocity-unit", type=float, default=1.)
     parser.add_argument("--density-unit", type=float, required=True)
-    parser.add_argument("--model", choices=("rt0_stokes", "rt0_specific_stokes", "rt0_specific_clock", "rt0_planar_stokes"),
+    parser.add_argument("--model", choices=("rt0_capillary", "rt0_stokes", "rt0_specific_stokes", "rt0_specific_clock", "rt0_planar_stokes"),
                         default="rt0_specific_stokes")
+    parser.add_argument("--face-curvature", choices=("height_parabola", "height_circular", "height_circular_extended"),
+                        default="height_parabola")
     parser.add_argument("--check-against", type=Path)
     args = parser.parse_args()
     result = run(args.cells, args.duration, args.density_unit, args.model, length_unit=args.length_unit,
-                 velocity_unit=args.velocity_unit)
+                 velocity_unit=args.velocity_unit, face_curvature=args.face_curvature)
     if args.check_against:
         archive = json.loads(args.check_against.read_text())
         keys = ("model", "duration_s", "density_unit_kg_m3", "cells_per_diameter")
         rows = [row for row in archive if all(row[k] == result[k] for k in keys)
+                and row.get("face_curvature", "height_parabola") == args.face_curvature
                 and row.get("length_unit_m", 1.) == args.length_unit
                 and row.get("velocity_unit_m_s", 1.) == args.velocity_unit]
         if len(rows) != 1:

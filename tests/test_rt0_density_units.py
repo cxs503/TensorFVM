@@ -28,3 +28,14 @@ def test_independent_length_velocity_scaling_restores_dimensional_fields(length,
     assert row["final_fraction_difference"] < 1e-12
     assert row["final_velocity_difference_m_s"] < 1e-12
     assert row["final_pressure_difference_Pa"] < 1e-8
+
+
+def test_curved_capillary_face_work_on_separate_unit_clocks():
+    row = run(8, .02, 1024., model="rt0_capillary", face_curvature="height_circular_extended",
+              length_unit=.5, velocity_unit=.25)
+    assert row["face_curvature"] == "height_circular_extended"
+    assert row["converted_endpoint_time_s"] == .02
+    assert row["si_steps"] == row["converted_steps"] >= 2
+    assert row["final_fraction_difference"] < 1e-12
+    assert row["final_velocity_difference_m_s"] < 1e-12
+    assert row["final_pressure_difference_Pa"] < 1e-8
