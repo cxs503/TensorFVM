@@ -23,3 +23,5 @@ python -m pytest -q tests/test_height_function_curvature.py tests/test_ellipse_c
 ```
 
 [各工况的曲率和力误差](artifacts/leg_hysing/ellipse_tangent_force_curvature.json) · [常数曲率的误差下限](ELLIPSE-CURVATURE-FORCE-FLOOR.md)
+
+[检查三类单元的力误差](ELLIPSE-CURVATURE-ROUTE-ERROR.md)
