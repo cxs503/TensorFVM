@@ -30,3 +30,5 @@ python -m pytest -q tests/test_height_function_curvature.py
 [每直径 8 格的 Hysing 动态算例](HYSING-ARC-MEAN-CURVATURE-8.md)
 
 [用切线差核对每格表面张力](ELLIPSE-CAPILLARY-RESULTANTS.md)
+
+[每直径 16 格的 Hysing 动态算例](HYSING-ARC-MEAN-CURVATURE-16.md)
