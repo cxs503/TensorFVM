@@ -54,8 +54,42 @@ def phase_pressure_residuals(error, alpha_si, alpha_converted, dx, dy):
                 peak_alpha_converted=alpha_converted[y,x].item())
 
 
+def rise_speed_budget(alpha_si, v_si, alpha_converted, v_converted):
+    """Split converted-minus-SI cell-centred gas speed on a common uniform grid.
+
+    Both face fields are already in m/s. Normalize the gas area in each
+    trajectory separately, then use the symmetric product-difference identity.
+    """
+    from tensorfvm.twophase_gap.hysing_gate import bubble_metrics
+
+    if alpha_si.ndim != 2 or alpha_si.shape != alpha_converted.shape:
+        raise ValueError("both liquid fields must share a two-dimensional grid")
+    expected_faces = (alpha_si.shape[0] + 1, alpha_si.shape[1])
+    if v_si.shape != expected_faces or v_converted.shape != expected_faces:
+        raise ValueError("both vertical velocity fields must be staggered on the common grid")
+    weights, speeds, means = [], [], []
+    for alpha, faces in ((alpha_si, v_si), (alpha_converted, v_converted)):
+        measured = bubble_metrics(alpha, 1., 1., vertical_face_velocity=faces,
+                                  compute_circularity=False)["rise_velocity"]
+        if measured is None:
+            raise ValueError("rise velocity requires nonempty gas in both states")
+        gas = 1 - alpha
+        weights.append(gas / gas.sum())
+        speeds.append((faces[:-1] + faces[1:]) * .5)
+        means.append(measured)
+    field = ((weights[0] + weights[1]) * .5 * (speeds[1] - speeds[0])).sum().item()
+    phase = ((weights[1] - weights[0]) * .5 * (speeds[0] + speeds[1])).sum().item()
+    difference = means[1] - means[0]
+    residual = difference - field - phase
+    scale = max(v_si.abs().max().item(), v_converted.abs().max().item())
+    if abs(residual) > 64 * torch.finfo(v_si.dtype).eps * scale:
+        raise ArithmeticError("rise velocity contributions do not recover the observed change")
+    return dict(si_m_s=means[0], converted_m_s=means[1], difference_m_s=difference,
+                velocity_field_m_s=field, gas_weights_m_s=phase, closure_residual_m_s=residual)
+
+
 def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_unit=1., velocity_unit=1.,
-        face_curvature="height_parabola", canonical_material_units=False, case=2, pressure_gauge=False, pressure_regions=False, complementary_split_flux=False, direct_phase_flux=False, stable_step_fraction=1., viscous_bound_iterations=0, si_step_estimator=False, transport_reconstruction="youngs"):
+        face_curvature="height_parabola", canonical_material_units=False, case=2, rise_budget=False, pressure_gauge=False, pressure_regions=False, complementary_split_flux=False, direct_phase_flux=False, stable_step_fraction=1., viscous_bound_iterations=0, si_step_estimator=False, transport_reconstruction="youngs"):
     if not 0. < stable_step_fraction <= 1.:
         raise ValueError("stable step fraction must lie in (0, 1]")
     if case not in (1, 2):
@@ -117,6 +151,8 @@ def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_un
         result["viscous_bound_iterations"] = viscous_bound_iterations
     if stable_step_fraction != 1.:
         result["stable_step_fraction"] = stable_step_fraction
+    if rise_budget:
+        result["rise_speed_budget"] = rise_speed_budget(si.alpha, si.v, converted.alpha, velocity_unit * converted.v)
     if pressure_gauge or pressure_regions:
         error = si.p - density_unit * velocity_unit**2 * converted.p
         if pressure_gauge:
@@ -161,6 +197,7 @@ if __name__ == "__main__":
     parser.add_argument("--face-curvature", choices=("height_parabola", "height_circular", "height_circular_extended", "height_circular_fitted_extension", "height_circular_resolved_extension", "height_circular_length_extension", "height_circular_angular_extension", "height_circular_local_length_extension", "height_circular_length_weighted_frame_extension", "height_circular_facet_midpoint_extension", "height_circular_integrated_segment_extension", "height_circular_weighted_frame_extension", "height_circular_opposite_extension"),
                         default="height_parabola")
     parser.add_argument("--check-against", type=Path)
+    parser.add_argument("--rise-speed-budget", action="store_true", help="split the cell-centred mean rise-speed change in SI")
     parser.add_argument("--pressure-gauge", action="store_true",
                         help="compare pressure fluctuations and adjacent-cell pressure differences in SI")
     parser.add_argument("--pressure-regions", action="store_true",
@@ -168,7 +205,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     result = run(args.cells, args.duration, args.density_unit, args.model, length_unit=args.length_unit,
                  velocity_unit=args.velocity_unit, face_curvature=args.face_curvature,
-                 canonical_material_units=args.canonical_material_units, case=args.case, pressure_gauge=args.pressure_gauge,
+                 canonical_material_units=args.canonical_material_units, case=args.case, rise_budget=args.rise_speed_budget, pressure_gauge=args.pressure_gauge,
                  pressure_regions=args.pressure_regions, complementary_split_flux=args.complementary_split_flux, direct_phase_flux=args.direct_phase_flux, stable_step_fraction=args.stable_step_fraction,
                  viscous_bound_iterations=args.viscous_bound_iterations, si_step_estimator=args.si_step_estimator,
                  transport_reconstruction=args.transport_reconstruction)
@@ -176,6 +213,7 @@ if __name__ == "__main__":
         archive = json.loads(args.check_against.read_text())
         keys = ("model", "duration_s", "density_unit_kg_m3", "cells_per_diameter")
         rows = [row for row in archive if all(row[k] == result[k] for k in keys)
+                and ("rise_speed_budget" in row) == args.rise_speed_budget
                 and ("pressure_regions" in row) == args.pressure_regions
                 and ("pressure_gauge" in row) == args.pressure_gauge
                 and row.get("si_step_estimator", False) == args.si_step_estimator
@@ -192,4 +230,11 @@ if __name__ == "__main__":
         if len(rows) != 1:
             parser.error("expected one matching archived independent run")
         compare(result, rows[0])
+        if args.rise_speed_budget:
+            # The general archive tolerance exceeds the full unit discrepancy
+            # on coarse grids. Retain roundoff allowance for its signed terms.
+            for name, expected in rows[0]["rise_speed_budget"].items():
+                actual = result["rise_speed_budget"][name]
+                if not math.isclose(actual, expected, rel_tol=1e-7, abs_tol=1e-15):
+                    parser.error(f"rise-speed budget mismatch for {name}: {actual} vs {expected}")
     print(json.dumps(result, indent=2, allow_nan=False))
