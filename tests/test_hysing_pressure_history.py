@@ -54,3 +54,20 @@ def test_quadratic_pressure_interpolation_bias():
     for t,(field,clock) in zip([.07,.19,.5],items,strict=True):
         bias = (t-clock["left_s"])*(clock["right_s"]-t)
         assert field[0,0].item()-t*t == pytest.approx(bias,abs=1e-15)
+
+
+def test_interpolation_budget_separates_endpoint_and_weight_changes():
+    from scripts.verify_hysing_wall_load_history import interpolation_budget
+
+    grid = torch.tensor([[0., 1.], [2., 3.]], dtype=torch.float64)
+    def state(lo, hi, weight, step):
+        return lo.lerp(hi,weight), dict(right_weight=weight,accepted_steps=step),lo,hi
+    base=state(grid,3*grid,.75,2)
+    only_clock=interpolation_budget(base,state(grid,3*grid,.25,2))
+    assert only_clock["time_weights"]["covariance_share"]==pytest.approx(1.)
+    assert only_clock["endpoint_fields"]["centered_rms_Pa"]==0.
+    only_field=interpolation_budget(base,state(2*grid,4*grid,.75,3))
+    assert only_field["endpoint_fields"]["covariance_share"]==pytest.approx(1.)
+    assert not only_field["same_right_step"]
+    assert only_field["time_weights"]["centered_rms_Pa"]==0.
+    assert interpolation_budget(base,base)["time_weights"]["covariance_share"] is None
