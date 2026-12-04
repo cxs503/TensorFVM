@@ -1,0 +1,533 @@
+{
+  "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "runs": [
+    {
+      "case": 2,
+      "cells_per_diameter": 8,
+      "mirrored_half": false,
+      "curvature": "height_circular_resolved_extension",
+      "pressure_link_width": null,
+      "interval_s": [
+        0.01,
+        3.0
+      ],
+      "fields": {
+        "circularity": {
+          "pooled_rms": 0.24828813141877834,
+          "reference_rms_floor": 0.032499507395383834,
+          "solver_to_mean_rms": 0.24615194133397755
+        },
+        "centroid_y_m": {
+          "pooled_rms": 0.005844296430644179,
+          "reference_rms_floor": 0.002445176939580144,
+          "solver_to_mean_rms": 0.005308192771874978
+        },
+        "rise_velocity_m_s": {
+          "pooled_rms": 0.016559806653542154,
+          "reference_rms_floor": 0.0022408506571284506,
+          "solver_to_mean_rms": 0.016407491725889914
+        }
+      },
+      "windows": [
+        {
+          "interval_s": [
+            0.01,
+            1.75
+          ],
+          "fields": {
+            "circularity": {
+              "pooled_rms": 0.049246898785439246,
+              "reference_rms_floor": 0.0020401482753400002,
+              "solver_to_mean_rms": 0.049204622089778556
+            },
+            "centroid_y_m": {
+              "pooled_rms": 0.003443360894446316,
+              "reference_rms_floor": 0.001053944092325598,
+              "solver_to_mean_rms": 0.003278099464576099
+            },
+            "rise_velocity_m_s": {
+              "pooled_rms": 0.008438647445132232,
+              "reference_rms_floor": 0.0010227246646055217,
+              "solver_to_mean_rms": 0.00837644345552719
+            }
+          },
+          "speed_components": {
+            "TP2D": {
+              "mean_bias_m_s": -0.0011393149261887114,
+              "standard_deviation_difference_m_s": -0.0010266038127849444,
+              "solver_std_m_s": 0.0572957494971778,
+              "reference_std_m_s": 0.05832235330996274,
+              "shape_rms_m_s": 0.008484315752679496,
+              "rms_m_s": 0.008621807680563651
+            },
+            "FreeLIFE": {
+              "mean_bias_m_s": 0.0002761337572109168,
+              "standard_deviation_difference_m_s": -0.0009916100442053932,
+              "solver_std_m_s": 0.0572957494971778,
+              "reference_std_m_s": 0.05828735954138319,
+              "shape_rms_m_s": 0.008130558831051599,
+              "rms_m_s": 0.008195457719787929
+            },
+            "MooNMD": {
+              "mean_bias_m_s": 0.0010651440459393258,
+              "standard_deviation_difference_m_s": -0.00029833732107916594,
+              "solver_std_m_s": 0.0572957494971778,
+              "reference_std_m_s": 0.057594086818256965,
+              "shape_rms_m_s": 0.008420669818755723,
+              "rms_m_s": 0.008493009901810565
+            },
+            "reference_mean": {
+              "mean_bias_m_s": 6.732095898717705e-05,
+              "standard_deviation_difference_m_s": -0.0007713075460536664,
+              "solver_std_m_s": 0.0572957494971778,
+              "reference_std_m_s": 0.058067057043231465,
+              "shape_rms_m_s": 0.00834058496279044,
+              "rms_m_s": 0.00837644345552719
+            }
+          }
+        },
+        {
+          "interval_s": [
+            1.75,
+            2.0
+          ],
+          "fields": {
+            "circularity": {
+              "pooled_rms": 0.18011971265417526,
+              "reference_rms_floor": 0.005698041321436873,
+              "solver_to_mean_rms": 0.18002956204946413
+            },
+            "centroid_y_m": {
+              "pooled_rms": 0.011277319764276874,
+              "reference_rms_floor": 0.001937862175529588,
+              "solver_to_mean_rms": 0.011109573855661681
+            },
+            "rise_velocity_m_s": {
+              "pooled_rms": 0.0131231229686114,
+              "reference_rms_floor": 0.002150525816036827,
+              "solver_to_mean_rms": 0.012945717251811708
+            }
+          },
+          "speed_components": {
+            "TP2D": {
+              "mean_bias_m_s": -0.004841991368832399,
+              "standard_deviation_difference_m_s": 0.0061457637672224135,
+              "solver_std_m_s": 0.009128150013744268,
+              "reference_std_m_s": 0.002982386246521854,
+              "shape_rms_m_s": 0.010403974590328761,
+              "rms_m_s": 0.013017602696908444
+            },
+            "FreeLIFE": {
+              "mean_bias_m_s": -0.006010579361332424,
+              "standard_deviation_difference_m_s": 0.005374393727968372,
+              "solver_std_m_s": 0.009128150013744268,
+              "reference_std_m_s": 0.0037537562857758956,
+              "shape_rms_m_s": 0.011658523915051042,
+              "rms_m_s": 0.014175060919795656
+            },
+            "MooNMD": {
+              "mean_bias_m_s": -0.0010558328494927605,
+              "standard_deviation_difference_m_s": 0.006183367233661352,
+              "solver_std_m_s": 0.009128150013744268,
+              "reference_std_m_s": 0.0029447827800829158,
+              "shape_rms_m_s": 0.010339725525420266,
+              "rms_m_s": 0.012093747859675768
+            },
+            "reference_mean": {
+              "mean_bias_m_s": -0.003969467859885861,
+              "standard_deviation_difference_m_s": 0.0059032738842996445,
+              "solver_std_m_s": 0.009128150013744268,
+              "reference_std_m_s": 0.0032248761294446236,
+              "shape_rms_m_s": 0.010816019485935394,
+              "rms_m_s": 0.012945717251811708
+            }
+          }
+        },
+        {
+          "interval_s": [
+            2.0,
+            2.25
+          ],
+          "fields": {
+            "circularity": {
+              "pooled_rms": 0.3001838848921874,
+              "reference_rms_floor": 0.012259898110876615,
+              "solver_to_mean_rms": 0.29993342535849005
+            },
+            "centroid_y_m": {
+              "pooled_rms": 0.010764127646223967,
+              "reference_rms_floor": 0.002185828519113933,
+              "solver_to_mean_rms": 0.010539857573479413
+            },
+            "rise_velocity_m_s": {
+              "pooled_rms": 0.03542571945821697,
+              "reference_rms_floor": 0.0025310509422184447,
+              "solver_to_mean_rms": 0.03533518615007126
+            }
+          },
+          "speed_components": {
+            "TP2D": {
+              "mean_bias_m_s": -0.037950158293900305,
+              "standard_deviation_difference_m_s": 0.004055068173684035,
+              "solver_std_m_s": 0.007670574178272348,
+              "reference_std_m_s": 0.0036155060045883125,
+              "shape_rms_m_s": 0.0022826665153826424,
+              "rms_m_s": 0.03823439104844964
+            },
+            "FreeLIFE": {
+              "mean_bias_m_s": -0.03323891017890032,
+              "standard_deviation_difference_m_s": 0.001484730586944945,
+              "solver_std_m_s": 0.007670574178272348,
+              "reference_std_m_s": 0.006185843591327403,
+              "shape_rms_m_s": 0.0006612016419272766,
+              "rms_m_s": 0.03327862320481574
+            },
+            "MooNMD": {
+              "mean_bias_m_s": -0.03423270719652324,
+              "standard_deviation_difference_m_s": 0.004373621557531059,
+              "solver_std_m_s": 0.007670574178272348,
+              "reference_std_m_s": 0.0032969526207412892,
+              "shape_rms_m_s": 0.002145359786053896,
+              "rms_m_s": 0.034577584880136035
+            },
+            "reference_mean": {
+              "mean_bias_m_s": -0.035140591889774614,
+              "standard_deviation_difference_m_s": 0.0033763107219240843,
+              "solver_std_m_s": 0.007670574178272348,
+              "reference_std_m_s": 0.004294263456348263,
+              "shape_rms_m_s": 0.0015214163813742436,
+              "rms_m_s": 0.03533518615007126
+            }
+          }
+        },
+        {
+          "interval_s": [
+            2.25,
+            3.0
+          ],
+          "fields": {
+            "circularity": {
+              "pooled_rms": 0.44641714795287335,
+              "reference_rms_floor": 0.06434445153180271,
+              "solver_to_mean_rms": 0.44175565819064405
+            },
+            "centroid_y_m": {
+              "pooled_rms": 0.005257886830730956,
+              "reference_rms_floor": 0.00429120093256941,
+              "solver_to_mean_rms": 0.0030382508917285683
+            },
+            "rise_velocity_m_s": {
+              "pooled_rms": 0.021267599373226274,
+              "reference_rms_floor": 0.0037302896151561126,
+              "solver_to_mean_rms": 0.020937901577930705
+            }
+          },
+          "speed_components": {
+            "TP2D": {
+              "mean_bias_m_s": -0.02246059272270204,
+              "standard_deviation_difference_m_s": 0.0008240919479596976,
+              "solver_std_m_s": 0.005265005297451514,
+              "reference_std_m_s": 0.004440913349491816,
+              "shape_rms_m_s": 0.009296453975186034,
+              "rms_m_s": 0.024322446618433365
+            },
+            "FreeLIFE": {
+              "mean_bias_m_s": -0.013658539048535367,
+              "standard_deviation_difference_m_s": -2.750347363212821e-05,
+              "solver_std_m_s": 0.005265005297451514,
+              "reference_std_m_s": 0.005292508771083642,
+              "shape_rms_m_s": 0.010218403733480855,
+              "rms_m_s": 0.01705790785066689
+            },
+            "MooNMD": {
+              "mean_bias_m_s": -0.0197825587185127,
+              "standard_deviation_difference_m_s": 0.0011116178452301277,
+              "solver_std_m_s": 0.005265005297451514,
+              "reference_std_m_s": 0.004153387452221386,
+              "shape_rms_m_s": 0.00904397013852562,
+              "rms_m_s": 0.021780236903022433
+            },
+            "reference_mean": {
+              "mean_bias_m_s": -0.018633896829916702,
+              "standard_deviation_difference_m_s": 0.000647826627814172,
+              "solver_std_m_s": 0.005265005297451514,
+              "reference_std_m_s": 0.004617178669637342,
+              "shape_rms_m_s": 0.009526485820040247,
+              "rms_m_s": 0.020937901577930705
+            }
+          }
+        }
+      ],
+      "transport_reconstruction": "youngs"
+    },
+    {
+      "case": 2,
+      "cells_per_diameter": 8,
+      "mirrored_half": false,
+      "curvature": "height_circular_resolved_extension",
+      "pressure_link_width": null,
+      "interval_s": [
+        0.01,
+        3.0
+      ],
+      "fields": {
+        "circularity": {
+          "pooled_rms": 0.250799392905844,
+          "reference_rms_floor": 0.032499507395383834,
+          "solver_to_mean_rms": 0.24868477537034175
+        },
+        "centroid_y_m": {
+          "pooled_rms": 0.0059136862218289385,
+          "reference_rms_floor": 0.002445176939580144,
+          "solver_to_mean_rms": 0.005384495748386743
+        },
+        "rise_velocity_m_s": {
+          "pooled_rms": 0.014440272440002065,
+          "reference_rms_floor": 0.0022408506571284506,
+          "solver_to_mean_rms": 0.014265344597097196
+        }
+      },
+      "windows": [
+        {
+          "interval_s": [
+            0.01,
+            1.75
+          ],
+          "fields": {
+            "circularity": {
+              "pooled_rms": 0.049246898785439246,
+              "reference_rms_floor": 0.0020401482753400002,
+              "solver_to_mean_rms": 0.049204622089778556
+            },
+            "centroid_y_m": {
+              "pooled_rms": 0.003443360894446316,
+              "reference_rms_floor": 0.001053944092325598,
+              "solver_to_mean_rms": 0.003278099464576099
+            },
+            "rise_velocity_m_s": {
+              "pooled_rms": 0.008438647445132232,
+              "reference_rms_floor": 0.0010227246646055217,
+              "solver_to_mean_rms": 0.00837644345552719
+            }
+          },
+          "speed_components": {
+            "TP2D": {
+              "mean_bias_m_s": -0.0011393149261887114,
+              "standard_deviation_difference_m_s": -0.0010266038127849444,
+              "solver_std_m_s": 0.0572957494971778,
+              "reference_std_m_s": 0.05832235330996274,
+              "shape_rms_m_s": 0.008484315752679496,
+              "rms_m_s": 0.008621807680563651
+            },
+            "FreeLIFE": {
+              "mean_bias_m_s": 0.0002761337572109168,
+              "standard_deviation_difference_m_s": -0.0009916100442053932,
+              "solver_std_m_s": 0.0572957494971778,
+              "reference_std_m_s": 0.05828735954138319,
+              "shape_rms_m_s": 0.008130558831051599,
+              "rms_m_s": 0.008195457719787929
+            },
+            "MooNMD": {
+              "mean_bias_m_s": 0.0010651440459393258,
+              "standard_deviation_difference_m_s": -0.00029833732107916594,
+              "solver_std_m_s": 0.0572957494971778,
+              "reference_std_m_s": 0.057594086818256965,
+              "shape_rms_m_s": 0.008420669818755723,
+              "rms_m_s": 0.008493009901810565
+            },
+            "reference_mean": {
+              "mean_bias_m_s": 6.732095898717705e-05,
+              "standard_deviation_difference_m_s": -0.0007713075460536664,
+              "solver_std_m_s": 0.0572957494971778,
+              "reference_std_m_s": 0.058067057043231465,
+              "shape_rms_m_s": 0.00834058496279044,
+              "rms_m_s": 0.00837644345552719
+            }
+          }
+        },
+        {
+          "interval_s": [
+            1.75,
+            2.0
+          ],
+          "fields": {
+            "circularity": {
+              "pooled_rms": 0.1836826893869452,
+              "reference_rms_floor": 0.005698041321436873,
+              "solver_to_mean_rms": 0.18359428832488275
+            },
+            "centroid_y_m": {
+              "pooled_rms": 0.010911643072455584,
+              "reference_rms_floor": 0.0019378621755295879,
+              "solver_to_mean_rms": 0.010738186286767412
+            },
+            "rise_velocity_m_s": {
+              "pooled_rms": 0.012423472098630465,
+              "reference_rms_floor": 0.002150525816036827,
+              "solver_to_mean_rms": 0.01223592651579801
+            }
+          },
+          "speed_components": {
+            "TP2D": {
+              "mean_bias_m_s": -0.005045855597679977,
+              "standard_deviation_difference_m_s": 0.005314458903212234,
+              "solver_std_m_s": 0.008296845149734089,
+              "reference_std_m_s": 0.002982386246521854,
+              "shape_rms_m_s": 0.009931776226991438,
+              "rms_m_s": 0.012342783769053178
+            },
+            "FreeLIFE": {
+              "mean_bias_m_s": -0.006214443590179974,
+              "standard_deviation_difference_m_s": 0.004543088863958193,
+              "solver_std_m_s": 0.008296845149734089,
+              "reference_std_m_s": 0.0037537562857758956,
+              "shape_rms_m_s": 0.011125699337893938,
+              "rms_m_s": 0.01352923321251296
+            },
+            "MooNMD": {
+              "mean_bias_m_s": -0.0012596970783403383,
+              "standard_deviation_difference_m_s": 0.005352062369651173,
+              "solver_std_m_s": 0.008296845149734089,
+              "reference_std_m_s": 0.0029447827800829158,
+              "shape_rms_m_s": 0.009869757146473628,
+              "rms_m_s": 0.011297942930825177
+            },
+            "reference_mean": {
+              "mean_bias_m_s": -0.004173332088733439,
+              "standard_deviation_difference_m_s": 0.005071969020289465,
+              "solver_std_m_s": 0.008296845149734089,
+              "reference_std_m_s": 0.0032248761294446236,
+              "shape_rms_m_s": 0.010323581124512,
+              "rms_m_s": 0.01223592651579801
+            }
+          }
+        },
+        {
+          "interval_s": [
+            2.0,
+            2.25
+          ],
+          "fields": {
+            "circularity": {
+              "pooled_rms": 0.30382536763281864,
+              "reference_rms_floor": 0.012259898110876615,
+              "solver_to_mean_rms": 0.3035779124302826
+            },
+            "centroid_y_m": {
+              "pooled_rms": 0.009940084569228312,
+              "reference_rms_floor": 0.002185828519113933,
+              "solver_to_mean_rms": 0.009696774460017056
+            },
+            "rise_velocity_m_s": {
+              "pooled_rms": 0.03341252094626554,
+              "reference_rms_floor": 0.0025310509422184447,
+              "solver_to_mean_rms": 0.033316517481761634
+            }
+          },
+          "speed_components": {
+            "TP2D": {
+              "mean_bias_m_s": -0.035984927779710824,
+              "standard_deviation_difference_m_s": 0.0025769688206817047,
+              "solver_std_m_s": 0.006192474825270017,
+              "reference_std_m_s": 0.0036155060045883125,
+              "shape_rms_m_s": 0.0029901287827710458,
+              "rms_m_s": 0.036200782667662385
+            },
+            "FreeLIFE": {
+              "mean_bias_m_s": -0.03127367966471084,
+              "standard_deviation_difference_m_s": 6.63123394261441e-06,
+              "solver_std_m_s": 0.006192474825270017,
+              "reference_std_m_s": 0.006185843591327403,
+              "shape_rms_m_s": 0.0017570571626081637,
+              "rms_m_s": 0.03132300007369798
+            },
+            "MooNMD": {
+              "mean_bias_m_s": -0.03226747668233376,
+              "standard_deviation_difference_m_s": 0.002895522204528728,
+              "solver_std_m_s": 0.006192474825270017,
+              "reference_std_m_s": 0.0032969526207412892,
+              "shape_rms_m_s": 0.002826405544825539,
+              "rms_m_s": 0.03252018863084425
+            },
+            "reference_mean": {
+              "mean_bias_m_s": -0.03317536137558513,
+              "standard_deviation_difference_m_s": 0.0018982113689217537,
+              "solver_std_m_s": 0.006192474825270017,
+              "reference_std_m_s": 0.004294263456348263,
+              "shape_rms_m_s": 0.002404688817863756,
+              "rms_m_s": 0.033316517481761634
+            }
+          }
+        },
+        {
+          "interval_s": [
+            2.25,
+            3.0
+          ],
+          "fields": {
+            "circularity": {
+              "pooled_rms": 0.4506880070026565,
+              "reference_rms_floor": 0.06434445153180271,
+              "solver_to_mean_rms": 0.4460711503931834
+            },
+            "centroid_y_m": {
+              "pooled_rms": 0.006268153455201555,
+              "reference_rms_floor": 0.00429120093256941,
+              "solver_to_mean_rms": 0.004568954179489067
+            },
+            "rise_velocity_m_s": {
+              "pooled_rms": 0.01557295283397391,
+              "reference_rms_floor": 0.003730289615156112,
+              "solver_to_mean_rms": 0.015119583306302939
+            }
+          },
+          "speed_components": {
+            "TP2D": {
+              "mean_bias_m_s": -0.013719246219703302,
+              "standard_deviation_difference_m_s": 0.003158627279212729,
+              "solver_std_m_s": 0.007599540628704544,
+              "reference_std_m_s": 0.004440913349491815,
+              "shape_rms_m_s": 0.010822607579444156,
+              "rms_m_s": 0.017757349969645595
+            },
+            "FreeLIFE": {
+              "mean_bias_m_s": -0.0049171925455366305,
+              "standard_deviation_difference_m_s": 0.0023070318576209024,
+              "solver_std_m_s": 0.007599540628704544,
+              "reference_std_m_s": 0.005292508771083642,
+              "shape_rms_m_s": 0.011790963704091648,
+              "rms_m_s": 0.012981833599040064
+            },
+            "MooNMD": {
+              "mean_bias_m_s": -0.011041212215513962,
+              "standard_deviation_difference_m_s": 0.0034461531764831584,
+              "solver_std_m_s": 0.007599540628704544,
+              "reference_std_m_s": 0.004153387452221386,
+              "shape_rms_m_s": 0.01048402401113669,
+              "rms_m_s": 0.015610864754070808
+            },
+            "reference_mean": {
+              "mean_bias_m_s": -0.009892550326917965,
+              "standard_deviation_difference_m_s": 0.0029823619590672017,
+              "solver_std_m_s": 0.007599540628704544,
+              "reference_std_m_s": 0.0046171786696373425,
+              "shape_rms_m_s": 0.01103833160086879,
+              "rms_m_s": 0.015119583306302939
+            }
+          }
+        }
+      ],
+      "transport_reconstruction": "youngs"
+    }
+  ],
+  "inputs": [
+    {
+      "file": "rt0_capillary_resolved_face_history_8.json",
+      "sha256": "44c253e8879c251ccd2b56fad978cff27ed60ce320f9d5cf7dc92e53d83db6cb"
+    },
+    {
+      "file": "case2_local_transport_history_8.json",
+      "sha256": "bde34cf00ecaadfbde6fd4460679201ad0faedb1b31e4045f829aab9035ddae5"
+    }
+  ]
+}
