@@ -2202,6 +2202,48 @@ def _direct_phase_fluxes(nw, cw, ne, ce, courant):
     return liquid, gas
 
 
+def _disk_cap_area(area, radius, distance, width):
+    ratio = (distance / radius.clamp_min(torch.finfo(area.dtype).tiny)).clamp(-1., 1.)
+    cap = area / math.pi * (torch.acos(ratio) - ratio * (1. - ratio.square()).clamp_min(0.).sqrt())
+    cap = torch.where(distance >= radius, 0., torch.where(distance <= -radius, area, cap))
+    return cap.clamp_min(0.).minimum(width).minimum(area)
+
+
+def disk_strip_moments(fraction, centre, width, *, axis=1, positive=True):
+    """Area and vector first moment of an inscribed disk swept across one face.
+
+    The donor is the unit square. The centre uses (x, y) in [0, 1] and the
+    returned moment is integrated about the cell centre, in the same order.
+    Axis 1 sweeps x and axis 0 sweeps y; positive selects the high face.
+    """
+    if axis not in (0, 1):
+        raise ValueError("axis must be 0 (y) or 1 (x)")
+    area = torch.as_tensor(fraction, dtype=torch.float64)
+    position = torch.as_tensor(centre, dtype=area.dtype, device=area.device)
+    if position.ndim == 0 or position.shape[-1] != 2:
+        raise ValueError("disk centre must have two coordinates")
+    width = torch.as_tensor(width, dtype=area.dtype, device=area.device)
+    area, width, x, y = torch.broadcast_tensors(area, width, *position.unbind(-1))
+    radius = torch.sqrt(area / math.pi)
+    clearance = torch.minimum(torch.minimum(x, 1.-x), torch.minimum(y, 1.-y))
+    if not bool(((radius <= clearance) & (width >= 0.) & (width <= 1.)).all()):
+        raise ValueError("expected a disk contained in the unit cell and a width in [0, 1]")
+    along = x if axis == 1 else y
+    distance = (1.-along if positive else along) - width
+    cap = _disk_cap_area(area, radius, distance, width)
+    # The first moment about the disk centre follows by integrating
+    # s * 2 sqrt(r² - s²) between the cut and the rim.
+    first = (2./3.) * (radius.square() - distance.square()).clamp_min(0.).pow(1.5)
+    if not positive:
+        first = -first
+    mx, my = cap * (x - .5), cap * (y - .5)
+    if axis == 1:
+        mx = mx + first
+    else:
+        my = my + first
+    return cap, torch.stack((mx, my), dim=-1)
+
+
 def _isolated_disk_fluxes(work, courant, liquid_flux, gas_flux):
     """Sweep a centred disk when all eight measured neighbours are the same pure phase."""
     centre = work[1:-1, 1:-1]
@@ -2227,10 +2269,7 @@ def _isolated_disk_fluxes(work, courant, liquid_flux, gas_flux):
         face = (rows + 1, cols + 1 + shift)
         width = (sign * courant[face]).clamp(0., 1.)
         distance = .5 - width
-        ratio = (distance / radius).clamp(-1., 1.)
-        cap = area / math.pi * (torch.acos(ratio) - ratio * (1. - ratio.square()).clamp_min(0.).sqrt())
-        cap = torch.where(distance >= radius, 0., torch.where(distance <= -radius, area, cap))
-        cap = cap.clamp(min=0.).minimum(width).minimum(area)
+        cap = _disk_cap_area(area, radius, distance, width)
         liquid = sign * torch.where(is_gas, width - cap, cap)
         gas = sign * torch.where(is_gas, cap, width - cap)
         liquid_flux[face] = torch.where(width > 0., liquid, liquid_flux[face])

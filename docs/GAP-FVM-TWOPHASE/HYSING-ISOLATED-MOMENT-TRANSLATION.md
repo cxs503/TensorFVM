@@ -33,3 +33,5 @@ diff -u "$d/case2_isolated_moment_translation_16.json" /tmp/moment-transport.jso
 ```
 
 [12 组完整结果](artifacts/leg_hysing/case2_isolated_moment_translation_16.json) · [只保留气量的局部圆盘试验](HYSING-ISOLATED-DISK-TRANSLATION.md)
+
+[偏心气泡越过单元面时，带走多少面积和一阶矩？](HYSING-OFFSET-DISK-STRIP-MOMENTS.md)
