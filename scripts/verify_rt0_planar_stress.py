@@ -12,7 +12,7 @@ from tensorfvm.rt0_stress import viscous_stiffness
 from tensorfvm.vof_plic import cut_area
 
 
-def layer(n, angle, offset, ratio, planar):
+def layer(n, angle, offset, ratio, planar, *, viscosity_parent_ratio=1):
     h=1./n
     normal_x, normal_y=math.cos(math.radians(angle)),math.sin(math.radians(angle))
     y,x=np.indices((n+1,n+1))*h-.5
@@ -24,6 +24,14 @@ def layer(n, angle, offset, ratio, planar):
     u=-normal_y*speed(d[:-1,:]+.5*h*normal_y)
     v=normal_x*speed(d[:,:-1]+.5*h*normal_x)
     z=np.r_[u[:,1:-1].ravel(),v[1:-1].ravel()]
+    if viscosity_parent_ratio != 1:
+        r = viscosity_parent_ratio
+        if r < 1 or n % r:
+            raise ValueError("viscosity parents must tile the layer grid")
+        # Integrate the analytic material half-plane on the COARSE cells,
+        # independently of the production fine-grid PLIC reconstruction.
+        parent = 1.-cut_area(r*h*normal_x,r*h*normal_y,torch.tensor(-d[:-1:r,:-1:r]))
+        phase = parent.repeat_interleave(r,dim=0).repeat_interleave(r,dim=1)
     k=viscous_stiffness(phase,(1.,ratio),h,True,planar=planar)
     residual=k@z
     rx=residual[:n*(n-1)].reshape(n,n-1)[3:-3,3:-3]
