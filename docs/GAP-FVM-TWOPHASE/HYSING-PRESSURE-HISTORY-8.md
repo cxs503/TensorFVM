@@ -32,3 +32,5 @@ python -m pytest -q tests/test_hysing_pressure_history.py tests/test_tank_pressu
 ```
 
 [13 个时刻的原始压力指标与时钟](artifacts/leg_hysing/case2_complementary_pressure_history_8.json)
+
+[用 240 个观测核对峰值与冲量](HYSING-DENSE-PRESSURE-SAMPLING-8.md)
