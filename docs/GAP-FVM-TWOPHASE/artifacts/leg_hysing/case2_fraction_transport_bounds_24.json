@@ -1,0 +1,137 @@
+[
+  {
+    "method": "curvature_length",
+    "group": "TP2D",
+    "reference_area_m2": 0.1963482573126744,
+    "solver_area_m2": 0.19634954084937345,
+    "subdivisions": 128,
+    "coarse": {
+      "minimum_lower_m": 0.004405101276974438,
+      "uniform_upper_m": 0.005454895947307569
+    },
+    "fine": {
+      "minimum_lower_m": 0.004564970818030964,
+      "uniform_upper_m": 0.005292146423302045
+    }
+  },
+  {
+    "method": "curvature_resolved",
+    "group": "TP2D",
+    "reference_area_m2": 0.1963482573126744,
+    "solver_area_m2": 0.19634954084937342,
+    "subdivisions": 128,
+    "coarse": {
+      "minimum_lower_m": 0.004433819434020913,
+      "uniform_upper_m": 0.0055013822194968556
+    },
+    "fine": {
+      "minimum_lower_m": 0.0045937655160602445,
+      "uniform_upper_m": 0.005338635355223413
+    }
+  },
+  {
+    "method": "resolved_elvira",
+    "group": "TP2D",
+    "reference_area_m2": 0.1963482573126744,
+    "solver_area_m2": 0.19634954084937334,
+    "subdivisions": 128,
+    "coarse": {
+      "minimum_lower_m": 0.0043144523962893415,
+      "uniform_upper_m": 0.005379542766173565
+    },
+    "fine": {
+      "minimum_lower_m": 0.00447479179032007,
+      "uniform_upper_m": 0.005216795103300195
+    }
+  },
+  {
+    "method": "curvature_length",
+    "group": "FreeLIFE",
+    "reference_area_m2": 0.19635390834001093,
+    "solver_area_m2": 0.19634954084937345,
+    "subdivisions": 128,
+    "coarse": {
+      "minimum_lower_m": 0.014807723525909661,
+      "uniform_upper_m": 0.01589530367590841
+    },
+    "fine": {
+      "minimum_lower_m": 0.014970355045226435,
+      "uniform_upper_m": 0.015732544438214174
+    }
+  },
+  {
+    "method": "curvature_resolved",
+    "group": "FreeLIFE",
+    "reference_area_m2": 0.19635390834001093,
+    "solver_area_m2": 0.19634954084937342,
+    "subdivisions": 128,
+    "coarse": {
+      "minimum_lower_m": 0.014674418261319603,
+      "uniform_upper_m": 0.015782561818821185
+    },
+    "fine": {
+      "minimum_lower_m": 0.014837054224756976,
+      "uniform_upper_m": 0.015619802533218237
+    }
+  },
+  {
+    "method": "resolved_elvira",
+    "group": "FreeLIFE",
+    "reference_area_m2": 0.19635390834001093,
+    "solver_area_m2": 0.19634954084937334,
+    "subdivisions": 128,
+    "coarse": {
+      "minimum_lower_m": 0.01471350877367033,
+      "uniform_upper_m": 0.015811036011405422
+    },
+    "fine": {
+      "minimum_lower_m": 0.014876154208339529,
+      "uniform_upper_m": 0.015648276725802473
+    }
+  },
+  {
+    "method": "curvature_length",
+    "group": "MooNMD",
+    "reference_area_m2": 0.19618245577049997,
+    "solver_area_m2": 0.19634954084937345,
+    "subdivisions": 128,
+    "coarse": {
+      "minimum_lower_m": 0.004123768112326053,
+      "uniform_upper_m": 0.005146496754722691
+    },
+    "fine": {
+      "minimum_lower_m": 0.004283587170793489,
+      "uniform_upper_m": 0.004983742607010821
+    }
+  },
+  {
+    "method": "curvature_resolved",
+    "group": "MooNMD",
+    "reference_area_m2": 0.19618245577049997,
+    "solver_area_m2": 0.19634954084937342,
+    "subdivisions": 128,
+    "coarse": {
+      "minimum_lower_m": 0.004249127475521314,
+      "uniform_upper_m": 0.005294786968744561
+    },
+    "fine": {
+      "minimum_lower_m": 0.004408936232995372,
+      "uniform_upper_m": 0.005132032342552416
+    }
+  },
+  {
+    "method": "resolved_elvira",
+    "group": "MooNMD",
+    "reference_area_m2": 0.19618245577049997,
+    "solver_area_m2": 0.19634954084937334,
+    "subdivisions": 128,
+    "coarse": {
+      "minimum_lower_m": 0.004778136279529117,
+      "uniform_upper_m": 0.005833760944979694
+    },
+    "fine": {
+      "minimum_lower_m": 0.00493776028234636,
+      "uniform_upper_m": 0.00567100497999885
+    }
+  }
+]
