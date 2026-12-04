@@ -866,19 +866,13 @@ def write_figures(zalesak: dict, bubble_runs: list[dict], dam_runs: list[dict],
         anchor = [r["grace_anchor"] for r in bubble_runs]
         ax.plot(eo, ut, "o-", label="TensorFVM, 2-D")
         ax.plot(eo, anchor, "s--", label="Grace-diagram anchor (3-D)")
-        for r in bubble_runs:
-            if r.get("relative_error_2d") is not None:
-                ax.plot([r["case"]["eotvos"]], [r["2d_reference"]], "D", mfc="none",
-                        ms=9, label="Hysing et al. (2009), 2-D")
         ax.set_xscale("log")
         ax.set_xlabel("Eo")
         ax.set_ylabel(r"$U_T/\sqrt{gd}$")
         ax.set_title("terminal velocity vs Eotvos number")
         ax.legend(fontsize=8)
         emit(fig, "fig5-terminal-velocity.png",
-             "Terminal rise velocity against the Grace-diagram anchor; the open diamond "
-             "is the like-for-like 2-D benchmark value at (Eo, M) = (10, 1e-3), which "
-             "separates solver error from the 2-D/3-D model-form gap.")
+             "Last-quarter centroid velocity in bubble units against the 3-D unconfined correlation.")
 
     # ---- fig 6: dam break ---------------------------------------------------
     if dam_runs:
@@ -1058,8 +1052,7 @@ def build_report(summary: dict, output: Path) -> str:
     A("")
     A("静止液体中单气泡在重力下上升：无自由参数，流态由 (Eo, M, 密度比, 黏度比) 决定。"
       "取气泡单位 d=g=ρ_l=1，σ=1/Eo、μ_l 由 Morton 数反解。三档 Eo 覆盖节点要求的 1–40 "
-      "区间：水-空气 3 mm 气泡（Eo=1.23，M=2.63e-11，椭球区）、Eo=10 / M=1e-3（社区标准点，"
-      "有同口径 2D 文献值可比）、Eo=40 / M=1e-3（椭球-球冠过渡）。")
+      "区间：水-空气 3 mm 气泡（Eo=1.23，M=2.63e-11，椭球区）、Eo=10 / M=1e-3、Eo=40 / M=1e-3（椭球-球冠过渡）。")
     A("")
     A("| 档 | Eo | M | σ | μ_l | μ_g | 网格 | 域 | 积分时间 |")
     A("|---|---|---|---|---|---|---|---|---|")
@@ -1106,8 +1099,7 @@ def build_report(summary: dict, output: Path) -> str:
       "这正是 C2 与 C1 并列的意义。")
     A("3. C3 终端速度：形心速度在时间窗最后 25% 的均值；锚值 U=√(2.14σ/(ρ_l d)+0.505gd)"
       "（Mendelson 1967 / Fan & Tsuchiya 1990），即 Clift–Grace–Weber 图上椭球区的实验"
-      "拟合式——**三维、无界**量。同口径 2D 文献值（Hysing et al. 2009，Eo=10、M=1e-3，"
-      "U_T=0.2342）只在 Eo=10 档并列报告，用来把「求解器误差」与「2D/3D 模型形差异」分开。")
+      "拟合式。此锚适用于三维无界气泡。C3 报告相对该锚的偏差。")
     A("4. C4 前缘：任一 y 上 α>0.5 的最右列（底板前缘），t*=1,2,3 三点对 Martin & Moyce "
       "数字化曲线（`verification/dam_break.py` 的 MM_SURGE_T/X）取相对误差。")
     A("5. C5 收敛：同一 (Eo, M) 下由粗到细的 U_T 相邻相对变化（最细一对）。")
@@ -1194,9 +1186,9 @@ def build_report(summary: dict, output: Path) -> str:
     A("1. **C2 必须与 C1 并列**：质量守恒对「糊化」完全无感（均匀 α=0.5 的场 |dm|=0），"
       "只有槽口宽度量与峰值保持能看见界面扩散。基线 donor-cell 两项都守恒，"
       "但形状全毁，这就是本节点判据设计的理由。")
-    A("2. **C3 的锚是三维、无界量**：2D 平面模拟 + 有限域（侧壁）与 Grace 实验不是同一实验。"
-      "Eo=10 档并列的 Hysing 2D 文献值 0.2342 给出同口径比较，可把偏差拆成"
-      "「求解器误差」与「2D/3D 模型形 + 侧壁阻塞误差」两部分（见 §6 逐项）。")
+    A("2. **C3 的参考条件**：Hysing 工况一要求液气黏度比 10、槽宽为两个初始直径，"
+      "并按物理时刻报告气相平均速度。使用该参考前需逐项核对材料、几何、时间窗和速度定义。"
+      "C3 相对三维关联式的总偏差仍待归因。")
     A("3. **Eo=1.23/M=2.63e-11 档最难**：低黏、低 Eo 下 CSF 寄生流与界面欠分辨同时存在，"
       "终端速度对分辨率敏感（见 C5 的 U_T 序列），此档的读数应视为「分辨率受限」而"
       "非收敛值。")

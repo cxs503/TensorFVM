@@ -335,3 +335,20 @@ def test_report_states_both_slot_readings():
                     "criteria": tpc.evaluate(_fake_zalesak(0.98, 0.92), [], None, None)}
     text = tpc.build_report(out_summary, __import__("pathlib").Path("/tmp/x"))
     assert "单弦口径" in text and "面积口径" in text
+    assert "0.2342" not in text and "总偏差仍待归因" in text
+
+def test_reference_window_integrates_irregularly_sampled_linear_speed():
+    import numpy as np
+    from scripts.verify_campaign_reference_basis import window_readings
+
+    t = np.array([0., .25, .9, 1.5, 2.])
+    history = np.zeros((len(t), 5))
+    history[:, 0] = t
+    history[:, 3] = 0.5 + 0.2 * t
+    history[:, 4] = 0.2 + 0.1 * t
+    result = window_readings(history, .4, 1.4, .7)
+    assert result["mean_phase_speed_m_s"] == pytest.approx(.29)
+    assert result["mean_phase_speed_bubble_units"] == pytest.approx(.29 / .7)
+    assert result["phase_minus_centroid_mm_s"] == pytest.approx(90.)
+    with pytest.raises(ValueError):
+        window_readings(history, .4, 2.1, .7)
