@@ -288,6 +288,8 @@ class TwoPhaseConfig:
     advect_material_slip: bool = False
     #: Upper bound on the sealed projection energy ratio in the dual-volume mass norm.
     pressure_link_energy_bound: float | None = None
+    #: Difference gas face fluxes directly in liquid-dominant split-compression cells.
+    plic_complementary_split_flux: bool = False
 
     @property
     def uses_plic_momentum(self):
@@ -343,6 +345,8 @@ class TwoPhaseConfig:
         if self.material_right_symmetry and (self.momentum_advection_scheme != "plic_material_fct"
                                              or self.directional_plic_momentum or self.side_outlet):
             raise ValueError("right symmetry requires non-directional PLIC material momentum and closed sides")
+        if self.plic_complementary_split_flux and (self.vof_scheme != "plic" or not (self.sealed_pressure_gauge or self.atmospheric_plic_compression)):
+            raise ValueError("complementary PLIC flux requires split compression")
         if self.plic_reflect_x_walls and (self.vof_scheme != "plic" or self.side_outlet or self.plic_reconstruction != "youngs"):
             raise ValueError("reflected x walls require closed sidewalls and Youngs PLIC")
         if self.plic_reconstruction not in ("youngs", "elvira", "lvira"):
@@ -1743,6 +1747,7 @@ class TwoPhaseSolver:
                 conservative_bounds=True, split_compression=compression,
                 diagnostics=self.plic_diagnostics, flux_ledger=self.plic_flux_ledger,
                 reflect_x_walls=self.tp.plic_reflect_x_walls,
+                complementary_split_flux=self.tp.plic_complementary_split_flux,
                 reconstruction=self.tp.plic_reconstruction, half_face_velocities=self.tp.plic_half_face_velocities and not self.tp.plic_linear_face_flux,
                 linear_face_flux=self.tp.plic_linear_face_flux, swept_depth_moments=self.tp.swept_mass_centroids)
         else:

@@ -263,7 +263,7 @@ def with_pressure_refinement(factory, formulation, refinement):
 
 
 def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None, symmetric_ordering=False, planar_viscous_stress=False,
-                           canonical_material_units=False, formulation="rt0_specific_clock", transport_reconstruction="youngs",
+                           canonical_material_units=False, formulation="rt0_specific_clock", transport_reconstruction="youngs", complementary_split_flux=False,
                            pressure_refinement=None, fourth_order_jump=False, smooth_jump=False, parent_viscosity=False, pressure_aligned_stress=False, graph_vertices=False, cubic_graph_vertices=False, face_curvature="height_parabola"):
     """Construct the verified CPU Hysing configuration in SI or supplied computational units.
 
@@ -315,7 +315,7 @@ def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None,
                                                                            pressure_aligned_stress=pressure_aligned_stress),
         exact_disc=True, material_momentum=True, relative_material_momentum=relative,
         conservative_stress=True, harmonic_vertex=True, curvature=face_curvature,
-        unit_scales=unit_scales, reconstruction=transport_reconstruction,
+        unit_scales=unit_scales, reconstruction=transport_reconstruction, complementary_split_flux=complementary_split_flux,
     )
 
 
@@ -337,6 +337,7 @@ def main(argv=None):
                         help="report physical reference scales and Hysing similitude groups")
     parser.add_argument("--length-unit", type=float, default=1.)
     parser.add_argument("--velocity-unit", type=float, default=1.)
+    parser.add_argument("--complementary-split-flux", action="store_true", help="difference gas fluxes in liquid-dominant cells")
     parser.add_argument("--transport-reconstruction", choices=("youngs", "elvira", "lvira"), default="youngs",
                         help="method used to reconstruct transported phase fractions")
     parser.add_argument("--formulation", choices=(*SPECIFIC_CLOCK_MODELS, *RT0_PRESSURE_TRIALS),
@@ -366,7 +367,7 @@ def main(argv=None):
     solver = make_hysing_rt0_solver(args.case, args.cpd, unit_scales=scales, symmetric_ordering=args.symmetric_ordering,
                                     planar_viscous_stress=args.planar_viscous_stress,
                                     canonical_material_units=args.canonical_material_units, formulation=args.formulation,
-                                    transport_reconstruction=args.transport_reconstruction, pressure_refinement=args.pressure_refinement,
+                                    transport_reconstruction=args.transport_reconstruction, complementary_split_flux=args.complementary_split_flux, pressure_refinement=args.pressure_refinement,
                                     fourth_order_jump=args.fourth_order_jump, smooth_jump=args.smooth_jump, parent_viscosity=args.parent_viscosity, pressure_aligned_stress=args.pressure_aligned_stress, graph_vertices=args.graph_vertices, cubic_graph_vertices=args.cubic_graph_vertices, face_curvature=args.face_curvature)
     samples = compare_hysing_trajectory(solver, reference["cases"][str(args.case)], args.end)
     report = dict(case=args.case, cells_per_diameter=args.cpd, requested_end_s=args.end,
@@ -395,6 +396,8 @@ def main(argv=None):
         report["pressure_refinement"] = solver.refinement
     if args.formulation != "rt0_specific_clock":
         report["formulation"] = args.formulation
+    if args.complementary_split_flux:
+        report["complementary_split_flux"] = True
     if args.transport_reconstruction != "youngs":
         report["transport_reconstruction"] = args.transport_reconstruction
     if args.canonical_material_units:

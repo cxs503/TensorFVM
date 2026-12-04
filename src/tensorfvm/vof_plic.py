@@ -2120,6 +2120,7 @@ def _sweep_impl(
     swept_depth_moments: bool = False,
     quadratic_face_flux: bool = False,
     reflect_x_walls: bool = False,
+    compression_phase: torch.Tensor | None = None,
 ) -> torch.Tensor:
     work = alpha if axis == 1 else alpha.T.contiguous()
     vel = face_velocity if axis == 1 else face_velocity.T.contiguous()
@@ -2205,6 +2206,18 @@ def _sweep_impl(
             liquid_positive = strip_liquid.clamp_min(0.).sum(dim=-1)
             ledger["gas_positive_"+tag] = gas_positive if axis == 1 else gas_positive.T.contiguous()
             ledger["liquid_positive_"+tag] = liquid_positive if axis == 1 else liquid_positive.T.contiguous()
+    if compression_phase is not None:
+        # A full upwind cell contributes the entire face volume. Cancelling
+        # two independently rounded volumes can leave a spurious gas sliver.
+        left, right = padded[:, :-1], padded[:, 1:]
+        if half_velocity is None:
+            donor = torch.where(cour >= 0., left, right)
+            pure_liquid, pure_gas = donor == 1., donor == 0.
+        else:
+            # Opposing subface velocities may select different donors.
+            pure_liquid = (left == 1.) & (right == 1.)
+            pure_gas = (left == 0.) & (right == 0.)
+        flux = torch.where(pure_liquid, cour, torch.where(pure_gas, 0., flux))
     if ledger is not None:
         if half_velocity is not None:
             # Stored on the physical MAC faces, including the transposed sweep.
@@ -2220,6 +2233,11 @@ def _sweep_impl(
     # (inflow through the west face, outflow through the east face)
     net = flux[:, 1 : nx + 1] - flux[:, 0:nx]
     out = work - net
+    if compression_phase is not None:
+        mask = compression_phase if axis == 1 else compression_phase.T
+        # alpha - div(liquid) + div(total) = alpha + div(gas).
+        # Form the complement at each face before differencing.
+        out = torch.where(mask.bool(), work + (cour-flux).diff(dim=1), out)
     return out if axis == 1 else out.T.contiguous()
 
 
@@ -2244,11 +2262,16 @@ def advect_plic(
     subface_velocities: bool = False,
     quadratic_face_flux: bool = False,
     reflect_x_walls: bool = False,
+    complementary_split_flux: bool = False,
 ) -> torch.Tensor:
     """Advance ``alpha`` one step with PLIC geometric advection (dimensional split).
 
     Set reflect_x_walls for impermeable sidewalls and even scalar extension
     in the horizontal Youngs reconstruction stencil.
+
+    With complementary_split_flux, apply split compression in liquid-dominant
+    cells by differencing gas fluxes on the faces. Pure donor cells contribute
+    their exact phase volume. Requires split_compression.
 
     Parameters
     ----------
@@ -2364,6 +2387,8 @@ def advect_plic(
         if eligible.dtype != torch.bool or eligible.shape != a.shape or eligible.device != a.device:
             raise ValueError("split compression mask must be boolean and match the phase grid and device")
         split_compression = True
+    if complementary_split_flux and not split_compression:
+        raise ValueError("complementary flux requires split compression")
     if split_compression and not conservative_bounds:
         raise ValueError("split compression requires conservative_bounds")
     ledger = None
@@ -2380,7 +2405,8 @@ def advect_plic(
         swept = _sweep_impl(a, faces, dt, spacing, axis, strict=not conservative_bounds,
                             ledger=ledger, reconstruction=reconstruction, half_velocity=half_u if axis == 1 else half_v,
                             linear_face_flux=linear_face_flux, swept_depth_moments=swept_depth_moments,
-                            quadratic_face_flux=quadratic_face_flux, reflect_x_walls=reflect_x_walls)
+                            quadratic_face_flux=quadratic_face_flux, reflect_x_walls=reflect_x_walls,
+                            compression_phase=compression if complementary_split_flux else None)
         sweep_target = target
         if compression is not None or ledger is not None:
             divergence = faces.diff(dim=axis) * (dt/spacing)
@@ -2389,7 +2415,8 @@ def advect_plic(
                                               else (1.0 - compression) * divergence)
             if compression is not None:
                 change = compression * divergence
-                swept = swept + change
+                if not complementary_split_flux:
+                    swept = swept + change
                 sweep_target = float(a.sum()) + float(change.sum())
         if conservative_bounds:
             bounded = _repair_bounds(swept, sweep_target)
