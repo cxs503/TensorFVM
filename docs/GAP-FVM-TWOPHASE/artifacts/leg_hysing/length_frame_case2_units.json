@@ -1,0 +1,56 @@
+[
+  {
+    "model": "rt0_capillary",
+    "cells_per_diameter": 8,
+    "duration_s": 3.0,
+    "density_unit_kg_m3": 1000.0,
+    "si_steps": 768,
+    "converted_steps": 768,
+    "first_different_accepted_clock": 2,
+    "peak_equal_index_clock_skew_s": 3.1166180747277394e-11,
+    "final_fraction_difference": 4.442645584745719e-09,
+    "final_velocity_difference_m_s": 5.441451178533896e-09,
+    "final_pressure_difference_Pa": 1.558701967496745e-07,
+    "pressure_gauge": {
+      "offset_Pa": -4.062722380737682e-15,
+      "rms_Pa": 3.334780908906237e-08,
+      "mean_free_rms_Pa": 3.334780908906212e-08,
+      "mean_free_max_Pa": 1.5587020081239689e-07,
+      "x_jump_max_Pa": 8.261201855930267e-08,
+      "y_jump_max_Pa": 1.4287732597040304e-07,
+      "gradient_component_max_Pa_m": 2.2860372155264486e-06
+    },
+    "canonical_material_units": true,
+    "face_curvature": "height_circular_length_weighted_frame_extension",
+    "length_unit_m": 0.5,
+    "velocity_unit_m_s": 0.7,
+    "converted_endpoint_time_s": 3.0
+  },
+  {
+    "model": "rt0_capillary",
+    "cells_per_diameter": 16,
+    "duration_s": 3.0,
+    "density_unit_kg_m3": 1000.0,
+    "si_steps": 3009,
+    "converted_steps": 3009,
+    "first_different_accepted_clock": 3,
+    "peak_equal_index_clock_skew_s": 3.0957432173295274e-09,
+    "final_fraction_difference": 2.6869194591494505e-07,
+    "final_velocity_difference_m_s": 5.6156739786095144e-08,
+    "final_pressure_difference_Pa": 1.2592308280545694e-05,
+    "pressure_gauge": {
+      "offset_Pa": -8.166243289225994e-14,
+      "rms_Pa": 1.3563390175695913e-06,
+      "mean_free_rms_Pa": 1.356339017569589e-06,
+      "mean_free_max_Pa": 1.2592308362208127e-05,
+      "x_jump_max_Pa": 1.1068775847888901e-05,
+      "y_jump_max_Pa": 2.0103300187201967e-05,
+      "gradient_component_max_Pa_m": 0.0006433056059904629
+    },
+    "canonical_material_units": true,
+    "face_curvature": "height_circular_length_weighted_frame_extension",
+    "length_unit_m": 0.5,
+    "velocity_unit_m_s": 0.7,
+    "converted_endpoint_time_s": 3.0
+  }
+]
