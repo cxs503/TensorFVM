@@ -1,0 +1,338 @@
+{
+  "reference_files_sha256": {
+    "TP2D": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "FreeLIFE": {
+      "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+      "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+    },
+    "MooNMD": {
+      "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+      "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+    }
+  },
+  "references": {
+    "TP2D": [
+      {
+        "height_m": 0.6,
+        "time_s": 0.6461163846153845,
+        "speed_m_s": 0.24980892307692307
+      },
+      {
+        "height_m": 0.8,
+        "time_s": 1.4937309523809523,
+        "speed_m_s": 0.22522
+      },
+      {
+        "height_m": 1.0,
+        "time_s": 2.3585449999999994,
+        "speed_m_s": 0.226074
+      },
+      {
+        "height_m": 1.1,
+        "time_s": 2.8234900000000005,
+        "speed_m_s": 0.216393
+      }
+    ],
+    "FreeLIFE": [
+      {
+        "height_m": 0.6,
+        "time_s": 0.6515127934624981,
+        "speed_m_s": 0.249361609071241
+      },
+      {
+        "height_m": 0.8,
+        "time_s": 1.5103881710425329,
+        "speed_m_s": 0.22358750018044113
+      },
+      {
+        "height_m": 1.0,
+        "time_s": 2.3914323234492008,
+        "speed_m_s": 0.2158333232815019
+      },
+      {
+        "height_m": 1.1,
+        "time_s": 2.8759071997976977,
+        "speed_m_s": 0.20645787665093204
+      }
+    ],
+    "MooNMD": [
+      {
+        "height_m": 0.6,
+        "time_s": 0.6458123484543493,
+        "speed_m_s": 0.2477637575844716
+      },
+      {
+        "height_m": 0.8,
+        "time_s": 1.4967231892783877,
+        "speed_m_s": 0.2220060369636964
+      },
+      {
+        "height_m": 1.0,
+        "time_s": 2.3631758354881853,
+        "speed_m_s": 0.22234150285332144
+      },
+      {
+        "height_m": 1.1,
+        "time_s": 2.8238768566142465,
+        "speed_m_s": 0.2139760819611471
+      }
+    ]
+  },
+  "runs": [
+    {
+      "file": "case2_lvira_covariance_history_8.json",
+      "sha256": "d1d5bcdf351a26d400d1c5a013c7a3ce098b70edbfcfd4b8cdde779efa5c25c7",
+      "cells": 8,
+      "step_significand_bits": null,
+      "events": [
+        {
+          "height_m": 0.6,
+          "time_s": 0.6350193802579516,
+          "speed_m_s": 0.2524553086523167,
+          "errors": {
+            "TP2D": {
+              "arrival_ms": -11.097004357432883,
+              "speed_mm_s": 2.646385575393623
+            },
+            "FreeLIFE": {
+              "arrival_ms": -16.49341320454656,
+              "speed_mm_s": 3.093699581075693
+            },
+            "MooNMD": {
+              "arrival_ms": -10.792968196397744,
+              "speed_mm_s": 4.691551067845079
+            }
+          }
+        },
+        {
+          "height_m": 0.8,
+          "time_s": 1.5010407277110505,
+          "speed_m_s": 0.22536376769700944,
+          "errors": {
+            "TP2D": {
+              "arrival_ms": 7.309775330098134,
+              "speed_mm_s": 0.14376769700943925
+            },
+            "FreeLIFE": {
+              "arrival_ms": -9.347443331482408,
+              "speed_mm_s": 1.776267516568314
+            },
+            "MooNMD": {
+              "arrival_ms": 4.317538432662804,
+              "speed_mm_s": 3.357730733313052
+            }
+          }
+        },
+        {
+          "height_m": 1.0,
+          "time_s": 2.365778061630625,
+          "speed_m_s": 0.20067875631813967,
+          "errors": {
+            "TP2D": {
+              "arrival_ms": 7.233061630625759,
+              "speed_mm_s": -25.39524368186033
+            },
+            "FreeLIFE": {
+              "arrival_ms": -25.654261818575552,
+              "speed_mm_s": -15.154566963362232
+            },
+            "MooNMD": {
+              "arrival_ms": 2.6022261424398785,
+              "speed_mm_s": -21.66274653518177
+            }
+          }
+        },
+        {
+          "height_m": 1.1,
+          "time_s": 2.8440629284324235,
+          "speed_m_s": 0.21906119097136104,
+          "errors": {
+            "TP2D": {
+              "arrival_ms": 20.572928432422977,
+              "speed_mm_s": 2.6681909713610343
+            },
+            "FreeLIFE": {
+              "arrival_ms": -31.844271365274235,
+              "speed_mm_s": 12.603314320428993
+            },
+            "MooNMD": {
+              "arrival_ms": 20.186071818177,
+              "speed_mm_s": 5.085109010213945
+            }
+          }
+        }
+      ]
+    },
+    {
+      "file": "case2_lvira_step_bins_history_8.json",
+      "sha256": "cb76c3b74f83e3093245dda39729be6078acb36925abc73d7652f43e2b22c0bf",
+      "cells": 8,
+      "step_significand_bits": 8,
+      "events": [
+        {
+          "height_m": 0.6,
+          "time_s": 0.6350208204744437,
+          "speed_m_s": 0.252504045906735,
+          "errors": {
+            "TP2D": {
+              "arrival_ms": -11.095564140940706,
+              "speed_mm_s": 2.6951228298119076
+            },
+            "FreeLIFE": {
+              "arrival_ms": -16.491972988054382,
+              "speed_mm_s": 3.142436835493978
+            },
+            "MooNMD": {
+              "arrival_ms": -10.791527979905569,
+              "speed_mm_s": 4.740288322263364
+            }
+          }
+        },
+        {
+          "height_m": 0.8,
+          "time_s": 1.500707950481216,
+          "speed_m_s": 0.22537837476156464,
+          "errors": {
+            "TP2D": {
+              "arrival_ms": 6.976998100263643,
+              "speed_mm_s": 0.1583747615646336
+            },
+            "FreeLIFE": {
+              "arrival_ms": -9.680220561316899,
+              "speed_mm_s": 1.7908745811235083
+            },
+            "MooNMD": {
+              "arrival_ms": 3.984761202828313,
+              "speed_mm_s": 3.372337797868247
+            }
+          }
+        },
+        {
+          "height_m": 1.0,
+          "time_s": 2.3677003360022804,
+          "speed_m_s": 0.20135547361769018,
+          "errors": {
+            "TP2D": {
+              "arrival_ms": 9.155336002280912,
+              "speed_mm_s": -24.718526382309815
+            },
+            "FreeLIFE": {
+              "arrival_ms": -23.7319874469204,
+              "speed_mm_s": -14.477849663811714
+            },
+            "MooNMD": {
+              "arrival_ms": 4.524500514095031,
+              "speed_mm_s": -20.986029235631253
+            }
+          }
+        },
+        {
+          "height_m": 1.1,
+          "time_s": 2.847637003334702,
+          "speed_m_s": 0.218243813688568,
+          "errors": {
+            "TP2D": {
+              "arrival_ms": 24.147003334701544,
+              "speed_mm_s": 1.8508136885679871
+            },
+            "FreeLIFE": {
+              "arrival_ms": -28.270196462995667,
+              "speed_mm_s": 11.785937037635946
+            },
+            "MooNMD": {
+              "arrival_ms": 23.760146720455566,
+              "speed_mm_s": 4.267731727420898
+            }
+          }
+        }
+      ]
+    },
+    {
+      "file": "case2_lvira_covariance_history_16.json",
+      "sha256": "3c1a56ec6585f3677815926e65035ad72458ba317d5b4763eaf61ad95ac059a1",
+      "cells": 16,
+      "step_significand_bits": null,
+      "events": [
+        {
+          "height_m": 0.6,
+          "time_s": 0.6380239749995892,
+          "speed_m_s": 0.24984833114108485,
+          "errors": {
+            "TP2D": {
+              "arrival_ms": -8.09240961579527,
+              "speed_mm_s": 0.03940806416177778
+            },
+            "FreeLIFE": {
+              "arrival_ms": -13.488818462908947,
+              "speed_mm_s": 0.4867220698438479
+            },
+            "MooNMD": {
+              "arrival_ms": -7.7883734547601335,
+              "speed_mm_s": 2.084573556613234
+            }
+          }
+        },
+        {
+          "height_m": 0.8,
+          "time_s": 1.4845783375945358,
+          "speed_m_s": 0.22999673506274845,
+          "errors": {
+            "TP2D": {
+              "arrival_ms": -9.15261478641649,
+              "speed_mm_s": 4.7767350627484495
+            },
+            "FreeLIFE": {
+              "arrival_ms": -25.809833447997033,
+              "speed_mm_s": 6.409234882307324
+            },
+            "MooNMD": {
+              "arrival_ms": -12.14485168385182,
+              "speed_mm_s": 7.990698099052063
+            }
+          }
+        },
+        {
+          "height_m": 1.0,
+          "time_s": 2.346808940286944,
+          "speed_m_s": 0.22284454224759068,
+          "errors": {
+            "TP2D": {
+              "arrival_ms": -11.736059713055358,
+              "speed_mm_s": -3.2294577524093206
+            },
+            "FreeLIFE": {
+              "arrival_ms": -44.62338316225667,
+              "speed_mm_s": 7.011218966088778
+            },
+            "MooNMD": {
+              "arrival_ms": -16.36689520124124,
+              "speed_mm_s": 0.503039394269239
+            }
+          }
+        },
+        {
+          "height_m": 1.1,
+          "time_s": 2.8049020233694715,
+          "speed_m_s": 0.21668173542390293,
+          "errors": {
+            "TP2D": {
+              "arrival_ms": -18.587976630529024,
+              "speed_mm_s": 0.28873542390292495
+            },
+            "FreeLIFE": {
+              "arrival_ms": -71.00517642822624,
+              "speed_mm_s": 10.223858772970884
+            },
+            "MooNMD": {
+              "arrival_ms": -18.974833244775002,
+              "speed_mm_s": 2.705653462755836
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
