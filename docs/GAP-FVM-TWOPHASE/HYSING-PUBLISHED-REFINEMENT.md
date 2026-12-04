@@ -37,3 +37,5 @@ python -m pytest -q tests/test_hysing_external_refinement.py tests/test_hysing_p
 [用相同方法检查末态参考轮廓](HYSING-PUBLISHED-SHAPE-LEVELS.md)
 
 [检验绝对气体面积与相对首样本的漂移](HYSING-AREA-CONSERVATION.md)
+
+[检验三个求解网格能否预测第四个网格](HYSING-HELDOUT-REFINEMENT.md)

@@ -1,0 +1,238 @@
+{
+  "reference_source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "reference_hashes": {
+    "TP2D": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "FreeLIFE": {
+      "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+      "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+    },
+    "MooNMD": {
+      "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+      "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+    }
+  },
+  "histories_sha256": {
+    "rt0_capillary_resolved_face_history_16.json": "9aaaba38eb0e805366bdad80c0351f9abc7bd7bd029363c07a45fb43957c9454",
+    "case2_curvature_resolved_history_24.json": "86e98c4948412f9aac972d62634fd6a9f17c5405d065bb09854bdc565c9543d9",
+    "case2_transport_youngs_history_32.json": "73ebd6bcae940998d7064080623f6ad54cdb15e1d1c7c05366e664463bac5da4",
+    "case2_transport_youngs_history_48.json": "f4902b3c23cf1b94e58a176fd803341884d69850d3b63423febae183f21eadf2"
+  },
+  "cells": [
+    16,
+    24,
+    32,
+    48
+  ],
+  "rows": [
+    {
+      "window_s": [
+        0.0125,
+        1.5
+      ],
+      "observable": "speed_mm_s",
+      "values": [
+        203.92078524320814,
+        203.26478618277517,
+        202.6270105460189,
+        201.8799606039215
+      ],
+      "fit": {
+        "status": "no positive order"
+      },
+      "grid32_minus_48": 0.7470499420974193,
+      "independent_means": {
+        "TP2D": 204.18288998385447,
+        "FreeLIFE": 202.73488927521004,
+        "MooNMD": 202.1873677598214
+      }
+    },
+    {
+      "window_s": [
+        0.0125,
+        1.5
+      ],
+      "observable": "height_mm",
+      "values": [
+        633.7656674952307,
+        633.3040966532276,
+        632.9426208910389,
+        632.5253342939118
+      ],
+      "fit": {
+        "status": "no positive order"
+      },
+      "grid32_minus_48": 0.4172865971271449,
+      "independent_means": {
+        "TP2D": 632.4233202672269,
+        "FreeLIFE": 630.8009216596638,
+        "MooNMD": 632.3074699522313
+      }
+    },
+    {
+      "window_s": [
+        0.0125,
+        1.5
+      ],
+      "observable": "circularity",
+      "values": [
+        0.9379244190863889,
+        0.9347485938569416,
+        0.9336997094717967,
+        0.9329450823921358
+      ],
+      "fit": {
+        "status": "fitted",
+        "order": 2.160947251786919,
+        "prediction": 0.9329895650946716,
+        "prediction_minus_48": 4.448270253576414e-05
+      },
+      "grid32_minus_48": 0.0007546270796608967,
+      "independent_means": {
+        "TP2D": 0.9320948660324369,
+        "FreeLIFE": 0.9297178456512603,
+        "MooNMD": 0.9318821792362121
+      }
+    },
+    {
+      "window_s": [
+        1.5,
+        3.0
+      ],
+      "observable": "speed_mm_s",
+      "values": [
+        224.3394886110398,
+        223.61003182557124,
+        224.79237686187747,
+        223.83661040674303
+      ],
+      "fit": {
+        "status": "stationary or sign change"
+      },
+      "grid32_minus_48": 0.9557664551344374,
+      "independent_means": {
+        "TP2D": 227.58673921666661,
+        "FreeLIFE": 222.39111663541667,
+        "MooNMD": 224.41888051564177
+      }
+    },
+    {
+      "window_s": [
+        1.5,
+        3.0
+      ],
+      "observable": "height_mm",
+      "values": [
+        976.6438885905906,
+        974.2256222797182,
+        972.7858589937875,
+        970.5783396484727
+      ],
+      "fit": {
+        "status": "fitted",
+        "order": 0.5035902079272775,
+        "prediction": 971.0801365355097,
+        "prediction_minus_48": 0.5017968870370169
+      },
+      "grid32_minus_48": 2.207519345314836,
+      "independent_means": {
+        "TP2D": 972.4600191066667,
+        "FreeLIFE": 965.6315204895834,
+        "MooNMD": 971.722290083941
+      }
+    },
+    {
+      "window_s": [
+        1.5,
+        3.0
+      ],
+      "observable": "circularity",
+      "values": [
+        0.8429643654164846,
+        0.8237678043529706,
+        0.8001784258655594,
+        0.7881467147889921
+      ],
+      "fit": {
+        "status": "no positive order"
+      },
+      "grid32_minus_48": 0.012031711076567309,
+      "independent_means": {
+        "TP2D": 0.67865776924,
+        "FreeLIFE": 0.6079597805104167,
+        "MooNMD": 0.6396725265285274
+      }
+    },
+    {
+      "window_s": [
+        0.0125,
+        3.0
+      ],
+      "observable": "speed_mm_s",
+      "values": [
+        214.17285387977634,
+        213.47997227957651,
+        213.75606476318643,
+        212.90421991914576
+      ],
+      "fit": {
+        "status": "stationary or sign change"
+      },
+      "grid32_minus_48": 0.8518448440406701,
+      "independent_means": {
+        "TP2D": 215.93377662794427,
+        "FreeLIFE": 212.60412476987452,
+        "MooNMD": 213.34963357864328
+      }
+    },
+    {
+      "window_s": [
+        0.0125,
+        3.0
+      ],
+      "observable": "height_mm",
+      "values": [
+        805.9220964970851,
+        804.4780844154824,
+        803.5752090597831,
+        802.2590608317665
+      ],
+      "fit": {
+        "status": "fitted",
+        "order": 0.3634669234907395,
+        "prediction": 802.4527865171112,
+        "prediction_minus_48": 0.19372568534470247
+      },
+      "grid32_minus_48": 1.3161482280165728,
+      "independent_means": {
+        "TP2D": 803.1530435338914,
+        "FreeLIFE": 798.9167034989538,
+        "MooNMD": 802.7249528635498
+      }
+    },
+    {
+      "window_s": [
+        0.0125,
+        3.0
+      ],
+      "observable": "circularity",
+      "values": [
+        0.8902457310512906,
+        0.8790260217210567,
+        0.8666597344393762,
+        0.8602429731353275
+      ],
+      "fit": {
+        "status": "no positive order"
+      },
+      "grid32_minus_48": 0.006416761304048668,
+      "independent_means": {
+        "TP2D": 0.8048461145048537,
+        "FreeLIFE": 0.7681656790533472,
+        "MooNMD": 0.7851660356172908
+      }
+    }
+  ]
+}
