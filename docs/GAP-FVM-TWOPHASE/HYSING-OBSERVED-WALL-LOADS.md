@@ -23,3 +23,5 @@ python scripts/verify_hysing_observed_wall_loads.py "$d/featflow_trajectory_refe
 diff -u "$d/case2_sampled_wall_pressure_loads_8.json" /tmp/observed-wall-loads.json
 python -m pytest -q tests/test_tank_pressure_load.py tests/test_hysing_pressure_history.py tests/test_hysing_rt0_formulations.py
 ```
+
+[比较竖向混合物动量与两个冲量](HYSING-TANK-VERTICAL-IMPULSE.md)
