@@ -1,0 +1,140 @@
+[
+  {
+    "variant": "fraction_weight",
+    "group": "TP2D",
+    "solver_area_m2": 0.0019901411431081156,
+    "reference_area_m2": 0.0017568224871599488,
+    "solver_radius_m": 0.28559321647252883,
+    "reference_radius_m": 0.29670475229493,
+    "reference_minus_solver_radius_m": 0.011111535822401153,
+    "strip_errors": [
+      {
+        "strips_per_cell": 1,
+        "strip_minus_exact_m": -0.0009720726285546606
+      },
+      {
+        "strips_per_cell": 4,
+        "strip_minus_exact_m": -4.684264443052116e-05
+      },
+      {
+        "strips_per_cell": 16,
+        "strip_minus_exact_m": 2.1451113667390193e-06
+      }
+    ]
+  },
+  {
+    "variant": "fraction_weight",
+    "group": "FreeLIFE",
+    "solver_area_m2": 0.0019901411431081156,
+    "reference_area_m2": 0.0021791011023872984,
+    "solver_radius_m": 0.28559321647252883,
+    "reference_radius_m": 0.30890465151698326,
+    "reference_minus_solver_radius_m": 0.02331143504445443,
+    "strip_errors": [
+      {
+        "strips_per_cell": 1,
+        "strip_minus_exact_m": -0.0008174497002166048
+      },
+      {
+        "strips_per_cell": 4,
+        "strip_minus_exact_m": -6.346212256144734e-05
+      },
+      {
+        "strips_per_cell": 16,
+        "strip_minus_exact_m": 6.443755036292242e-07
+      }
+    ]
+  },
+  {
+    "variant": "fraction_weight",
+    "group": "MooNMD",
+    "solver_area_m2": 0.0019901411431081156,
+    "reference_area_m2": 0.0,
+    "solver_radius_m": 0.28559321647252883,
+    "reference_radius_m": null,
+    "reference_minus_solver_radius_m": null,
+    "strip_errors": [
+      {
+        "strips_per_cell": 1,
+        "strip_minus_exact_m": null
+      },
+      {
+        "strips_per_cell": 4,
+        "strip_minus_exact_m": null
+      },
+      {
+        "strips_per_cell": 16,
+        "strip_minus_exact_m": null
+      }
+    ]
+  },
+  {
+    "variant": "length_weight",
+    "group": "TP2D",
+    "solver_area_m2": 0.002173577083628341,
+    "reference_area_m2": 0.0017568224871599488,
+    "solver_radius_m": 0.28329137476746596,
+    "reference_radius_m": 0.29670475229493,
+    "reference_minus_solver_radius_m": 0.013413377527464021,
+    "strip_errors": [
+      {
+        "strips_per_cell": 1,
+        "strip_minus_exact_m": -0.0011010751546303606
+      },
+      {
+        "strips_per_cell": 4,
+        "strip_minus_exact_m": -7.389518238872135e-05
+      },
+      {
+        "strips_per_cell": 16,
+        "strip_minus_exact_m": 1.7082416942822143e-06
+      }
+    ]
+  },
+  {
+    "variant": "length_weight",
+    "group": "FreeLIFE",
+    "solver_area_m2": 0.002173577083628341,
+    "reference_area_m2": 0.0021791011023872984,
+    "solver_radius_m": 0.28329137476746596,
+    "reference_radius_m": 0.30890465151698326,
+    "reference_minus_solver_radius_m": 0.0256132767495173,
+    "strip_errors": [
+      {
+        "strips_per_cell": 1,
+        "strip_minus_exact_m": -0.0009464522262922943
+      },
+      {
+        "strips_per_cell": 4,
+        "strip_minus_exact_m": -9.051466051965273e-05
+      },
+      {
+        "strips_per_cell": 16,
+        "strip_minus_exact_m": 2.0750583125048183e-07
+      }
+    ]
+  },
+  {
+    "variant": "length_weight",
+    "group": "MooNMD",
+    "solver_area_m2": 0.002173577083628341,
+    "reference_area_m2": 0.0,
+    "solver_radius_m": 0.28329137476746596,
+    "reference_radius_m": null,
+    "reference_minus_solver_radius_m": null,
+    "strip_errors": [
+      {
+        "strips_per_cell": 1,
+        "strip_minus_exact_m": null
+      },
+      {
+        "strips_per_cell": 4,
+        "strip_minus_exact_m": null
+      },
+      {
+        "strips_per_cell": 16,
+        "strip_minus_exact_m": null
+      }
+    ]
+  }
+]

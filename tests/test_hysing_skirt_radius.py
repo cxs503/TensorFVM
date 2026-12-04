@@ -41,3 +41,18 @@ def test_roundoff_area_is_reported_without_normalization():
     result = displacement(np.full(4, 1e-17), np.ones(4), .25)
     assert result['gas_m2'] == 4e-17
     assert result['horizontal_w1_m'] is None
+
+
+def test_exact_radius_with_a_centreline_crossing_rectangle():
+    from scripts.verify_hysing_reference_grid import polygon_cell_moments
+    from scripts.verify_hysing_skirt_radius_moments import radius_in_band
+
+    h = 1/32
+    # Neither side length is a multiple of the cell spacing.
+    left, right = .081, .137
+    rectangle = np.array([[.5-left, .55], [.5+right, .55],
+                          [.5+right, .64], [.5-left, .64], [.5-left, .55]])
+    gas, moments = polygon_cell_moments([rectangle], 32, 64, h, h)
+    area, radius = radius_in_band(gas, moments, h)
+    assert area == pytest.approx((left+right)/16, abs=1e-14)
+    assert radius == pytest.approx((left**2+right**2)/(2*(left+right)), abs=1e-14)
