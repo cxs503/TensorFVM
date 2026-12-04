@@ -7,6 +7,7 @@ import torch
 
 from scripts.check_hysing_centroid_feedback import compare
 from scripts.verify_hysing_matched_state_step import step
+from tensorfvm.twophase_gap.hysing_rt0 import make_hysing_rt0_solver
 from tensorfvm.twophase_gap.hysing_standard import HysingUnitScales
 
 
@@ -26,13 +27,14 @@ def column(offset):
     return alpha, average[:,None], center[:,None]
 
 
-def measure():
+def measure(*, verify_initializer=False):
     rows = []
     spacing = .5/24
     for offset in (0., .25, .5, .75):
         alpha, average, center = column(offset)
         for length,velocity,density in ((1.,1.,1.),(.5,.7,1000.),(.37,.43,823.)):
-            fraction,u,v,pressure = step(alpha, HysingUnitScales(length,velocity,density))
+            scale = HysingUnitScales(length,velocity,density)
+            fraction,u,v,pressure = step(alpha,scale)
             err = pressure-average
             centered = err-err.mean()
             point_err = pressure-center
@@ -53,14 +55,28 @@ def measure():
                              row_gradient_max_error_Pa_m=(jump.abs().max()/spacing).item(),
                              maximum_velocity_m_s=max(u.abs().max().item(),v.abs().max().item()),
                              liquid_fraction_max_change=(fraction-alpha).abs().max().item()))
+            if verify_initializer:
+                solver = make_hysing_rt0_solver(2,24,unit_scales=scale,formulation="rt0_capillary",
+                        face_curvature="height_circular_resolved_extension",canonical_material_units=True)
+                solver.set_alpha(alpha.clone())
+                height = (1.+offset*spacing)/length
+                solver.initialize_hydrostatic_pressure(height,cell_average=True)
+                initial = solver.p*(density*velocity**2)
+                absolute = (initial-average).abs().max().item()
+                difference = pressure-initial
+                change = (difference-difference.mean()).abs().max().item()
+                if max(absolute,change) > 1e-8:
+                    raise ArithmeticError("analytic average initialization or RT0 equilibrium changed")
+                rows[-1].update(initial_average_max_error_Pa=absolute, projected_minus_initial_max_centered_Pa=change)
     return rows
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--check-against",type=Path)
+    p.add_argument("--verify-initializer",action="store_true")
     args = p.parse_args()
-    rows = measure()
+    rows = measure(verify_initializer=args.verify_initializer)
     if args.check_against:
         compare(rows,json.loads(args.check_against.read_bytes()))
     print(json.dumps(rows,indent=2,allow_nan=False))
