@@ -9,6 +9,7 @@ import torch
 from ..two_phase_solver import GridConfig, TwoPhaseConfig, TwoPhaseSolver
 from ..two_phase_vof import TwoPhaseProperties
 from .hysing_gate import HysingCase, bubble_metrics
+from .wall_pressure import tank_pressure_load
 
 
 @dataclass(frozen=True)
@@ -304,7 +305,7 @@ def observations(alpha, v, dx, dy, *, symmetry_half_domain=False):
     return result
 
 
-def compare_hysing_trajectory(solver, curves, end, from_time=0.0, dt_factor=1.0):
+def compare_hysing_trajectory(solver, curves, end, from_time=0.0, dt_factor=1.0, *, wall_pressure_loads=False):
     """Compare a Hysing solver in its configured units with SI trajectory samples.
 
     `curves[group][observable]` holds (time, value) pairs. Interpolate
@@ -312,6 +313,8 @@ def compare_hysing_trajectory(solver, curves, end, from_time=0.0, dt_factor=1.0)
     steps. Each output row retains the reference, bracket and signed errors
     of cell-centre, Youngs and ELVIRA observations. The solver advances in
     place and can stop after the last requested sample, before `end`.
+    With wall_pressure_loads, also integrate gauge-invariant full-tank wall
+    loads per unit depth at each sample time using the same pressure brackets.
     """
     if not 0.0 <= from_time <= end <= 3.0:
         raise ValueError("the Hysing observation interval must lie in [0, 3] seconds")
@@ -346,10 +349,14 @@ def compare_hysing_trajectory(solver, curves, end, from_time=0.0, dt_factor=1.0)
         current = previous
         if times[index] == previous:
             before = after = observe_si(solver.alpha, solver.v)
+            if wall_pressure_loads:
+                left_pressure = solver.p
         else:
             # Explicit predictors may write into the current fields in place.
             # Preserve the accepted left endpoint for off-step observations.
             alpha, v = solver.alpha.clone(), solver.v.clone()
+            if wall_pressure_loads:
+                left_pressure = solver.p.clone()
             solver.step(min(final_clock - solver.time, dt_factor * solver.stable_time_step()))
             current = physical_time()
             if times[index] > current:
@@ -359,6 +366,12 @@ def compare_hysing_trajectory(solver, curves, end, from_time=0.0, dt_factor=1.0)
         while index < len(times) and times[index] <= current:
             t = times[index]
             weight = 0.0 if t == previous else (t - previous) / (current - previous)
+            if wall_pressure_loads:
+                pressure = left_pressure.lerp(solver.p, weight)
+                if half:
+                    pressure = _reflect_even(pressure)
+                load = tank_pressure_load(pressure * (scales.density_kg_m3 * scales.velocity_m_s**2),
+                                          solver.dx * scales.length_m, solver.dy * scales.length_m)
             for group, name, expected in events[t]:
                 errors = {
                     m: (1.0 - weight) * before[m][name]
@@ -374,6 +387,7 @@ def compare_hysing_trajectory(solver, curves, end, from_time=0.0, dt_factor=1.0)
                         reference=expected,
                         bracket_s=[previous, current],
                         signed_errors=errors,
+                        **({"wall_pressure_load": load.copy()} if wall_pressure_loads else {}),
                     )
                 )
             index += 1
