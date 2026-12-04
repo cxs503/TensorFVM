@@ -4,14 +4,13 @@ import json
 import math
 from pathlib import Path
 
-import numpy as np
 import torch
 
 from scripts.check_hysing_centroid_feedback import compare
 from scripts.verify_hysing_featflow import records
 from scripts.verify_hysing_geometric_overlap import satellite_footprints
 from scripts.verify_hysing_reference_grid import cell_fractions
-from scripts.verify_hysing_satellite_contour_distance import distances
+from scripts.verify_hysing_satellite_contour_distance import closed_outline, distances
 from scripts.verify_hysing_satellite_sampling import satellite_windows
 from tensorfvm.twophase_gap.hysing_gate import interface_contours
 
@@ -41,7 +40,7 @@ def measure(reference, archive):
             levels=[]
             for gas_level in (.1,.25,.5,.75):
                 lines=interface_contours(alpha,h,h,level=1.-gas_level)
-                means={side:distances(np.asarray(trace),lines,.00002)["arc_mean_mm"] for side,trace in satellites.items()}
+                means={side:distances(closed_outline(trace),lines,.00002)["arc_mean_mm"] for side,trace in satellites.items()}
                 if gas_level==.5 and any(not math.isclose(value,control["distances"][side]["arc_mean_mm"],abs_tol=1.e-10)
                                          for side,value in means.items()):
                     raise ArithmeticError("half-fraction control differs from the archived reference")

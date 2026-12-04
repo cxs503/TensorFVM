@@ -52,14 +52,22 @@ def distances(source, targets, maximum_interval_m):
                 arc_mean_mm=1000*total_distance/total_length, arc_mean_bound_mm=1000*(radius/2+pad))
 
 
+def closed_outline(vertices):
+    """Close a reference polygon stored with each vertex listed once."""
+    points = np.asarray(vertices)
+    if np.array_equal(points[0], points[-1]):
+        return points
+    return np.concatenate((points, points[:1]))
+
+
 def measure(reference, archive):
     refs = {group: (traces, hashes) for group, _, traces, hashes in records(reference,2)}
     traces, _ = refs["TP2D"]
     satellites = satellite_footprints(traces)
     def observe(lines):
-        return {side:distances(np.asarray(trace), lines, .00002)
+        return {side:distances(closed_outline(trace), lines, .00002)
                 for side,trace in zip(("left","right"), satellites, strict=True)}
-    controls = {name:observe(lines) for name,(lines,_) in refs.items()}
+    controls = {name:observe([closed_outline(line) for line in lines]) for name,(lines,_) in refs.items()}
     rows = []
     for cells in (24,32):
         h = .5/cells
