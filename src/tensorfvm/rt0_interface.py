@@ -2,6 +2,29 @@
 import numpy as np
 
 
+from .two_phase_curvature import adaptive_height_curvature
+
+
+def vertex_jump(alpha, spacing, sigma, *, fourth_order=False):
+    """Average cell curvature at each vertex, weighting cuts by liquid/gas coexistence."""
+    curvature = adaptive_height_curvature(alpha, spacing, spacing, smoothing=3,
+                                           facet_fallback=True, parabola_fallback=True, fourth_order=fourth_order).numpy()
+    a = alpha.numpy()
+    weights = a * (1.-a)
+    # At a grid-aligned material face both incident cells can be pure.
+    # Use the arithmetic curvature there so aligned interfaces still exert traction.
+    weights = np.pad(weights, 1, mode="edge")
+    curvature = np.pad(curvature, 1, mode="edge")
+
+    def adjacent_sum(values):
+        return values[:-1,:-1] + values[:-1,1:] + values[1:,:-1] + values[1:,1:]
+
+    total = adjacent_sum(weights)
+    value = .25 * adjacent_sum(curvature)
+    np.divide(adjacent_sum(weights*curvature), total, out=value, where=total>0.)
+    return sigma * value
+
+
 def jump_force(nodes, area, first, mixed, spacing):
     """Integrate q grad(alpha) on both interior RT0 test-face families.
 

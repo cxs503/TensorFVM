@@ -21,8 +21,8 @@ def trial_solver(model):
         return RT0_PRESSURE_TRIALS[model]
     if model == "rt0_planar_stokes":
         return partial(SpecificClockTrial, planar_viscous_stress=True)
-    if model == "rt0_matched_specific_clock":
-        return partial(SpecificClockTrial, match_transport_normal=True)
+    if model in ("rt0_matched_specific_clock", "rt0_matched_specific_jump"):
+        return partial(SpecificClockTrial, match_transport_normal=True, interface_traction=model == "rt0_matched_specific_jump")
     if model == "rt0_specific_clock":
         return SpecificClockTrial
     if model == "rt0_specific_stokes":
@@ -63,7 +63,7 @@ if __name__ == "__main__":
     parser.add_argument("reference", type=Path)
     parser.add_argument("--cells", required=True, type=int)
     parser.add_argument("--duration", required=True, type=float)
-    parser.add_argument("--model", required=True, choices=("arithmetic", "plic", "plic_normalized", "plic_bounded", "rt0", "rt0_subcells2", "rt0_matched_capillary", "rt0_capillary", "rt0_subcells2_capillary", "rt0_stokes", "rt0_subcells2_stokes", "rt0_specific_stokes", "rt0_specific_clock", "rt0_planar_stokes"))
+    parser.add_argument("--model", required=True, choices=("arithmetic", "plic", "plic_normalized", "plic_bounded", "rt0", "rt0_subcells2", "rt0_matched_capillary", "rt0_capillary", "rt0_subcells2_capillary", "rt0_stokes", "rt0_subcells2_stokes", "rt0_specific_stokes", "rt0_specific_clock", "rt0_matched_specific_clock", "rt0_matched_specific_jump", "rt0_planar_stokes"))
     parser.add_argument("--check-against", type=Path)
     parser.add_argument("--length-unit", type=float, default=1.)
     parser.add_argument("--velocity-unit", type=float, default=1.)
