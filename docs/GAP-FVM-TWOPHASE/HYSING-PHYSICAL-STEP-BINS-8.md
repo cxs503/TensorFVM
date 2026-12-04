@@ -33,3 +33,5 @@ python -m pytest -q tests/test_hysing_physical_step_bins.py
 对参考均值的上升速度误差增加 0.24921 mm/s，裙部对称差减少 4.26063 cm²。单位回归比较同一求解器的两种表示，物理评分比较三种独立参考实现，应分别判断。
 
 [两种步长的完整数据](artifacts/leg_hysing/case2_lvira_physical_step_bins_8.json) · [未经取整的整槽对照](HYSING-LVIRA-COVARIANCE-CASE2-8.md)
+
+[每直径 8 格，物理步长取整会减小初始界面末位扰动吗？](HYSING-LVIRA-PERTURBED-CLOCKS-8.md)
