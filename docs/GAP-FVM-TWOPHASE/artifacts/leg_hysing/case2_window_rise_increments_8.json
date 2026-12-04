@@ -1,0 +1,296 @@
+{
+  "case": 2,
+  "cells_per_diameter": 8,
+  "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "files_sha256": {
+    "TP2D": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "FreeLIFE": {
+      "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+      "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+    },
+    "MooNMD": {
+      "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+      "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+    }
+  },
+  "archive": "rt0_capillary_resolved_face_history_8.json",
+  "archive_sha256": "44c253e8879c251ccd2b56fad978cff27ed60ce320f9d5cf7dc92e53d83db6cb",
+  "verified_accepted_steps": 767,
+  "windows": [
+    {
+      "interval_s": [
+        1.5,
+        1.75
+      ],
+      "speed_gain_m_s": 0.018117878131777593,
+      "field_gain_m_s": 0.08373046854342081,
+      "gas_weight_gain_m_s": -0.0656125904116433,
+      "mean_field_gain_m_s": 0.042434037937615326,
+      "mean_gas_weight_gain_m_s": -0.03260385352036008,
+      "references": {
+        "TP2D": {
+          "entry_error_m_s": 0.0018159421887379568,
+          "reference_gain_m_s": 0.0070119999999999905,
+          "reference_mean_gain_m_s": 0.002853599779999997,
+          "mean_bias_m_s": 0.008792526825993269,
+          "mean_closure_m_s": 5.898059818321144e-17
+        },
+        "FreeLIFE": {
+          "entry_error_m_s": 0.0036081421887379506,
+          "reference_gain_m_s": 0.008828449999999988,
+          "reference_mean_gain_m_s": 0.0034208854374999896,
+          "mean_bias_m_s": 0.010017441168493263,
+          "mean_closure_m_s": 5.204170427930421e-17
+        },
+        "MooNMD": {
+          "entry_error_m_s": 0.005057958165772203,
+          "reference_gain_m_s": 0.006568504095846139,
+          "reference_mean_gain_m_s": 0.002626175180169454,
+          "mean_bias_m_s": 0.012261967402858065,
+          "mean_closure_m_s": 6.591949208711867e-17
+        }
+      }
+    },
+    {
+      "interval_s": [
+        1.75,
+        2.0
+      ],
+      "speed_gain_m_s": -0.02986365301331445,
+      "field_gain_m_s": 0.04681871484055811,
+      "gas_weight_gain_m_s": -0.07668236785387289,
+      "mean_field_gain_m_s": 0.024439348160244664,
+      "mean_gas_weight_gain_m_s": -0.036910882029592626,
+      "references": {
+        "TP2D": {
+          "entry_error_m_s": 0.012921820320515559,
+          "reference_gain_m_s": 0.010035000000000016,
+          "reference_mean_gain_m_s": 0.005292277820000007,
+          "mean_bias_m_s": -0.004841991368832399,
+          "mean_closure_m_s": 1.0408340855860843e-17
+        },
+        "FreeLIFE": {
+          "entry_error_m_s": 0.012897570320515556,
+          "reference_gain_m_s": 0.011425870000000005,
+          "reference_mean_gain_m_s": 0.006436615812500003,
+          "mean_bias_m_s": -0.0060105793613323966,
+          "mean_closure_m_s": 1.214306433183765e-17
+        },
+        "MooNMD": {
+          "entry_error_m_s": 0.016607332201703656,
+          "reference_gain_m_s": 0.009865093587780843,
+          "reference_mean_gain_m_s": 0.005191631181848458,
+          "mean_bias_m_s": -0.0010558328494927605,
+          "mean_closure_m_s": 2.6020852139652106e-18
+        }
+      }
+    },
+    {
+      "interval_s": [
+        2.0,
+        2.25
+      ],
+      "speed_gain_m_s": -0.02526077605165028,
+      "field_gain_m_s": 0.04481349244316335,
+      "gas_weight_gain_m_s": -0.07007426849481341,
+      "mean_field_gain_m_s": 0.022267321133733243,
+      "mean_gas_weight_gain_m_s": -0.03556181149483454,
+      "references": {
+        "TP2D": {
+          "entry_error_m_s": -0.026976832692798908,
+          "reference_gain_m_s": -0.01038,
+          "reference_mean_gain_m_s": -0.0023211647600000097,
+          "mean_bias_m_s": -0.037950158293900305,
+          "mean_closure_m_s": -1.1102230246251565e-16
+        },
+        "FreeLIFE": {
+          "entry_error_m_s": -0.0283919526927989,
+          "reference_gain_m_s": -0.018997420000000015,
+          "reference_mean_gain_m_s": -0.008447532875,
+          "mean_bias_m_s": -0.03323891017890032,
+          "mean_closure_m_s": -1.249000902703301e-16
+        },
+        "MooNMD": {
+          "entry_error_m_s": -0.023121414399391638,
+          "reference_gain_m_s": -0.009540782597505432,
+          "reference_mean_gain_m_s": -0.0021831975639698153,
+          "mean_bias_m_s": -0.03423270719652324,
+          "mean_closure_m_s": -1.249000902703301e-16
+        }
+      }
+    },
+    {
+      "interval_s": [
+        2.25,
+        2.5
+      ],
+      "speed_gain_m_s": 0.001413587580772091,
+      "field_gain_m_s": 0.04175343616522331,
+      "gas_weight_gain_m_s": -0.040339848584450944,
+      "mean_field_gain_m_s": 0.022097560293499886,
+      "mean_gas_weight_gain_m_s": -0.02078989000868289,
+      "references": {
+        "TP2D": {
+          "entry_error_m_s": -0.04185760874444919,
+          "reference_gain_m_s": -0.01186100000000001,
+          "reference_mean_gain_m_s": -0.006504819180000009,
+          "mean_bias_m_s": -0.03404511927963244,
+          "mean_closure_m_s": -2.636779683484747e-16
+        },
+        "FreeLIFE": {
+          "entry_error_m_s": -0.034655308744449165,
+          "reference_gain_m_s": -0.012881539999999997,
+          "reference_mean_gain_m_s": -0.0072998032499999865,
+          "mean_bias_m_s": -0.02604783520963244,
+          "mean_closure_m_s": -2.636779683484747e-16
+        },
+        "MooNMD": {
+          "entry_error_m_s": -0.038841407853536486,
+          "reference_gain_m_s": -0.011228596218570558,
+          "reference_mean_gain_m_s": -0.006614304005125636,
+          "mean_bias_m_s": -0.030919433563594112,
+          "mean_closure_m_s": -2.636779683484747e-16
+        }
+      }
+    },
+    {
+      "interval_s": [
+        2.5,
+        2.75
+      ],
+      "speed_gain_m_s": 0.010341892122780222,
+      "field_gain_m_s": 0.045324121424277664,
+      "gas_weight_gain_m_s": -0.034982229301497636,
+      "mean_field_gain_m_s": 0.023014359147968014,
+      "mean_gas_weight_gain_m_s": -0.016401856019476156,
+      "references": {
+        "TP2D": {
+          "entry_error_m_s": -0.028583021163677086,
+          "reference_gain_m_s": -0.003383999999999998,
+          "reference_mean_gain_m_s": -0.0022567267399999993,
+          "mean_bias_m_s": -0.019713791295185246,
+          "mean_closure_m_s": -1.734723475976807e-17
+        },
+        "FreeLIFE": {
+          "entry_error_m_s": -0.020360181163677077,
+          "reference_gain_m_s": -0.003879079999999979,
+          "reference_mean_gain_m_s": -0.0023893854999999897,
+          "mean_bias_m_s": -0.01135829253518525,
+          "mean_closure_m_s": -2.0816681711721685e-17
+        },
+        "MooNMD": {
+          "entry_error_m_s": -0.026199224054193837,
+          "reference_gain_m_s": -0.0032792447122989288,
+          "reference_mean_gain_m_s": -0.001972431806321622,
+          "mean_bias_m_s": -0.017614289119380372,
+          "mean_closure_m_s": -1.3877787807814457e-17
+        }
+      }
+    },
+    {
+      "interval_s": [
+        2.75,
+        3.0
+      ],
+      "speed_gain_m_s": 0.0008156117498462345,
+      "field_gain_m_s": 0.03954684825774324,
+      "gas_weight_gain_m_s": -0.03873123650789678,
+      "mean_field_gain_m_s": 0.019826625046041352,
+      "mean_gas_weight_gain_m_s": -0.018739095218432786,
+      "references": {
+        "TP2D": {
+          "entry_error_m_s": -0.014857129040896866,
+          "reference_gain_m_s": 0.00011800000000000699,
+          "reference_mean_gain_m_s": -0.00014673162000000093,
+          "mean_bias_m_s": -0.013622867593288485,
+          "mean_closure_m_s": -1.8561541192951836e-16
+        },
+        "FreeLIFE": {
+          "entry_error_m_s": -0.006139209040896876,
+          "reference_gain_m_s": -0.00262343000000001,
+          "reference_mean_gain_m_s": -0.0014821898125000133,
+          "mean_bias_m_s": -0.0035694894007884947,
+          "mean_closure_m_s": -1.97758476261356e-16
+        },
+        "MooNMD": {
+          "entry_error_m_s": -0.012578087219114686,
+          "reference_gain_m_s": -0.0012455016151609877,
+          "reference_mean_gain_m_s": -0.0006766039189426671,
+          "mean_bias_m_s": -0.010813953472563642,
+          "mean_closure_m_s": -1.8735013540549517e-16
+        }
+      }
+    },
+    {
+      "interval_s": [
+        1.5,
+        2.25
+      ],
+      "speed_gain_m_s": -0.03700655093318714,
+      "field_gain_m_s": 0.17536267582714227,
+      "gas_weight_gain_m_s": -0.2123692267603296,
+      "mean_field_gain_m_s": 0.10114011971966431,
+      "mean_gas_weight_gain_m_s": -0.10432803190731559,
+      "references": {
+        "TP2D": {
+          "entry_error_m_s": 0.0018159421887379568,
+          "reference_gain_m_s": 0.006667000000000006,
+          "reference_mean_gain_m_s": 0.009961237613333332,
+          "mean_bias_m_s": -0.011333207612246515,
+          "mean_closure_m_s": 1.3010426069826053e-16
+        },
+        "FreeLIFE": {
+          "entry_error_m_s": 0.0036081421887379506,
+          "reference_gain_m_s": 0.0012568999999999775,
+          "reference_mean_gain_m_s": 0.010164246124999991,
+          "mean_bias_m_s": -0.00974401612391318,
+          "mean_closure_m_s": 1.3183898417423734e-16
+        },
+        "MooNMD": {
+          "entry_error_m_s": 0.005057958165772203,
+          "reference_gain_m_s": 0.006892815086121551,
+          "reference_mean_gain_m_s": 0.009545570192507073,
+          "mean_bias_m_s": -0.007675524214385998,
+          "mean_closure_m_s": 1.4224732503009818e-16
+        }
+      }
+    },
+    {
+      "interval_s": [
+        2.25,
+        3.0
+      ],
+      "speed_gain_m_s": 0.012571091453398547,
+      "field_gain_m_s": 0.12662440584724421,
+      "gas_weight_gain_m_s": -0.11405331439384536,
+      "mean_field_gain_m_s": 0.06458984608074451,
+      "mean_gas_weight_gain_m_s": -0.0571975892389971,
+      "references": {
+        "TP2D": {
+          "entry_error_m_s": -0.04185760874444919,
+          "reference_gain_m_s": -0.015127000000000002,
+          "reference_mean_gain_m_s": -0.01200475918000001,
+          "mean_bias_m_s": -0.02246059272270204,
+          "mean_closure_m_s": -2.7755575615628914e-16
+        },
+        "FreeLIFE": {
+          "entry_error_m_s": -0.034655308744449165,
+          "reference_gain_m_s": -0.019384049999999986,
+          "reference_mean_gain_m_s": -0.013604512854166653,
+          "mean_bias_m_s": -0.013658539048535395,
+          "mean_closure_m_s": -2.983724378680108e-16
+        },
+        "MooNMD": {
+          "entry_error_m_s": -0.038841407853536486,
+          "reference_gain_m_s": -0.015753342546030474,
+          "reference_mean_gain_m_s": -0.011666592293276656,
+          "mean_bias_m_s": -0.0197825587185127,
+          "mean_closure_m_s": -2.8449465006019636e-16
+        }
+      }
+    }
+  ]
+}
