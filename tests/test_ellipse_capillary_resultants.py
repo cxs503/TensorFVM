@@ -29,3 +29,18 @@ def test_force_budget_keeps_unrepresentable_force_at_zero_normal():
     assert budget["minimum_relative_l2"] == pytest.approx(np.sqrt(14/18))
     assert budget["scalar_fit_relative_l2"] == pytest.approx(np.sqrt(1/18))
     assert budget["scalar_share_of_squared_error"] == pytest.approx(1/15)
+
+
+def test_curvature_route_error_partition():
+    from scripts.verify_ellipse_capillary_resultants import route_errors
+
+    true = np.array([[1., 2.], [0., 0.], [3., 4.]])
+    force = np.array([[1., 1.], [0., 0.], [0., 0.]])
+    direct = np.array([True, False, False])
+    extended = np.array([False, True, False])
+    routes = route_errors(true, force, direct, extended)
+    assert routes["direct"]["squared_error_share"] == pytest.approx(1/26)
+    assert routes["extended"]["reference_cells"] == 0
+    assert routes["fallback"]["squared_error_N2_per_m2"] == 25
+    with pytest.raises(ValueError, match="disjoint"):
+        route_errors(true, force, direct, direct)
