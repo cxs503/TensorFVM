@@ -83,7 +83,7 @@ def _subdivide(alpha, normal, cut, u, v, refinement, previous_velocity=None):
 def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_acceleration=(0., 0.), refinement=1,
                          face_force_density=None, dynamic_viscosities=None, no_slip_lids=True, interface_pressure_jump=None,
                          planar_viscous_stress=False, parent_viscosity=False, pressure_aligned_stress=False, retain_subfaces=False,
-                         previous_velocity=None, retain_refined_velocity=False, pressure_reconstruction="elvira"):
+                         previous_velocity=None, retain_refined_velocity=False, pressure_reconstruction="elvira", symmetric_ordering=False):
     """Project MAC velocities in the consistent RT0 kinetic energy on a square-cell grid.
 
     Supply zero outer normal velocity, liquid volume fractions and (gas, liquid)
@@ -93,6 +93,7 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
     pressure grid inside the original PLIC geometry, preserving the RT0 input
     field. pressure_reconstruction selects the PLIC normal used for phase mass,
     body acceleration and interface jump work before subdivision.
+    symmetric_ordering uses SuperLU minimum degree on the symmetric sparsity pattern.
     Return parent face averages and parent cell-mean pressure.
     With retain_subfaces=True, also return each child normal velocity on the
     parent faces. Their arithmetic mean is the usual conservative face flux.
@@ -208,7 +209,12 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
             stress_plane = (normal, cut if refinement == 1 else plane_constant(alpha, normal))
         operator = mass + dt * viscous_stiffness(viscous_alpha, viscosity / rho.max(), spacing, no_slip_lids,
                                                 planar=planar_viscous_stress, plane=stress_plane)
-    potential = spsolve((curl.T @ (operator @ curl)).tocsc(), curl.T @ momentum)
+    system = (curl.T @ (operator @ curl)).tocsc()
+    rhs = curl.T @ momentum
+    if symmetric_ordering:
+        potential = spsolve(system, rhs, permc_spec="MMD_AT_PLUS_A", use_umfpack=False)
+    else:
+        potential = spsolve(system, rhs)
     corrected = curl @ potential
     u_new, v_new = np.zeros_like(u), np.zeros_like(v)
     u_new[:, 1:-1] = corrected[:fx.size].reshape(fx.shape)

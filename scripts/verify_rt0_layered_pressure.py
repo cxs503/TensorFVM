@@ -43,7 +43,7 @@ def independent_layer(u, v, h, dt, interface, densities, force, *, extra_load=No
     return sol[:nf], p - p.mean(), mass
 
 
-def measure(refinement=1, *, retain_subfaces=False, pressure_reconstruction="elvira"):
+def measure(refinement=1, *, retain_subfaces=False, pressure_reconstruction="elvira", symmetric_ordering=False):
     rows = []
     for nx, ny in ((5, 7), (9, 8)):
         h, dt = 1. / nx, .007
@@ -53,7 +53,8 @@ def measure(refinement=1, *, retain_subfaces=False, pressure_reconstruction="elv
                 alpha = np.broadcast_to(np.clip((y + h - interface) / h, 0., 1.), (ny, nx)).copy()
                 u, v = np.zeros((ny, nx + 1)), np.zeros((ny + 1, nx))
                 static = project_rt0_velocity(u, v, dt, h, alpha, (gas, liquid), body_acceleration=(0., -.98),
-                                              refinement=refinement, pressure_reconstruction=pressure_reconstruction)
+                                              refinement=refinement, pressure_reconstruction=pressure_reconstruction,
+                                              symmetric_ordering=symmetric_ordering)
                 # Mean hydrostatic pressure in each cell, continuous across the layer.
                 primitive = ((np.maximum(y+h-interface, 0.)**2 - np.maximum(y-interface, 0.)**2)
                              / (2.*h))
@@ -61,7 +62,8 @@ def measure(refinement=1, *, retain_subfaces=False, pressure_reconstruction="elv
                 rng = np.random.default_rng(175)
                 u[:, 1:-1], v[1:-1] = rng.normal(size=(ny, nx-1)), rng.normal(size=(ny-1, nx))
                 result = project_rt0_velocity(u, v, dt, h, alpha, (gas, liquid), refinement=refinement,
-                                              retain_subfaces=retain_subfaces, pressure_reconstruction=pressure_reconstruction)
+                                              retain_subfaces=retain_subfaces, pressure_reconstruction=pressure_reconstruction,
+                                              symmetric_ordering=symmetric_ordering)
                 z = np.r_[result.u[:, 1:-1].ravel(), result.v[1:-1].ravel()]
                 def prolong(field):
                     coords = np.arange((field.shape[1]-1) * refinement + 1) / refinement
@@ -113,8 +115,10 @@ if __name__ == "__main__":
     p.add_argument("--refinement", choices=(1, 2), type=int, default=1)
     p.add_argument("--pressure-reconstruction", choices=("youngs", "elvira", "lvira"), default="elvira")
     p.add_argument("--retain-subfaces", action="store_true")
+    p.add_argument("--symmetric-ordering", action="store_true")
     args = p.parse_args()
-    rows = measure(args.refinement, retain_subfaces=args.retain_subfaces, pressure_reconstruction=args.pressure_reconstruction)
+    rows = measure(args.refinement, retain_subfaces=args.retain_subfaces, pressure_reconstruction=args.pressure_reconstruction,
+                   symmetric_ordering=args.symmetric_ordering)
     if args.check_against:
         from scripts.check_hysing_centroid_feedback import compare
         compare(rows, json.loads(args.check_against.read_text()))
