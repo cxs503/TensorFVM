@@ -1,0 +1,63 @@
+{
+  "case": 2,
+  "cells_per_diameter": 8,
+  "step": 540,
+  "start_s": 2.101766724056477,
+  "end_s": 2.105641738722872,
+  "receiver_yx": [
+    12,
+    11
+  ],
+  "donor_yx": [
+    12,
+    10
+  ],
+  "rows": [
+    {
+      "method": "height_circular_extended",
+      "si": {
+        "donor_alpha": 1.0,
+        "receiver_alpha": 0.7179679938736491,
+        "donor_height_support": true,
+        "received": false,
+        "curvature_per_m": -0.9625400846457967
+      },
+      "conventional": {
+        "donor_alpha": 0.9999999999999998,
+        "receiver_alpha": 0.7179679938736491,
+        "donor_height_support": true,
+        "received": true,
+        "curvature_per_m": 3.112099292868531
+      },
+      "maximum_si_difference": {
+        "fraction": 2.220446049250313e-16,
+        "velocity_m_s": 0.0004905218261642696,
+        "pressure_Pa": 1.5741814903282538,
+        "capillary_N_m3": 45.87122314303819
+      }
+    },
+    {
+      "method": "height_circular_resolved_extension",
+      "si": {
+        "donor_alpha": 1.0,
+        "receiver_alpha": 0.7179679938736491,
+        "donor_height_support": true,
+        "received": false,
+        "curvature_per_m": -0.9625400846457967
+      },
+      "conventional": {
+        "donor_alpha": 0.9999999999999998,
+        "receiver_alpha": 0.7179679938736491,
+        "donor_height_support": true,
+        "received": false,
+        "curvature_per_m": -0.9625400846458003
+      },
+      "maximum_si_difference": {
+        "fraction": 2.220446049250313e-16,
+        "velocity_m_s": 1.099120794378905e-14,
+        "pressure_Pa": 4.030198397231288e-11,
+        "capillary_N_m3": 3.3043427381402523e-13
+      }
+    }
+  ]
+}

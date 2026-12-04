@@ -334,7 +334,7 @@ def _parabolic_facet_fallback(fields, dx, dy, missing, fallback, bracketed=False
 
 
 def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=False, fourth_order=False,
-                              variational=False, coverage=None, parabola_fallback=False, bracketed=False, weighted_frame=False, circular_graph=False, extend_circular_graph=False, fitted_donors=False):
+                              variational=False, coverage=None, parabola_fallback=False, bracketed=False, weighted_frame=False, circular_graph=False, extend_circular_graph=False, fitted_donors=False, resolved_donors=False):
     """Use three neighbouring, single-interface heights where a monotone graph exists.
 
     Try the shortest complete, monotone column shared by all three heights.
@@ -346,7 +346,9 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
     circular_graph fits three column means to a circular arc and uses the
     three-column difference wherever the fitted arc cannot span the stencil.
     """
-    extend_circular_graph = extend_circular_graph or fitted_donors
+    if resolved_donors:
+        parabola_fallback = True
+    extend_circular_graph = extend_circular_graph or fitted_donors or resolved_donors
     circular_graph = circular_graph or extend_circular_graph
     if sum((fourth_order, variational, circular_graph)) > 1:
         raise ValueError("choose one graph differentiation rule")
@@ -434,6 +436,10 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
         # the extension, so unsupported regions retain their local facet fit.
         mixed = alpha*(1-alpha)
         source_weight = mixed*(weight > 0.)
+        if resolved_donors:
+            # A near-pure neighbour may carry only roundoff-sized phase mass.
+            # Normalizing its weight would still transfer its full curvature.
+            source_weight = source_weight * (fields[0] > 0.)
         if fitted_donors:
             # A monotone height stencil may still reject the circular fit.
             # Every orientation contributing to a donor must have converged.
@@ -449,6 +455,8 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
                 total[target] += share
                 moment[target] += share*result[donor]
         use = (weight == 0.) & (mixed > 0.) & (total > 0.)
+        if resolved_donors:
+            use = use & (fields[0] > 0.)
         if coverage is not None:
             coverage["extended_graph"] = use
         result = torch.where(use, moment/torch.where(use, total, 1.), result)

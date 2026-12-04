@@ -615,3 +615,18 @@ def test_only_converged_circular_fits_supply_extended_curvature():
     assert used.any() and (unrestricted["extended_graph"] & ~used).any()
     assert not (used & ~unrestricted["extended_graph"]).any()
     torch.testing.assert_close(result[~used], base[~used], rtol=0., atol=0.)
+
+
+def test_resolved_arc_donors_ignore_roundoff_phase_in_pure_cells():
+    from tensorfvm.two_phase_curvature import adaptive_height_curvature
+    from tensorfvm.vof_verification.geometry import ellipse_alpha
+
+    h = 1 / 32
+    alpha = 1 - ellipse_alpha(32, 32, 1., 1., (.487, .493), (.28, .07), .54)
+    rounded = torch.where(alpha == 1., torch.nextafter(alpha, torch.zeros_like(alpha)), alpha)
+    mixed = (alpha > 1e-12) & (alpha < 1 - 1e-12)
+    def field(a, resolved):
+        return adaptive_height_curvature(a, h, h, parabola_fallback=True,
+                                         extend_circular_graph=True, resolved_donors=resolved)[mixed]
+    assert (field(rounded, False) - field(alpha, False)).abs().max() > 1.
+    torch.testing.assert_close(field(rounded, True), field(alpha, True), atol=1e-11, rtol=0.)
