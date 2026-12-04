@@ -19,3 +19,5 @@ python -m pytest -q tests/test_disk_strip_moments.py tests/test_isolated_disk_fl
 ```
 
 [60 组面积、一阶矩和独立积分](artifacts/leg_hysing/case2_offset_disk_strip_moments.json) · [一阶矩多步输运案例](HYSING-ISOLATED-MOMENT-TRANSLATION.md)
+
+[在输运中保留圆心，能减少多少小气泡的错置面积？](HYSING-ISOLATED-DISK-MOMENT-REMAP.md)
