@@ -25,7 +25,7 @@ def observe(time, height, speed, duration, *, end=3.):
                 centroid_minus_gas_m_s=centroid-mean)
 
 
-def measure(root, histories):
+def measure(root, histories, *, identify_reconstruction=False):
     groups = {c:list(records(root, c)) for c in {h["case"] for h in histories}}
     rows = []
     for h in histories:
@@ -49,6 +49,8 @@ def measure(root, histories):
             rows.append(dict(case=h["case"],cpd=h["cpd"],width=h["pressure_link_width"],
                              curvature=h.get("curvature","height_parabola"),mirrored_half=h.get("mirrored_half",False),
                              accepted_steps=len(time)-1, duration_s=duration, solver=solver, groups=refs,
+                             **({"transport_reconstruction": h.get("transport_reconstruction", "youngs")}
+                                if identify_reconstruction else {}),
                              sample_quarter_start_s=float(time[sample_start]),
                              sample_quarter_centroid_speed_m_s=float(sample_mean), files_sha256=h["files_sha256"]))
     return dict(source=SOURCE, runs=rows)
@@ -59,8 +61,14 @@ if __name__ == "__main__":
     p.add_argument("reference", type=Path)
     p.add_argument("histories", nargs="+", type=Path)
     p.add_argument("--check-against", type=Path)
+    p.add_argument("--identify-reconstruction", action="store_true",
+                   help="include the transport reconstruction method for each run")
     args = p.parse_args()
-    result = measure(args.reference,[r for path in args.histories for r in json.loads(path.read_text())])
+    histories = []
+    for path in args.histories:
+        data = json.loads(path.read_bytes())
+        histories.extend(data if isinstance(data, list) else [data])
+    result = measure(args.reference, histories, identify_reconstruction=args.identify_reconstruction)
     if args.check_against:
         compare(result,json.loads(args.check_against.read_text()))
     print(json.dumps(result,indent=2,allow_nan=False))
