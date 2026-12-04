@@ -30,3 +30,5 @@ python -m pytest -q tests/test_isolated_disk_flux.py tests/test_hysing_isolated_
 [通量、面积误差与原场 SHA-256](artifacts/leg_hysing/case2_isolated_disk_translation_16.json) · [原平面重构对照](HYSING-ISOLATED-CELL-FLUX.md)
 
 [每直径 8 格的整槽 Hysing 轨迹对孤立单元通量有多敏感？](HYSING-ISOLATED-DISK-CASE2-8.md)
+
+[携带一阶矩后，小气泡的重心和轮廓能同时跟上平移吗？](HYSING-ISOLATED-MOMENT-TRANSLATION.md)
