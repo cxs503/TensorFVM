@@ -29,3 +29,5 @@ python scripts/verify_hysing_reference_translation.py ff-angular/src/assets/file
 ```
 
 [全泡、裙部误差与净气量](artifacts/leg_hysing/case2_reference_shape_translation.json) · [固定库存的同轮廓几何对照](HYSING-REFERENCE-NORMAL-RECONSTRUCTION.md)
+
+[用绝对体积分数残差重构界面法向，能否改善气泡输运？](HYSING-LVIRA-ABSOLUTE-TRANSLATION.md)

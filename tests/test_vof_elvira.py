@@ -28,7 +28,7 @@ def clipped_plane(nx, ny, c):
 
 
 @pytest.mark.parametrize("angle", [3, 17, 33, 41, 45, 56, 84, 112, 148, 181, 213, 247, 308, 358])
-@pytest.mark.parametrize("method", ["elvira", "lvira"])
+@pytest.mark.parametrize("method", ["elvira", "lvira", "lvira_l1"])
 def test_volume_fit_recovers_oblique_normal(angle, method):
     nx, ny = math.cos(math.radians(angle)), math.sin(math.radians(angle))
     for shift in (-0.15, 0.11, 0.30):
@@ -40,7 +40,7 @@ def test_volume_fit_recovers_oblique_normal(angle, method):
 
 
 @pytest.mark.parametrize("order", ["xy", "yx"])
-@pytest.mark.parametrize("method", ["elvira", "lvira"])
+@pytest.mark.parametrize("method", ["elvira", "lvira", "lvira_l1"])
 def test_volume_fit_transports_a_plane_at_noninteger_courant_numbers(order, method):
     nx, ny = 0.6, -0.8
     c = 4.5*(nx + ny) + 0.17
@@ -52,7 +52,7 @@ def test_volume_fit_transports_a_plane_at_noninteger_courant_numbers(order, meth
     torch.testing.assert_close(moved[3:-3, 3:-3], exact[3:-3, 3:-3], rtol=0., atol=3e-14)
 
 
-@pytest.mark.parametrize("method", ["elvira", "lvira"])
+@pytest.mark.parametrize("method", ["elvira", "lvira", "lvira_l1"])
 def test_mirrored_equal_residual_slopes_preserve_reflection(method):
     from tensorfvm.vof_plic import reconstruct
 
@@ -155,3 +155,12 @@ def test_clipped_height_reconciles_inconsistent_neighbour_and_cell_volumes():
     moment, valid = _fit_clipped_height(*inputs)
     assert valid.item()
     torch.testing.assert_close(moment[0], moment.new_tensor(exact[1:]), rtol=0., atol=2.e-13)
+
+
+def test_absolute_angle_step_finds_weighted_median_and_tie_midpoint():
+    from tensorfvm.vof_plic import _absolute_fit_step
+
+    roots = torch.tensor([[-.2, .1, .3], [-.2, .1, .3], [-.2, .1, .3]], dtype=torch.float64)
+    slopes = torch.tensor([[1., -5., 3.], [1., 0., -1.], [0., 0., 0.]], dtype=roots.dtype)
+    step = _absolute_fit_step((-slopes*roots)[:, None], slopes[:, None])
+    torch.testing.assert_close(step, roots.new_tensor([.1, .05, 0.]), rtol=0., atol=1e-14)

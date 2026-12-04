@@ -13,14 +13,14 @@ from scripts.verify_hysing_reference_grid import cell_fractions, SKIRT_CUT_M
 from tensorfvm.vof_plic import advect_plic
 
 
-def measure(reference):
+def measure(reference, methods=("youngs", "elvira", "elvira_l1"), grids=(16, 32, 64)):
     rows = []
     hashes = {}
     displacement = np.array([1./16., 1./32.])
     for group, _, outlines, digest in records(reference, 2):
         hashes[group] = digest
         shifted = [np.asarray(points)+displacement for points in outlines]
-        for n in (16, 32, 64):
+        for n in grids:
             h = .5/n
             exact = cell_fractions(outlines, 2*n, 4*n, h, h)
             target = cell_fractions(shifted, 2*n, 4*n, h, h)
@@ -30,7 +30,7 @@ def measure(reference):
             u = exact.new_full((4*n,2*n+1), displacement[0])
             v = exact.new_full((4*n+1,2*n), displacement[1])
             cut = round((SKIRT_CUT_M+displacement[1])/h)
-            for method in ("youngs", "elvira", "elvira_l1"):
+            for method in methods:
                 alpha = 1.-exact
                 for step in range(steps):
                     alpha = advect_plic(alpha, u, v, 1./steps, h, h, order=("xy","yx")[step%2],
@@ -55,8 +55,10 @@ if __name__ == "__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("reference",type=Path)
     p.add_argument("--check-against",type=Path)
+    p.add_argument("--methods", nargs="+", choices=("youngs","elvira","elvira_l1","lvira","lvira_l1"), default=("youngs","elvira","elvira_l1"))
+    p.add_argument("--grids", nargs="+", type=int, choices=(16,32,64), default=(16,32,64))
     args=p.parse_args()
-    rows=measure(args.reference)
+    rows=measure(args.reference,args.methods,args.grids)
     if args.check_against:
         compare(rows,json.loads(args.check_against.read_bytes()))
     print(json.dumps(rows,indent=2,allow_nan=False))

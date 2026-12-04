@@ -748,7 +748,25 @@ def _stencil_residual(fractions, patches, candidates):
     return cut_area(nx[..., None, None], ny[..., None, None], local) - patches[:, None]
 
 
-def _refine_volume_fit(fractions, patches, normal):
+def _absolute_fit_step(residual, derivative):
+    """Minimize the linearized absolute volume residual by a weighted median."""
+    slope = derivative.flatten(1)
+    weights = slope.abs()
+    active = weights > 0.
+    roots = -residual.flatten(1) / torch.where(active, slope, 1.)
+    roots, order = roots.sort(dim=1)
+    ordered = weights.gather(1, order)
+    cumulative = ordered.cumsum(dim=1)
+    half = cumulative[:, -1:] * .5
+    # Choose the midpoint if the entire interval between two roots minimizes
+    # the objective. Zero-slope terms do not constrain the increment.
+    left = (cumulative < half).sum(dim=1, keepdim=True)
+    right = (cumulative <= half).sum(dim=1, keepdim=True).clamp_max(roots.shape[1]-1)
+    mid = .5 * (roots.gather(1, left) + roots.gather(1, right))
+    return torch.where(half > 0., mid, 0.).squeeze(1)
+
+
+def _refine_volume_fit(fractions, patches, normal, *, absolute_residual=False):
     """Minimize the 3x3 volume residual locally in the plane-normal angle."""
     angle = torch.atan2(normal[:, 1], normal[:, 0])
     probe = fractions.new_tensor([-1.e-5, 1.e-5])
@@ -759,12 +777,16 @@ def _refine_volume_fit(fractions, patches, normal):
         residual = _stencil_residual(fractions, patches, normal[:, None])[:, 0]
         plus_minus = _stencil_residual(fractions, patches, sampled)
         derivative = (plus_minus[:, 1] - plus_minus[:, 0])/(probe[1]-probe[0])
-        curvature = derivative.square().sum(dim=(-1, -2))
-        direction = -(residual*derivative).sum(dim=(-1, -2))/curvature.clamp_min(1.e-20)
+        if absolute_residual:
+            direction = _absolute_fit_step(residual, derivative)
+        else:
+            curvature = derivative.square().sum(dim=(-1, -2))
+            direction = -(residual*derivative).sum(dim=(-1, -2))/curvature.clamp_min(1.e-20)
         trials = angle[:, None] + direction.clamp(-.4, .4)[:, None]*scales
         candidates = torch.stack((trials.cos(), trials.sin()), dim=-1)
         candidates[:, 0] = normal
-        error = _stencil_residual(fractions, patches, candidates).square().sum(dim=(-1, -2))
+        trial_residual = _stencil_residual(fractions, patches, candidates)
+        error = (trial_residual.abs() if absolute_residual else trial_residual.square()).sum(dim=(-1, -2))
         best = error.argmin(dim=1)
         index = torch.arange(len(best), device=fractions.device)
         angle, normal = trials[index, best], candidates[index, best]
@@ -813,7 +835,7 @@ def _elvira_normal(alpha, refine=False, *, absolute_residual=False):
     selected = candidates[torch.arange(len(best), device=alpha.device), best]
     result = youngs.clone()
     normal = torch.where((tied.sum(dim=1) > 1)[:, None], fitted, selected)
-    result[active] = _refine_volume_fit(fractions, patches, normal) if refine else normal
+    result[active] = _refine_volume_fit(fractions, patches, normal, absolute_residual=absolute_residual) if refine else normal
     return result
 
 
@@ -839,14 +861,15 @@ def reconstruct(
     The plane uses coordinates (x/dx, y/dy) relative to the cell origin.
     Divide the two normal components by dx and dy and renormalize to obtain
     a physical unit normal. ELVIRA and LVIRA fit cell volumes in this same frame.
-    elvira_l1 ranks the ELVIRA candidates by total absolute fraction residual.
+    elvira_l1 ranks candidates by absolute fraction residual. lvira_l1 then
+    refines the angle locally with the same absolute-residual objective.
     """
     if not (math.isfinite(dx) and dx > 0 and math.isfinite(dy) and dy > 0):
         raise ValueError("cell spacings must be finite and positive")
     validate_alpha(alpha, "alpha")
-    if method in ("elvira", "lvira", "elvira_l1"):
-        n = _elvira_normal(alpha.to(torch.float64), refine=method == "lvira",
-                           absolute_residual=method == "elvira_l1")
+    if method in ("elvira", "lvira", "elvira_l1", "lvira_l1"):
+        n = _elvira_normal(alpha.to(torch.float64), refine=method in ("lvira", "lvira_l1"),
+                           absolute_residual=method in ("elvira_l1", "lvira_l1"))
     elif method == "youngs":
         # In unit-cell coordinates, the chain-rule factors dx and dy
         # cancel the physical gradient's inverse spacings componentwise.
@@ -1209,7 +1232,7 @@ def translate_periodic_plic(alpha, x_cells, y_cells, *, reconstruction="youngs",
     validate_alpha(alpha)
     if alpha.ndim != 2 or not alpha.is_floating_point():
         raise ValueError("alpha must be a two-dimensional floating-point field")
-    if reconstruction not in ("youngs", "elvira", "lvira", "elvira_l1"):
+    if reconstruction not in ("youngs", "elvira", "lvira", "elvira_l1", "lvira_l1"):
         raise ValueError(f"unknown PLIC reconstruction {reconstruction!r}")
     if not math.isfinite(x_cells) or not math.isfinite(y_cells):
         raise ValueError("translation must be finite")
@@ -2329,7 +2352,7 @@ def advect_plic(
         directional compression term with a phase indicator frozen for both
         sweeps. This preserves a pure phase under directional divergence. A
         cell mask restricts this correction to cells with solenoidal face fluxes.
-    reconstruction : {"youngs", "elvira", "lvira", "elvira_l1"}, optional
+    reconstruction : {"youngs", "elvira", "lvira", "elvira_l1", "lvira_l1"}, optional
         Select the interface normal estimator for each directional sweep.
     half_face_velocities : bool, optional
         Supply two signed normal speeds per face as a final axis of length two,

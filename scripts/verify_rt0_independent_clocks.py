@@ -187,7 +187,7 @@ def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_un
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--transport-reconstruction", choices=("youngs", "elvira", "lvira", "elvira_l1"), default="youngs")
+    parser.add_argument("--transport-reconstruction", choices=("youngs", "elvira", "lvira", "elvira_l1", "lvira_l1"), default="youngs")
     parser.add_argument("--si-step-estimator", action="store_true")
     parser.add_argument("--viscous-bound-iterations", type=int, default=0,
                         help="positive diagonal rescalings of the explicit viscous step bound")
