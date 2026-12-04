@@ -1,5 +1,6 @@
 """Decompose three-reference Hysing trajectory errors on the union of native time knots."""
 import argparse
+import hashlib
 from itertools import combinations
 import json
 import math
@@ -30,7 +31,34 @@ def decompose(t, actual, references):
                 solver_to_mean_rms=math.sqrt(excess))
 
 
-def measure(directory, histories, *, split_at=()):
+def speed_components(t, solver, reference):
+    """Resolve squared speed error into mean, fluctuation amplitude, and shape terms."""
+    dt = np.diff(t)
+    def moments(v):
+        # Centring the input first keeps a constant trajectory exactly constant.
+        offset = v - v[0]
+        mean_offset = np.dot(dt, (offset[1:] + offset[:-1]) * .5) / (t[-1] - t[0])
+        centred = offset - mean_offset
+        return float(v[0] + mean_offset), centred, math.sqrt(mean_square(t, centred))
+
+    actual_mean, actual, actual_std = moments(solver)
+    reference_mean, target, target_std = moments(reference)
+    bias = actual_mean - reference_mean
+    amplitude = actual_std - target_std
+    # Integrate the difference of the normalized curves directly, avoiding
+    # cancellation in 2*(1-correlation) for nearly identical shapes.
+    shape_ms = (actual_std * target_std * mean_square(t, actual/actual_std - target/target_std)
+                if actual_std and target_std else 0.)
+    mse = mean_square(t, solver-reference)
+    if not math.isclose(mse, bias*bias + amplitude*amplitude + shape_ms,
+                        rel_tol=1e-11, abs_tol=1e-24):
+        raise ArithmeticError("speed components do not recover mean squared error")
+    return dict(mean_bias_m_s=bias, standard_deviation_difference_m_s=amplitude,
+                solver_std_m_s=actual_std, reference_std_m_s=target_std,
+                shape_rms_m_s=math.sqrt(shape_ms), rms_m_s=math.sqrt(mse))
+
+
+def measure(directory, histories, *, split_at=(), resolve_speed=False):
     result = []
     refs_by_case = {}
     for h in histories:
@@ -57,6 +85,14 @@ def measure(directory, histories, *, split_at=()):
             actual = np.interp(t, times, [r[field] for r in h["observations"]])
             signals = [np.interp(t, table[:,0], table[:,col]) for _,table,_,_ in refs]
             fields[field] = decompose(t, actual, signals)
+            if resolve_speed and col == 4:
+                targets = {group: signal for (group, *_), signal in zip(refs, signals)}
+                targets["reference_mean"] = np.mean(signals, axis=0)
+                for window in windows:
+                    lo, hi = window["interval_s"]
+                    sl = slice(t.searchsorted(lo), t.searchsorted(hi) + 1)
+                    window["speed_components"] = {key: speed_components(t[sl], actual[sl], ref[sl])
+                                                  for key, ref in targets.items()}
             if len(edges) > 2:
                 for window in windows:
                     lo, hi = window["interval_s"]
@@ -75,7 +111,7 @@ def measure(directory, histories, *, split_at=()):
                            curvature=h.get("curvature","height_parabola"), pressure_link_width=h["pressure_link_width"],
                            interval_s=[start,float(end)], fields=fields,
                            **({"windows": windows, "transport_reconstruction": h.get("transport_reconstruction", "youngs")}
-                              if len(edges)>2 else {})))
+                              if len(edges)>2 or resolve_speed else {})))
     return dict(source=SOURCE, runs=result)
 
 
@@ -85,12 +121,17 @@ if __name__ == "__main__":
     p.add_argument("histories", nargs="+", type=Path)
     p.add_argument("--check-against", type=Path)
     p.add_argument("--split-at", type=float, nargs="+", default=(), help="interior physical times in seconds")
+    p.add_argument("--speed-components", action="store_true",
+                   help="resolve within-window mean bias, fluctuation amplitude and shape errors for rise speed")
     args = p.parse_args()
     rows = []
     for path in args.histories:
         data = json.loads(path.read_text())
         rows.extend(data if isinstance(data, list) else [data])
-    result = measure(args.references, rows, split_at=args.split_at)
+    result = measure(args.references, rows, split_at=args.split_at, resolve_speed=args.speed_components)
+    if args.speed_components:
+        result["inputs"] = [dict(file=path.name, sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+                            for path in args.histories]
     if args.check_against:
         compare(result, json.loads(args.check_against.read_text()))
     print(json.dumps(result, indent=2, allow_nan=False))
