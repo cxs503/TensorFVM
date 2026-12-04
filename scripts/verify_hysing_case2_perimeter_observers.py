@@ -15,6 +15,13 @@ from tensorfvm.twophase_gap.hysing_gate import bubble_metrics
 from tensorfvm.vof_plic import reconstruct, gas_interface_perimeter
 
 
+def terminal_circularity(table, time_s=3.0):
+    """Sample the physical comparison time on the published reference clock."""
+    if not table[0, 0] <= time_s <= table[-1, 0]:
+        raise ValueError("reference history must bracket the comparison time")
+    return float(np.interp(time_s, table[:, 0], table[:, 2]))
+
+
 def measure(root):
     rows = []
     for group, table, traces, hashes in records(root, 2):
@@ -40,10 +47,10 @@ def measure(root):
                                             facet_circularity_bias=numerator/facets-true_circle,
                                             union_circularity_bias=numerator/(facets+seams)-true_circle)
             rows.append(dict(group=group,cells_per_diameter=n,polygon_count=len(polygons),area_m2=area,
-                             perimeter_m=perimeter,polygon_circularity=true_circle,published=float(table[-1,2]),
+                             perimeter_m=perimeter,polygon_circularity=true_circle,published=terminal_circularity(table),
                              production_circularity_bias=bubble_metrics(alpha,h,h)['circularity']-true_circle,
                              observers=observations,max_bulk_fraction_change=change,source_hashes=hashes))
-    return dict(source=SOURCE,rows=rows)
+    return dict(source=SOURCE,reference_time_s=3.0,rows=rows)
 
 
 if __name__ == '__main__':
