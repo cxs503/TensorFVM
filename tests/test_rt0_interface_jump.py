@@ -65,3 +65,17 @@ def test_wave_traction_quadrature_integrates_affine_residual_on_flat_interface()
     assert result["length_m"] == pytest.approx(.75,abs=1.e-14)
     assert result["mean_error_pa"] == pytest.approx(.5,abs=1.e-14)
     assert result["rms_error_pa"] == pytest.approx(np.sqrt(.5**2+.75**2/12.),abs=1.e-14)
+
+
+def test_graph_supported_vertices_resolve_nonuniform_wave_pressure():
+    from scripts.verify_rt0_wave_traction import errors
+    from scripts.verify_capillary_wave_geometry import cosine_fractions
+    from tensorfvm.rt0_interface import vertex_jump
+
+    values = []
+    for n in (32, 64):
+        alpha = cosine_fractions(n, .07, 2*np.pi, .31)
+        nodes = vertex_jump(alpha, 1/n, 1.96, fourth_order=True, graph_vertices=True)
+        values.append(errors(nodes, 1/n, .07, .31, 1.96, 12)["rms_error_pa"])
+    assert values[0] < .03
+    assert values[1] < values[0]/3.8

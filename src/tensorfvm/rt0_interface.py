@@ -22,10 +22,11 @@ def _smooth_cut_curvature(curvature, weights):
     return curvature + change
 
 
-def vertex_jump(alpha, spacing, sigma, *, fourth_order=False, smooth_curvature=False):
+def vertex_jump(alpha, spacing, sigma, *, fourth_order=False, smooth_curvature=False, graph_vertices=False):
     """Average cell curvature at each vertex, weighting cuts by liquid/gas coexistence."""
+    coverage = {} if graph_vertices else None
     curvature = adaptive_height_curvature(alpha, spacing, spacing, smoothing=3,
-                                           facet_fallback=True, parabola_fallback=True, fourth_order=fourth_order).numpy()
+                                           facet_fallback=True, parabola_fallback=True, fourth_order=fourth_order, coverage=coverage).numpy()
     a = alpha.numpy()
     weights = a * (1.-a)
     if smooth_curvature:
@@ -41,6 +42,12 @@ def vertex_jump(alpha, spacing, sigma, *, fourth_order=False, smooth_curvature=F
     total = adjacent_sum(weights)
     value = .25 * adjacent_sum(curvature)
     np.divide(adjacent_sum(weights*curvature), total, out=value, where=total>0.)
+    if graph_vertices:
+        # A complete height column also defines curvature in adjacent pure cells.
+        # Sample all four cell centres symmetrically only where every estimate
+        # has graph support, preserving the mixed-cell rule elsewhere.
+        graph = np.pad(coverage["used_graph"].numpy().astype(int), 1, mode="edge")
+        value = np.where(adjacent_sum(graph) == 4, .25*adjacent_sum(curvature), value)
     return sigma * value
 
 
