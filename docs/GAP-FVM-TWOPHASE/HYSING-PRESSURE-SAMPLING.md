@@ -31,3 +31,5 @@ python -m pytest -q tests/test_hysing_pressure_history.py tests/test_tank_pressu
 ```
 
 [各个观察时刻的指标与权重](artifacts/leg_hysing/hysing_sampled_pressure_startup.json) · [独立的终点压力与载荷](HYSING-TANK-WALL-PRESSURE.md)
+
+[每直径 8 格的完整 3 s 压力时序](HYSING-PRESSURE-HISTORY-8.md)
