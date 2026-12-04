@@ -4,14 +4,33 @@ import json
 import math
 from pathlib import Path
 
+import torch
+
 from scripts.check_hysing_centroid_feedback import compare
 from scripts.verify_hysing_moving_pressure import trial_solver
 from tensorfvm.twophase_gap.hysing_rt0 import make_hysing_rt0_solver
 from tensorfvm.twophase_gap.hysing_standard import HysingUnitScales, make_hysing_solver
 
 
+def pressure_difference_metrics(pressure_error, cell_size_m):
+    """Separate the constant pressure offset from spatial disagreement in SI."""
+    offset = pressure_error.mean()
+    centered = pressure_error - offset
+    jump_x = torch.diff(pressure_error, dim=1).abs().max().item()
+    jump_y = torch.diff(pressure_error, dim=0).abs().max().item()
+    rms = pressure_error.square().mean().sqrt().item()
+    centered_rms = centered.square().mean().sqrt().item()
+    if not math.isclose(rms*rms, offset.item()**2 + centered_rms**2,
+                        rel_tol=1e-12, abs_tol=1e-24):
+        raise ArithmeticError("pressure mean and fluctuations do not recover mean square")
+    return dict(offset_Pa=offset.item(), rms_Pa=rms, mean_free_rms_Pa=centered_rms,
+                mean_free_max_Pa=centered.abs().max().item(),
+                x_jump_max_Pa=jump_x, y_jump_max_Pa=jump_y,
+                gradient_component_max_Pa_m=max(jump_x, jump_y)/cell_size_m)
+
+
 def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_unit=1., velocity_unit=1.,
-        face_curvature="height_parabola", canonical_material_units=False, case=2):
+        face_curvature="height_parabola", canonical_material_units=False, case=2, pressure_gauge=False):
     if case not in (1, 2):
         raise ValueError("expected Hysing case 1 or 2")
     if not math.isfinite(duration) or duration <= 0:
@@ -56,6 +75,9 @@ def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_un
         final_pressure_difference_Pa=(si.p - (density_unit * velocity_unit**2) * converted.p).abs().max().item(),
     )
 
+    if pressure_gauge:
+        error = si.p - density_unit * velocity_unit**2 * converted.p
+        result["pressure_gauge"] = pressure_difference_metrics(error, si.dx)
     if case != 2:
         result["case"] = case
     if canonical_material_units:
@@ -82,14 +104,17 @@ if __name__ == "__main__":
     parser.add_argument("--face-curvature", choices=("height_parabola", "height_circular", "height_circular_extended", "height_circular_fitted_extension", "height_circular_resolved_extension", "height_circular_length_extension"),
                         default="height_parabola")
     parser.add_argument("--check-against", type=Path)
+    parser.add_argument("--pressure-gauge", action="store_true",
+                        help="compare pressure fluctuations and adjacent-cell pressure differences in SI")
     args = parser.parse_args()
     result = run(args.cells, args.duration, args.density_unit, args.model, length_unit=args.length_unit,
                  velocity_unit=args.velocity_unit, face_curvature=args.face_curvature,
-                 canonical_material_units=args.canonical_material_units, case=args.case)
+                 canonical_material_units=args.canonical_material_units, case=args.case, pressure_gauge=args.pressure_gauge)
     if args.check_against:
         archive = json.loads(args.check_against.read_text())
         keys = ("model", "duration_s", "density_unit_kg_m3", "cells_per_diameter")
         rows = [row for row in archive if all(row[k] == result[k] for k in keys)
+                and ("pressure_gauge" in row) == args.pressure_gauge
                 and row.get("case", 2) == args.case
                 and row.get("canonical_material_units", False) == args.canonical_material_units
                 and row.get("face_curvature", "height_parabola") == args.face_curvature
