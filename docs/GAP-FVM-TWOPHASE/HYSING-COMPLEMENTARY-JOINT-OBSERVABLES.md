@@ -28,3 +28,5 @@ python -m pytest -q tests/test_hysing_joint_observables.py
 两次读取原始归档与外部文件所得结果一致。解析回归包括不同观测量先后越界、整段与某参考相等、同时高于或低于全部参考。
 
 [八种同时归属与外部参考摘要](artifacts/leg_hysing/case2_complementary_joint_observables.json) · [四网格速度和裙部绝对误差](HYSING-COMPLEMENTARY-SPLIT-16.md)
+
+[终态圆度中的面积选择与网格观测误差](HYSING-TERMINAL-AREA-BASIS.md)
