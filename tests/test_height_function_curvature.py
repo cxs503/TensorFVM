@@ -713,6 +713,7 @@ def test_tangent_bracket_reproduces_affine_curvature_on_unequal_donor_offsets():
     (False, False, "height_circular_weighted_frame_extension", "height_circular_resolved_extension"),
     (True, False, "height_circular_length_weighted_frame_extension", "height_circular_length_extension"),
     (False, True, "height_circular_facet_midpoint_extension", "height_circular_weighted_frame_extension"),
+    (False, True, "height_circular_limited_extension", "height_circular_tangent_force_extension"),
     (False, True, "height_circular_tangent_force_extension", "height_circular_arc_average_extension"),
     (False, True, "height_circular_arc_average_extension", "height_circular_projected_average_extension"),
     (False, True, "height_circular_projected_average_extension", "height_circular_integrated_segment_extension"),
@@ -727,6 +728,7 @@ def test_weighted_frame_resolved_curvature_reaches_both_mac_face_directions(leng
     dx = 1 / n
     kappa = adaptive_height_curvature(alpha, dx, dx, resolved_donors=True, weighted_frame=True,
                                       length_weighted_donors=length_weighted, facet_midpoint=midpoint,
+                                      limited_extension=model == "height_circular_limited_extension",
                                       tangent_force=model == "height_circular_tangent_force_extension",
                                       arc_average=model == "height_circular_arc_average_extension",
                                       projected_average=model == "height_circular_projected_average_extension")
@@ -793,3 +795,23 @@ def test_integrated_segment_fit_matches_independent_gauss_least_squares(dx, dy, 
         expected = -(endpoints[1]-endpoints[0]) @ chord_normal / (chord_normal @ chord_normal)
     assert actual[2,2].item() == pytest.approx(.75 + coherence**2*(expected-.75), abs=1e-12)
     torch.testing.assert_close(actual[~selected], fallback[~selected])
+
+
+@pytest.mark.parametrize("axis", [0,1])
+def test_limited_graph_increment_alignment_and_reversal(axis):
+    from tensorfvm.two_phase_curvature import _limited_graph_increment
+
+    values = torch.tensor([[1., 2., 5., 3., 2., 1.]], dtype=torch.float64)
+    supported = torch.ones_like(values)
+    normal = torch.zeros((1,6,2), dtype=values.dtype)
+    normal[...,1] = 1.
+    if axis == 0:
+        values, supported, normal = [v.transpose(0,1) for v in (values,supported,normal)]
+    forward = _limited_graph_increment(values,supported,normal,axis,True)
+    assert forward.flatten().tolist() == [0.,0.,1.,0.,-1.,-1.]
+    reverse = _limited_graph_increment(values,supported,normal,axis,False)
+    assert reverse.flatten().tolist() == [-1.,0.,1.,1.,0.,0.]
+    normal.select(axis,1).neg_()
+    assert _limited_graph_increment(values,supported,normal,axis,True).flatten()[2] == 0
+    supported.select(axis,4).zero_()
+    assert _limited_graph_increment(values,supported,normal,axis,True).flatten()[5] == 0

@@ -27,3 +27,5 @@ python -m pytest -q tests/test_ellipse_capillary_resultants.py
 ```
 
 [24 组完整数据](artifacts/leg_hysing/ellipse_curvature_routes.json) · [切线力投影的构造](ELLIPSE-TANGENT-FORCE-CURVATURE.md)
+
+[用同侧供体限制曲率外推](ELLIPSE-LIMITED-GRAPH-EXTENSION.md)
