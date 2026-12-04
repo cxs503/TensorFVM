@@ -1,0 +1,37 @@
+[
+  {
+    "model": "rt0_capillary",
+    "cells_per_diameter": 16,
+    "duration_s": 3.0,
+    "density_unit_kg_m3": 1000.0,
+    "si_steps": 3009,
+    "converted_steps": 3009,
+    "first_different_accepted_clock": 5,
+    "peak_equal_index_clock_skew_s": 1.5799520802772804e-08,
+    "final_fraction_difference": 1.0045182639029093e-06,
+    "final_velocity_difference_m_s": 1.7429363396992414e-07,
+    "final_pressure_difference_Pa": 4.5574178614060656e-05,
+    "rise_speed_budget": {
+      "si_m_s": 0.21562747103002944,
+      "converted_m_s": 0.21562747016738262,
+      "difference_m_s": -8.626468150918498e-10,
+      "velocity_field_m_s": 1.243709144648181e-09,
+      "gas_weights_m_s": -2.1063559413078415e-09,
+      "closure_residual_m_s": -1.8432189253020692e-17
+    },
+    "pressure_gauge": {
+      "offset_Pa": 4.18031494836546e-14,
+      "rms_Pa": 7.318868724780083e-06,
+      "mean_free_rms_Pa": 7.318868724780083e-06,
+      "mean_free_max_Pa": 4.5574178655863806e-05,
+      "x_jump_max_Pa": 4.769595179254793e-05,
+      "y_jump_max_Pa": 7.262011496322884e-05,
+      "gradient_component_max_Pa_m": 0.002323843678823323
+    },
+    "canonical_material_units": true,
+    "face_curvature": "height_circular_weighted_frame_extension",
+    "length_unit_m": 0.5,
+    "velocity_unit_m_s": 0.7,
+    "converted_endpoint_time_s": 3.0
+  }
+]
