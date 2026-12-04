@@ -66,7 +66,7 @@ def projected_distance(profile, reference, spacing):
     )
 
 
-def measure(directory, paths):
+def measure(directory, paths, *, compare_normals=False):
     refs = list(records(directory, 2))
     rows = []
     for path in paths:
@@ -76,10 +76,18 @@ def measure(directory, paths):
         if (
             history["case"] != 2
             or history["time_s"][-1] != 3.0
-            or not history.get("complementary_split_flux")
             or gas.shape != (4 * n, 2 * n)
         ):
-            raise ValueError("expected the complete complementary-flux terminal field")
+            raise ValueError("expected the complete Case 2 terminal field")
+        variant = {}
+        if compare_normals:
+            if (n != 24 or history["model"] != "rt0_capillary"
+                    or history["curvature"] != "height_circular_resolved_extension"
+                    or history.get("complementary_split_flux")):
+                raise ValueError("transport-normal comparison requires the same 24-cell RT0 case")
+            variant["transport_reconstruction"] = history.get("transport_reconstruction", "youngs")
+        elif not history.get("complementary_split_flux"):
+            raise ValueError("expected the complementary-flux trajectory")
         h = 0.5 / n
         groups = {}
         for group, _, traces, hashes in refs:
@@ -95,10 +103,13 @@ def measure(directory, paths):
             dict(
                 cells_per_diameter=n,
                 history=path.name,
+                **variant,
                 solver_area_m2=float(gas.sum() * h * h),
                 groups=groups,
             )
         )
+    if compare_normals and sorted(r["transport_reconstruction"] for r in rows) != ["elvira","lvira","youngs"]:
+        raise ValueError("expected exactly one Youngs, ELVIRA and LVIRA trajectory")
     return dict(
         time_s=3.0,
         source=SOURCE,
@@ -111,7 +122,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path)
     parser.add_argument("histories", type=Path, nargs="+")
+    parser.add_argument("--compare-normals", action="store_true")
     args = parser.parse_args()
     print(
-        json.dumps(measure(args.reference, args.histories), indent=2, allow_nan=False)
+        json.dumps(measure(args.reference, args.histories, compare_normals=args.compare_normals), indent=2, allow_nan=False)
     )
