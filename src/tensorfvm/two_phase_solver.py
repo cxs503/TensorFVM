@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import copy
 import math
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Literal
 
@@ -925,6 +926,41 @@ class TwoPhaseSolver:
         # No cell-centre pinning here: the atmospheric datum p = 0 is imposed on
         # the top *face* by the projection pressure operator, so the top cell
         # centre carries the discrete-consistent value rho_g g dy/2.
+
+    def initialize_layered_hydrostatic_pressure(
+        self, gas_intervals: Iterable[tuple[float, float]]
+    ) -> None:
+        """Set full cell-average pressure for horizontal gas layers in liquid.
+
+        Supply ordered, nonoverlapping (bottom, top) pairs in solver length
+        units. The pressure datum is zero at the top face. Geometry is used
+        only for initialization; volume fractions are supplied via set_alpha.
+        """
+        height = self.config.height
+        bottom = torch.arange(self.ny, dtype=self.p.dtype, device=self.p.device) * self.dy
+        gas_depth = torch.zeros_like(bottom)
+        gas_moment = torch.zeros_like(bottom)
+        previous_top = 0.
+        for lower, upper in gas_intervals:
+            if not previous_top <= lower < upper <= height:
+                raise ValueError("gas intervals must be ordered, disjoint and within the tank")
+            previous_top = upper
+            start = (lower - bottom).clamp(0., self.dy)
+            end = (upper - bottom).clamp(0., self.dy)
+            depth = end - start
+            gas_depth += depth
+            gas_moment += depth * (start + end) / 2
+
+        # A density element at height z above the row bottom contributes
+        # its weight to the fraction z/dy of that row lying below it.
+        liquid_density, gas_density = self.tp.rho_liquid, self.tp.rho_gas
+        weights = liquid_density * (self.dy - gas_depth) + gas_density * gas_depth
+        overburden = torch.zeros_like(weights)
+        overburden[:-1] = weights[1:].flip((0,)).cumsum(0).flip((0,))
+        liquid_moment = self.dy**2 / 2 - gas_moment
+        within_row = (liquid_density * liquid_moment + gas_density * gas_moment) / self.dy
+        row_pressure = self.tp.gravity * (overburden + within_row)
+        self.p = row_pressure[:, None].expand(self.ny, self.nx).contiguous()
 
     def _interface_gravity_correction(self):
         """Correction to the original gravity force density on interior faces."""

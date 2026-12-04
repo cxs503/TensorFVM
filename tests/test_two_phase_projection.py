@@ -179,3 +179,29 @@ def test_hydrostatic_cell_averages_integrate_both_sides_of_interface():
         torch.testing.assert_close(solver.p,reference,rtol=0.,atol=1.e-13)
     with pytest.raises(ValueError,match="cell-average"):
         solver.initialize_hydrostatic_pressure(.28,cell_average=True,discrete=True)
+
+
+def test_layered_pressure_integrates_disjoint_films_and_checks_geometry():
+    import pytest
+
+    solver = TwoPhaseSolver(GridConfig(nx=3, ny=8, height=1.),
+                            TwoPhaseConfig(enabled=True, rho_liquid=3., rho_gas=7., gravity=2.))
+    for layers in [[], [(0., 1.)], [(0., .19), (.21, .24), (.69, 1.)]]:
+        def head(y):
+            gas = sum(max(0., upper - max(lower, y)) for lower, upper in layers)
+            return 2. * (3. * (1. - y) + 4. * gas)
+        expected = []
+        for j in range(8):
+            bottom, top = j / 8, (j + 1) / 8
+            cuts = [bottom, *(y for pair in layers for y in pair if bottom < y < top), top]
+            expected.append(sum((head(a) + head(b)) * (b-a) / (2*solver.dy)
+                                for a,b in zip(cuts, cuts[1:])))
+        solver.initialize_layered_hydrostatic_pressure(layers)
+        ref = solver.p.new_tensor(expected)[:, None].expand_as(solver.p)
+        torch.testing.assert_close(solver.p, ref, rtol=0., atol=1e-13)
+
+    before = solver.p.clone()
+    for layers in [[(-.1, .2)], [(.2, .2)], [(.2, .5), (.4, .7)], [(.5, float("nan"))]]:
+        with pytest.raises(ValueError, match="intervals"):
+            solver.initialize_layered_hydrostatic_pressure(layers)
+        torch.testing.assert_close(solver.p, before)
