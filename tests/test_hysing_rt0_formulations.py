@@ -22,7 +22,7 @@ def test_formulation_options_are_checked():
     with pytest.raises(ValueError, match="unknown"):
         make_hysing_rt0_solver(1, 8, formulation="missing")
     with pytest.raises(ValueError, match="require rt0_specific_clock"):
-        make_hysing_rt0_solver(2, 8, formulation="rt0_capillary", canonical_material_units=True)
+        make_hysing_rt0_solver(2, 8, formulation="rt0_subcells2", canonical_material_units=True)
 
 
 @pytest.mark.parametrize("case", [1, 2])
@@ -120,3 +120,34 @@ def test_interface_pressure_jump_rejects_unused_face_curvature():
     with pytest.raises(ValueError, match="face curvature"):
         make_hysing_rt0_solver(2, 8, formulation="rt0_matched_specific_jump",
                                face_curvature="height_circular")
+
+
+def test_canonical_explicit_capillary_restores_public_units_and_mutable_tension(monkeypatch):
+    units = HysingUnitScales(.5, .25, 997.)
+    options = dict(formulation="rt0_capillary", canonical_material_units=True,
+                   face_curvature="height_circular_extended")
+    si = make_hysing_rt0_solver(2, 8, **options)
+    converted = make_hysing_rt0_solver(2, 8, unit_scales=units, **options)
+    original = converted.props
+    for solver in (si, converted):
+        solver.props.surface_tension = False
+    for _ in range(4):
+        dt = si.stable_time_step()
+        assert converted.stable_time_step() == dt * units.velocity_m_s / units.length_m
+        si.step(dt)
+        converted.step(converted.stable_time_step())
+        assert converted.props is original and converted._rt0_face_force is None
+        torch.testing.assert_close(si.u, converted.u * units.velocity_m_s, atol=0, rtol=0)
+        torch.testing.assert_close(si.v, converted.v * units.velocity_m_s, atol=0, rtol=0)
+        torch.testing.assert_close(si.p, converted.p * units.density_kg_m3 * units.velocity_m_s**2)
+        torch.testing.assert_close(converted.rho_field, original.density(converted.alpha))
+        torch.testing.assert_close(converted.mu_field, original.viscosity(converted.alpha))
+    previous = (converted.alpha, converted.p, converted.rho_field, converted.time)
+    def fail(*args, **kwargs):
+        raise RuntimeError("injected projection failure")
+    monkeypatch.setattr(converted, "projection", fail)
+    with pytest.raises(RuntimeError, match="injected projection failure"):
+        converted.step(converted.stable_time_step())
+    assert converted.props is original
+    assert all(a is b for a, b in zip(previous[:3], (converted.alpha, converted.p, converted.rho_field)))
+    assert converted.time == previous[3]
