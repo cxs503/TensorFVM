@@ -1,0 +1,57 @@
+{
+  "duration_s": 1.0,
+  "common_step_s": 0.0001,
+  "phase_pressure": {
+    "remaining": {
+      "offset_Pa": 3.664506969474562e-14,
+      "rms_Pa": 3.846208109979719e-09,
+      "mean_free_rms_Pa": 3.84620810980515e-09,
+      "mean_free_max_Pa": 6.581938661536717e-08,
+      "x_jump_max_Pa": 4.6817291377010406e-08,
+      "y_jump_max_Pa": 6.851172429378494e-08,
+      "gradient_component_max_Pa_m": 3.288562766101677e-06
+    },
+    "gravity": {
+      "offset_Pa": -1.590656618767462e-13,
+      "rms_Pa": 2.1322450537523357e-09,
+      "mean_free_rms_Pa": 2.1322450478191797e-09,
+      "mean_free_max_Pa": 2.0834417664859927e-08,
+      "x_jump_max_Pa": 9.228671160599333e-09,
+      "y_jump_max_Pa": 1.9173342025169404e-08,
+      "gradient_component_max_Pa_m": 9.203204172081314e-07
+    },
+    "capillary": {
+      "offset_Pa": -2.24203371917358e-14,
+      "rms_Pa": 1.8629253296944452e-09,
+      "mean_free_rms_Pa": 1.862925329559531e-09,
+      "mean_free_max_Pa": 5.2820402946580145e-08,
+      "x_jump_max_Pa": 5.401923885983706e-08,
+      "y_jump_max_Pa": 7.672969104532967e-08,
+      "gradient_component_max_Pa_m": 3.6830251701758243e-06
+    },
+    "interaction": {
+      "offset_Pa": 1.8367406361284743e-13,
+      "rms_Pa": 5.961138190773729e-10,
+      "mean_free_rms_Pa": 5.961137907806269e-10,
+      "mean_free_max_Pa": 3.793531889851999e-09,
+      "x_jump_max_Pa": 1.0040821507573128e-09,
+      "y_jump_max_Pa": 4.0210750285041286e-09,
+      "gradient_component_max_Pa_m": 1.9301160136819817e-07
+    },
+    "full": {
+      "offset_Pa": 3.883313423911103e-14,
+      "rms_Pa": 4.573031508288888e-09,
+      "mean_free_rms_Pa": 4.573031508124007e-09,
+      "mean_free_max_Pa": 9.671706966172009e-08,
+      "x_jump_max_Pa": 6.695438514725538e-08,
+      "y_jump_max_Pa": 1.0411861239845166e-07,
+      "gradient_component_max_Pa_m": 4.99769339512568e-06
+    }
+  },
+  "centered_covariance_share": {
+    "remaining": 0.6950211363098436,
+    "gravity": 0.12862456865633623,
+    "capillary": 0.17551607932711402,
+    "interaction": 0.0008382157067059535
+  }
+}
