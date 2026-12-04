@@ -574,3 +574,23 @@ def test_circular_height_balanced_pressure_gradient_on_translated_disk():
                                       mixed_cell_weighting=True)
     for force, dim in ((fx, 1), (fy, 0)):
         torch.testing.assert_close(force, -7.84*alpha.diff(dim=dim)/h, atol=1.e-3, rtol=0.)
+
+
+def test_circular_extension_improves_offset_disk_and_preserves_graph_cells():
+    from tensorfvm.two_phase_curvature import adaptive_height_curvature
+    from tensorfvm.vof_verification.geometry import circle_alpha
+
+    h = .5/16
+    alpha = 1-circle_alpha(32, 64, 1., 2., (.5+h/4, .5+3*h/8), .25)
+    coverage = {}
+    original = adaptive_height_curvature(alpha, h, h, circular_graph=True,
+                                         parabola_fallback=True, coverage=coverage)
+    improved = adaptive_height_curvature(alpha, h, h, extend_circular_graph=True,
+                                         parabola_fallback=True)
+    mixed = (alpha > 0) & (alpha < 1)
+    keep = coverage["used_graph"] | ~mixed
+    torch.testing.assert_close(improved[keep], original[keep], atol=0., rtol=0.)
+    assert (improved[mixed]+4).square().mean() < .01*(original[mixed]+4).square().mean()
+    transposed = adaptive_height_curvature(alpha.T, h, h, extend_circular_graph=True,
+                                           parabola_fallback=True)
+    torch.testing.assert_close(transposed.T[mixed], improved[mixed], atol=1e-10, rtol=0.)
