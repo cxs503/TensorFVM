@@ -40,7 +40,7 @@ def scalar_force_budget(normal, exact, force):
                 scalar_share_of_squared_error=scalar/total if total else None)
 
 
-def measure(cells, angle, offset, *, force_budget=False):
+def measure(cells, angle, offset, *, force_budget=False, tangent_force=False):
     centre = tuple(.5+s/cells for s in offset)
     radii = (.28, .07)
     theta = math.radians(angle)
@@ -51,11 +51,14 @@ def measure(cells, angle, offset, *, force_budget=False):
     scale = np.linalg.norm(exact, axis=2).sum()
     liquid = 1-ellipse_alpha(cells,cells,1.,1.,centre,radii,theta)
     results = {}
-    for method in ("projected", "arc"):
+    methods = ["projected", "arc"]
+    if tangent_force:
+        methods.append("tangent_force")
+    for method in methods:
         curvature = adaptive_height_curvature(
             liquid, 1/cells, 1/cells, resolved_donors=True, weighted_frame=True,
             facet_midpoint=True, integrate_segments=True, projected_average=method=="projected",
-            arc_average=method=="arc").numpy()
+            arc_average=method=="arc", tangent_force=method=="tangent_force").numpy()
         force = sigma*curvature[:,:,None]*normal
         local = np.linalg.norm(force-exact, axis=2)
         results[method] = dict(relative_vector_l1=float(local.sum()/scale),
@@ -71,7 +74,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cells", type=int, nargs="+", default=[32,64,128])
     parser.add_argument("--force-budget", action="store_true", help="resolve the squared vector error along and across the integrated normal")
+    parser.add_argument("--tangent-force", action="store_true", help="test the fitted tangent-jump projection")
     args = parser.parse_args()
-    rows = [measure(n, a, (x,y), force_budget=args.force_budget) for n in args.cells for a in (0,31)
+    rows = [measure(n, a, (x,y), force_budget=args.force_budget, tangent_force=args.tangent_force) for n in args.cells for a in (0,31)
             for x in (.125,.625) for y in (.125,.625)]
     print(json.dumps(rows,indent=2,allow_nan=False))
