@@ -5,12 +5,31 @@ import numpy as np
 from .two_phase_curvature import adaptive_height_curvature
 
 
-def vertex_jump(alpha, spacing, sigma, *, fourth_order=False):
+def _smooth_cut_curvature(curvature, weights):
+    """Exchange weighted curvature only across edges shared by mixed cells.
+
+    Each of the four neighbours receives at most one eighth of the donor
+    weight. This keeps the updated curvature within its local range and
+    preserves the sum weighted by alpha*(1-alpha).
+    """
+    change = np.zeros_like(curvature)
+    for axis in (0, 1):
+        k, w, delta = (np.moveaxis(values, axis, 0) for values in (curvature, weights, change))
+        exchange = .125 * np.minimum(w[:-1], w[1:]) * (k[1:] - k[:-1])
+        delta[:-1] += exchange
+        delta[1:] -= exchange
+    np.divide(change, weights, out=change, where=weights > 0.)
+    return curvature + change
+
+
+def vertex_jump(alpha, spacing, sigma, *, fourth_order=False, smooth_curvature=False):
     """Average cell curvature at each vertex, weighting cuts by liquid/gas coexistence."""
     curvature = adaptive_height_curvature(alpha, spacing, spacing, smoothing=3,
                                            facet_fallback=True, parabola_fallback=True, fourth_order=fourth_order).numpy()
     a = alpha.numpy()
     weights = a * (1.-a)
+    if smooth_curvature:
+        curvature = _smooth_cut_curvature(curvature, weights)
     # At a grid-aligned material face both incident cells can be pure.
     # Use the arithmetic curvature there so aligned interfaces still exert traction.
     weights = np.pad(weights, 1, mode="edge")
