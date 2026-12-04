@@ -23,7 +23,7 @@ def capture():
     return arrays
 
 
-def replay(data, reference):
+def replay(data, reference, *, weighted_frame=False):
     # Reuse the SI carrier from the same endpoint for both phase inputs.
     def following(phase, method):
         s = make_hysing_rt0_solver(2,24,unit_scales=SI,formulation='rt0_capillary',
@@ -38,6 +38,8 @@ def replay(data, reference):
     if abs(measured-reference['prior_raw_max_Pa']) > 1.e-9:
         raise ArithmeticError('saved pressure fields disagree with the physical endpoint')
     names = ('resolved','length','angular','local_length','opposite')
+    if weighted_frame:
+        names += ('weighted_frame',)
     result = []
     for name in names:
         method = 'height_circular_'+name+'_extension'
@@ -56,6 +58,7 @@ if __name__ == '__main__':
     p.add_argument('state',type=Path,help='paired physical fields in NPZ format')
     p.add_argument('--capture',action='store_true',help='integrate both independent trajectories and save state')
     p.add_argument('--check-state',type=Path,help='compare all saved arrays with a second capture')
+    p.add_argument('--weighted-frame', action='store_true', help='also apply resolved donors with a facet-weighted fallback frame')
     p.add_argument('--check-against',type=Path)
     args=p.parse_args()
     ref=json.loads(args.reference.read_bytes())
@@ -70,7 +73,7 @@ if __name__ == '__main__':
                     raise ValueError('capture fields differ')
                 for key in data.files:
                     np.testing.assert_array_equal(data[key],other[key])
-        result=replay(data,ref)
+        result=replay(data,ref,weighted_frame=args.weighted_frame)
     if args.check_against:
         compare(result,json.loads(args.check_against.read_bytes()))
     print(json.dumps(result,indent=2,allow_nan=False))
