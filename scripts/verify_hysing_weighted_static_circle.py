@@ -11,7 +11,7 @@ from tensorfvm.twophase_gap.hysing_standard import HysingUnitScales
 from tensorfvm.vof_verification.geometry import circle_alpha
 
 
-def trajectory(case, cells, units, offset, method, tension=True):
+def trajectory(case, cells, units, offset, method, tension=True, *, observe_pressure=None):
     scale = HysingUnitScales(*units)
     solver = make_hysing_rt0_solver(case, cells, unit_scales=scale, formulation="rt0_capillary",
                                     canonical_material_units=True, face_curvature=method)
@@ -37,6 +37,8 @@ def trajectory(case, cells, units, offset, method, tension=True):
         peak = max(peak, speed)
         if step in (1, 8, 40):
             pressure = solver.p * (scale.density_kg_m3 * scale.velocity_m_s**2)
+            if observe_pressure is not None:
+                observe_pressure(step, pressure, solver.alpha)
             jump = row_adjusted_phase_pressure(solver.alpha, pressure)
             samples.append(dict(time_s=step*step_s, jump_Pa=jump, signed_error_Pa=jump-exact,
                                 speed_m_s=speed, peak_speed_m_s=peak,
