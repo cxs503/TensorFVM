@@ -1,0 +1,298 @@
+{
+  "cells_per_diameter": 8,
+  "case": 2,
+  "scaled_units": {
+    "length_m": 0.5,
+    "velocity_m_s": 0.7,
+    "density_kg_m3": 1000.0
+  },
+  "samples": [
+    {
+      "time_s": 2.325,
+      "si_clock": {
+        "left_s": 2.321030424927101,
+        "right_s": 2.325237373651543,
+        "right_weight": 0.943575815373328,
+        "accepted_steps": 597
+      },
+      "scaled_clock": {
+        "left_s": 2.3210310423423,
+        "right_s": 2.3252379935414074,
+        "right_weight": 0.9434284996085771,
+        "accepted_steps": 597
+      },
+      "pressure_gauge": {
+        "offset_Pa": -7.117050004890046e-14,
+        "rms_Pa": 0.00013948693206686615,
+        "mean_free_rms_Pa": 0.00013948693206686615,
+        "mean_free_max_Pa": 0.0008694678905952716,
+        "x_jump_max_Pa": 0.000876392400016357,
+        "y_jump_max_Pa": 0.0008412527042409579,
+        "gradient_component_max_Pa_m": 0.014022278400261712
+      },
+      "wall_residual": {
+        "force_x_N_per_m": -5.0795735921371765e-05,
+        "force_y_N_per_m": -0.0001771432023218722,
+        "moment_about_centre_N": -3.6917932974857987e-05
+      },
+      "interpolation_budget": {
+        "same_right_step": true,
+        "maximum_closure_residual_Pa": 1.6904114216796488e-13,
+        "endpoint_fields": {
+          "centered_rms_Pa": 0.00011031830367350337,
+          "covariance_share": 0.35580847597049353
+        },
+        "time_weights": {
+          "centered_rms_Pa": 0.00013334572716968522,
+          "covariance_share": 0.6441915240262851
+        }
+      }
+    },
+    {
+      "time_s": 2.3375,
+      "si_clock": {
+        "left_s": 2.3336859622859394,
+        "right_s": 2.337926318098285,
+        "right_weight": 0.8994617156786991,
+        "accepted_steps": 600
+      },
+      "scaled_clock": {
+        "left_s": 2.3336865854832807,
+        "right_s": 2.337926942847012,
+        "right_weight": 0.8993144184818749,
+        "accepted_steps": 600
+      },
+      "pressure_gauge": {
+        "offset_Pa": -5.895338470868206e-14,
+        "rms_Pa": 0.00016677313018764717,
+        "mean_free_rms_Pa": 0.00016677313018764717,
+        "mean_free_max_Pa": 0.0015158786490424565,
+        "x_jump_max_Pa": 0.0010294078119716943,
+        "y_jump_max_Pa": 0.0008300314032965161,
+        "gradient_component_max_Pa_m": 0.01647052499154711
+      },
+      "wall_residual": {
+        "force_x_N_per_m": 0.00018947095597007975,
+        "force_y_N_per_m": -8.157511749473656e-05,
+        "moment_about_centre_N": 2.941183830667513e-05
+      },
+      "interpolation_budget": {
+        "same_right_step": true,
+        "maximum_closure_residual_Pa": 1.473224211893942e-13,
+        "endpoint_fields": {
+          "centered_rms_Pa": 0.0001527240999975912,
+          "covariance_share": 0.6315735502276509
+        },
+        "time_weights": {
+          "centered_rms_Pa": 0.00012651350732357383,
+          "covariance_share": 0.3684264497660713
+        }
+      }
+    },
+    {
+      "time_s": 2.35,
+      "si_clock": {
+        "left_s": 2.3464385440773725,
+        "right_s": 2.3507095478506903,
+        "right_weight": 0.8338685966228899,
+        "accepted_steps": 603
+      },
+      "scaled_clock": {
+        "left_s": 2.3464391718817987,
+        "right_s": 2.3507101773643186,
+        "right_weight": 0.8337212707347289,
+        "accepted_steps": 603
+      },
+      "pressure_gauge": {
+        "offset_Pa": -3.278974314291361e-14,
+        "rms_Pa": 0.5473217857800311,
+        "mean_free_rms_Pa": 0.5473217857800311,
+        "mean_free_max_Pa": 4.987615458572985,
+        "x_jump_max_Pa": 4.623668281477613,
+        "y_jump_max_Pa": 4.732443870516448,
+        "gradient_component_max_Pa_m": 75.71910192826317
+      },
+      "wall_residual": {
+        "force_x_N_per_m": -1.2573726888508592,
+        "force_y_N_per_m": 0.839667428510996,
+        "moment_about_centre_N": -0.3009448576308932
+      },
+      "interpolation_budget": {
+        "same_right_step": true,
+        "maximum_closure_residual_Pa": 1.4375698168759415e-13,
+        "endpoint_fields": {
+          "centered_rms_Pa": 0.547392882329697,
+          "covariance_share": 1.000129862801287
+        },
+        "time_weights": {
+          "centered_rms_Pa": 0.00016352035667916012,
+          "covariance_share": -0.0001298628012847529
+        }
+      }
+    },
+    {
+      "time_s": 2.3625,
+      "si_clock": {
+        "left_s": 2.35921160986896,
+        "right_s": 2.3634441332976714,
+        "right_weight": 0.7769337102147963,
+        "accepted_steps": 606
+      },
+      "scaled_clock": {
+        "left_s": 2.359212218413844,
+        "right_s": 2.363444728272494,
+        "right_weight": 0.7767924224526525,
+        "accepted_steps": 606
+      },
+      "pressure_gauge": {
+        "offset_Pa": 5.40546340327408e-14,
+        "rms_Pa": 0.010476948482720053,
+        "mean_free_rms_Pa": 0.010476948482720051,
+        "mean_free_max_Pa": 0.07520470253021751,
+        "x_jump_max_Pa": 0.0434751615343032,
+        "y_jump_max_Pa": 0.056588580353608364,
+        "gradient_component_max_Pa_m": 0.9054172856577338
+      },
+      "wall_residual": {
+        "force_x_N_per_m": 0.026530113872804965,
+        "force_y_N_per_m": -0.010273822458668036,
+        "moment_about_centre_N": 0.003701914612648688
+      },
+      "interpolation_budget": {
+        "same_right_step": true,
+        "maximum_closure_residual_Pa": 1.751350122867687e-13,
+        "endpoint_fields": {
+          "centered_rms_Pa": 0.010532453285009187,
+          "covariance_share": 1.0052310391223849
+        },
+        "time_weights": {
+          "centered_rms_Pa": 0.0001331822357182767,
+          "covariance_share": -0.005231039122328267
+        }
+      }
+    },
+    {
+      "time_s": 2.375,
+      "si_clock": {
+        "left_s": 2.371876989905724,
+        "right_s": 2.376079245223025,
+        "right_weight": 0.7431747617567356,
+        "accepted_steps": 609
+      },
+      "scaled_clock": {
+        "left_s": 2.3718775529489253,
+        "right_s": 2.376079790614979,
+        "right_weight": 0.7430438968976114,
+        "accepted_steps": 609
+      },
+      "pressure_gauge": {
+        "offset_Pa": 7.360518444743391e-14,
+        "rms_Pa": 0.009965823987258605,
+        "mean_free_rms_Pa": 0.009965823987258603,
+        "mean_free_max_Pa": 0.07526220681422757,
+        "x_jump_max_Pa": 0.039727443197975276,
+        "y_jump_max_Pa": 0.057676339013106315,
+        "gradient_component_max_Pa_m": 0.922821424209701
+      },
+      "wall_residual": {
+        "force_x_N_per_m": 0.02426362283137143,
+        "force_y_N_per_m": -0.010336296044503257,
+        "moment_about_centre_N": 0.004210560758632394
+      },
+      "interpolation_budget": {
+        "same_right_step": true,
+        "maximum_closure_residual_Pa": 1.6972903117695726e-13,
+        "endpoint_fields": {
+          "centered_rms_Pa": 0.009804171779417928,
+          "covariance_share": 0.9835345237558552
+        },
+        "time_weights": {
+          "centered_rms_Pa": 0.00027342508015013695,
+          "covariance_share": 0.016465476243999556
+        }
+      }
+    },
+    {
+      "time_s": 2.75,
+      "si_clock": {
+        "left_s": 2.747744604789583,
+        "right_s": 2.751714477740007,
+        "right_weight": 0.5681278062503884,
+        "accepted_steps": 704
+      },
+      "scaled_clock": {
+        "left_s": 2.7477452485437026,
+        "right_s": 2.7517150848391068,
+        "right_weight": 0.5679708906152893,
+        "accepted_steps": 704
+      },
+      "pressure_gauge": {
+        "offset_Pa": -2.222397613160787e-14,
+        "rms_Pa": 0.005675965919228672,
+        "mean_free_rms_Pa": 0.005675965919228672,
+        "mean_free_max_Pa": 0.07661798959684683,
+        "x_jump_max_Pa": 0.11992996286005209,
+        "y_jump_max_Pa": 0.09897632821653102,
+        "gradient_component_max_Pa_m": 1.9188794057608334
+      },
+      "wall_residual": {
+        "force_x_N_per_m": 0.004784472499785364,
+        "force_y_N_per_m": -0.0016420371256593569,
+        "moment_about_centre_N": -0.0009132868911322834
+      },
+      "interpolation_budget": {
+        "same_right_step": true,
+        "maximum_closure_residual_Pa": 1.5589408629561492e-13,
+        "endpoint_fields": {
+          "centered_rms_Pa": 0.005670085763608079,
+          "covariance_share": 0.9988386607461393
+        },
+        "time_weights": {
+          "centered_rms_Pa": 9.006791636345784e-05,
+          "covariance_share": 0.0011613392538375197
+        }
+      }
+    },
+    {
+      "time_s": 3.0,
+      "si_clock": {
+        "left_s": 2.998009530771043,
+        "right_s": 3.0,
+        "right_weight": 1.0,
+        "accepted_steps": 767
+      },
+      "scaled_clock": {
+        "left_s": 2.9980142624709902,
+        "right_s": 3.0,
+        "right_weight": 1.0,
+        "accepted_steps": 767
+      },
+      "pressure_gauge": {
+        "offset_Pa": -1.0804031280731152e-13,
+        "rms_Pa": 0.005083478268918056,
+        "mean_free_rms_Pa": 0.005083478268918056,
+        "mean_free_max_Pa": 0.04869097258313669,
+        "x_jump_max_Pa": 0.0482912231452417,
+        "y_jump_max_Pa": 0.07260578624021718,
+        "gradient_component_max_Pa_m": 1.161692579843475
+      },
+      "wall_residual": {
+        "force_x_N_per_m": 0.0005483833273188521,
+        "force_y_N_per_m": 0.007291969322931635,
+        "moment_about_centre_N": -0.0004827683912506367
+      },
+      "interpolation_budget": {
+        "same_right_step": true,
+        "maximum_closure_residual_Pa": 0.0,
+        "endpoint_fields": {
+          "centered_rms_Pa": 0.005083478268918056,
+          "covariance_share": 1.0
+        },
+        "time_weights": {
+          "centered_rms_Pa": 0.0,
+          "covariance_share": 0.0
+        }
+      }
+    }
+  ]
+}

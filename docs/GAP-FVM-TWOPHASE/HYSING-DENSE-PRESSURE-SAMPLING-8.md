@@ -27,3 +27,5 @@ python -m pytest -q tests/test_hysing_pressure_history.py tests/test_tank_pressu
 ```
 
 [240 个时刻与压力误差](artifacts/leg_hysing/case2_complementary_dense_pressure_history_8.json) · [原有 13 个时刻](HYSING-PRESSURE-HISTORY-8.md)
+
+[将压差分解到端点场和时间权重](HYSING-PRESSURE-INTERPOLATION-FRACTIONS-8.md)
