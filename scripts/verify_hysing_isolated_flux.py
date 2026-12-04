@@ -29,7 +29,7 @@ def centred_disk_flux(gas,courant):
     return radius**2*math.acos(cut/radius)-cut*math.sqrt(radius**2-cut**2)
 
 
-def probe(gas,courant):
+def probe(gas,courant, *, isolated_disk_flux=False):
     # Recreate the measured local stencil in a liquid collar. The prescribed
     # velocity is nonzero in only one axis, making the second sweep the identity.
     alpha=torch.ones((7,7),dtype=torch.float64)
@@ -41,7 +41,7 @@ def probe(gas,courant):
         ledger={}
         moved=advect_plic(alpha,u,v,1.,1.,1.,order="xy" if axis=="x" else "yx",
                           flux_ledger=ledger,reconstruction="lvira_l1",split_compression=True,
-                          conservative_bounds=True,direct_phase_flux=True)
+                          conservative_bounds=True,direct_phase_flux=True,isolated_disk_flux=isolated_disk_flux)
         face=(3,3+int(sign>0)) if axis=="x" else (3+int(sign>0),3)
         flux=sign*float(ledger["gas_flux_"+axis][face])
         lost=float(moved[3,3]-alpha[3,3])
@@ -55,7 +55,31 @@ def probe(gas,courant):
     return dict(courant=courant,lower=low,upper=high,centred_disk=disk,observed=observations)
 
 
-def measure(path):
+def integer_translation(gas, steps, *, isolated_disk_flux):
+    """Move the disk by one cell using substeps and compare with its exact shift."""
+    # Keep even a reconstruction moving a full cell per substep away from the boundary.
+    nx = 9 + steps
+    alpha = torch.ones((9, nx), dtype=torch.float64)
+    alpha[4, 4] = 1. - gas
+    expected = torch.roll(1. - alpha, shifts=1, dims=1)
+    u = alpha.new_full((9, nx + 1), 1. / steps)
+    v = alpha.new_zeros((10, nx))
+    for step in range(steps):
+        alpha = advect_plic(alpha, u, v, 1., 1., 1., order="xy" if step % 2 == 0 else "yx",
+                            reconstruction="lvira_l1", split_compression=True, conservative_bounds=True,
+                            direct_phase_flux=True, isolated_disk_flux=isolated_disk_flux)
+        if abs(float((1. - alpha).sum() - expected.sum())) > 2e-14:
+            raise ArithmeticError("substep gas area is not conserved")
+    actual = 1. - alpha
+    centre = (actual * torch.arange(nx, dtype=alpha.dtype)).sum() / actual.sum()
+    mass_error = float(actual.sum() - expected.sum())
+    if abs(mass_error) > 2e-14:
+        raise ArithmeticError("integer-translation gas area is not conserved")
+    return dict(steps=steps, courant=1./steps, displacement_in_cells=float(centre)-4.,
+                misplaced_cell_area=float((actual-expected).abs().sum()/2), mass_error=mass_error)
+
+
+def measure(path, *, isolated_disk_flux=False):
     raw=path.read_bytes()
     data=json.loads(raw)
     n=data["cpd"]
@@ -71,7 +95,7 @@ def measure(path):
             continue
         gas=float(1-alpha[j,i])
         cells.append(dict(row=j,column=i,gas_fraction=gas,area_m2=gas*(.5/n)**2,
-                          cases=[probe(gas,c) for c in (.125,.25,.49,.5,.51,.75)]))
+                          cases=[probe(gas,c,isolated_disk_flux=isolated_disk_flux) for c in (.125,.25,.49,.5,.51,.75)]))
     return dict(history=path.name,sha256=hashlib.sha256(raw).hexdigest(),cells_per_diameter=n,
                 cell_width_m=.5/n,tank_gas_area_m2=float((1-alpha).sum())*(.5/n)**2,cells=cells)
 
@@ -79,4 +103,15 @@ def measure(path):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("history",type=Path)
-    print(json.dumps(measure(p.parse_args().history),indent=2,allow_nan=False))
+    p.add_argument("--isolated-disk-flux", action="store_true")
+    args=p.parse_args()
+    result=measure(args.history,isolated_disk_flux=args.isolated_disk_flux)
+    if args.isolated_disk_flux:
+        result["isolated_disk_flux"]=True
+        for cell in result["cells"]:
+            cell["one_cell_translation"] = {
+                name: [integer_translation(cell["gas_fraction"], steps, isolated_disk_flux=enabled)
+                       for steps in (1, 2, 4, 8)]
+                for name, enabled in (("planar", False), ("disk", True))
+            }
+    print(json.dumps(result,indent=2,allow_nan=False))

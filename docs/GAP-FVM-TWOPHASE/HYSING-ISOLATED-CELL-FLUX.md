@@ -36,3 +36,5 @@ python -m pytest -q tests/test_hysing_isolated_flux.py
 [24 个面通量、解析对照和输入摘要](artifacts/leg_hysing/case2_isolated_flux_16.json) · [冻结终态场的镜像检验](HYSING-LVIRA-NORMAL-COVARIANCE.md)
 
 [知道气体重心后，一步能有多少气体穿过东面？](HYSING-STRIP-MOMENT-BOUNDS.md)
+
+[孤立气泡按圆弓面积输运，分成四个小步后还能走一格吗？](HYSING-ISOLATED-DISK-TRANSLATION.md)

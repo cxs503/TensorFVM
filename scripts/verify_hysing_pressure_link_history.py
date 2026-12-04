@@ -20,11 +20,11 @@ else:
     from verify_hysing_reference_grid import cell_fractions
 
 
-def run(directory, case, n, width, end, *, pressure_link_energy_bound=None, terminal_shape=False, mirrored_half=False, curvature="height_parabola", raw_contours=False, pressure_parallel_paths=False, advect_material_slip=False, relative_material_momentum=False, solver_type=TwoPhaseSolver, transport_reconstruction="youngs", compare_shape_reconstructions=False, include_terminal_field=False, time_refinement=None, mixed_cell_weighting=False, observation_reconstruction=None, complementary_split_flux=False, direct_phase_flux=False, viscous_bound_iterations=0, transport_switch=None, transport_restore_time=None):
+def run(directory, case, n, width, end, *, pressure_link_energy_bound=None, terminal_shape=False, mirrored_half=False, curvature="height_parabola", raw_contours=False, pressure_parallel_paths=False, advect_material_slip=False, relative_material_momentum=False, solver_type=TwoPhaseSolver, transport_reconstruction="youngs", compare_shape_reconstructions=False, include_terminal_field=False, time_refinement=None, mixed_cell_weighting=False, observation_reconstruction=None, complementary_split_flux=False, direct_phase_flux=False, isolated_disk_flux=False, viscous_bound_iterations=0, transport_switch=None, transport_restore_time=None):
     if terminal_shape and (end != 3. or n % 8):
         raise ValueError("terminal outlines require t = 3 s and a grid aligned with the skirt cut")
     solver = make_hysing_solver(case, n, "plic", solver_type=solver_type, reconstruction=transport_reconstruction, exact_disc=True, material_momentum=True,
-                                conservative_stress=True, harmonic_vertex=True, viscous_bound_iterations=viscous_bound_iterations, complementary_split_flux=complementary_split_flux, direct_phase_flux=direct_phase_flux, pressure_link_energy_bound=pressure_link_energy_bound,
+                                conservative_stress=True, harmonic_vertex=True, viscous_bound_iterations=viscous_bound_iterations, complementary_split_flux=complementary_split_flux, direct_phase_flux=direct_phase_flux, isolated_disk_flux=isolated_disk_flux, pressure_link_energy_bound=pressure_link_energy_bound,
                                 curvature=curvature, mixed_cell_weighting=mixed_cell_weighting, advect_material_slip=advect_material_slip, pressure_link_width=width, pressure_parallel_paths=pressure_parallel_paths,
                                 symmetry_half_domain=mirrored_half, plic_reflect_x_walls=mirrored_half,
                                 material_right_symmetry=mirrored_half, relative_material_momentum=relative_material_momentum)
@@ -113,6 +113,8 @@ def run(directory, case, n, width, end, *, pressure_link_energy_bound=None, term
         extras["viscous_bound_iterations"] = viscous_bound_iterations
     if complementary_split_flux:
         extras["complementary_split_flux"] = True
+    if isolated_disk_flux:
+        extras["isolated_disk_flux"] = True
     if direct_phase_flux:
         extras["direct_phase_flux"] = True
     if time_refinement is not None:
