@@ -1559,3 +1559,13 @@ def test_centroid_band_transport_integrates_counterflow_through_a_thin_ribbon():
         torch.testing.assert_close(flux[sign][1], torch.full((4,), expected, dtype=f.dtype), atol=1.e-14, rtol=0.)
         vector = f.new_tensor([direction*(expected/2-.15**3/6), direction*.15**3/3])
         torch.testing.assert_close(flux[sign+"_donor_moment"][1], vector.expand(4,2), atol=1.e-14, rtol=0.)
+
+
+def test_rectangular_cell_reconstruction_keeps_the_unit_cell_plane():
+    from scripts.verify_plic_rectangular_plane import measure
+    for spacing in ((.375,.125),(.125,.375)):
+        for sign in (-1,1):
+            row=measure(*spacing,sign,.65)
+            assert row["errors"]["youngs"]["max_face_fraction_error"] < 1e-12
+            assert row["errors"]["youngs"]["max_physical_angle_error_deg"] < 1e-10
+            assert row["errors"]["physical_gradient_as_cell_plane"]["max_face_fraction_error"] > .05
