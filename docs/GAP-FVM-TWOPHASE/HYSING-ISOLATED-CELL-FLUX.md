@@ -34,3 +34,5 @@ python -m pytest -q tests/test_hysing_isolated_flux.py
 六种 Courant 数与四个方向的 24 个单步输运比较重复两次，结果逐字节一致。解析回归覆盖宽条带的非零下界、小气泡的零下界与居中圆盘的半面积截取。
 
 [24 个面通量、解析对照和输入摘要](artifacts/leg_hysing/case2_isolated_flux_16.json) · [冻结终态场的镜像检验](HYSING-LVIRA-NORMAL-COVARIANCE.md)
+
+[知道气体重心后，一步能有多少气体穿过东面？](HYSING-STRIP-MOMENT-BOUNDS.md)

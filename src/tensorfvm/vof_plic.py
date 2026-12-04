@@ -1976,6 +1976,40 @@ def vertex_liquid_fraction(alpha, *, method="youngs"):
                   + quadrant(.5, 0., upper, lower) + quadrant(0., 0., upper, upper))
 
 
+def phase_strip_moment_bounds(fraction, centred_moment, width):
+    """Sharp bounds on phase area in the rightmost strip of a unit square.
+
+    The supplied first moment is the integral of (x-1/2) over the phase.
+    Reflect its sign to query the left strip, or use the y moment for a
+    horizontal strip. Inputs are broadcast in float64 on the fraction device.
+    """
+    gas = torch.as_tensor(fraction, dtype=torch.float64)
+    moment = torch.as_tensor(centred_moment, dtype=gas.dtype, device=gas.device)
+    width = torch.as_tensor(width, dtype=gas.dtype, device=gas.device)
+    gas, moment, width = torch.broadcast_tensors(gas, moment, width)
+    capacity = gas * (1. - gas) / 2.
+    tol = 32 * torch.finfo(gas.dtype).eps * gas
+    valid = ((gas >= 0.) & (gas <= 1.) & (width >= 0.) & (width <= 1.)
+             & (moment.abs() <= capacity + tol))
+    if not bool(valid.all()):
+        raise ValueError("phase fraction, moment, or strip width is outside its physical range")
+    moment = moment.clamp(-capacity, capacity)
+    high = torch.minimum(gas, width)
+    low = (high - (1. - torch.maximum(gas, width))).clamp_min(0.)
+
+    # For a given exported area, the minimum first moment packs both
+    # compartments to their left edges. Packing to the right gives the
+    # maximum. Invert the two monotone quadratics from the endpoints.
+    def increment(delta, slope):
+        divisor = slope + (slope.square() + 4. * delta).sqrt()
+        return 2. * delta / torch.where(divisor > 0., divisor, 1.)
+
+    upper = low + increment(capacity + moment, (1. - width - gas + 2.*low).clamp_min(0.))
+    lower = high - increment(capacity - moment, (width + gas - 2.*high).clamp_min(0.))
+    lower = lower.clamp(min=low, max=high)
+    return lower, upper.clamp(min=lower, max=high)
+
+
 def strip_volume(normal, c, a, b, axis: int = 1) -> torch.Tensor:
     """Reconstructed liquid volume inside ``x_axis ∈ [a, b]`` of the unit cell.
 
