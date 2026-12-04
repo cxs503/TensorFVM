@@ -49,3 +49,5 @@ diff -u docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/case2_complementary_pressure_
 ```
 
 [三相区、上升速度与原始压力指标](artifacts/leg_hysing/case2_complementary_phase_pressure_16.json)
+
+[用 240 个观测核对峰值与冲量](HYSING-DENSE-PRESSURE-SAMPLING-16.md)
