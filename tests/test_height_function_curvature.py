@@ -713,6 +713,7 @@ def test_tangent_bracket_reproduces_affine_curvature_on_unequal_donor_offsets():
     (False, False, "height_circular_weighted_frame_extension", "height_circular_resolved_extension"),
     (True, False, "height_circular_length_weighted_frame_extension", "height_circular_length_extension"),
     (False, True, "height_circular_facet_midpoint_extension", "height_circular_weighted_frame_extension"),
+    (False, True, "height_circular_projected_average_extension", "height_circular_integrated_segment_extension"),
 ])
 def test_weighted_frame_resolved_curvature_reaches_both_mac_face_directions(length_weighted, midpoint, model, control):
     from tensorfvm.two_phase_curvature import adaptive_height_curvature
@@ -723,7 +724,8 @@ def test_weighted_frame_resolved_curvature_reaches_both_mac_face_directions(leng
     alpha = 1 - ellipse_alpha(n, n, 1., 1., (.487, .493), (.28, .07), math.radians(31))
     dx = 1 / n
     kappa = adaptive_height_curvature(alpha, dx, dx, resolved_donors=True, weighted_frame=True,
-                                      length_weighted_donors=length_weighted, facet_midpoint=midpoint)
+                                      length_weighted_donors=length_weighted, facet_midpoint=midpoint,
+                                      projected_average=model == "height_circular_projected_average_extension")
     actual = balanced_csf_face_forces(alpha, 1., dx, dx, curvature=model)
     for axis, force in zip((1, 0), actual):
         left = kappa.narrow(axis, 0, n-1)
@@ -734,7 +736,8 @@ def test_weighted_frame_resolved_curvature_reaches_both_mac_face_directions(leng
 
 
 @pytest.mark.parametrize("dx,dy", [(.04,.04), (.04,.07), (.08,.05)])
-def test_integrated_segment_fit_matches_independent_gauss_least_squares(dx, dy):
+@pytest.mark.parametrize("projected_average", [False, True])
+def test_integrated_segment_fit_matches_independent_gauss_least_squares(dx, dy, projected_average):
     import numpy as np
     from tensorfvm.two_phase_curvature import _parabolic_facet_fallback
 
@@ -751,7 +754,7 @@ def test_integrated_segment_fit_matches_independent_gauss_least_squares(dx, dy):
     selected[2,2] = True
     fallback = torch.full((5,5), .75, dtype=torch.float64)
     actual = _parabolic_facet_fallback(fields, dx, dy, selected, fallback, weighted_frame=True,
-                                       facet_midpoint=True, integrate_segments=True)
+                                       facet_midpoint=True, integrate_segments=True, projected_average=projected_average)
 
     centers = np.column_stack((mx + (j-2)*dx/h, my))
     kernel = length/(1 + (centers**2).sum(axis=1))**2
@@ -771,5 +774,11 @@ def test_integrated_segment_fit_matches_independent_gauss_least_squares(dx, dy):
     _, b, c = np.linalg.lstsq(scale[:,None]*design, scale*z.ravel(), rcond=None)[0]
     slope = b + 2*c*(centers[2] @ tangent)
     expected = -2*c/(h*(1+slope**2)**1.5)
+    if projected_average:
+        # Independent integration of curvature along the projected facet.
+        nodes, weights = np.polynomial.legendre.leggauss(24)
+        half_width = abs(directions[2] @ tangent) * length[2] / 2
+        slopes = slope + 2*c*nodes*half_width
+        expected = np.dot(weights/2, -2*c/(h*(1+slopes**2)**1.5))
     assert actual[2,2].item() == pytest.approx(.75 + coherence**2*(expected-.75), abs=1e-12)
     torch.testing.assert_close(actual[~selected], fallback[~selected])
