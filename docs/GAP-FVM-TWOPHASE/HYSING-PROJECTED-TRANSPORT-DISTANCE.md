@@ -45,3 +45,5 @@ python -m pytest -q tests/test_hysing_projected_distance.py
 [原始气相面积、两个方向的距离及形心偏差](artifacts/leg_hysing/case2_projected_transport_distance.json) · [独立参考文件](https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2)
 
 [改变界面法向重构，气量分布在哪个方向更接近参考？](HYSING-TRANSPORT-NORMAL-DISTANCES.md)
+
+[三组外部气泡轮廓不同，平均搬运距离最低能到多少？](HYSING-PROJECTED-REFERENCE-FLOOR.md)
