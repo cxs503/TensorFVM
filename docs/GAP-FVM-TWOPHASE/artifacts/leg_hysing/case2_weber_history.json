@@ -1,0 +1,156 @@
+{
+  "reference_source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "source_sha256": {
+    "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+    "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4",
+    "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+    "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba",
+    "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+    "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+  },
+  "reference": {
+    "TP2D": {
+      "weber_time_integral_s": 37.12550188716856,
+      "mean_weber": 12.375167295722854,
+      "peak_weber": 16.251083063520408,
+      "peak_time_s": 0.733203,
+      "seconds_strictly_above": {
+        "1": 2.8961802358747373,
+        "15": 0.5000218276497288
+      },
+      "first_entry_last_exit_s": {
+        "1": [
+          0.10381976412526234,
+          3.0
+        ],
+        "15": [
+          0.5730293174903123,
+          2.109446228079018
+        ]
+      },
+      "first_published_time_s": 0.0
+    },
+    "FreeLIFE": {
+      "weber_time_integral_s": 36.03428977937637,
+      "mean_weber": 12.01142992645879,
+      "peak_weber": 16.126413611617377,
+      "peak_time_s": 0.728125,
+      "seconds_strictly_above": {
+        "1": 2.8939306591638725,
+        "15": 0.4610418642278396
+      },
+      "first_entry_last_exit_s": {
+        "1": [
+          0.10606934083612729,
+          3.0
+        ],
+        "15": [
+          0.5785255310519092,
+          2.044375171518302
+        ]
+      },
+      "first_published_time_s": 0.003125
+    },
+    "MooNMD": {
+      "weber_time_integral_s": 36.2330428824265,
+      "mean_weber": 12.077680960808834,
+      "peak_weber": 15.971708563165818,
+      "peak_time_s": 0.7316463,
+      "seconds_strictly_above": {
+        "1": 2.8954569595151276,
+        "15": 0.34201097362486904
+      },
+      "first_entry_last_exit_s": {
+        "1": [
+          0.10454304048487234,
+          3.0
+        ],
+        "15": [
+          0.5878232828926829,
+          0.9298342565175519
+        ]
+      },
+      "first_published_time_s": 0.004336477
+    }
+  },
+  "runs": [
+    {
+      "cells_per_diameter": 32,
+      "filename": "case2_transport_youngs_history_32.json",
+      "sha256": "73ebd6bcae940998d7064080623f6ad54cdb15e1d1c7c05366e664463bac5da4",
+      "measured": {
+        "weber_time_integral_s": 36.348049553752595,
+        "mean_weber": 12.116016517917531,
+        "peak_weber": 16.017295362959903,
+        "peak_time_s": 0.7144735340769246,
+        "seconds_strictly_above": {
+          "1": 2.8960295906092552,
+          "15": 0.34431108896525175
+        },
+        "first_entry_last_exit_s": {
+          "1": [
+            0.10397040939074484,
+            3.0
+          ],
+          "15": [
+            0.5728605470386292,
+            0.917171636003881
+          ]
+        }
+      },
+      "signed_errors": {
+        "TP2D": {
+          "mean_weber": -0.25915077780532236,
+          "seconds_above_15": -0.15571073868447705
+        },
+        "FreeLIFE": {
+          "mean_weber": 0.10458659145874094,
+          "seconds_above_15": -0.11673077526258785
+        },
+        "MooNMD": {
+          "mean_weber": 0.03833555710869696,
+          "seconds_above_15": 0.0023001153403827135
+        }
+      }
+    },
+    {
+      "cells_per_diameter": 48,
+      "filename": "case2_transport_youngs_history_48.json",
+      "sha256": "f4902b3c23cf1b94e58a176fd803341884d69850d3b63423febae183f21eadf2",
+      "measured": {
+        "weber_time_integral_s": 36.06273719913536,
+        "mean_weber": 12.020912399711788,
+        "peak_weber": 15.968273003380483,
+        "peak_time_s": 0.7220854921765474,
+        "seconds_strictly_above": {
+          "1": 2.8957944794269856,
+          "15": 0.3334129861978269
+        },
+        "first_entry_last_exit_s": {
+          "1": [
+            0.10420552057301416,
+            3.0
+          ],
+          "15": [
+            0.5802700605813672,
+            0.9136830467791941
+          ]
+        }
+      },
+      "signed_errors": {
+        "TP2D": {
+          "mean_weber": -0.3542548960110654,
+          "seconds_above_15": -0.1666088414519019
+        },
+        "FreeLIFE": {
+          "mean_weber": 0.009482473252997892,
+          "seconds_above_15": -0.12762887803001272
+        },
+        "MooNMD": {
+          "mean_weber": -0.05676856109704609,
+          "seconds_above_15": -0.008597987427042153
+        }
+      }
+    }
+  ]
+}
