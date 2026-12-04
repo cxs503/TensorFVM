@@ -205,6 +205,45 @@ def _variational_graph_curvature(heights, spacing):
     return -tangent.diff(dim=-1) / spacing
 
 
+def _circular_graph_curvature(left, centre, right, spacing, fallback):
+    """Fit a circular graph to three column means in units of one column width."""
+    dl = (centre-left)/spacing
+    dr = (right-centre)/spacing
+    slope = (dl+dr)/2
+    coefficient = (dr-dl)/(1+slope.square())
+    # The graph satisfies y = p*x + K*(x²+y²)/2, with arbitrary height datum.
+    # Mean differences remove that datum. Four-point Gauss quadrature resolves
+    # each column without subtracting nearly identical circle primitives.
+    points = slope.new_tensor([-.8611363115940526, -.3399810435848563,
+                                .3399810435848563, .8611363115940526])/2
+    weights = slope.new_tensor([.3478548451374539, .6521451548625461,
+                               .6521451548625461, .3478548451374539])/2
+    x = points + slope.new_tensor([[-1.], [0.], [1.]])
+    valid = torch.ones_like(slope, dtype=torch.bool)
+    tol = 64*torch.finfo(slope.dtype).eps
+    for iteration in range(7):
+        p, k = slope[:, None, None], coefficient[:, None, None]
+        # Check the whole stencil. The quadratic discriminant is concave.
+        valid = valid & (1-3*(slope*coefficient).abs()-2.25*coefficient.square() > .01)
+        root = (1-2*p*k*x-(k*x).square()).clamp_min(.01).sqrt()
+        y = (2*p*x+k*x.square())/(1+root)
+        means = (y*weights).sum(-1)
+        residual = means.diff(dim=-1)-torch.stack((dl, dr), dim=-1)
+        if iteration == 6 or bool((~valid | (residual.abs().amax(dim=-1) <= tol)).all()):
+            break
+        # Implicit derivatives of y with respect to p and K.
+        a,b = ((x/root*weights).sum(-1).diff(dim=-1)).unbind(-1)
+        c,d = (((x.square()+y.square())/(2*root)*weights).sum(-1).diff(dim=-1)).unbind(-1)
+        det = a*d-b*c
+        valid = valid & (det.abs() > tol)
+        det = torch.where(valid, det, 1.)
+        r,s = residual.unbind(-1)
+        slope = torch.where(valid, slope-(d*r-c*s)/det, slope)
+        coefficient = torch.where(valid, coefficient-(a*s-b*r)/det, coefficient)
+    fitted = valid & (residual.abs().amax(dim=-1) <= tol)
+    return torch.where(fitted, -coefficient/(spacing*(1+slope.square()).sqrt()), fallback)
+
+
 def _parabolic_facet_fallback(fields, dx, dy, missing, fallback, bracketed=False, weighted_frame=False):
     """Fit a quadratic to oriented PLIC facets around cells without a height graph."""
     h = min(dx, dy)
@@ -294,7 +333,7 @@ def _parabolic_facet_fallback(fields, dx, dy, missing, fallback, bracketed=False
 
 
 def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=False, fourth_order=False,
-                              variational=False, coverage=None, parabola_fallback=False, bracketed=False, weighted_frame=False):
+                              variational=False, coverage=None, parabola_fallback=False, bracketed=False, weighted_frame=False, circular_graph=False):
     """Use three neighbouring, single-interface heights where a monotone graph exists.
 
     Try the shortest complete, monotone column shared by all three heights.
@@ -303,8 +342,10 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
     heights to fourth order where available. Elsewhere retain the three-column
     estimator, smoothed divergence or, when requested, a local facet fit.
     The variational option differentiates graph length on each valid patch.
+    circular_graph fits three column means to a circular arc and uses the
+    three-column difference wherever the fitted arc cannot span the stencil.
     """
-    if fourth_order and variational:
+    if sum((fourth_order, variational, circular_graph)) > 1:
         raise ValueError("choose one graph differentiation rule")
     guide = smooth_alpha(alpha, smoothing)
     normal = _normal(guide, dx, dy)
@@ -340,6 +381,9 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
             else:
                 slope = (right-left)/(2.*across)
                 curvature = -(right-2.*centre+left)/(across**2 * (1.+slope.square())**1.5)
+            if circular_graph and bool(use.any()):
+                curvature[use] = _circular_graph_curvature(left[use], centre[use], right[use],
+                                                         across, curvature[use])
             kappa[slot] = torch.where(use, curvature, kappa[slot])
             valid[slot] |= consistent
             if fitted_five is not None:

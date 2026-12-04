@@ -548,3 +548,29 @@ def test_weighted_frame_resolves_rotated_ellipse_tips():
     assert methods["height_weighted_parabola"]["relative_l1"] < .09
     assert (methods["height_weighted_parabola"]["graph_relative_l1"] ==
             methods["height_parabola"]["graph_relative_l1"])
+
+
+def test_circular_column_means_recover_arc_line_and_fallback():
+    from scipy.integrate import quad
+    from tensorfvm.two_phase_curvature import _circular_graph_curvature
+
+    # Integrate the upper arc of an offset radius-2 circle independently.
+    h = .07
+    def surface(x):
+        return math.sqrt(4-(x-.3)**2)
+    means = [quad(surface, (i-.5)*h, (i+.5)*h)[0]/h for i in (-1, 0, 1)]
+    columns = torch.tensor([means, [-1., 0., 1.], [0., 8., 0.]], dtype=torch.float64).T
+    result = _circular_graph_curvature(*columns, h, torch.full((3,), -123.))
+    torch.testing.assert_close(result, torch.tensor([.5, 0., -123.]), atol=1.e-10, rtol=0.)
+
+
+def test_circular_height_balanced_pressure_gradient_on_translated_disk():
+    from tensorfvm.two_phase_vof import balanced_csf_face_forces
+    from tensorfvm.vof_verification.geometry import circle_alpha
+
+    h = 1/64
+    alpha = 1-circle_alpha(64, 64, 1., 1., (.5+h/4, .5+3*h/8), .25)
+    fx, fy = balanced_csf_face_forces(alpha, 1.96, h, h, curvature="height_circular",
+                                      mixed_cell_weighting=True)
+    for force, dim in ((fx, 1), (fy, 0)):
+        torch.testing.assert_close(force, -7.84*alpha.diff(dim=dim)/h, atol=1.e-3, rtol=0.)
