@@ -60,3 +60,5 @@ python scripts/verify_hysing_reference_translation.py ff-angular/src/assets/file
 独立运行两次所得 JSON 逐字节一致。目标轮廓按单元精确积分，并与整数网格平移的初始气量再作一次独立核对。
 
 [64 格九组原始误差与参考摘要](artifacts/leg_hysing/case2_lvira_absolute_translation_64.json)
+
+上述初版数据使用求解器 a70e51e。[修正后的重构与九组平移复算](HYSING-LVIRA-NORMAL-COVARIANCE.md)

@@ -164,3 +164,19 @@ def test_absolute_angle_step_finds_weighted_median_and_tie_midpoint():
     slopes = torch.tensor([[1., -5., 3.], [1., 0., -1.], [0., 0., 0.]], dtype=roots.dtype)
     step = _absolute_fit_step((-slopes*roots)[:, None], slopes[:, None])
     torch.testing.assert_close(step, roots.new_tensor([.1, .05, 0.]), rtol=0., atol=1e-14)
+
+
+def test_reflected_thin_column_does_not_pick_a_transverse_sign():
+    patch = torch.ones((3,3),dtype=torch.float64)
+    patch[:,1] = patch.new_tensor([.995, .878, .943])
+    for field, expected in ((patch,[0.,1.]), (1-patch,[0.,-1.]), (patch.T,[1.,0.])):
+        normal, _ = reconstruct(field,method="lvira_l1")
+        torch.testing.assert_close(normal[1,1],patch.new_tensor(expected),atol=1e-12,rtol=0.)
+
+
+def test_nearly_balanced_absolute_weights_keep_the_median_interval():
+    from tensorfvm.vof_plic import _absolute_fit_step
+    slopes=torch.tensor([[[1.,1.+2e-11]]],dtype=torch.float64)
+    roots=slopes.new_tensor([[[-.1,.3]]])
+    torch.testing.assert_close(_absolute_fit_step(-slopes*roots,slopes),
+                               slopes.new_tensor([.1]),atol=1e-12,rtol=0.)

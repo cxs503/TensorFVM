@@ -1,0 +1,98 @@
+[
+  {
+    "file": "case2_complementary_split_8_history.json",
+    "sha256": "51cbcb1ccea75d463069830d081fd8cc3fe371ce716ac508daf338636d6b7eda",
+    "cells_per_diameter": 8,
+    "mixed_cells": 66,
+    "constant_neighbour_rings": 0,
+    "metrics": {
+      "phase_swap": {
+        "maximum_normal_difference": 0.19966683329365667,
+        "maximum_with_nonconstant_ring": 0.19966683329365667,
+        "count_above_1e_6": 16
+      },
+      "horizontal_reflection": {
+        "maximum_normal_difference": 0.47638290697400804,
+        "maximum_with_nonconstant_ring": 0.47638290697400804,
+        "count_above_1e_6": 14
+      },
+      "transpose": {
+        "maximum_normal_difference": 0.25776941585792706,
+        "maximum_with_nonconstant_ring": 0.25776941585792706,
+        "count_above_1e_6": 14
+      }
+    }
+  },
+  {
+    "file": "case2_complementary_split_16_history.json",
+    "sha256": "1ff2d992150baee274816ce9a5f650b9645d5bc7e4530989f3323b2655fd56c1",
+    "cells_per_diameter": 16,
+    "mixed_cells": 98,
+    "constant_neighbour_rings": 1,
+    "metrics": {
+      "phase_swap": {
+        "maximum_normal_difference": 2.0,
+        "maximum_with_nonconstant_ring": 0.3198219713840172,
+        "count_above_1e_6": 33
+      },
+      "horizontal_reflection": {
+        "maximum_normal_difference": 1.4085767295359632,
+        "maximum_with_nonconstant_ring": 0.19428716967447898,
+        "count_above_1e_6": 30
+      },
+      "transpose": {
+        "maximum_normal_difference": 0.19428716967447895,
+        "maximum_with_nonconstant_ring": 0.19428716967447895,
+        "count_above_1e_6": 36
+      }
+    }
+  },
+  {
+    "file": "case2_complementary_split_24_history.json",
+    "sha256": "64c4ae7d92f44b5f1df64bf648a7d3bb83c6afe19a54782ed41ef6431765e5a6",
+    "cells_per_diameter": 24,
+    "mixed_cells": 175,
+    "constant_neighbour_rings": 0,
+    "metrics": {
+      "phase_swap": {
+        "maximum_normal_difference": 0.2826124093295362,
+        "maximum_with_nonconstant_ring": 0.2826124093295362,
+        "count_above_1e_6": 41
+      },
+      "horizontal_reflection": {
+        "maximum_normal_difference": 0.21607953236998212,
+        "maximum_with_nonconstant_ring": 0.21607953236998212,
+        "count_above_1e_6": 29
+      },
+      "transpose": {
+        "maximum_normal_difference": 0.262723979094857,
+        "maximum_with_nonconstant_ring": 0.262723979094857,
+        "count_above_1e_6": 32
+      }
+    }
+  },
+  {
+    "file": "case2_complementary_split_32_history.json",
+    "sha256": "6e04bf8724fd3d9038a2a68fe21989678760474aba9b703c4e1b5afcbe655731",
+    "cells_per_diameter": 32,
+    "mixed_cells": 192,
+    "constant_neighbour_rings": 0,
+    "metrics": {
+      "phase_swap": {
+        "maximum_normal_difference": 1.9993296434865042,
+        "maximum_with_nonconstant_ring": 1.9993296434865042,
+        "count_above_1e_6": 62
+      },
+      "horizontal_reflection": {
+        "maximum_normal_difference": 1.9993296434865042,
+        "maximum_with_nonconstant_ring": 1.9993296434865042,
+        "count_above_1e_6": 61
+      },
+      "transpose": {
+        "maximum_normal_difference": 0.3808011250455119,
+        "maximum_with_nonconstant_ring": 0.3808011250455119,
+        "count_above_1e_6": 57
+      }
+    }
+  }
+]

@@ -760,8 +760,11 @@ def _absolute_fit_step(residual, derivative):
     half = cumulative[:, -1:] * .5
     # Choose the midpoint if the entire interval between two roots minimizes
     # the objective. Zero-slope terms do not constrain the increment.
-    left = (cumulative < half).sum(dim=1, keepdim=True)
-    right = (cumulative <= half).sum(dim=1, keepdim=True).clamp_max(roots.shape[1]-1)
+    # The slopes come from finite differences. Equal half-weights can differ
+    # in their last digits under reflection or a phase swap.
+    tolerance = half * math.sqrt(torch.finfo(weights.dtype).eps)
+    left = (cumulative < half - tolerance).sum(dim=1, keepdim=True)
+    right = (cumulative <= half + tolerance).sum(dim=1, keepdim=True).clamp_max(roots.shape[1]-1)
     mid = .5 * (roots.gather(1, left) + roots.gather(1, right))
     return torch.where(half > 0., mid, 0.).squeeze(1)
 
@@ -787,7 +790,11 @@ def _refine_volume_fit(fractions, patches, normal, *, absolute_residual=False):
         candidates[:, 0] = normal
         trial_residual = _stencil_residual(fractions, patches, candidates)
         error = (trial_residual.abs() if absolute_residual else trial_residual.square()).sum(dim=(-1, -2))
-        best = error.argmin(dim=1)
+        if absolute_residual:
+            tolerance = 256 * torch.finfo(error.dtype).eps
+            best = (error <= error.amin(dim=1, keepdim=True) + tolerance).long().argmax(dim=1)
+        else:
+            best = error.argmin(dim=1)
         index = torch.arange(len(best), device=fractions.device)
         angle, normal = trials[index, best], candidates[index, best]
     return normal
@@ -835,7 +842,20 @@ def _elvira_normal(alpha, refine=False, *, absolute_residual=False):
     selected = candidates[torch.arange(len(best), device=alpha.device), best]
     result = youngs.clone()
     normal = torch.where((tied.sum(dim=1) > 1)[:, None], fitted, selected)
-    result[active] = _refine_volume_fit(fractions, patches, normal, absolute_residual=absolute_residual) if refine else normal
+    if refine:
+        normal = _refine_volume_fit(fractions, patches, normal, absolute_residual=absolute_residual)
+    if refine and absolute_residual:
+        # A single reflection plane with a resolved axial gradient identifies
+        # an axial normal. The candidate sign of a zero transverse gradient
+        # otherwise selects one of two equally valid, mirrored orientations.
+        symmetric_x = (patches[:, :, 0]-patches[:, :, 2]).abs().amax(dim=1) <= residual_tol
+        symmetric_y = (patches[:, 0, :]-patches[:, 2, :]).abs().amax(dim=1) <= residual_tol
+        axial_x = symmetric_y & ~symmetric_x & (initial[:, 0].abs() > .5)
+        axial_y = symmetric_x & ~symmetric_y & (initial[:, 1].abs() > .5)
+        axis = torch.stack((torch.where(axial_x, initial[:, 0].sign(), 0.),
+                            torch.where(axial_y, initial[:, 1].sign(), 0.)), dim=1)
+        normal = torch.where((axial_x | axial_y)[:, None], axis, normal)
+    result[active] = normal
     return result
 
 
