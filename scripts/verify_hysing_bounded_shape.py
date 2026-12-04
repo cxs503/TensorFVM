@@ -12,20 +12,27 @@ from tensorfvm.twophase_gap.hysing_rt0 import with_jump_curvature, with_pressure
 
 def measure(directory, cells, model, *, case=2, relative_momentum=False, transport_reconstruction="youngs",
             compare_shape_reconstructions=False, include_terminal_field=False, time_refinement=None, pressure_refinement=None,
-            fourth_order_jump=False, smooth_jump=False, parent_viscosity=False):
+            fourth_order_jump=False, smooth_jump=False, parent_viscosity=False, planar_stress=False, pressure_aligned_stress=False):
     if pressure_refinement is not None and not model.startswith("rt0"):
         raise ValueError("pressure refinement requires an RT0 formulation")
     factory = with_pressure_refinement(trial_solver(model), model, pressure_refinement)
     factory = with_jump_curvature(factory, model, fourth_order_jump, smooth_jump)
-    if parent_viscosity:
+    if parent_viscosity or planar_stress or pressure_aligned_stress:
         if model not in ("rt0_stokes", "rt0_subcells2_stokes", "rt0_specific_stokes", "rt0_specific_clock",
                          "rt0_matched_specific_clock", "rt0_matched_specific_jump"):
-            raise ValueError("parent viscosity requires an implicit mixture-stress formulation")
-        factory = partial(factory, parent_viscosity=True)
+            raise ValueError("stress sampling requires an implicit viscous formulation")
+        if parent_viscosity and (planar_stress or pressure_aligned_stress):
+            raise ValueError("parent viscosity requires the mixture viscous stress")
+        factory = partial(factory, parent_viscosity=parent_viscosity, planar_viscous_stress=planar_stress or pressure_aligned_stress,
+                          pressure_aligned_stress=pressure_aligned_stress)
     history = run(directory, case, cells, None, 3., terminal_shape=True, solver_type=factory,
                   relative_material_momentum=relative_momentum, transport_reconstruction=transport_reconstruction,
                   compare_shape_reconstructions=compare_shape_reconstructions,
                   include_terminal_field=include_terminal_field, time_refinement=time_refinement)
+    if pressure_aligned_stress:
+        history["pressure_aligned_stress"] = True
+    if planar_stress or pressure_aligned_stress:
+        history["planar_viscous_stress"] = True
     if parent_viscosity:
         history["parent_viscosity"] = True
     if smooth_jump:
@@ -48,6 +55,8 @@ if __name__ == "__main__":
     parser.add_argument("--include-terminal-field", action="store_true",
                         help="include the final full-tank liquid fractions for spatial diagnostics")
     parser.add_argument("--case", type=int, choices=(1, 2), default=2)
+    parser.add_argument("--planar-viscous-stress", action="store_true")
+    parser.add_argument("--pressure-aligned-stress", action="store_true")
     parser.add_argument("--parent-viscosity", action="store_true")
     parser.add_argument("--smooth-jump", action="store_true")
     parser.add_argument("--fourth-order-jump", action="store_true")
@@ -61,7 +70,8 @@ if __name__ == "__main__":
                      transport_reconstruction=args.transport_reconstruction,
                      compare_shape_reconstructions=args.compare_shape_reconstructions,
                      include_terminal_field=args.include_terminal_field, time_refinement=args.time_refinement,
-                     pressure_refinement=args.pressure_refinement, fourth_order_jump=args.fourth_order_jump, smooth_jump=args.smooth_jump, parent_viscosity=args.parent_viscosity)
+                     pressure_refinement=args.pressure_refinement, fourth_order_jump=args.fourth_order_jump, smooth_jump=args.smooth_jump, parent_viscosity=args.parent_viscosity, planar_stress=args.planar_viscous_stress,
+                     pressure_aligned_stress=args.pressure_aligned_stress)
     if args.check_against:
         compare(result, json.loads(args.check_against.read_text()))
     print(json.dumps(result, indent=2, allow_nan=False))

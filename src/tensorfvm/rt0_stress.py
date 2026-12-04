@@ -23,15 +23,17 @@ def _strain_matrices(ny, nx):
     return du, dv, shear
 
 
-def viscous_stiffness(alpha, viscosities, spacing, no_slip_lids, *, planar=False):
+def viscous_stiffness(alpha, viscosities, spacing, no_slip_lids, *, planar=False, plane=None):
     """Positive stress stiffness with zero side traction and prescribed lid slip."""
     mu = mixture_viscosity(alpha, viscosities[1], viscosities[0]).numpy()
     ny, nx = mu.shape
     du, dv, shear = _strain_matrices(ny, nx)
-    if planar:
-        from .vof_plic import centreline_liquid_fractions, planar_shear_fraction
-        x, y = centreline_liquid_fractions(alpha, method="elvira")
-        fraction = planar_shear_fraction(alpha, method="elvira")
+    if planar or plane is not None:
+        from .vof_plic import centreline_liquid_fractions, planar_shear_fraction, reconstruct
+        if plane is None:
+            plane = reconstruct(alpha, method="elvira")
+        x, y = centreline_liquid_fractions(alpha, plane=plane)
+        fraction = planar_shear_fraction(alpha, plane=plane)
         mu_x, mu_y, vertex = (mixture_viscosity(f, viscosities[1], viscosities[0]).numpy()
                               for f in (x, y, fraction))
     else:

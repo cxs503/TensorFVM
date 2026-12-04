@@ -14,10 +14,12 @@ class SubfaceStressSolver(ImplicitStressWorkTrial):
     retain_subfaces = True
     retain_refined_velocity = False
 
-    def __init__(self, mesh, config, *, subface_transport=True):
+    def __init__(self, mesh, config, *, subface_transport=True, directional_momentum=False):
         if config.plic_linear_face_flux or config.momentum_advection_scheme != "plic_material_fct":
             raise ValueError("use material PLIC transport with piecewise-constant half-face speeds")
-        super().__init__(mesh, replace(config, plic_half_face_velocities=subface_transport), refinement=2)
+        config = replace(config, plic_half_face_velocities=subface_transport,
+                         directional_plic_momentum=directional_momentum or config.directional_plic_momentum)
+        super().__init__(mesh, config, refinement=2)
         self._step_start_velocity = None
         self._accepted_velocity = None
         self._pending_velocity = None
@@ -69,9 +71,10 @@ class RetainedSubfaceStressSolver(SubfaceStressSolver):
 
 
 def make_hysing_subface_solver(case_number, cells_per_diameter, *, unit_scales=None, retain_refined_velocity=False,
-                              subface_transport=True):
+                              subface_transport=True, directional_momentum=False):
     """Select the PLIC flux resolution independently of Stokes velocity retention."""
     solver_type = RetainedSubfaceStressSolver if retain_refined_velocity else SubfaceStressSolver
-    return make_hysing_solver(case_number, cells_per_diameter, "plic", solver_type=partial(solver_type, subface_transport=subface_transport),
+    factory = partial(solver_type, subface_transport=subface_transport, directional_momentum=directional_momentum)
+    return make_hysing_solver(case_number, cells_per_diameter, "plic", solver_type=factory,
                               exact_disc=True, material_momentum=True, conservative_stress=True,
                               harmonic_vertex=True, curvature="height_parabola", unit_scales=unit_scales)

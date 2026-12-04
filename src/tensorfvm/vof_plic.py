@@ -1660,9 +1660,9 @@ def interface_height_offsets(alpha, dy, *, method="youngs", length_weighted=Fals
     return x_offset, y_offset
 
 
-def centreline_liquid_fractions(alpha, *, method="youngs"):
+def centreline_liquid_fractions(alpha, *, method="youngs", plane=None):
     """PLIC liquid lengths along the horizontal and vertical cell midlines."""
-    normal, offset = reconstruct(alpha, method=method)
+    normal, offset = reconstruct(alpha, method=method) if plane is None else plane
     nx, ny = normal.unbind(dim=-1)
 
     def length(coefficient, transverse):
@@ -1772,7 +1772,7 @@ def pressure_strip_face_densities(alpha, rho_liquid, rho_gas, *, width, method="
     return x, y
 
 
-def planar_shear_fraction(alpha, *, method="youngs"):
+def planar_shear_fraction(alpha, *, method="youngs", plane=None):
     """Effective phase fraction for a constant-traction planar shear on a square mesh.
 
     The two MAC derivatives span differently projected segments. For a plane
@@ -1780,7 +1780,7 @@ def planar_shear_fraction(alpha, *, method="youngs"):
     the central interval with weight b/(a+b) and each wing with a/(2*(a+b)).
     This positive form also has a finite limit for a diagonal plane.
     """
-    normal, offset = reconstruct(alpha, method=method)
+    normal, offset = reconstruct(alpha, method=method) if plane is None else plane
     nx, ny = normal.unbind(dim=-1)
     a = nx.abs().maximum(ny.abs())
     b = nx.abs().minimum(ny.abs())
