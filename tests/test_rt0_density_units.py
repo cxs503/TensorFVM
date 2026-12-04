@@ -39,3 +39,15 @@ def test_curved_capillary_face_work_on_separate_unit_clocks():
     assert row["final_fraction_difference"] < 1e-12
     assert row["final_velocity_difference_m_s"] < 1e-12
     assert row["final_pressure_difference_Pa"] < 1e-8
+
+
+def test_independent_clocks_record_case_one_materials():
+    params = dict(model="rt0_capillary", face_curvature="height_circular_resolved_extension",
+                  length_unit=.5, velocity_unit=.25, canonical_material_units=True)
+    case1 = run(8, .05, 997., case=1, **params)
+    case2 = run(8, .05, 997., **params)
+    assert case1["case"] == 1 and "case" not in case2
+    assert case1["si_steps"] < case2["si_steps"]
+    assert case1["final_velocity_difference_m_s"] == 0.
+    with pytest.raises(ValueError, match="case"):
+        run(8, .05, 997., case=3, **params)
