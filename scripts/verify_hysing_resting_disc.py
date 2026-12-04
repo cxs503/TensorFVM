@@ -20,6 +20,11 @@ def run(case, cells, refinement, density_unit, tension, steps=40, *, formulation
     solver.tp.gravity = 0.
     solver.props.surface_tension = tension
     solver.clock_properties.surface_tension = tension
+    return observe_disc(solver, steps, offset_cells, density_unit=density_unit)
+
+
+def observe_disc(solver, steps, offset_cells, *, density_unit=1., dt=.00025, record_instantaneous=False):
+    """Measure pressure at two sample times and accumulate the speed maximum since release."""
     # Gauge-independent bulk pressure difference. Both masks are separated
     # from the exact interface of radius 0.25 m by at least 0.10 m.
     ny, nx = solver.alpha.shape
@@ -32,7 +37,6 @@ def run(case, cells, refinement, density_unit, tension, steps=40, *, formulation
     y = (torch.arange(ny, dtype=torch.float64) + .5) * solver.dy - yc
     r2 = (y[:, None] ** 2 + x ** 2)
     gas, liquid = r2 <= .15**2, r2 >= .35**2
-    dt = .00025
     area0 = float((1. - solver.alpha).sum()) * solver.dx * solver.dy
     if not math.isclose(area0, math.pi * .25**2, rel_tol=0., abs_tol=2e-13):
         raise ValueError("initial gas area differs from the enclosed analytic disc")
@@ -42,7 +46,8 @@ def run(case, cells, refinement, density_unit, tension, steps=40, *, formulation
         if dt > solver.stable_time_step():
             raise ValueError("requested step exceeds the stable physical step")
         solver.step(dt)
-        peak = max(peak, float(solver.u.abs().max()), float(solver.v.abs().max()))
+        instantaneous = max(float(solver.u.abs().max()), float(solver.v.abs().max()))
+        peak = max(peak, instantaneous)
         if step in (1, steps):
             if solver.alpha[gas].max() > 1e-10 or solver.alpha[liquid].min() < 1. - 1e-10:
                 raise ValueError("pressure mask intersects a mixed cell")
@@ -50,6 +55,8 @@ def run(case, cells, refinement, density_unit, tension, steps=40, *, formulation
             area = float((1. - solver.alpha).sum()) * solver.dx * solver.dy
             history.append(dict(step=step, time_s=solver.time, jump_pa=jump,
                                 peak_face_speed_m_s=peak, gas_area_change_m2=area-area0))
+            if record_instantaneous:
+                history[-1]["instantaneous_face_speed_m_s"] = instantaneous
     return history
 
 

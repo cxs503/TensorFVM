@@ -1,6 +1,6 @@
 # Static equilibrium with four supported vertex curvatures
 
-Use the Case 2 circle of radius 0.25 m, surface tension 1.96 N/m and zero gravity. A resting two-dimensional disc has a gas-minus-liquid jump of 7.84 Pa and zero fluid velocity. Run 40 steps of 0.25 ms with two pressure subcells per axis. Compare baseline five-height curvature against [four-supported vertex pressure](HYSING-GRAPH-VERTEX-JUMP.md) at three mesh spacings and four subcell centre offsets. Retain all samples, including a zero-surface-tension control. Pressure error is signed; speed is the spatial maximum at the last step. Two runs reproduced the new record byte for byte.
+Use the Case 2 circle of radius 0.25 m, surface tension 1.96 N/m and zero gravity. A resting two-dimensional disc has a gas-minus-liquid jump of 7.84 Pa and zero fluid velocity. Run 40 steps of 0.25 ms with two pressure subcells per axis. Compare baseline five-height curvature against [four-supported vertex pressure](HYSING-GRAPH-VERTEX-JUMP.md) at three mesh spacings and four subcell centre offsets. Retain all samples, including a zero-surface-tension control. Pressure error is signed; speed is the largest absolute face velocity component across all 40 steps. Two runs reproduced the new record byte for byte.
 
 | Cells/diameter | Offset (cells) | Baseline pressure error (%) | Vertex pressure error (%) | Baseline peak (mm/s) | Vertex peak (mm/s) |
 |---:|---|---:|---:|---:|---:|
