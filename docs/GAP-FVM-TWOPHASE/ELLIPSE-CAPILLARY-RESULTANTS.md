@@ -27,3 +27,5 @@ python -m pytest -q tests/test_ellipse_capillary_resultants.py
 ```
 
 [逐格方法的 24 组误差记录](artifacts/leg_hysing/ellipse_capillary_resultants.json) · [两种平均曲率的定义](ELLIPSE-ARC-MEAN-CURVATURE.md)
+
+[把合力误差分解为曲率取值和方向误差](ELLIPSE-CURVATURE-FORCE-FLOOR.md)

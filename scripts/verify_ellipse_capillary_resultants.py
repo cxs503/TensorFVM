@@ -22,7 +22,25 @@ def arc_resultants(cells, radii, angle, centre):
     return normal, turn
 
 
-def measure(cells, angle, offset):
+def scalar_force_budget(normal, exact, force):
+    """Split squared force error into a scalar-fit error and an irreducible residual."""
+    magnitude = np.linalg.norm(normal, axis=-1, keepdims=True)
+    unit = np.divide(normal, magnitude, out=np.zeros_like(normal), where=magnitude>0)
+    parallel = (exact*unit).sum(axis=-1, keepdims=True)*unit
+    reference = float(np.square(exact).sum())
+    if reference <= 0:
+        raise ValueError("expected nonzero reference forces")
+    floor = float(np.square(exact-parallel).sum())
+    scalar = float(np.square(force-parallel).sum())
+    total = float(np.square(force-exact).sum())
+    np.testing.assert_allclose(total, floor+scalar, atol=1e-12*reference, rtol=1e-12)
+    return dict(relative_l2=float(np.sqrt(total/reference)),
+                minimum_relative_l2=float(np.sqrt(floor/reference)),
+                scalar_fit_relative_l2=float(np.sqrt(scalar/reference)),
+                scalar_share_of_squared_error=scalar/total if total else None)
+
+
+def measure(cells, angle, offset, *, force_budget=False):
     centre = tuple(.5+s/cells for s in offset)
     radii = (.28, .07)
     theta = math.radians(angle)
@@ -43,6 +61,8 @@ def measure(cells, angle, offset):
         results[method] = dict(relative_vector_l1=float(local.sum()/scale),
                                maximum_cell_error_N_per_m=float(local.max()),
                                net_force_N_per_m=force.sum(axis=(0,1)).tolist())
+        if force_budget:
+            results[method]["force_budget"] = scalar_force_budget(normal, exact, force)
     return dict(cells=cells,angle_deg=angle,offset_cells=offset,sigma_N_per_m=sigma,
                 absolute_reference_sum_N_per_m=float(scale),methods=results)
 
@@ -50,7 +70,8 @@ def measure(cells, angle, offset):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cells", type=int, nargs="+", default=[32,64,128])
+    parser.add_argument("--force-budget", action="store_true", help="resolve the squared vector error along and across the integrated normal")
     args = parser.parse_args()
-    rows = [measure(n, a, (x,y)) for n in args.cells for a in (0,31)
+    rows = [measure(n, a, (x,y), force_budget=args.force_budget) for n in args.cells for a in (0,31)
             for x in (.125,.625) for y in (.125,.625)]
     print(json.dumps(rows,indent=2,allow_nan=False))
