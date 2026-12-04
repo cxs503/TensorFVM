@@ -40,3 +40,5 @@ python -m pytest -q tests/test_hysing_terminal_area_basis.py
 [原始读数与输入文件校验值](artifacts/leg_hysing/case2_complementary_area_basis.json) · [三项轨迹的联合参考范围](HYSING-COMPLEMENTARY-JOINT-OBSERVABLES.md) · [独立参考数据](https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2)
 
 [平滑中心与角点怎样改变周长](HYSING-SMOOTHED-CONTOUR-LENGTH.md)
+
+[左右不对称能解释多少气泡形状误差？](HYSING-TERMINAL-REFLECTION.md)
