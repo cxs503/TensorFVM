@@ -27,3 +27,5 @@ python -m pytest -q tests/test_hysing_pressure_history.py tests/test_tank_pressu
 ```
 
 [240 个时刻与压力误差](artifacts/leg_hysing/case2_complementary_dense_pressure_history_16.json) · [原有 13 个时刻](HYSING-COMPLEMENTARY-PHASE-PRESSURE-16.md)
+
+[用解析壁面力验证时间冲量积分](TANK-WALL-IMPULSE-CLOCK.md)
