@@ -325,7 +325,7 @@ def balanced_csf_face_forces(
                                       oriented=curvature == "oriented_facet",
                                       preserve_enclosed=curvature == "component_facet", phase_moments=phase_moments,
                                       align_moment_normals=align_moment_normals, facet_radius=facet_radius)
-    elif curvature in ("adaptive_height", "height_facet", "height_fourth", "height_circular", "height_circular_extended", "height_circular_fitted_extension", "height_circular_resolved_extension", "height_circular_length_extension", "height_circular_angular_extension", "height_circular_local_length_extension", "height_variational", "height_parabola", "height_bracketed", "height_weighted_parabola"):
+    elif curvature in ("adaptive_height", "height_facet", "height_fourth", "height_circular", "height_circular_extended", "height_circular_fitted_extension", "height_circular_resolved_extension", "height_circular_length_extension", "height_circular_angular_extension", "height_circular_local_length_extension", "height_circular_opposite_extension", "height_variational", "height_parabola", "height_bracketed", "height_weighted_parabola"):
         from .two_phase_curvature import adaptive_height_curvature
         kappa = adaptive_height_curvature(alpha, dx, dy, smoothing=smoothing,
                                           facet_fallback=curvature in ("height_facet","height_variational","height_parabola", "height_bracketed", "height_weighted_parabola"),
@@ -339,6 +339,7 @@ def balanced_csf_face_forces(
                                           length_weighted_donors=curvature == "height_circular_length_extension",
                                           angular_donors=curvature == "height_circular_angular_extension",
                                           include_receiver_facet=curvature == "height_circular_local_length_extension",
+                                          opposite_donors=curvature == "height_circular_opposite_extension",
                                           fourth_order=curvature == "height_fourth", variational=curvature == "height_variational")
     elif curvature in ("height_function", "hf"):
         from .two_phase_curvature import height_function_curvature
