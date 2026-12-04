@@ -40,3 +40,5 @@ python scripts/verify_rt0_independent_clocks.py "${args[@]}" --duration 3 --cano
 [形心首次到达四个指定高度时的时间和速度](HYSING-CENTROID-FIRST-PASSAGE.md)
 
 [把稳定步长估算换到 SI，能否减少每直径 16 格的气泡单位偏差？](HYSING-LVIRA-SI-STEP-ESTIMATOR-16.md)
+
+[向下取整稳定步长，每直径 16 格的两套单位能否独立复现气泡轨迹？](HYSING-PHYSICAL-STEP-BINS-16.md)
