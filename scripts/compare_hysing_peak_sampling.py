@@ -49,7 +49,7 @@ def event(time, values, reference_time, reference_values, lo, hi, maximise):
     )
 
 
-def measure(root, histories):
+def measure(root, histories, *, identify_reconstruction=False):
     groups = {}
     runs = []
     for h in histories:
@@ -95,6 +95,8 @@ def measure(root, histories):
                 mirrored_half=h.get("mirrored_half", False),
                 curvature=h.get("curvature", "height_parabola"),
                 files_sha256=h["files_sha256"],
+                **{key: h[key] for key in ("transport_reconstruction", "observation_reconstruction")
+                   if identify_reconstruction and key in h},
                 groups=result,
             )
         )
@@ -106,11 +108,14 @@ if __name__ == "__main__":
     p.add_argument("reference", type=Path)
     p.add_argument("histories", type=Path, nargs="+")
     p.add_argument("--check-against", type=Path)
+    p.add_argument("--identify-reconstruction", action="store_true",
+                   help="record transport and observation reconstruction on each trajectory")
     args = p.parse_args()
-    result = measure(
-        args.reference,
-        [row for path in args.histories for row in json.loads(path.read_text())],
-    )
+    histories = []
+    for path in args.histories:
+        data = json.loads(path.read_bytes())
+        histories.extend(data if isinstance(data, list) else [data])
+    result = measure(args.reference, histories, identify_reconstruction=args.identify_reconstruction)
     if args.check_against:
         compare(result, json.loads(args.check_against.read_text()))
     print(json.dumps(result, indent=2, allow_nan=False))
