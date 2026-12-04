@@ -81,7 +81,7 @@ def measure(cells, end, scales, *, case=2, face_curvature="height_circular_exten
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--case", type=int, choices=(1, 2), default=2)
-    parser.add_argument("--face-curvature", choices=("height_circular_extended", "height_circular_resolved_extension", "height_circular_length_extension", "height_circular_angular_extension", "height_circular_local_length_extension", "height_circular_length_weighted_frame_extension", "height_circular_facet_midpoint_extension", "height_circular_integrated_segment_extension", "height_circular_projected_average_extension", "height_circular_weighted_frame_extension", "height_circular_opposite_extension"),
+    parser.add_argument("--face-curvature", choices=("height_circular_extended", "height_circular_resolved_extension", "height_circular_length_extension", "height_circular_angular_extension", "height_circular_local_length_extension", "height_circular_length_weighted_frame_extension", "height_circular_facet_midpoint_extension", "height_circular_integrated_segment_extension", "height_circular_projected_average_extension", "height_circular_arc_average_extension", "height_circular_weighted_frame_extension", "height_circular_opposite_extension"),
                         default="height_circular_extended")
     parser.add_argument("--cells", type=int, default=8)
     parser.add_argument("--end", type=float, default=3.)
