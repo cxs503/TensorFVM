@@ -1,6 +1,7 @@
 import math
 
 import pytest
+import torch
 
 from tensorfvm.twophase_gap.hysing_standard import (
     HysingUnitScales, compare_hysing_trajectory, make_hysing_solver,
@@ -75,3 +76,18 @@ def test_off_step_observation_of_a_hydrostatic_interface():
     assert len(result["samples"]) == 4
     assert result["max_final_face_speed_m_s"] < 1.e-10
     assert result["max_sample_error_m_s"] < 1.e-10
+
+
+def test_independent_clock_pressure_offset_and_tilt():
+    from scripts.verify_rt0_independent_clocks import pressure_difference_metrics
+
+    y, x = torch.meshgrid(torch.arange(4, dtype=torch.float64),
+                          torch.arange(6, dtype=torch.float64), indexing="ij")
+    tilt = 2*(x-x.mean())-3*(y-y.mean())
+    for shift in (-7., 13.):
+        values = pressure_difference_metrics(tilt+shift, .25)
+        assert values["offset_Pa"] == pytest.approx(shift)
+        assert values["mean_free_max_Pa"] == pytest.approx(9.5)
+        assert values["gradient_component_max_Pa_m"] == pytest.approx(12.)
+    constant = pressure_difference_metrics(torch.ones_like(tilt)*17., .25)
+    assert constant["mean_free_rms_Pa"] == constant["x_jump_max_Pa"] == constant["y_jump_max_Pa"] == 0.
