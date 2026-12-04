@@ -36,3 +36,5 @@ python scripts/verify_rt0_independent_clocks.py "${args[@]}" --duration 3 --cano
 [修正后的完整 SI 轨迹](artifacts/leg_hysing/case2_lvira_covariance_history_16.json)
 
 [每直径 16 格时，让两套单位走同一个物理时间步会怎样？](HYSING-LVIRA-COMMON-CLOCK-16.md)
+
+[形心首次到达四个指定高度时的时间和速度](HYSING-CENTROID-FIRST-PASSAGE.md)
