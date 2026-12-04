@@ -1,0 +1,124 @@
+{
+  "fields": [
+    "rise_velocity_m_s",
+    "centroid_y_m",
+    "circularity"
+  ],
+  "reference_source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "reference_sha256": {
+    "TP2D": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "FreeLIFE": {
+      "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+      "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+    },
+    "MooNMD": {
+      "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+      "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+    }
+  },
+  "runs": [
+    {
+      "cells_per_diameter": 8,
+      "history": "case2_complementary_split_8_history.json",
+      "sha256": "51cbcb1ccea75d463069830d081fd8cc3fe371ce716ac508daf338636d6b7eda",
+      "interval_s": [
+        0.01,
+        3.0
+      ],
+      "outside_time_by_mask_s": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.600169310873119,
+        0.16217088558611803,
+        2.2276598035407633
+      ],
+      "outside_time_by_field_s": {
+        "rise_velocity_m_s": 2.8278291144138814,
+        "centroid_y_m": 2.389830689126881,
+        "circularity": 2.99
+      },
+      "all_inside_percent": 0.0
+    },
+    {
+      "cells_per_diameter": 16,
+      "history": "case2_complementary_split_16_history.json",
+      "sha256": "1ff2d992150baee274816ce9a5f650b9645d5bc7e4530989f3323b2655fd56c1",
+      "interval_s": [
+        0.01,
+        3.0
+      ],
+      "outside_time_by_mask_s": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.003153559222009465,
+        0.05946416631841145,
+        1.1635593531849722,
+        1.7638229212746068
+      ],
+      "outside_time_by_field_s": {
+        "rise_velocity_m_s": 1.8232870875930187,
+        "centroid_y_m": 2.927382274459579,
+        "circularity": 2.99
+      },
+      "all_inside_percent": 0.0
+    },
+    {
+      "cells_per_diameter": 24,
+      "history": "case2_complementary_split_24_history.json",
+      "sha256": "64c4ae7d92f44b5f1df64bf648a7d3bb83c6afe19a54782ed41ef6431765e5a6",
+      "interval_s": [
+        0.01,
+        3.0
+      ],
+      "outside_time_by_mask_s": [
+        0.0,
+        0.0,
+        0.0,
+        0.04354138519914541,
+        0.0398901819375409,
+        0.020000678858053414,
+        1.728537861846139,
+        1.1580298921591212
+      ],
+      "outside_time_by_field_s": {
+        "rise_velocity_m_s": 1.2215719562163199,
+        "centroid_y_m": 2.9301091392044056,
+        "circularity": 2.9464586148008545
+      },
+      "all_inside_percent": 0.0
+    },
+    {
+      "cells_per_diameter": 32,
+      "history": "case2_complementary_split_32_history.json",
+      "sha256": "6e04bf8724fd3d9038a2a68fe21989678760474aba9b703c4e1b5afcbe655731",
+      "interval_s": [
+        0.01,
+        3.0
+      ],
+      "outside_time_by_mask_s": [
+        0.0,
+        0.0,
+        0.0,
+        0.07482368237779846,
+        0.3778830993319777,
+        0.15188255161018294,
+        1.1719074331730237,
+        1.2135032335070173
+      ],
+      "outside_time_by_field_s": {
+        "rise_velocity_m_s": 1.4402094674949986,
+        "centroid_y_m": 2.460234349057839,
+        "circularity": 2.9151763176222016
+      },
+      "all_inside_percent": 0.0
+    }
+  ]
+}

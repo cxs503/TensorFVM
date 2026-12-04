@@ -36,3 +36,5 @@ python scripts/verify_rt0_independent_clocks.py --case 2 --cells 16 --duration 3
 从每直径 24 格细化至 32 格，计算裙部更接近参考轮廓，速度 RMS 却略微升高。两个物理量须分别对照参考。两套单位间的压力差还受离散轨迹的扰动增长影响。
 
 [8 格原记录](HYSING-COMPLEMENTARY-SPLIT-8.md) · [24 格原记录](HYSING-COMPLEMENTARY-SPLIT-24.md) · [32 格原记录](HYSING-COMPLEMENTARY-SPLIT-32.md)
+
+[速度、形心和圆度的共同参考范围](HYSING-COMPLEMENTARY-JOINT-OBSERVABLES.md)
