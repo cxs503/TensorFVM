@@ -709,7 +709,11 @@ def test_tangent_bracket_reproduces_affine_curvature_on_unequal_donor_offsets():
     assert not used.any() and torch.equal(field, fallback)
 
 
-def test_weighted_frame_resolved_curvature_reaches_both_mac_face_directions():
+@pytest.mark.parametrize("length_weighted,model,control", [
+    (False, "height_circular_weighted_frame_extension", "height_circular_resolved_extension"),
+    (True, "height_circular_length_weighted_frame_extension", "height_circular_length_extension"),
+])
+def test_weighted_frame_resolved_curvature_reaches_both_mac_face_directions(length_weighted, model, control):
     from tensorfvm.two_phase_curvature import adaptive_height_curvature
     from tensorfvm.two_phase_vof import balanced_csf_face_forces
     from tensorfvm.vof_verification.geometry import ellipse_alpha
@@ -717,11 +721,12 @@ def test_weighted_frame_resolved_curvature_reaches_both_mac_face_directions():
     n = 32
     alpha = 1 - ellipse_alpha(n, n, 1., 1., (.487, .493), (.28, .07), math.radians(31))
     dx = 1 / n
-    kappa = adaptive_height_curvature(alpha, dx, dx, resolved_donors=True, weighted_frame=True)
-    actual = balanced_csf_face_forces(alpha, 1., dx, dx, curvature="height_circular_weighted_frame_extension")
+    kappa = adaptive_height_curvature(alpha, dx, dx, resolved_donors=True, weighted_frame=True,
+                                      length_weighted_donors=length_weighted)
+    actual = balanced_csf_face_forces(alpha, 1., dx, dx, curvature=model)
     for axis, force in zip((1, 0), actual):
         left = kappa.narrow(axis, 0, n-1)
         right = kappa.narrow(axis, 1, n-1)
         torch.testing.assert_close(force, (left+right)*.5*alpha.diff(dim=axis)/dx)
-    baseline = balanced_csf_face_forces(alpha, 1., dx, dx, curvature="height_circular_resolved_extension")
+    baseline = balanced_csf_face_forces(alpha, 1., dx, dx, curvature=control)
     assert any((a-b).abs().max().item() > 1e-4 for a, b in zip(actual, baseline))

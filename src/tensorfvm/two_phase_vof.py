@@ -325,18 +325,20 @@ def balanced_csf_face_forces(
                                       oriented=curvature == "oriented_facet",
                                       preserve_enclosed=curvature == "component_facet", phase_moments=phase_moments,
                                       align_moment_normals=align_moment_normals, facet_radius=facet_radius)
-    elif curvature in ("adaptive_height", "height_facet", "height_fourth", "height_circular", "height_circular_extended", "height_circular_fitted_extension", "height_circular_resolved_extension", "height_circular_length_extension", "height_circular_angular_extension", "height_circular_local_length_extension", "height_circular_weighted_frame_extension", "height_circular_opposite_extension", "height_variational", "height_parabola", "height_bracketed", "height_weighted_parabola"):
+    elif curvature in ("adaptive_height", "height_facet", "height_fourth", "height_circular", "height_circular_extended", "height_circular_fitted_extension", "height_circular_resolved_extension", "height_circular_length_extension", "height_circular_angular_extension", "height_circular_local_length_extension", "height_circular_length_weighted_frame_extension", "height_circular_weighted_frame_extension", "height_circular_opposite_extension", "height_variational", "height_parabola", "height_bracketed", "height_weighted_parabola"):
         from .two_phase_curvature import adaptive_height_curvature
         kappa = adaptive_height_curvature(alpha, dx, dy, smoothing=smoothing,
                                           facet_fallback=curvature in ("height_facet","height_variational","height_parabola", "height_bracketed", "height_weighted_parabola"),
-                                          weighted_frame=curvature in ("height_weighted_parabola", "height_circular_weighted_frame_extension"),
+                                          weighted_frame=curvature in ("height_weighted_parabola", "height_circular_weighted_frame_extension",
+                                                                       "height_circular_length_weighted_frame_extension"),
                                           bracketed=curvature == "height_bracketed",
                                           parabola_fallback=curvature in ("height_parabola", "height_circular", "height_circular_extended", "height_circular_fitted_extension", "height_circular_resolved_extension"),
                                           circular_graph=curvature == "height_circular",
                                           extend_circular_graph=curvature == "height_circular_extended",
                                           fitted_donors=curvature == "height_circular_fitted_extension",
                                           resolved_donors=curvature in ("height_circular_resolved_extension", "height_circular_weighted_frame_extension"),
-                                          length_weighted_donors=curvature == "height_circular_length_extension",
+                                          length_weighted_donors=curvature in ("height_circular_length_extension",
+                                                                              "height_circular_length_weighted_frame_extension"),
                                           angular_donors=curvature == "height_circular_angular_extension",
                                           include_receiver_facet=curvature == "height_circular_local_length_extension",
                                           opposite_donors=curvature == "height_circular_opposite_extension",
@@ -349,7 +351,7 @@ def balanced_csf_face_forces(
     else:
         raise ValueError(
             f"unknown curvature model {curvature!r}; "
-            "expected 'divergence', 'height_function', 'adaptive_height', 'facet_normal', 'oriented_facet', 'component_facet', 'height_fourth', 'height_circular', 'height_circular_extended', 'height_circular_fitted_extension', 'height_circular_resolved_extension', 'height_circular_weighted_frame_extension', 'height_circular_length_extension', 'height_circular_angular_extension', 'height_circular_local_length_extension', 'graph_height', 'graph_variational', 'height_variational', 'height_parabola', 'height_weighted_parabola', 'height_bracketed' or 'height_facet'")
+            "expected 'divergence', 'height_function', 'adaptive_height', 'facet_normal', 'oriented_facet', 'component_facet', 'height_fourth', 'height_circular', 'height_circular_extended', 'height_circular_fitted_extension', 'height_circular_resolved_extension', 'height_circular_length_weighted_frame_extension', 'height_circular_weighted_frame_extension', 'height_circular_length_extension', 'height_circular_angular_extension', 'height_circular_local_length_extension', 'graph_height', 'graph_variational', 'height_variational', 'height_parabola', 'height_weighted_parabola', 'height_bracketed' or 'height_facet'")
     if right_angle_sidewalls:
         kappa = kappa[:, width:width+nx]
         alpha = physical_alpha

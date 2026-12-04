@@ -199,6 +199,7 @@ class TwoPhaseConfig:
     #: height_circular_extended also transfers estimates across one aligned mixed-cell face.
     #: height_circular_fitted_extension restricts donors to converged circular fits.
     #: height_circular_local_length_extension includes the resolved receiving facet in the length average.
+    #: height_circular_length_weighted_frame_extension also weights graph donors by their facet lengths.
     #: height_circular_weighted_frame_extension uses resolved donors with a facet-weighted fallback frame.
     #: height_circular_opposite_extension interpolates between bracketing graph facets.
     #: height_circular_angular_extension blends length-weighted donors with local curvature by normal alignment.
