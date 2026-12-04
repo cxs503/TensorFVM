@@ -143,3 +143,18 @@ def test_hysing_pressure_scales_follow_active_forces_and_geometry():
     assert hysing_pressure_scales(solver)["initial_laplace_jump_Pa"] == 0.
     solver.props.sigma = 0.
     assert hysing_reference_quantities(solver)["eotvos"] is None
+
+
+def test_measured_rise_groups_follow_velocity_and_active_forces():
+    from tensorfvm.twophase_gap.hysing_standard import hysing_rise_groups
+    for units in (HysingUnitScales(1., 1., 1.), HysingUnitScales(.37, .43, 823.)):
+        solver = make_hysing_solver(2, 4, "plic", unit_scales=units)
+        groups = hysing_rise_groups(solver, -.14)
+        assert groups == pytest.approx(dict(rise_speed_m_s=-.14, reynolds=7.,
+                                            weber=5., capillary=5./7., froude=.2))
+        at_rest = hysing_rise_groups(solver, 0.)
+        assert all(v == 0. for v in at_rest.values())
+        no_tension = make_hysing_solver(2, 4, "plic", unit_scales=units, surface_tension=False)
+        values = hysing_rise_groups(no_tension, .14)
+        assert values["weber"] is None and values["capillary"] is None
+        assert values["reynolds"] == pytest.approx(7.)

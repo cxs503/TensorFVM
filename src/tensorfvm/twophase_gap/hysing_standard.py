@@ -228,6 +228,26 @@ def hysing_reference_quantities(solver):
     )
 
 
+def hysing_rise_groups(solver, rise_speed_m_s):
+    """Dimensionless rise-speed magnitudes using liquid properties and initial diameter.
+
+    The input is signed SI gas-phase velocity. A disabled force or zero
+    denominator leaves its corresponding normalization undefined.
+    """
+    if not math.isfinite(rise_speed_m_s):
+        raise ValueError("rise speed must be finite")
+    speed = abs(rise_speed_m_s) / solver.hysing_unit_scales.velocity_m_s
+    diameter = solver.hysing_initial_diameter
+    props = solver.props
+    gravity_speed = math.sqrt(solver.tp.gravity * diameter)
+    sigma = props.sigma if props.surface_tension else 0.
+    return dict(rise_speed_m_s=rise_speed_m_s,
+                reynolds=props.rho_liquid * speed * diameter / props.mu_liquid if props.mu_liquid else None,
+                weber=props.rho_liquid * speed**2 * diameter / sigma if sigma else None,
+                capillary=props.mu_liquid * speed / sigma if sigma else None,
+                froude=speed / gravity_speed if gravity_speed else None)
+
+
 def hysing_pressure_scales(solver):
     """Return driving pressure scales in Pa from the active geometry and forces.
 

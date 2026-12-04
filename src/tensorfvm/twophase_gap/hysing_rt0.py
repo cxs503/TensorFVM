@@ -8,7 +8,7 @@ import torch
 from tensorfvm.rt0_interface import vertex_jump
 from tensorfvm.rt0_pressure import project_rt0_velocity
 from tensorfvm.plic_pressure import project_plic_velocity
-from tensorfvm.twophase_gap.hysing_standard import HysingUnitScales, hysing_pressure_scales, hysing_reference_quantities, hysing_si_materials, make_hysing_solver
+from tensorfvm.twophase_gap.hysing_standard import HysingUnitScales, hysing_pressure_scales, hysing_reference_quantities, hysing_rise_groups, hysing_si_materials, make_hysing_solver
 from tensorfvm.two_phase_solver import TwoPhaseSolver
 from tensorfvm.two_phase_vof import TwoPhaseProperties
 
@@ -358,6 +358,8 @@ def main(argv=None):
     parser.add_argument("--case", type=int, choices=(1, 2), required=True)
     parser.add_argument("--cpd", type=int, required=True, help="cells per initial bubble diameter")
     parser.add_argument("--end", type=float, default=3., help="last requested physical sample time (s)")
+    parser.add_argument("--rise-speed-groups", action="store_true",
+                        help="report Re, We, Ca and Fr for each reference and measured SI rise velocity")
     parser.add_argument("--pressure-scales", action="store_true",
                         help="report the 2-D Laplace jump, liquid heads and buoyancy scale in Pa")
     parser.add_argument("--reference-quantities", action="store_true",
@@ -415,6 +417,17 @@ def main(argv=None):
         report["si_step_estimator"] = True
     if args.viscous_bound_iterations:
         report["viscous_bound_iterations"] = args.viscous_bound_iterations
+    if args.rise_speed_groups:
+        for row in samples:
+            if row["observable"] == "rise_velocity_m_s":
+                reference_speed = row["reference"]
+                row["rise_speed_groups"] = {
+                    "reference": hysing_rise_groups(solver, reference_speed),
+                    "measured": {
+                        method: hysing_rise_groups(solver, reference_speed + error)
+                        for method, error in row["signed_errors"].items()
+                    },
+                }
     if args.pressure_scales:
         report["pressure_scales"] = hysing_pressure_scales(solver)
     if args.reference_quantities:
