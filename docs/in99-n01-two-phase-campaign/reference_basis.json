@@ -1,0 +1,72 @@
+{
+  "reference_source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "hysing_case": 1,
+  "velocity_scale_m_s": 0.7,
+  "time_scale_s": 0.7142857142857143,
+  "reference_window_s": [
+    1.3392857142857144,
+    1.7857142857142858
+  ],
+  "hysing": {
+    "eotvos": 10.0,
+    "morton": 0.000599750104123282,
+    "density_ratio": 10.0,
+    "viscosity_ratio": 10.0,
+    "width_over_diameter": 2.0,
+    "gravity_reynolds": 35.0
+  },
+  "campaign": {
+    "eotvos": 10.0,
+    "morton": 0.001,
+    "density_ratio": 10.0,
+    "viscosity_ratio": 55.0,
+    "width_over_diameter": 4.0,
+    "gravity_reynolds": 30.800702882410228,
+    "measured_centroid_speed_bubble_units": 0.4348051663808299,
+    "correlation_speed_bubble_units": 0.8479386770280031,
+    "relative_error_to_correlation": -0.48722097698761946
+  },
+  "reference_groups": {
+    "TP2D": {
+      "mean_phase_speed_m_s": 0.21565145319269774,
+      "mean_phase_speed_bubble_units": 0.3080735045609968,
+      "centroid_secant_m_s": 0.2155025515789474,
+      "phase_minus_centroid_mm_s": 0.14890161375033517,
+      "source_sha256": {
+        "c1g1l7.txt": "4eef7d53ba2766c6250e31ec28c82ce3c16b33f1cc7d6d596fce7efa6c63f6ca",
+        "c1g1l7s.txt": "bff00b6ce66ec3d34f4c8ef318762fc5902dd4445006bb65927d776aa0b1115c"
+      }
+    },
+    "FreeLIFE": {
+      "mean_phase_speed_m_s": 0.2162690488457143,
+      "mean_phase_speed_bubble_units": 0.30895578406530616,
+      "centroid_secant_m_s": 0.21515725760000004,
+      "phase_minus_centroid_mm_s": 1.1117912457142554,
+      "source_sha256": {
+        "c1g2l3.txt": "d7a5cd18a2d3ce329c2906bf2cfa9762b3cb13d61370ed0d0cf1af9a9b7be4d8",
+        "c1g2l3s.txt": "1c97ab040bce0e23538cea001b1bc203bc9924de8f7db5962cb3668154df1e15"
+      }
+    },
+    "MooNMD": {
+      "mean_phase_speed_m_s": 0.21568066162370547,
+      "mean_phase_speed_bubble_units": 0.30811523089100784,
+      "centroid_secant_m_s": 0.21567737280507138,
+      "phase_minus_centroid_mm_s": 0.0032888186340951364,
+      "source_sha256": {
+        "c1g3l4.txt": "b738b47f3f426bf05f75c7af55125e0bf9074e8bd05f9865d0231ec6fe349c12",
+        "c1g3l4s.txt": "973a74e58202a6e8070adebccb9433219a7f1f1680462d3a5c9d717554582ff6"
+      }
+    }
+  },
+  "solver_replay": {
+    "steps": 254,
+    "final_time_bubble_units": 2.5,
+    "centroid_speed_bubble_units": 0.43297609524278724,
+    "relative_error_to_correlation": -0.4893780564882898,
+    "relative_speed_change_vs_archive": -0.0042066453654798774,
+    "final_phase_linf_vs_archive": 0.5109906729827931,
+    "final_phase_l1_diameter_squared": 0.21871967627274044,
+    "max_step_volume_drift": 9.428355532201329e-15,
+    "final_phase_sha256_le_f64": "471563a0de037fb20a223fd2025f8f943113bdcbe2d347f9aaa04ba9fc369746"
+  }
+}
