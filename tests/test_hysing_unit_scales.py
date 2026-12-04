@@ -110,3 +110,17 @@ def test_pressure_regions_use_both_fields_and_remove_uniform_offset():
     empty = phase_pressure_residuals(pressure*0, liquid*0, other*0, .25, .5)
     assert empty["regions"]["gas"]["squared_error_share"] == 0.
     assert empty["regions"]["liquid"]["rms_Pa"] is None
+
+
+def test_reference_quantities_follow_configured_surface_tension_and_gravity():
+    from tensorfvm.twophase_gap.hysing_standard import hysing_reference_quantities
+
+    solver = make_hysing_solver(2, 4, "plic", bubble_units=True)
+    solver.props.sigma *= 2.
+    solver.tp.gravity *= 4.
+    q = hysing_reference_quantities(solver)
+    assert q["reynolds"] == pytest.approx(70.)
+    assert q["eotvos"] == pytest.approx(250.)
+    assert q["gravity_time_s"] == pytest.approx(5/14)
+    assert q["liquid_inertial_pressure_Pa"] == pytest.approx(1960.)
+    assert q["computational_pressure_unit_Pa"] == pytest.approx(490.)
