@@ -6,11 +6,11 @@ from pathlib import Path
 
 import torch
 
-from tensorfvm.vof_plic import translate_periodic_moments
+from tensorfvm.vof_plic import translate_periodic_isolated_disk_moments, translate_periodic_moments
 from tensorfvm.vof_verification.geometry import circle_cell_moments
 
 
-def measure(archive):
+def measure(archive, *, transport="unsplit"):
     source = json.loads(archive.read_bytes())
     cell, = source["cells"]
     gas = cell["gas_fraction"]
@@ -27,7 +27,18 @@ def measure(archive):
             fraction, moment = initial, initial_moment
             peak_area = peak_centroid = peak_mass = peak_moment = 0.
             for i in range(1, count + 1):
-                fraction, moment = translate_periodic_moments(fraction, moment, dx/count, dy/count)
+                if transport == "unsplit":
+                    fraction, moment = translate_periodic_moments(fraction, moment, dx/count, dy/count)
+                else:
+                    for axis, delta in ((1, dx/count), (0, dy/count)):
+                        if delta == 0.:
+                            continue
+                        if transport == "split_disk":
+                            fraction, moment = translate_periodic_isolated_disk_moments(
+                                fraction, moment, delta, axis=axis)
+                        else:
+                            fraction, moment = translate_periodic_moments(
+                                fraction, moment, delta if axis == 1 else 0., delta if axis == 0 else 0.)
                 position = (centre + dx*i/count, centre + dy*i/count)
                 exact, exact_moment = circle_cell_moments(n, n, n, n, position, radius)
                 recovered = (fraction[..., None] * points + moment).sum(dim=(0, 1)) / fraction.sum()
@@ -50,4 +61,9 @@ def measure(archive):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
-    print(json.dumps(measure(parser.parse_args().archive), indent=2, allow_nan=False))
+    parser.add_argument("--transport", choices=("unsplit", "split", "split_disk"), default="unsplit")
+    args = parser.parse_args()
+    result = measure(args.archive, transport=args.transport)
+    if args.transport != "unsplit":
+        result["transport"] = args.transport
+    print(json.dumps(result, indent=2, allow_nan=False))

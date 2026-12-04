@@ -1381,6 +1381,55 @@ def translate_periodic_moments(fraction, moments, x_cells, y_cells, *, detect_ba
     return area.clamp(0.,1.),first
 
 
+def translate_periodic_isolated_disk_moments(fraction, moments, displacement, *, axis=1):
+    """Translate phase area and first moments by at most one cell along one axis.
+
+    An isolated occupied donor surrounded by eight empty cells is reconstructed
+    as a disk if its area and centroid fit within that cell. Other occupied
+    cells use the ordinary moment remap. Coordinates and displacement are in
+    cell units; the vector moment components are ordered (x, y).
+    """
+    if axis not in (0, 1) or not math.isfinite(displacement) or abs(displacement) > 1.:
+        raise ValueError("expected one axis and a displacement of at most one cell")
+    validate_alpha(fraction)
+    if fraction.ndim != 2 or moments.shape != (*fraction.shape, 2):
+        raise ValueError("expected a 2-D phase field with two moment components")
+    f = fraction.to(torch.float64)
+    m = moments.to(dtype=f.dtype, device=f.device)
+    if not bool(torch.isfinite(m).all()):
+        raise ValueError("first moments must be finite")
+    isolated = (f > 0.) & (f <= math.pi/4)
+    for j, i in ((-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1)):
+        isolated &= torch.roll(f, (j, i), (0, 1)) == 0.
+    centre = .5 + m / torch.where(f > 0., f, 1.)[..., None]
+    clearance = torch.minimum(centre, 1.-centre).amin(dim=-1)
+    selected = isolated & ((f / math.pi).sqrt() <= clearance)
+    dx, dy = (displacement, 0.) if axis == 1 else (0., displacement)
+    if not bool(selected.any()):
+        return translate_periodic_moments(f, m, dx, dy)
+
+    # Remove compact donors before remapping the rest. Restore the two disk
+    # pieces with each first moment expressed about its receiving cell centre.
+    area, first = translate_periodic_moments(f.masked_fill(selected, 0.),
+                                             m.masked_fill(selected[..., None], 0.), dx, dy)
+    disk = f[selected]
+    sign = 1 if displacement >= 0. else -1
+    cap, cap_moment = disk_strip_moments(disk, centre[selected], abs(displacement),
+                                         axis=axis, positive=sign > 0)
+    shift = m.new_tensor([dx, dy])
+    next_centre = m.new_tensor([sign, 0.] if axis == 1 else [0., sign])
+    area[selected] += disk - cap
+    first[selected] += m[selected] - cap_moment + (disk-cap)[:, None] * shift
+    # Roll source-indexed pieces across the periodic seam into their receivers.
+    moved = torch.zeros_like(f)
+    moved_moment = torch.zeros_like(m)
+    moved[selected] = cap
+    moved_moment[selected] = cap_moment + cap[:, None]*(shift-next_centre)
+    area += torch.roll(moved, sign, axis)
+    first += torch.roll(moved_moment, sign, axis)
+    return area, first
+
+
 def _moment_regions(f,m,detect_bands,uniform_residual=False):
     backup = f.new_tensor([1.,0.]).expand(*f.shape,2)
     normal = moment_aligned_normal(f,m,backup)
