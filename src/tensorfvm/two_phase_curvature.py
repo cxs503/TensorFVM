@@ -245,7 +245,7 @@ def _circular_graph_curvature(left, centre, right, spacing, fallback, *, return_
     return (value, fitted) if return_support else value
 
 
-def _parabolic_facet_fallback(fields, dx, dy, missing, fallback, bracketed=False, weighted_frame=False, facet_midpoint=False, integrate_segments=False, projected_average=False):
+def _parabolic_facet_fallback(fields, dx, dy, missing, fallback, bracketed=False, weighted_frame=False, facet_midpoint=False, integrate_segments=False, projected_average=False, arc_average=False):
     """Fit a quadratic to oriented PLIC facets around cells without a height graph."""
     h = min(dx, dy)
     nearby_length = torch.nn.functional.max_pool2d(fields[:1], 5, stride=1, padding=2)[
@@ -334,16 +334,30 @@ def _parabolic_facet_fallback(fields, dx, dy, missing, fallback, bracketed=False
         target = torch.where(length[:, 2, 2] > 0., tangent[:, 2, 2], 0.)
         slope = slope + second * target
     estimate = -second / (h * (1.0 + slope.square()) ** 1.5)
-    if projected_average:
+    if projected_average or arc_average:
         # Project the actual receiver segment onto the tangent of the fit.
         half_span = .5 * length[:, 2, 2] * (nx[:, 2, 2] * u.flatten() + ny[:, 2, 2] * v.flatten()).abs()
         lo = slope - second * half_span
         hi = slope + second * half_span
-        # The exact mean is the divided difference of p/hypot(1,p).
-        # Substitute p=sinh(s) to avoid subtracting nearly equal endpoints.
         a, b = torch.asinh(lo), torch.asinh(hi)
-        mean_factor = (torch.cosh(.5 * (b-a)) / torch.cosh(.5 * (b+a))
-                       / torch.cosh(a) / torch.cosh(b))
+        middle, half_gap = .5 * (b+a), .5 * (b-a)
+        if arc_average:
+            # Signed curvature integrates to tangent rotation. Divide by the
+            # parabolic arc length over the same two projected endpoints.
+            gap = 2 * second * half_span
+            turn = torch.atan2(gap, 1 + lo * hi)
+            turn_per_gap = torch.where(gap == 0, 1 / (1 + slope.square()),
+                                       turn / torch.where(gap == 0, 1., gap))
+            # Integral mean of sqrt(1+p²) with p=sinh(u). This form also
+            # covers nearly coincident slopes without subtracting lengths.
+            ratio = torch.where(half_gap == 0, 1., half_gap / torch.where(
+                half_gap == 0, 1., torch.sinh(half_gap)))
+            arc_per_projection = .5 * (ratio + torch.cosh(2*middle)*torch.cosh(half_gap)) / torch.cosh(middle)
+            mean_factor = turn_per_gap / arc_per_projection
+        else:
+            # Exact divided difference of p/hypot(1,p).
+            mean_factor = (torch.cosh(half_gap) / torch.cosh(middle)
+                           / torch.cosh(a) / torch.cosh(b))
         estimate = torch.where(half_span > 0, -second * mean_factor / h, estimate)
     if weighted_frame:
         # Opposing facets have a small resultant. Reduce the parabola's
@@ -390,7 +404,7 @@ def _bracket_facet_estimate(fields, source_weight, curvature, estimate, receiver
 
 
 def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=False, fourth_order=False,
-                              variational=False, coverage=None, parabola_fallback=False, bracketed=False, weighted_frame=False, circular_graph=False, extend_circular_graph=False, fitted_donors=False, resolved_donors=False, length_weighted_donors=False, angular_donors=False, include_receiver_facet=False, opposite_donors=False, facet_midpoint=False, integrate_segments=False, projected_average=False):
+                              variational=False, coverage=None, parabola_fallback=False, bracketed=False, weighted_frame=False, circular_graph=False, extend_circular_graph=False, fitted_donors=False, resolved_donors=False, length_weighted_donors=False, angular_donors=False, include_receiver_facet=False, opposite_donors=False, facet_midpoint=False, integrate_segments=False, projected_average=False, arc_average=False):
     """Use three neighbouring, single-interface heights where a monotone graph exists.
 
     Try the shortest complete, monotone column shared by all three heights.
@@ -402,7 +416,9 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
     circular_graph fits three column means to a circular arc and uses the
     three-column difference wherever the fitted arc cannot span the stencil.
     """
-    if projected_average:
+    if projected_average and arc_average:
+        raise ValueError("choose one curvature averaging measure")
+    if projected_average or arc_average:
         integrate_segments = facet_midpoint = resolved_donors = True
     weighted_frame = weighted_frame or facet_midpoint
     if opposite_donors and (angular_donors or include_receiver_facet):
@@ -492,7 +508,7 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
             # A single pure-phase rim around the fit stencil encloses a whole
             # component. Fitting its near side as an open arc is ambiguous.
             missing &= ~_enclosed_interface(alpha, 3)
-        fallback = _parabolic_facet_fallback(fields,dx,dy,missing,fallback,bracketed,weighted_frame,facet_midpoint,integrate_segments,projected_average)
+        fallback = _parabolic_facet_fallback(fields,dx,dy,missing,fallback,bracketed,weighted_frame,facet_midpoint,integrate_segments,projected_average,arc_average)
     result = torch.where(weight > 0., (wy*vertical + wx*horizontal.T)/weight.clamp_min(1.e-30),
                          fallback)
     if extend_circular_graph:

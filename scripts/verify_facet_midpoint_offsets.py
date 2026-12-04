@@ -12,7 +12,7 @@ from tensorfvm.two_phase_curvature import adaptive_height_curvature
 from tensorfvm.vof_verification.geometry import ellipse_alpha
 
 
-def measure(cells, angle, offsets, *, integrate_segments=False, projected_average=False):
+def measure(cells, angle, offsets, *, integrate_segments=False, projected_average=False, arc_average=False):
     centre = tuple(.5 + delta/cells for delta in offsets)
     radii = (.28, .07)
     theta = math.radians(angle)
@@ -22,8 +22,8 @@ def measure(cells, angle, offsets, *, integrate_segments=False, projected_averag
     np.testing.assert_allclose(gas.sum().item()/cells**2,math.pi*radii[0]*radii[1],rtol=0.,atol=1.e-13)
     opts = dict(resolved_donors=True,weighted_frame=True)
     coverage = {}
-    base = adaptive_height_curvature(1-gas,1/cells,1/cells,coverage=coverage,facet_midpoint=integrate_segments or projected_average,integrate_segments=projected_average,**opts).numpy()
-    trial = adaptive_height_curvature(1-gas,1/cells,1/cells,facet_midpoint=True,integrate_segments=integrate_segments,projected_average=projected_average,**opts).numpy()
+    base = adaptive_height_curvature(1-gas,1/cells,1/cells,coverage=coverage,facet_midpoint=integrate_segments or projected_average,integrate_segments=projected_average,projected_average=arc_average,**opts).numpy()
+    trial = adaptive_height_curvature(1-gas,1/cells,1/cells,facet_midpoint=True,integrate_segments=integrate_segments,projected_average=projected_average,arc_average=arc_average,**opts).numpy()
     supplied = (coverage["used_graph"] | coverage["extended_graph"]).numpy()
     np.testing.assert_array_equal(base[supplied], trial[supplied])
     altered = (base != trial) & (length > 0.)
@@ -37,6 +37,8 @@ def measure(cells, angle, offsets, *, integrate_segments=False, projected_averag
     control, candidate = ("midpoint", "integrated") if integrate_segments else ("centroid", "midpoint")
     if projected_average:
         control, candidate = "integrated", "projected_average"
+    if arc_average:
+        control, candidate = "projected_average", "arc_average"
     row[f"{control}_relative_l1"] = float(baseline.sum()/turn.sum())
     row[f"{candidate}_relative_l1"] = float(tested.sum()/turn.sum())
     row[f"affected_{control}_error_rad"] = float(baseline[altered].sum())
@@ -51,8 +53,9 @@ if __name__=="__main__":
                         help="compare midpoint fitting with the full segment integral at the same evaluation point")
     parser.add_argument("--projected-average", action="store_true",
                         help="compare midpoint and projected mean curvature for the same integrated fit")
+    parser.add_argument("--arc-average", action="store_true", help="compare projected and arc means on the same fit")
     args=parser.parse_args()
-    rows=[measure(n,angle,(x,y),integrate_segments=args.integrate_segments,projected_average=args.projected_average) for n in (32,64,128) for angle in (0,31)
+    rows=[measure(n,angle,(x,y),integrate_segments=args.integrate_segments,projected_average=args.projected_average,arc_average=args.arc_average) for n in (32,64,128) for angle in (0,31)
           for x in (.125,.625) for y in (.125,.625)]
     if args.check_against:
         compare(rows,json.loads(args.check_against.read_bytes()))
