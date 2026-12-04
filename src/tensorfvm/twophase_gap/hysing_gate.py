@@ -335,14 +335,16 @@ def gas_inventory_below(alpha, dx, dy, cut):
                 peak_gas_fraction_below_cut=float(gas[below].max()))
 
 
-def interface_contours(alpha: torch.Tensor, dx: float, dy: float):
-    """Return every cell-centred 0.5 contour in physical coordinates."""
+def interface_contours(alpha: torch.Tensor, dx: float, dy: float, *, level: float = 0.5):
+    """Return all contours at a selected liquid fraction in physical coordinates."""
+    if not 0. < level < 1.:
+        raise ValueError("liquid fraction level must be in (0, 1)")
     from contourpy import contour_generator
 
     ny, nx = alpha.shape
     x = (np.arange(nx) + 0.5) * dx
     y = (np.arange(ny) + 0.5) * dy
-    return contour_generator(x=x, y=y, z=alpha.detach().cpu().numpy()).lines(0.5)
+    return contour_generator(x=x, y=y, z=alpha.detach().cpu().numpy()).lines(level)
 
 
 def interface_geometry(alpha: torch.Tensor, dx: float, dy: float, *, enclosed_shape: bool = False) -> dict:

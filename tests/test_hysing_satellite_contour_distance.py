@@ -23,3 +23,20 @@ def test_interior_extremum_between_two_disconnected_targets():
     assert hi-lo <= 6.5
     assert row["minimum_interval_mm"][0] == pytest.approx(0.)
     assert abs(row["arc_mean_mm"]-250.) <= row["arc_mean_bound_mm"]
+
+
+def test_interface_level_on_a_linear_liquid_fraction():
+    import torch
+    from tensorfvm.twophase_gap.hysing_gate import interface_contours
+
+    x = (torch.arange(8, dtype=torch.float64)+.5)/8
+    alpha = x.repeat(4,1)
+    for level in (.25,.5,.75):
+        line, = interface_contours(alpha,1/8,1/4,level=level)
+        np.testing.assert_allclose(line[:,0],level)
+        if level == .5:
+            default, = interface_contours(alpha,1/8,1/4)
+            np.testing.assert_array_equal(line,default)
+    for level in (0.,1.,float("nan")):
+        with pytest.raises(ValueError):
+            interface_contours(alpha,1/8,1/4,level=level)
