@@ -31,7 +31,7 @@ def column(lower, upper):
     return alpha, torch.tensor(pressure, dtype=torch.float64)[:, None]
 
 
-def measure():
+def measure(verify_initializer=False):
     rows = []
     for lower, upper in [(42.25, 52.75), (48., 48.25), (48.375, 48.625), (48.75, 49.)]:
         alpha, exact = column(lower, upper)
@@ -46,6 +46,20 @@ def measure():
                              row48_solver_minus_domain_mean_Pa=(pressure[48].mean()-pressure.mean()).item(),
                              maximum_velocity_m_s=max(u.abs().max().item(), v.abs().max().item()),
                              maximum_fraction_change=(fraction-alpha).abs().max().item()))
+            if verify_initializer:
+                from tensorfvm.twophase_gap.hysing_rt0 import make_hysing_rt0_solver
+
+                scale = HysingUnitScales(*units)
+                solver = make_hysing_rt0_solver(2, 24, unit_scales=scale,
+                        formulation="rt0_capillary", canonical_material_units=True,
+                        face_curvature="height_circular_resolved_extension")
+                solver.set_alpha(alpha.clone())
+                solver.initialize_layered_hydrostatic_pressure([(lower * solver.dy, upper * solver.dy)])
+                restored = solver.p * (scale.density_kg_m3 * scale.velocity_m_s**2)
+                initial_error = (restored - exact).abs().max().item()
+                if initial_error > 1e-8:
+                    raise ArithmeticError("initialized pressure disagrees with split quadrature")
+                rows[-1]["absolute_initial_pressure_error_Pa"] = initial_error
     # Translating a film of fixed thickness changes the row-average head by
     # density contrast times gravity times thickness times translation / dy.
     exact_span = 999. * .98 * (.5 / 24) * .25 * .75
@@ -65,8 +79,9 @@ def measure():
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check-against', type=Path)
+    parser.add_argument('--verify-initializer', action='store_true')
     args = parser.parse_args()
-    rows = measure()
+    rows = measure(args.verify_initializer)
     if args.check_against:
         compare(rows, json.loads(args.check_against.read_bytes()))
     print(json.dumps(rows, indent=2, allow_nan=False))
