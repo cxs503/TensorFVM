@@ -12,9 +12,8 @@ else:
     from verify_hysing_reference_grid import polygon_cell_moments
 
 
-def ellipse_arcs(n, radii, angle, *, centre=(.487, .493)):
-    """Integrate arc length and tangent turning angle between Cartesian face crossings."""
-    a,b = radii
+def ellipse_segments(n, radii, angle, centre):
+    """Split the rotated ellipse at every Cartesian face crossing."""
     centre = np.asarray(centre)
     rotation = np.array([[np.cos(angle),-np.sin(angle)],[np.sin(angle),np.cos(angle)]])
     matrix = rotation @ np.diag(radii)
@@ -27,10 +26,18 @@ def ellipse_arcs(n, radii, angle, *, centre=(.487, .493)):
         bounds.extend((phase-offset)%(2*np.pi))
     bounds = np.unique(bounds)
     mid = .5*(bounds[1:]+bounds[:-1])
-    half = .5*np.diff(bounds)
     def points(t):
         return centre+np.stack((np.cos(t),np.sin(t)),axis=-1) @ matrix.T
     i,j = np.floor(points(mid)*n).astype(int).T
+    return points, matrix, bounds, (j,i)
+
+
+def ellipse_arcs(n, radii, angle, *, centre=(.487, .493)):
+    """Integrate arc length and tangent turning angle between Cartesian face crossings."""
+    points, _, bounds, (j,i) = ellipse_segments(n, radii, angle, centre)
+    a,b = radii
+    mid = .5*(bounds[1:]+bounds[:-1])
+    half = .5*np.diff(bounds)
     nodes,weights = np.polynomial.legendre.leggauss(12)
     t = mid[:,None]+half[:,None]*nodes
     speed = np.hypot(a*np.sin(t),b*np.cos(t))
