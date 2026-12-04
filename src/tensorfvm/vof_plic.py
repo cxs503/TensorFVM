@@ -99,6 +99,7 @@ __all__ = [
     "advect_plic",
     "linear_half_face_velocities",
     "shared_gas_apertures",
+    "gas_interface_perimeter",
     "shared_band_apertures",
     "translate_periodic_plic",
     "translate_periodic_band",
@@ -872,10 +873,9 @@ def shared_band_apertures(fraction, normal, lower, upper):
     return _shared_phase_apertures(fraction,normal,lower,upper)
 
 
-def _shared_phase_apertures(fraction, normal, lower_cut, upper_cut):
+def _phase_face_traces(fraction, normal, lower_cut, upper_cut):
     if fraction.ndim != 2 or lower_cut.shape != fraction.shape or normal.shape != (*fraction.shape, 2):
         raise ValueError("expected cell fractions and matching 2-D PLIC planes")
-    nx, ny = normal.unbind(-1)
 
     def interval(tangent, offset):
         root = (offset / torch.where(tangent != 0., tangent, 1.)).clamp(0., 1.)
@@ -893,15 +893,44 @@ def _shared_phase_apertures(fraction, normal, lower_cut, upper_cut):
         hi = torch.where(fraction >= 1., 1., hi)
         return lo, torch.where(fraction <= 0., 0., hi)
 
-    def shared(tangent, perpendicular, dim):
-        lo, hi = trace(tangent, perpendicular)
-        other_lo, other_hi = trace(tangent, 0.)
-        length = fraction.shape[dim]-1
-        lower = lo.narrow(dim, 0, length).maximum(other_lo.narrow(dim, 1, length))
-        upper = hi.narrow(dim, 0, length).minimum(other_hi.narrow(dim, 1, length))
-        return (upper-lower).clamp_min(0.)
+    nx, ny = normal.unbind(-1)
+    return trace(ny, 0.), trace(ny, nx), trace(nx, 0.), trace(nx, ny)
 
-    return shared(ny, nx, 1), shared(nx, ny, 0)
+
+def _common_trace(first, second, dim):
+    size = first[0].shape[dim] - 1
+    lo = first[0].narrow(dim, 0, size).maximum(second[0].narrow(dim, 1, size))
+    hi = first[1].narrow(dim, 0, size).minimum(second[1].narrow(dim, 1, size))
+    return (hi-lo).clamp_min(0.)
+
+
+def _shared_phase_apertures(fraction, normal, lower_cut, upper_cut):
+    left, right, bottom, top = _phase_face_traces(fraction, normal, lower_cut, upper_cut)
+    return _common_trace(right, left, 1), _common_trace(top, bottom, 0)
+
+
+def gas_interface_perimeter(alpha, normal, cut, dx, dy):
+    """Return (in-cell facet length, internal face mismatch length) in physical units.
+
+    Their sum is the boundary length of the reconstructed gas inside the open
+    rectangular domain. Wall contact is excluded. Each mixed cell contains
+    a single straight interface in local unit-cell coordinates.
+    """
+    if dx <= 0 or dy <= 0:
+        raise ValueError("cell dimensions must be positive")
+    # A cut pinned to a bracket endpoint leaves one full-dimensional phase.
+    gas = torch.where(cut <= normal.clamp_max(0.).sum(-1), 1., 1.-alpha)
+    gas = torch.where(cut >= normal.clamp_min(0.).sum(-1), 0., gas)
+    faces = _phase_face_traces(gas, normal, cut, None)
+    left, right, bottom, top = [(hi-lo).clamp_min(0.) for lo,hi in faces]
+    # The outward normals of a closed polygon, weighted by edge length, sum
+    # to zero. The four face traces give the normal vector of the missing cut.
+    facets = torch.hypot((right-left)*dy, (top-bottom)*dx).sum()
+    common_x = _common_trace(faces[1], faces[0], 1)
+    common_y = _common_trace(faces[3], faces[2], 0)
+    mismatch_x = ((right[:, :-1]-common_x) + (left[:, 1:]-common_x)).sum()
+    mismatch_y = ((top[:-1]-common_y) + (bottom[1:]-common_y)).sum()
+    return facets, dy*mismatch_x + dx*mismatch_y
 
 
 def _triangle_gas_fraction(a, b, c, offset):
