@@ -12,7 +12,7 @@ from tensorfvm.twophase_gap.hysing_rt0 import with_jump_curvature, with_pressure
 
 def measure(directory, cells, model, *, case=2, relative_momentum=False, transport_reconstruction="youngs", observation_reconstruction=None, raw_contours=False,
             compare_shape_reconstructions=False, include_terminal_field=False, complementary_split_flux=False, direct_phase_flux=False, time_refinement=None, pressure_refinement=None,
-            fourth_order_jump=False, smooth_jump=False, parent_viscosity=False, planar_stress=False, pressure_aligned_stress=False, graph_vertices=False, cubic_graph_vertices=False, face_curvature="height_parabola"):
+            fourth_order_jump=False, smooth_jump=False, parent_viscosity=False, planar_stress=False, pressure_aligned_stress=False, graph_vertices=False, cubic_graph_vertices=False, face_curvature="height_parabola", viscous_bound_iterations=0):
     if model == "rt0_matched_specific_jump" and face_curvature != "height_parabola":
         raise ValueError("face curvature requires a continuum-surface-force formulation")
     if pressure_refinement is not None and not model.startswith("rt0"):
@@ -27,7 +27,7 @@ def measure(directory, cells, model, *, case=2, relative_momentum=False, transpo
             raise ValueError("parent viscosity requires the mixture viscous stress")
         factory = partial(factory, parent_viscosity=parent_viscosity, planar_viscous_stress=planar_stress or pressure_aligned_stress,
                           pressure_aligned_stress=pressure_aligned_stress)
-    history = run(directory, case, cells, None, 3., terminal_shape=True, solver_type=factory, curvature=face_curvature,
+    history = run(directory, case, cells, None, 3., terminal_shape=True, solver_type=factory, viscous_bound_iterations=viscous_bound_iterations, curvature=face_curvature,
                   relative_material_momentum=relative_momentum, transport_reconstruction=transport_reconstruction,
                   observation_reconstruction=observation_reconstruction, raw_contours=raw_contours,
                   compare_shape_reconstructions=compare_shape_reconstructions,
@@ -54,6 +54,7 @@ def measure(directory, cells, model, *, case=2, relative_momentum=False, transpo
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path)
+    parser.add_argument("--viscous-bound-iterations", type=int, default=0, help="rescale the explicit viscous step bound")
     parser.add_argument("--direct-phase-flux", action="store_true", help="integrate each phase directly for uniform face velocities")
     parser.add_argument("--complementary-split-flux", action="store_true")
     parser.add_argument("--transport-reconstruction", choices=("youngs", "elvira", "lvira"), default="youngs")
@@ -89,7 +90,7 @@ if __name__ == "__main__":
                      compare_shape_reconstructions=args.compare_shape_reconstructions,
                      include_terminal_field=args.include_terminal_field, time_refinement=args.time_refinement,
                      pressure_refinement=args.pressure_refinement, fourth_order_jump=args.fourth_order_jump, smooth_jump=args.smooth_jump, graph_vertices=args.graph_vertices, cubic_graph_vertices=args.cubic_graph_vertices, parent_viscosity=args.parent_viscosity, planar_stress=args.planar_viscous_stress,
-                     pressure_aligned_stress=args.pressure_aligned_stress, face_curvature=args.face_curvature)
+                     pressure_aligned_stress=args.pressure_aligned_stress, face_curvature=args.face_curvature, viscous_bound_iterations=args.viscous_bound_iterations)
     if args.check_against:
         compare(result, json.loads(args.check_against.read_text()))
     print(json.dumps(result, indent=2, allow_nan=False))

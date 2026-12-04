@@ -64,7 +64,7 @@ def measure(directory, history, *, horizontal_budget=False):
                            reconstruction=reconstruction,
                            relative_material_momentum=history.get("relative_material_momentum",False),
                            material_momentum=True, conservative_stress=True, harmonic_vertex=True,
-                           curvature=curvature)
+                           curvature=curvature, viscous_bound_iterations=history.get("viscous_bound_iterations",0))
     stride, area = n//8, s.dx*s.dy
     times = history["time_s"]
     if times[0] != 0. or times[-1] != 3.:
@@ -131,7 +131,7 @@ def measure(directory, history, *, horizontal_budget=False):
         expected = shape["union_m2"] + shape["common_m2"] - target
         if abs(float(initial.sum())-expected) > 1.e-12:
             raise ArithmeticError("final inventory differs from the archived polygon comparison")
-    settings = {k: history[k] for k in ("transport_reconstruction", "curvature") if k in history}
+    settings = {k: history[k] for k in ("transport_reconstruction", "curvature", "viscous_bound_iterations") if k in history}
     return dict(model=model, **settings, **({"graph_vertices":history.get("graph_vertices",False)} if graph_model else {}), cells_per_diameter=n, heights_m=[i/16 for i in range(14)],
                 reference_files_sha256=hashes, reference_skirt_m2=ref["skirt"]["reference_m2"], windows=windows)
 
