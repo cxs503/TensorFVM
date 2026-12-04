@@ -22,3 +22,5 @@ tensorfvm-hysing-rt0 docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/hysing_trajector
 python -m pytest -q tests/test_hysing_unit_scales.py
 python scripts/verify_hysing_reference_quantities.py docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/hysing_trajectory_reference.json --check-against docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/case_reference_scales_and_groups.json
 ```
+
+[对照各组发布级别的变化](HYSING-PUBLISHED-REFINEMENT.md)
