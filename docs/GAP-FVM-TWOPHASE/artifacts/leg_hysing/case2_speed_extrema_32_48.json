@@ -1,0 +1,939 @@
+{
+  "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "runs": [
+    {
+      "case": 2,
+      "cpd": 32,
+      "pressure_link_width": null,
+      "mirrored_half": false,
+      "curvature": "height_circular_resolved_extension",
+      "files_sha256": {
+        "TP2D": {
+          "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+          "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+        },
+        "FreeLIFE": {
+          "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+          "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+        },
+        "MooNMD": {
+          "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+          "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+        }
+      },
+      "groups": {
+        "TP2D": {
+          "rise_speed_peaks": [
+            {
+              "interval_s": [
+                0.01,
+                1.5
+              ],
+              "solver": {
+                "time_s": 0.7144735340769246,
+                "value": 0.25057493454614094
+              },
+              "solver_on_reference_clock": {
+                "time_s": 0.714453,
+                "value": 0.25057493266192005
+              },
+              "reference": {
+                "time_s": 0.733203,
+                "value": 0.252397
+              },
+              "native_minus_reference": -0.0018220654538590453,
+              "sampling_change": -1.884220890424615e-09,
+              "aligned_minus_reference": -0.0018220673380799357,
+              "native_time_minus_reference_s": -0.01872946592307545
+            },
+            {
+              "interval_s": [
+                1.5,
+                3.0
+              ],
+              "solver": {
+                "time_s": 1.9823951154250323,
+                "value": 0.2370183269465749
+              },
+              "solver_on_reference_clock": {
+                "time_s": 1.98242,
+                "value": 0.23701681502301558
+              },
+              "reference": {
+                "time_s": 2.07051,
+                "value": 0.243411
+              },
+              "native_minus_reference": -0.006392673053425085,
+              "sampling_change": -1.5119235593219482e-06,
+              "aligned_minus_reference": -0.006394184976984407,
+              "native_time_minus_reference_s": -0.08811488457496774
+            }
+          ],
+          "circularity_min": {
+            "interval_s": [
+              0.01,
+              3.0
+            ],
+            "solver": {
+              "time_s": 1.8812782940109476,
+              "value": 0.7362578391474007
+            },
+            "solver_on_reference_clock": {
+              "time_s": 1.88135,
+              "value": 0.7362578419506519
+            },
+            "reference": {
+              "time_s": 2.40039,
+              "value": 0.586868
+            },
+            "native_minus_reference": 0.14938983914740078,
+            "sampling_change": 2.803251186733746e-09,
+            "aligned_minus_reference": 0.14938984195065197,
+            "native_time_minus_reference_s": -0.5191117059890522
+          }
+        },
+        "FreeLIFE": {
+          "rise_speed_peaks": [
+            {
+              "interval_s": [
+                0.01,
+                1.5
+              ],
+              "solver": {
+                "time_s": 0.7144735340769246,
+                "value": 0.25057493454614094
+              },
+              "solver_on_reference_clock": {
+                "time_s": 0.715625,
+                "value": 0.250574534897621
+              },
+              "reference": {
+                "time_s": 0.728125,
+                "value": 0.25142701
+              },
+              "native_minus_reference": -0.0008520754538590691,
+              "sampling_change": -3.99648519944229e-07,
+              "aligned_minus_reference": -0.0008524751023790134,
+              "native_time_minus_reference_s": -0.013651465923075423
+            },
+            {
+              "interval_s": [
+                1.5,
+                3.0
+              ],
+              "solver": {
+                "time_s": 1.9823951154250323,
+                "value": 0.2370183269465749
+              },
+              "solver_on_reference_clock": {
+                "time_s": 1.98125,
+                "value": 0.2369693943182776
+              },
+              "reference": {
+                "time_s": 1.984375,
+                "value": 0.2440192
+              },
+              "native_minus_reference": -0.0070008730534250885,
+              "sampling_change": -4.8932628297304603e-05,
+              "aligned_minus_reference": -0.007049805681722393,
+              "native_time_minus_reference_s": -0.001979884574967672
+            }
+          ],
+          "circularity_min": {
+            "interval_s": [
+              0.01,
+              3.0
+            ],
+            "solver": {
+              "time_s": 1.8812782940109476,
+              "value": 0.7362578391474007
+            },
+            "solver_on_reference_clock": {
+              "time_s": 1.88125,
+              "value": 0.736257859406977
+            },
+            "reference": {
+              "time_s": 3.0,
+              "value": 0.46470793
+            },
+            "native_minus_reference": 0.27154990914740074,
+            "sampling_change": 2.025957623885688e-08,
+            "aligned_minus_reference": 0.271549929406977,
+            "native_time_minus_reference_s": -1.1187217059890524
+          }
+        },
+        "MooNMD": {
+          "rise_speed_peaks": [
+            {
+              "interval_s": [
+                0.01,
+                1.5
+              ],
+              "solver": {
+                "time_s": 0.7144735340769246,
+                "value": 0.25057493454614094
+              },
+              "solver_on_reference_clock": {
+                "time_s": 0.716494,
+                "value": 0.2505736583839181
+              },
+              "reference": {
+                "time_s": 0.7316463,
+                "value": 0.2502181
+              },
+              "native_minus_reference": 0.00035683454614093835,
+              "sampling_change": -1.276162222840771e-06,
+              "aligned_minus_reference": 0.0003555583839180976,
+              "native_time_minus_reference_s": -0.017172765923075373
+            },
+            {
+              "interval_s": [
+                1.5,
+                3.0
+              ],
+              "solver": {
+                "time_s": 1.9823951154250323,
+                "value": 0.2370183269465749
+              },
+              "solver_on_reference_clock": {
+                "time_s": 1.984235,
+                "value": 0.23691376213228427
+              },
+              "reference": {
+                "time_s": 2.059997,
+                "value": 0.2393332
+              },
+              "native_minus_reference": -0.0023148730534250928,
+              "sampling_change": -0.00010456481429063635,
+              "aligned_minus_reference": -0.002419437867715729,
+              "native_time_minus_reference_s": -0.07760188457496775
+            }
+          ],
+          "circularity_min": {
+            "interval_s": [
+              0.01,
+              3.0
+            ],
+            "solver": {
+              "time_s": 1.8812782940109476,
+              "value": 0.7362578391474007
+            },
+            "solver_on_reference_clock": {
+              "time_s": 1.88322,
+              "value": 0.7362629236832207
+            },
+            "reference": {
+              "time_s": 3.0,
+              "value": 0.514369906968917
+            },
+            "native_minus_reference": 0.22188793217848368,
+            "sampling_change": 5.084535819932512e-06,
+            "aligned_minus_reference": 0.22189301671430361,
+            "native_time_minus_reference_s": -1.1187217059890524
+          }
+        }
+      }
+    },
+    {
+      "case": 2,
+      "cpd": 48,
+      "pressure_link_width": null,
+      "mirrored_half": false,
+      "curvature": "height_circular_resolved_extension",
+      "files_sha256": {
+        "TP2D": {
+          "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+          "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+        },
+        "FreeLIFE": {
+          "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+          "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+        },
+        "MooNMD": {
+          "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+          "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+        }
+      },
+      "groups": {
+        "TP2D": {
+          "rise_speed_peaks": [
+            {
+              "interval_s": [
+                0.01,
+                1.5
+              ],
+              "solver": {
+                "time_s": 0.7220854921765474,
+                "value": 0.25019118724138045
+              },
+              "solver_on_reference_clock": {
+                "time_s": 0.72207,
+                "value": 0.2501911869427341
+              },
+              "reference": {
+                "time_s": 0.733203,
+                "value": 0.252397
+              },
+              "native_minus_reference": -0.0022058127586195297,
+              "sampling_change": -2.9864632988818585e-10,
+              "aligned_minus_reference": -0.0022058130572658596,
+              "native_time_minus_reference_s": -0.011117507823452666
+            },
+            {
+              "interval_s": [
+                1.5,
+                3.0
+              ],
+              "solver": {
+                "time_s": 2.0350827486564165,
+                "value": 0.23674151220262488
+              },
+              "solver_on_reference_clock": {
+                "time_s": 2.03506,
+                "value": 0.23674149013858967
+              },
+              "reference": {
+                "time_s": 2.07051,
+                "value": 0.243411
+              },
+              "native_minus_reference": -0.006669487797375112,
+              "sampling_change": -2.2064035209989896e-08,
+              "aligned_minus_reference": -0.006669509861410322,
+              "native_time_minus_reference_s": -0.0354272513435836
+            }
+          ],
+          "circularity_min": {
+            "interval_s": [
+              0.01,
+              3.0
+            ],
+            "solver": {
+              "time_s": 1.9259392445965036,
+              "value": 0.7241838368799871
+            },
+            "solver_on_reference_clock": {
+              "time_s": 1.92598,
+              "value": 0.7241838409154888
+            },
+            "reference": {
+              "time_s": 2.40039,
+              "value": 0.586868
+            },
+            "native_minus_reference": 0.13731583687998716,
+            "sampling_change": 4.035501710575318e-09,
+            "aligned_minus_reference": 0.13731584091548887,
+            "native_time_minus_reference_s": -0.47445075540349624
+          }
+        },
+        "FreeLIFE": {
+          "rise_speed_peaks": [
+            {
+              "interval_s": [
+                0.01,
+                1.5
+              ],
+              "solver": {
+                "time_s": 0.7220854921765474,
+                "value": 0.25019118724138045
+              },
+              "solver_on_reference_clock": {
+                "time_s": 0.721875,
+                "value": 0.250191171972893
+              },
+              "reference": {
+                "time_s": 0.728125,
+                "value": 0.25142701
+              },
+              "native_minus_reference": -0.0012358227586195536,
+              "sampling_change": -1.526848747435139e-08,
+              "aligned_minus_reference": -0.001235838027107028,
+              "native_time_minus_reference_s": -0.006039507823452639
+            },
+            {
+              "interval_s": [
+                1.5,
+                3.0
+              ],
+              "solver": {
+                "time_s": 2.0350827486564165,
+                "value": 0.23674151220262488
+              },
+              "solver_on_reference_clock": {
+                "time_s": 2.034375,
+                "value": 0.23673698338615165
+              },
+              "reference": {
+                "time_s": 1.984375,
+                "value": 0.2440192
+              },
+              "native_minus_reference": -0.007277687797375115,
+              "sampling_change": -4.528816473226005e-06,
+              "aligned_minus_reference": -0.007282216613848341,
+              "native_time_minus_reference_s": 0.050707748656416474
+            }
+          ],
+          "circularity_min": {
+            "interval_s": [
+              0.01,
+              3.0
+            ],
+            "solver": {
+              "time_s": 1.9259392445965036,
+              "value": 0.7241838368799871
+            },
+            "solver_on_reference_clock": {
+              "time_s": 1.925,
+              "value": 0.7241854453196828
+            },
+            "reference": {
+              "time_s": 3.0,
+              "value": 0.46470793
+            },
+            "native_minus_reference": 0.2594759068799871,
+            "sampling_change": 1.6084396956550506e-06,
+            "aligned_minus_reference": 0.25947751531968277,
+            "native_time_minus_reference_s": -1.0740607554034964
+          }
+        },
+        "MooNMD": {
+          "rise_speed_peaks": [
+            {
+              "interval_s": [
+                0.01,
+                1.5
+              ],
+              "solver": {
+                "time_s": 0.7220854921765474,
+                "value": 0.25019118724138045
+              },
+              "solver_on_reference_clock": {
+                "time_s": 0.7215448,
+                "value": 0.25019104385583174
+              },
+              "reference": {
+                "time_s": 0.7316463,
+                "value": 0.2502181
+              },
+              "native_minus_reference": -2.6912758619546118e-05,
+              "sampling_change": -1.4338554871207165e-07,
+              "aligned_minus_reference": -2.705614416825819e-05,
+              "native_time_minus_reference_s": -0.009560807823452588
+            },
+            {
+              "interval_s": [
+                1.5,
+                3.0
+              ],
+              "solver": {
+                "time_s": 2.0350827486564165,
+                "value": 0.23674151220262488
+              },
+              "solver_on_reference_clock": {
+                "time_s": 2.034743,
+                "value": 0.23674051609403537
+              },
+              "reference": {
+                "time_s": 2.059997,
+                "value": 0.2393332
+              },
+              "native_minus_reference": -0.0025916877973751196,
+              "sampling_change": -9.961085895016097e-07,
+              "aligned_minus_reference": -0.002592683905964621,
+              "native_time_minus_reference_s": -0.024914251343583604
+            }
+          ],
+          "circularity_min": {
+            "interval_s": [
+              0.01,
+              3.0
+            ],
+            "solver": {
+              "time_s": 1.9259392445965036,
+              "value": 0.7241838368799871
+            },
+            "solver_on_reference_clock": {
+              "time_s": 1.923626,
+              "value": 0.7241929278715975
+            },
+            "reference": {
+              "time_s": 3.0,
+              "value": 0.514369906968917
+            },
+            "native_minus_reference": 0.20981392991107006,
+            "sampling_change": 9.090991610394283e-06,
+            "aligned_minus_reference": 0.20982302090268046,
+            "native_time_minus_reference_s": -1.0740607554034964
+          }
+        }
+      }
+    },
+    {
+      "case": 2,
+      "cpd": 32,
+      "pressure_link_width": null,
+      "mirrored_half": false,
+      "curvature": "height_circular_resolved_extension",
+      "files_sha256": {
+        "TP2D": {
+          "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+          "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+        },
+        "FreeLIFE": {
+          "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+          "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+        },
+        "MooNMD": {
+          "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+          "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+        }
+      },
+      "transport_reconstruction": "elvira",
+      "groups": {
+        "TP2D": {
+          "rise_speed_peaks": [
+            {
+              "interval_s": [
+                0.01,
+                1.5
+              ],
+              "solver": {
+                "time_s": 0.7157164610015403,
+                "value": 0.2506271234711182
+              },
+              "solver_on_reference_clock": {
+                "time_s": 0.715625,
+                "value": 0.25062712334799275
+              },
+              "reference": {
+                "time_s": 0.733203,
+                "value": 0.252397
+              },
+              "native_minus_reference": -0.0017698765288817753,
+              "sampling_change": -1.2312545427661803e-10,
+              "aligned_minus_reference": -0.0017698766520072295,
+              "native_time_minus_reference_s": -0.017486538998459755
+            },
+            {
+              "interval_s": [
+                1.5,
+                3.0
+              ],
+              "solver": {
+                "time_s": 1.980000015936564,
+                "value": 0.2366080927875474
+              },
+              "solver_on_reference_clock": {
+                "time_s": 1.97998,
+                "value": 0.23660734914274245
+              },
+              "reference": {
+                "time_s": 2.07051,
+                "value": 0.243411
+              },
+              "native_minus_reference": -0.00680290721245258,
+              "sampling_change": -7.436448049569222e-07,
+              "aligned_minus_reference": -0.006803650857257537,
+              "native_time_minus_reference_s": -0.09050998406343602
+            }
+          ],
+          "circularity_min": {
+            "interval_s": [
+              0.01,
+              3.0
+            ],
+            "solver": {
+              "time_s": 1.8820875359107958,
+              "value": 0.7381213860747747
+            },
+            "solver_on_reference_clock": {
+              "time_s": 1.88213,
+              "value": 0.7381213873332322
+            },
+            "reference": {
+              "time_s": 2.40039,
+              "value": 0.586868
+            },
+            "native_minus_reference": 0.1512533860747748,
+            "sampling_change": 1.2584574493601508e-09,
+            "aligned_minus_reference": 0.15125338733323224,
+            "native_time_minus_reference_s": -0.518302464089204
+          }
+        },
+        "FreeLIFE": {
+          "rise_speed_peaks": [
+            {
+              "interval_s": [
+                0.01,
+                1.5
+              ],
+              "solver": {
+                "time_s": 0.7157164610015403,
+                "value": 0.2506271234711182
+              },
+              "solver_on_reference_clock": {
+                "time_s": 0.715625,
+                "value": 0.25062712334799275
+              },
+              "reference": {
+                "time_s": 0.728125,
+                "value": 0.25142701
+              },
+              "native_minus_reference": -0.0007998865288817991,
+              "sampling_change": -1.2312545427661803e-10,
+              "aligned_minus_reference": -0.0007998866520072534,
+              "native_time_minus_reference_s": -0.012408538998459728
+            },
+            {
+              "interval_s": [
+                1.5,
+                3.0
+              ],
+              "solver": {
+                "time_s": 1.980000015936564,
+                "value": 0.2366080927875474
+              },
+              "solver_on_reference_clock": {
+                "time_s": 1.98125,
+                "value": 0.23659050364700823
+              },
+              "reference": {
+                "time_s": 1.984375,
+                "value": 0.2440192
+              },
+              "native_minus_reference": -0.007411107212452583,
+              "sampling_change": -1.758914053917593e-05,
+              "aligned_minus_reference": -0.007428696352991759,
+              "native_time_minus_reference_s": -0.004374984063435949
+            }
+          ],
+          "circularity_min": {
+            "interval_s": [
+              0.01,
+              3.0
+            ],
+            "solver": {
+              "time_s": 1.8820875359107958,
+              "value": 0.7381213860747747
+            },
+            "solver_on_reference_clock": {
+              "time_s": 1.88125,
+              "value": 0.7381225164585233
+            },
+            "reference": {
+              "time_s": 3.0,
+              "value": 0.46470793
+            },
+            "native_minus_reference": 0.27341345607477474,
+            "sampling_change": 1.1303837486043022e-06,
+            "aligned_minus_reference": 0.27341458645852335,
+            "native_time_minus_reference_s": -1.1179124640892042
+          }
+        },
+        "MooNMD": {
+          "rise_speed_peaks": [
+            {
+              "interval_s": [
+                0.01,
+                1.5
+              ],
+              "solver": {
+                "time_s": 0.7157164610015403,
+                "value": 0.2506271234711182
+              },
+              "solver_on_reference_clock": {
+                "time_s": 0.716494,
+                "value": 0.25062687574476167
+              },
+              "reference": {
+                "time_s": 0.7316463,
+                "value": 0.2502181
+              },
+              "native_minus_reference": 0.00040902347111820836,
+              "sampling_change": -2.4772635653924624e-07,
+              "aligned_minus_reference": 0.0004087757447616691,
+              "native_time_minus_reference_s": -0.015929838998459678
+            },
+            {
+              "interval_s": [
+                1.5,
+                3.0
+              ],
+              "solver": {
+                "time_s": 1.980000015936564,
+                "value": 0.2366080927875474
+              },
+              "solver_on_reference_clock": {
+                "time_s": 1.979185,
+                "value": 0.23657649206144118
+              },
+              "reference": {
+                "time_s": 2.059997,
+                "value": 0.2393332
+              },
+              "native_minus_reference": -0.0027251072124525877,
+              "sampling_change": -3.160072610622344e-05,
+              "aligned_minus_reference": -0.002756707938558811,
+              "native_time_minus_reference_s": -0.07999698406343603
+            }
+          ],
+          "circularity_min": {
+            "interval_s": [
+              0.01,
+              3.0
+            ],
+            "solver": {
+              "time_s": 1.8820875359107958,
+              "value": 0.7381213860747747
+            },
+            "solver_on_reference_clock": {
+              "time_s": 1.88322,
+              "value": 0.7381236822500122
+            },
+            "reference": {
+              "time_s": 3.0,
+              "value": 0.514369906968917
+            },
+            "native_minus_reference": 0.2237514791058577,
+            "sampling_change": 2.296175237503917e-06,
+            "aligned_minus_reference": 0.2237537752810952,
+            "native_time_minus_reference_s": -1.1179124640892042
+          }
+        }
+      }
+    },
+    {
+      "case": 2,
+      "cpd": 48,
+      "pressure_link_width": null,
+      "mirrored_half": false,
+      "curvature": "height_circular_resolved_extension",
+      "files_sha256": {
+        "TP2D": {
+          "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+          "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+        },
+        "FreeLIFE": {
+          "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+          "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+        },
+        "MooNMD": {
+          "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+          "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+        }
+      },
+      "transport_reconstruction": "elvira",
+      "groups": {
+        "TP2D": {
+          "rise_speed_peaks": [
+            {
+              "interval_s": [
+                0.01,
+                1.5
+              ],
+              "solver": {
+                "time_s": 0.7225094165704634,
+                "value": 0.2502468492832608
+              },
+              "solver_on_reference_clock": {
+                "time_s": 0.722461,
+                "value": 0.2502468478520124
+              },
+              "reference": {
+                "time_s": 0.733203,
+                "value": 0.252397
+              },
+              "native_minus_reference": -0.0021501507167391853,
+              "sampling_change": -1.4312483975764678e-09,
+              "aligned_minus_reference": -0.002150152147987583,
+              "native_time_minus_reference_s": -0.010693583429536635
+            },
+            {
+              "interval_s": [
+                1.5,
+                3.0
+              ],
+              "solver": {
+                "time_s": 2.0330314076656775,
+                "value": 0.236046065422487
+              },
+              "solver_on_reference_clock": {
+                "time_s": 2.03301,
+                "value": 0.23604605843752313
+              },
+              "reference": {
+                "time_s": 2.07051,
+                "value": 0.243411
+              },
+              "native_minus_reference": -0.007364934577512999,
+              "sampling_change": -6.984963857314952e-09,
+              "aligned_minus_reference": -0.007364941562476857,
+              "native_time_minus_reference_s": -0.0374785923343226
+            }
+          ],
+          "circularity_min": {
+            "interval_s": [
+              0.01,
+              3.0
+            ],
+            "solver": {
+              "time_s": 1.9242095716394612,
+              "value": 0.7253911641485485
+            },
+            "solver_on_reference_clock": {
+              "time_s": 1.92422,
+              "value": 0.7253911651427086
+            },
+            "reference": {
+              "time_s": 2.40039,
+              "value": 0.586868
+            },
+            "native_minus_reference": 0.1385231641485486,
+            "sampling_change": 9.941600875862378e-10,
+            "aligned_minus_reference": 0.13852316514270868,
+            "native_time_minus_reference_s": -0.47618042836053864
+          }
+        },
+        "FreeLIFE": {
+          "rise_speed_peaks": [
+            {
+              "interval_s": [
+                0.01,
+                1.5
+              ],
+              "solver": {
+                "time_s": 0.7225094165704634,
+                "value": 0.2502468492832608
+              },
+              "solver_on_reference_clock": {
+                "time_s": 0.721875,
+                "value": 0.25024668530600214
+              },
+              "reference": {
+                "time_s": 0.728125,
+                "value": 0.25142701
+              },
+              "native_minus_reference": -0.0011801607167392092,
+              "sampling_change": -1.6397725866035273e-07,
+              "aligned_minus_reference": -0.0011803246939978695,
+              "native_time_minus_reference_s": -0.005615583429536608
+            },
+            {
+              "interval_s": [
+                1.5,
+                3.0
+              ],
+              "solver": {
+                "time_s": 2.0330314076656775,
+                "value": 0.236046065422487
+              },
+              "solver_on_reference_clock": {
+                "time_s": 2.034375,
+                "value": 0.23603475059586834
+              },
+              "reference": {
+                "time_s": 1.984375,
+                "value": 0.2440192
+              },
+              "native_minus_reference": -0.007973134577513002,
+              "sampling_change": -1.1314826618646912e-05,
+              "aligned_minus_reference": -0.00798444940413165,
+              "native_time_minus_reference_s": 0.04865640766567747
+            }
+          ],
+          "circularity_min": {
+            "interval_s": [
+              0.01,
+              3.0
+            ],
+            "solver": {
+              "time_s": 1.9242095716394612,
+              "value": 0.7253911641485485
+            },
+            "solver_on_reference_clock": {
+              "time_s": 1.925,
+              "value": 0.7253919092682092
+            },
+            "reference": {
+              "time_s": 3.0,
+              "value": 0.46470793
+            },
+            "native_minus_reference": 0.26068323414854855,
+            "sampling_change": 7.451196606389487e-07,
+            "aligned_minus_reference": 0.2606839792682092,
+            "native_time_minus_reference_s": -1.0757904283605388
+          }
+        },
+        "MooNMD": {
+          "rise_speed_peaks": [
+            {
+              "interval_s": [
+                0.01,
+                1.5
+              ],
+              "solver": {
+                "time_s": 0.7225094165704634,
+                "value": 0.2502468492832608
+              },
+              "solver_on_reference_clock": {
+                "time_s": 0.7215448,
+                "value": 0.25024644045268585
+              },
+              "reference": {
+                "time_s": 0.7316463,
+                "value": 0.2502181
+              },
+              "native_minus_reference": 2.8749283260798286e-05,
+              "sampling_change": -4.088305749494481e-07,
+              "aligned_minus_reference": 2.8340452685848838e-05,
+              "native_time_minus_reference_s": -0.009136883429536558
+            },
+            {
+              "interval_s": [
+                1.5,
+                3.0
+              ],
+              "solver": {
+                "time_s": 2.0330314076656775,
+                "value": 0.236046065422487
+              },
+              "solver_on_reference_clock": {
+                "time_s": 2.034743,
+                "value": 0.23602725146657536
+              },
+              "reference": {
+                "time_s": 2.059997,
+                "value": 0.2393332
+              },
+              "native_minus_reference": -0.0032871345775130068,
+              "sampling_change": -1.881395591163404e-05,
+              "aligned_minus_reference": -0.003305948533424641,
+              "native_time_minus_reference_s": -0.026965592334322608
+            }
+          ],
+          "circularity_min": {
+            "interval_s": [
+              0.01,
+              3.0
+            ],
+            "solver": {
+              "time_s": 1.9242095716394612,
+              "value": 0.7253911641485485
+            },
+            "solver_on_reference_clock": {
+              "time_s": 1.923626,
+              "value": 0.7253916760862374
+            },
+            "reference": {
+              "time_s": 3.0,
+              "value": 0.514369906968917
+            },
+            "native_minus_reference": 0.2110212571796315,
+            "sampling_change": 5.119376889073379e-07,
+            "aligned_minus_reference": 0.2110217691173204,
+            "native_time_minus_reference_s": -1.0757904283605388
+          }
+        }
+      }
+    }
+  ]
+}
