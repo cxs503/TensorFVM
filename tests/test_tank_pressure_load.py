@@ -81,3 +81,15 @@ def test_two_layer_hydrostatic_weight_and_uniform_acceleration():
     assert tank_vertical_momentum(alpha,linear,1.,.5,8.,2.)["momentum_y_N_s_per_m"] == 14.
     with pytest.raises(ValueError,match="velocities"):
         tank_vertical_momentum(alpha,v[:-1],1.,.5,8.,2.)
+
+
+def test_interior_vertical_forces_cancel_for_stratified_hydrostatic_columns():
+    from scripts.verify_hysing_vertical_impulse import interior_vertical_forces
+
+    rho=torch.tensor([[8.,9.],[4.,3.],[2.,1.]],dtype=torch.float64)
+    dy,dx,g=.25,.5,3.
+    p=g*dy*(rho.flip((0,)).cumsum(0).flip((0,))-.5*rho)+1024.
+    pressure,weight=interior_vertical_forces(p,rho,dx,dy,g)
+    expected_mass=dx*dy*(4.+3.+(8.+9.+2.+1.)/2)
+    assert weight==-g*expected_mass
+    assert pressure==-weight
