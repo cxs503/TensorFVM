@@ -1,0 +1,56 @@
+[
+  {
+    "model": "rt0_capillary",
+    "cells_per_diameter": 8,
+    "duration_s": 3.0,
+    "density_unit_kg_m3": 1000.0,
+    "si_steps": 767,
+    "converted_steps": 767,
+    "first_different_accepted_clock": 2,
+    "peak_equal_index_clock_skew_s": 6.353552908722193e-05,
+    "final_fraction_difference": 0.0013163467085636205,
+    "final_velocity_difference_m_s": 0.002929039782285092,
+    "final_pressure_difference_Pa": 0.11333126196367971,
+    "pressure_gauge": {
+      "offset_Pa": 4.990279023342481e-14,
+      "rms_Pa": 0.025500805798913707,
+      "mean_free_rms_Pa": 0.025500805798913707,
+      "mean_free_max_Pa": 0.11333126196372961,
+      "x_jump_max_Pa": 0.0997571111878699,
+      "y_jump_max_Pa": 0.12275469592577792,
+      "gradient_component_max_Pa_m": 1.9640751348124468
+    },
+    "canonical_material_units": true,
+    "face_curvature": "height_circular_opposite_extension",
+    "length_unit_m": 0.5,
+    "velocity_unit_m_s": 0.7,
+    "converted_endpoint_time_s": 3.0
+  },
+  {
+    "model": "rt0_capillary",
+    "cells_per_diameter": 16,
+    "duration_s": 3.0,
+    "density_unit_kg_m3": 1000.0,
+    "si_steps": 3005,
+    "converted_steps": 3005,
+    "first_different_accepted_clock": 2,
+    "peak_equal_index_clock_skew_s": 1.1683587430866282e-09,
+    "final_fraction_difference": 1.293559940274136e-07,
+    "final_velocity_difference_m_s": 1.2774115729086155e-07,
+    "final_pressure_difference_Pa": 5.792809372451302e-05,
+    "pressure_gauge": {
+      "offset_Pa": -5.543195026255776e-14,
+      "rms_Pa": 3.142459382535506e-06,
+      "mean_free_rms_Pa": 3.1424593825355055e-06,
+      "mean_free_max_Pa": 5.792809366908107e-05,
+      "x_jump_max_Pa": 6.313226327847588e-05,
+      "y_jump_max_Pa": 6.986546165421714e-05,
+      "gradient_component_max_Pa_m": 0.0022356947729349486
+    },
+    "canonical_material_units": true,
+    "face_curvature": "height_circular_opposite_extension",
+    "length_unit_m": 0.5,
+    "velocity_unit_m_s": 0.7,
+    "converted_endpoint_time_s": 3.0
+  }
+]
