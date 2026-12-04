@@ -68,9 +68,11 @@ def test_named_two_subcell_formulation_requires_its_declared_grid():
 
 
 @pytest.mark.parametrize("refinement", [1, 2])
-def test_interface_traction_reproduces_laplace_jump_in_physical_units(refinement):
+@pytest.mark.parametrize("fourth_order", [False, True])
+@pytest.mark.parametrize("smooth_jump", [False, True])
+def test_interface_traction_reproduces_laplace_jump_in_physical_units(refinement, fourth_order, smooth_jump):
     from dataclasses import replace
-    options = dict(formulation="rt0_matched_specific_jump", canonical_material_units=True,
+    options = dict(formulation="rt0_matched_specific_jump", canonical_material_units=True, fourth_order_jump=fourth_order, smooth_jump=smooth_jump,
                    pressure_refinement=refinement)
     si = make_hysing_rt0_solver(2, 8, **options)
     units = HysingUnitScales(.5, .25, 999.)
@@ -89,3 +91,9 @@ def test_interface_traction_reproduces_laplace_jump_in_physical_units(refinement
     si.props.surface_tension = False
     si._csf_face_forces()
     assert si._rt0_jump is None and si._rt0_face_force is None
+
+
+@pytest.mark.parametrize("option", ["fourth_order_jump", "smooth_jump"])
+def test_jump_curvature_options_require_interface_traction(option):
+    with pytest.raises(ValueError, match="requires rt0_matched_specific_jump"):
+        make_hysing_rt0_solver(2, 8, **{option: True})

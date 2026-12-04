@@ -55,8 +55,10 @@ class MovingPressureTrial(TwoPhaseSolver):
 class RT0PressureTrial(MovingPressureTrial):
     retain_subfaces = False
 
-    def __init__(self, *args, refinement=1, planar_viscous_stress=False, match_transport_normal=False, **kwargs):
+    def __init__(self, *args, refinement=1, planar_viscous_stress=False, parent_viscosity=False, pressure_aligned_stress=False, match_transport_normal=False, **kwargs):
         self.match_transport_normal = match_transport_normal
+        self.pressure_aligned_stress = pressure_aligned_stress
+        self.parent_viscosity = parent_viscosity
         self.planar_viscous_stress = planar_viscous_stress
         self.refinement = refinement
         self._rt0_jump = None
@@ -74,7 +76,7 @@ class RT0PressureTrial(MovingPressureTrial):
         return project_rt0_velocity(u, tentative, dt, spacing, fraction, densities,
                                     body_acceleration=(0., -self.tp.gravity), refinement=self.refinement,
                                     face_force_density=self._rt0_face_force, dynamic_viscosities=self._rt0_viscosities,
-                                    planar_viscous_stress=self.planar_viscous_stress, retain_subfaces=self.retain_subfaces,
+                                    planar_viscous_stress=self.planar_viscous_stress, pressure_aligned_stress=self.pressure_aligned_stress, parent_viscosity=self.parent_viscosity, retain_subfaces=self.retain_subfaces,
                                     pressure_reconstruction=self.tp.plic_reconstruction if self.match_transport_normal else "elvira",
                                     **projection_options)
 
@@ -104,7 +106,9 @@ class ImplicitStressWorkTrial(CapillaryWorkTrial):
 class SpecificStressWorkTrial(ImplicitStressWorkTrial):
     """Assemble viscous and capillary loads per liquid density before face operations."""
 
-    def __init__(self, *args, interface_traction=False, **kwargs):
+    def __init__(self, *args, interface_traction=False, fourth_order_jump=False, smooth_jump=False, **kwargs):
+        self.smooth_jump = smooth_jump
+        self.fourth_order_jump = fourth_order_jump
         self.interface_traction = interface_traction
         super().__init__(*args, normalize_density=True, **kwargs)
         scale = self.props.rho_liquid
@@ -119,7 +123,8 @@ class SpecificStressWorkTrial(ImplicitStressWorkTrial):
         if not self.props.surface_tension or not self.props.sigma:
             return None, None
         if self.interface_traction:
-            self._rt0_jump = vertex_jump(self.alpha, self.dx, self._specific_surface_tension())
+            self._rt0_jump = vertex_jump(self.alpha, self.dx, self._specific_surface_tension(),
+                                         fourth_order=self.fourth_order_jump, smooth_curvature=self.smooth_jump)
         else:
             fu, fv = self._balanced_csf_face_forces(self._specific_surface_tension())
             self._rt0_face_force = (fu.numpy(), fv.numpy())
@@ -184,6 +189,14 @@ RT0_PRESSURE_TRIALS = {
 }
 
 
+def with_jump_curvature(factory, formulation, fourth_order_jump, smooth_jump=False):
+    if not (fourth_order_jump or smooth_jump):
+        return factory
+    if formulation != "rt0_matched_specific_jump":
+        raise ValueError("jump curvature requires rt0_matched_specific_jump")
+    return partial(factory, fourth_order_jump=fourth_order_jump, smooth_jump=smooth_jump)
+
+
 def with_pressure_refinement(factory, formulation, refinement):
     """Apply an explicit RT0 pressure resolution without changing the transport grid."""
     if refinement is None:
@@ -197,7 +210,7 @@ def with_pressure_refinement(factory, formulation, refinement):
 
 def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None, planar_viscous_stress=False,
                            canonical_material_units=False, formulation="rt0_specific_clock", transport_reconstruction="youngs",
-                           pressure_refinement=None):
+                           pressure_refinement=None, fourth_order_jump=False, smooth_jump=False, parent_viscosity=False, pressure_aligned_stress=False):
     """Construct the verified CPU Hysing configuration in SI or supplied computational units.
 
     pressure_refinement sets the number of RT0 pressure subcells per transport
@@ -217,21 +230,29 @@ def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None,
     momentum, implicit viscous work and liquid-specific timestep coefficients.
     rt0_matched_specific_jump integrates the reconstructed liquid-specific capillary
     pressure jump against the PLIC interface on that same pressure grid.
+    Set fourth_order_jump to differentiate five cell-average heights on
+    consistent graphs while retaining the existing fallback elsewhere.
     """
     relative = formulation in SPECIFIC_CLOCK_MODELS
     if not relative and formulation not in RT0_PRESSURE_TRIALS:
         raise ValueError(f"unknown Hysing RT0 formulation {formulation!r}")
+    if pressure_aligned_stress:
+        planar_viscous_stress = True
     if not relative and (canonical_material_units or planar_viscous_stress):
         raise ValueError("canonical material units and planar viscous stress require rt0_specific_clock, rt0_matched_specific_clock or rt0_matched_specific_jump")
+    if parent_viscosity and (not relative or planar_viscous_stress):
+        raise ValueError("parent viscosity requires the mixture viscous stress")
     factory = SpecificClockTrial if relative else RT0_PRESSURE_TRIALS[formulation]
     if canonical_material_units:
         factory = partial(CanonicalMaterialTrial, materials_si=hysing_si_materials(case_number),
                           scales=unit_scales or HysingUnitScales(1., 1., 1.))
     if formulation in ("rt0_matched_specific_clock", "rt0_matched_specific_jump"):
         factory = partial(factory, match_transport_normal=True, interface_traction=formulation == "rt0_matched_specific_jump")
+    factory = with_jump_curvature(factory, formulation, fourth_order_jump, smooth_jump)
     factory = with_pressure_refinement(factory, formulation, pressure_refinement)
     return make_hysing_solver(
-        case_number, cells_per_diameter, "plic", solver_type=partial(factory, planar_viscous_stress=planar_viscous_stress),
+        case_number, cells_per_diameter, "plic", solver_type=partial(factory, planar_viscous_stress=planar_viscous_stress, parent_viscosity=parent_viscosity,
+                                                                           pressure_aligned_stress=pressure_aligned_stress),
         exact_disc=True, material_momentum=True, relative_material_momentum=relative,
         conservative_stress=True, harmonic_vertex=True, curvature="height_parabola",
         unit_scales=unit_scales, reconstruction=transport_reconstruction,
@@ -258,6 +279,10 @@ def main(argv=None):
                         help="method used to reconstruct transported phase fractions")
     parser.add_argument("--formulation", choices=(*SPECIFIC_CLOCK_MODELS, *RT0_PRESSURE_TRIALS),
                         default="rt0_specific_clock", help="select a verified trajectory formulation")
+    parser.add_argument("--pressure-aligned-stress", action="store_true", help="integrate viscous traction using the pressure interface normals")
+    parser.add_argument("--parent-viscosity", action="store_true", help="use parent mixture fractions for subcell viscous stress")
+    parser.add_argument("--smooth-jump", action="store_true", help="exchange curvature conservatively between neighbouring cut cells")
+    parser.add_argument("--fourth-order-jump", action="store_true", help="use five-column height curvature where a consistent interface graph exists")
     parser.add_argument("--pressure-refinement", type=int, help="RT0 pressure subcells per axis within a transport cell")
     parser.add_argument("--planar-viscous-stress", action="store_true", help="reconstruct planar traction viscosities")
     parser.add_argument("--canonical-material-units", action="store_true",
@@ -274,7 +299,8 @@ def main(argv=None):
     solver = make_hysing_rt0_solver(args.case, args.cpd, unit_scales=scales,
                                     planar_viscous_stress=args.planar_viscous_stress,
                                     canonical_material_units=args.canonical_material_units, formulation=args.formulation,
-                                    transport_reconstruction=args.transport_reconstruction, pressure_refinement=args.pressure_refinement)
+                                    transport_reconstruction=args.transport_reconstruction, pressure_refinement=args.pressure_refinement,
+                                    fourth_order_jump=args.fourth_order_jump, smooth_jump=args.smooth_jump, parent_viscosity=args.parent_viscosity, pressure_aligned_stress=args.pressure_aligned_stress)
     samples = compare_hysing_trajectory(solver, reference["cases"][str(args.case)], args.end)
     report = dict(case=args.case, cells_per_diameter=args.cpd, requested_end_s=args.end,
                           unit_scales=vars(scales), source=reference["source"],
@@ -282,6 +308,14 @@ def main(argv=None):
                           accepted_steps=len(solver.history),
                           solver_time_s=solver.time * (scales.length_m / scales.velocity_m_s),
                           samples=samples)
+    if args.pressure_aligned_stress:
+        report["pressure_aligned_stress"] = True
+    if args.parent_viscosity:
+        report["parent_viscosity"] = True
+    if args.smooth_jump:
+        report["smooth_jump"] = True
+    if args.fourth_order_jump:
+        report["fourth_order_jump"] = True
     if args.pressure_refinement is not None:
         report["pressure_refinement"] = solver.refinement
     if args.formulation != "rt0_specific_clock":
