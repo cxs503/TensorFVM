@@ -55,7 +55,7 @@ def phase_pressure_residuals(error, alpha_si, alpha_converted, dx, dy):
 
 
 def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_unit=1., velocity_unit=1.,
-        face_curvature="height_parabola", canonical_material_units=False, case=2, pressure_gauge=False, pressure_regions=False, complementary_split_flux=False, direct_phase_flux=False, stable_step_fraction=1.):
+        face_curvature="height_parabola", canonical_material_units=False, case=2, pressure_gauge=False, pressure_regions=False, complementary_split_flux=False, direct_phase_flux=False, stable_step_fraction=1., viscous_bound_iterations=0):
     if not 0. < stable_step_fraction <= 1.:
         raise ValueError("stable step fraction must lie in (0, 1]")
     if case not in (1, 2):
@@ -70,15 +70,15 @@ def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_un
         time_unit = scale.length_m / scale.velocity_m_s
         end = duration / time_unit
         if model == "rt0_capillary":
-            solver = make_hysing_rt0_solver(case, cells, unit_scales=scale, formulation=model,
+            solver = make_hysing_rt0_solver(case, cells, unit_scales=scale, formulation=model, viscous_bound_iterations=viscous_bound_iterations,
                                              face_curvature=face_curvature, canonical_material_units=canonical_material_units,
                                              complementary_split_flux=complementary_split_flux, direct_phase_flux=direct_phase_flux)
         elif model in ("rt0_specific_clock", "rt0_planar_stokes"):
-            solver = make_hysing_rt0_solver(case, cells, unit_scales=scale, planar_viscous_stress=model=="rt0_planar_stokes",
+            solver = make_hysing_rt0_solver(case, cells, unit_scales=scale, viscous_bound_iterations=viscous_bound_iterations, planar_viscous_stress=model=="rt0_planar_stokes",
                                              complementary_split_flux=complementary_split_flux, direct_phase_flux=direct_phase_flux)
         else:
             solver = make_hysing_solver(
-                case, cells, "plic", solver_type=trial_solver(model), exact_disc=True,
+                case, cells, "plic", solver_type=trial_solver(model), exact_disc=True, viscous_bound_iterations=viscous_bound_iterations,
                 material_momentum=True, relative_material_momentum=True, conservative_stress=True,
                 complementary_split_flux=complementary_split_flux, direct_phase_flux=direct_phase_flux,
                 harmonic_vertex=True, curvature="height_parabola", unit_scales=scale,
@@ -105,6 +105,8 @@ def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_un
         final_pressure_difference_Pa=(si.p - (density_unit * velocity_unit**2) * converted.p).abs().max().item(),
     )
 
+    if viscous_bound_iterations:
+        result["viscous_bound_iterations"] = viscous_bound_iterations
     if stable_step_fraction != 1.:
         result["stable_step_fraction"] = stable_step_fraction
     if pressure_gauge or pressure_regions:
@@ -131,6 +133,8 @@ def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_un
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--viscous-bound-iterations", type=int, default=0,
+                        help="positive diagonal rescalings of the explicit viscous step bound")
     parser.add_argument("--stable-step-fraction", type=float, default=1.,
                         help="multiply each trajectory's own stable step before truncating at its endpoint")
     parser.add_argument("--case", type=int, choices=(1,2), default=2)
@@ -155,13 +159,15 @@ if __name__ == "__main__":
     result = run(args.cells, args.duration, args.density_unit, args.model, length_unit=args.length_unit,
                  velocity_unit=args.velocity_unit, face_curvature=args.face_curvature,
                  canonical_material_units=args.canonical_material_units, case=args.case, pressure_gauge=args.pressure_gauge,
-                 pressure_regions=args.pressure_regions, complementary_split_flux=args.complementary_split_flux, direct_phase_flux=args.direct_phase_flux, stable_step_fraction=args.stable_step_fraction)
+                 pressure_regions=args.pressure_regions, complementary_split_flux=args.complementary_split_flux, direct_phase_flux=args.direct_phase_flux, stable_step_fraction=args.stable_step_fraction,
+                 viscous_bound_iterations=args.viscous_bound_iterations)
     if args.check_against:
         archive = json.loads(args.check_against.read_text())
         keys = ("model", "duration_s", "density_unit_kg_m3", "cells_per_diameter")
         rows = [row for row in archive if all(row[k] == result[k] for k in keys)
                 and ("pressure_regions" in row) == args.pressure_regions
                 and ("pressure_gauge" in row) == args.pressure_gauge
+                and row.get("viscous_bound_iterations", 0) == args.viscous_bound_iterations
                 and row.get("stable_step_fraction", 1.) == args.stable_step_fraction
                 and row.get("direct_phase_flux", False) == args.direct_phase_flux
                 and row.get("complementary_split_flux", False) == args.complementary_split_flux
