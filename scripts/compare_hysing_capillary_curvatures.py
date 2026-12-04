@@ -8,11 +8,14 @@ from scripts.compare_hysing_skirt_coverage import measure as skirt_coverage
 from scripts.verify_hysing_trajectory_spread import measure as trajectory_spread
 
 
-def measure(reference, archive):
+CURVATURES = ("height_parabola", "height_circular", "height_circular_extended")
+
+
+def measure(reference, archive, *, cells=(8, 16), curvatures=CURVATURES):
     paths = []
     histories = []
-    for n in (8, 16):
-        for kind in ("height_parabola", "height_circular", "height_circular_extended"):
+    for n in cells:
+        for kind in curvatures:
             suffix = "" if kind == "height_parabola" else f"_{kind}"
             path = archive / f"rt0_capillary{suffix}_history_{n}.json"
             record = json.loads(path.read_bytes())
@@ -40,9 +43,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("reference", type=Path)
     parser.add_argument("archive", type=Path)
+    parser.add_argument("--cells", nargs="+", type=int, default=(8, 16))
+    parser.add_argument("--curvatures", nargs="+", choices=CURVATURES, default=CURVATURES)
     parser.add_argument("--check-against", type=Path)
     args = parser.parse_args()
-    result = measure(args.reference, args.archive)
+    result = measure(args.reference, args.archive, cells=args.cells, curvatures=args.curvatures)
     if args.check_against:
         compare(result, json.loads(args.check_against.read_text()))
     print(json.dumps(result, indent=2, allow_nan=False))
