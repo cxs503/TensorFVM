@@ -1,0 +1,176 @@
+{
+  "edges_s": [
+    0.01,
+    0.75,
+    1.5,
+    2.25,
+    3.0
+  ],
+  "reference_hashes": {
+    "TP2D": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "FreeLIFE": {
+      "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+      "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+    },
+    "MooNMD": {
+      "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+      "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+    }
+  },
+  "references": {
+    "TP2D": {
+      "windows": [
+        {
+          "centroid_displacement_mm": 125.93460004095847,
+          "integrated_speed_mm": 126.97463660936536,
+          "centroid_minus_integral_mm": -1.0400365684068902
+        },
+        {
+          "centroid_displacement_mm": 175.4319999999999,
+          "integrated_speed_mm": 176.76527433599998,
+          "centroid_minus_integral_mm": -1.3332743360000734
+        },
+        {
+          "centroid_displacement_mm": 174.12199999999999,
+          "integrated_speed_mm": 176.42717821,
+          "centroid_minus_integral_mm": -2.305178210000008
+        },
+        {
+          "centroid_displacement_mm": 162.51300000000015,
+          "integrated_speed_mm": 164.95293061499999,
+          "centroid_minus_integral_mm": -2.439930614999838
+        }
+      ],
+      "total": {
+        "centroid_displacement_mm": 638.0016000409585,
+        "integrated_speed_mm": 645.1200197703653,
+        "centroid_minus_integral_mm": -7.11841972940681
+      }
+    },
+    "FreeLIFE": {
+      "windows": [
+        {
+          "centroid_displacement_mm": 124.32585399999996,
+          "integrated_speed_mm": 126.17110899375,
+          "centroid_minus_integral_mm": -1.8452549937500322
+        },
+        {
+          "centroid_displacement_mm": 173.31399000000002,
+          "integrated_speed_mm": 175.412149828125,
+          "centroid_minus_integral_mm": -2.0981598281249774
+        },
+        {
+          "centroid_displacement_mm": 171.83630000000005,
+          "integrated_speed_mm": 175.23528459375,
+          "centroid_minus_integral_mm": -3.398984593749958
+        },
+        {
+          "centroid_displacement_mm": 155.38371000000006,
+          "integrated_speed_mm": 158.351390359375,
+          "centroid_minus_integral_mm": -2.967680359374924
+        }
+      ],
+      "total": {
+        "centroid_displacement_mm": 624.859854,
+        "integrated_speed_mm": 635.169933775,
+        "centroid_minus_integral_mm": -10.310079774999963
+      }
+    },
+    "MooNMD": {
+      "windows": [
+        {
+          "centroid_displacement_mm": 125.96466637464344,
+          "integrated_speed_mm": 126.0143627393852,
+          "centroid_minus_integral_mm": -0.04969636474176298
+        },
+        {
+          "centroid_displacement_mm": 174.73079306908923,
+          "integrated_speed_mm": 174.75714973869356,
+          "centroid_minus_integral_mm": -0.02635666960432559
+        },
+        {
+          "centroid_displacement_mm": 173.72271916452186,
+          "integrated_speed_mm": 173.68391566160463,
+          "centroid_minus_integral_mm": 0.03880350291723289
+        },
+        {
+          "centroid_displacement_mm": 163.24956689764403,
+          "integrated_speed_mm": 162.944405111858,
+          "centroid_minus_integral_mm": 0.3051617857860265
+        }
+      ],
+      "total": {
+        "centroid_displacement_mm": 637.6677455058984,
+        "integrated_speed_mm": 637.3998332515413,
+        "centroid_minus_integral_mm": 0.2679122543571566
+      }
+    }
+  },
+  "runs": [
+    {
+      "cells": 8,
+      "method": "lvira_l1",
+      "windows": [
+        {
+          "centroid_displacement_mm": 129.14156906702192,
+          "integrated_speed_mm": 130.00255505445136,
+          "centroid_minus_integral_mm": -0.8609859874294443
+        },
+        {
+          "centroid_displacement_mm": 170.5532906249395,
+          "integrated_speed_mm": 169.46159781776893,
+          "centroid_minus_integral_mm": 1.091692807170574
+        },
+        {
+          "centroid_displacement_mm": 177.57827904704249,
+          "integrated_speed_mm": 170.17120641629086,
+          "centroid_minus_integral_mm": 7.407072630751628
+        },
+        {
+          "centroid_displacement_mm": 157.77787721199854,
+          "integrated_speed_mm": 157.92464874791474,
+          "centroid_minus_integral_mm": -0.1467715359162014
+        }
+      ],
+      "total": {
+        "centroid_displacement_mm": 635.0510159510023,
+        "integrated_speed_mm": 627.5600080364259,
+        "centroid_minus_integral_mm": 7.491007914576471
+      }
+    },
+    {
+      "cells": 8,
+      "method": "lvira_l1",
+      "windows": [
+        {
+          "centroid_displacement_mm": 129.14844066805765,
+          "integrated_speed_mm": 129.94479526228383,
+          "centroid_minus_integral_mm": -0.7963545942261874
+        },
+        {
+          "centroid_displacement_mm": 170.58879641553736,
+          "integrated_speed_mm": 169.53558423606052,
+          "centroid_minus_integral_mm": 1.0532121794768443
+        },
+        {
+          "centroid_displacement_mm": 177.01279704614782,
+          "integrated_speed_mm": 169.7423825027865,
+          "centroid_minus_integral_mm": 7.270414543361312
+        },
+        {
+          "centroid_displacement_mm": 156.21116991410202,
+          "integrated_speed_mm": 157.15955329872716,
+          "centroid_minus_integral_mm": -0.9483833846251457
+        }
+      ],
+      "total": {
+        "centroid_displacement_mm": 632.9612040438448,
+        "integrated_speed_mm": 626.382315299858,
+        "centroid_minus_integral_mm": 6.578888743986795
+      }
+    }
+  ]
+}

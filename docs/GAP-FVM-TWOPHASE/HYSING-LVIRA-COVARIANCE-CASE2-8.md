@@ -34,3 +34,5 @@ python scripts/verify_rt0_independent_clocks.py "${args[@]}" --duration 3 --cano
 [量化误差与运行条件](artifacts/leg_hysing/case2_lvira_covariance_case2_8.json) · [初版完整气泡轨迹](HYSING-LVIRA-ABSOLUTE-CASE2-8.md)
 
 [修正后的完整 SI 轨迹](artifacts/leg_hysing/case2_lvira_covariance_history_8.json)
+
+[气泡重心走了多远？用速度积分核对 Hysing 的位移](HYSING-LVIRA-CENTROID-DISPLACEMENT-8.md)
