@@ -1,0 +1,78 @@
+[
+  {
+    "stress_normal": "refit",
+    "steps": 743,
+    "cells": 8,
+    "model": "rt0_matched_specific_clock",
+    "speed_mm_s": {
+      "pooled_rms": 13.227672407052054,
+      "reference_rms_floor": 2.2408506571284508,
+      "solver_to_mean_rms": 13.036483637880782
+    },
+    "skirt_cm2": {
+      "simulated": 1.32561785622561e-11,
+      "mean_difference": 31.996570230097177,
+      "unconstrained_floor": 27.861582630573853,
+      "fixed_area_floor": 31.996570230079666,
+      "extra_due_to_area": 4.134987599505812,
+      "excess_at_fixed_area": 1.7512033489985868e-11
+    }
+  },
+  {
+    "stress_normal": "inherited",
+    "steps": 744,
+    "cells": 8,
+    "model": "rt0_matched_specific_clock",
+    "speed_mm_s": {
+      "pooled_rms": 12.86619062167589,
+      "reference_rms_floor": 2.2408506571284508,
+      "solver_to_mean_rms": 12.669548115293917
+    },
+    "skirt_cm2": {
+      "simulated": 1.2296298238882269e-11,
+      "mean_difference": 31.996570230096257,
+      "unconstrained_floor": 27.861582630573853,
+      "fixed_area_floor": 31.996570230079985,
+      "extra_due_to_area": 4.1349875995061325,
+      "excess_at_fixed_area": 1.627170620466245e-11
+    }
+  },
+  {
+    "stress_normal": "refit",
+    "steps": 2967,
+    "cells": 16,
+    "model": "rt0_matched_specific_clock",
+    "speed_mm_s": {
+      "pooled_rms": 13.344165394952945,
+      "reference_rms_floor": 2.2408506571284508,
+      "solver_to_mean_rms": 13.154669833192571
+    },
+    "skirt_cm2": {
+      "simulated": 2.3505097191581195,
+      "mean_difference": 34.34707994924199,
+      "unconstrained_floor": 27.861582630573853,
+      "fixed_area_floor": 31.21306699036472,
+      "extra_due_to_area": 3.3514843597908657,
+      "excess_at_fixed_area": 3.134012958877271
+    }
+  },
+  {
+    "stress_normal": "inherited",
+    "steps": 2966,
+    "cells": 16,
+    "model": "rt0_matched_specific_clock",
+    "speed_mm_s": {
+      "pooled_rms": 13.077193648766567,
+      "reference_rms_floor": 2.2408506571284508,
+      "solver_to_mean_rms": 12.883772043147442
+    },
+    "skirt_cm2": {
+      "simulated": 0.026360627512865324,
+      "mean_difference": 32.022930857596805,
+      "unconstrained_floor": 27.861582630573853,
+      "fixed_area_floor": 31.98778335424646,
+      "extra_due_to_area": 4.126200723672609,
+      "excess_at_fixed_area": 0.03514750335034157
+    }
+  }
+]
