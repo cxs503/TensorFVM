@@ -11,7 +11,7 @@ import torch
 
 from .planar_pressure import PlanarProjectionResult
 from .rt0_velocity_state import RefinedVelocityState, prolong_velocity
-from .vof_plic import cut_area, cut_centered_moments, reconstruct
+from .vof_plic import cut_area, cut_centered_moments, plane_constant, reconstruct
 
 
 @dataclass
@@ -82,7 +82,7 @@ def _subdivide(alpha, normal, cut, u, v, refinement, previous_velocity=None):
 
 def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_acceleration=(0., 0.), refinement=1,
                          face_force_density=None, dynamic_viscosities=None, no_slip_lids=True, interface_pressure_jump=None,
-                         planar_viscous_stress=False, parent_viscosity=False, retain_subfaces=False,
+                         planar_viscous_stress=False, parent_viscosity=False, pressure_aligned_stress=False, retain_subfaces=False,
                          previous_velocity=None, retain_refined_velocity=False, pressure_reconstruction="elvira"):
     """Project MAC velocities in the consistent RT0 kinetic energy on a square-cell grid.
 
@@ -108,6 +108,7 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
     Supplying dynamic_viscosities=(gas, liquid) advances backward-Euler
     Newtonian stress simultaneously with pressure. Tangential side traction
     vanishes. Horizontal lids are no-slip by default or free-slip on request.
+    pressure_aligned_stress integrates the planar stress using the pressure PLIC normals.
     parent_viscosity uses the parent liquid fraction for viscosity on each subcell.
     Inertia and pressure always use the resolved subcell moments.
     planar_viscous_stress reconstructs normal and shear viscosities from PLIC
@@ -131,6 +132,8 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
     if not np.isfinite([dt, spacing]).all() or min(dt, spacing) <= 0.:
         raise ValueError("time step and spacing must be positive and finite")
 
+    if pressure_aligned_stress:
+        planar_viscous_stress = True
     if parent_viscosity and (dynamic_viscosities is None or planar_viscous_stress):
         raise ValueError("parent viscosity requires the mixture viscous stress")
     if planar_viscous_stress and dynamic_viscosities is None:
@@ -198,8 +201,13 @@ def project_rt0_velocity(u, v, dt, spacing, liquid_fraction, densities, *, body_
         viscous_alpha = alpha
         if parent_viscosity and refinement > 1:
             viscous_alpha = parent_alpha.repeat_interleave(refinement, dim=0).repeat_interleave(refinement, dim=1)
+        stress_plane = None
+        if pressure_aligned_stress:
+            # Match the pressure moments: child cells keep the parent normal,
+            # and the child fraction fixes the cut in child coordinates.
+            stress_plane = (normal, cut if refinement == 1 else plane_constant(alpha, normal))
         operator = mass + dt * viscous_stiffness(viscous_alpha, viscosity / rho.max(), spacing, no_slip_lids,
-                                                planar=planar_viscous_stress)
+                                                planar=planar_viscous_stress, plane=stress_plane)
     potential = spsolve((curl.T @ (operator @ curl)).tocsc(), curl.T @ momentum)
     corrected = curl @ potential
     u_new, v_new = np.zeros_like(u), np.zeros_like(v)

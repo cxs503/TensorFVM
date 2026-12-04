@@ -12,7 +12,7 @@ from tensorfvm.rt0_stress import viscous_stiffness
 from tensorfvm.vof_plic import cut_area
 
 
-def layer(n, angle, offset, ratio, planar, *, viscosity_parent_ratio=1):
+def layer(n, angle, offset, ratio, planar, *, viscosity_parent_ratio=1, pressure_geometry=None, inherit_geometry=False):
     h=1./n
     normal_x, normal_y=math.cos(math.radians(angle)),math.sin(math.radians(angle))
     y,x=np.indices((n+1,n+1))*h-.5
@@ -32,7 +32,21 @@ def layer(n, angle, offset, ratio, planar, *, viscosity_parent_ratio=1):
         # independently of the production fine-grid PLIC reconstruction.
         parent = 1.-cut_area(r*h*normal_x,r*h*normal_y,torch.tensor(-d[:-1:r,:-1:r]))
         phase = parent.repeat_interleave(r,dim=0).repeat_interleave(r,dim=1)
-    k=viscous_stiffness(phase,(1.,ratio),h,True,planar=planar)
+    plane = None
+    if pressure_geometry is not None:
+        from tensorfvm.rt0_pressure import _subdivide
+        from tensorfvm.vof_plic import reconstruct, plane_constant
+
+        if n % 2 or viscosity_parent_ratio != 1:
+            raise ValueError("use an even, resolved stress grid for the 2x2 geometry comparison")
+        parent = 1.-cut_area(2*h*normal_x,2*h*normal_y,torch.tensor(-d[:-1:2,:-1:2]))
+        normal, cut = reconstruct(parent, method=pressure_geometry, plane_tolerance=0.)
+        zeros_u = np.zeros((n//2,n//2+1))
+        zeros_v = np.zeros((n//2+1,n//2))
+        phase, child_normal, _, _ = _subdivide(parent,normal,cut,zeros_u,zeros_v,2)
+        if inherit_geometry:
+            plane = (child_normal, plane_constant(phase,child_normal))
+    k=viscous_stiffness(phase,(1.,ratio),h,True,planar=planar,plane=plane)
     residual=k@z
     rx=residual[:n*(n-1)].reshape(n,n-1)[3:-3,3:-3]
     ry=residual[n*(n-1):].reshape(n-1,n)[3:-3,3:-3]
