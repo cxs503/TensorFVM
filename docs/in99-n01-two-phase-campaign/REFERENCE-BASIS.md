@@ -36,3 +36,31 @@ python scripts/verify_campaign_reference_basis.py ff-angular/src/assets/files/bu
 diff -u docs/in99-n01-two-phase-campaign/reference_basis.json /tmp/reference.json
 python -m pytest -q tests/test_two_phase_campaign.py
 ```
+
+## 同一台 CPU 重放归档时的求解器
+
+从归档提交和当前提交各自运行两遍同一工况，只使用一个 PyTorch 计算线程。每个提交的两遍结果逐格一致。将原始历史记录作为第三组，分别比较最后四分之一时段的速度和末态相分数。
+
+| 来源 | 速度 / √(gD) | 步数 |
+|---|---:|---:|
+| 原始历史数据 | 0.43480517 | 254 |
+| 归档源码重放 | 0.43511636 | 254 |
+| 当前源码重放 | 0.43297610 | 254 |
+
+| 对比（后者减前者） | 速度差 / √(gD) | 逐格最大绝对差 | 绝对差面积积分 (D²) |
+|---|---:|---:|---:|
+| 历史数据 → 归档源码重放 | 0.0003111905 | 0.45833015 | 0.21605818 |
+| 归档源码重放 → 当前源码重放 | -0.0021402616 | 0.43892027 | 0.21712915 |
+| 历史数据 → 当前源码重放 | -0.0018290711 | 0.51099067 | 0.21871968 |
+
+复算时，两份源码分别在各自的仓库根目录运行下面的命令，避免已安装的其他版本影响导入。保留两个不同的输出目录。输出的 legs 目录中有速度 JSON 和末态相分数 NPY。
+
+```sh
+git worktree add --detach /tmp/eo10-old-src cbc41d0846dc794306badcc244b59b28bf233e0d
+git worktree add --detach /tmp/eo10-new-src ad0d6baf7c61851ada813df57c5c5736fe43161f
+for version in old new; do
+  (cd /tmp/eo10-$version-src && PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m tensorfvm.verification.two_phase_campaign --leg bubble --level 1 --cells 16 --threads 1 --output /tmp/eo10-$version-data)
+done
+```
+
+练习：分别相加两段带符号的速度差，再相加两段场差的最大绝对值。前者应恢复首尾速度差；后者给出首尾最大差的上界，取最大值的格点可能不同。
