@@ -1,0 +1,116 @@
+[
+  {
+    "model": "rt0_capillary",
+    "cells_per_diameter": 8,
+    "duration_s": 3.0,
+    "density_unit_kg_m3": 1000.0,
+    "si_steps": 767,
+    "converted_steps": 767,
+    "first_different_accepted_clock": 2,
+    "peak_equal_index_clock_skew_s": 1.705857677336553e-09,
+    "final_fraction_difference": 3.002963488984989e-08,
+    "final_velocity_difference_m_s": 2.065729276523598e-08,
+    "final_pressure_difference_Pa": 2.0796027513370063e-06,
+    "pressure_gauge": {
+      "offset_Pa": 3.263014858312374e-14,
+      "rms_Pa": 2.3621440018195125e-07,
+      "mean_free_rms_Pa": 2.3621440018194897e-07,
+      "mean_free_max_Pa": 2.0796027187068578e-06,
+      "x_jump_max_Pa": 2.083348022097198e-06,
+      "y_jump_max_Pa": 2.8360288979456527e-06,
+      "gradient_component_max_Pa_m": 4.5376462367130443e-05
+    },
+    "pressure_regions": {
+      "pure_phase_tolerance": 1e-06,
+      "regions": {
+        "gas": {
+          "cells": 34,
+          "squared_error_sum_Pa2": 3.2636664079621713e-13,
+          "squared_error_share": 0.011424128016160695,
+          "rms_Pa": 9.797458265768507e-08
+        },
+        "liquid": {
+          "cells": 412,
+          "squared_error_sum_Pa2": 9.3419011486133e-12,
+          "squared_error_share": 0.32700362505098896,
+          "rms_Pa": 1.5058060084553772e-07
+        },
+        "mixed_or_disagreeing": {
+          "cells": 66,
+          "squared_error_sum_Pa2": 1.889992055148927e-11,
+          "squared_error_share": 0.6615722469328504,
+          "rms_Pa": 5.351284262663704e-07
+        }
+      },
+      "peak_cell_center_m": [
+        0.78125,
+        0.65625
+      ],
+      "peak_signed_centered_Pa": 2.0796027187068578e-06,
+      "peak_alpha_si": 0.08104946194568596,
+      "peak_alpha_converted": 0.08104946356477065
+    },
+    "canonical_material_units": true,
+    "face_curvature": "height_circular_resolved_extension",
+    "length_unit_m": 0.5,
+    "velocity_unit_m_s": 0.7,
+    "converted_endpoint_time_s": 3.0
+  },
+  {
+    "model": "rt0_capillary",
+    "cells_per_diameter": 24,
+    "duration_s": 3.0,
+    "density_unit_kg_m3": 1000.0,
+    "si_steps": 6697,
+    "converted_steps": 6697,
+    "first_different_accepted_clock": 10,
+    "peak_equal_index_clock_skew_s": 2.6955985643617453e-06,
+    "final_fraction_difference": 0.006018627213906835,
+    "final_velocity_difference_m_s": 0.012291222369744136,
+    "final_pressure_difference_Pa": 19.78205920392645,
+    "pressure_gauge": {
+      "offset_Pa": 4.964701489424467e-14,
+      "rms_Pa": 0.6079744751258399,
+      "mean_free_rms_Pa": 0.6079744751258399,
+      "mean_free_max_Pa": 19.7820592039264,
+      "x_jump_max_Pa": 28.73961614705911,
+      "y_jump_max_Pa": 15.925734735606085,
+      "gradient_component_max_Pa_m": 1379.5015750588373
+    },
+    "pressure_regions": {
+      "pure_phase_tolerance": 1e-06,
+      "regions": {
+        "gas": {
+          "cells": 389,
+          "squared_error_sum_Pa2": 0.5945170679888985,
+          "squared_error_share": 0.0003490447932343438,
+          "rms_Pa": 0.039093752845430235
+        },
+        "liquid": {
+          "cells": 4043,
+          "squared_error_sum_Pa2": 1299.9589873918676,
+          "squared_error_share": 0.763214279957046,
+          "rms_Pa": 0.5670390323930108
+        },
+        "mixed_or_disagreeing": {
+          "cells": 176,
+          "squared_error_sum_Pa2": 402.71518630026605,
+          "squared_error_share": 0.23643667524971948,
+          "rms_Pa": 1.5126646910717352
+        }
+      },
+      "peak_cell_center_m": [
+        0.8020833333333333,
+        0.6354166666666666
+      ],
+      "peak_signed_centered_Pa": 19.7820592039264,
+      "peak_alpha_si": 1.0,
+      "peak_alpha_converted": 0.9999999999999991
+    },
+    "canonical_material_units": true,
+    "face_curvature": "height_circular_resolved_extension",
+    "length_unit_m": 0.5,
+    "velocity_unit_m_s": 0.7,
+    "converted_endpoint_time_s": 3.0
+  }
+]
