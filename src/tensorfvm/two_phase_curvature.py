@@ -408,8 +408,27 @@ def _bracket_facet_estimate(fields, source_weight, curvature, estimate, receiver
     return estimate, paired
 
 
+def _limited_graph_increment(curvature, source_weight, normal, axis, forward):
+    """Extrapolate a donor's curvature only across two agreeing, aligned differences."""
+    values = curvature.movedim(axis, 0)
+    supported = (source_weight > 0).movedim(axis, 0)
+    directions = normal.movedim(axis, 0)
+    if not forward:
+        values, supported, directions = (x.flip((0,)) for x in (values, supported, directions))
+    change = torch.zeros_like(values)
+    near = values[2:] - values[1:-1]
+    far = values[1:-1] - values[:-2]
+    aligned = (directions[1:] * directions[:-1]).sum(-1) > 2**-.5
+    valid = supported[2:] & supported[1:-1] & supported[:-2] & aligned[1:] & aligned[:-1]
+    limited = torch.sign(near) * torch.minimum(near.abs(), far.abs())
+    change[2:] = torch.where(valid & (near*far > 0.), limited, 0.)
+    if not forward:
+        change = change.flip((0,))
+    return change.movedim(0, axis)
+
+
 def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=False, fourth_order=False,
-                              variational=False, coverage=None, parabola_fallback=False, bracketed=False, weighted_frame=False, circular_graph=False, extend_circular_graph=False, fitted_donors=False, resolved_donors=False, length_weighted_donors=False, angular_donors=False, include_receiver_facet=False, opposite_donors=False, facet_midpoint=False, integrate_segments=False, projected_average=False, arc_average=False, tangent_force=False):
+                              variational=False, coverage=None, parabola_fallback=False, bracketed=False, weighted_frame=False, circular_graph=False, extend_circular_graph=False, fitted_donors=False, resolved_donors=False, length_weighted_donors=False, angular_donors=False, include_receiver_facet=False, opposite_donors=False, facet_midpoint=False, integrate_segments=False, projected_average=False, arc_average=False, tangent_force=False, limited_extension=False):
     """Use three neighbouring, single-interface heights where a monotone graph exists.
 
     Try the shortest complete, monotone column shared by all three heights.
@@ -421,6 +440,9 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
     circular_graph fits three column means to a circular arc and uses the
     three-column difference wherever the fitted arc cannot span the stencil.
     """
+    if limited_extension and (angular_donors or opposite_donors):
+        raise ValueError("limited donor slopes require the ordinary one-sided donor average")
+    tangent_force = tangent_force or limited_extension
     if sum((projected_average, arc_average, tangent_force)) > 1:
         raise ValueError("choose one curvature averaging measure")
     if projected_average or arc_average or tangent_force:
@@ -546,7 +568,7 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
             aligned = cosine > threshold
             if angular_donors:
                 confidence = ((cosine - threshold) / (1. - threshold)).clamp(0., 1.)
-            for donor, target in ((lo, hi), (hi, lo)):
+            for donor, target, forward in ((lo, hi, True), (hi, lo, False)):
                 if angular_donors:
                     # Retain the local estimate for the unaligned fraction of
                     # each facet. A lone donor thus fades continuously too.
@@ -556,6 +578,8 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
                 else:
                     share = source_weight[donor]*aligned
                     value = result[donor]
+                    if limited_extension:
+                        value = value + _limited_graph_increment(result, source_weight, normal, axis, forward)[donor]
                 total[target] += share
                 moment[target] += share*value
         use = (weight == 0.) & (mixed > 0.) & (total > 0.)

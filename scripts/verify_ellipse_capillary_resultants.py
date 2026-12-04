@@ -55,7 +55,7 @@ def route_errors(exact, force, graph, extended):
     return results
 
 
-def measure(cells, angle, offset, *, force_budget=False, tangent_force=False, routes=False):
+def measure(cells, angle, offset, *, force_budget=False, tangent_force=False, routes=False, limited_extension=False):
     centre = tuple(.5+s/cells for s in offset)
     radii = (.28, .07)
     theta = math.radians(angle)
@@ -69,12 +69,15 @@ def measure(cells, angle, offset, *, force_budget=False, tangent_force=False, ro
     methods = ["projected", "arc"]
     if tangent_force:
         methods.append("tangent_force")
+    if limited_extension:
+        methods.append("limited_extension")
     for method in methods:
         coverage = {} if routes else None
         curvature = adaptive_height_curvature(
             liquid, 1/cells, 1/cells, coverage=coverage, resolved_donors=True, weighted_frame=True,
             facet_midpoint=True, integrate_segments=True, projected_average=method=="projected",
-            arc_average=method=="arc", tangent_force=method=="tangent_force").numpy()
+            arc_average=method=="arc", tangent_force=method=="tangent_force",
+            limited_extension=method=="limited_extension").numpy()
         force = sigma*curvature[:,:,None]*normal
         local = np.linalg.norm(force-exact, axis=2)
         results[method] = dict(relative_vector_l1=float(local.sum()/scale),
@@ -95,7 +98,8 @@ if __name__ == "__main__":
     parser.add_argument("--force-budget", action="store_true", help="resolve the squared vector error along and across the integrated normal")
     parser.add_argument("--tangent-force", action="store_true", help="test the fitted tangent-jump projection")
     parser.add_argument("--routes", action="store_true", help="attribute force errors to the curvature stencil used")
+    parser.add_argument("--limited-extension", action="store_true", help="test slope-limited extrapolation of graph curvature")
     args = parser.parse_args()
-    rows = [measure(n, a, (x,y), force_budget=args.force_budget, tangent_force=args.tangent_force, routes=args.routes) for n in args.cells for a in (0,31)
+    rows = [measure(n, a, (x,y), force_budget=args.force_budget, tangent_force=args.tangent_force, routes=args.routes, limited_extension=args.limited_extension) for n in args.cells for a in (0,31)
             for x in (.125,.625) for y in (.125,.625)]
     print(json.dumps(rows,indent=2,allow_nan=False))
