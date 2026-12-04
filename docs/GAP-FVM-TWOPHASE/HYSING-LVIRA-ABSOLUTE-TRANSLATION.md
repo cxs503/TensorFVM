@@ -34,3 +34,29 @@ python -m pytest -q tests/test_vof_elvira.py
 十八组输入组合运行两次并逐字节核对。单元回归使用独立多边形裁剪检验 14 种方向、三种偏移的平面法向，另检验两个扫掠顺序、镜像对称、加权中位数和平坦最优区间。耦合入口可用 `--transport-reconstruction lvira_l1`。
 
 [逐项误差及外部文件摘要](artifacts/leg_hysing/case2_lvira_absolute_translation.json) · [三组外部轮廓](https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2)
+
+## 每直径 64 格的加密复算
+
+保持相同物理位移和 Courant 数，改用 32 次交替扫掠。下表的比值为 64 格误差除以同参考、同方法的 32 格误差，均取平移后裙部气量的逐格绝对差之和。比值越小，表示本次加密带来的误差下降越多。不同参考的裙部细丝与卫星滴会改变离散难度。
+
+| 参考 | 界面重构 | 64 格裙部误差 (cm²) | 64/32 误差比 | 64 格全泡误差 (cm²) |
+|---|---|---:|---:|---:|
+| TP2D | elvira_l1 | 1.51891 | 0.27812 | 3.25592 |
+| TP2D | lvira | 1.51673 | 0.25743 | 3.87386 |
+| TP2D | lvira_l1 | 1.69103 | 0.29066 | 3.45851 |
+| FreeLIFE | elvira_l1 | 12.31743 | 0.70428 | 14.72828 |
+| FreeLIFE | lvira | 13.26811 | 0.62945 | 15.70950 |
+| FreeLIFE | lvira_l1 | 12.84148 | 0.95788 | 15.23591 |
+| MooNMD | elvira_l1 | 12.38031 | 0.66833 | 24.56580 |
+| MooNMD | lvira | 9.83316 | 0.51138 | 21.94447 |
+| MooNMD | lvira_l1 | 12.46235 | 0.81101 | 24.87598 |
+
+沿用上节的环境、参考目录与 d 变量：
+
+```bash
+python scripts/verify_hysing_reference_translation.py ff-angular/src/assets/files/bubble2 --grids 64 --methods elvira_l1 lvira lvira_l1 --check-against "$d/case2_lvira_absolute_translation_64.json"
+```
+
+独立运行两次所得 JSON 逐字节一致。目标轮廓按单元精确积分，并与整数网格平移的初始气量再作一次独立核对。
+
+[64 格九组原始误差与参考摘要](artifacts/leg_hysing/case2_lvira_absolute_translation_64.json)
