@@ -89,7 +89,7 @@ def rise_speed_budget(alpha_si, v_si, alpha_converted, v_converted):
 
 
 def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_unit=1., velocity_unit=1.,
-        face_curvature="height_parabola", canonical_material_units=False, case=2, rise_budget=False, pressure_gauge=False, pressure_regions=False, wall_load=False, complementary_split_flux=False, direct_phase_flux=False, stable_step_fraction=1., viscous_bound_iterations=0, si_step_estimator=False, transport_reconstruction="youngs"):
+        face_curvature="height_parabola", canonical_material_units=False, case=2, rise_budget=False, pressure_gauge=False, pressure_regions=False, wall_load=False, complementary_split_flux=False, direct_phase_flux=False, stable_step_fraction=1., viscous_bound_iterations=0, si_step_estimator=False, step_significand_bits=None, transport_reconstruction="youngs"):
     if not 0. < stable_step_fraction <= 1.:
         raise ValueError("stable step fraction must lie in (0, 1]")
     if case not in (1, 2):
@@ -103,12 +103,15 @@ def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_un
     if si_step_estimator and (not canonical_material_units or model != "rt0_capillary"):
         raise ValueError("SI step estimation requires rt0_capillary with canonical material units")
 
+    if step_significand_bits is not None and model != "rt0_capillary":
+        raise ValueError("physical step rounding requires rt0_capillary")
+
     def solve(scale):
         time_unit = scale.length_m / scale.velocity_m_s
         end = duration / time_unit
         if model == "rt0_capillary":
             solver = make_hysing_rt0_solver(case, cells, unit_scales=scale, transport_reconstruction=transport_reconstruction, formulation=model, viscous_bound_iterations=viscous_bound_iterations,
-                                             si_step_estimator=si_step_estimator,
+                                             si_step_estimator=si_step_estimator, step_significand_bits=step_significand_bits,
                                              face_curvature=face_curvature, canonical_material_units=canonical_material_units,
                                              complementary_split_flux=complementary_split_flux, direct_phase_flux=direct_phase_flux)
         elif model in ("rt0_specific_clock", "rt0_planar_stokes"):
@@ -145,6 +148,8 @@ def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_un
 
     if transport_reconstruction != "youngs":
         result["transport_reconstruction"] = transport_reconstruction
+    if step_significand_bits is not None:
+        result["step_significand_bits"] = step_significand_bits
     if si_step_estimator:
         result["si_step_estimator"] = True
     if viscous_bound_iterations:
@@ -188,6 +193,7 @@ def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_un
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--transport-reconstruction", choices=("youngs", "elvira", "lvira", "elvira_l1", "lvira_l1"), default="youngs")
+    parser.add_argument("--step-significand-bits", type=int)
     parser.add_argument("--si-step-estimator", action="store_true")
     parser.add_argument("--viscous-bound-iterations", type=int, default=0,
                         help="positive diagonal rescalings of the explicit viscous step bound")
@@ -218,7 +224,7 @@ if __name__ == "__main__":
                  velocity_unit=args.velocity_unit, face_curvature=args.face_curvature,
                  canonical_material_units=args.canonical_material_units, case=args.case, rise_budget=args.rise_speed_budget, pressure_gauge=args.pressure_gauge,
                  pressure_regions=args.pressure_regions, wall_load=args.wall_load, complementary_split_flux=args.complementary_split_flux, direct_phase_flux=args.direct_phase_flux, stable_step_fraction=args.stable_step_fraction,
-                 viscous_bound_iterations=args.viscous_bound_iterations, si_step_estimator=args.si_step_estimator,
+                 viscous_bound_iterations=args.viscous_bound_iterations, si_step_estimator=args.si_step_estimator, step_significand_bits=args.step_significand_bits,
                  transport_reconstruction=args.transport_reconstruction)
     if args.check_against:
         archive = json.loads(args.check_against.read_text())
@@ -228,6 +234,7 @@ if __name__ == "__main__":
                 and ("pressure_regions" in row) == args.pressure_regions
                 and ("wall_pressure_load" in row) == args.wall_load
                 and ("pressure_gauge" in row) == args.pressure_gauge
+                and row.get("step_significand_bits") == args.step_significand_bits
                 and row.get("si_step_estimator", False) == args.si_step_estimator
                 and row.get("viscous_bound_iterations", 0) == args.viscous_bound_iterations
                 and row.get("stable_step_fraction", 1.) == args.stable_step_fraction

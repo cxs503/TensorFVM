@@ -40,3 +40,5 @@ python scripts/verify_rt0_independent_clocks.py "${args[@]}" --duration 3 --cano
 [每直径 8 格时，让两套单位走同一个物理时间步会怎样？](HYSING-LVIRA-COMMON-CLOCK-8.md)
 
 [加密到每直径 16 格后，修正的绝对残差 LVIRA 能复现哪些物理量？](HYSING-LVIRA-COVARIANCE-CASE2-16.md)
+
+[向下取整稳定步长，每直径 8 格的两套单位能否独立复现气泡轨迹？](HYSING-PHYSICAL-STEP-BINS-8.md)

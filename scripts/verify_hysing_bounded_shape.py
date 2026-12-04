@@ -7,17 +7,24 @@ from pathlib import Path
 from scripts.check_hysing_centroid_feedback import compare
 from scripts.verify_hysing_moving_pressure import trial_solver
 from scripts.verify_hysing_pressure_link_history import run
-from tensorfvm.twophase_gap.hysing_rt0 import with_jump_curvature, with_pressure_refinement
+from tensorfvm.twophase_gap.hysing_rt0 import CanonicalCapillaryWorkTrial, with_jump_curvature, with_pressure_refinement
+from tensorfvm.twophase_gap.hysing_standard import HysingUnitScales, hysing_si_materials
 
 
 def measure(directory, cells, model, *, case=2, relative_momentum=False, transport_reconstruction="youngs", observation_reconstruction=None, raw_contours=False,
-            compare_shape_reconstructions=False, include_terminal_field=False, complementary_split_flux=False, direct_phase_flux=False, isolated_disk_flux=False, time_refinement=None, pressure_refinement=None,
+            compare_shape_reconstructions=False, include_terminal_field=False, complementary_split_flux=False, direct_phase_flux=False, isolated_disk_flux=False, time_refinement=None, pressure_refinement=None, step_significand_bits=None,
             fourth_order_jump=False, smooth_jump=False, parent_viscosity=False, planar_stress=False, pressure_aligned_stress=False, graph_vertices=False, cubic_graph_vertices=False, face_curvature="height_parabola", viscous_bound_iterations=0):
     if model == "rt0_matched_specific_jump" and face_curvature != "height_parabola":
         raise ValueError("face curvature requires a continuum-surface-force formulation")
     if pressure_refinement is not None and not model.startswith("rt0"):
         raise ValueError("pressure refinement requires an RT0 formulation")
-    factory = with_pressure_refinement(trial_solver(model), model, pressure_refinement)
+    factory = trial_solver(model)
+    if step_significand_bits is not None:
+        if model != "rt0_capillary":
+            raise ValueError("physical step rounding requires the canonical capillary trial")
+        factory = partial(CanonicalCapillaryWorkTrial, materials_si=hysing_si_materials(case),
+                          scales=HysingUnitScales(1., 1., 1.), step_significand_bits=step_significand_bits)
+    factory = with_pressure_refinement(factory, model, pressure_refinement)
     factory = with_jump_curvature(factory, model, fourth_order_jump, smooth_jump, graph_vertices, cubic_graph_vertices)
     if parent_viscosity or planar_stress or pressure_aligned_stress:
         if model not in ("rt0_stokes", "rt0_subcells2_stokes", "rt0_specific_stokes", "rt0_specific_clock",
@@ -32,6 +39,8 @@ def measure(directory, cells, model, *, case=2, relative_momentum=False, transpo
                   observation_reconstruction=observation_reconstruction, raw_contours=raw_contours,
                   compare_shape_reconstructions=compare_shape_reconstructions,
                   include_terminal_field=include_terminal_field, complementary_split_flux=complementary_split_flux, direct_phase_flux=direct_phase_flux, isolated_disk_flux=isolated_disk_flux, time_refinement=time_refinement)
+    if step_significand_bits is not None:
+        history["step_significand_bits"] = step_significand_bits
     if pressure_aligned_stress:
         history["pressure_aligned_stress"] = True
     if planar_stress or pressure_aligned_stress:
@@ -65,6 +74,7 @@ if __name__ == "__main__":
                         help="integrate centroid and vertical velocity over each reconstructed gas polygon")
     parser.add_argument("--compare-shape-reconstructions", action="store_true",
                         help="also integrate the terminal polygon overlap using ELVIRA normals")
+    parser.add_argument("--step-significand-bits", type=int, help="round the stable time step down in physical seconds")
     parser.add_argument("--time-refinement", type=float, nargs=3, metavar=("START", "STOP", "FACTOR"),
                         help="multiply the stable step for accepted starts in [START, STOP), in seconds")
     parser.add_argument("--include-terminal-field", action="store_true",
@@ -89,7 +99,7 @@ if __name__ == "__main__":
                      transport_reconstruction=args.transport_reconstruction, complementary_split_flux=args.complementary_split_flux, direct_phase_flux=args.direct_phase_flux, isolated_disk_flux=args.isolated_disk_flux,
                      observation_reconstruction=args.observation_reconstruction, raw_contours=args.raw_contours,
                      compare_shape_reconstructions=args.compare_shape_reconstructions,
-                     include_terminal_field=args.include_terminal_field, time_refinement=args.time_refinement,
+                     include_terminal_field=args.include_terminal_field, time_refinement=args.time_refinement, step_significand_bits=args.step_significand_bits,
                      pressure_refinement=args.pressure_refinement, fourth_order_jump=args.fourth_order_jump, smooth_jump=args.smooth_jump, graph_vertices=args.graph_vertices, cubic_graph_vertices=args.cubic_graph_vertices, parent_viscosity=args.parent_viscosity, planar_stress=args.planar_viscous_stress,
                      pressure_aligned_stress=args.pressure_aligned_stress, face_curvature=args.face_curvature, viscous_bound_iterations=args.viscous_bound_iterations)
     if args.check_against:
