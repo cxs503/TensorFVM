@@ -28,3 +28,5 @@ d=docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing
 python -m pytest -q tests/test_hysing_peak_sampling.py
 python scripts/compare_hysing_peak_sampling.py "$ref" "$d"/rt0_capillary_resolved_face_history_16.json "$d"/rt0_capillary_resolved_face_elvira_history_16.json "$d"/case2_curvature_resolved_history_24.json "$d"/case2_resolved_elvira_history_24.json "$d"/case2_transport_youngs_history_32.json "$d"/case2_transport_elvira_history_32.json --identify-reconstruction --check-against "$d"/case2_resolved_speed_extrema.json
 ```
+
+[用第一峰的时间差检验第二个速度峰](HYSING-PEAK-CLOCK-TRANSFER.md)
