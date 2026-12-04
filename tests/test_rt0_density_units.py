@@ -51,3 +51,16 @@ def test_independent_clocks_record_case_one_materials():
     assert case1["final_velocity_difference_m_s"] == 0.
     with pytest.raises(ValueError, match="case"):
         run(8, .05, 997., case=3, **params)
+
+
+def test_independent_step_fraction_refines_both_unit_trajectories():
+    import pytest
+
+    opts = dict(model="rt0_capillary", canonical_material_units=True)
+    base = run(8, .02, 1000., **opts)
+    half = run(8, .02, 1000., stable_step_fraction=.5, **opts)
+    assert half["stable_step_fraction"] == .5
+    assert all(half[k] > base[k] for k in ("si_steps", "converted_steps"))
+    for invalid in (0., 1.1, float("nan")):
+        with pytest.raises(ValueError, match="stable step fraction"):
+            run(8, .02, 1000., stable_step_fraction=invalid, **opts)
