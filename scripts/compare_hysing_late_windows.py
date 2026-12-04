@@ -11,17 +11,17 @@ from scripts.verify_hysing_featflow import SOURCE, records
 from tensorfvm.twophase_gap.hysing_gate import compute_terminal_velocity
 
 
-def observe(time, height, speed, duration):
-    start = 3.-duration
-    t = knots(time, start, 3.)
+def observe(time, height, speed, duration, *, end=3.):
+    start = end-duration
+    t = knots(time, start, end)
     samples = np.interp(t, time, speed)
     mean = float(np.sum(np.diff(t)*(samples[:-1]+samples[1:])*.5)/duration)
     # Some published tables extend beyond the benchmark endpoint.
-    end_times = np.r_[time[time < 3.], 3.]
+    end_times = np.r_[time[time < end], end]
     trace = [dict(time=float(x), yc=float(y)) for x,y in
              zip(end_times, np.interp(end_times, time, height), strict=True)]
     centroid = compute_terminal_velocity(trace, window_duration=duration)
-    return dict(start_s=start, end_s=3., centroid_speed_m_s=centroid, gas_speed_m_s=mean,
+    return dict(start_s=start, end_s=end, centroid_speed_m_s=centroid, gas_speed_m_s=mean,
                 centroid_minus_gas_m_s=centroid-mean)
 
 
