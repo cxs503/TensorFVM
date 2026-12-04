@@ -707,3 +707,21 @@ def test_tangent_bracket_reproduces_affine_curvature_on_unequal_donor_offsets():
     donors[2, 4] = 0.
     field, used = _bracket_facet_estimate(fields, donors, values, fallback, receivers, 1., 1.)
     assert not used.any() and torch.equal(field, fallback)
+
+
+def test_weighted_frame_resolved_curvature_reaches_both_mac_face_directions():
+    from tensorfvm.two_phase_curvature import adaptive_height_curvature
+    from tensorfvm.two_phase_vof import balanced_csf_face_forces
+    from tensorfvm.vof_verification.geometry import ellipse_alpha
+
+    n = 32
+    alpha = 1 - ellipse_alpha(n, n, 1., 1., (.487, .493), (.28, .07), math.radians(31))
+    dx = 1 / n
+    kappa = adaptive_height_curvature(alpha, dx, dx, resolved_donors=True, weighted_frame=True)
+    actual = balanced_csf_face_forces(alpha, 1., dx, dx, curvature="height_circular_weighted_frame_extension")
+    for axis, force in zip((1, 0), actual):
+        left = kappa.narrow(axis, 0, n-1)
+        right = kappa.narrow(axis, 1, n-1)
+        torch.testing.assert_close(force, (left+right)*.5*alpha.diff(dim=axis)/dx)
+    baseline = balanced_csf_face_forces(alpha, 1., dx, dx, curvature="height_circular_resolved_extension")
+    assert any((a-b).abs().max().item() > 1e-4 for a, b in zip(actual, baseline))
