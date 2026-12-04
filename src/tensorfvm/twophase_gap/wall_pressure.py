@@ -4,12 +4,14 @@ import math
 import torch
 
 
-def tank_pressure_load(pressure, dx, dy):
+def tank_pressure_load(pressure, dx, dy, *, resolve_walls=False):
     """Return fluid-on-wall pressure force and centre moment per unit depth.
 
     Pressure is in Pa, spacing in m. Reconstruct each face pressure by linear
     extrapolation from its two adjacent cell means. Integrate linearly varying
     tangential profiles with a second-order correction for their first moment.
+    With resolve_walls, return the signed load on each wall after subtracting
+    the spatial mean pressure. All moments use the same tank centre.
     """
     if pressure.ndim != 2 or min(pressure.shape) < 2 or not pressure.is_floating_point():
         raise ValueError("expected a floating pressure grid with at least two rows and columns")
@@ -28,9 +30,24 @@ def tank_pressure_load(pressure, dx, dy):
         slope[1:-1] = .5*(profile[2:]-profile[:-2])
         return step**2*((coordinate*profile).sum()+slope.sum()/12)
 
-    return dict(force_x_N_per_m=(dy*horizontal.sum()).item(),
+    result = dict(force_x_N_per_m=(dy*horizontal.sum()).item(),
                 force_y_N_per_m=(dx*vertical.sum()).item(),
                 moment_about_centre_N=(moment(vertical,dx)-moment(horizontal,dy)).item())
+    if resolve_walls:
+        relative = p - p.mean()
+        left = -(1.5*relative[:,0] - .5*relative[:,1])
+        right = 1.5*relative[:,-1] - .5*relative[:,-2]
+        bottom = -(1.5*relative[0] - .5*relative[1])
+        top = 1.5*relative[-1] - .5*relative[-2]
+        walls = {}
+        for name, profile in (("left",left),("right",right)):
+            walls[name] = dict(force_x_N_per_m=(dy*profile.sum()).item(), force_y_N_per_m=0.,
+                               moment_about_centre_N=-moment(profile,dy).item())
+        for name, profile in (("bottom",bottom),("top",top)):
+            walls[name] = dict(force_x_N_per_m=0., force_y_N_per_m=(dx*profile.sum()).item(),
+                               moment_about_centre_N=moment(profile,dx).item())
+        result["walls_relative_to_mean_pressure"] = walls
+    return result
 
 
 def tank_vertical_momentum(alpha, v, dx, dy, rho_liquid, rho_gas):

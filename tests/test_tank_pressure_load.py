@@ -93,3 +93,23 @@ def test_interior_vertical_forces_cancel_for_stratified_hydrostatic_columns():
     expected_mass=dx*dy*(4.+3.+(8.+9.+2.+1.)/2)
     assert weight==-g*expected_mass
     assert pressure==-weight
+
+
+@pytest.mark.parametrize("nx,ny,gauge", [(2,2,0.),(9,13,42.),(7,4,-2048.)])
+def test_each_wall_recovers_signed_bilinear_load_and_moment(nx,ny,gauge):
+    width,height=1.,2.
+    dx,dy=width/nx,height/ny
+    x=(torch.arange(nx,dtype=torch.float64)+.5)*dx-width/2
+    y=(torch.arange(ny,dtype=torch.float64)[:,None]+.5)*dy-height/2
+    a,b,k=2.,-3.,5.
+    p=gauge+a*x+b*y+k*x*y
+    load=tank_pressure_load(p,dx,dy,resolve_walls=True)
+    walls=load.pop("walls_relative_to_mean_pressure")
+    for side,sign in (("right",1),("left",-1)):
+        assert walls[side]["force_x_N_per_m"]==pytest.approx(a*width*height/2)
+        assert walls[side]["moment_about_centre_N"]==pytest.approx(-sign*(b+sign*k*width/2)*height**3/12)
+    for side,sign in (("top",1),("bottom",-1)):
+        assert walls[side]["force_y_N_per_m"]==pytest.approx(b*width*height/2)
+        assert walls[side]["moment_about_centre_N"]==pytest.approx(sign*(a+sign*k*height/2)*width**3/12)
+    for key,v in load.items():
+        assert sum(w[key] for w in walls.values())==pytest.approx(v)
