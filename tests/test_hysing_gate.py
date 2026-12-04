@@ -2432,3 +2432,15 @@ def test_gas_centroid_height_bounds():
     for invalid in (torch.ones_like(liquid), -liquid, liquid * float('nan')):
         with pytest.raises(ValueError):
             gas_centroid_height_bounds(invalid, 2.)
+
+
+def test_row_adjusted_phase_pressure_recovers_mixed_cells_and_removes_row_offsets():
+    import torch
+    from tensorfvm.twophase_gap.hysing_gate import row_adjusted_phase_pressure
+
+    gas = torch.tensor([[0., .3, 1.], [.1, .7, .2], [1., 1., 1.]], dtype=torch.float64)
+    offsets = torch.tensor([[80.], [-220.], [19.]], dtype=torch.float64)
+    assert row_adjusted_phase_pressure(1.-gas, offsets+7.84*gas) == pytest.approx(7.84)
+    assert row_adjusted_phase_pressure(1.-gas, offsets.expand_as(gas)) == 0.
+    with pytest.raises(ValueError, match="within-row"):
+        row_adjusted_phase_pressure(torch.full_like(gas, .333), 7.84*gas)
