@@ -2418,3 +2418,17 @@ def test_centroid_velocity_window_in_physical_time():
             compute_terminal_velocity(history, window_duration=invalid)
     scaled = [dict(time=r["time"]/2.**48, yc=r["yc"]) for r in history]
     assert compute_terminal_velocity(scaled)/2.**48 == compute_terminal_velocity(history)
+
+
+def test_gas_centroid_height_bounds():
+    import torch
+    from tensorfvm.twophase_gap.hysing_gate import gas_centroid_height_bounds
+
+    # Rows of height 2 with gas filling 1/4 and 1/2 of their respective cells.
+    # Bottom-filled strip centroids are .25, 2.5; top-filled are 1.75, 3.5.
+    liquid = torch.tensor([[.75], [.5]])
+    assert gas_centroid_height_bounds(liquid, 2.) == pytest.approx(((.25+2*2.5)/3, (1.75+2*3.5)/3))
+    assert gas_centroid_height_bounds(torch.zeros_like(liquid), 2.) == (2., 2.)
+    for invalid in (torch.ones_like(liquid), -liquid, liquid * float('nan')):
+        with pytest.raises(ValueError):
+            gas_centroid_height_bounds(invalid, 2.)

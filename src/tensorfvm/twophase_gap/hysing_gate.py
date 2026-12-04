@@ -400,6 +400,29 @@ def interface_bounds(alpha: torch.Tensor, dx: float, dy: float) -> dict:
     return interface_geometry(alpha, dx, dy)["bounds_m"]
 
 
+def gas_centroid_height_bounds(alpha: torch.Tensor, dy: float) -> tuple[float, float]:
+    """Sharp vertical centroid interval for given cell-average liquid fractions.
+
+    Positions are measured from the bottom of a uniform rectangular grid.
+    Each cell may contain an arbitrary gas subset with its prescribed area.
+    """
+    if alpha.ndim != 2 or not np.isfinite(dy) or dy <= 0:
+        raise ValueError("expected a two-dimensional fraction field and positive row height")
+    liquid = alpha.detach().to(dtype=torch.float64)
+    if not torch.isfinite(liquid).all() or ((liquid < 0) | (liquid > 1)).any():
+        raise ValueError("liquid fractions must be finite and within [0, 1]")
+    gas = 1. - liquid
+    volume = gas.sum()
+    if volume == 0:
+        raise ValueError("empty gas has no centroid")
+    rows = torch.arange(alpha.shape[0], dtype=gas.dtype, device=gas.device)[:, None]
+    # Bottom-filled strips attain the minimum. Filling from the top instead
+    # shifts each strip by the local liquid fraction times the row height.
+    lower = (gas * (rows + gas/2)).sum() * dy / volume
+    span = (gas * liquid).sum() * dy / volume
+    return lower.item(), (lower + span).item()
+
+
 def bubble_metrics(alpha: torch.Tensor, dx: float, dy: float, *, vertical_face_velocity=None,
                    compute_circularity: bool = True, subcell_reconstruction: str | None = None,
                    centered_gas_moments: torch.Tensor | None = None,
