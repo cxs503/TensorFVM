@@ -29,3 +29,5 @@ python -m pytest -q tests/test_height_function_curvature.py tests/test_ellipse_c
 [完整结果](artifacts/leg_hysing/ellipse_limited_graph_extension.json) · [邻格外推的误差占比](ELLIPSE-CURVATURE-ROUTE-ERROR.md)
 
 [每直径 8 格的 Hysing 动态算例](HYSING-LIMITED-EXTENSION-8.md)
+
+[每直径 16 格的 Hysing 动态算例](HYSING-LIMITED-EXTENSION-16.md)
