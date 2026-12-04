@@ -1,0 +1,462 @@
+{
+  "cells_per_diameter": 32,
+  "face_curvature": "height_circular_length_extension",
+  "samples": [
+    {
+      "si_time_s": 0.2500701498657001,
+      "converted_time_s": 0.2500701498656217,
+      "si_steps": 964,
+      "converted_steps": 964,
+      "max_pressure_Pa": 2.8524482331704348e-08,
+      "max_fraction": 4.73440675552439e-10,
+      "phase_pressure": {
+        "pure_phase_tolerance": 1e-06,
+        "regions": {
+          "gas": {
+            "cells": 740,
+            "squared_error_sum_Pa2": 3.0316418735717044e-16,
+            "squared_error_share": 0.024837262601481395,
+            "rms_Pa": 6.400635392415713e-10
+          },
+          "liquid": {
+            "cells": 7322,
+            "squared_error_sum_Pa2": 8.677604896824978e-15,
+            "squared_error_share": 0.7109281391486401,
+            "rms_Pa": 1.0886419708655316e-09
+          },
+          "mixed_or_disagreeing": {
+            "cells": 130,
+            "squared_error_sum_Pa2": 3.2252534643368885e-15,
+            "squared_error_share": 0.26423459824987877,
+            "rms_Pa": 4.980927828563739e-09
+          }
+        },
+        "peak_cell_center_m": [
+          0.7578125,
+          0.5390625
+        ],
+        "peak_signed_centered_Pa": -2.852447148323628e-08,
+        "peak_alpha_si": 0.9999999999999983,
+        "peak_alpha_converted": 0.9999999999999997
+      }
+    },
+    {
+      "si_time_s": 0.500255473081047,
+      "converted_time_s": 0.5002554730751982,
+      "si_steps": 1960,
+      "converted_steps": 1960,
+      "max_pressure_Pa": 1.2859675280196825e-07,
+      "max_fraction": 1.5314520762643724e-09,
+      "phase_pressure": {
+        "pure_phase_tolerance": 1e-06,
+        "regions": {
+          "gas": {
+            "cells": 742,
+            "squared_error_sum_Pa2": 1.4537396387960252e-15,
+            "squared_error_share": 0.008583114296527009,
+            "rms_Pa": 1.3997206299984154e-09
+          },
+          "liquid": {
+            "cells": 7324,
+            "squared_error_sum_Pa2": 1.191012021090473e-13,
+            "squared_error_share": 0.7031927886360332,
+            "rms_Pa": 4.0325884755097024e-09
+          },
+          "mixed_or_disagreeing": {
+            "cells": 126,
+            "squared_error_sum_Pa2": 4.881710534050231e-14,
+            "squared_error_share": 0.28822409706743973,
+            "rms_Pa": 1.9683428155995605e-08
+          }
+        },
+        "peak_cell_center_m": [
+          0.2734375,
+          0.6796875
+        ],
+        "peak_signed_centered_Pa": -1.2859687471004508e-07,
+        "peak_alpha_si": 0.7194445437564826,
+        "peak_alpha_converted": 0.7194445448392416
+      }
+    },
+    {
+      "si_time_s": 0.7502280496460034,
+      "converted_time_s": 0.7502280496448576,
+      "si_steps": 2953,
+      "converted_steps": 2953,
+      "max_pressure_Pa": 3.1254359100785223e-07,
+      "max_fraction": 3.886347132997514e-09,
+      "phase_pressure": {
+        "pure_phase_tolerance": 1e-06,
+        "regions": {
+          "gas": {
+            "cells": 738,
+            "squared_error_sum_Pa2": 1.1618124483806257e-14,
+            "squared_error_share": 0.0058239778503151336,
+            "rms_Pa": 3.967709175672848e-09
+          },
+          "liquid": {
+            "cells": 7326,
+            "squared_error_sum_Pa2": 1.6946152449097274e-12,
+            "squared_error_share": 0.8494832074589078,
+            "rms_Pa": 1.5209050340024195e-08
+          },
+          "mixed_or_disagreeing": {
+            "cells": 128,
+            "squared_error_sum_Pa2": 2.8864449285273263e-13,
+            "squared_error_share": 0.14469281469077713,
+            "rms_Pa": 4.748720986130869e-08
+          }
+        },
+        "peak_cell_center_m": [
+          0.2421875,
+          0.4765625
+        ],
+        "peak_signed_centered_Pa": 3.1254356730704705e-07,
+        "peak_alpha_si": 0.9999999999999962,
+        "peak_alpha_converted": 0.9999999999999925
+      }
+    },
+    {
+      "si_time_s": 1.000252089158274,
+      "converted_time_s": 1.0002520891614095,
+      "si_steps": 3938,
+      "converted_steps": 3938,
+      "max_pressure_Pa": 3.732511402176897e-07,
+      "max_fraction": 6.509228822615398e-09,
+      "phase_pressure": {
+        "pure_phase_tolerance": 1e-06,
+        "regions": {
+          "gas": {
+            "cells": 740,
+            "squared_error_sum_Pa2": 1.2558570269493663e-14,
+            "squared_error_share": 0.0034300018446816118,
+            "rms_Pa": 4.119592322635963e-09
+          },
+          "liquid": {
+            "cells": 7314,
+            "squared_error_sum_Pa2": 3.062795676389994e-12,
+            "squared_error_share": 0.8365120068977487,
+            "rms_Pa": 2.0463576278696426e-08
+          },
+          "mixed_or_disagreeing": {
+            "cells": 138,
+            "squared_error_sum_Pa2": 5.860345333396683e-13,
+            "squared_error_share": 0.1600579912575696,
+            "rms_Pa": 6.51661495961362e-08
+          }
+        },
+        "peak_cell_center_m": [
+          0.7734375,
+          0.7578125
+        ],
+        "peak_signed_centered_Pa": 3.7325118851243826e-07,
+        "peak_alpha_si": 0.9999999999999983,
+        "peak_alpha_converted": 0.9999999999999948
+      }
+    },
+    {
+      "si_time_s": 1.2501361623590943,
+      "converted_time_s": 1.2501361623436809,
+      "si_steps": 4920,
+      "converted_steps": 4920,
+      "max_pressure_Pa": 3.373915262727678e-07,
+      "max_fraction": 5.446480710880053e-09,
+      "phase_pressure": {
+        "pure_phase_tolerance": 1e-06,
+        "regions": {
+          "gas": {
+            "cells": 724,
+            "squared_error_sum_Pa2": 1.2552198832707204e-14,
+            "squared_error_share": 0.008497946713255215,
+            "rms_Pa": 4.163807296861454e-09
+          },
+          "liquid": {
+            "cells": 7312,
+            "squared_error_sum_Pa2": 1.103187532677395e-12,
+            "squared_error_share": 0.7468674606230784,
+            "rms_Pa": 1.2283060224283911e-08
+          },
+          "mixed_or_disagreeing": {
+            "cells": 156,
+            "squared_error_sum_Pa2": 3.613463524880609e-13,
+            "squared_error_share": 0.24463459266366655,
+            "rms_Pa": 4.8128191035601626e-08
+          }
+        },
+        "peak_cell_center_m": [
+          0.7734375,
+          0.8046875
+        ],
+        "peak_signed_centered_Pa": 3.37391458388842e-07,
+        "peak_alpha_si": 0.9008411070763194,
+        "peak_alpha_converted": 0.900841106794087
+      }
+    },
+    {
+      "si_time_s": 1.500098273676697,
+      "converted_time_s": 1.5000982735919797,
+      "si_steps": 5903,
+      "converted_steps": 5903,
+      "max_pressure_Pa": 1.1025130959296803e-06,
+      "max_fraction": 7.508476174145073e-09,
+      "phase_pressure": {
+        "pure_phase_tolerance": 1e-06,
+        "regions": {
+          "gas": {
+            "cells": 716,
+            "squared_error_sum_Pa2": 1.1924505891635278e-13,
+            "squared_error_share": 0.0024952657404739525,
+            "rms_Pa": 1.290516866897889e-08
+          },
+          "liquid": {
+            "cells": 7310,
+            "squared_error_sum_Pa2": 4.4097511115098866e-11,
+            "squared_error_share": 0.9227636744501266,
+            "rms_Pa": 7.76691139425154e-08
+          },
+          "mixed_or_disagreeing": {
+            "cells": 166,
+            "squared_error_sum_Pa2": 3.571764696592846e-12,
+            "squared_error_share": 0.07474105980939934,
+            "rms_Pa": 1.4668556438433908e-07
+          }
+        },
+        "peak_cell_center_m": [
+          0.7734375,
+          0.5390625
+        ],
+        "peak_signed_centered_Pa": -1.1025131609964812e-06,
+        "peak_alpha_si": 0.9473702044883086,
+        "peak_alpha_converted": 0.9473702045983613
+      }
+    },
+    {
+      "si_time_s": 1.750072323331621,
+      "converted_time_s": 1.750072323215087,
+      "si_steps": 6892,
+      "converted_steps": 6892,
+      "max_pressure_Pa": 6.281341171643362e-07,
+      "max_fraction": 9.654275379133992e-09,
+      "phase_pressure": {
+        "pure_phase_tolerance": 1e-06,
+        "regions": {
+          "gas": {
+            "cells": 726,
+            "squared_error_sum_Pa2": 2.9534576548341316e-12,
+            "squared_error_share": 0.13673460053246467,
+            "rms_Pa": 6.378184296104236e-08
+          },
+          "liquid": {
+            "cells": 7290,
+            "squared_error_sum_Pa2": 1.6794195824728987e-11,
+            "squared_error_share": 0.777511623909593,
+            "rms_Pa": 4.799719331175986e-08
+          },
+          "mixed_or_disagreeing": {
+            "cells": 176,
+            "squared_error_sum_Pa2": 1.8522754581961083e-12,
+            "squared_error_share": 0.08575377555794232,
+            "rms_Pa": 1.0258797383764946e-07
+          }
+        },
+        "peak_cell_center_m": [
+          0.8203125,
+          0.6015625
+        ],
+        "peak_signed_centered_Pa": 6.281340820861637e-07,
+        "peak_alpha_si": 0.7644858979525597,
+        "peak_alpha_converted": 0.7644859076068351
+      }
+    },
+    {
+      "si_time_s": 2.000043435144037,
+      "converted_time_s": 2.000043435219758,
+      "si_steps": 7878,
+      "converted_steps": 7878,
+      "max_pressure_Pa": 0.001733614663805838,
+      "max_fraction": 1.8499427955898096e-05,
+      "phase_pressure": {
+        "pure_phase_tolerance": 1e-06,
+        "regions": {
+          "gas": {
+            "cells": 710,
+            "squared_error_sum_Pa2": 1.9818958029497265e-07,
+            "squared_error_share": 0.006490226987431227,
+            "rms_Pa": 1.6707490952760716e-05
+          },
+          "liquid": {
+            "cells": 7300,
+            "squared_error_sum_Pa2": 1.7372404626002953e-05,
+            "squared_error_share": 0.5689040219594206,
+            "rms_Pa": 4.878300375762898e-05
+          },
+          "mixed_or_disagreeing": {
+            "cells": 182,
+            "squared_error_sum_Pa2": 1.296602349271021e-05,
+            "squared_error_share": 0.4246057510531483,
+            "rms_Pa": 0.0002669117594310591
+          }
+        },
+        "peak_cell_center_m": [
+          0.8359375,
+          0.6484375
+        ],
+        "peak_signed_centered_Pa": 0.0017336146637288194,
+        "peak_alpha_si": 0.4980930419943994,
+        "peak_alpha_converted": 0.4980974389255966
+      }
+    },
+    {
+      "si_time_s": 2.250107736041275,
+      "converted_time_s": 2.2501077356482484,
+      "si_steps": 8895,
+      "converted_steps": 8895,
+      "max_pressure_Pa": 1.834318146027897,
+      "max_fraction": 0.006040387169371497,
+      "phase_pressure": {
+        "pure_phase_tolerance": 1e-06,
+        "regions": {
+          "gas": {
+            "cells": 730,
+            "squared_error_sum_Pa2": 0.0010580149996099913,
+            "squared_error_share": 6.466248841975732e-06,
+            "rms_Pa": 0.0012038835557910482
+          },
+          "liquid": {
+            "cells": 7280,
+            "squared_error_sum_Pa2": 147.09891735780838,
+            "squared_error_share": 0.8990214735816018,
+            "rms_Pa": 0.14214744190964956
+          },
+          "mixed_or_disagreeing": {
+            "cells": 182,
+            "squared_error_sum_Pa2": 16.521163476949006,
+            "squared_error_share": 0.10097206016955643,
+            "rms_Pa": 0.3012899326225817
+          }
+        },
+        "peak_cell_center_m": [
+          0.1640625,
+          0.6328125
+        ],
+        "peak_signed_centered_Pa": 1.8343181460279718,
+        "peak_alpha_si": 0.6823005846976936,
+        "peak_alpha_converted": 0.687642782616885
+      }
+    },
+    {
+      "si_time_s": 2.5001559085434564,
+      "converted_time_s": 2.5001559106704936,
+      "si_steps": 9899,
+      "converted_steps": 9899,
+      "max_pressure_Pa": 1.3874988658290306,
+      "max_fraction": 0.007308986153743868,
+      "phase_pressure": {
+        "pure_phase_tolerance": 1e-06,
+        "regions": {
+          "gas": {
+            "cells": 724,
+            "squared_error_sum_Pa2": 0.0010790430848212958,
+            "squared_error_share": 3.316056646672521e-05,
+            "rms_Pa": 0.0012208157113726816
+          },
+          "liquid": {
+            "cells": 7300,
+            "squared_error_sum_Pa2": 23.057192350333075,
+            "squared_error_share": 0.7085811217592988,
+            "rms_Pa": 0.05620070729132887
+          },
+          "mixed_or_disagreeing": {
+            "cells": 168,
+            "squared_error_sum_Pa2": 9.481675893190003,
+            "squared_error_share": 0.29138571767423455,
+            "rms_Pa": 0.23756798391886444
+          }
+        },
+        "peak_cell_center_m": [
+          0.1953125,
+          0.5859375
+        ],
+        "peak_signed_centered_Pa": 1.387498865829028,
+        "peak_alpha_si": 0.9597936508320076,
+        "peak_alpha_converted": 0.961214159781014
+      }
+    },
+    {
+      "si_time_s": 2.750233166590931,
+      "converted_time_s": 2.750233171303178,
+      "si_steps": 10897,
+      "converted_steps": 10897,
+      "max_pressure_Pa": 41.225641830858194,
+      "max_fraction": 0.018329979536655494,
+      "phase_pressure": {
+        "pure_phase_tolerance": 1e-06,
+        "regions": {
+          "gas": {
+            "cells": 732,
+            "squared_error_sum_Pa2": 0.010284091899603713,
+            "squared_error_share": 2.5170110516411755e-07,
+            "rms_Pa": 0.003748240370330532
+          },
+          "liquid": {
+            "cells": 7282,
+            "squared_error_sum_Pa2": 32815.16418512712,
+            "squared_error_share": 0.8031446210488202,
+            "rms_Pa": 2.1228140504061845
+          },
+          "mixed_or_disagreeing": {
+            "cells": 178,
+            "squared_error_sum_Pa2": 8043.175727130493,
+            "squared_error_share": 0.19685512725007456,
+            "rms_Pa": 6.72208155927144
+          }
+        },
+        "peak_cell_center_m": [
+          0.7734375,
+          0.6015625
+        ],
+        "peak_signed_centered_Pa": 41.22564183085807,
+        "peak_alpha_si": 0.27485749912316876,
+        "peak_alpha_converted": 0.2620119220037746
+      }
+    },
+    {
+      "si_time_s": 3.0,
+      "converted_time_s": 3.0,
+      "si_steps": 11893,
+      "converted_steps": 11893,
+      "max_pressure_Pa": 126.18104377987072,
+      "max_fraction": 0.1697577203246604,
+      "phase_pressure": {
+        "pure_phase_tolerance": 1e-06,
+        "regions": {
+          "gas": {
+            "cells": 730,
+            "squared_error_sum_Pa2": 0.06010099523818714,
+            "squared_error_share": 3.4836754933739026e-07,
+            "rms_Pa": 0.009073595233603385
+          },
+          "liquid": {
+            "cells": 7252,
+            "squared_error_sum_Pa2": 89821.89439147722,
+            "squared_error_share": 0.5206408496563301,
+            "rms_Pa": 3.519347956288893
+          },
+          "mixed_or_disagreeing": {
+            "cells": 210,
+            "squared_error_sum_Pa2": 82699.8413880616,
+            "squared_error_share": 0.47935880197612035,
+            "rms_Pa": 19.844615605110093
+          }
+        },
+        "peak_cell_center_m": [
+          0.7890625,
+          0.5859375
+        ],
+        "peak_signed_centered_Pa": -126.18104377987073,
+        "peak_alpha_si": 0.9778329787292203,
+        "peak_alpha_converted": 0.9626734522735095
+      }
+    }
+  ]
+}
