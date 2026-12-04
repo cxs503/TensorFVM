@@ -1428,7 +1428,7 @@ class TwoPhaseSolver:
         materials = self.props.mu_liquid, self.props.mu_gas
         return mixture_viscosity(fx, *materials), mixture_viscosity(fy, *materials)
 
-    def _stress_viscous_rate(self):
+    def _stress_viscous_rate(self, *, sufficient=None):
         """Maximum absolute row sum bound for the density-scaled stress operator."""
         mu, rho = self.mu_field, self.rho_field
         vertex, lids = self._stress_viscosities()
@@ -1447,7 +1447,8 @@ class TwoPhaseSolver:
         mass_u = (rho[:, :-1] + rho[:, 1:]) / 2
         mass_v = (rho[:-1] + rho[1:]) / 2
         bound = max((row_u / mass_u).max().item(), (row_v / mass_v).max().item())
-        if not self.tp.viscous_bound_iterations or bound == 0.:
+        if (not self.tp.viscous_bound_iterations or bound == 0.
+                or (sufficient is not None and sufficient(bound))):
             return bound
 
         # For K=B.T W B, C=M^-1 |B|.T W |B| dominates |M^-1 K|
@@ -1468,6 +1469,8 @@ class TwoPhaseSolver:
             ru = (xx[:,1:] + xx[:,:-1] + (u_shear[1:] + u_shear[:-1])/self.dy) / mass_u
             rv = (yy[1:] + yy[:-1] + (v_shear[:,1:] + v_shear[:,:-1])/self.dx) / mass_v
             bound = min(bound, max((ru / qu).max().item(), (rv / qv).max().item()))
+            if sufficient is not None and sufficient(bound):
+                return bound
             scale = torch.maximum(ru.max(), rv.max())
             if scale == 0.:
                 return 0.
@@ -1713,6 +1716,11 @@ class TwoPhaseSolver:
         u, v = self._plic_transport_velocities(u, v)
         umax = max(float(u.abs().max()), float(v.abs().max()))
         dt_cfl = cfl * h / umax if umax > 0.0 else math.inf
+        dt_cap = math.inf
+        if (self.props is not None and self.props.surface_tension
+                and self.props.sigma > 0.0):
+            dt_cap = capillary_safety * math.sqrt(
+                self.props.rho_liquid * h ** 3 / (2.0 * math.pi * self.props.sigma))
         dt_visc = math.inf
         if self.tp.implicit_viscous_stress:
             # With a resting interface and no surface tension, use a finite
@@ -1724,18 +1732,23 @@ class TwoPhaseSolver:
         elif self.tp.conservative_viscous_stress:
             # The negative stress operator is self-adjoint in the face mass
             # inner product. Forward Euler's negative-real limit is 2/rate.
-            rate = self._stress_viscous_rate()
+            sufficient = None
+            if (self.tp.viscous_bound_iterations and 0. < dt_cap <= dt_cfl
+                    and math.isfinite(dt_cap) and viscous_safety > 0.):
+                # Each rescaling only reduces the bound. Once this candidate
+                # admits the capillary step, tighter bounds give the same dt.
+                def sufficient(bound):
+                    diffusion = 8.0 * viscous_safety / bound if bound else math.inf
+                    if self.tp.momentum_advection and umax > 0. and 0. < diffusion < math.inf:
+                        return dt_cap <= 1.0 / (1.0 / dt_cfl + 1.0 / diffusion)
+                    return dt_cap <= diffusion
+            rate = self._stress_viscous_rate(sufficient=sufficient)
             if rate > 0:
                 dt_visc = 8.0 * viscous_safety / rate
         elif self.props is not None and self.mu_field is not None:
             nu_max = float((self.mu_field / self.rho_field).max())
             if nu_max > 0.0:
                 dt_visc = viscous_safety * h * h / nu_max
-        dt_cap = math.inf
-        if (self.props is not None and self.props.surface_tension
-                and self.props.sigma > 0.0):
-            dt_cap = capillary_safety * math.sqrt(
-                self.props.rho_liquid * h ** 3 / (2.0 * math.pi * self.props.sigma))
         dt = min(dt_cfl, dt_visc, dt_cap)
         if self.tp.implicit_viscous_stress and self.tp.gravity:
             # Limit displacement from gravity during acceleration out of rest.

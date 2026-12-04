@@ -561,3 +561,18 @@ def test_weighted_viscous_bound_with_inviscid_faces():
     refined = s._stress_viscous_rate()
     s.tp.viscous_bound_iterations = 0
     assert 0. < refined <= s._stress_viscous_rate()
+
+
+@pytest.mark.parametrize("case", [1, 2])
+def test_capillary_shortcut_preserves_step(case, monkeypatch):
+    from tensorfvm.twophase_gap.hysing_rt0 import make_hysing_rt0_solver
+
+    solver = make_hysing_rt0_solver(case, 8, formulation="rt0_capillary",
+                                    canonical_material_units=True, viscous_bound_iterations=4)
+    full_rate = type(solver)._stress_viscous_rate
+    solver.step(solver.stable_time_step())
+    for safety in (0.01, 0.5, 2.0):
+        actual = solver.stable_time_step(capillary_safety=safety)
+        with monkeypatch.context() as patch:
+            patch.setattr(type(solver), "_stress_viscous_rate", lambda clock, **kwargs: full_rate(clock))
+            assert actual == solver.stable_time_step(capillary_safety=safety)
