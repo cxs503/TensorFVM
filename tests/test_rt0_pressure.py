@@ -111,7 +111,8 @@ def test_face_gradient_work_restores_cell_pressure(refinement):
     np.testing.assert_allclose(result.v, 0., atol=1e-14)
 
 
-def test_face_work_agrees_with_independent_dual_of_flux_restriction():
+@pytest.mark.parametrize("symmetric_ordering", [False, True])
+def test_face_work_agrees_with_independent_dual_of_flux_restriction(symmetric_ordering):
     from scripts.verify_rt0_layered_pressure import independent_layer
 
     ny, nx, r = 3, 5, 2
@@ -121,7 +122,7 @@ def test_face_work_agrees_with_independent_dual_of_flux_restriction():
     fx, fy = rng.normal(size=(ny, nx-1)), rng.normal(size=(ny-1, nx))
     alpha = np.broadcast_to(np.clip((np.arange(ny)+1)-cut/h, 0., 1.)[:, None], (ny,nx)).copy()
     actual = project_rt0_velocity(np.zeros((ny,nx+1)), np.zeros((ny+1,nx)), dt, h, alpha, (1., 100.),
-                                  face_force_density=(fx,fy), refinement=r)
+                                  face_force_density=(fx,fy), refinement=r, symmetric_ordering=symmetric_ordering)
     u, v = np.zeros((ny*r,nx*r+1)), np.zeros((ny*r+1,nx*r))
     # Construct coarse flux readout as an explicit rectangular matrix. Its
     # transpose is fixed by the discrete work pairing, including the area ratio.

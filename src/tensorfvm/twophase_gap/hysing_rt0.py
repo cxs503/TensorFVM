@@ -55,7 +55,8 @@ class MovingPressureTrial(TwoPhaseSolver):
 class RT0PressureTrial(MovingPressureTrial):
     retain_subfaces = False
 
-    def __init__(self, *args, refinement=1, planar_viscous_stress=False, parent_viscosity=False, pressure_aligned_stress=False, match_transport_normal=False, **kwargs):
+    def __init__(self, *args, refinement=1, planar_viscous_stress=False, parent_viscosity=False, pressure_aligned_stress=False, match_transport_normal=False, symmetric_ordering=False, **kwargs):
+        self.symmetric_ordering = symmetric_ordering
         self.match_transport_normal = match_transport_normal
         self.pressure_aligned_stress = pressure_aligned_stress
         self.parent_viscosity = parent_viscosity
@@ -77,6 +78,7 @@ class RT0PressureTrial(MovingPressureTrial):
                                     body_acceleration=(0., -self.tp.gravity), refinement=self.refinement,
                                     face_force_density=self._rt0_face_force, dynamic_viscosities=self._rt0_viscosities,
                                     planar_viscous_stress=self.planar_viscous_stress, pressure_aligned_stress=self.pressure_aligned_stress, parent_viscosity=self.parent_viscosity, retain_subfaces=self.retain_subfaces,
+                                    symmetric_ordering=self.symmetric_ordering,
                                     pressure_reconstruction=self.tp.plic_reconstruction if self.match_transport_normal else "elvira",
                                     **projection_options)
 
@@ -260,7 +262,7 @@ def with_pressure_refinement(factory, formulation, refinement):
     return partial(factory, refinement=refinement)
 
 
-def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None, planar_viscous_stress=False,
+def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None, symmetric_ordering=False, planar_viscous_stress=False,
                            canonical_material_units=False, formulation="rt0_specific_clock", transport_reconstruction="youngs",
                            pressure_refinement=None, fourth_order_jump=False, smooth_jump=False, parent_viscosity=False, pressure_aligned_stress=False, graph_vertices=False, cubic_graph_vertices=False, face_curvature="height_parabola"):
     """Construct the verified CPU Hysing configuration in SI or supplied computational units.
@@ -309,7 +311,7 @@ def make_hysing_rt0_solver(case_number, cells_per_diameter, *, unit_scales=None,
     factory = with_jump_curvature(factory, formulation, fourth_order_jump, smooth_jump, graph_vertices, cubic_graph_vertices)
     factory = with_pressure_refinement(factory, formulation, pressure_refinement)
     return make_hysing_solver(
-        case_number, cells_per_diameter, "plic", solver_type=partial(factory, planar_viscous_stress=planar_viscous_stress, parent_viscosity=parent_viscosity,
+        case_number, cells_per_diameter, "plic", solver_type=partial(factory, symmetric_ordering=symmetric_ordering, planar_viscous_stress=planar_viscous_stress, parent_viscosity=parent_viscosity,
                                                                            pressure_aligned_stress=pressure_aligned_stress),
         exact_disc=True, material_momentum=True, relative_material_momentum=relative,
         conservative_stress=True, harmonic_vertex=True, curvature=face_curvature,
@@ -340,6 +342,7 @@ def main(argv=None):
     parser.add_argument("--pressure-aligned-stress", action="store_true", help="integrate viscous traction using the pressure interface normals")
     parser.add_argument("--parent-viscosity", action="store_true", help="use parent mixture fractions for subcell viscous stress")
     parser.add_argument("--cubic-graph-vertices", action="store_true", help="interpolate vertex curvature along four consistently oriented graph columns")
+    parser.add_argument("--symmetric-ordering", action="store_true", help="order the pressure matrix with SuperLU minimum degree on A+Aᵀ")
     parser.add_argument("--face-curvature", choices=("height_parabola", "height_circular", "height_circular_extended", "height_circular_fitted_extension", "height_circular_resolved_extension", "height_circular_length_extension"),
                         default="height_parabola", help="curvature reconstruction for continuum surface forces")
     parser.add_argument("--graph-vertices", action="store_true", help="average all four incident height curvatures where supported")
@@ -358,7 +361,7 @@ def main(argv=None):
     scales = HysingUnitScales(args.length_unit, args.velocity_unit, args.density_unit)
     raw = args.reference.read_bytes()
     reference = json.loads(raw)
-    solver = make_hysing_rt0_solver(args.case, args.cpd, unit_scales=scales,
+    solver = make_hysing_rt0_solver(args.case, args.cpd, unit_scales=scales, symmetric_ordering=args.symmetric_ordering,
                                     planar_viscous_stress=args.planar_viscous_stress,
                                     canonical_material_units=args.canonical_material_units, formulation=args.formulation,
                                     transport_reconstruction=args.transport_reconstruction, pressure_refinement=args.pressure_refinement,
@@ -394,6 +397,8 @@ def main(argv=None):
         report["canonical_material_units"] = True
     if args.planar_viscous_stress:
         report["planar_viscous_stress"] = True
+    if args.symmetric_ordering:
+        report["pressure_ordering"] = "MMD_AT_PLUS_A"
     print(json.dumps(report, indent=2, allow_nan=False))
     return 0
 
