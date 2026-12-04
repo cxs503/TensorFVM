@@ -27,7 +27,7 @@ def coverage(reference_area, geometry):
                 jaccard=common/union)
 
 
-def measure(reference, histories):
+def measure(reference, histories, *, identify_histories=False):
     regions, hashes = reference_regions(reference,8)
     areas = regions["skirt"]["reference_m2"]
     result=[]
@@ -39,7 +39,10 @@ def measure(reference, histories):
         simulated=[g["simulated_cm2"] for g in groups.values()]
         if max(simulated)-min(simulated)>1e-8:
             raise ValueError("independent groups imply inconsistent simulated areas")
-        result.append(dict(model=row["model"],cells=row["cpd"],groups=groups))
+        record = dict(model=row["model"],cells=row["cpd"],groups=groups)
+        if identify_histories:
+            record["history"] = path.name
+        result.append(record)
     return dict(reference_sha256=hashes,runs=result)
 
 
@@ -48,8 +51,10 @@ if __name__=="__main__":
     p.add_argument("reference",type=Path)
     p.add_argument("histories",nargs="+",type=Path)
     p.add_argument("--check-against",type=Path)
+    p.add_argument("--identify-histories", action="store_true",
+                   help="record the input filename to distinguish variants of one formulation")
     args=p.parse_args()
-    result=measure(args.reference,args.histories)
+    result=measure(args.reference,args.histories,identify_histories=args.identify_histories)
     if args.check_against:
         compare(result,json.loads(args.check_against.read_text()))
     print(json.dumps(result,indent=2,allow_nan=False))
