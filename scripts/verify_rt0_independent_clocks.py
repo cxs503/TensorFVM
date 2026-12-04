@@ -11,7 +11,9 @@ from tensorfvm.twophase_gap.hysing_standard import HysingUnitScales, make_hysing
 
 
 def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_unit=1., velocity_unit=1.,
-        face_curvature="height_parabola", canonical_material_units=False):
+        face_curvature="height_parabola", canonical_material_units=False, case=2):
+    if case not in (1, 2):
+        raise ValueError("expected Hysing case 1 or 2")
     if not math.isfinite(duration) or duration <= 0:
         raise ValueError("duration must be finite and positive")
 
@@ -22,13 +24,13 @@ def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_un
         time_unit = scale.length_m / scale.velocity_m_s
         end = duration / time_unit
         if model == "rt0_capillary":
-            solver = make_hysing_rt0_solver(2, cells, unit_scales=scale, formulation=model,
+            solver = make_hysing_rt0_solver(case, cells, unit_scales=scale, formulation=model,
                                              face_curvature=face_curvature, canonical_material_units=canonical_material_units)
         elif model in ("rt0_specific_clock", "rt0_planar_stokes"):
-            solver = make_hysing_rt0_solver(2, cells, unit_scales=scale, planar_viscous_stress=model=="rt0_planar_stokes")
+            solver = make_hysing_rt0_solver(case, cells, unit_scales=scale, planar_viscous_stress=model=="rt0_planar_stokes")
         else:
             solver = make_hysing_solver(
-                2, cells, "plic", solver_type=trial_solver(model), exact_disc=True,
+                case, cells, "plic", solver_type=trial_solver(model), exact_disc=True,
                 material_momentum=True, relative_material_momentum=True, conservative_stress=True,
                 harmonic_vertex=True, curvature="height_parabola", unit_scales=scale,
             )
@@ -54,6 +56,8 @@ def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_un
         final_pressure_difference_Pa=(si.p - (density_unit * velocity_unit**2) * converted.p).abs().max().item(),
     )
 
+    if case != 2:
+        result["case"] = case
     if canonical_material_units:
         result["canonical_material_units"] = True
     if face_curvature != "height_parabola":
@@ -66,6 +70,7 @@ def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_un
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--case", type=int, choices=(1,2), default=2)
     parser.add_argument("--cells", type=int, required=True)
     parser.add_argument("--duration", type=float, required=True)
     parser.add_argument("--length-unit", type=float, default=1.)
@@ -80,11 +85,12 @@ if __name__ == "__main__":
     args = parser.parse_args()
     result = run(args.cells, args.duration, args.density_unit, args.model, length_unit=args.length_unit,
                  velocity_unit=args.velocity_unit, face_curvature=args.face_curvature,
-                 canonical_material_units=args.canonical_material_units)
+                 canonical_material_units=args.canonical_material_units, case=args.case)
     if args.check_against:
         archive = json.loads(args.check_against.read_text())
         keys = ("model", "duration_s", "density_unit_kg_m3", "cells_per_diameter")
         rows = [row for row in archive if all(row[k] == result[k] for k in keys)
+                and row.get("case", 2) == args.case
                 and row.get("canonical_material_units", False) == args.canonical_material_units
                 and row.get("face_curvature", "height_parabola") == args.face_curvature
                 and row.get("length_unit_m", 1.) == args.length_unit
