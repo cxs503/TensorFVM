@@ -2106,6 +2106,21 @@ def _quadratic_face_transfer(profile, normal, cut, *, forward):
     return liquid, total
 
 
+def _direct_phase_fluxes(nw, cw, ne, ce, courant):
+    """Integrate both half-planes using distance from the upwind face."""
+    east = courant >= 0.
+    normal = torch.where(east[..., None], nw, ne)
+    offset = torch.where(east, cw, ce)
+    nx, ny = normal.unbind(dim=-1)
+    # For eastward transfer use x = 1 - |C| s; for westward use x = |C| s.
+    # Retain the supplied width even when 1 - |C| rounds to one.
+    slope = -nx * courant
+    intercept = torch.where(east, offset - nx, offset)
+    liquid = courant * cut_area(slope, ny, intercept)
+    gas = courant * cut_area(-slope, -ny, -intercept)
+    return liquid, gas
+
+
 def _sweep_impl(
     alpha: torch.Tensor,
     face_velocity: torch.Tensor,
@@ -2121,6 +2136,7 @@ def _sweep_impl(
     quadratic_face_flux: bool = False,
     reflect_x_walls: bool = False,
     compression_phase: torch.Tensor | None = None,
+    direct_phase_flux: bool = False,
 ) -> torch.Tensor:
     work = alpha if axis == 1 else alpha.T.contiguous()
     vel = face_velocity if axis == 1 else face_velocity.T.contiguous()
@@ -2141,7 +2157,8 @@ def _sweep_impl(
         padded = torch.cat((work[:, :1], work, work[:, -1:]), dim=1)
     else:
         padded = torch.cat((work[:, -1:], work, work[:, :1]), dim=1)
-    n_p, c_p = reconstruct(padded, method=reconstruction)
+    n_p, c_p = reconstruct(padded, method=reconstruction,
+                           plane_tolerance=0. if direct_phase_flux else _EPS)
     cour = vel.to(torch.float64) * float(dt) / float(h)
     cmax = float(cour.abs().max().item())
     if cmax > 1.0 + 1e-12:
@@ -2154,7 +2171,10 @@ def _sweep_impl(
     ne, ce = n_p[:, 1:, :], c_p[:, 1:]  # east cell of each face
     # Signed flux: positive = crossing the face towards +x.  The magnitude is the
     # reconstructed liquid volume in the swept strip of the *upwind* cell.
-    if half_velocity is None:
+    gas_flux = None
+    if direct_phase_flux:
+        flux, gas_flux = _direct_phase_fluxes(nw, cw, ne, ce, cour)
+    elif half_velocity is None:
         flux = torch.where(
             cour >= 0.0,
             strip_volume(nw, cw, 1.0 - C, 1.0, axis=1),
@@ -2218,13 +2238,16 @@ def _sweep_impl(
             pure_liquid = (left == 1.) & (right == 1.)
             pure_gas = (left == 0.) & (right == 0.)
         flux = torch.where(pure_liquid, cour, torch.where(pure_gas, 0., flux))
+        if gas_flux is not None:
+            gas_flux = torch.where(pure_gas, cour, torch.where(pure_liquid, 0., gas_flux))
+    if gas_flux is None and (ledger is not None or compression_phase is not None):
+        gas_flux = cour - flux
     if ledger is not None:
         if half_velocity is not None:
             # Stored on the physical MAC faces, including the transposed sweep.
             tag = "x" if axis == 1 else "y"
             peak = _quadratic_peak(half_velocity) if quadratic_face_flux else half_velocity.abs().amax(dim=-1)
             ledger["peak_courant_"+tag] = peak * (dt/h)
-        gas_flux = cour - flux
         if axis == 1:
             ledger["gas_flux_x"] = gas_flux
         else:
@@ -2237,7 +2260,7 @@ def _sweep_impl(
         mask = compression_phase if axis == 1 else compression_phase.T
         # alpha - div(liquid) + div(total) = alpha + div(gas).
         # Form the complement at each face before differencing.
-        out = torch.where(mask.bool(), work + (cour-flux).diff(dim=1), out)
+        out = torch.where(mask.bool(), work + gas_flux.diff(dim=1), out)
     return out if axis == 1 else out.T.contiguous()
 
 
@@ -2263,6 +2286,7 @@ def advect_plic(
     quadratic_face_flux: bool = False,
     reflect_x_walls: bool = False,
     complementary_split_flux: bool = False,
+    direct_phase_flux: bool = False,
 ) -> torch.Tensor:
     """Advance ``alpha`` one step with PLIC geometric advection (dimensional split).
 
@@ -2271,7 +2295,8 @@ def advect_plic(
 
     With complementary_split_flux, apply split compression in liquid-dominant
     cells by differencing gas fluxes on the faces. Pure donor cells contribute
-    their exact phase volume. Requires split_compression.
+    their exact phase volume. With direct_phase_flux, integrate the liquid and gas
+    strips separately for face-constant velocities, retaining nonzero donor fractions. Both options require split_compression.
 
     Parameters
     ----------
@@ -2387,6 +2412,9 @@ def advect_plic(
         if eligible.dtype != torch.bool or eligible.shape != a.shape or eligible.device != a.device:
             raise ValueError("split compression mask must be boolean and match the phase grid and device")
         split_compression = True
+    if direct_phase_flux and half_u is not None:
+        raise ValueError("direct phase integration requires face-constant velocities")
+    complementary_split_flux = complementary_split_flux or direct_phase_flux
     if complementary_split_flux and not split_compression:
         raise ValueError("complementary flux requires split compression")
     if split_compression and not conservative_bounds:
@@ -2406,7 +2434,8 @@ def advect_plic(
                             ledger=ledger, reconstruction=reconstruction, half_velocity=half_u if axis == 1 else half_v,
                             linear_face_flux=linear_face_flux, swept_depth_moments=swept_depth_moments,
                             quadratic_face_flux=quadratic_face_flux, reflect_x_walls=reflect_x_walls,
-                            compression_phase=compression if complementary_split_flux else None)
+                            compression_phase=compression if complementary_split_flux else None,
+                            direct_phase_flux=direct_phase_flux)
         sweep_target = target
         if compression is not None or ledger is not None:
             divergence = faces.diff(dim=axis) * (dt/spacing)

@@ -55,7 +55,7 @@ def phase_pressure_residuals(error, alpha_si, alpha_converted, dx, dy):
 
 
 def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_unit=1., velocity_unit=1.,
-        face_curvature="height_parabola", canonical_material_units=False, case=2, pressure_gauge=False, pressure_regions=False, complementary_split_flux=False):
+        face_curvature="height_parabola", canonical_material_units=False, case=2, pressure_gauge=False, pressure_regions=False, complementary_split_flux=False, direct_phase_flux=False):
     if case not in (1, 2):
         raise ValueError("expected Hysing case 1 or 2")
     if not math.isfinite(duration) or duration <= 0:
@@ -70,15 +70,15 @@ def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_un
         if model == "rt0_capillary":
             solver = make_hysing_rt0_solver(case, cells, unit_scales=scale, formulation=model,
                                              face_curvature=face_curvature, canonical_material_units=canonical_material_units,
-                                             complementary_split_flux=complementary_split_flux)
+                                             complementary_split_flux=complementary_split_flux, direct_phase_flux=direct_phase_flux)
         elif model in ("rt0_specific_clock", "rt0_planar_stokes"):
             solver = make_hysing_rt0_solver(case, cells, unit_scales=scale, planar_viscous_stress=model=="rt0_planar_stokes",
-                                             complementary_split_flux=complementary_split_flux)
+                                             complementary_split_flux=complementary_split_flux, direct_phase_flux=direct_phase_flux)
         else:
             solver = make_hysing_solver(
                 case, cells, "plic", solver_type=trial_solver(model), exact_disc=True,
                 material_momentum=True, relative_material_momentum=True, conservative_stress=True,
-                complementary_split_flux=complementary_split_flux,
+                complementary_split_flux=complementary_split_flux, direct_phase_flux=direct_phase_flux,
                 harmonic_vertex=True, curvature="height_parabola", unit_scales=scale,
             )
         times = []
@@ -111,6 +111,8 @@ def run(cells, duration, density_unit, model="rt0_specific_stokes", *, length_un
             result["pressure_regions"] = phase_pressure_residuals(error, si.alpha, converted.alpha, si.dx, si.dy)
     if complementary_split_flux:
         result["complementary_split_flux"] = True
+    if direct_phase_flux:
+        result["direct_phase_flux"] = True
     if case != 2:
         result["case"] = case
     if canonical_material_units:
@@ -133,6 +135,7 @@ if __name__ == "__main__":
     parser.add_argument("--density-unit", type=float, required=True)
     parser.add_argument("--model", choices=("rt0_capillary", "rt0_stokes", "rt0_specific_stokes", "rt0_specific_clock", "rt0_planar_stokes"),
                         default="rt0_specific_stokes")
+    parser.add_argument("--direct-phase-flux", action="store_true", help="integrate each phase directly for uniform face velocities")
     parser.add_argument("--complementary-split-flux", action="store_true")
     parser.add_argument("--canonical-material-units", action="store_true", help="use the published explicit RT0 material coefficients")
     parser.add_argument("--face-curvature", choices=("height_parabola", "height_circular", "height_circular_extended", "height_circular_fitted_extension", "height_circular_resolved_extension", "height_circular_length_extension", "height_circular_angular_extension", "height_circular_local_length_extension", "height_circular_length_weighted_frame_extension", "height_circular_weighted_frame_extension", "height_circular_opposite_extension"),
@@ -146,13 +149,14 @@ if __name__ == "__main__":
     result = run(args.cells, args.duration, args.density_unit, args.model, length_unit=args.length_unit,
                  velocity_unit=args.velocity_unit, face_curvature=args.face_curvature,
                  canonical_material_units=args.canonical_material_units, case=args.case, pressure_gauge=args.pressure_gauge,
-                 pressure_regions=args.pressure_regions, complementary_split_flux=args.complementary_split_flux)
+                 pressure_regions=args.pressure_regions, complementary_split_flux=args.complementary_split_flux, direct_phase_flux=args.direct_phase_flux)
     if args.check_against:
         archive = json.loads(args.check_against.read_text())
         keys = ("model", "duration_s", "density_unit_kg_m3", "cells_per_diameter")
         rows = [row for row in archive if all(row[k] == result[k] for k in keys)
                 and ("pressure_regions" in row) == args.pressure_regions
                 and ("pressure_gauge" in row) == args.pressure_gauge
+                and row.get("direct_phase_flux", False) == args.direct_phase_flux
                 and row.get("complementary_split_flux", False) == args.complementary_split_flux
                 and row.get("case", 2) == args.case
                 and row.get("canonical_material_units", False) == args.canonical_material_units
