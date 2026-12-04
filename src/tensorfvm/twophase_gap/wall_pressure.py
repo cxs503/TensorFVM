@@ -31,3 +31,21 @@ def tank_pressure_load(pressure, dx, dy):
     return dict(force_x_N_per_m=(dy*horizontal.sum()).item(),
                 force_y_N_per_m=(dx*vertical.sum()).item(),
                 moment_about_centre_N=(moment(vertical,dx)-moment(horizontal,dy)).item())
+
+
+def tank_vertical_momentum(alpha, v, dx, dy, rho_liquid, rho_gas):
+    """Return mixture mass and vertical momentum per unit depth from SI MAC data.
+
+    Alpha is the cell-mean liquid fraction. Reconstruct the cell velocity by
+    averaging its bounding vertical-face speeds; the reported momentum uses
+    the resulting product of cell means.
+    """
+    if alpha.ndim != 2 or v.shape != (alpha.shape[0]+1,alpha.shape[1]):
+        raise ValueError("expected cell liquid fractions and bounding vertical-face velocities")
+    if not all(math.isfinite(q) and q > 0 for q in (dx,dy,rho_liquid,rho_gas)):
+        raise ValueError("spacing and densities must be positive and finite")
+    density = rho_gas + (rho_liquid-rho_gas)*alpha
+    velocity = .5*(v[:-1]+v[1:])
+    area = dx*dy
+    return dict(mass_kg_per_m=(area*density.sum()).item(),
+                momentum_y_N_s_per_m=(area*(density*velocity).sum()).item())

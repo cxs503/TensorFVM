@@ -60,3 +60,24 @@ def test_wall_loads_follow_physical_observations_on_full_and_reflected_tank(half
         assert load["force_y_N_per_m"] == pytest.approx(-6*t, abs=1e-11)
         assert load["force_x_N_per_m"] == pytest.approx(0. if half else 4*t, abs=1e-11)
         assert load["moment_about_centre_N"] == pytest.approx(0. if half else -2.5*t, abs=1e-11)
+
+
+def test_two_layer_hydrostatic_weight_and_uniform_acceleration():
+    from tensorfvm.twophase_gap.wall_pressure import tank_vertical_momentum
+
+    alpha = torch.tensor([[1.,1.],[1.,1.],[0.,0.],[0.,0.]],dtype=torch.float64)
+    rho = 2.+6.*alpha
+    # Integrate top-down with g=3, cell depth 0.5 m, width 2 m.
+    p = 1.5*(rho.flip((0,)).cumsum(0).flip((0,))-.5*rho)
+    load = tank_pressure_load(p,1.,.5)
+    v = torch.full((5,2),.75,dtype=torch.float64)
+    state = tank_vertical_momentum(alpha,v,1.,.5,8.,2.)
+    assert state["mass_kg_per_m"] == 20.
+    assert state["momentum_y_N_s_per_m"] == 15.
+    assert load["force_y_N_per_m"] == -3*state["mass_kg_per_m"]
+    # A face speed increasing linearly from 0 to 2 m/s gives cell means
+    # 0.25, 0.75, 1.25, 1.75 over four equal-area strips.
+    linear = torch.arange(5,dtype=torch.float64)[:,None].expand(5,2)*.5
+    assert tank_vertical_momentum(alpha,linear,1.,.5,8.,2.)["momentum_y_N_s_per_m"] == 14.
+    with pytest.raises(ValueError,match="velocities"):
+        tank_vertical_momentum(alpha,v[:-1],1.,.5,8.,2.)
