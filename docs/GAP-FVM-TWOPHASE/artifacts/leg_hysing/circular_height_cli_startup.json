@@ -1,0 +1,218 @@
+{
+  "case": 2,
+  "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/rising-bubble.py#L94-L128",
+  "reference_sha256": "c22ccad4d0d1feb89f82eb5b912577ad3f860c8b9510bf5d4b38273dd0224c4f",
+  "momentum": "plic_mass",
+  "curvature": "height_circular",
+  "linear_face_flux": false,
+  "directional_momentum": false,
+  "reconstruct_counterflow": false,
+  "swept_mass_centroids": false,
+  "mixed_cell_weighting": true,
+  "pressure": "jacobi",
+  "implicit_viscosity": false,
+  "viscous_sdirk2": false,
+  "viscous_theta": 1.0,
+  "dt_factor": 1.0,
+  "requested_end_s": 0.03,
+  "runs": [
+    {
+      "cells_per_diameter": 8,
+      "solver_time_s": 0.00783967977478648,
+      "steps": 2,
+      "viscous_solves": 0,
+      "viscous_cg_iterations": 0,
+      "samples": [
+        {
+          "group": "TP2D",
+          "observable": "rise_velocity_m_s",
+          "time_s": 0.0,
+          "reference": 0.001,
+          "bracket_s": [
+            0.0,
+            0.0
+          ],
+          "signed_errors": {
+            "cell_centre": -0.001,
+            "youngs": -0.001,
+            "elvira": -0.001
+          }
+        },
+        {
+          "group": "FreeLIFE",
+          "observable": "rise_velocity_m_s",
+          "time_s": 0.0,
+          "reference": 0.001,
+          "bracket_s": [
+            0.0,
+            0.0
+          ],
+          "signed_errors": {
+            "cell_centre": -0.001,
+            "youngs": -0.001,
+            "elvira": -0.001
+          }
+        },
+        {
+          "group": "TP2D",
+          "observable": "centroid_y_m",
+          "time_s": 0.002,
+          "reference": 0.501,
+          "bracket_s": [
+            0.0,
+            0.0039217818091451286
+          ],
+          "signed_errors": {
+            "cell_centre": -0.0010000000000000009,
+            "youngs": -0.0010000000000000009,
+            "elvira": -0.0010000000000000009
+          }
+        },
+        {
+          "group": "MooNMD",
+          "observable": "centroid_y_m",
+          "time_s": 0.002,
+          "reference": 0.501,
+          "bracket_s": [
+            0.0,
+            0.0039217818091451286
+          ],
+          "signed_errors": {
+            "cell_centre": -0.0010000000000000009,
+            "youngs": -0.0010000000000000009,
+            "elvira": -0.0010000000000000009
+          }
+        },
+        {
+          "group": "MooNMD",
+          "observable": "rise_velocity_m_s",
+          "time_s": 0.002,
+          "reference": 0.001,
+          "bracket_s": [
+            0.0,
+            0.0039217818091451286
+          ],
+          "signed_errors": {
+            "cell_centre": 0.0002377425068667365,
+            "youngs": 0.0002289687853537308,
+            "elvira": 0.00022888440551826605
+          }
+        },
+        {
+          "group": "FreeLIFE",
+          "observable": "centroid_y_m",
+          "time_s": 0.005,
+          "reference": 0.501,
+          "bracket_s": [
+            0.0039217818091451286,
+            0.00783967977478648
+          ],
+          "signed_errors": {
+            "cell_centre": -0.0009974498898227546,
+            "youngs": -0.0009974035137243487,
+            "elvira": -0.000996917859045654
+          }
+        }
+      ]
+    },
+    {
+      "cells_per_diameter": 16,
+      "solver_time_s": 0.00588084730682914,
+      "steps": 6,
+      "viscous_solves": 0,
+      "viscous_cg_iterations": 0,
+      "samples": [
+        {
+          "group": "TP2D",
+          "observable": "rise_velocity_m_s",
+          "time_s": 0.0,
+          "reference": 0.001,
+          "bracket_s": [
+            0.0,
+            0.0
+          ],
+          "signed_errors": {
+            "cell_centre": -0.001,
+            "youngs": -0.001,
+            "elvira": -0.001
+          }
+        },
+        {
+          "group": "FreeLIFE",
+          "observable": "rise_velocity_m_s",
+          "time_s": 0.0,
+          "reference": 0.001,
+          "bracket_s": [
+            0.0,
+            0.0
+          ],
+          "signed_errors": {
+            "cell_centre": -0.001,
+            "youngs": -0.001,
+            "elvira": -0.001
+          }
+        },
+        {
+          "group": "TP2D",
+          "observable": "centroid_y_m",
+          "time_s": 0.002,
+          "reference": 0.501,
+          "bracket_s": [
+            0.001960757574908323,
+            0.002940945209193617
+          ],
+          "signed_errors": {
+            "cell_centre": -0.0009993505564581673,
+            "youngs": -0.0009993450667500348,
+            "elvira": -0.0009993452627198307
+          }
+        },
+        {
+          "group": "MooNMD",
+          "observable": "centroid_y_m",
+          "time_s": 0.002,
+          "reference": 0.501,
+          "bracket_s": [
+            0.001960757574908323,
+            0.002940945209193617
+          ],
+          "signed_errors": {
+            "cell_centre": -0.0009993505564581673,
+            "youngs": -0.0009993450667500348,
+            "elvira": -0.0009993452627198307
+          }
+        },
+        {
+          "group": "MooNMD",
+          "observable": "rise_velocity_m_s",
+          "time_s": 0.002,
+          "reference": 0.001,
+          "bracket_s": [
+            0.001960757574908323,
+            0.002940945209193617
+          ],
+          "signed_errors": {
+            "cell_centre": 0.00026585562776919097,
+            "youngs": 0.00026274676664623923,
+            "elvira": 0.0002627495846974793
+          }
+        },
+        {
+          "group": "FreeLIFE",
+          "observable": "centroid_y_m",
+          "time_s": 0.005,
+          "reference": 0.501,
+          "bracket_s": [
+            0.004900981514671135,
+            0.00588084730682914
+          ],
+          "signed_errors": {
+            "cell_centre": -0.0009936934097095618,
+            "youngs": -0.000993640184774991,
+            "elvira": -0.0009936419691932707
+          }
+        }
+      ]
+    }
+  ]
+}
