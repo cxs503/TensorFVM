@@ -1,0 +1,820 @@
+{
+  "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "displacement_m": [
+    0.004,
+    -0.003
+  ],
+  "skirt_ceiling_m": 0.8125,
+  "cases": [
+    {
+      "group": "TP2D",
+      "parent_cells_per_diameter": 16,
+      "refinement": 1,
+      "max_initial_fraction_difference": 0.0,
+      "methods": {
+        "youngs": {
+          "skirt_l1_cm2": 2.6148223206862813,
+          "full_l1_cm2": 5.476434518926105,
+          "skirt_signed_cm2": -1.0638733817514012e-14,
+          "mass_drift_cm2": 1.2468324983583301e-14
+        },
+        "elvira": {
+          "skirt_l1_cm2": 2.3915175578185286,
+          "full_l1_cm2": 5.238689477145315,
+          "skirt_signed_cm2": -8.538092108323347e-15,
+          "mass_drift_cm2": 1.7889335846010823e-14
+        },
+        "lvira": {
+          "skirt_l1_cm2": 2.0101133648949925,
+          "full_l1_cm2": 4.839711437344983,
+          "skirt_signed_cm2": -1.179069862577986e-14,
+          "mass_drift_cm2": 1.463672932855431e-14
+        }
+      },
+      "reference_sha256": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      }
+    },
+    {
+      "group": "TP2D",
+      "parent_cells_per_diameter": 16,
+      "refinement": 2,
+      "max_initial_fraction_difference": 7.771561172376096e-16,
+      "methods": {
+        "youngs": {
+          "skirt_l1_cm2": 0.2962567953719129,
+          "full_l1_cm2": 1.347447423024573,
+          "skirt_signed_cm2": -2.3615278569449893e-14,
+          "mass_drift_cm2": -2.3987973066241786e-14
+        },
+        "elvira": {
+          "skirt_l1_cm2": 0.8280625204481256,
+          "full_l1_cm2": 1.8000656018872179,
+          "skirt_signed_cm2": -2.4970531285056774e-14,
+          "mass_drift_cm2": -2.8053731213062427e-14
+        },
+        "lvira": {
+          "skirt_l1_cm2": 0.7675211620767561,
+          "full_l1_cm2": 1.6244471994208791,
+          "skirt_signed_cm2": -2.4699480741935398e-14,
+          "mass_drift_cm2": -2.6969529040576923e-14
+        }
+      },
+      "reference_sha256": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      }
+    },
+    {
+      "group": "TP2D",
+      "parent_cells_per_diameter": 16,
+      "refinement": 4,
+      "max_initial_fraction_difference": 7.771561172376096e-16,
+      "methods": {
+        "youngs": {
+          "skirt_l1_cm2": 0.07719054767004258,
+          "full_l1_cm2": 0.41004015647621905,
+          "skirt_signed_cm2": -2.293871100283052e-14,
+          "mass_drift_cm2": -3.29326409892472e-14
+        },
+        "elvira": {
+          "skirt_l1_cm2": 0.23107242669381423,
+          "full_l1_cm2": 0.3644218291054571,
+          "skirt_signed_cm2": -2.320870275476783e-14,
+          "mass_drift_cm2": -3.130633773051894e-14
+        },
+        "lvira": {
+          "skirt_l1_cm2": 0.23375625683552392,
+          "full_l1_cm2": 0.34328243987913853,
+          "skirt_signed_cm2": -2.273436430430542e-14,
+          "mass_drift_cm2": -2.642742795433417e-14
+        }
+      },
+      "reference_sha256": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      }
+    },
+    {
+      "group": "TP2D",
+      "parent_cells_per_diameter": 24,
+      "refinement": 1,
+      "max_initial_fraction_difference": 0.0,
+      "methods": {
+        "youngs": {
+          "skirt_l1_cm2": 1.2631469769872365,
+          "full_l1_cm2": 3.5427047353234133,
+          "skirt_signed_cm2": -1.5510114411945408e-14,
+          "mass_drift_cm2": -2.3129646346357426e-14
+        },
+        "elvira": {
+          "skirt_l1_cm2": 2.141581248794474,
+          "full_l1_cm2": 3.886661181588965,
+          "skirt_signed_cm2": -1.746770166782201e-14,
+          "mass_drift_cm2": -2.698458740408366e-14
+        },
+        "lvira": {
+          "skirt_l1_cm2": 2.0492759035951176,
+          "full_l1_cm2": 3.92029912394609,
+          "skirt_signed_cm2": -1.7949569300037793e-14,
+          "mass_drift_cm2": -2.2165911081925868e-14
+        }
+      },
+      "reference_sha256": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      }
+    },
+    {
+      "group": "TP2D",
+      "parent_cells_per_diameter": 24,
+      "refinement": 2,
+      "max_initial_fraction_difference": 8.548717289613705e-15,
+      "methods": {
+        "youngs": {
+          "skirt_l1_cm2": 0.1127183092119636,
+          "full_l1_cm2": 0.5448291163286975,
+          "skirt_signed_cm2": -9.525920754365695e-14,
+          "mass_drift_cm2": -6.234403425607757e-12
+        },
+        "elvira": {
+          "skirt_l1_cm2": 0.24322206968527843,
+          "full_l1_cm2": 0.8660926166266103,
+          "skirt_signed_cm2": -9.513874063560301e-14,
+          "mass_drift_cm2": -6.235367160872189e-12
+        },
+        "lvira": {
+          "skirt_l1_cm2": 0.27734213597922847,
+          "full_l1_cm2": 0.8903368120725843,
+          "skirt_signed_cm2": -9.417500537117144e-14,
+          "mass_drift_cm2": -6.235367160872189e-12
+        }
+      },
+      "reference_sha256": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      }
+    },
+    {
+      "group": "TP2D",
+      "parent_cells_per_diameter": 24,
+      "refinement": 4,
+      "max_initial_fraction_difference": 1.2878587085651816e-14,
+      "methods": {
+        "youngs": {
+          "skirt_l1_cm2": 0.013806609354491043,
+          "full_l1_cm2": 0.08350931025901208,
+          "skirt_signed_cm2": -3.7194157861655494e-14,
+          "mass_drift_cm2": -1.1401951913489779e-11
+        },
+        "elvira": {
+          "skirt_l1_cm2": 0.017896884353855728,
+          "full_l1_cm2": 0.04971643617324613,
+          "skirt_signed_cm2": -3.7224274588668983e-14,
+          "mass_drift_cm2": -1.1401951913489779e-11
+        },
+        "lvira": {
+          "skirt_l1_cm2": 0.023908413732857427,
+          "full_l1_cm2": 0.05810196129676656,
+          "skirt_signed_cm2": -3.7736258947898246e-14,
+          "mass_drift_cm2": -1.1403879384018642e-11
+        }
+      },
+      "reference_sha256": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      }
+    },
+    {
+      "group": "TP2D",
+      "parent_cells_per_diameter": 32,
+      "refinement": 1,
+      "max_initial_fraction_difference": 0.0,
+      "methods": {
+        "youngs": {
+          "skirt_l1_cm2": 0.7129398033149114,
+          "full_l1_cm2": 2.4160884432094507,
+          "skirt_signed_cm2": -2.0057740190981832e-14,
+          "mass_drift_cm2": 4.87890977618477e-15
+        },
+        "elvira": {
+          "skirt_l1_cm2": 1.4197186263666193,
+          "full_l1_cm2": 2.648235974567279,
+          "skirt_signed_cm2": -2.0057740190981832e-14,
+          "mass_drift_cm2": 5.963111948670274e-15
+        },
+        "lvira": {
+          "skirt_l1_cm2": 1.361830729220618,
+          "full_l1_cm2": 2.449696858748802,
+          "skirt_signed_cm2": -2.0599841277224584e-14,
+          "mass_drift_cm2": 4.336808689942018e-15
+        }
+      },
+      "reference_sha256": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      }
+    },
+    {
+      "group": "TP2D",
+      "parent_cells_per_diameter": 32,
+      "refinement": 2,
+      "max_initial_fraction_difference": 7.771561172376096e-16,
+      "methods": {
+        "youngs": {
+          "skirt_l1_cm2": 0.0913854731159694,
+          "full_l1_cm2": 0.5066539461699717,
+          "skirt_signed_cm2": -1.8287441331220344e-14,
+          "mass_drift_cm2": 3.2526065174565133e-15
+        },
+        "elvira": {
+          "skirt_l1_cm2": 0.24191884404006533,
+          "full_l1_cm2": 0.4186174142030491,
+          "skirt_signed_cm2": -1.923611823214516e-14,
+          "mass_drift_cm2": 4.336808689942018e-15
+        },
+        "lvira": {
+          "skirt_l1_cm2": 0.24318597094246086,
+          "full_l1_cm2": 0.4063775159726594,
+          "skirt_signed_cm2": -1.8761779781682753e-14,
+          "mass_drift_cm2": 4.87890977618477e-15
+        }
+      },
+      "reference_sha256": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      }
+    },
+    {
+      "group": "TP2D",
+      "parent_cells_per_diameter": 32,
+      "refinement": 4,
+      "max_initial_fraction_difference": 2.1649348980190553e-15,
+      "methods": {
+        "youngs": {
+          "skirt_l1_cm2": 0.005723055269882166,
+          "full_l1_cm2": 0.09263716073820114,
+          "skirt_signed_cm2": -1.4629317790265835e-14,
+          "mass_drift_cm2": 1.5720931501039814e-14
+        },
+        "elvira": {
+          "skirt_l1_cm2": 0.0035072706602720365,
+          "full_l1_cm2": 0.03779214318045066,
+          "skirt_signed_cm2": -1.5171418876508587e-14,
+          "mass_drift_cm2": 1.6263032587282567e-14
+        },
+        "lvira": {
+          "skirt_l1_cm2": 0.004311175993201174,
+          "full_l1_cm2": 0.038869103182039795,
+          "skirt_signed_cm2": -1.4714021084991265e-14,
+          "mass_drift_cm2": 1.463672932855431e-14
+        }
+      },
+      "reference_sha256": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "parent_cells_per_diameter": 16,
+      "refinement": 1,
+      "max_initial_fraction_difference": 0.0,
+      "methods": {
+        "youngs": {
+          "skirt_l1_cm2": 9.104497569390196,
+          "full_l1_cm2": 16.544315005992168,
+          "skirt_signed_cm2": 0.2183546004375126,
+          "mass_drift_cm2": 5.55653613398821e-15
+        },
+        "elvira": {
+          "skirt_l1_cm2": 11.29898161191311,
+          "full_l1_cm2": 17.536337974431806,
+          "skirt_signed_cm2": 0.2183546004375061,
+          "mass_drift_cm2": 8.809142651444724e-15
+        },
+        "lvira": {
+          "skirt_l1_cm2": 11.312269290294692,
+          "full_l1_cm2": 17.615238857013452,
+          "skirt_signed_cm2": 0.21835460043750934,
+          "mass_drift_cm2": 1.2061749168901237e-14
+        }
+      },
+      "reference_sha256": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "parent_cells_per_diameter": 16,
+      "refinement": 2,
+      "max_initial_fraction_difference": 6.661338147750939e-16,
+      "methods": {
+        "youngs": {
+          "skirt_l1_cm2": 4.754825068123885,
+          "full_l1_cm2": 8.092515324423724,
+          "skirt_signed_cm2": -0.19635680323892094,
+          "mass_drift_cm2": -2.778268066994105e-14
+        },
+        "elvira": {
+          "skirt_l1_cm2": 3.9040469141271004,
+          "full_l1_cm2": 6.9164419101541466,
+          "skirt_signed_cm2": -0.07728539004872356,
+          "mass_drift_cm2": -2.72405795836983e-14
+        },
+        "lvira": {
+          "skirt_l1_cm2": 3.985553936936428,
+          "full_l1_cm2": 7.0013215710472085,
+          "skirt_signed_cm2": -0.08592103343376027,
+          "mass_drift_cm2": -2.642742795433417e-14
+        }
+      },
+      "reference_sha256": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "parent_cells_per_diameter": 16,
+      "refinement": 4,
+      "max_initial_fraction_difference": 1.609823385706477e-15,
+      "methods": {
+        "youngs": {
+          "skirt_l1_cm2": 1.579785152759117,
+          "full_l1_cm2": 1.977578177953776,
+          "skirt_signed_cm2": 0.009404383376849575,
+          "mass_drift_cm2": -2.236166980751353e-15
+        },
+        "elvira": {
+          "skirt_l1_cm2": 1.288620162333743,
+          "full_l1_cm2": 1.598797944208476,
+          "skirt_signed_cm2": 0.009024102960538587,
+          "mass_drift_cm2": -1.5585406229479126e-15
+        },
+        "lvira": {
+          "skirt_l1_cm2": 1.2541563801919025,
+          "full_l1_cm2": 1.5862018251092824,
+          "skirt_signed_cm2": -0.009021719004928357,
+          "mass_drift_cm2": -2.710505431213761e-16
+        }
+      },
+      "reference_sha256": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "parent_cells_per_diameter": 24,
+      "refinement": 1,
+      "max_initial_fraction_difference": 0.0,
+      "methods": {
+        "youngs": {
+          "skirt_l1_cm2": 10.070403562573544,
+          "full_l1_cm2": 16.65456485611075,
+          "skirt_signed_cm2": -0.09414539956252045,
+          "mass_drift_cm2": -1.734723475976807e-14
+        },
+        "elvira": {
+          "skirt_l1_cm2": 10.72844494046905,
+          "full_l1_cm2": 17.81105530281775,
+          "skirt_signed_cm2": -0.0941453995625154,
+          "mass_drift_cm2": -1.638349949533651e-14
+        },
+        "lvira": {
+          "skirt_l1_cm2": 9.764875988571571,
+          "full_l1_cm2": 17.184985349016753,
+          "skirt_signed_cm2": -0.09414539956252191,
+          "mass_drift_cm2": -3.0839528461809903e-14
+        }
+      },
+      "reference_sha256": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "parent_cells_per_diameter": 24,
+      "refinement": 2,
+      "max_initial_fraction_difference": 8.104628079763643e-15,
+      "methods": {
+        "youngs": {
+          "skirt_l1_cm2": 3.901485467876856,
+          "full_l1_cm2": 4.9635590211113545,
+          "skirt_signed_cm2": -0.020560923153618217,
+          "mass_drift_cm2": -6.2478957193098e-12
+        },
+        "elvira": {
+          "skirt_l1_cm2": 3.390785022768769,
+          "full_l1_cm2": 4.053239800709898,
+          "skirt_signed_cm2": -0.04863931406604103,
+          "mass_drift_cm2": -6.249823189838662e-12
+        },
+        "lvira": {
+          "skirt_l1_cm2": 3.5478944712836746,
+          "full_l1_cm2": 4.197954378884807,
+          "skirt_signed_cm2": -0.05402837062435647,
+          "mass_drift_cm2": -6.251750660367525e-12
+        }
+      },
+      "reference_sha256": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "parent_cells_per_diameter": 24,
+      "refinement": 4,
+      "max_initial_fraction_difference": 1.3433698597964394e-14,
+      "methods": {
+        "youngs": {
+          "skirt_l1_cm2": 0.5407841266340738,
+          "full_l1_cm2": 0.7095170446895172,
+          "skirt_signed_cm2": -0.0015596481525496002,
+          "mass_drift_cm2": -1.1009711660866135e-11
+        },
+        "elvira": {
+          "skirt_l1_cm2": 0.5145124799393881,
+          "full_l1_cm2": 0.6647523244293524,
+          "skirt_signed_cm2": -0.0007745610326745923,
+          "mass_drift_cm2": -1.1009711660866135e-11
+        },
+        "lvira": {
+          "skirt_l1_cm2": 0.5108447339821811,
+          "full_l1_cm2": 0.6750415379856626,
+          "skirt_signed_cm2": -0.000974207825884742,
+          "mass_drift_cm2": -1.101260286665943e-11
+        }
+      },
+      "reference_sha256": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "parent_cells_per_diameter": 32,
+      "refinement": 1,
+      "max_initial_fraction_difference": 0.0,
+      "methods": {
+        "youngs": {
+          "skirt_l1_cm2": 8.92138728294191,
+          "full_l1_cm2": 15.850162891725736,
+          "skirt_signed_cm2": -0.19635680323892243,
+          "mass_drift_cm2": 1.0842021724855044e-14
+        },
+        "elvira": {
+          "skirt_l1_cm2": 7.663346853329126,
+          "full_l1_cm2": 14.398058865804824,
+          "skirt_signed_cm2": -0.07728539004872532,
+          "mass_drift_cm2": 0.0
+        },
+        "lvira": {
+          "skirt_l1_cm2": 7.627863832881103,
+          "full_l1_cm2": 14.240768534975999,
+          "skirt_signed_cm2": -0.08592103343376366,
+          "mass_drift_cm2": 6.5052130349130266e-15
+        }
+      },
+      "reference_sha256": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "parent_cells_per_diameter": 32,
+      "refinement": 2,
+      "max_initial_fraction_difference": 4.440892098500626e-15,
+      "methods": {
+        "youngs": {
+          "skirt_l1_cm2": 3.102556897105681,
+          "full_l1_cm2": 3.6051958589323077,
+          "skirt_signed_cm2": 0.009404383376846322,
+          "mass_drift_cm2": 4.119968255444917e-14
+        },
+        "elvira": {
+          "skirt_l1_cm2": 2.220484127958907,
+          "full_l1_cm2": 2.6314468502446156,
+          "skirt_signed_cm2": 0.00902410296053547,
+          "mass_drift_cm2": 3.686287386450715e-14
+        },
+        "lvira": {
+          "skirt_l1_cm2": 2.1479669958413243,
+          "full_l1_cm2": 2.587940542492713,
+          "skirt_signed_cm2": -0.009021719004931813,
+          "mass_drift_cm2": 3.686287386450715e-14
+        }
+      },
+      "reference_sha256": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "parent_cells_per_diameter": 32,
+      "refinement": 4,
+      "max_initial_fraction_difference": 5.995204332975845e-15,
+      "methods": {
+        "youngs": {
+          "skirt_l1_cm2": 0.18034225378681765,
+          "full_l1_cm2": 0.2717402864771486,
+          "skirt_signed_cm2": -0.00018327576361810838,
+          "mass_drift_cm2": 5.204170427930421e-14
+        },
+        "elvira": {
+          "skirt_l1_cm2": 0.14652409112483977,
+          "full_l1_cm2": 0.22363753800433375,
+          "skirt_signed_cm2": -0.00023131240088271706,
+          "mass_drift_cm2": 5.204170427930421e-14
+        },
+        "lvira": {
+          "skirt_l1_cm2": 0.13356319048987034,
+          "full_l1_cm2": 0.20811154406608534,
+          "skirt_signed_cm2": -0.0003346754277008866,
+          "mass_drift_cm2": 5.421010862427522e-14
+        }
+      },
+      "reference_sha256": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      }
+    },
+    {
+      "group": "MooNMD",
+      "parent_cells_per_diameter": 16,
+      "refinement": 1,
+      "max_initial_fraction_difference": 0.0,
+      "methods": {
+        "youngs": {
+          "skirt_l1_cm2": 6.583955791834203,
+          "full_l1_cm2": 13.158853397890585,
+          "skirt_signed_cm2": -0.212204618316847,
+          "mass_drift_cm2": 1.4094628242311558e-14
+        },
+        "elvira": {
+          "skirt_l1_cm2": 6.706375389097172,
+          "full_l1_cm2": 12.682119114054279,
+          "skirt_signed_cm2": -0.2122046183168481,
+          "mass_drift_cm2": 1.7753810574450135e-14
+        },
+        "lvira": {
+          "skirt_l1_cm2": 6.568200185101812,
+          "full_l1_cm2": 12.509302335558955,
+          "skirt_signed_cm2": -0.212204618316847,
+          "mass_drift_cm2": 1.0164395367051604e-14
+        }
+      },
+      "reference_sha256": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    },
+    {
+      "group": "MooNMD",
+      "parent_cells_per_diameter": 16,
+      "refinement": 2,
+      "max_initial_fraction_difference": 1.1102230246251565e-15,
+      "methods": {
+        "youngs": {
+          "skirt_l1_cm2": 2.6737076275072766,
+          "full_l1_cm2": 5.595404365550704,
+          "skirt_signed_cm2": -0.17726897109372194,
+          "mass_drift_cm2": -2.8324781756183803e-14
+        },
+        "elvira": {
+          "skirt_l1_cm2": 2.438212416873977,
+          "full_l1_cm2": 5.005027601881877,
+          "skirt_signed_cm2": -0.07430948267234888,
+          "mass_drift_cm2": -3.2390539903004445e-14
+        },
+        "lvira": {
+          "skirt_l1_cm2": 2.3842781096708916,
+          "full_l1_cm2": 5.082006020859219,
+          "skirt_signed_cm2": -0.09485462910897784,
+          "mass_drift_cm2": -2.778268066994105e-14
+        }
+      },
+      "reference_sha256": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    },
+    {
+      "group": "MooNMD",
+      "parent_cells_per_diameter": 16,
+      "refinement": 4,
+      "max_initial_fraction_difference": 1.7069679003611782e-15,
+      "methods": {
+        "youngs": {
+          "skirt_l1_cm2": 0.6346357074043916,
+          "full_l1_cm2": 1.1613624860672571,
+          "skirt_signed_cm2": -0.04508979108185785,
+          "mass_drift_cm2": -1.1533200609814553e-13
+        },
+        "elvira": {
+          "skirt_l1_cm2": 0.575251585513649,
+          "full_l1_cm2": 0.9466969612755601,
+          "skirt_signed_cm2": -0.11941659086659981,
+          "mass_drift_cm2": -1.1668725881375241e-13
+        },
+        "lvira": {
+          "skirt_l1_cm2": 0.6191648749835243,
+          "full_l1_cm2": 0.9912929025595328,
+          "skirt_signed_cm2": -0.13123100716324684,
+          "mass_drift_cm2": -1.1533200609814553e-13
+        }
+      },
+      "reference_sha256": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    },
+    {
+      "group": "MooNMD",
+      "parent_cells_per_diameter": 24,
+      "refinement": 1,
+      "max_initial_fraction_difference": 0.0,
+      "methods": {
+        "youngs": {
+          "skirt_l1_cm2": 5.671057895317068,
+          "full_l1_cm2": 12.854886284724905,
+          "skirt_signed_cm2": -0.2122046183169087,
+          "mass_drift_cm2": -2.891205793294678e-14
+        },
+        "elvira": {
+          "skirt_l1_cm2": 5.662945218236899,
+          "full_l1_cm2": 13.008085581085536,
+          "skirt_signed_cm2": -0.21220461831691104,
+          "mass_drift_cm2": -3.276699899067302e-14
+        },
+        "lvira": {
+          "skirt_l1_cm2": 5.490187880619756,
+          "full_l1_cm2": 12.730377959920403,
+          "skirt_signed_cm2": -0.21220461831691395,
+          "mass_drift_cm2": -2.6020852139652106e-14
+        }
+      },
+      "reference_sha256": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    },
+    {
+      "group": "MooNMD",
+      "parent_cells_per_diameter": 24,
+      "refinement": 2,
+      "max_initial_fraction_difference": 8.659739592076221e-15,
+      "methods": {
+        "youngs": {
+          "skirt_l1_cm2": 2.3749875456847014,
+          "full_l1_cm2": 4.6163509588387335,
+          "skirt_signed_cm2": -0.21220461831698395,
+          "mass_drift_cm2": -6.277771512507177e-12
+        },
+        "elvira": {
+          "skirt_l1_cm2": 2.247572631175768,
+          "full_l1_cm2": 5.395879574484196,
+          "skirt_signed_cm2": -0.2122046183169839,
+          "mass_drift_cm2": -6.279698983036042e-12
+        },
+        "lvira": {
+          "skirt_l1_cm2": 2.0987270585702884,
+          "full_l1_cm2": 5.424434545742592,
+          "skirt_signed_cm2": -0.21220461831698362,
+          "mass_drift_cm2": -6.281626453564905e-12
+        }
+      },
+      "reference_sha256": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    },
+    {
+      "group": "MooNMD",
+      "parent_cells_per_diameter": 24,
+      "refinement": 4,
+      "max_initial_fraction_difference": 1.2434497875801753e-14,
+      "methods": {
+        "youngs": {
+          "skirt_l1_cm2": 0.20582381961816984,
+          "full_l1_cm2": 0.48368268344536536,
+          "skirt_signed_cm2": -0.012727537969014826,
+          "mass_drift_cm2": -1.1315215739690939e-11
+        },
+        "elvira": {
+          "skirt_l1_cm2": 0.08720108216805002,
+          "full_l1_cm2": 0.3778945841108637,
+          "skirt_signed_cm2": 0.0005377935809420239,
+          "mass_drift_cm2": -1.1314252004426508e-11
+        },
+        "lvira": {
+          "skirt_l1_cm2": 0.06507992977935055,
+          "full_l1_cm2": 0.3533760788804926,
+          "skirt_signed_cm2": 5.161631036317281e-07,
+          "mass_drift_cm2": -1.1320034416013095e-11
+        }
+      },
+      "reference_sha256": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    },
+    {
+      "group": "MooNMD",
+      "parent_cells_per_diameter": 32,
+      "refinement": 1,
+      "max_initial_fraction_difference": 0.0,
+      "methods": {
+        "youngs": {
+          "skirt_l1_cm2": 3.879228370889234,
+          "full_l1_cm2": 10.839925320192247,
+          "skirt_signed_cm2": -0.1772689710937209,
+          "mass_drift_cm2": 1.1384122811097797e-14
+        },
+        "elvira": {
+          "skirt_l1_cm2": 3.9429072874095192,
+          "full_l1_cm2": 10.162434148866959,
+          "skirt_signed_cm2": -0.07430948267234844,
+          "mass_drift_cm2": 7.318364664277155e-15
+        },
+        "lvira": {
+          "skirt_l1_cm2": 3.480427096814603,
+          "full_l1_cm2": 9.535570444954537,
+          "skirt_signed_cm2": -0.09485462910897713,
+          "mass_drift_cm2": 8.673617379884035e-15
+        }
+      },
+      "reference_sha256": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    },
+    {
+      "group": "MooNMD",
+      "parent_cells_per_diameter": 32,
+      "refinement": 2,
+      "max_initial_fraction_difference": 6.161737786669619e-15,
+      "methods": {
+        "youngs": {
+          "skirt_l1_cm2": 1.0752553876228326,
+          "full_l1_cm2": 3.03247813102858,
+          "skirt_signed_cm2": -0.045089791081856546,
+          "mass_drift_cm2": -7.37257477290143e-14
+        },
+        "elvira": {
+          "skirt_l1_cm2": 1.2808111924990264,
+          "full_l1_cm2": 3.4673578642831453,
+          "skirt_signed_cm2": -0.11941659086659923,
+          "mass_drift_cm2": -7.453889935837843e-14
+        },
+        "lvira": {
+          "skirt_l1_cm2": 1.2351992786656807,
+          "full_l1_cm2": 3.4860742606010495,
+          "skirt_signed_cm2": -0.13123100716324565,
+          "mass_drift_cm2": -7.765598060427426e-14
+        }
+      },
+      "reference_sha256": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    },
+    {
+      "group": "MooNMD",
+      "parent_cells_per_diameter": 32,
+      "refinement": 4,
+      "max_initial_fraction_difference": 6.7584826624056404e-15,
+      "methods": {
+        "youngs": {
+          "skirt_l1_cm2": 0.0694126021788106,
+          "full_l1_cm2": 0.10486894021942436,
+          "skirt_signed_cm2": -0.003718737795581795,
+          "mass_drift_cm2": -1.2292142130554407e-13
+        },
+        "elvira": {
+          "skirt_l1_cm2": 0.014289454196989801,
+          "full_l1_cm2": 0.02188753289449315,
+          "skirt_signed_cm2": 0.00017293201141730142,
+          "mass_drift_cm2": -1.2007539060276962e-13
+        },
+        "lvira": {
+          "skirt_l1_cm2": 0.004687675012413744,
+          "full_l1_cm2": 0.00800918515553993,
+          "skirt_signed_cm2": 1.7028248438627103e-06,
+          "mass_drift_cm2": -1.2454772456427232e-13
+        }
+      },
+      "reference_sha256": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    }
+  ]
+}
