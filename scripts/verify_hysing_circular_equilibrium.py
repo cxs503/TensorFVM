@@ -17,16 +17,17 @@ def run(cells, method, offset, tension):
     return observe_disc(solver, 40, offset, dt=.000125, record_instantaneous=True)
 
 
-def measure():
+def measure(*, extend=False):
+    arc_method = "height_circular_extended" if extend else "height_circular"
     rows = []
     for n in (8, 16, 32):
         for offset in ((0., 0.), (.25, .375)):
-            for method in ("height_parabola", "height_circular"):
+            for method in ("height_parabola", arc_method):
                 history = run(n, method, offset, True)
                 end = history[-1]
                 rows.append(dict(cells=n, offset_cells=list(offset), curvature=method,
                                  pressure_error_pa=end["jump_pa"]-7.84, history=history))
-    control = run(16, "height_circular", (.25, .375), False)
+    control = run(16, arc_method, (.25, .375), False)
     for obs in control:
         if max(abs(obs[k]) for k in ("jump_pa", "gas_area_change_m2", "peak_face_speed_m_s")) > 1.e-12:
             raise ArithmeticError("unforced equilibrium drifted")
@@ -36,9 +37,10 @@ def measure():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--extend", action="store_true", help="extend circular curvature across one aligned face")
     parser.add_argument("--check-against", type=Path)
     args = parser.parse_args()
-    result = measure()
+    result = measure(extend=args.extend)
     if args.check_against:
         compare(result, json.loads(args.check_against.read_text()))
     print(json.dumps(result, indent=2, allow_nan=False))

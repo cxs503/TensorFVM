@@ -13,7 +13,8 @@ from tensorfvm.two_phase_vof import balanced_csf_face_forces
 from tensorfvm.vof_verification.geometry import circle_alpha
 
 
-def measure():
+def measure(*, extend=False):
+    arc_method = "height_circular_extended" if extend else "height_circular"
     radius, sigma = .25, 1.96
     rows = []
     for n in (8, 16, 32):
@@ -23,7 +24,7 @@ def measure():
             liquid = 1-circle_alpha(2*n, 4*n, 1., 2., centre, radius)
             gradients = [liquid.diff(dim=axis)/h for axis in (1, 0)]
             jump = -sigma/radius
-            for method in ("height_parabola", "height_circular"):
+            for method in ("height_parabola", arc_method):
                 forces = balanced_csf_face_forces(liquid, sigma, h, h, curvature=method,
                                                   mixed_cell_weighting=True)
                 errors = [f-jump*g for f,g in zip(forces, gradients)]
@@ -43,7 +44,7 @@ def measure():
         weights = alpha*(1-alpha)
         weights[:, :4] = weights[:, -4:] = 0.
         for circular in (False, True):
-            field = adaptive_height_curvature(alpha, h, h, parabola_fallback=True, circular_graph=circular)
+            field = adaptive_height_curvature(alpha, h, h, parabola_fallback=True, circular_graph=circular, extend_circular_graph=circular and extend)
             rms = (weights*(field-exact).square()).sum().div(weights.sum()).sqrt()
             waves.append(dict(cells_per_wavelength=n, circular_graph=circular, curvature_rms_per_m=float(rms)))
     return dict(wave_amplitude_m=amplitude, wave_phase_rad=phase, wavelength_m=1., wave_rows=waves,
@@ -52,9 +53,10 @@ def measure():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--extend", action="store_true", help="extend graph curvature to adjacent unsupported interface cells")
     parser.add_argument("--check-against", type=Path)
     args = parser.parse_args()
-    result = measure()
+    result = measure(extend=args.extend)
     if args.check_against:
         compare(result, json.loads(args.check_against.read_text()))
     print(json.dumps(result, indent=2, allow_nan=False))

@@ -333,7 +333,7 @@ def _parabolic_facet_fallback(fields, dx, dy, missing, fallback, bracketed=False
 
 
 def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=False, fourth_order=False,
-                              variational=False, coverage=None, parabola_fallback=False, bracketed=False, weighted_frame=False, circular_graph=False):
+                              variational=False, coverage=None, parabola_fallback=False, bracketed=False, weighted_frame=False, circular_graph=False, extend_circular_graph=False):
     """Use three neighbouring, single-interface heights where a monotone graph exists.
 
     Try the shortest complete, monotone column shared by all three heights.
@@ -345,6 +345,7 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
     circular_graph fits three column means to a circular arc and uses the
     three-column difference wherever the fitted arc cannot span the stencil.
     """
+    circular_graph = circular_graph or extend_circular_graph
     if sum((fourth_order, variational, circular_graph)) > 1:
         raise ValueError("choose one graph differentiation rule")
     guide = smooth_alpha(alpha, smoothing)
@@ -418,8 +419,27 @@ def adaptive_height_curvature(alpha, dx, dy, *, smoothing=3, facet_fallback=Fals
             # component. Fitting its near side as an open arc is ambiguous.
             missing &= ~_enclosed_interface(alpha, 3)
         fallback = _parabolic_facet_fallback(fields,dx,dy,missing,fallback,bracketed,weighted_frame)
-    return torch.where(weight > 0., (wy*vertical + wx*horizontal.T)/weight.clamp_min(1.e-30),
-                       fallback)
+    result = torch.where(weight > 0., (wy*vertical + wx*horizontal.T)/weight.clamp_min(1.e-30),
+                         fallback)
+    if extend_circular_graph:
+        # Extend across a shared face from an already supported mixed cell.
+        # The normal check excludes neighbours across a fold. Never iterate
+        # the extension, so unsupported regions retain their local facet fit.
+        mixed = alpha*(1-alpha)
+        source_weight = mixed*(weight > 0.)
+        total = torch.zeros_like(alpha)
+        moment = torch.zeros_like(alpha)
+        for axis in (0, 1):
+            lo = (slice(None, -1), slice(None)) if axis == 0 else (slice(None), slice(None, -1))
+            hi = (slice(1, None), slice(None)) if axis == 0 else (slice(None), slice(1, None))
+            aligned = (normal[lo]*normal[hi]).sum(-1) > 2**-.5
+            for donor, target in ((lo, hi), (hi, lo)):
+                share = source_weight[donor]*aligned
+                total[target] += share
+                moment[target] += share*result[donor]
+        use = (weight == 0.) & (mixed > 0.) & (total > 0.)
+        result = torch.where(use, moment/torch.where(use, total, 1.), result)
+    return result
 
 
 def graph_height_curvature(alpha, dx, dy, *, smoothing=3, variational=False):

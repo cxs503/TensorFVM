@@ -195,6 +195,7 @@ class TwoPhaseConfig:
     #: component_facet retains all orientations for enclosed satellite interfaces.
     #: graph_height differentiates the full liquid inventory on single-crossing columns.
     #: graph_variational takes the column-volume derivative of polygonal interface length.
+    #: height_circular_extended also transfers estimates across one aligned mixed-cell face.
     #: height_circular fits a circular arc to three column averages on valid graphs.
     #: height_fourth differentiates five cell-average heights on valid graphs.
     #: height_facet uses that fit where the adaptive height graph is unavailable.
