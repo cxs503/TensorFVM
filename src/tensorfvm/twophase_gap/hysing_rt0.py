@@ -340,7 +340,7 @@ def main(argv=None):
     parser.add_argument("--pressure-aligned-stress", action="store_true", help="integrate viscous traction using the pressure interface normals")
     parser.add_argument("--parent-viscosity", action="store_true", help="use parent mixture fractions for subcell viscous stress")
     parser.add_argument("--cubic-graph-vertices", action="store_true", help="interpolate vertex curvature along four consistently oriented graph columns")
-    parser.add_argument("--face-curvature", choices=("height_parabola", "height_circular", "height_circular_extended", "height_circular_fitted_extension"),
+    parser.add_argument("--face-curvature", choices=("height_parabola", "height_circular", "height_circular_extended", "height_circular_fitted_extension", "height_circular_resolved_extension"),
                         default="height_parabola", help="curvature reconstruction for continuum surface forces")
     parser.add_argument("--graph-vertices", action="store_true", help="average all four incident height curvatures where supported")
     parser.add_argument("--smooth-jump", action="store_true", help="exchange curvature conservatively between neighbouring cut cells")
