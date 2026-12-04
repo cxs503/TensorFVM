@@ -8,7 +8,7 @@ import torch
 from tensorfvm.rt0_interface import vertex_jump
 from tensorfvm.rt0_pressure import project_rt0_velocity
 from tensorfvm.plic_pressure import project_plic_velocity
-from tensorfvm.twophase_gap.hysing_standard import HysingUnitScales, hysing_reference_quantities, hysing_si_materials, make_hysing_solver
+from tensorfvm.twophase_gap.hysing_standard import HysingUnitScales, hysing_pressure_scales, hysing_reference_quantities, hysing_si_materials, make_hysing_solver
 from tensorfvm.two_phase_solver import TwoPhaseSolver
 from tensorfvm.two_phase_vof import TwoPhaseProperties
 
@@ -333,6 +333,8 @@ def main(argv=None):
     parser.add_argument("--case", type=int, choices=(1, 2), required=True)
     parser.add_argument("--cpd", type=int, required=True, help="cells per initial bubble diameter")
     parser.add_argument("--end", type=float, default=3., help="last requested physical sample time (s)")
+    parser.add_argument("--pressure-scales", action="store_true",
+                        help="report the 2-D Laplace jump, liquid heads and buoyancy scale in Pa")
     parser.add_argument("--reference-quantities", action="store_true",
                         help="report physical reference scales and Hysing similitude groups")
     parser.add_argument("--length-unit", type=float, default=1.)
@@ -377,6 +379,8 @@ def main(argv=None):
                           accepted_steps=len(solver.history),
                           solver_time_s=solver.time * (scales.length_m / scales.velocity_m_s),
                           samples=samples)
+    if args.pressure_scales:
+        report["pressure_scales"] = hysing_pressure_scales(solver)
     if args.reference_quantities:
         report["reference_quantities"] = hysing_reference_quantities(solver)
     if args.pressure_aligned_stress:
