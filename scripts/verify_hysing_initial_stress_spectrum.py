@@ -57,24 +57,32 @@ def solver(case, cells, units):
                               harmonic_vertex=True, exact_disc=True)
 
 
+def viscous_spectrum(s, h, gas_density, gas_viscosity):
+    """Compare the independent SI energy eigenpair with the solver stress action."""
+    matrix, mass, nu = energy_matrix(s.alpha.numpy(), h, gas_density, gas_viscosity)
+    seed = np.random.default_rng(859).normal(size=len(mass))
+    eigenvalues, vectors = eigsh(matrix, k=1, which='LA', v0=seed, tol=1.e-11)
+    rate = float(eigenvalues[0])
+    mode = vectors[:,0] / np.sqrt(mass)
+    u, v = torch.zeros_like(s.u), torch.zeros_like(s.v)
+    u[:,1:-1] = torch.from_numpy(mode[:nu].reshape(u[:,1:-1].shape))
+    v[1:-1] = torch.from_numpy(mode[nu:].reshape(v[1:-1].shape))
+    fu, fv = s._hysing_stress_forces(u,v)
+    residual = np.r_[fu.numpy().ravel(),fv.numpy().ravel()] / np.sqrt(mass) + rate*vectors[:,0]
+    relative_residual = float(np.linalg.norm(residual) / rate)
+    bound = s._stress_viscous_rate()
+    if relative_residual > 1.e-9 or rate > bound*(1.+1.e-12):
+        raise ArithmeticError("independent viscous spectrum disagrees with solver")
+    return rate, bound, relative_residual
+
+
 def measure():
     rows = []
     for case, gas_density, gas_viscosity, sigma in ((1,100.,1.,24.5), (2,1.,.1,1.96)):
         for cells in (8,16,32):
             h = .5 / cells
             s = solver(case, cells, HysingUnitScales(1.,1.,1.))
-            matrix, mass, nu = energy_matrix(s.alpha.numpy(), h, gas_density, gas_viscosity)
-            seed = np.random.default_rng(859).normal(size=len(mass))
-            eigenvalues, vectors = eigsh(matrix, k=1, which='LA', v0=seed, tol=1.e-11)
-            rate = float(eigenvalues[0])
-            mode = vectors[:,0] / np.sqrt(mass)
-            u, v = torch.zeros_like(s.u), torch.zeros_like(s.v)
-            u[:,1:-1] = torch.from_numpy(mode[:nu].reshape(u[:,1:-1].shape))
-            v[1:-1] = torch.from_numpy(mode[nu:].reshape(v[1:-1].shape))
-            fu, fv = s._hysing_stress_forces(u,v)
-            residual = np.r_[fu.numpy().ravel(),fv.numpy().ravel()] / np.sqrt(mass) + rate*vectors[:,0]
-            relative_residual = float(np.linalg.norm(residual) / rate)
-            bound = s._stress_viscous_rate()
+            rate, bound, relative_residual = viscous_spectrum(s, h, gas_density, gas_viscosity)
             capillary = .5 * math.sqrt(1000. * h**3 / (2*math.pi*sigma))
             expected = min(2./bound, capillary)
             clocks = []
@@ -85,8 +93,6 @@ def measure():
                 if not math.isclose(dt,expected,rel_tol=2.e-13):
                     raise ArithmeticError("initial step disagrees with SI clock")
                 clocks.append(dt)
-            if relative_residual > 1.e-9 or rate > bound*(1.+1.e-12):
-                raise ArithmeticError("independent viscous spectrum disagrees with solver")
             rows.append(dict(case=case, cells_per_diameter=cells, viscous_rate_per_s=rate,
                              rate_bound_per_s=bound, eigenmode_relative_residual=relative_residual,
                              viscous_euler_limit_s=2./rate, viscous_clock_s=2./bound,
