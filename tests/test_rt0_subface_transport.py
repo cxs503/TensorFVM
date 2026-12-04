@@ -57,3 +57,26 @@ def test_rejected_projection_keeps_last_accepted_subface_velocities(monkeypatch)
     replaced,_=s._plic_transport_velocities(s.u,s.v)
     torch.testing.assert_close(replaced[...,0],s.u)
     torch.testing.assert_close(replaced[...,1],s.u)
+
+
+@pytest.mark.parametrize("directional, edge_change", [(False, 0.), (True, .1)])
+def test_projected_opposing_streams_exchange_tangential_momentum(directional, edge_change):
+    solver = make_hysing_subface_solver(2, 8, directional_momentum=directional)
+    solver.set_alpha(torch.ones_like(solver.alpha))
+    mid = solver.alpha.shape[0] // 2
+    solver.u[mid:mid+4, 1:-1] = 1.
+    strips_u = solver.u.unsqueeze(-1).expand(-1, -1, 2)
+    strips_v = solver.v.new_zeros((*solver.v.shape, 2))
+    strips_v[1:-1, :, 0] = 1.
+    strips_v[1:-1, :, 1] = -1.
+    solver._accepted_profiles = (strips_u, strips_v)
+    dt = .2 * solver.dy
+    old_gas = 1. - solver.alpha
+    solver._advect_vof(dt)
+    solver.plic_flux_ledger["old_gas_fraction"] = old_gas
+    du, _ = solver._plic_momentum_increment(solver.u, solver.v, dt, None, None)
+    expected = torch.zeros_like(du[:, 4])
+    expected[[mid-1, mid+4]] = edge_change
+    expected[[mid, mid+3]] = -edge_change
+    torch.testing.assert_close(du[:, 4], expected, atol=1.e-13, rtol=0.)
+    assert torch.all(solver.alpha == 1.)
