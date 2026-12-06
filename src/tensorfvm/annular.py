@@ -54,10 +54,18 @@ class AnnularMesh:
         twice_acd = radial_end_edge[...,0]*diagonal[...,1] - radial_end_edge[...,1]*diagonal[...,0]
         twice_area = twice_abc + twice_acd
         self.volumes = .5*twice_area
-        # Both triangles share vertices A and C. Weight their third vertices
-        # by area and accumulate the centroid displacement relative to A.
         weight_d = (twice_acd/twice_area)[...,None]
         self.centers = a + (diagonal + radial_start + weight_d*(d-b))/3
+        # Use symmetric field collocation on the nominal trapezoid.
+        # Integrate homothetic chords across the radial coordinate. The
+        # centroid of a shell lies on the angular bisector. Using its radial
+        # offset avoids ill-conditioned ratios of Cartesian triangle areas.
+        lower, upper = radius[:-1], radius[1:]
+        width = upper - lower
+        centroid_radius = lower + width * (lower + 2*upper) / (3*(lower + upper))
+        unit = torch.stack((torch.cos(theta), torch.sin(theta)), dim=-1)
+        unit[-1] = unit[0]
+        self.collocation_points = centroid_radius[:, None, None] * ((unit[:-1] + unit[1:]) / 2)
         j,i=torch.meshgrid(torch.arange(nr+1,device=c.device),torch.arange(n,device=c.device),indexing='ij');ro=((j-1).clamp_min(0)*n+i).flatten();rn=torch.where((j>0)&(j<nr),j*n+i,-1).flatten()
         ra=v[:,:-1].reshape(-1,2);rb=v[:,1:].reshape(-1,2);inner=(j==0).flatten();first=torch.where(inner[:,None],rb,ra);second=torch.where(inner[:,None],ra,rb)
         radial_end=torch.stack((first,second),1)
@@ -236,7 +244,7 @@ def solve(c,device='cpu',linear_backend='scipy'):
     coefficients=c.viscosity_pa_s*s.k;flux=coefficients*w[s.o];flux[s.f]=coefficients[s.f]*(w[s.oi]-w[s.ni]);flux-=correction
     if device.startswith('cuda'):torch.cuda.synchronize()
     compute_elapsed=time.perf_counter()-start;linear_elapsed=time.perf_counter()-linear_start;peak=torch.cuda.max_memory_allocated() if device.startswith('cuda') else None
-    fields=dict(vertices_m=_array(s.mesh.vertices),cell_centers_m=_array(s.mesh.centers),cell_volumes_m2=_array(s.volume),axial_velocity_m_s=_array(w).reshape(s.field_shape),face_owner=_array(s.o),face_neighbor=_array(s.n),interior_face_mask=_array(s.f),wall_face_mask=_array(s.mesh.boundary),inner_wall_face_mask=_array(s.mesh.inner_wall),outer_wall_face_mask=_array(s.mesh.outer_wall),face_area_vectors_m=_array(s.S),face_centers_m=_array(s.mesh.face_centers),face_lengths_m=_array(s.mesh.face_lengths),diffusion_coefficient_pa_s=_array(coefficients),nonorthogonal_area_vectors_m=_array(s.T),cell_axial_velocity_gradient_s_inv=_array(gradient),nonorthogonal_momentum_flux_n_m=_array(correction),axial_momentum_flux_n_m=_array(flux),source_force_n_m=_array(source),reference_axial_velocity_m_s=analytic_velocity(np.linalg.norm(_array(s.mesh.centers),axis=-1),c))
+    fields=dict(vertices_m=_array(s.mesh.vertices),cell_centers_m=_array(s.mesh.centers),collocation_points_m=_array(s.collocation_points),cell_volumes_m2=_array(s.volume),axial_velocity_m_s=_array(w).reshape(s.field_shape),face_owner=_array(s.o),face_neighbor=_array(s.n),interior_face_mask=_array(s.f),wall_face_mask=_array(s.mesh.boundary),inner_wall_face_mask=_array(s.mesh.inner_wall),outer_wall_face_mask=_array(s.mesh.outer_wall),face_area_vectors_m=_array(s.S),face_centers_m=_array(s.mesh.face_centers),face_lengths_m=_array(s.mesh.face_lengths),diffusion_coefficient_pa_s=_array(coefficients),nonorthogonal_area_vectors_m=_array(s.T),cell_axial_velocity_gradient_s_inv=_array(gradient),nonorthogonal_momentum_flux_n_m=_array(correction),axial_momentum_flux_n_m=_array(flux),source_force_n_m=_array(source),reference_axial_velocity_m_s=analytic_velocity(np.linalg.norm(_array(s.collocation_points),axis=-1),c))
     config=asdict(c);config.update(device=device,linear_backend=linear_backend)
     return dict(config=config,elapsed_s=time.perf_counter()-start,compute_elapsed_s=compute_elapsed,linear_solve_elapsed_s=linear_elapsed,linear_iterations=total_iterations,peak_cuda_allocated_bytes=peak,history=history,fields=fields,
       diagnostics=dict(true_production_relative_residual=final,maximum_nonorthogonal_area_vector_m=float(s.T.abs().max()),full_matrix_unknowns=s.count,full_matrix_nnz=matrix_nnz,initial_velocity='zero; no analytic initialization',scope='fully developed 3D axial annular reduction; full production diffusion matrix, not general 3D Navier-Stokes',linear_backend=linear_backend,device=str(s.p.device),timing_scope='synchronized mesh/operator/full solve before raw host export; elapsed_s additionally includes export; no plots',silent_cpu_solver_fallback=False))

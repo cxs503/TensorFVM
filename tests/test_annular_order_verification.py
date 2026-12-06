@@ -238,3 +238,16 @@ def test_annular_periodic_face_chains(sectors, gap, record_property):
     assert mismatch == 0.
     assert open_cells == 0
     assert max_defect <= np.finfo(float).eps * cfg.annular_config.outer_radius_m
+
+@pytest.mark.parametrize("gap_ratio", [1e-8, 2.0**-40])
+def test_thin_annular_mesh_recovers_axial_flow(gap_ratio):
+    from tensorfvm.annular import AnnularConfig, analytic_flow, solve
+
+    config = AnnularConfig(nr=16, ntheta=64, inner_radius_m=.75,
+                           outer_radius_m=.75*(1+gap_ratio),
+                           pressure_gradient_pa_m=3., viscosity_pa_s=.125)
+    result = solve(config)
+    fields = result["fields"]
+    flow = np.dot(fields["axial_velocity_m_s"].ravel(), fields["cell_volumes_m2"].ravel())
+    assert result["diagnostics"]["true_production_relative_residual"] < 2*config.linear_tolerance
+    assert flow == pytest.approx(analytic_flow(config), rel=.02, abs=0.)

@@ -369,8 +369,9 @@ class BodyFittedSolver:
         )
         self.velocity = torch.zeros((self.count, 2), **opts)
         self.velocity[:] = freestream
+        self.collocation_points = getattr(m, "collocation_points", m.centers)
         if config.initial_perturbation:
-            centre = m.centers.reshape(-1, 2)
+            centre = self.collocation_points.reshape(-1, 2)
             # Deterministic antisymmetric seed breaks the mathematically exact
             # symmetric URANS state without introducing random-number/device
             # dependence into a shedding benchmark.
@@ -380,13 +381,13 @@ class BodyFittedSolver:
         self.p = torch.zeros(self.count, **opts)
         self.u = self.velocity[:, 0].reshape(self.field_shape)
         self.v = self.velocity[:, 1].reshape(self.field_shape)
-        self.x, self.y = m.centers[..., 0], m.centers[..., 1]
+        self.x, self.y = self.collocation_points[..., 0], self.collocation_points[..., 1]
         self.fluid = torch.ones(self.field_shape, dtype=torch.bool, device=config.device)
         self.volume = m.volumes.flatten()
         self.S = m.face_area_vectors
-        self.d = m.face_centers - m.centers.reshape(-1, 2)[self.o]
-        self.d[self.f] = (m.centers.reshape(-1, 2)[self.ni]
-                         - m.centers.reshape(-1, 2)[self.oi])
+        self.d = m.face_centers - self.collocation_points.reshape(-1, 2)[self.o]
+        self.d[self.f] = (self.collocation_points.reshape(-1, 2)[self.ni]
+                         - self.collocation_points.reshape(-1, 2)[self.oi])
         self.k = (self.S * self.S).sum(-1) / (self.S * self.d).sum(-1)
         if not torch.all(self.k > 0):
             raise ValueError("mesh has nonpositive face-to-cell projected distance")
@@ -453,7 +454,7 @@ class BodyFittedSolver:
         endpoints = self.mesh.face_vertices[wall]
         start, edge = endpoints[:, 0], endpoints[:, 1] - endpoints[:, 0]
         length_squared = edge.square().sum(-1).clamp_min(torch.finfo(self.p.dtype).tiny)
-        centers = self.mesh.centers.reshape(-1, 2)
+        centers = self.collocation_points.reshape(-1, 2)
         distance = torch.empty(self.count, dtype=self.p.dtype, device=self.p.device)
         # Chunking bounds memory on the DFG-sized grids while retaining exact
         # point-to-segment distances at corners and on curved polygon faces.
@@ -991,8 +992,8 @@ class BodyFittedSolver:
                                 self.velocity[:, 1].reshape(shape).clone(),
                                 self.p.reshape(shape).clone(),
                                 torch.ones(shape, dtype=torch.bool, device=c.device),
-                                self.mesh.centers[..., 0].clone(),
-                                self.mesh.centers[..., 1].clone(),
+                                self.collocation_points[..., 0].clone(),
+                                self.collocation_points[..., 1].clone(),
                                 [item.copy() for item in self.history], self.converged,
                                 self.mesh, self.mass_flux.clone(),
                                 self.boundary_velocity.clone(),
