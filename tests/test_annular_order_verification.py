@@ -251,3 +251,10 @@ def test_thin_annular_mesh_recovers_axial_flow(gap_ratio):
     flow = np.dot(fields["axial_velocity_m_s"].ravel(), fields["cell_volumes_m2"].ravel())
     assert result["diagnostics"]["true_production_relative_residual"] < 2*config.linear_tolerance
     assert flow == pytest.approx(analytic_flow(config), rel=.02, abs=0.)
+
+    radii = fields["matched_depth_radius_m"]
+    reference = fields["matched_depth_reference_velocity_m_s"]
+    assert np.all((radii > config.inner_radius_m) & (radii < config.outer_radius_m))
+    assert np.all(reference > 0)
+    error = np.max(np.abs(fields["axial_velocity_m_s"] - reference[:, None]))
+    assert error < .02 * reference.max()
