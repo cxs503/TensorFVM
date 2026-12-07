@@ -258,3 +258,20 @@ def test_thin_annular_mesh_recovers_axial_flow(gap_ratio):
     assert np.all(reference > 0)
     error = np.max(np.abs(fields["axial_velocity_m_s"] - reference[:, None]))
     assert error < .02 * reference.max()
+
+
+def test_regular_annulus_velocity_scales_with_sector_angle():
+    """At fixed radial grid, area/transmissibility scales as cos²(pi/N)."""
+    from tensorfvm.annular import AnnularConfig, solve
+
+    def velocity(sectors):
+        config = AnnularConfig(nr=16, ntheta=sectors, inner_radius_m=.75,
+                               outer_radius_m=.9, pressure_gradient_pa_m=3.,
+                               viscosity_pa_s=.125)
+        return solve(config)["fields"]["axial_velocity_m_s"]
+
+    baseline = velocity(64).mean(axis=1, keepdims=True)
+    for sectors in (32, 128):
+        ratio = (np.cos(np.pi / sectors) / np.cos(np.pi / 64))**2
+        discrepancy = np.abs(velocity(sectors) - ratio * baseline).max()
+        assert discrepancy / baseline.max() < 1e-8
