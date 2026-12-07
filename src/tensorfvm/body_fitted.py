@@ -388,6 +388,9 @@ class BodyFittedSolver:
         self.d = m.face_centers - self.collocation_points.reshape(-1, 2)[self.o]
         self.d[self.f] = (self.collocation_points.reshape(-1, 2)[self.ni]
                          - self.collocation_points.reshape(-1, 2)[self.oi])
+        radial_displacements = getattr(m, "radial_face_displacements", None)
+        if radial_displacements is not None:
+            self.d[:len(radial_displacements)] = radial_displacements
         self.k = (self.S * self.S).sum(-1) / (self.S * self.d).sum(-1)
         if not torch.all(self.k > 0):
             raise ValueError("mesh has nonpositive face-to-cell projected distance")
