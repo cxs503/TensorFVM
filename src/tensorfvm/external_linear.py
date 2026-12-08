@@ -8,7 +8,7 @@ import time
 import numpy as np
 import torch
 from scipy.sparse.linalg import splu
-from .sparse_simple import SparseBodyFittedSolver, host
+from .sparse_simple import SparseBodyFittedSolver, host, refuse_gradients
 from .registry import capability
 
 
@@ -22,7 +22,9 @@ from .registry import capability
             evidence={'grade': 'MECHANICS', 'docs': 0})
 class ExternalFlowSolver(SparseBodyFittedSolver):
     def _linear(self,diagonal,ao,an,rhs,initial,symmetric=False,operator=None,
-                threshold_floor=1e-10,relative_tolerance=1e-9,allow_inexact=False):
+                threshold_floor=1e-10,relative_tolerance=1e-9,allow_inexact=False,
+                parameters=None):
+        refuse_gradients('ExternalFlowSolver',rhs,initial,diagonal,ao,an)
         if rhs.device.type!='cpu':
             return super()._linear(diagonal,ao,an,rhs,initial,symmetric,operator,
                                   threshold_floor,relative_tolerance,allow_inexact)

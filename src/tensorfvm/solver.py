@@ -249,6 +249,16 @@ def _neighbors(a):
             tested=True,
             verified=False,
             evidence={'grade': 'MECHANICS', 'docs': 25})
+@capability('fvm.differentiable.cartesian_step',
+            kind='differentiable',
+            maturity='developing',
+            test_path='tests/test_step_gradients.py',
+            wired=True,
+            tested=True,
+            verified=False,
+            evidence={'grade': 'MECHANICS',
+                      'note': 'steps recorded by autograd, solves unrolled; state gradient '
+                              'after three steps against central differences 3.0e-9'})
 class SimpleSolver:
     """Conservative MAC finite-volume SIMPLE iteration in torch float64.
 
@@ -293,14 +303,15 @@ class SimpleSolver:
         self._v_open[1:-1] = self.fluid[:-1] & self.fluid[1:]
         self._u_active = self._u_open.clone()
         self._u_active[:, 0] = False
-        self.u[self._u_open] = c.inlet_velocity
+        self.inlet_velocity = torch.tensor(c.inlet_velocity, **opts)
+        self.u[self._u_open] = self.inlet_velocity
         self.history = []
         self.converged = False
         self.simplec_limited_dofs = 0
 
     def _boundaries(self):
         self.u.masked_fill_(~self._u_open, 0)
-        self.u[:, 0] = self.config.inlet_velocity
+        self.u[:, 0] = self.inlet_velocity
         self.v.masked_fill_(~self._v_open, 0)
         self.p.masked_fill_(~self.fluid, 0)
 
@@ -394,9 +405,13 @@ class SimpleSolver:
         for _ in range(250):
             update = (rhs + self._neighbor_sum(field, coeffs)) / relaxed
             error = torch.max(torch.abs(update[active] - field[active]))
-            field[active] = 0.9 * update[active] + 0.1 * field[active]
+            field = torch.where(active, 0.9 * update + 0.1 * field, field)
             if error.item() / self.config.inlet_velocity < inner_tolerance:
                 break
+        if component == "u":
+            self.u = field
+        else:
+            self.v = field
         distance_area = self.dy if component == "u" else self.dx
         mobility = relaxed
         if self.config.pressure_velocity_algorithm == "simplec":
@@ -451,8 +466,8 @@ class SimpleSolver:
             if denominator.item() <= 0 or not torch.isfinite(denominator):
                 raise RuntimeError("pressure-correction CG lost positive definiteness")
             step = rz / denominator
-            q += step * direction
-            r -= step * ad
+            q = q + step * direction
+            r = r - step * ad
             if torch.linalg.vector_norm(r).item() <= target:
                 return q
             z = r / diagonal
@@ -469,17 +484,42 @@ class SimpleSolver:
             residual = max(residual, torch.max(torch.abs(defect[active] / diagonal[active])).item())
         return residual / self.config.inlet_velocity
 
-    @torch.no_grad()
+    def _tracks_gradients(self) -> bool:
+        """Whether the next step has to be recorded: autograd is enabled and one
+        of the fields or the inlet velocity requires grad."""
+        return torch.is_grad_enabled() and any(
+            tensor.requires_grad
+            for tensor in (self.u, self.v, self.p, self.inlet_velocity))
+
     def step(self) -> dict[str, float | int]:
-        """Perform one SIMPLE iteration and return dimensionless steady residuals."""
+        """Perform one SIMPLE iteration and return dimensionless steady residuals.
+
+        The iteration is recorded for autograd when grad mode is on and one of
+        ``u``, ``v``, ``p`` or ``inlet_velocity`` requires grad: the fields after
+        the step then carry the graph, and a scalar computed from them can be
+        differentiated with respect to them.  The boundary conditions are
+        applied in place, so a recorded step starts from copies of the fields.
+        Otherwise the step runs under ``no_grad`` as before.
+        """
+        if not self._tracks_gradients():
+            with torch.no_grad():
+                return self._step()
+        self.u, self.v, self.p = self.u.clone(), self.v.clone(), self.p.clone()
+        return self._step()
+
+    def _step(self) -> dict[str, float | int]:
         self._boundaries()
         old_u, old_v = self.u.clone(), self.v.clone()
         du, dv = self._predict("u"), self._predict("v")
         correction = self._pressure_correction(du, dv)
-        self.u[:, 1:-1] += du[:, 1:-1] * (correction[:, :-1] - correction[:, 1:])
-        self.u[:, -1] += du[:, -1] * correction[:, -1]
-        self.v[1:-1] += dv[1:-1] * (correction[:-1] - correction[1:])
-        self.p += self.config.pressure_relaxation * correction
+        shift = torch.zeros_like(du)
+        shift[:, 1:-1] = du[:, 1:-1] * (correction[:, :-1] - correction[:, 1:])
+        shift[:, -1] = du[:, -1] * correction[:, -1]
+        self.u = self.u + shift
+        shift = torch.zeros_like(dv)
+        shift[1:-1] = dv[1:-1] * (correction[:-1] - correction[1:])
+        self.v = self.v + shift
+        self.p = self.p + self.config.pressure_relaxation * correction
         self._boundaries()
         inlet = torch.sum(self.u[:, 0]).item() * self.dy
         outlet = torch.sum(self.u[:, -1]).item() * self.dy

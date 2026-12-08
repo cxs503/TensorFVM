@@ -17,6 +17,13 @@ from .registry import capability
 def host(x):return x.detach().cpu().numpy()
 
 
+def refuse_gradients(name,rhs,initial,*matrix):
+    """The host-assembled backends detach their matrices, so a recorded solve would
+    return values without the graph of the matrix, silently."""
+    if torch.is_grad_enabled() and any(t.requires_grad for t in (rhs,initial,*matrix)):
+        raise RuntimeError(f'{name} assembles its matrices on the host without autograd; use BodyFittedSolver for gradients')
+
+
 @capability('fvm.linear.sparse_body_fitted',
             kind='linear_solver',
             maturity='developing',
@@ -70,7 +77,9 @@ class SparseBodyFittedSolver(BodyFittedSolver):
         finally:self._pressure_csr=None
 
     def _linear(self,diagonal,ao,an,rhs,initial,symmetric=False,operator=None,
-                threshold_floor=1e-10,relative_tolerance=1e-9,allow_inexact=False):
+                threshold_floor=1e-10,relative_tolerance=1e-9,allow_inexact=False,
+                parameters=None):
+        refuse_gradients('SparseBodyFittedSolver',rhs,initial,diagonal,ao,an)
         started=time.perf_counter();pressure=operator is not None
         A=self._pressure_csr if pressure else self._matrix(diagonal,ao,an)
         if A is None:raise RuntimeError('pressure CSR not assembled')
