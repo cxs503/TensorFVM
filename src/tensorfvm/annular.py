@@ -62,11 +62,18 @@ class AnnularMesh:
         # offset avoids ill-conditioned ratios of Cartesian triangle areas.
         lower, upper = radius[:-1], radius[1:]
         width = upper - lower
-        centroid_radius = lower + width * (lower + 2*upper) / (3*(lower + upper))
+        offset = width * (lower + 2*upper) / (3*(lower + upper))
+        centroid_radius = lower + offset
         self.circular_reference_radii = centroid_radius
         unit = torch.stack((torch.cos(theta), torch.sin(theta)), dim=-1)
         unit[-1] = unit[0]
-        self.collocation_points = centroid_radius[:, None, None] * ((unit[:-1] + unit[1:]) / 2)
+        chord_midpoint = (unit[:-1] + unit[1:]) / 2
+        self.collocation_points = centroid_radius[:, None, None] * chord_midpoint
+        # Form short radial displacements before multiplying by the direction.
+        # The inner boundary points from its owner toward decreasing radius.
+        steps = torch.cat((-offset[:1], width[:-1] - offset[:-1] + offset[1:],
+                           width[-1:] - offset[-1:]))
+        self.radial_face_displacements = (steps[:, None, None] * chord_midpoint).reshape(-1, 2)
         j,i=torch.meshgrid(torch.arange(nr+1,device=c.device),torch.arange(n,device=c.device),indexing='ij');ro=((j-1).clamp_min(0)*n+i).flatten();rn=torch.where((j>0)&(j<nr),j*n+i,-1).flatten()
         ra=v[:,:-1].reshape(-1,2);rb=v[:,1:].reshape(-1,2);inner=(j==0).flatten();first=torch.where(inner[:,None],rb,ra);second=torch.where(inner[:,None],ra,rb)
         radial_end=torch.stack((first,second),1)

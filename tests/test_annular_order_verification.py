@@ -275,3 +275,20 @@ def test_regular_annulus_velocity_scales_with_sector_angle():
         ratio = (np.cos(np.pi / sectors) / np.cos(np.pi / 64))**2
         discrepancy = np.abs(velocity(sectors) - ratio * baseline).max()
         assert discrepancy / baseline.max() < 1e-8
+
+
+def test_thin_gap_radial_face_distances():
+    from tensorfvm.annular import AnnularConfig, solve
+
+    nr, nt = 16, 128
+    cfg = AnnularConfig(nr=nr, ntheta=nt, inner_radius_m=.75,
+                        outer_radius_m=.75*(1+2**-40))
+    fields = solve(cfg)["fields"]
+    radial = slice(0, (nr+1)*nt)
+    distance = (cfg.viscosity_pa_s * fields["face_lengths_m"][radial]
+                / fields["diffusion_coefficient_pa_s"][radial]).reshape(nr+1, nt)
+    # In this thin limit centroid shifts are O(width²/radius).
+    width = (cfg.outer_radius_m-cfg.inner_radius_m)/nr
+    expected = np.full(nr+1, width*np.cos(np.pi/nt))
+    expected[[0, -1]] /= 2
+    np.testing.assert_allclose(distance/expected[:, None], 1., rtol=1e-12)
