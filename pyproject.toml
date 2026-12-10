@@ -7,6 +7,7 @@ requires-python = ">=3.10"
 dependencies = ["torch>=2.7"]
 
 [project.scripts]
+tensorfvm-ship-vof = "tensorfvm.ship_freesurface.native_case3d:main"
 tensorfvm-benchmark = "tensorfvm.verification.__main__:main"
 tensorfvm-cylinder = "tensorfvm.cylinder:main"
 tensorfvm-benchmark-dfg = "tensorfvm.benchmark_dfg:main"
@@ -33,6 +34,7 @@ requires = ["setuptools>=84"]
 build-backend = "setuptools.build_meta"
 
 [project.optional-dependencies]
+vof3d = ["numpy>=1.24", "scipy>=1.12", "pyamg>=5.3"]
 benchmark = ["numpy>=1.24", "matplotlib>=3.7", "scipy>=1.11"]
 mesh = ["gmsh>=4.12"]
 amg = ["numpy>=1.24", "scipy>=1.11", "pyamg>=5.3"]
