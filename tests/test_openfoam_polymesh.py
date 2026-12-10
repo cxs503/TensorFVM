@@ -69,7 +69,7 @@ def test_reader_handles_comments_and_preamble(tmp_path):
     assert mesh.n_cells == 4 and mesh.n_faces == 20
 
 
-def test_binary_format_is_rejected(tmp_path):
+def test_binary_missing_arch_is_rejected(tmp_path):
     case = _cavity_case(tmp_path, nx=2, ny=2, nz=1)
     owner = case / 'constant' / 'polyMesh' / 'owner'
     owner.write_text(owner.read_text().replace('format ascii;', 'format binary;'))
@@ -165,3 +165,51 @@ def test_poisson_zero_gradient_patch_is_flux_free(tmp_path):
     result = solve_poisson(mesh, np.zeros(mesh.n_cells), bc, n_correctors=2)
     np.testing.assert_allclose(result['phi'], mesh.cell_centers[:, 0], atol=1e-12)
     assert abs(result['boundary_flux']) < 1e-12
+
+def test_refined_nonconvex_prism_is_cyclically_invariant(tmp_path):
+    # A concave L-shaped prism. The mean top/bottom vertex lies in the
+    # excluded quadrant. Edge 0-1 also has a hanging point.
+    xy = [(0, 0), (1, 0), (3, 0), (3, 1), (1, 1), (1, 3), (0, 3)]
+    n = len(xy)
+    points = [(x, y, z) for z in (0, 1) for x, y in xy]
+    faces = [tuple(reversed(range(n))), tuple(range(n, 2*n))]
+    faces += [(i, (i+1)%n, n+(i+1)%n, n+i) for i in range(n)]
+    patches = [dict(name='box', type='wall', startFace=0, nFaces=len(faces))]
+    meshes = []
+    for shift in (0, 2):
+        case = tmp_path / str(shift)
+        write_polymesh(case, points, [tuple(np.roll(f, shift)) for f in faces],
+                       [0]*len(faces), [], patches)
+        meshes.append(read_polymesh(case))
+    for mesh in meshes:
+        np.testing.assert_allclose(mesh.face_centers[:2, :2], [[1.1, 1.1]]*2)
+        np.testing.assert_allclose(mesh.cell_volumes, [5.])
+        np.testing.assert_allclose(mesh.cell_centers[0], [1.1, 1.1, .5])
+    np.testing.assert_allclose(meshes[0].face_centers, meshes[1].face_centers)
+
+
+@pytest.mark.parametrize('endian,label_size,scalar_size', [('<',4,8), ('>',8,4)])
+def test_binary_compact_mesh_matches_ascii(tmp_path, endian, label_size, scalar_size):
+    points, faces, owner, neighbour, patches = structured_box_primitives(2,2,2)
+    write_polymesh(tmp_path, points, faces, owner, neighbour, patches)
+    ascii_mesh = read_polymesh(tmp_path)
+    folder = tmp_path / 'constant' / 'polyMesh'
+    label = np.dtype(f'{endian}i{label_size}')
+    scalar = np.dtype(f'{endian}f{scalar_size}')
+    arch = f'{"LSB" if endian == "<" else "MSB"};label={8*label_size};scalar={8*scalar_size}'
+    def packed(values, dtype):
+        return str(len(values)).encode() + b'\n(' + np.asarray(values,dtype).tobytes() + b')\n'
+    offsets = np.cumsum([0] + [len(f) for f in faces])
+    blocks = [('points', 'vectorField', packed(points, scalar)),
+              ('owner', 'labelList', packed(owner, label)),
+              ('neighbour', 'labelList', packed(neighbour, label)),
+              ('faces', 'faceCompactList', packed(offsets, label) + packed(np.concatenate(faces), label))]
+    for name, cls, data in blocks:
+        header = f'FoamFile {{format binary; class {cls}; arch "{arch}"; object {name};}}\n'
+        (folder/name).write_bytes(header.encode() + data)
+    binary = read_polymesh(tmp_path)
+    assert compare_meshes(ascii_mesh, binary)['passed']
+    path = folder / 'faces'
+    path.write_bytes(path.read_bytes()[:-3])
+    with pytest.raises(ValueError, match='closing delimiter'):
+        read_polymesh(tmp_path)

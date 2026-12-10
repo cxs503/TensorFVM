@@ -11,6 +11,7 @@ import math
 import torch
 
 from .backend_registry import build_mesh
+from .registry import capability
 
 
 def _naca4_profile(config):
@@ -343,6 +344,90 @@ class BodyFittedResult:
         return self.u, self.v
 
 
+def _transposed_action(matrix, like):
+    """The transposed action of a linear map, from one vector-Jacobian product."""
+    def action(vector):
+        with torch.enable_grad():
+            probe = torch.zeros_like(like, requires_grad=True)
+            return torch.autograd.grad(matrix(probe), probe, grad_outputs=vector)[0]
+    return action
+
+
+class _LinearSolve(torch.autograd.Function):
+    """A Krylov solve differentiated by the implicit-function theorem.
+
+    The forward pass runs the iterations under ``no_grad``.  For ``A x = b``
+    the backward pass solves the transposed system ``Aᵀ lambda = g`` with the
+    same iterations and returns ``lambda`` for ``b``, nothing for the initial
+    guess (the solution does not depend on it) and ``-lambdaᵀ (dA) x`` for
+    every matrix parameter: the partial derivative, the other parameters held
+    fixed, which is what the chain rule outside needs.  Unrolling the
+    iterations instead has a reverse pass that is numerically unstable unless
+    the solve is run to machine precision, and keeps every iterate alive.
+
+    ``matrix`` applies the operator to a vector and, called with the
+    parameters as further positional arguments, to a vector with those
+    tensors in place of the forward ones.
+    """
+
+    @staticmethod
+    def forward(ctx, solve, matrix, initial, diagonal, symmetric, threshold_floor,
+                relative_tolerance, allow_inexact, rhs, *parameters):
+        apply_operator = lambda q: matrix(q, *parameters)  # noqa: E731
+        with torch.no_grad():
+            x = solve(apply_operator, rhs, initial, diagonal, symmetric,
+                      threshold_floor, relative_tolerance, allow_inexact)
+        ctx.solve, ctx.matrix, ctx.diagonal = solve, matrix, diagonal
+        ctx.settings = (symmetric, threshold_floor, relative_tolerance, allow_inexact)
+        ctx.save_for_backward(x, *parameters)
+        return x
+
+    @staticmethod
+    @torch.autograd.function.once_differentiable
+    def backward(ctx, grad_output):
+        x, *parameters = ctx.saved_tensors
+        # A saved output keeps the grad_fn of this very node: no graph built
+        # here may lead back into it.
+        x = x.detach()
+        needed = ctx.needs_input_grad
+        gradients = [None] * (9 + len(parameters))
+        if not needed[8] and not any(needed[9:]):
+            return tuple(gradients)
+        operator = lambda q: ctx.matrix(q, *parameters)  # noqa: E731
+        transposed = operator if ctx.settings[0] else _transposed_action(operator, x)
+        with torch.no_grad():
+            adjoint = ctx.solve(transposed, grad_output, torch.zeros_like(x),
+                                ctx.diagonal, *ctx.settings)
+        gradients[8] = adjoint if needed[8] else None
+        wanted = [index for index in range(9, len(gradients)) if needed[index]]
+        if wanted:
+            # Stand-ins for the matrix tensors: the product is differentiated
+            # with every other parameter held fixed, and the graph of the
+            # product contains no node of the surrounding backward pass.
+            leaves = [parameter.detach() for parameter in parameters]
+            for index in wanted:
+                leaves[index - 9] = leaves[index - 9].requires_grad_(True)
+            with torch.enable_grad():
+                product = ctx.matrix(x, *leaves)
+            values = torch.autograd.grad(
+                product, [leaves[index - 9] for index in wanted],
+                grad_outputs=-adjoint, allow_unused=True)
+            for index, value in zip(wanted, values):
+                gradients[index] = value
+        return tuple(gradients)
+
+
+@capability('fvm.differentiable.body_fitted_step',
+            kind='differentiable',
+            maturity='developing',
+            test_path='tests/test_step_gradients.py',
+            wired=True,
+            tested=True,
+            verified=False,
+            evidence={'grade': 'MECHANICS',
+                      'note': 'steps recorded by autograd, linear solves differentiated by '
+                              'the implicit function theorem; drag sensitivity to the inflow '
+                              'against central differences 1.9e-8 after one step'})
 class BodyFittedSolver:
     """Steady SIMPLE with upwind convection and corrected central diffusion.
 
@@ -648,11 +733,11 @@ class BodyFittedSolver:
         y.index_add_(0, self.ni, -an * x[self.oi])
         return y
 
-    def _linear(self, diagonal, ao, an, rhs, initial, symmetric=False, operator=None,
-                threshold_floor=1e-10, relative_tolerance=1e-9, allow_inexact=False):
+    def _krylov(self, matrix, rhs, initial, diagonal, symmetric, threshold_floor,
+                relative_tolerance, allow_inexact):
         """Diagonal-preconditioned CG or BiCGSTAB, with a true residual check."""
         x = initial.clone()
-        mv = operator if operator is not None else lambda z: self._matvec(z, diagonal, ao, an)
+        mv = matrix
         residual = rhs - mv(x)
         # Solving each segregated equation close to machine precision is both
         # unnecessary and, on refined highly stretched meshes, can trigger a
@@ -718,6 +803,30 @@ class BodyFittedSolver:
                     f"{float(true_residual):.3g}, tolerance {10 * threshold:.3g}")
         return x
 
+    def _linear(self, diagonal, ao, an, rhs, initial, symmetric=False, operator=None,
+                threshold_floor=1e-10, relative_tolerance=1e-9, allow_inexact=False,
+                parameters=None):
+        """Diagonal-preconditioned CG or BiCGSTAB, with a true residual check.
+
+        A solve whose right-hand side, initial guess or matrix requires grad is
+        differentiated by the implicit-function theorem (``_LinearSolve``).
+        ``parameters`` lists the tensors ``operator`` depends on, and
+        ``operator`` takes them as positional arguments after the vector.
+        """
+        if operator is None:
+            inputs = (diagonal, ao, an)
+
+            def matrix(q, diagonal=diagonal, ao=ao, an=an):
+                return self._matvec(q, diagonal, ao, an)
+        else:
+            inputs, matrix = tuple(parameters or ()), operator
+        if torch.is_grad_enabled() and any(t.requires_grad for t in (rhs, initial, *inputs)):
+            return _LinearSolve.apply(self._krylov, matrix, initial, diagonal, symmetric,
+                                      threshold_floor, relative_tolerance, allow_inexact,
+                                      rhs, *inputs)
+        return self._krylov(lambda q: matrix(q, *inputs), rhs, initial, diagonal, symmetric,
+                            threshold_floor, relative_tolerance, allow_inexact)
+
     def _rhie_chow(self, velocity, pressure, D, steady_D=None, old_velocity=None):
         gp = self._gradient(pressure, pressure=True)
         df = self._interpolate(D)
@@ -757,8 +866,10 @@ class BodyFittedSolver:
         nonuniform_damping = steady_D is not None and self.config.pseudo_time_step is not None
         if nonuniform_damping:
             beta = (1 - self._interpolate(D) / self._interpolate(steady_D)).clamp(0, 1)
+        else:
+            beta = None
 
-        def additional_flux(q):
+        def additional_flux(q, coefficient, beta, steady_D, D):
             gradient = self._gradient(q, pressure=True)
             face_gradient = self._interpolate(gradient)
             flux = -coefficient / self.k * (self.T * face_gradient).sum(-1)
@@ -773,14 +884,19 @@ class BodyFittedSolver:
                 flux += extra.masked_fill(coefficient == 0, 0)
             return flux
 
-        def operator(q):
+        # The defaults let the host-assembled backends apply the forward
+        # operator to a probe vector alone.
+        def operator(q, diagonal=diagonal, coefficient=coefficient,
+                     beta=beta, steady_D=steady_D, D=D):
             return (self._matvec(q, diagonal, coefficient[self.f], coefficient[self.f])
-                    + self._sum(additional_flux(q)))
+                    + self._sum(additional_flux(q, coefficient, beta, steady_D, D)))
 
         flat_plate = self.config.mesh_type == "flat-plate"
         correction = self._linear(
             diagonal, coefficient[self.f], coefficient[self.f], rhs,
             torch.zeros_like(self.p), operator=operator,
+            parameters=(diagonal, coefficient)
+            + ((beta, steady_D, D) if nonuniform_damping else ()),
             # The high-Re wall-resolved plate matrix is far more ill-conditioned
             # than the existing O/C grids.  Its outer continuity tolerance is
             # still two orders looser than this accepted inner residual.
@@ -789,9 +905,10 @@ class BodyFittedSolver:
         )
         delta = correction[self.o].clone()
         delta[self.f] -= correction[self.ni]
-        self.mass_flux = predicted_flux + coefficient * delta + additional_flux(correction)
-        self.velocity -= D[:, None] * self._gradient(correction, pressure=True)
-        self.p += self.config.pressure_relaxation * correction
+        self.mass_flux = predicted_flux + coefficient * delta + additional_flux(
+            correction, coefficient, beta, steady_D, D)
+        self.velocity = self.velocity - D[:, None] * self._gradient(correction, pressure=True)
+        self.p = self.p + self.config.pressure_relaxation * correction
 
     def _surface_force(self, mask):
         """Integrate pressure and molecular wall shear over selected no-slip faces."""
@@ -847,7 +964,6 @@ class BodyFittedSolver:
         lift = -force[0] * math.sin(alpha) + force[1] * math.cos(alpha)
         return {"drag": float(drag / scale), "lift": float(lift / scale)}
 
-    @torch.no_grad()
     def _steady_step(self):
         """Advance one SIMPLE iteration and return conservative steady metrics."""
         c = self.config
@@ -862,9 +978,9 @@ class BodyFittedSolver:
         relaxed = (diagonal + transient) / c.velocity_relaxation
         rhs = source + (transient + (1 - c.velocity_relaxation)
                         * relaxed)[:, None] * old
-        for component in range(2):
-            self.velocity[:, component] = self._linear(
-                relaxed, ao, an, rhs[:, component], old[:, component])
+        solved = [self._linear(relaxed, ao, an, rhs[:, component], old[:, component])
+                  for component in range(2)]
+        self.velocity = torch.stack(solved, -1)
         D = self.volume / relaxed
         steady_D = self.volume / diagonal
         flux, coefficient = self._rhie_chow(self.velocity, self.p, D, steady_D, old)
@@ -913,10 +1029,9 @@ class BodyFittedSolver:
             relaxed = (diagonal + inertia) / c.velocity_relaxation
             rhs = (source + inertia[:, None] * physical_velocity
                    + (1 - c.velocity_relaxation) * relaxed[:, None] * old)
-            for component in range(2):
-                self.velocity[:, component] = self._linear(
-                    relaxed, ao, an, rhs[:, component], old[:, component],
-                    allow_inexact=True)
+            solved = [self._linear(relaxed, ao, an, rhs[:, component], old[:, component],
+                                   allow_inexact=True) for component in range(2)]
+            self.velocity = torch.stack(solved, -1)
             D = self.volume / relaxed
             flux, coefficient = self._rhie_chow(self.velocity, self.p, D)
             self._correct(flux, coefficient, D)
@@ -959,9 +1074,33 @@ class BodyFittedSolver:
                                        **coefficients})
         return metrics
 
-    @torch.no_grad()
+    def _tracks_gradients(self) -> bool:
+        """Whether the next step has to be recorded: autograd is enabled and one
+        of the state tensors requires grad."""
+        return torch.is_grad_enabled() and any(
+            tensor.requires_grad for tensor in
+            (self.velocity, self.p, self.mass_flux, self.nu_tilde, self.boundary_velocity))
+
     def step(self):
-        """Advance one steady SIMPLE iteration or one physical URANS time step."""
+        """Advance one steady SIMPLE iteration or one physical URANS time step.
+
+        The step is recorded for autograd when grad mode is on and one of
+        ``velocity``, ``p``, ``mass_flux``, ``nu_tilde`` or ``boundary_velocity``
+        requires grad: the state after the step then carries the graph, and a
+        scalar computed from it (a surface force, a flux) can be differentiated
+        with respect to them.  Otherwise the step runs under ``no_grad`` as
+        before.  Every linear system of a recorded step is differentiated by
+        the implicit-function theorem (``_LinearSolve``): the values are those
+        of the unrecorded step, and the reverse pass costs one adjoint solve
+        per system instead of replaying the iterations.
+        """
+        tracked = self._tracks_gradients()
+        if not tracked:
+            with torch.no_grad():
+                return self._advance()
+        return self._advance()
+
+    def _advance(self):
         if self.config.time_step is not None:
             return self._transient_step()
         return self._steady_step()

@@ -9,7 +9,7 @@ import numpy as np
 import torch
 from scipy.sparse.linalg import splu,spilu,gmres,LinearOperator
 from .external_linear import ExternalFlowSolver
-from .sparse_simple import host
+from .sparse_simple import host,refuse_gradients
 
 
 class CachedExternalFlowSolver(ExternalFlowSolver):
@@ -50,7 +50,9 @@ class CachedExternalFlowSolver(ExternalFlowSolver):
         return LinearOperator(A.shape,matvec=ilu.solve),'ilu'
 
     def _linear(self,diagonal,ao,an,rhs,initial,symmetric=False,operator=None,
-                threshold_floor=1e-10,relative_tolerance=1e-9,allow_inexact=False):
+                threshold_floor=1e-10,relative_tolerance=1e-9,allow_inexact=False,
+                parameters=None):
+        refuse_gradients('CachedExternalFlowSolver',rhs,initial,diagonal,ao,an)
         if rhs.device.type!='cpu':return super()._linear(diagonal,ao,an,rhs,initial,symmetric,operator,threshold_floor,relative_tolerance,allow_inexact)
         start=time.perf_counter();pressure=operator is not None;kind='pressure' if pressure else 'momentum';A=self._pressure_csr if pressure else self._matrix(diagonal,ao,an)
         if A is None:raise RuntimeError('Pressure matrix was not assembled')

@@ -1,4 +1,4 @@
-"""Read an OpenFOAM polyMesh (ASCII) into 3-D unstructured finite-volume data.
+"""Read an OpenFOAM polyMesh (ASCII or uncompressed binary) into 3-D unstructured finite-volume data.
 
 ``tensorfvm.openfoam_case`` writes ``constant/polyMesh`` from a
 :class:`~tensorfvm.native_mesh3d.NativeMesh3D`.  This module is the inverse
@@ -11,9 +11,8 @@ out of the domain for boundary faces).
 
 What is deliberately *not* claimed here:
 
-* only ASCII ``polyMesh`` is supported (``format binary`` raises);
-* faces must be simple polygons; non-convex/folded faces are reported, not
-  silently repaired;
+* binary input supports typed point/label arrays and compact face lists;
+* cells must close with correctly oriented, simple polygon faces;
 * geometry formulas are polygon-centroid exact for planar faces.  For warped
   (non-planar) faces the area vector is the same triangle fan OpenFOAM uses,
   but the centre is our own area-weighted triangle decomposition -- that is
@@ -97,7 +96,7 @@ class _Parser:
             elif tok == '}':
                 depth -= 1
 
-    def read_header(self):
+    def read_header(self, binary_ok=False):
         """Parse the optional ``FoamFile {...}`` dictionary; return its fields."""
         if self.peek() != 'FoamFile':
             return {}
@@ -117,10 +116,9 @@ class _Parser:
             fields[key] = ' '.join(vals)
         self.expect('}')
         fmt = fields.get('format', 'ascii').strip()
-        if fmt != 'ascii':
+        if fmt != 'ascii' and not (binary_ok and fmt == 'binary'):
             raise ValueError(
-                f'{self.where}: format {fmt!r} not supported, only ASCII polyMesh '
-                'can be read (binary polyMesh needs the OpenFOAM library)')
+                f'{self.where}: unsupported polyMesh format {fmt!r}')
         return fields
 
     # -- typed list readers ------------------------------------------------
@@ -227,38 +225,67 @@ class _Parser:
 # --------------------------------------------------------------------------
 # geometry helpers
 # --------------------------------------------------------------------------
-def _face_geometry(points, face):
-    """Owner-convention face geometry: area vector ``Sf`` and centroid."""
-    x = points[list(face)]
-    fan = np.cross(x[1:-1] - x[0], x[2:] - x[0])       # 2 * triangle area vectors
-    sf = 0.5 * fan.sum(axis=0)
-    mag = 0.5 * np.linalg.norm(fan, axis=1)
-    total = mag.sum()
-    if not np.isfinite(mag).all() or total <= 0.0:
-        raise ValueError('degenerate face: zero area')
-    centroid = ((x[0] + x[1:-1] + x[2:]) / 3.0 * mag[:, None]).sum(axis=0) / total
-    return centroid, sf
+def _polyhedral_geometry(points, faces, owner, neighbour, n_cells):
+    """Integrate signed triangle pyramids, including concave refined cells.
 
+    The reference point need not see every face. Individual signed pyramids
+    may be negative. Closed face vectors and positive net volume are required.
+    """
+    sizes = np.fromiter(map(len, faces), dtype=int)
+    centers = np.empty((len(faces), 3))
+    areas = np.empty_like(centers)
+    groups = []
+    for size in np.unique(sizes):
+        ids = np.flatnonzero(sizes == size)
+        vertices = np.asarray([faces[i] for i in ids])
+        groups.append((ids, vertices))
+        x = points[vertices]
+        anchor = x.mean(axis=1, keepdims=True)
+        end = np.roll(x, -1, axis=1)
+        fan = np.cross(x - anchor, end - anchor)
+        areas[ids] = 0.5 * fan.sum(axis=1)
+        weights = np.linalg.norm(fan, axis=2)
+        area_magnitudes = np.linalg.norm(areas[ids], axis=1)
+        if np.any(area_magnitudes == 0):
+            raise ValueError('degenerate face: zero area')
+        # Subtract exterior wedges when the mean lies outside a planar
+        # polygon. Warped faces use the area-weighted triangulated surface.
+        normal = areas[ids] / area_magnitudes[:, None]
+        height = np.abs(np.einsum('fvi,fi->fv', x - anchor, normal)).max(axis=1)
+        radius = np.linalg.norm(x - anchor, axis=2).max(axis=1)
+        planar = height <= 1e-12 * radius
+        reversed_wedge = np.einsum('fvi,fi->fv', fan, normal) < 0
+        weights[planar[:, None] & reversed_wedge] *= -1
+        centers[ids] = ((weights[:, :, None] * (anchor + x + end)).sum(axis=1)
+                        / (3 * weights.sum(axis=1)[:, None]))
 
-def _cell_geometry(points, face_vertices, faces, signs, face_centers):
-    """Volume and centroid by a tetrahedral fan from an interior reference point."""
-    ref = face_centers[faces].mean(axis=0)
-    volume = 0.0
-    moment = np.zeros(3)
-    for f, s in zip(faces, signs):
-        x = points[list(face_vertices[f])]
-        p0 = x[0] - ref
-        v = (np.cross(x[1:-1] - ref, x[2:] - ref) @ p0) / 6.0
-        v = s * v
-        if np.any(v <= 0.0):
-            raise ValueError(
-                f'face {f} is not consistently oriented towards the outside of its cell '
-                '(negative tetrahedron volume); the polyMesh face ordering is invalid')
-        volume += v.sum()
-        moment += (v[:, None] * ((x[0] + x[1:-1] + x[2:] + ref) / 4.0)).sum(axis=0)
-    if volume <= 0.0:
-        raise ValueError('nonpositive cell volume')
-    return volume, moment / volume
+    def cell_sum(values, sign):
+        return np.bincount(owner, values, minlength=n_cells) + sign * np.bincount(
+            neighbour, values[:len(neighbour)], minlength=n_cells)
+
+    area_sum = cell_sum(np.linalg.norm(areas, axis=1), 1)
+    closure = np.column_stack([cell_sum(component, -1) for component in areas.T])
+    if np.any(np.linalg.norm(closure, axis=1) > 1e-10 * area_sum):
+        raise ValueError('cell faces are not closed or consistently oriented outwards')
+    counts = cell_sum(np.ones(len(faces)), 1)
+    reference = np.column_stack([cell_sum(component, 1) for component in centers.T]) / counts[:, None]
+    volume = np.zeros(n_cells)
+    moment = np.zeros((n_cells, 3))
+    for ids, vertices in groups:
+        for labels, sign in ((owner, 1), (neighbour, -1)):
+            mask = ids < len(labels)
+            cells = labels[ids[mask]]
+            x = points[vertices[mask]] - reference[cells, None, :]
+            anchor = x.mean(axis=1)
+            end = np.roll(x, -1, axis=1)
+            tet = sign * np.einsum('fvi,fi->fv', np.cross(x, end), anchor) / 6
+            volume += np.bincount(cells, tet.sum(axis=1), minlength=n_cells)
+            first = (tet[:, :, None] * (anchor[:, None, :] + x + end)).sum(axis=1) / 4
+            for axis in range(3):
+                moment[:, axis] += np.bincount(cells, first[:, axis], minlength=n_cells)
+    if not np.isfinite(volume).all() or np.any(volume <= 0):
+        raise ValueError('non-positive or non-finite oriented cell volume')
+    return centers, areas, reference + moment / volume[:, None], volume
 
 
 def _infer_cell_type(n_faces, sizes):
@@ -380,6 +407,44 @@ def _locate(root):
     raise FileNotFoundError(f'{root}: neither a case dir nor a polyMesh dir')
 
 
+_HEADER = re.compile(rb'\bFoamFile\s*\{(?:[^}"]|"(?:\\.|[^"\\])*")*\}')
+_LIST_PREFIX = re.compile(rb'(?:\s+|//[^\n]*(?:\n|$)|/\*.*?\*/)*(\d+)\s*\(', re.S)
+
+
+def _binary_primitive(path, name, data, start, header):
+    arch = re.fullmatch(r'"(LSB|MSB);label=(32|64);scalar=(32|64)"',
+                        header.get('arch', ''))
+    if arch is None:
+        raise ValueError(f'{path}: binary input needs declared byte order and widths or ASCII conversion')
+    endian = '<' if arch[1] == 'LSB' else '>'
+    label = np.dtype(f'{endian}i{int(arch[2]) // 8}')
+    scalar = np.dtype(f'{endian}f{int(arch[3]) // 8}')
+
+    def array(offset, dtype, width=1):
+        prefix = _LIST_PREFIX.match(data, offset)
+        if prefix is None:
+            raise ValueError(f'{path}: expected a counted binary list')
+        length = int(prefix[1]) * width
+        end = prefix.end() + length * dtype.itemsize
+        if data[end:end + 1] != b')':
+            raise ValueError(f'{path}: binary list length or closing delimiter is invalid')
+        return np.frombuffer(data, dtype, length, prefix.end()), end + 1
+
+    if name == 'points' and header.get('class') == 'vectorField':
+        coords, _ = array(start, scalar, 3)
+        return coords.reshape(-1, 3)
+    if name in ('owner', 'neighbour') and header.get('class') == 'labelList':
+        return array(start, label)[0]
+    if name == 'faces' and header.get('class') == 'faceCompactList':
+        offsets, next_list = array(start, label)
+        labels, _ = array(next_list, label)
+        if (len(offsets) < 2 or offsets[0] != 0 or offsets[-1] != len(labels)
+                or (np.diff(offsets.astype(np.int64)) < 3).any()):
+            raise ValueError(f'{path}: invalid compact face offsets')
+        return [tuple(labels[a:b].tolist()) for a, b in zip(offsets[:-1], offsets[1:])]
+    raise ValueError(f'{path}: unsupported binary class {header.get("class")!r}')
+
+
 def _read_all(folder):
     folder = Path(folder)
     out = {}
@@ -387,8 +452,17 @@ def _read_all(folder):
         path = folder / name
         if not path.is_file():
             raise FileNotFoundError(f'{path}: required polyMesh file missing')
-        parser = _Parser(_tokenise(path.read_text()), where=str(path))
-        parser.read_header()
+        data = path.read_bytes()
+        header_end = 0
+        header = _HEADER.search(data)
+        if header:
+            header_end = header.end()
+            info = _Parser(_tokenise(header[0].decode('ascii')), str(path)).read_header(binary_ok=True)
+            if info.get('format') == 'binary' and name != 'boundary':
+                out[name] = _binary_primitive(path, name, data, header_end, info)
+                continue
+        # Boundary patch dictionaries are text for both supported formats.
+        parser = _Parser(_tokenise(data[header_end:].decode('ascii')), where=str(path))
         reader = {'points': parser.read_points, 'faces': parser.read_faces,
                   'owner': parser.read_scalar_list, 'neighbour': parser.read_scalar_list,
                   'boundary': parser.read_boundary}[name]
@@ -399,6 +473,8 @@ def _read_all(folder):
 def _validate(raw, where):
     points = np.array(raw['points'], dtype=float)
     faces = tuple(raw['faces'])
+    if points.ndim != 2 or points.shape[1] != 3 or not np.isfinite(points).all():
+        raise ValueError(f'{where}: expected finite 3-D mesh points')
     owner = np.array([int(x) for x in raw['owner']], dtype=int)
     neighbour = np.array([int(x) for x in raw['neighbour']], dtype=int)
     patches = tuple(raw['boundary'])
@@ -453,12 +529,6 @@ def read_polymesh(root):
     n_faces, n_internal = len(faces), len(neighbour)
     n_cells = int(max(owner.max(), neighbour.max() if n_internal else -1)) + 1
 
-    # face geometry
-    centers = np.zeros((n_faces, 3))
-    areas = np.zeros((n_faces, 3))
-    for f, face in enumerate(faces):
-        centers[f], areas[f] = _face_geometry(points, face)
-
     # cell <-> face connectivity
     cell_faces = [[] for _ in range(n_cells)]
     for f in range(n_faces):
@@ -470,13 +540,8 @@ def read_polymesh(root):
         raise ValueError(f'{folder}: cell {empty[0]} is bounded by fewer than 4 faces '
                          '(labels are not dense or connectivity is broken)')
 
-    # cell geometry
-    cell_centers = np.zeros((n_cells, 3))
-    cell_volumes = np.zeros(n_cells)
-    for c, lst in enumerate(cell_faces):
-        signs = [1.0 if owner[f] == c else -1.0 for f in lst]
-        cell_volumes[c], cell_centers[c] = _cell_geometry(
-            points, faces, lst, signs, centers)
+    centers, areas, cell_centers, cell_volumes = _polyhedral_geometry(
+        points, faces, owner, neighbour, n_cells)
 
     # orientation contract: Sf points from owner to neighbour
     bad = []
