@@ -80,3 +80,33 @@ concave cell moments and rejection of flipped faces. The solver resolves the
 VOF interface at grid scale. Entrained bubbles, optical foam concentration,
 moving hulls and rotating propellers require additional models. Cross-code
 comparisons require matched geometry, initial conditions, probes and timing.
+
+## Experimental NVIDIA CUDA backend
+
+Install the CUDA 12 build with `pip install -e '.[vof3d,vof3d-cuda12]'` on a
+Linux machine with a compatible driver and CUDA 12 runtime libraries. Compare
+the same case and JSON settings in two new output directories.
+
+    tensorfvm-ship-vof CASE settings.json cpu-run --backend cpu
+    tensorfvm-ship-vof CASE settings.json cuda-run --backend cuda
+
+Mesh parsing, polyhedral geometry and nearest-wall search run once on the
+host. The CUDA path keeps FP64 cell fields, face fluxes, incidence matrices,
+momentum and SST transport, surface tension, and pressure projection on the
+device. Diagnostic scalars and requested snapshots return to the host. It
+shares the CPU discretization and time-step controller. The linear solvers
+differ: CUDA uses Jacobi-preconditioned CG for pressure and CGS for transport;
+the CPU path uses PyAMG-preconditioned CG when available and BiCGSTAB for
+transport. Their stopping tolerances match. Krylov convergence and speed on a
+particular GPU need a hardware run. Explicit CUDA selection raises an error if
+the runtime or device is unavailable.
+
+Each completed run writes `timing.json` with the backend, number of cells and
+steps, initialization, advancement with snapshots, and final-field write times.
+CUDA synchronizes at measurement boundaries and records the GPU name, CUDA
+runtime and CuPy version. For a cross-code benchmark use the same external
+wall clock around each solver process, including imports, mesh reads and
+field writes, and extract wave heights outside the timed region. Retain
+output schedules, fields written, precision, GPU warm/cold status and CPU
+affinity alongside measured times. Run `tests/test_native_vof3d.py` on the
+GPU host to exercise the CPU/CUDA comparison through the public case runner.

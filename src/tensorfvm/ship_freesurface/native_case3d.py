@@ -1,8 +1,9 @@
-"""Run a fixed-hull water/air case with the native CPU finite-volume solver."""
+"""Run a fixed-hull water/air case with the native CPU or CUDA finite-volume solver."""
 
 import argparse
 import json
 from pathlib import Path
+from time import perf_counter
 
 import numpy as np
 
@@ -11,8 +12,9 @@ from tensorfvm.openfoam_polymesh import read_polymesh
 from tensorfvm.vof_sst3d import SSTInlet
 
 
-def run(case, config, output):
+def run(case, config, output, *, backend="cpu"):
     """Load a polyMesh and JSON settings and write fields in original cell order."""
+    started = perf_counter()
     settings = json.loads(Path(config).read_text())
     end = float(settings["end_time"])
     interval = float(settings["write_interval"])
@@ -29,6 +31,7 @@ def run(case, config, output):
     solver = PolyhedralVOF(
         mesh,
         bc,
+        backend=backend,
         initial_velocity=settings["initial_velocity"],
         waterline=settings.get("waterline", 0.0),
         fluids=FluidPair(**settings.get("fluids", {})),
@@ -37,6 +40,9 @@ def run(case, config, output):
         momentum_scheme=settings.get("momentum_scheme", "upwind"),
         sst=SSTInlet(**settings["sst"]) if "sst" in settings else None,
     )
+    engine = solver.backend
+    engine.synchronize()
+    initialized = perf_counter()
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     (output / "settings.json").write_text(json.dumps(settings, indent=2))
@@ -50,13 +56,16 @@ def run(case, config, output):
                 dt = min(max_dt, solver.stable_dt(cfl), remaining)
                 diagnostics = solver.step(dt)
                 diagnostics.update(
-                    step=solver.iterations, max_speed=float(np.linalg.norm(solver.U, axis=1).max())
+                    step=solver.iterations,
+                    max_speed=float(engine.xp.linalg.norm(solver.U, axis=1).max()),
                 )
                 history.write(json.dumps(diagnostics, allow_nan=False) + "\n")
                 if dt == remaining:
                     solver.time = target
-            np.save(output / f"alpha-{index:03}.npy", solver.alpha)
+            np.save(output / f"alpha-{index:03}.npy", engine.host(solver.alpha))
             print(f"t={target:g} s, step {solver.iterations}, output {index}", flush=True)
+    engine.synchronize()
+    advanced = perf_counter()
     pressure = solver.p.copy()
     extra = {}
     if solver.sst is not None:
@@ -67,8 +76,7 @@ def run(case, config, output):
             nu_t_lagged=solver.sst.nu_t,
             modified_p_rgh=solver.p,
         )
-    np.savez_compressed(
-        output / "final.npz",
+    fields = dict(
         alpha=solver.alpha,
         U=solver.U,
         p_rgh=pressure,
@@ -76,6 +84,30 @@ def run(case, config, output):
         time=solver.time,
         **extra,
     )
+    np.savez_compressed(
+        output / "final.npz", **{name: engine.host(value) for name, value in fields.items()}
+    )
+    engine.synchronize()
+    finished = perf_counter()
+    timing = dict(
+        backend=engine.name,
+        cells=mesh.n_cells,
+        steps=solver.iterations,
+        simulated_seconds=solver.time,
+        mesh_and_initialization_s=initialized - started,
+        advancement_and_snapshots_s=advanced - initialized,
+        final_write_s=finished - advanced,
+        run_wall_s=finished - started,
+    )
+    if backend == "cuda":
+        runtime = engine.xp.cuda.runtime
+        device = runtime.getDeviceProperties(runtime.getDevice())
+        timing.update(
+            device=device["name"].decode(),
+            cuda_runtime=runtime.runtimeGetVersion(),
+            cupy_version=engine.xp.__version__,
+        )
+    (output / "timing.json").write_text(json.dumps(timing, indent=2, allow_nan=False))
     return output
 
 
@@ -86,8 +118,9 @@ def main():
         "settings", help="JSON with time controls, velocity, fluids and named patches"
     )
     parser.add_argument("output", help="new output directory")
+    parser.add_argument("--backend", choices=("cpu", "cuda"), default="cpu")
     args = parser.parse_args()
-    run(args.case, args.settings, args.output)
+    run(args.case, args.settings, args.output, backend=args.backend)
 
 
 if __name__ == "__main__":

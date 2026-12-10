@@ -24,13 +24,13 @@ CD_FLOOR=1e-10
 VARIANT='NASA TMR SST-2003 (exact production, isotropic Reynolds stress retained)'
 
 
-def _finite(name,value,*,dtype=float):
-    value=np.asarray(value,dtype=dtype)
-    if not np.isfinite(value).all():raise ValueError(f'{name} must be finite')
+def _finite(name,value,*,dtype=float,xp=np):
+    value=xp.asarray(value,dtype=dtype)
+    if not xp.isfinite(value).all():raise ValueError(f'{name} must be finite')
     return value
 
 
-def sst2003_closure(k,omega,wall_distance,nu,velocity_gradient,grad_k,grad_omega,*,rho=1.,precision='float64'):
+def sst2003_closure(k,omega,wall_distance,nu,velocity_gradient,grad_k,grad_omega,*,rho=1.,precision='float64',xp=np):
     """Pointwise 3D SST-2003 coefficients and specific (per mass) sources.
 
     grad_u[...,i,j]=du_i/dx_j. Wall distance is positive nearest-wall distance;
@@ -39,34 +39,34 @@ def sst2003_closure(k,omega,wall_distance,nu,velocity_gradient,grad_k,grad_omega
     Outputs production/source are per unit mass; tau_t is dynamic stress.
     """
     if precision not in ('float64','longdouble'):raise ValueError('unknown SST arithmetic precision')
-    finite=lambda name,value:_finite(name,value,dtype=np.longdouble if precision=='longdouble' else float)
-    k,omega,d,nu,rho=np.broadcast_arrays(*[finite(name,x) for name,x in [('k',k),('omega',omega),('wall distance',wall_distance),('nu',nu),('rho',rho)]])
-    if np.any(k<0) or np.any(omega<=0) or np.any(d<=0) or np.any(nu<=0) or np.any(rho<=0):raise ValueError('k>=0 and positive omega, wall distance, nu, rho required')
-    shape=k.shape;G=np.broadcast_to(finite('velocity gradient',velocity_gradient),shape+(3,3));gk=np.broadcast_to(finite('k gradient',grad_k),shape+(3,));gw=np.broadcast_to(finite('omega gradient',grad_omega),shape+(3,))
+    finite=lambda name,value:_finite(name,value,dtype=xp.longdouble if precision=='longdouble' else float,xp=xp)
+    k,omega,d,nu,rho=xp.broadcast_arrays(*[finite(name,x) for name,x in [('k',k),('omega',omega),('wall distance',wall_distance),('nu',nu),('rho',rho)]])
+    if xp.any(k<0) or xp.any(omega<=0) or xp.any(d<=0) or xp.any(nu<=0) or xp.any(rho<=0):raise ValueError('k>=0 and positive omega, wall distance, nu, rho required')
+    shape=k.shape;G=xp.broadcast_to(finite('velocity gradient',velocity_gradient),shape+(3,3));gk=xp.broadcast_to(finite('k gradient',grad_k),shape+(3,));gw=xp.broadcast_to(finite('omega gradient',grad_omega),shape+(3,))
     S=.5*(G+G.swapaxes(-1,-2));W=.5*(G-G.swapaxes(-1,-2))
-    S2=2*np.sum(S*S,axis=(-2,-1));W2=2*np.sum(W*W,axis=(-2,-1));div=np.trace(G,axis1=-2,axis2=-1)
-    cross=np.sum(gk*gw,axis=-1)
-    CD=np.maximum(2*rho*SIGMA_W2*cross/omega,CD_FLOOR)
-    wall_term=500*nu/(d*d*omega);turb_term=np.sqrt(k)/(BETA_STAR*omega*d)
-    arg1=np.minimum(np.maximum(turb_term,wall_term),4*rho*SIGMA_W2*k/(CD*d*d))
-    arg2=np.maximum(2*turb_term,wall_term)
+    S2=2*xp.sum(S*S,axis=(-2,-1));W2=2*xp.sum(W*W,axis=(-2,-1));div=xp.trace(G,axis1=-2,axis2=-1)
+    cross=xp.sum(gk*gw,axis=-1)
+    CD=xp.maximum(2*rho*SIGMA_W2*cross/omega,CD_FLOOR)
+    wall_term=500*nu/(d*d*omega);turb_term=xp.sqrt(k)/(BETA_STAR*omega*d)
+    arg1=xp.minimum(xp.maximum(turb_term,wall_term),4*rho*SIGMA_W2*k/(CD*d*d))
+    arg2=xp.maximum(2*turb_term,wall_term)
     # tanh saturates far below these caps; cap avoids powers overflowing.
-    F1=np.tanh(np.minimum(arg1,10.)**4);F2=np.tanh(np.minimum(arg2,20.)**2)
+    F1=xp.tanh(xp.minimum(arg1,10.)**4);F2=xp.tanh(xp.minimum(arg2,20.)**2)
     blend=lambda inner,outer:F1*inner+(1-F1)*outer
     beta=blend(BETA1,BETA2);gamma=blend(GAMMA1,GAMMA2)
     sigma_k=blend(SIGMA_K1,SIGMA_K2);sigma_w=blend(SIGMA_W1,SIGMA_W2)
-    denominator=np.maximum(A1*omega,np.sqrt(S2)*F2)
+    denominator=xp.maximum(A1*omega,xp.sqrt(S2)*F2)
     nut=A1*k/denominator
     # Algebraic P/nut remains finite at k=0 and retains exact div(u) terms.
     production_ratio=S2-2/3*div*div-2/3*(denominator/A1)*div
     raw=nut*production_ratio
     limit=10*BETA_STAR*omega*k
-    limited=np.minimum(raw,limit)
-    limited_ratio=np.minimum(production_ratio,10*BETA_STAR*omega*denominator/A1)
+    limited=xp.minimum(raw,limit)
+    limited_ratio=xp.minimum(production_ratio,10*BETA_STAR*omega*denominator/A1)
     cross_source=2*(1-F1)*SIGMA_W2*cross/omega
     k_sink=BETA_STAR*omega*k;omega_sink=beta*omega*omega
     omega_production=gamma*limited_ratio
-    stress=rho[...,None,None]*(nut[...,None,None]*(2*S-2/3*div[...,None,None]*np.eye(3))-2/3*k[...,None,None]*np.eye(3))
+    stress=rho[...,None,None]*(nut[...,None,None]*(2*S-2/3*div[...,None,None]*xp.eye(3))-2/3*k[...,None,None]*xp.eye(3))
     return dict(F1=F1,F2=F2,CD_komega=CD,strain_squared=S2,vorticity_squared=W2,velocity_divergence=div,nu_t=nut,mu_t=rho*nut,beta=beta,gamma=gamma,sigma_k=sigma_k,sigma_omega=sigma_w,production_raw=raw,production_limited=limited,production_limit=limit,k_destruction=k_sink,omega_production=omega_production,omega_destruction=omega_sink,cross_diffusion_source=cross_source,k_source=limited-k_sink,omega_source=omega_production-omega_sink+cross_source,turbulent_stress=stress)
 
 
