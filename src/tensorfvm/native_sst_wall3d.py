@@ -17,7 +17,7 @@ from .native_spalding3d import NativeSpaldingWall3D
 
 def foundation12_blended_omega_wall(k, distance, nu, normal_gradient_magnitude,
                                    production, *, beta1=.075, cmu=.09,
-                                   kappa=.41, E=9.8):
+                                   kappa=.41, E=9.8, xp=np):
     """Return specific G and omega for each wall face (SI or consistent units).
 
     y_plus_k is the k-derived coordinate used by this omega condition; it is
@@ -26,36 +26,35 @@ def foundation12_blended_omega_wall(k, distance, nu, normal_gradient_magnitude,
     replacement of the Foundation blend by a hypotenuse formula is applied.
     The log-law pole at E*y_plus_k=1 is rejected for nonzero wall gradient.
     """
-    constants=np.asarray([beta1,cmu,kappa,E],float)
-    if not np.isfinite(constants).all() or np.any(constants<=0):
+    constants=xp.asarray([beta1,cmu,kappa,E],float)
+    if not xp.isfinite(constants).all() or xp.any(constants<=0):
         raise ValueError('positive finite wall constants required')
-    k,y,nu,grad,G=np.broadcast_arrays(*[np.asarray(a,float) for a in
+    k,y,nu,grad,G=xp.broadcast_arrays(*[xp.asarray(a,float) for a in
         (k,distance,nu,normal_gradient_magnitude,production)])
-    if not all(np.isfinite(a).all() for a in (k,y,nu,grad,G)):
+    if not all(xp.isfinite(a).all() for a in (k,y,nu,grad,G)):
         raise ValueError('finite wall inputs required')
-    if np.any(k<0) or np.any(y<=0) or np.any(nu<=0) or np.any(grad<0):
+    if xp.any(k<0) or xp.any(y<=0) or xp.any(nu<=0) or xp.any(grad<0):
         raise ValueError('k and gradient must be nonnegative; distance and nu positive')
-    rey=y*np.sqrt(k)/nu;yp=cmu**.25*rey
-    lam=np.exp(-rey/11);turb=-np.expm1(-rey/11)
-    ustar=np.sqrt(lam*nu*grad+turb*np.sqrt(cmu)*k)
+    rey=y*xp.sqrt(k)/nu;yp=cmu**.25*rey
+    lam=xp.exp(-rey/11);turb=-xp.expm1(-rey/11)
+    ustar=xp.sqrt(lam*nu*grad+turb*xp.sqrt(cmu)*k)
     omega_vis=6*nu/(beta1*y*y)
-    omega_log=ustar/(np.sqrt(cmu)*kappa*y)
+    omega_log=ustar/(xp.sqrt(cmu)*kappa*y)
     omega=lam*omega_vis+turb*omega_log
     # Evaluate the turbulent term only where its numerator can be nonzero.
-    active=(k>0)&(grad>0);up=np.ones_like(yp)
-    np.log(E*yp,out=up,where=active);up=np.where(active,up/kappa,1.)
-    if np.any(active & (up==0)):
+    active=(k>0)&(grad>0)
+    up=xp.where(active,xp.log(xp.where(active,E*yp,1.))/kappa,1.)
+    if xp.any(active & (up==0)):
         raise ValueError('Foundation-12 blended production is singular at E*y_plus_k=1')
-    g_turb=np.zeros_like(G)
-    np.divide(turb*(ustar*grad*y/up)**2,nu*kappa*yp,out=g_turb,where=active)
+    g_turb=xp.where(active,turb*(ustar*grad*y/up)**2 / xp.where(active,nu*kappa*yp,1.),0.)
     value=lam*G+g_turb
-    if not np.isfinite(omega).all() or not np.isfinite(value).all():
+    if not xp.isfinite(omega).all() or not xp.isfinite(value).all():
         raise ValueError('nonfinite Foundation-12 wall value; no clipping applied')
     return dict(omega=omega,production=value,y_plus_k=yp,viscous_fraction=lam,
                 turbulent_fraction=turb,u_star_blended=ustar)
 
 
-def area_average_wall_cells(owner, area, omega, production):
+def area_average_wall_cells(owner, area, omega, production, *, xp=np):
     """Reduce all participating wall faces to full wall-cell constraints.
 
     Uses face AREA weights, including when faces from multiple patches share
@@ -64,16 +63,16 @@ def area_average_wall_cells(owner, area, omega, production):
     wall-cell fractions. Returned sorted cells and omega are suitable for
     NativeHybridScalar3D's explicit cell_constraints interface.
     """
-    owner=np.asarray(owner)
-    if owner.ndim!=1 or not np.issubdtype(owner.dtype,np.integer) or np.any(owner<0):
+    owner=xp.asarray(owner)
+    if owner.ndim!=1 or not np.issubdtype(owner.dtype,np.integer) or xp.any(owner<0):
         raise ValueError('nonnegative one-dimensional integer wall owners required')
-    area,omega,production=[np.asarray(v,float) for v in (area,omega,production)]
-    if any(v.shape!=owner.shape or not np.isfinite(v).all() for v in (area,omega,production)):
+    area,omega,production=[xp.asarray(v,float) for v in (area,omega,production)]
+    if any(v.shape!=owner.shape or not xp.isfinite(v).all() for v in (area,omega,production)):
         raise ValueError('one finite area, omega and production per wall face required')
-    if np.any(area<=0) or np.any(omega<=0):raise ValueError('positive face area and omega required')
-    cells,inverse=np.unique(owner,return_inverse=True)
-    total=np.bincount(inverse,weights=area,minlength=len(cells))
-    averaged=[np.bincount(inverse,weights=area*v,minlength=len(cells))/total for v in (omega,production)]
+    if xp.any(area<=0) or xp.any(omega<=0):raise ValueError('positive face area and omega required')
+    cells,inverse=xp.unique(owner,return_inverse=True)
+    total=xp.bincount(inverse,weights=area,minlength=len(cells))
+    averaged=[xp.bincount(inverse,weights=area*v,minlength=len(cells))/total for v in (omega,production)]
     return dict(cells=cells,omega=averaged[0],production=averaged[1],wall_area=total)
 
 

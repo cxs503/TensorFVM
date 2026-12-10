@@ -131,3 +131,50 @@ def test_mixture_sst_wall_and_interface(tmp_path):
     assert solver.sst.k.min() > 0 and solver.sst.omega.min() > 0 and solver.sst.nu_t.min() > 0
     assert np.ptp(solver.sst.omega) > 0.1
     assert np.isfinite(solver.p).all()
+
+
+def test_cuda_must_not_fall_back_to_cpu(monkeypatch):
+    import sys
+    from tensorfvm.vof_backend import vof_backend
+
+    monkeypatch.setitem(sys.modules, "cupy", None)
+    with pytest.raises(RuntimeError, match="CUDA"):
+        vof_backend("cuda")
+
+
+def test_cuda_cli_fields_match_cpu(tmp_path):
+    cp = pytest.importorskip("cupy")
+    try:
+        devices = cp.cuda.runtime.getDeviceCount()
+    except cp.cuda.runtime.CUDARuntimeError as exc:
+        if exc.status not in (35, 100):  # insufficient driver or no device
+            raise
+        pytest.skip(f"CUDA device unavailable ({exc})")
+    if devices == 0:
+        pytest.skip("No visible CUDA device")
+
+    case = tmp_path / "mesh"
+    box(case)
+    u = (0.35, 0.0, 0.0)
+    patches = still_boundaries()
+    patches.update(
+        wall=Boundary("wall"), inlet=Boundary("inlet", u, 1.0), outlet=Boundary("flowOutlet", u)
+    )
+    settings = dict(
+        end_time=0.06,
+        write_interval=0.03,
+        max_dt=0.006,
+        initial_velocity=u,
+        sst={"k": 0.005, "omega": 2.2},
+        fluids={"surface_tension": 0.072},
+        momentum_scheme="limitedLinearUpwind",
+        boundaries={k: vars(v) for k, v in patches.items()},
+    )
+    cfg = tmp_path / "settings.json"
+    cfg.write_text(json.dumps(settings))
+    outputs = [run(case, cfg, tmp_path / b, backend=b) for b in ("cpu", "cuda")]
+    with np.load(outputs[0] / "final.npz") as cpu, np.load(outputs[1] / "final.npz") as gpu:
+        for name in ("alpha", "U", "flux", "k", "omega", "p_rgh"):
+            np.testing.assert_allclose(gpu[name], cpu[name], atol=5e-6, rtol=2e-5)
+    metadata = json.loads((outputs[1] / "timing.json").read_text())
+    assert metadata["backend"] == "cuda" and metadata["device"] and metadata["run_wall_s"] > 0

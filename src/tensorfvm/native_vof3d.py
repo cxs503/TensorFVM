@@ -11,7 +11,7 @@ from typing import Literal
 
 import numpy as np
 from scipy import sparse
-from scipy.sparse.linalg import bicgstab, cg, LinearOperator
+from .vof_backend import vof_backend
 
 from .openfoam_polymesh import PolyMesh, _face_data
 
@@ -47,8 +47,15 @@ class Boundary:
     alpha: float = 0.0
 
 
-def _dot(a, b):
-    return np.einsum("ij,ij->i", a, b)
+def _dot(xp, a, b):
+    return xp.einsum("ij,ij->i", a, b)
+
+
+def _cell_sum(xp, cells, weights, minlength):
+    # CuPy 13's bincount takes max(cells), including for an empty face list.
+    if cells.size == 0:
+        return xp.zeros(minlength, dtype=weights.dtype)
+    return xp.bincount(cells, weights, minlength=minlength)
 
 
 class PolyhedralVOF:
@@ -73,8 +80,11 @@ class PolyhedralVOF:
         compression=1.0,
         sst=None,
         momentum_scheme="upwind",
+        backend="cpu",
     ):
+        self.backend = vof_backend(backend)
         self.mesh = mesh
+        self.cell_centers = mesh.cell_centers
         self.fluids = fluids
         self.waterline = float(waterline)
         if not np.isfinite(waterline) or not 0 < pressure_rtol < 1 or not 0 <= compression <= 2:
@@ -170,6 +180,39 @@ class PolyhedralVOF:
             if fluids.surface_tension
             else np.inf
         )
+        if self.backend.name == "cuda":
+            # Polyhedral moments and wall distances are computed once on host.
+            xp = self.backend.xp
+            for name in (
+                "cell_centers",
+                "o",
+                "n",
+                "oi",
+                "V",
+                "S",
+                "Cf",
+                "area",
+                "normal",
+                "w",
+                "tau",
+                "gh",
+                "bc_alpha",
+                "bc_velocity",
+                "inlets",
+                "lids",
+                "walls",
+                "impermeable",
+                "inv_metric",
+                "alpha",
+                "U",
+                "p",
+            ):
+                setattr(self, name, xp.asarray(getattr(self, name)))
+            self.div = self.backend.sparse.csr_matrix(self.div)
+            self.unsigned = abs(self.div)
+            self.patches = [(xp.asarray(ids), wanted) for ids, wanted in self.patches]
+            if self.sst is not None:
+                self.sst.to_device(xp)
         self.rho = self._density(self.alpha)
         self.flux, self.U, _, _, _ = self._project(self.U, self.rho, 1.0, with_gravity=False)
 
@@ -182,17 +225,19 @@ class PolyhedralVOF:
         return values
 
     def gradient(self, value, boundary_value=None, prescribed=()):
+        xp = self.backend.xp
         face = self._face_scalar(value)
         if len(prescribed):
-            boundary_value = np.broadcast_to(boundary_value, face.shape)
+            boundary_value = xp.broadcast_to(xp.asarray(boundary_value), face.shape)
             face[prescribed] = boundary_value[prescribed]
         return (self.div @ (face[:, None] * self.S)) / self.V[:, None]
 
     def _capillary_jump(self, alpha):
+        xp = self.backend.xp
         gradient = self.gradient(alpha, self.bc_alpha, self.inlets)
-        gf = np.column_stack([self._face_scalar(g) for g in gradient.T])
-        normal = gf / (np.linalg.norm(gf, axis=1)[:, None] + 1e-8 / np.cbrt(self.V.mean()))
-        curvature = -(self.div @ _dot(normal, self.S)) / self.V
+        gf = xp.column_stack([self._face_scalar(g) for g in gradient.T])
+        normal = gf / (xp.linalg.norm(gf, axis=1)[:, None] + 1e-8 / xp.cbrt(self.V.mean()))
+        curvature = -(self.div @ _dot(xp, normal, self.S)) / self.V
         return (
             self.fluids.surface_tension
             * self._face_scalar(curvature)[: self.m]
@@ -200,51 +245,53 @@ class PolyhedralVOF:
         )
 
     def _advect_alpha(self, dt):
+        xp = self.backend.xp
         a, q, m = self.alpha, self.flux, self.m
         up = a[self.o].copy()
-        up[:m] = np.where(q[:m] >= 0, a[self.oi], a[self.n])
-        up[m:] = np.where(q[m:] >= 0, up[m:], self.bc_alpha[m:])
+        up[:m] = xp.where(q[:m] >= 0, a[self.oi], a[self.n])
+        up[m:] = xp.where(q[m:] >= 0, up[m:], self.bc_alpha[m:])
         donor = q * up
         low = a - dt * (self.div @ donor) / self.V
         af = self._face_scalar(a)
         grad = (self.div @ (af[:, None] * self.S)) / self.V[:, None]
         ng = grad[self.oi] + grad[self.n]
-        align = _dot(ng, self.normal[:m]) / np.maximum(np.linalg.norm(ng, axis=1), 1e-24)
-        anti = np.zeros_like(q)
+        align = _dot(xp, ng, self.normal[:m]) / xp.maximum(xp.linalg.norm(ng, axis=1), 1e-24)
+        anti = xp.zeros_like(q)
         anti[:m] = (
             q[:m] * (af[:m] - up[:m])
             + self.compression * abs(q[:m]) * af[:m] * (1.0 - af[:m]) * align
         )
         # Each internal correction debits one adjacent cell and credits the other.
-        pos = np.maximum(anti[:m], 0.0)
-        neg = np.maximum(-anti[:m], 0.0)
+        pos = xp.maximum(anti[:m], 0.0)
+        neg = xp.maximum(-anti[:m], 0.0)
 
         def sums(owner_part, neighbour_part):
-            return np.bincount(self.oi, owner_part, minlength=len(a)) + np.bincount(
-                self.n, neighbour_part, minlength=len(a)
+            return _cell_sum(xp, self.oi, owner_part, minlength=len(a)) + _cell_sum(
+                xp, self.n, neighbour_part, minlength=len(a)
             )
 
-        receive = np.minimum(
-            1.0, np.maximum(0.0, 1.0 - low) * self.V / np.maximum(dt * sums(neg, pos), 1e-100)
+        receive = xp.minimum(
+            1.0, xp.maximum(0.0, 1.0 - low) * self.V / xp.maximum(dt * sums(neg, pos), 1e-100)
         )
-        give = np.minimum(
-            1.0, np.maximum(0.0, low) * self.V / np.maximum(dt * sums(pos, neg), 1e-100)
+        give = xp.minimum(
+            1.0, xp.maximum(0.0, low) * self.V / xp.maximum(dt * sums(pos, neg), 1e-100)
         )
-        anti[:m] *= np.where(
+        anti[:m] *= xp.where(
             anti[:m] >= 0,
-            np.minimum(give[self.oi], receive[self.n]),
-            np.minimum(receive[self.oi], give[self.n]),
+            xp.minimum(give[self.oi], receive[self.n]),
+            xp.minimum(receive[self.oi], give[self.n]),
         )
         qa = donor + anti
         return a - dt * (self.div @ qa) / self.V, qa
 
     def _project(self, predicted, rho, dt, *, with_gravity, alpha=None):
+        xp = self.backend.xp
         m, S = self.m, self.S
-        q = _dot(predicted[self.o], S)
-        q[:m] += self.w * _dot(predicted[self.n] - predicted[self.oi], S[:m])
+        q = _dot(xp, predicted[self.o], S)
+        q[:m] += self.w * _dot(xp, predicted[self.n] - predicted[self.oi], S[:m])
         interp_flux = q.copy()
         q[self.impermeable] = 0.0
-        q[self.inlets] = _dot(self.bc_velocity[self.inlets], S[self.inlets])
+        q[self.inlets] = _dot(xp, self.bc_velocity[self.inlets], S[self.inlets])
         for ids, wanted in self.patches:
             q[ids] += self.area[ids] * ((wanted - q[ids].sum()) / self.area[ids].sum())
         coeff = self.tau / self._face_scalar(rho)
@@ -253,48 +300,37 @@ class PolyhedralVOF:
             if self.fluids.surface_tension:
                 q[:m] += dt * coeff[:m] * self._capillary_jump(alpha)
         diagonal = (
-            np.bincount(self.oi, coeff[:m], minlength=len(rho))
-            + np.bincount(self.n, coeff[:m], minlength=len(rho))
-            + np.bincount(self.o[self.lids], coeff[self.lids], minlength=len(rho))
+            _cell_sum(xp, self.oi, coeff[:m], minlength=len(rho))
+            + _cell_sum(xp, self.n, coeff[:m], minlength=len(rho))
+            + _cell_sum(xp, self.o[self.lids], coeff[self.lids], minlength=len(rho))
         )
-        cells = np.arange(len(rho))
-        A = sparse.csr_matrix(
+        cells = xp.arange(len(rho))
+        A = self.backend.sparse.csr_matrix(
             (
-                np.r_[diagonal, -coeff[:m], -coeff[:m]],
-                (np.r_[cells, self.oi, self.n], np.r_[cells, self.n, self.oi]),
+                xp.concatenate((diagonal, -coeff[:m], -coeff[:m])),
+                (
+                    xp.concatenate((cells, self.oi, self.n)),
+                    xp.concatenate((cells, self.n, self.oi)),
+                ),
             ),
             shape=(len(rho), len(rho)),
         )
         rhs = -(self.div @ q) / dt
-        # Rebuild from the current density. Even a small interface displacement
-        # can change a pressure coefficient by three orders of magnitude.
-        try:
-            import pyamg
-        except ImportError:
-            preconditioner = LinearOperator(A.shape, matvec=lambda x: x / diagonal)
-        else:
-            preconditioner = pyamg.ruge_stuben_solver(A, max_coarse=32).aspreconditioner()
-        p, info = cg(
-            A,
-            rhs,
-            x0=self.p if with_gravity else None,
-            M=preconditioner,
-            rtol=self.rtol,
-            atol=1e-12,
-            maxiter=1800,
+        p, info = self.backend.pressure(
+            A, rhs, diagonal, self.p if with_gravity else None, self.rtol
         )
         if info:
             raise RuntimeError(f"3-D VOF pressure projection failed (CG info {info})")
         q[:m] -= dt * coeff[:m] * (p[self.n] - p[self.oi])
         q[self.lids] += dt * coeff[self.lids] * p[self.o[self.lids]]
         residual_flux = (q - interp_flux)[:, None] * self.normal
-        U = predicted + np.einsum("ijk,ik->ij", self.inv_metric, self.unsigned @ residual_flux)
+        U = predicted + xp.einsum("ijk,ik->ij", self.inv_metric, self.unsigned @ residual_flux)
         return (
             q,
             U,
             p,
-            float(np.max(abs(self.div @ q) / self.V)),
-            float(np.linalg.norm(rhs - A @ p)),
+            float(xp.max(abs(self.div @ q) / self.V)),
+            float(xp.linalg.norm(rhs - A @ p)),
         )
 
     def _momentum_correction(self, mass_flux, gradient):
@@ -303,14 +339,15 @@ class PolyhedralVOF:
         Reconstruct from the upwind gradient and restrict each face component
         to the interval spanned by its two adjacent cells.
         """
+        xp = self.backend.xp
         flux = mass_flux[: self.m]
-        upstream = np.where(flux >= 0.0, self.oi, self.n)
-        downstream = np.where(flux >= 0.0, self.n, self.oi)
-        displacement = self.Cf[: self.m] - self.mesh.cell_centers[upstream]
-        extrapolation = np.einsum("fij,fj->fi", gradient[upstream], displacement)
+        upstream = xp.where(flux >= 0.0, self.oi, self.n)
+        downstream = xp.where(flux >= 0.0, self.n, self.oi)
+        displacement = self.Cf[: self.m] - self.cell_centers[upstream]
+        extrapolation = xp.einsum("fij,fj->fi", gradient[upstream], displacement)
         difference = self.U[downstream] - self.U[upstream]
-        increment = np.clip(extrapolation, np.minimum(difference, 0.0), np.maximum(difference, 0.0))
-        correction = np.zeros_like(self.S)
+        increment = xp.clip(extrapolation, xp.minimum(difference, 0.0), xp.maximum(difference, 0.0))
+        correction = xp.zeros_like(self.S)
         correction[: self.m] = flux[:, None] * increment
         return -(self.div @ correction)
 
@@ -328,58 +365,68 @@ class PolyhedralVOF:
         constraint=None,
     ):
         """Implicit upwind transport after subtracting the discrete mass equation."""
+        xp = self.backend.xp
         m = self.m
-        from_neighbour = np.maximum(-mass_flux[:m], 0.0) + conductance[:m]
-        from_owner = np.maximum(mass_flux[:m], 0.0) + conductance[:m]
-        boundary = np.maximum(-mass_flux[m:], 0.0)
+        from_neighbour = xp.maximum(-mass_flux[:m], 0.0) + conductance[:m]
+        from_owner = xp.maximum(mass_flux[:m], 0.0) + conductance[:m]
+        boundary = xp.maximum(-mass_flux[m:], 0.0)
         boundary[prescribed - m] += conductance[prescribed]
         storage = self.V * self.rho / dt
         size = len(storage)
         diagonal = (
             storage
             + sink
-            + np.bincount(self.oi, from_neighbour, minlength=size)
-            + np.bincount(self.n, from_owner, minlength=size)
-            + np.bincount(self.o[m:], boundary, minlength=size)
-        )
-        off = sparse.csr_matrix(
-            (np.r_[from_neighbour, from_owner], (np.r_[self.oi, self.n], np.r_[self.n, self.oi])),
-            shape=(size, size),
+            + _cell_sum(xp, self.oi, from_neighbour, minlength=size)
+            + _cell_sum(xp, self.n, from_owner, minlength=size)
+            + _cell_sum(xp, self.o[m:], boundary, minlength=size)
         )
         rhs = storage[:, None] * old + source
         for axis in range(old.shape[1]):
-            rhs[:, axis] += np.bincount(
-                self.o[m:], boundary * boundary_data[:, axis], minlength=size
+            rhs[:, axis] += _cell_sum(
+                xp, self.o[m:], boundary * boundary_data[:, axis], minlength=size
             )
         if constraint is not None:
             ids, values = constraint
-            off.data[np.repeat(np.isin(np.arange(size), ids), np.diff(off.indptr))] = 0
+            fixed = xp.zeros(size, dtype=bool)
+            fixed[ids] = True
+            from_neighbour[fixed[self.oi]] = 0
+            from_owner[fixed[self.n]] = 0
             rhs[ids, 0] = values * diagonal[ids]
+        off = self.backend.sparse.csr_matrix(
+            (
+                xp.concatenate((from_neighbour, from_owner)),
+                (xp.concatenate((self.oi, self.n)), xp.concatenate((self.n, self.oi))),
+            ),
+            shape=(size, size),
+        )
         rhs /= diagonal[:, None]
-        matrix = sparse.eye(size, format="csr") - off.multiply((1 / diagonal)[:, None]).tocsr()
-        updated = np.empty_like(rhs)
+        matrix = (
+            self.backend.sparse.eye(size, format="csr")
+            - off.multiply((1 / diagonal)[:, None]).tocsr()
+        )
+        updated = xp.empty_like(rhs)
         for axis in range(old.shape[1]):
-            updated[:, axis], info = bicgstab(
-                matrix, rhs[:, axis], x0=old[:, axis], rtol=1e-10, atol=1e-12, maxiter=200
-            )
+            updated[:, axis], info = self.backend.transport(matrix, rhs[:, axis], old[:, axis])
             if info:
                 raise RuntimeError(f"momentum transport did not converge (info {info})")
         return updated
 
     def stable_dt(self, cfl=0.42):
+        xp = self.backend.xp
         if not 0 < cfl <= 1:
             raise ValueError("cfl must lie in (0,1]")
         outgoing = 0.5 * (self.unsigned @ abs(self.flux) + self.div @ self.flux)
         diffusion = self.unsigned @ self.tau * max(self.fluids.nu_water, self.fluids.nu_air)
         return float(
-            cfl * min(self.capillary_dt, 1 / max(1e-30, np.max((outgoing + diffusion) / self.V)))
+            cfl * min(self.capillary_dt, 1 / max(1e-30, xp.max((outgoing + diffusion) / self.V)))
         )
 
     def step(self, dt):
+        xp = self.backend.xp
         if not np.isfinite(dt) or dt <= 0 or dt > self.stable_dt(1.0) * (1.0 + 1e-10):
             raise ValueError("dt must satisfy the explicit finite-volume stability limit")
         a, qa = self._advect_alpha(dt)
-        if not np.isfinite(a).all() or a.min() < -1e-7 or a.max() > 1.0 + 1e-7:
+        if not xp.isfinite(a).all() or a.min() < -1e-7 or a.max() > 1.0 + 1e-7:
             raise RuntimeError(f"unbounded liquid fraction: {a.min()}, {a.max()}")
         rho = self._density(a)
         mass_flux = (
@@ -395,12 +442,12 @@ class PolyhedralVOF:
             mu = mu + rho * nut
             # Transposed and isotropic-gradient terms in the deviatoric stress.
             # The isotropic k stress is absorbed in the projected pressure.
-            left = np.swapaxes(grad_u, 1, 2).copy()
-            left -= (2 / 3 * np.trace(left, axis1=1, axis2=2))[:, None, None] * np.eye(3)
-            extra = np.zeros_like(self.S)
+            left = xp.swapaxes(grad_u, 1, 2).copy()
+            left -= (2 / 3 * xp.trace(left, axis1=1, axis2=2))[:, None, None] * xp.eye(3)
+            extra = xp.zeros_like(self.S)
             for axis in range(3):
-                traction = np.column_stack([self._face_scalar(mu * g) for g in left[:, axis, :].T])
-                extra[:, axis] = _dot(traction, self.S)
+                traction = xp.column_stack([self._face_scalar(mu * g) for g in left[:, axis, :].T])
+                extra[:, axis] = _dot(xp, traction, self.S)
             extra[self.m :] = 0.0  # prescribed wall traction and open/symmetry boundaries
             stress_source = self.div @ extra
         conductance = self.tau * self._face_scalar(mu)
@@ -408,10 +455,12 @@ class PolyhedralVOF:
             conductance[self.walls] = self.tau[self.walls] * wall_mu
         if self.momentum_scheme == "limitedLinearUpwind":
             if self.sst is None:
-                grad_u = np.stack(
+                grad_u = xp.stack(
                     [
                         self.gradient(
-                            self.U[:, i], self.bc_velocity[:, i], np.r_[self.walls, self.inlets]
+                            self.U[:, i],
+                            self.bc_velocity[:, i],
+                            xp.concatenate((self.walls, self.inlets)),
                         )
                         for i in range(3)
                     ],
@@ -422,13 +471,13 @@ class PolyhedralVOF:
             self.U,
             mass_flux,
             conductance,
-            np.r_[self.walls, self.inlets],
+            xp.concatenate((self.walls, self.inlets)),
             self.bc_velocity[self.m :],
             dt,
             source=stress_source,
         )
         q, U, p, div_error, residual = self._project(predicted, rho, dt, with_gravity=True, alpha=a)
-        if not np.isfinite(U).all() or not np.isfinite(p).all():
+        if not xp.isfinite(U).all() or not xp.isfinite(p).all():
             raise RuntimeError("non-finite momentum/pressure field")
         self.flux, self.U, self.p, self.rho, self.alpha = q, U, p, rho, a
         if self.sst is not None:

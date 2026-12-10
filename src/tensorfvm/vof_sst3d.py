@@ -36,12 +36,19 @@ class MixtureSST:
         self.wall_distance = np.einsum("ij,ij->i", displacement, solver.normal[walls])
         np.minimum.at(self.distance, solver.o[walls], self.wall_distance)
 
+    def to_device(self, xp):
+        for name in ("k", "omega", "nu_t", "distance", "wall_distance"):
+            setattr(self, name, xp.asarray(getattr(self, name)))
+
     def predict(self, solver, rho, mu, mass_flux, dt):
+        xp = solver.backend.xp
         nu = mu / rho
-        grad_u = np.stack(
+        grad_u = xp.stack(
             [
                 solver.gradient(
-                    solver.U[:, i], solver.bc_velocity[:, i], np.r_[solver.walls, solver.inlets]
+                    solver.U[:, i],
+                    solver.bc_velocity[:, i],
+                    xp.concatenate((solver.walls, solver.inlets)),
                 )
                 for i in range(3)
             ],
@@ -49,21 +56,25 @@ class MixtureSST:
         )
         grad_k = solver.gradient(self.k, self.inlet.k, solver.inlets)
         grad_w = solver.gradient(self.omega, self.inlet.omega, solver.inlets)
-        cl = sst2003_closure(self.k, self.omega, self.distance, nu, grad_u, grad_k, grad_w, rho=rho)
+        cl = sst2003_closure(
+            self.k, self.omega, self.distance, nu, grad_u, grad_k, grad_w, rho=rho, xp=xp
+        )
         walls = solver.walls
         owner = solver.o[walls]
         speed_gradient = (
-            np.linalg.norm(solver.U[owner] - solver.bc_velocity[walls], axis=1) / self.wall_distance
+            xp.linalg.norm(solver.U[owner] - solver.bc_velocity[walls], axis=1) / self.wall_distance
         )
         shear = cl["nu_t"] * (cl["strain_squared"] - 2 / 3 * cl["velocity_divergence"] ** 2)
         face = foundation12_blended_omega_wall(
-            self.k[owner], self.wall_distance, nu[owner], speed_gradient, shear[owner]
+            self.k[owner], self.wall_distance, nu[owner], speed_gradient, shear[owner], xp=xp
         )
-        wall = area_average_wall_cells(owner, solver.area[walls], face["omega"], face["production"])
+        wall = area_average_wall_cells(
+            owner, solver.area[walls], face["omega"], face["production"], xp=xp
+        )
         ids = wall["cells"]
         k_production = cl["production_limited"].copy()
         k_production[ids] = (
-            np.minimum(wall["production"], cl["production_limit"][ids])
+            xp.minimum(wall["production"], cl["production_limit"][ids])
             - 2 / 3 * self.k[ids] * cl["velocity_divergence"][ids]
         )
         w_production = cl["omega_production"] + cl["cross_diffusion_source"]
@@ -79,25 +90,25 @@ class MixtureSST:
                 (ids, wall["omega"]),
             ),
         ):
-            sink = destruction + np.maximum(-production, 0) / old
+            sink = destruction + xp.maximum(-production, 0) / old
             conductance = solver.tau * solver._face_scalar(mu + sigma * cl["mu_t"])
             value = solver._transport(
                 old[:, None],
                 mass_flux,
                 conductance,
                 solver.inlets,
-                np.full((len(solver.o) - solver.m, 1), boundary),
+                xp.full((len(solver.o) - solver.m, 1), boundary),
                 dt,
-                source=(rho * solver.V * np.maximum(production, 0))[:, None],
+                source=(rho * solver.V * xp.maximum(production, 0))[:, None],
                 sink=rho * solver.V * sink,
                 constraint=constraint,
             )[:, 0]
-            if not np.isfinite(value).all() or value.min() <= 0:
+            if not xp.isfinite(value).all() or value.min() <= 0:
                 raise RuntimeError("nonpositive or nonfinite mixture turbulence solution")
             results.append(value)
         # k-based log wall viscosity on the momentum diffusion face.
         yp = face["y_plus_k"]
-        wall_ratio = np.ones_like(yp)
+        wall_ratio = xp.ones_like(yp)
         active = yp > 11.53
-        wall_ratio[active] = 0.41 * yp[active] / np.log(9.8 * yp[active])
+        wall_ratio[active] = 0.41 * yp[active] / xp.log(9.8 * yp[active])
         return results[0], results[1], cl["nu_t"], mu[owner] * wall_ratio, grad_u
