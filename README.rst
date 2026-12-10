@@ -556,3 +556,11 @@ PyTorch 有限体积求解与独立积分参考。100/200/400 单元的饱和度
 运行 ``python -m tensorfvm.verification.mcwhorter --output results/mcwhorter-new-run``。
 该结果仅验证均质水平、不可压缩、总 Darcy 通量为零的特例，尚未验证可压缩空气或土柱实验。
 
+
+Native three-dimensional ship free surfaces
+-------------------------------------------
+
+The CPU polyhedral VOF solver reads uncompressed OpenFOAM meshes and advances
+liquid fraction, velocity and reduced pressure. It includes optional mixture
+SST transport and surface tension. See the
+`fixed-hull case and verification guide <docs/ship-freesurface-verification/native-vof3d.md>`_.
