@@ -175,6 +175,18 @@ class MACConfig:
                 raise ValueError("an inlet requires inlet_profile with ny entries")
             if not all(math.isfinite(value) for value in self.inlet_profile):
                 raise ValueError("inlet_profile entries must be finite")
+            if self.right == "wall":
+                # Uniform inlet faces share hy; zero net flux is equivalent to
+                # zero sum of normal velocities. Scale first to avoid overflow
+                # and use a relative roundoff allowance, never an absolute floor.
+                scale = max(abs(value) for value in self.inlet_profile)
+                if scale > 0.0:
+                    normalized = tuple(value / scale for value in self.inlet_profile)
+                    net = math.fsum(normalized)
+                    allowance = 8.0 * math.ulp(1.0) * math.fsum(map(abs, normalized))
+                    if abs(net) > allowance:
+                        raise ValueError("closed MAC boundary requires zero net inlet flux "
+                                         "for Neumann pressure compatibility")
         elif self.inlet_profile is not None:
             raise ValueError("inlet_profile is only meaningful with left='inlet'")
         if self.energy:
