@@ -110,3 +110,7 @@ field writes, and extract wave heights outside the timed region. Retain
 output schedules, fields written, precision, GPU warm/cold status and CPU
 affinity alongside measured times. Run `tests/test_native_vof3d.py` on the
 GPU host to exercise the CPU/CUDA comparison through the public case runner.
+
+## Opt-in wall force time histories
+
+Set `"force_patches": ["hull"]` to record discrete wall pressure and momentum-predictor diffusion contributions at every actual time step. See [force convention, executed analytical verification and remaining ship-drag limits](native-wall-forces.md). This is not a validated ship resistance prediction.

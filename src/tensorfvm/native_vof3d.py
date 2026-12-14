@@ -14,6 +14,7 @@ from scipy import sparse
 from .vof_backend import vof_backend
 
 from .openfoam_polymesh import PolyMesh, _face_data
+from .native_vof_wall_forces import select_force_faces, summarize_wall_traction
 
 
 @dataclass(frozen=True)
@@ -81,6 +82,7 @@ class PolyhedralVOF:
         sst=None,
         momentum_scheme="upwind",
         backend="cpu",
+        force_patches=(),
     ):
         self.backend = vof_backend(backend)
         self.mesh = mesh
@@ -141,6 +143,7 @@ class PolyhedralVOF:
         self.inlets = groups["inlet"]
         self.lids = groups["atmosphere"]
         self.walls = groups["wall"]
+        self.force_faces = select_force_faces(mesh, boundaries, force_patches)
         self.impermeable = np.r_[self.walls, groups["slip"]]
         if not len(self.lids):
             raise ValueError("an atmospheric pressure reference patch is required")
@@ -211,6 +214,7 @@ class PolyhedralVOF:
             self.div = self.backend.sparse.csr_matrix(self.div)
             self.unsigned = abs(self.div)
             self.patches = [(xp.asarray(ids), wanted) for ids, wanted in self.patches]
+            self.force_faces = {name: xp.asarray(ids) for name, ids in self.force_faces.items()}
             if self.sst is not None:
                 self.sst.to_device(xp)
         self.rho = self._density(self.alpha)
@@ -479,6 +483,17 @@ class PolyhedralVOF:
         q, U, p, div_error, residual = self._project(predicted, rho, dt, with_gravity=True, alpha=a)
         if not xp.isfinite(U).all() or not xp.isfinite(p).all():
             raise RuntimeError("non-finite momentum/pressure field")
+        # Capture the *same* diffusion operator and implicit predictor used above.
+        # Pressure uses the projected modified pressure and the new density/SST k.
+        # Do not reconstruct a different wall law from the final projected velocity.
+        wall_forces = {}
+        for name, faces in self.force_faces.items():
+            owner = self.o[faces]
+            wall_forces[name] = summarize_wall_traction(
+                xp, self.S[faces], self.gh[faces], rho[owner], p[owner],
+                conductance[faces], predicted[owner], self.bc_velocity[faces],
+                k[owner] if self.sst is not None else None,
+            )
         self.flux, self.U, self.p, self.rho, self.alpha = q, U, p, rho, a
         if self.sst is not None:
             self.sst.k, self.sst.omega, self.sst.nu_t = k, omega, nut
@@ -486,7 +501,7 @@ class PolyhedralVOF:
         self.iterations += 1
         self.alpha_boundary_volume += dt * float(qa[self.m :].sum())
         water = float(self.V @ a)
-        return dict(
+        diagnostics = dict(
             time=self.time,
             dt=dt,
             water_volume=water,
@@ -496,3 +511,6 @@ class PolyhedralVOF:
             pressure_residual=residual,
             water_budget=water - self.alpha_initial_volume + self.alpha_boundary_volume,
         )
+        if self.force_faces:
+            diagnostics["wall_forces"] = wall_forces
+        return diagnostics

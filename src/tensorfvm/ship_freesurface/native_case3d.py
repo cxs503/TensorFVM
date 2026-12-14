@@ -1,6 +1,7 @@
 """Run a fixed-hull water/air case with the native CPU or CUDA finite-volume solver."""
 
 import argparse
+from contextlib import nullcontext
 import json
 from pathlib import Path
 from time import perf_counter
@@ -8,6 +9,7 @@ from time import perf_counter
 import numpy as np
 
 from tensorfvm.native_vof3d import Boundary, FluidPair, PolyhedralVOF
+from tensorfvm.native_vof_wall_forces import FORCE_METHOD
 from tensorfvm.openfoam_polymesh import read_polymesh
 from tensorfvm.vof_sst3d import SSTInlet
 
@@ -39,6 +41,7 @@ def run(case, config, output, *, backend="cpu"):
         compression=settings.get("compression", 1.0),
         momentum_scheme=settings.get("momentum_scheme", "upwind"),
         sst=SSTInlet(**settings["sst"]) if "sst" in settings else None,
+        force_patches=settings.get("force_patches", []),
     )
     engine = solver.backend
     engine.synchronize()
@@ -47,7 +50,24 @@ def run(case, config, output, *, backend="cpu"):
     output.mkdir(parents=True, exist_ok=False)
     (output / "settings.json").write_text(json.dumps(settings, indent=2))
     index = 0
-    with (output / "history.jsonl").open("w", buffering=1) as history:
+    if solver.force_faces:
+        metadata = dict(
+            schema="tensorfvm.native-vof-wall-forces/0.1",
+            force_method=FORCE_METHOD,
+            force_on="solid",
+            resistance_axis=[-1, 0, 0],
+            units="N, s, m",
+            pressure="owner modified p_rgh + rho*gh at wall; SST normal stress included once",
+            viscosity="negative implicit wall diffusion of the momentum predictor",
+            scope="discrete diagnostic, not validated total resistance",
+            patches={name: len(ids) for name, ids in solver.force_faces.items()},
+        )
+        (output / "force-diagnostics.json").write_text(json.dumps(metadata, indent=2))
+    force_context = (
+        (output / "forces.jsonl").open("w", buffering=1)
+        if solver.force_faces else nullcontext(None)
+    )
+    with (output / "history.jsonl").open("w", buffering=1) as history, force_context as forces:
         while solver.time < end:
             index += 1
             target = min(index * interval, end)
@@ -59,9 +79,15 @@ def run(case, config, output, *, backend="cpu"):
                     step=solver.iterations,
                     max_speed=float(engine.xp.linalg.norm(solver.U, axis=1).max()),
                 )
-                history.write(json.dumps(diagnostics, allow_nan=False) + "\n")
                 if dt == remaining:
                     solver.time = target
+                diagnostics["time"] = solver.time
+                history.write(json.dumps(diagnostics, allow_nan=False) + "\n")
+                if forces is not None:
+                    for patch, load in diagnostics["wall_forces"].items():
+                        record = dict(time_s=solver.time, dt_s=dt, step=solver.iterations,
+                                      patch=patch, **load)
+                        forces.write(json.dumps(record, allow_nan=False) + "\n")
             np.save(output / f"alpha-{index:03}.npy", engine.host(solver.alpha))
             print(f"t={target:g} s, step {solver.iterations}, output {index}", flush=True)
     engine.synchronize()

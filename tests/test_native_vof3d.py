@@ -178,3 +178,75 @@ def test_cuda_cli_fields_match_cpu(tmp_path):
             np.testing.assert_allclose(gpu[name], cpu[name], atol=5e-6, rtol=2e-5)
     metadata = json.loads((outputs[1] / "timing.json").read_text())
     assert metadata["backend"] == "cuda" and metadata["device"] and metadata["run_wall_s"] > 0
+
+
+def test_cli_wall_force_history_opt_in(tmp_path):
+    case = tmp_path / "mesh"
+    mesh = box(case)
+    patches = still_boundaries()
+    patches["wall"] = Boundary("wall")
+    config = tmp_path / "case.json"
+    settings = dict(
+        end_time=0.025,
+        write_interval=0.01,
+        max_dt=0.006,
+        initial_velocity=[0, 0, 0],
+        boundaries={name: vars(bc) for name, bc in patches.items()},
+        force_patches=["wall"],
+    )
+    config.write_text(json.dumps(settings))
+    output = run(case, config, tmp_path / "with-forces")
+    records = [json.loads(row) for row in (output / "history.jsonl").read_text().splitlines()]
+    forces = [json.loads(row) for row in (output / "forces.jsonl").read_text().splitlines()]
+    assert len(forces) == len(records) == 5
+    metadata = json.loads((output / "force-diagnostics.json").read_text())
+    assert metadata["force_on"] == "solid"
+    assert metadata["resistance_axis"] == [-1, 0, 0]
+    assert metadata["patches"] == {"wall": len(mesh.patch_faces("wall"))}
+    for i, (record, force) in enumerate(zip(records, forces), 1):
+        assert force["patch"] == "wall" and force["step"] == i
+        assert force["time_s"] == record["time"] and force["dt_s"] == record["dt"]
+        assert force["total_drag_N"] == pytest.approx(
+            force["pressure_drag_N"] + force["viscous_drag_N"], abs=1e-10
+        )
+        for key, value in record["wall_forces"]["wall"].items():
+            assert force[key] == value
+    settings.pop("force_patches")
+    config.write_text(json.dumps(settings))
+    baseline = run(case, config, tmp_path / "without-forces")
+    assert not (baseline / "forces.jsonl").exists()
+    assert not (baseline / "force-diagnostics.json").exists()
+    with np.load(output / "final.npz") as a, np.load(baseline / "final.npz") as b:
+        for name in ("U", "alpha", "flux", "p_rgh"):
+            np.testing.assert_array_equal(a[name], b[name])
+
+
+def test_native_sst_force_uses_modified_pressure_once(tmp_path):
+    from tensorfvm.vof_sst3d import SSTInlet
+
+    mesh = box(tmp_path)
+    u = (-0.35, 0.0, 0.0)
+    bc = still_boundaries()
+    # Default mesh xmin=inlet, xmax=outlet; choose inflow at xmax for -x motion.
+    bc.update(
+        wall=Boundary("wall"), inlet=Boundary("flowOutlet", u, 1.0),
+        outlet=Boundary("inlet", u, 1.0),
+    )
+    solver = PolyhedralVOF(
+        mesh, bc, initial_velocity=u, sst=SSTInlet(k=0.005, omega=2.2),
+        force_patches=["wall"],
+    )
+    d = solver.step(min(0.006, solver.stable_dt(0.4)))
+    row = d["wall_forces"]["wall"]
+    ids = mesh.patch_faces("wall")
+    owners = mesh.owner[ids]
+    sf = mesh.face_area_vectors[ids]
+    expected_pressure = ((solver.p[owners] + solver.rho[owners] * solver.gh[ids])[:, None] * sf).sum(axis=0)
+    expected_isotropic = ((2/3 * solver.rho[owners] * solver.sst.k[owners])[:, None] * sf).sum(axis=0)
+    np.testing.assert_allclose(row["pressure_force_N"], expected_pressure, atol=1e-9)
+    np.testing.assert_allclose(row["turbulent_normal_force_N"], expected_isotropic, atol=1e-9)
+    np.testing.assert_allclose(
+        np.add(row["mechanical_pressure_force_N"], row["turbulent_normal_force_N"]),
+        row["pressure_force_N"], atol=1e-9,
+    )
+    assert np.isfinite(row["viscous_force_N"]).all()
