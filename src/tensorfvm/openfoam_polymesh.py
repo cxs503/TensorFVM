@@ -288,6 +288,30 @@ def _polyhedral_geometry(points, faces, owner, neighbour, n_cells):
     return centers, areas, reference + moment / volume[:, None], volume
 
 
+def read_openfoam_internal_field(path, *, components):
+    """Read a nonuniform ASCII scalar/vector volField's internalField values."""
+    path = Path(path)
+    text = path.read_text()
+    match = re.search(
+        r'\binternalField\s+nonuniform\s+List<(scalar|vector)>\s+(\d+)\s*\(', text)
+    if match is None:
+        raise ValueError(f'{path}: expected a nonuniform ASCII scalar/vector internalField')
+    field_components = 1 if match[1] == 'scalar' else 3
+    if field_components != components:
+        raise ValueError(f'{path}: expected {components} components, found {match[1]}')
+    end = text.find('boundaryField', match.end())
+    if end < 0:
+        raise ValueError(f'{path}: boundaryField not found after internalField')
+    # OpenFOAM terminates the nonuniform list with ``);`` before boundaryField.
+    payload = re.sub(r'[();]', ' ', text[match.end():end])
+    values = np.fromstring(payload, sep=' ')
+    expected = int(match[2]) * components
+    if values.size != expected or not np.isfinite(values).all():
+        raise ValueError(f'{path}: expected {expected} finite values, parsed {values.size}')
+    shape = (int(match[2]),) if components == 1 else (int(match[2]), components)
+    return values.reshape(shape)
+
+
 def _infer_cell_type(n_faces, sizes):
     sizes = sorted(sizes)
     if n_faces == 4 and sizes == [3, 3, 3, 3]:

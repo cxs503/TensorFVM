@@ -6,8 +6,27 @@ from tensorfvm.native_mesh3d import NativeMesh3D
 from tensorfvm.openfoam_case import export_native_mesh
 from tensorfvm.openfoam_polymesh import (compare_meshes, l2_error, read_polymesh,
                                         roundtrip_gate, solve_poisson,
+                                        read_openfoam_internal_field,
                                         structured_box_primitives, to_native_mesh3d,
                                         write_polymesh)
+
+
+def test_openfoam_ascii_internal_field_reader(tmp_path):
+    vector = tmp_path / 'C'
+    vector.write_text('internalField nonuniform List<vector> 2\n((1 2 3) (4 5 6))\n'
+                      'boundaryField {}\n')
+    scalar = tmp_path / 'Vc'
+    scalar.write_text('internalField nonuniform List<scalar> 2\n(0.25 0.75)\n'
+                      'boundaryField {}\n')
+    np.testing.assert_array_equal(read_openfoam_internal_field(vector, components=3),
+                                  [[1, 2, 3], [4, 5, 6]])
+    np.testing.assert_array_equal(read_openfoam_internal_field(scalar, components=1),
+                                  [.25, .75])
+    with pytest.raises(ValueError, match='expected 3 components'):
+        read_openfoam_internal_field(scalar, components=3)
+    scalar.write_text('internalField nonuniform List<scalar> 2 (0.25); boundaryField {}')
+    with pytest.raises(ValueError, match='expected 2 finite values'):
+        read_openfoam_internal_field(scalar, components=1)
 
 
 def _cavity_case(tmp_path, nx=4, ny=4, nz=2, **kw):

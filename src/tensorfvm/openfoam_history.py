@@ -17,9 +17,9 @@ def function_history(case, function, filename):
     return np.array([samples[t] for t in sorted(samples)]),paths
 
 
-def residual_history(case):
+def residual_history(case, *, log_name='log.foamRun'):
     rows={}
-    for path in sorted(Path(case).glob('log.foamRun*')):
+    for path in sorted(Path(case).glob(log_name+'*')):
         text=path.read_text()
         for match in re.finditer(r'^Time = ([\d.eE+-]+)s?\s*\n(.*?)(?=^Time = |\Z)',text,re.M|re.S):
             t=float(match.group(1));body=match.group(2);r={}
@@ -31,10 +31,10 @@ def residual_history(case):
     return rows
 
 
-def convergence_audit(case,window=200,residual_window=20):
+def convergence_audit(case,window=200,residual_window=20,*,log_name='log.foamRun'):
     data,_=function_history(case,'forceCoeffs','forceCoeffs.dat')
     forces,_=function_history(case,'forces','forces.dat')
-    history=residual_history(case);last=float(data[-1,0]);threshold=.002
+    history=residual_history(case, log_name=log_name);last=float(data[-1,0]);threshold=.002
     result=dict(last_iteration=last,window=window,residual_window=residual_window,
         criteria=dict(force_relative_range_max=threshold,force_half_window_drift_max=.001,
             initial_residual_max=1e-5,continuity_local_max=1e-7,continuity_global_max=1e-9),

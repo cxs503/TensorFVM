@@ -22,6 +22,11 @@ RANS 闭合；网格包括笛卡尔交错网格、圆柱 O 型贴体网格、NAC
 投影/SGS 基线。
 它不是已经验证的工程 CFD 软件。
 
+**SUBOFF AFF-1 阻力案例**：
+`四档自主网格、两组同网格对标、壁面云图与复跑说明 <docs/verification-openfoam-suboff/standalone.md>`_。
+独立 CPU 路径可直接运行 ``python scripts/run_standalone_suboff.py --output /data/suboff-new``；
+无需安装 OpenFOAM。L6 同网格总阻力差 0.000133%，不代表实验精度。
+
 面向 Agent 科研工厂的职责
 ------------------------
 
@@ -533,6 +538,10 @@ SST、壁面函数和原生 SUBOFF 尚待后续接入与验收。
 
 OpenFOAM SUBOFF 对照基线
 =======================
+
+独立实现见 `原生网格与求解器验证 <docs/verification-openfoam-suboff/standalone.md>`_；
+`可选 Foundation 12 共享库对照 <docs/verification-openfoam-suboff/foundation12-parity.md>`_
+是不同后端，不能代替独立实现的验证。
 
 文献设置核查、Foundation 12 复现脚本和实际网格检查见
 `OpenFOAM SUBOFF 调研与试算报告 <docs/verification-openfoam-suboff/README.md>`_。
