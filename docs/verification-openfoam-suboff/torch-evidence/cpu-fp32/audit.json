@@ -1,0 +1,38 @@
+{
+  "status": "failed",
+  "passed": false,
+  "physical_validation_passed": false,
+  "numerically_converged": false,
+  "last_20_max": {
+    "U": 5.549056822928833e-07,
+    "p": 4.147462095716037e-05,
+    "k": 1.7390617834678324e-09,
+    "omega": 6.750766057272983e-10,
+    "local": 1.2343288346983172e-07,
+    "global": 1.6636793276347817e-08
+  },
+  "last_200": {
+    "Cd": {
+      "mean": 0.1397009458206594,
+      "relative_range": 0.0002606885568585607,
+      "drift": 2.21465275527884e-05
+    },
+    "Cp_drag": {
+      "mean": 0.061753434631973504,
+      "relative_range": 0.0004116593862058955,
+      "drift": 4.670198520207905e-05
+    },
+    "Cv_drag": {
+      "mean": 0.0779475111886859,
+      "relative_range": 0.00014796493933102225,
+      "drift": 2.692617791307411e-06
+    }
+  },
+  "step": 300,
+  "drag": {
+    "Cd": 0.13970252126455307,
+    "Cp_drag": 0.06175483018159866,
+    "Cv_drag": 0.0779476910829544
+  },
+  "error": "wall flux, continuity or force integral mismatch"
+}

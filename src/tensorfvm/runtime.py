@@ -10,6 +10,8 @@ import os
 
 import torch
 
+from .torch_device import resolve_device
+
 
 @dataclass(frozen=True)
 class SlabPartition:
@@ -52,8 +54,8 @@ def partition_slab(global_size: int, rank: int, world_size: int) -> SlabPartitio
 class DistributedRuntime:
     """Immutable torch runtime metadata with an explicit single-rank fallback.
 
-    ``discover`` has no side effects: library callers must already have created
-    a process group.  Executables launched through ``torchrun`` can opt into
+    ``discover`` probes device arithmetic but does not start a process
+    group. Executables launched through ``torchrun`` can opt into
     :meth:`initialize_from_environment` before discovery.
     """
 
@@ -70,15 +72,9 @@ class DistributedRuntime:
         rank = torch.distributed.get_rank() if initialized else 0
         world_size = torch.distributed.get_world_size() if initialized else 1
         local_rank = int(os.environ.get("LOCAL_RANK", "0"))
-        target = torch.device(device)
-        if target.type == "cuda":
-            if not torch.cuda.is_available():
-                raise ValueError("CUDA device requested but CUDA is unavailable")
-            if target.index is None:
-                target = torch.device("cuda", local_rank)
-            torch.empty(0, dtype=torch.float64, device=target)
-        elif target.type != "cpu":
-            raise ValueError("runtime device must be cpu or cuda")
+        target = resolve_device(device, local_rank=local_rank)
+        if world_size > 1 and target.type not in ("cpu", "cuda"):
+            raise ValueError("vendor multi-rank operation requires a validated collective backend")
         return cls(target, rank, world_size, local_rank, initialized)
 
     @classmethod
@@ -90,9 +86,7 @@ class DistributedRuntime:
         process group.  CPU launchers use Gloo; CUDA launchers use NCCL and bind
         each rank to its ``LOCAL_RANK`` device before initialisation.
         """
-        if not torch.distributed.is_available():
-            raise RuntimeError("torch.distributed is unavailable in this PyTorch build")
-        if torch.distributed.is_initialized():
+        if torch.distributed.is_available() and torch.distributed.is_initialized():
             return cls.discover(device)
         try:
             requested_world_size = int(os.environ.get("WORLD_SIZE", "1"))
@@ -102,18 +96,16 @@ class DistributedRuntime:
             raise ValueError("WORLD_SIZE must be positive when set")
         if requested_world_size == 1:
             return cls.discover(device)
-        target = torch.device(device)
+        if not torch.distributed.is_available():
+            raise RuntimeError("torch.distributed is unavailable in this PyTorch build")
+        target = resolve_device(device, local_rank=int(os.environ.get("LOCAL_RANK", "0")))
         if target.type == "cuda":
-            if not torch.cuda.is_available():
-                raise ValueError("CUDA device requested but CUDA is unavailable")
-            local_rank = int(os.environ.get("LOCAL_RANK", "0"))
-            target = torch.device("cuda", target.index if target.index is not None else local_rank)
             torch.cuda.set_device(target)
             backend = "nccl"
         elif target.type == "cpu":
             backend = "gloo"
         else:
-            raise ValueError("runtime device must be cpu or cuda")
+            raise ValueError("vendor multi-rank launch requires a validated collective backend")
         torch.distributed.init_process_group(backend=backend)
         return cls.discover(str(target))
 

@@ -99,6 +99,8 @@ def main():
     desc = info['mesh']
     if desc['source'] == 'analytic':
         raw = body_grid(*desc['shape'], first=desc['first'], outer=desc['outer'])
+    elif desc['source'] == 'TFVM1':
+        parser.error('TFVM1 stores metrics, not face vertices; plot the original analytic run instead')
     else:
         raw = topology(args.reference or desc['path'])
     with TemporaryDirectory(dir=root) as temp:

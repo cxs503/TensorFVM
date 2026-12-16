@@ -9,6 +9,7 @@ from pathlib import Path
 import torch
 
 from .runtime import DistributedRuntime
+from .torch_device import DEVICE_HELP
 from .solver3d import Cylinder3DConfig, Cylinder3DSolver
 
 
@@ -134,7 +135,7 @@ def main(argv=None):
                         help="maximum distributed PCG pressure iterations per physical step")
     parser.add_argument("--pressure-relative-tolerance", type=float, default=1e-8)
     parser.add_argument("--pressure-absolute-tolerance", type=float, default=1e-11)
-    parser.add_argument("--device", default="cpu", help="cpu, cuda, or a CUDA device such as cuda:0")
+    parser.add_argument("--device", default="cpu", help=DEVICE_HELP)
     args = parser.parse_args(argv)
     torch.set_num_threads(1)
     try:

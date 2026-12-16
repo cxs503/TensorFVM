@@ -10,6 +10,8 @@ import math
 
 import torch
 
+from .torch_device import resolve_device
+
 from .mesh3d import CartesianCylinderMesh3D
 from .runtime import DistributedRuntime, SlabPartition
 from .registry import capability
@@ -67,10 +69,9 @@ class Cylinder3DConfig:
                 and self.cylinder_radius + dy < self.cylinder_y < self.height - self.cylinder_radius - dy):
             raise ValueError("cylinder must lie inside the 3-D domain with grid clearance")
         try:
-            target = torch.device(self.device)
-            torch.empty(0, dtype=torch.float64, device=target)
+            resolve_device(self.device)
         except (RuntimeError, ValueError, TypeError, AssertionError) as exc:
-            raise ValueError(f"unavailable float64 device: {self.device}") from exc
+            raise ValueError(f"unavailable float64 device: {self.device}: {exc}") from exc
 
     @property
     def diameter(self) -> float:

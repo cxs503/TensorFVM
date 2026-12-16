@@ -10,6 +10,8 @@ import math
 
 import torch
 
+from .torch_device import resolve_device
+
 from .backend_registry import get_backend
 from .registry import capability
 
@@ -176,10 +178,9 @@ class SolverConfig:
                 or self.length / self.nx == 0 or self.height / self.ny == 0):
             raise ValueError("parameters must produce finite positive viscosity and cell sizes")
         try:
-            target = torch.device(self.device)
-            torch.empty(0, dtype=torch.float64, device=target)
+            resolve_device(self.device)
         except (RuntimeError, ValueError, TypeError, AssertionError) as exc:
-            raise ValueError(f"unavailable float64 device: {self.device}") from exc
+            raise ValueError(f"unavailable float64 device: {self.device}: {exc}") from exc
 
     def _resolve_length_rule(self, rule) -> float:
         if callable(rule):

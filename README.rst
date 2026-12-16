@@ -27,6 +27,13 @@ RANS 闭合；网格包括笛卡尔交错网格、圆柱 O 型贴体网格、NAC
 独立 CPU 路径可直接运行 ``python scripts/run_standalone_suboff.py --output /data/suboff-new``；
 无需安装 OpenFOAM。L6 同网格总阻力差 0.000133%，不代表实验精度。
 
+**SUBOFF 的原生 PyTorch 路径（实验性）**：
+`跨设备复跑、国产卡自检和 CPU 实测 <docs/verification-openfoam-suboff/torch-device.md>`_。
+先运行 ``python scripts/probe_torch_device.py --device cpu --output /data/fvm-probe``，
+再运行 ``python scripts/run_torch_suboff.py --device cpu --output /data/fvm-torch``。
+求解过程不调用独立 C++ 内核或 OpenFOAM。CPU 双精度已做两档小网格核验；
+``npu:0``、``mlu:0``、``musa:0`` 是待实机验证的入口。单精度尚未通过完整算例。
+
 面向 Agent 科研工厂的职责
 ------------------------
 

@@ -10,6 +10,7 @@ from pathlib import Path
 import torch
 
 from .solver import SimpleSolver, SolverConfig
+from .torch_device import DEVICE_HELP
 
 
 def _write_fitted_contour(result, values, title, destination):
@@ -219,7 +220,7 @@ def main(argv=None) -> int:
         "--max-iterations", type=int, default=defaults.max_iterations
     )
     parser.add_argument("--tolerance", type=float, default=defaults.tolerance)
-    parser.add_argument("--device", default="cpu", help="cpu 或 cuda")
+    parser.add_argument("--device", default="cpu", help=DEVICE_HELP)
     parser.add_argument("--threads", type=int, default=1, help="CPU 计算线程数")
     parser.add_argument(
         "--output", type=Path, default=Path("results/cylinder"), help="结果输出目录"
