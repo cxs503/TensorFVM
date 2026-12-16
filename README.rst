@@ -29,6 +29,9 @@ RANS 闭合；网格包括笛卡尔交错网格、圆柱 O 型贴体网格、NAC
 
 **SUBOFF 的原生 PyTorch 路径（实验性）**：
 `跨设备复跑、国产卡自检和 CPU 实测 <docs/verification-openfoam-suboff/torch-device.md>`_。
+GPU 可选 ``--pressure-kernel compiled`` 融合 PCG 迭代；有序全周网格还可指定
+``--ring-shape 48 8 24`` 作两层压力校正（尺寸须对应实际网格）。
+见 `RTX 3090 计时、同网格收敛复核和使用说明 <docs/verification-openfoam-suboff/torch-pressure.md>`_。
 先运行 ``python scripts/probe_torch_device.py --device cpu --output /data/fvm-probe``，
 再运行 ``python scripts/run_torch_suboff.py --device cpu --output /data/fvm-torch``。
 求解过程不调用独立 C++ 内核或 OpenFOAM。CPU 双精度已做两档小网格核验；

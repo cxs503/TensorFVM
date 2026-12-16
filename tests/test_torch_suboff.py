@@ -84,6 +84,65 @@ def test_pcg_iteration_failure(mesh):
         op.solve(torch.zeros_like(g.vol), g.vol, max_steps=0)
 
 
+def test_pressure_kernel_opt_in(mesh, monkeypatch):
+    compiled = []
+
+    def compiler(fn, **kwargs):
+        assert kwargs == dict(fullgraph=True, dynamic=False)
+        compiled.append(fn)
+        return fn
+
+    monkeypatch.setattr(torch, 'compile', compiler)
+    baseline = Flow(Grid(mesh)).step()
+    assert not compiled
+    with pytest.raises(ValueError, match='pressure kernel'):
+        Grid(mesh, pressure_kernel='bad')
+    g = Grid(mesh, pressure_kernel='compiled')
+    assert Flow(g).step() == baseline
+    assert compiled == [g.pcg_step]
+
+    def broken(*args):
+        raise RuntimeError('compiler unavailable')
+
+    g.pcg_step = broken
+    with pytest.raises(RuntimeError, match='compiler unavailable'):
+        Flow(g).step()
+
+
+def test_ring_shape_guard(mesh):
+    with pytest.raises(ValueError, match='float64'):
+        Grid(mesh, dtype=torch.float32, ring_shape=(24, 8, 18))
+    with pytest.raises(ValueError, match='ring shape'):
+        Grid(mesh, ring_shape=(24, 9, 18))
+    with pytest.raises(ValueError, match='face ordering'):
+        Grid(mesh, ring_shape=(18, 8, 24))
+    bad = dict(mesh, neighbor=mesh['neighbor'].copy())
+    # Breaking only a periodic seam must also be detected.
+    seam = np.flatnonzero((bad['neighbor'] >= 0) & (bad['neighbor']-mesh['owner'] == -7))[0]
+    bad['neighbor'][seam] += 1
+    with pytest.raises(ValueError, match='face ordering'):
+        Grid(bad, ring_shape=(24, 8, 18))
+
+
+def test_ring_galerkin_and_full_3d_correction(mesh):
+    g = Grid(mesh, ring_shape=(24, 8, 18))
+    d = g.coeff*(1+.3*torch.sin(3*g.fc[:, 1]))*(g.internal | g.outlet)
+    op = Pressure(g, d)
+    x = torch.sin(g.c[:, 0])+.4*g.c[:, 1]-.7*g.c[:, 2]
+    rhs = g.integrate(d*(take(x, g.a)-torch.where(g.outlet, 0., take(x, g.b))))
+    initial = op.correction(rhs)
+    remainder = rhs-op.matvec(initial)
+    assert remainder.norm() > 1e-3*rhs.norm()
+    assert remainder.view(-1, 8).sum(1).norm() < 1e-9*rhs.norm()
+    p = torch.zeros_like(x)
+    with pytest.raises(RuntimeError, match='pressure true residual'):
+        op.solve(p, rhs, max_steps=0)
+    for _ in range(5):
+        p, _, steps = op.solve(p, rhs)
+    assert (p-x).norm()/x.norm() < 1e-6
+    assert Flow(g).step()[1:3] == pytest.approx((2.30676765808252, .233610616613672), rel=.001)
+
+
 @pytest.mark.parametrize('dtype', [torch.float32, torch.float64])
 def test_device_flow_and_pressure(mesh, dtype):
     g = Grid(mesh, 'cpu', dtype)

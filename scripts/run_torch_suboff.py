@@ -53,10 +53,10 @@ def solve(args, info):
     info.update(grid_sha256=digest(grid), Re_L=RE, steps=args.steps, threads=args.threads,
                 sources={str(p.relative_to(ROOT)): digest(p) for p in files})
     write_report(root/'run.json', info)
-    g = Grid(mesh, target, dtype)
+    g = Grid(mesh, target, dtype, pressure_kernel=args.pressure_kernel, ring_shape=args.ring_shape)
     case = root/'solution'
     case.mkdir()
-    print(f"Starting {g.n} cells on {target} ({dtype})", flush=True)
+    print(f"Starting {g.n} cells on {target} ({dtype}, pressure={g.pressure_kernel})", flush=True)
     with torch.no_grad(), (case/'history.csv').open('w', newline='') as log:
         writer = csv.writer(log, lineterminator='\n')
         writer.writerow('step,Cd,Cp_drag,Cv_drag,U,p,k,omega,local,global,maxDiv,maxU,yMin,yMax,pcg,elapsed'.split(','))
@@ -79,17 +79,23 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--device', default='cpu', help='cpu, cuda:0, npu:0, mlu:0, musa:0')
     parser.add_argument('--dtype', choices=('float32', 'float64'), default='float64')
+    parser.add_argument('--pressure-kernel', choices=('eager', 'compiled'), default='eager',
+                        help='compile the PCG tensor step with torch.compile (opt in; no device fallback)')
     parser.add_argument('--threads', type=int, default=1)
     parser.add_argument('--steps', type=int, default=300)
     parser.add_argument('--grid', type=Path, help='trusted SUBOFF TFVM1 static geometry only')
     parser.add_argument('--shape', type=int, nargs=3)
+    parser.add_argument('--ring-shape', type=int, nargs=3, metavar=('AXIAL', 'SECTORS', 'LAYERS'),
+                        help='opt in to a ring pressure correction on an ordered body_grid (FP64 only)')
     parser.add_argument('--first', type=float)
     parser.add_argument('--outer', type=float)
     parser.add_argument('--compare-run', type=Path, help='compare after solving, never read for initialization')
     args = parser.parse_args()
     if args.grid and any(x is not None for x in (args.shape, args.first, args.outer)):
         parser.error('--grid cannot be combined with analytic mesh options')
-    args.shape = args.shape or (24, 8, 18)
+    if args.shape and args.ring_shape and args.shape != args.ring_shape:
+        parser.error('--ring-shape must match --shape')
+    args.shape = args.shape or args.ring_shape or (24, 8, 18)
     args.first = .00018 if args.first is None else args.first
     args.outer = 3. if args.outer is None else args.outer
     if args.steps < 200 or args.threads < 1:
@@ -101,7 +107,8 @@ def main():
     root.mkdir(parents=True, exist_ok=False)
     os.environ.update(TMPDIR=str(root), OMP_NUM_THREADS=str(args.threads), OPENBLAS_NUM_THREADS='1')
     info = dict(schema='tensorfvm.torch-suboff/v1', backend='pytorch',
-                requested_device=args.device, requested_dtype=args.dtype)
+                requested_device=args.device, requested_dtype=args.dtype, pressure_kernel=args.pressure_kernel,
+                ring_shape=args.ring_shape)
     report = dict(status='incomplete', passed=False, physical_validation_passed=False)
     write_report(root/'run.json', info)
     write_report(root/'audit.json', report)

@@ -1,8 +1,8 @@
 """Experimental PyTorch SUBOFF kernel. Host preprocessing, device-only FV math.
 
-The structured shape is not used by the solver: every face has a single
-oriented flux. Bounded-degree cell stencils replace sparse-library calls and
-atomic scatter reductions with gather and dense reductions.
+Every face has a single oriented flux. Bounded-degree cell stencils replace
+sparse-library calls and atomic scatter reductions with gather and dense
+reductions. Only the optional pressure initial guess uses ring topology.
 """
 import math
 import numpy as np
@@ -76,10 +76,17 @@ def _stencil(owner, neighbor, n):
 class Grid:
     """Static TFVM1 data. All geometry factors and field operations use torch."""
 
-    def __init__(self, mesh, device='cpu', dtype=torch.float64):
+    def __init__(self, mesh, device='cpu', dtype=torch.float64, *,
+                 pressure_kernel='eager', ring_shape=None):
         self.device = resolve_device(device, dtype=dtype)
         self.dtype = dtype
         self.tiny = torch.finfo(dtype).tiny
+        if pressure_kernel not in ('eager', 'compiled'):
+            raise ValueError('expected eager or compiled pressure kernel')
+        self.pressure_kernel = pressure_kernel
+        # Only compile on request. Reuse one callable as the coefficients change.
+        self.pcg_step = (_pcg_step if pressure_kernel == 'eager' else
+                         torch.compile(_pcg_step, fullgraph=True, dynamic=False))
         self.n = len(mesh['volumes'])
         self.nf = len(mesh['owner'])
         owner, neighbor = mesh['owner'], mesh['neighbor']
@@ -88,6 +95,11 @@ class Grid:
         def index(x):
             return torch.as_tensor(x, dtype=torch.long, device=self.device)
 
+        self.rings = None
+        if ring_shape is not None:
+            if dtype != torch.float64:
+                raise ValueError('ring correction requires float64')
+            self.rings = _RingTopology(owner, neighbor, self.n, ring_shape, index)
         self.a = index(owner)
         self.b = index(np.where(neighbor >= 0, neighbor, owner))
         self.face = index(faces)
@@ -226,6 +238,86 @@ class Transport:
         return x, initial/norm0
 
 
+class _RingTopology:
+    """Verify body_grid numbering before using cell blocks (layer, axial, sector)."""
+
+    def __init__(self, owner, neighbor, n, shape, index):
+        nx, ns, nz = shape
+        if (not all(isinstance(v, int) for v in shape) or min(shape) < 3
+                or nx*ns*nz != n or nx > 512 or nz*nx*nx > 32_000_000):
+            raise ValueError('invalid or oversized ring shape')
+        self.shape = tuple(shape)
+        cells = np.arange(n).reshape(nz, nx, ns)
+
+        def faces(delta, expected):
+            ids = np.flatnonzero((neighbor >= 0) & (neighbor-owner == delta))
+            if not np.array_equal(owner[ids], expected.ravel()):
+                raise ValueError('ring shape does not match face ordering')
+            return ids
+
+        axial = faces(ns, cells[:, :-1])
+        radial = faces(nx*ns, cells[:-1])
+        faces(1, cells[:, :, :-1])
+        faces(1-ns, cells[:, :, -1])
+        if np.count_nonzero(neighbor >= 0) != len(axial)+len(radial)+n:
+            raise ValueError('unexpected connections across rings')
+        self.axial = index(axial)
+        self.radial = index(radial)
+
+
+class _RingCorrection:
+    """One Galerkin correction P (P^T A P)^-1 P^T r, P constant per ring.
+
+    Circumferential edges cancel exactly. The remaining system is block
+    tridiagonal; factor once per outer sweep, not once per pressure RHS.
+    """
+
+    def __init__(self, rings, d, anchor):
+        nx, ns, nz = self.shape = rings.shape
+        east = take(d, rings.axial).view(nz, nx-1, ns).sum(-1)
+        up = take(d, rings.radial).view(nz-1, nx, ns).sum(-1)
+        diag = anchor.view(nz, nx, ns).sum(-1)
+        diag[:, :-1] += east
+        diag[:, 1:] += east
+        diag[:-1] += up
+        diag[1:] += up
+        blocks = diag.diag_embed()-east.diag_embed(1)-east.diag_embed(-1)
+        self.up = up
+        self.inverse = []
+        for i in range(nz):
+            block = blocks[i]
+            if i:
+                block = block-up[i-1, :, None]*self.inverse[-1]*up[i-1, None, :]
+            self.inverse.append(torch.cholesky_inverse(torch.linalg.cholesky(block)))
+
+    def __call__(self, residual):
+        nx, ns, nz = self.shape
+        rhs = residual.view(nz, nx, ns).sum(-1)
+        x = []
+        for i, inv in enumerate(self.inverse):
+            b = rhs[i] if not i else rhs[i]+self.up[i-1]*x[-1]
+            x.append(inv@b)
+        for i in reversed(range(nz-1)):
+            x[i] = x[i]+self.inverse[i]@(self.up[i]*x[i+1])
+        return torch.stack(x)[:, :, None].expand(nz, nx, ns).reshape(-1)
+
+
+def _laplacian(x, anchor, edges, adj):
+    return anchor*x+(edges*(x[:, None]-take(x, adj))).sum(1)
+
+
+def _pcg_step(x, r, p, rz, anchor, edges, adj, inv, tiny):
+    """One tensor-only step; stopping and true-residual checks stay outside."""
+    ap = _laplacian(p, anchor, edges, adj)
+    alpha = rz/(p*ap).sum().clamp_min(tiny)
+    x = x+alpha*p
+    r = r-alpha*ap
+    z = r*inv
+    next_rz = (r*z).sum()
+    p = z+(next_rz/rz.clamp_min(tiny))*p
+    return x, r, p, next_rz
+
+
 class Pressure:
     """Matrix-free outlet-anchored Laplacian; no dense matrix or host solve."""
 
@@ -236,9 +328,10 @@ class Pressure:
         self.diag = self.edges.sum(1)+self.anchor
         self.inv = self.diag.reciprocal()
         self.single = g.dtype == torch.float32
+        self.correction = _RingCorrection(g.rings, d, self.anchor) if g.rings else None
 
     def matvec(self, x):
-        return self.anchor*x+(self.edges*(x[:, None]-take(x, self.g.adj))).sum(1)
+        return _laplacian(x, self.anchor, self.edges, self.g.adj)
 
     def solve(self, x, source, max_steps=2000):
         ax = self.matvec(x)
@@ -247,34 +340,36 @@ class Pressure:
         normal = ((source-base).abs()+(ax-base).abs()).sum().clamp_min(1e-28)
         first = r.abs().sum()
         absolute = (8e-7 if self.single else 1e-10)*normal
-        goal = torch.maximum(absolute, .001*first)
+        # A small unsolved azimuthal component can grow in the next SST sweep.
+        # Use the original, uncorrected residual with a tighter ring target.
+        relative = 1e-5 if self.correction is not None else .001
+        goal = torch.maximum(absolute, relative*first)
         # Accumulate the small correction independently in single precision.
         # Repeatedly adding it to a large existing field loses low bits.
         if self.single:
             previous = x
             x = torch.zeros_like(x)
+        if self.correction is not None and max_steps > 0 and bool(first > goal):
+            # Never reset the stopping tolerance to the corrected residual.
+            x = x+self.correction(r)
+            r = source-self.matvec(x)
         z = r*self.inv
         rz = (r*z).sum()
         p = z
         it = 0
+        step = self.g.pcg_step
+        coefficients = (self.anchor, self.edges, self.g.adj, self.inv, self.g.tiny)
         # Check in short blocks so accelerators need not synchronize each dot.
         while it < max_steps and not bool(r.abs().sum() <= goal):
             for _ in range(min(8, max_steps-it)):
-                ap = self.matvec(p)
-                alpha = rz/(p*ap).sum().clamp_min(self.g.tiny)
-                x = x+alpha*p
-                r = r-alpha*ap
-                z = r*self.inv
-                next_rz = (r*z).sum()
-                p = z+(next_rz/rz.clamp_min(self.g.tiny))*p
-                rz = next_rz
+                x, r, p, rz = step(x, r, p, rz, *coefficients)
                 it += 1
             if not bool(torch.isfinite(rz)):
                 raise RuntimeError('PCG breakdown')
         if self.single:
             x = previous+x
         check = (source-self.matvec(x)).abs().sum()
-        if not bool(check <= torch.maximum(10*absolute, .01*first)+1e-22):
+        if not bool(check <= torch.maximum(10*absolute, (10*relative)*first)+1e-22):
             raise RuntimeError(f'pressure true residual failed after {it} iterations')
         return x, first/normal, it
 
