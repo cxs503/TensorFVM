@@ -71,11 +71,6 @@ def test_volume_is_conserved_to_round_off():
     assert abs(solver.total_volume() - v0) / v0 <= 1e-12
 
 
-@pytest.mark.xfail(reason="open defect: the x<->y transposed control root did "
-                          "not agree to 2e-3 relative in 0.05 T, so bit-level "
-                          "isotropy of the 2-D operator is NOT established; "
-                          "see docs/case-fvm-thacker-basin/REPORT.md (honest "
-                          "FAIL) and ledger D16", strict=False)
 def test_operator_is_isotropic():
     """``x <-> y`` plus a transposed initial state reproduces the same field."""
     n = 20
@@ -83,10 +78,10 @@ def test_operator_is_isotropic():
     X, Y = tb.grid(basin, n, 1.5)
     h, u, v = basin.initial_state(X, Y)
     a = ShallowWater2D(n, n, -1.5, 1.5, -1.5, 1.5, bed=basin.bed(X, Y))
-    b = ShallowWater2D(n, n, -1.5, 1.5, -1.5, 1.5, bed=basin.bed(X, Y))
+    b = ShallowWater2D(n, n, -1.5, 1.5, -1.5, 1.5, bed=basin.bed(X, Y).T)
     a.set_state(h, u, v)
-    # swap the roles of x and y: h and the bed are symmetric, u and v swap
-    b.set_state(h, v, u)
+    # Transpose grid indices and permute vector components in both directions.
+    b.set_state(h.T, v.T, u.T)
     a.advance(0.05 * basin.period)
     b.advance(0.05 * basin.period)
     scale = max(a.h.max(), 1e-12)
@@ -94,8 +89,9 @@ def test_operator_is_isotropic():
     # faces in a different order, so the sums differ in their last bits.  The
     # tolerance is the one the benchmark itself uses for directional bias
     # (C6: 2 % of the depth amplitude).
-    assert np.max(np.abs(a.h - b.h)) / scale <= 2e-3
-    assert np.max(np.abs(a.hu - b.hv)) <= 2e-3 * scale
+    assert np.max(np.abs(a.h - b.h.T)) / scale <= 2e-3
+    assert np.max(np.abs(a.hu - b.hv.T)) <= 2e-3 * scale
+    assert np.max(np.abs(a.hv - b.hu.T)) <= 2e-3 * scale
 
 
 def test_dry_cells_keep_zero_momentum():
@@ -169,3 +165,32 @@ def test_symmetry_defect_stays_small():
     solver.advance(0.25 * basin.period)
     defect = tb.symmetry_defect(solver)
     assert max(defect.values()) <= 2e-2
+
+
+def test_rectangular_channel_exchange_of_axes():
+    """Swap unequal spacings, asymmetric bed and nontrivial vector fields."""
+    a = ShallowWater2D(41, 25, -2., 3., -1., 1.5, order=2)
+    b = ShallowWater2D(25, 41, -1., 1.5, -2., 3., order=2)
+    x, y = a.cell_centers()
+    bed = .15 * np.exp(-2 * (x-.4)**2 - (y+.3)**2)
+    h, u, v = 1.-bed+.02*x*y, .18+.03*y, -.04+.01*x
+    a.set_bed(bed)
+    b.set_bed(bed.T)
+    a.set_state(h, u, v)
+    b.set_state(h.T, v.T, u.T)
+    a.advance(.15)
+    b.advance(.15)
+    for left, right in [(a.h, b.h), (a.hu, b.hv), (a.hv, b.hu)]:
+        np.testing.assert_allclose(left, right.T, rtol=0., atol=1e-11)
+
+
+def test_uniform_current_over_flat_bed():
+    """A featureless control for a berth-current perturbation."""
+    sim = ShallowWater2D(32, 20, -4., 4., -2.5, 2.5, order=2)
+    h = np.full((32, 20), 3.)
+    u, v = np.full_like(h, .06), np.full_like(h, -.17)
+    sim.set_state(h, u, v)
+    sim.advance(.3)
+    for actual, initial in zip(sim.primitive(), (h, u, v)):
+        np.testing.assert_allclose(actual, initial, rtol=0., atol=1e-12)
+    assert sim.clipped_cells == 0
