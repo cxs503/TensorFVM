@@ -287,15 +287,16 @@ class Phase0TwoPhaseSolver:
 
         ce = inv_u * self.dy / self.dx           # (ny, nx-1)
         cn = inv_v * self.dx / self.dy           # (ny-1, nx)
-        ce_full = torch.zeros((self.ny, self.nx))
+        ce_full = torch.zeros_like(self.rho)
         ce_full[:, :-1] += ce
         ce_full[:, 1:] += ce
-        cn_full = torch.zeros((self.ny, self.nx))
+        cn_full = torch.zeros_like(self.rho)
         cn_full[:-1, :] += cn
         cn_full[1:, :] += cn
         diag = ce_full + cn_full
         # open top: Dirichlet datum half a cell above the top row
-        top_coef = (1.0 / self.rho_l) * self.dx / (0.5 * self.dy)
+        top_inv = 1.0 / self.rho_l if self.surface_model == "void" else 1.0 / self.rho[-1, :]
+        top_coef = top_inv * self.dx / (0.5 * self.dy)
         diag[-1, :] += top_coef
 
         if self.surface_model == "void":
@@ -396,7 +397,7 @@ class Phase0TwoPhaseSolver:
                 torch.full_like(q[-1, :], 1.0 / self.rho_l),
                 torch.zeros_like(q[-1, :]))
         else:
-            top_inv_v = inv_v[-1, :]
+            top_inv_v = top_inv
         self.v[-1, :] = v_top - dt * top_inv_v * (0.0 - q[-1, :]) / (0.5 * self.dy)
         self.p = self.p + q
         if self.surface_model == "void":
