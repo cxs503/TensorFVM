@@ -66,7 +66,7 @@ def make_rectangular_mesh(
     """Structured rectangular mesh split into triangles (each quad → 2 triangles)."""
     xv = torch.linspace(0, lx, nx + 1, dtype=dtype)
     yv = torch.linspace(0, ly, ny + 1, dtype=dtype)
-    X, Y = torch.meshgrid(xv, yv, indexing="ij")
+    X, Y = torch.meshgrid(xv, yv, indexing="xy")
     verts = torch.stack([X.ravel(), Y.ravel()], dim=-1)
 
     cells_verts = []
@@ -123,7 +123,7 @@ def make_rectangular_mesh(
         n = n / torch.linalg.vector_norm(n)
         oc = centers[faces_owner[f]]
         to_center = fc - oc
-        if torch.dot(n, to_center) > 0:
+        if torch.dot(n, to_center) < 0:
             n = -n
         av = n * fl
         face_centers[f] = fc
