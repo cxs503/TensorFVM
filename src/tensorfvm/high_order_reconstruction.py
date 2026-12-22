@@ -683,7 +683,8 @@ class EulerSolver:
         if len(interior_faces) > 0:
             rhs.index_add_(0, neighbor[interior_faces], flux_scaled[interior_faces])
 
-        return rhs
+        # q stores cell averages; convert integrated face balance to a time derivative.
+        return rhs / mesh.cell_volumes[:, None]
 
     def _compute_flux_vectorized(self, qL, qR, n):
         """Vectorized flux computation over all faces."""
