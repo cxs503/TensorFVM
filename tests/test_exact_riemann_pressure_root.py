@@ -26,16 +26,13 @@ def test_symmetric_expansion_pressure(v):
     ((1,0,1,1.4,2,0,.3,1.09,0,0), .6807642070205276, .31622957866538265),
     ((1,-3,-1,1.4,1,3,-1,1.4,6,6), -5.173778044399687, 0),
     ((1,-1,1,1.4,1,1,1,1.4,6,10), -1.91086035350313, .1570578756674597),
-    ((1000,5,1e5,4.4,900,-3,2e5,4.4,6e8,6e8), 6500704.005822867, 0.0),
+    ((1000,5,1e5,4.4,900,-3,2e5,4.4,6e8,6e8), 6500704.005822867, 1.0737949570218353),
 ])
 def test_reference_pressure(args, pref, uref):
     s = ExactRiemann(*args)
     p, u = s.solve()
     assert abs(float(p)-pref) <= 1e-8 * (pref+min(args[-2:]))
-    # Independently check velocity except the stiffened shock where the
-    # high-precision velocity reference is tested in the Academy audit.
-    if args[-1] != 6e8:
-        assert float(u) == pytest.approx(uref, abs=1e-10)
+    assert float(u) == pytest.approx(uref, abs=1e-10)
     assert float(s.residual_norm()) <= 1e-13
 
 
