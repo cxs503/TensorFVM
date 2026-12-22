@@ -451,16 +451,27 @@ def roe_flux(UL, UR, n, gamma: float = 1.4):
     FL = _euler_flux(UL, n, gamma)
     FR = _euler_flux(UR, n, gamma)
 
-    delta_U = UR - UL
-    abs_lambda = torch.tensor([
-        abs(un_tilde - c_tilde),
-        abs(un_tilde),
-        abs(un_tilde),
-        abs(un_tilde + c_tilde),
-    ], dtype=UL.dtype, device=UL.device)
-
-    F = 0.5 * (FL + FR) - 0.5 * abs_lambda * delta_U
-    return F
+    # Decompose the conservative jump in the normal acoustic, contact and
+    # tangential shear eigenvectors. Eigenvalues do not index conserved fields.
+    d = UR - UL
+    u, v, H, c, q = u_tilde, v_tilde, H_tilde, c_tilde, un_tilde
+    k = 0.5 * (u*u + v*v)
+    t = torch.stack((-n[1], n[0]))
+    qt = u*t[0] + v*t[1]
+    dp = (gamma - 1) * (d[3] - u*d[1] - v*d[2] + k*d[0])
+    dm = d[1]*n[0] + d[2]*n[1] - q*d[0]
+    ds = d[1]*t[0] + d[2]*t[1] - qt*d[0]
+    am = (dp - c*dm) / (2*c*c)
+    ap = (dp + c*dm) / (2*c*c)
+    ac = d[0] - dp/(c*c)
+    one, zero = torch.ones_like(q), torch.zeros_like(q)
+    rm = torch.stack((one, u-c*n[0], v-c*n[1], H-c*q))
+    rp = torch.stack((one, u+c*n[0], v+c*n[1], H+c*q))
+    rc = torch.stack((one, u, v, k))
+    rs = torch.stack((zero, t[0], t[1], qt))
+    diss = abs(q-c)*am*rm + abs(q)*(ac*rc + ds*rs) + abs(q+c)*ap*rp
+    # Classical Roe flux: no entropy or positivity fix is implied.
+    return 0.5 * (FL + FR - diss)
 
 
 def hllc_flux(UL, UR, n, gamma: float = 1.4):
