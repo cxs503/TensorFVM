@@ -66,7 +66,7 @@ def make_rectangular_mesh(
     """Structured rectangular mesh split into triangles (each quad → 2 triangles)."""
     xv = torch.linspace(0, lx, nx + 1, dtype=dtype)
     yv = torch.linspace(0, ly, ny + 1, dtype=dtype)
-    X, Y = torch.meshgrid(xv, yv, indexing="ij")
+    X, Y = torch.meshgrid(xv, yv, indexing="xy")
     verts = torch.stack([X.ravel(), Y.ravel()], dim=-1)
 
     cells_verts = []
@@ -123,7 +123,7 @@ def make_rectangular_mesh(
         n = n / torch.linalg.vector_norm(n)
         oc = centers[faces_owner[f]]
         to_center = fc - oc
-        if torch.dot(n, to_center) > 0:
+        if torch.dot(n, to_center) < 0:
             n = -n
         av = n * fl
         face_centers[f] = fc
@@ -451,16 +451,27 @@ def roe_flux(UL, UR, n, gamma: float = 1.4):
     FL = _euler_flux(UL, n, gamma)
     FR = _euler_flux(UR, n, gamma)
 
-    delta_U = UR - UL
-    abs_lambda = torch.tensor([
-        abs(un_tilde - c_tilde),
-        abs(un_tilde),
-        abs(un_tilde),
-        abs(un_tilde + c_tilde),
-    ], dtype=UL.dtype, device=UL.device)
-
-    F = 0.5 * (FL + FR) - 0.5 * abs_lambda * delta_U
-    return F
+    # Decompose the conservative jump in the normal acoustic, contact and
+    # tangential shear eigenvectors. Eigenvalues do not index conserved fields.
+    d = UR - UL
+    u, v, H, c, q = u_tilde, v_tilde, H_tilde, c_tilde, un_tilde
+    k = 0.5 * (u*u + v*v)
+    t = torch.stack((-n[1], n[0]))
+    qt = u*t[0] + v*t[1]
+    dp = (gamma - 1) * (d[3] - u*d[1] - v*d[2] + k*d[0])
+    dm = d[1]*n[0] + d[2]*n[1] - q*d[0]
+    ds = d[1]*t[0] + d[2]*t[1] - qt*d[0]
+    am = (dp - c*dm) / (2*c*c)
+    ap = (dp + c*dm) / (2*c*c)
+    ac = d[0] - dp/(c*c)
+    one, zero = torch.ones_like(q), torch.zeros_like(q)
+    rm = torch.stack((one, u-c*n[0], v-c*n[1], H-c*q))
+    rp = torch.stack((one, u+c*n[0], v+c*n[1], H+c*q))
+    rc = torch.stack((one, u, v, k))
+    rs = torch.stack((zero, t[0], t[1], qt))
+    diss = abs(q-c)*am*rm + abs(q)*(ac*rc + ds*rs) + abs(q+c)*ap*rp
+    # Classical Roe flux: no entropy or positivity fix is implied.
+    return 0.5 * (FL + FR - diss)
 
 
 def hllc_flux(UL, UR, n, gamma: float = 1.4):
@@ -484,31 +495,22 @@ def hllc_flux(UL, UR, n, gamma: float = 1.4):
     if S_R <= 0:
         return FR
 
-    # Star region pressure and velocity
-    p_star = ((rhoL * (unL - S_L) * unL - rhoR * (unR - S_R) * unR - pL + pR)
-              / (rhoL * (unL - S_L) - rhoR * (unR - S_R) + 1e-30))
-    S_star = (rhoR * unR * (unR - S_R) - rhoL * unL * (unL - S_L) - pR + pL) / (
-        rhoR * (unR - S_R) - rhoL * (unL - S_L) + 1e-30)
+    # Rankine-Hugoniot mass and normal momentum jump conditions.
+    aL = rhoL * (S_L - unL)
+    aR = rhoR * (S_R - unR)
+    S_star = (pR - pL + aL * unL - aR * unR) / (aL - aR)
 
-    vtL = -uL * n[1] + vL * n[0]
-    vtR = -uR * n[1] + vR * n[0]
-
-    if S_L <= 0 <= S_star:
-        rho_star = rhoL * (S_L - unL) / (S_L - S_star + 1e-30)
-        u_star = S_star * n[0] - vtL * n[1]
-        v_star = S_star * n[1] + vtL * n[0]
-        e_star = p_star / ((gamma - 1) * rho_star + 1e-30)
-        E_star = rho_star * (e_star + 0.5 * (u_star**2 + v_star**2))
-        U_star = torch.stack([rho_star, rho_star * u_star, rho_star * v_star, E_star])
-        return FL + S_L * (U_star - UL)
+    if S_star >= 0:
+        U, F, rho, u, v, p, un, S = UL, FL, rhoL, uL, vL, pL, unL, S_L
     else:
-        rho_star = rhoR * (S_R - unR) / (S_R - S_star + 1e-30)
-        u_star = S_star * n[0] - vtR * n[1]
-        v_star = S_star * n[1] + vtR * n[0]
-        e_star = p_star / ((gamma - 1) * rho_star + 1e-30)
-        E_star = rho_star * (e_star + 0.5 * (u_star**2 + v_star**2))
-        U_star = torch.stack([rho_star, rho_star * u_star, rho_star * v_star, E_star])
-        return FR + S_R * (UR - U_star)
+        U, F, rho, u, v, p, un, S = UR, FR, rhoR, uR, vR, pR, unR, S_R
+    rho_star = rho * (S - un) / (S - S_star)
+    u_star = u + (S_star - un) * n[0]
+    v_star = v + (S_star - un) * n[1]
+    p_star = p + rho * (S - un) * (S_star - un)
+    E_star = ((S - un) * U[3] - p * un + p_star * S_star) / (S - S_star)
+    U_star = torch.stack([rho_star, rho_star * u_star, rho_star * v_star, E_star])
+    return F + S * (U_star - U)
 
 
 def ausm_plus_flux(UL, UR, n, gamma: float = 1.4):
@@ -683,7 +685,8 @@ class EulerSolver:
         if len(interior_faces) > 0:
             rhs.index_add_(0, neighbor[interior_faces], flux_scaled[interior_faces])
 
-        return rhs
+        # q stores cell averages; convert integrated face balance to a time derivative.
+        return rhs / mesh.cell_volumes[:, None]
 
     def _compute_flux_vectorized(self, qL, qR, n):
         """Vectorized flux computation over all faces."""
@@ -708,7 +711,7 @@ class EulerSolver:
         for step in range(n_steps):
             q, dt = self.step(q, cfl=cfl)
             if step % report_interval == 0 or step == n_steps - 1:
-                mass = float(q[:, 0].sum().item())
+                mass = float((q[:, 0] * self.mesh.cell_volumes).sum().item())
                 history.append({"step": step, "dt": dt, "mass": mass})
 
         cpu_time = time.perf_counter() - t0
