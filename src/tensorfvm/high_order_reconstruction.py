@@ -709,7 +709,7 @@ class EulerSolver:
         for step in range(n_steps):
             q, dt = self.step(q, cfl=cfl)
             if step % report_interval == 0 or step == n_steps - 1:
-                mass = float(q[:, 0].sum().item())
+                mass = float((q[:, 0] * self.mesh.cell_volumes).sum().item())
                 history.append({"step": step, "dt": dt, "mass": mass})
 
         cpu_time = time.perf_counter() - t0
