@@ -484,31 +484,22 @@ def hllc_flux(UL, UR, n, gamma: float = 1.4):
     if S_R <= 0:
         return FR
 
-    # Star region pressure and velocity
-    p_star = ((rhoL * (unL - S_L) * unL - rhoR * (unR - S_R) * unR - pL + pR)
-              / (rhoL * (unL - S_L) - rhoR * (unR - S_R) + 1e-30))
-    S_star = (rhoR * unR * (unR - S_R) - rhoL * unL * (unL - S_L) - pR + pL) / (
-        rhoR * (unR - S_R) - rhoL * (unL - S_L) + 1e-30)
+    # Rankine-Hugoniot mass and normal momentum jump conditions.
+    aL = rhoL * (S_L - unL)
+    aR = rhoR * (S_R - unR)
+    S_star = (pR - pL + aL * unL - aR * unR) / (aL - aR)
 
-    vtL = -uL * n[1] + vL * n[0]
-    vtR = -uR * n[1] + vR * n[0]
-
-    if S_L <= 0 <= S_star:
-        rho_star = rhoL * (S_L - unL) / (S_L - S_star + 1e-30)
-        u_star = S_star * n[0] - vtL * n[1]
-        v_star = S_star * n[1] + vtL * n[0]
-        e_star = p_star / ((gamma - 1) * rho_star + 1e-30)
-        E_star = rho_star * (e_star + 0.5 * (u_star**2 + v_star**2))
-        U_star = torch.stack([rho_star, rho_star * u_star, rho_star * v_star, E_star])
-        return FL + S_L * (U_star - UL)
+    if S_star >= 0:
+        U, F, rho, u, v, p, un, S = UL, FL, rhoL, uL, vL, pL, unL, S_L
     else:
-        rho_star = rhoR * (S_R - unR) / (S_R - S_star + 1e-30)
-        u_star = S_star * n[0] - vtR * n[1]
-        v_star = S_star * n[1] + vtR * n[0]
-        e_star = p_star / ((gamma - 1) * rho_star + 1e-30)
-        E_star = rho_star * (e_star + 0.5 * (u_star**2 + v_star**2))
-        U_star = torch.stack([rho_star, rho_star * u_star, rho_star * v_star, E_star])
-        return FR + S_R * (UR - U_star)
+        U, F, rho, u, v, p, un, S = UR, FR, rhoR, uR, vR, pR, unR, S_R
+    rho_star = rho * (S - un) / (S - S_star)
+    u_star = u + (S_star - un) * n[0]
+    v_star = v + (S_star - un) * n[1]
+    p_star = p + rho * (S - un) * (S_star - un)
+    E_star = ((S - un) * U[3] - p * un + p_star * S_star) / (S - S_star)
+    U_star = torch.stack([rho_star, rho_star * u_star, rho_star * v_star, E_star])
+    return F + S * (U_star - U)
 
 
 def ausm_plus_flux(UL, UR, n, gamma: float = 1.4):
