@@ -122,7 +122,7 @@ def pressure_function(p, rho_k, p_k, gamma_k, pinf_k):
     A = 2.0 / ((gamma_k + 1.0) * rho_k)
     # Toro eq. (4.7): B_K = p_K (gamma-1)/(gamma+1); the stiffened-gas form is the
     # same expression written in the shifted pressure p~ = p + p_inf.
-    B = (p_k + pinf_k) * (gamma_k - 1.0) / (gamma_k + 1.0) - pinf_k
+    B = (p_k + pinf_k) * (gamma_k - 1.0) / (gamma_k + 1.0) + pinf_k
     q_shock = torch.sqrt(A / (p + B))
     f_shock = (p - p_k) * q_shock
     fd_shock = q_shock * (1.0 - (p - p_k) / (2.0 * (B + p)))
@@ -172,28 +172,70 @@ class ExactRiemann:
         f_r, fd_r = pressure_function(p, self.rho_r, self.p_r, self.gamma_r, self.pinf_r)
         return f_l, f_r, (f_l + f_r + self.u_r - self.u_l), (fd_l + fd_r)
 
-    def solve(self, iterations: int = 16, tol: float = 1e-13
+    def solve(self, iterations: int = 128, tol: float = 1e-13
               ) -> Tuple[torch.Tensor, torch.Tensor]:
-        """Newton iteration on ``f(p*) = 0`` with a PVRS initial guess.
+        """Safeguarded pressure root in the common stiffened-gas domain.
 
-        Six iterations are enough from the PVRS guess; ``iterations`` is the
-        safety cap and the loop exits early once the scaled residual is below
-        ``tol``.  Deep iteration counts are expensive because every iteration is
-        a handful of kernel launches, which matters when thousands of face
-        problems are solved per time step.
+        Reject vacuum/no interior root and unconverged batches explicitly.
+        A pressure floor is not an exact Riemann solution.
         """
-        c_bar = 0.5 * (self.c_l + self.c_r)
-        rho_bar = 0.5 * (self.rho_l + self.rho_r)
-        p = 0.5 * (self.p_l + self.p_r) - 0.5 * (self.u_r - self.u_l) * rho_bar * c_bar
-        p_min = 1e-8 * torch.maximum(self.p_l, self.p_r)
-        p = torch.clamp(p, min=p_min)
-        scale = rho_bar * c_bar * (torch.abs(self.u_r - self.u_l) + c_bar)
+        import math
+
+        if iterations < 1 or not math.isfinite(tol) or tol <= 0:
+            raise ValueError("positive iteration budget and tolerance required")
+        inputs = (self.rho_l, self.rho_r, self.u_l, self.u_r, self.p_l,
+                  self.p_r, self.gamma_l, self.gamma_r, self.pinf_l, self.pinf_r)
+        if not all(bool(torch.isfinite(x).all()) for x in inputs):
+            raise ValueError("nonfinite Riemann input")
+        if bool(((self.rho_l <= 0) | (self.rho_r <= 0) |
+                 (self.gamma_l <= 1) | (self.gamma_r <= 1) |
+                 (self.p_l + self.pinf_l <= 0) |
+                 (self.p_r + self.pinf_r <= 0)).any()):
+            raise ValueError("inadmissible Riemann input")
+        lower = -torch.minimum(self.pinf_l, self.pinf_r)
+        _, _, f0, _ = self._residual(lower)
+        if bool((~torch.isfinite(f0) | (f0 >= 0)).any()):
+            raise ValueError("no interior pressure root (vacuum or EOS domain limit)")
+        # First representable point strictly inside the common EOS domain.
+        lo = torch.nextafter(lower, torch.full_like(lower, float('inf')))
+        _, _, flo, _ = self._residual(lo)
+        if bool((~torch.isfinite(flo) | (flo > 0)).any()):
+            raise RuntimeError("pressure root below representable EOS domain")
+        cbar = 0.5 * (self.c_l + self.c_r)
+        rbar = 0.5 * (self.rho_l + self.rho_r)
+        pvrs = 0.5 * (self.p_l + self.p_r) - 0.5 * (self.u_r - self.u_l) * rbar * cbar
+        hi = torch.maximum(torch.maximum(self.p_l, self.p_r), pvrs)
+        for _ in range(64):
+            _, _, fhi, _ = self._residual(hi)
+            if bool((torch.isfinite(fhi) & (fhi >= 0)).all()):
+                break
+            hi = torch.where(fhi < 0, lower + 2 * (hi - lower), hi)
+        else:
+            raise RuntimeError("unable to bracket Riemann pressure")
+        def midpoint(a, b):
+            return lower + torch.exp(0.5 * (torch.log(a - lower) + torch.log(b - lower)))
+        p = torch.where((pvrs > lo) & (pvrs <= hi), pvrs, midpoint(lo, hi))
+        scale = self.c_l + self.c_r + torch.abs(self.u_r - self.u_l)
+        done = torch.zeros_like(p, dtype=torch.bool)
         for _ in range(iterations):
             _, _, f, fd = self._residual(p)
-            if bool(torch.all(torch.abs(f) <= tol * scale)):
+            correction = f / fd
+            # Both velocity residual and relative shifted pressure correction
+            # must be small; residual alone is weak near a vacuum.
+            ok = torch.isfinite(f) & (f.abs() <= tol * scale) & (
+                (f == 0) | (torch.isfinite(fd) & (fd > 0) &
+                            (correction.abs() <= tol * (p - lower))))
+            done = done | ok
+            if bool(done.all()):
                 break
-            fd = torch.where(torch.abs(fd) < _TINY, torch.full_like(fd, _TINY), fd)
-            p = torch.clamp(p - f / fd, min=p_min)
+            lo = torch.where(~done & (f < 0), p, lo)
+            hi = torch.where(~done & (f > 0), p, hi)
+            newton = p - correction
+            # Prevent Newton stagnation or arbitrarily slow approach to zero.
+            accept = torch.isfinite(newton) & (newton > lo) & (newton < hi) & (newton != p)
+            p = torch.where(done, p, torch.where(accept, newton, midpoint(lo, hi)))
+        if not bool(done.all()):
+            raise RuntimeError("Riemann pressure did not converge")
         f_l, f_r, _, _ = self._residual(p)
         u = 0.5 * (self.u_l + self.u_r) + 0.5 * (f_r - f_l)
         self.pstar, self.ustar = p, u
