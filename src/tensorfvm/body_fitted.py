@@ -1033,9 +1033,8 @@ class BodyFittedSolver:
             relaxed = (diagonal + inertia) / c.velocity_relaxation
             rhs = (source + inertia[:, None] * physical_velocity
                    + (1 - c.velocity_relaxation) * relaxed[:, None] * old)
-            solved = [self._linear(relaxed, ao, an, rhs[:, component], old[:, component],
-                                   allow_inexact=True) for component in range(2)]
-            self.velocity = torch.stack(solved, -1)
+            self.velocity = self._linear_momentum(relaxed, ao, an, rhs, old,
+                                                  allow_inexact=True)
             D = self.volume / relaxed
             flux, coefficient = self._rhie_chow(self.velocity, self.p, D)
             self._correct(flux, coefficient, D)
