@@ -24,7 +24,8 @@ from typing import Callable, Dict, List, Optional, Tuple
 
 import numpy as np
 import torch
-from .local_linalg import face_increment
+from .local_linalg import (face_increment, solve_local_least_squares,
+                           fixed_stencil_response, apply_local_matrix)
 
 
 # ---------------------------------------------------------------------------
@@ -171,6 +172,8 @@ class MUSCLReconstructor:
     def _build_stencil(self):
         mesh = self.mesh
         ncell = mesh.ncell
+        self._gradient_batch_cache = {}
+        self._limiter_batch_cache = {}
         self.cell_neighbours: List[List[int]] = [[] for _ in range(ncell)]
         self.cell_neigh_deltas: List[List[np.ndarray]] = [[] for _ in range(ncell)]
         for f in range(mesh.nface):
@@ -184,70 +187,85 @@ class MUSCLReconstructor:
                 self.cell_neigh_deltas[n].append(
                     (mesh.cell_centers[o] - mesh.cell_centers[n]).numpy())
 
+    def _gradient_batches(self, q):
+        key = (q.device, q.dtype)
+        if key not in self._gradient_batch_cache:
+            groups = {}
+            for c, neighbors in enumerate(self.cell_neighbours):
+                if len(neighbors) >= 2:
+                    groups.setdefault(len(neighbors), []).append(c)
+            batches = []
+            for cells in groups.values():
+                ids = torch.tensor(cells, dtype=torch.long, device=q.device)
+                neighbors = torch.tensor([self.cell_neighbours[c] for c in cells],
+                                         dtype=torch.long, device=q.device)
+                design = torch.as_tensor(np.array([self.cell_neigh_deltas[c] for c in cells]),
+                                         dtype=q.dtype, device=q.device)
+                batches.append((ids, neighbors, fixed_stencil_response(design)))
+            self._gradient_batch_cache[key] = batches
+        return self._gradient_batch_cache[key]
+
     def compute_gradients(self, q: torch.Tensor) -> torch.Tensor:
         mesh = self.mesh
         ncell = mesh.ncell
         nvar = q.shape[1]
         grad = torch.zeros(ncell, nvar, 2, dtype=q.dtype, device=q.device)
 
-        for c in range(ncell):
-            neigh = self.cell_neighbours[c]
-            if len(neigh) < 2:
-                continue
-            deltas = np.array(self.cell_neigh_deltas[c])
-            A = torch.tensor(deltas, dtype=q.dtype, device=q.device)
-            for v in range(nvar):
-                dq = q[neigh, v] - q[c, v]
-                ATA = A.T @ A
-                ATdq = A.T @ dq
-                try:
-                    g = torch.linalg.solve(ATA, ATdq)
-                except RuntimeError:
-                    g = torch.zeros(2, dtype=q.dtype, device=q.device)
-                grad[c, v] = g
+        for ids, neighbors, operator in self._gradient_batches(q):
+            differences = q[neighbors] - q[ids, None, :]
+            response = apply_local_matrix(operator, differences)
+            grad[ids] = response.transpose(1, 2)
 
         if self.limiter == "none":
             return grad
         return self._apply_limiter(q, grad)
 
+    def _limiter_batches(self, q):
+        key = (q.device, q.dtype)
+        if key not in self._limiter_batch_cache:
+            groups = {}
+            for c, neighbors in enumerate(self.cell_neighbours):
+                if neighbors:
+                    groups.setdefault(len(neighbors), []).append(c)
+            batches = []
+            for cells in groups.values():
+                ids = torch.tensor(cells, dtype=torch.long, device=q.device)
+                neighbors = torch.tensor([self.cell_neighbours[c] for c in cells],
+                                         dtype=torch.long, device=q.device)
+                dr = torch.as_tensor(np.array([self.cell_neigh_deltas[c] for c in cells]),
+                                     dtype=q.dtype, device=q.device)
+                batches.append((ids, neighbors, dr))
+            self._limiter_batch_cache[key] = batches
+        return self._limiter_batch_cache[key]
+
     def _apply_limiter(self, q: torch.Tensor, grad: torch.Tensor) -> torch.Tensor:
-        mesh = self.mesh
-        ncell = mesh.ncell
-        nvar = q.shape[1]
         limited = grad.clone()
-
-        for c in range(ncell):
-            neigh = self.cell_neighbours[c]
-            if not neigh:
+        for ids, neighbors, dr in self._limiter_batches(q):
+            qc = q[ids]
+            qmin = q[neighbors].amin(dim=1)
+            qmax = q[neighbors].amax(dim=1)
+            hi, lo = qmax - qc, qmin - qc
+            if self.limiter == "venkatakrishnan":
+                eps = 1e-6 * (qmax - qmin + 1e-30)
+                pos = hi.square() + 2 * eps * hi
+                neg = lo.square() - 2 * eps * lo
+                phi = torch.minimum(pos / (pos + eps.square() + 1e-30),
+                                    neg / (neg + eps.square() + 1e-30))
+            elif self.limiter == "barth_jespersen":
+                delta = apply_local_matrix(dr, grad[ids].transpose(1, 2))
+                reconstructed = qc[:, None, :] + delta
+                upper = torch.maximum(reconstructed.amax(dim=1), qc)
+                lower = torch.minimum(reconstructed.amin(dim=1), qc)
+                up = upper > qmax
+                down = lower < qmin
+                upden = torch.where(up, upper - qc + 1e-30, torch.ones_like(qc))
+                dnden = torch.where(down, lower - qc + 1e-30, torch.ones_like(qc))
+                phi = torch.minimum(torch.where(up, hi / upden, torch.ones_like(qc)),
+                                    torch.where(down, lo / dnden, torch.ones_like(qc)))
+            else:
                 continue
-            q_c = q[c]
-            q_min = q[neigh].min(dim=0).values
-            q_max = q[neigh].max(dim=0).values
-
-            for v in range(nvar):
-                dq_max = q_max[v] - q_c[v]
-                dq_min = q_min[v] - q_c[v]
-                if self.limiter == "venkatakrishnan":
-                    eps = 1e-6 * (q_max[v] - q_min[v] + 1e-30)
-                    phi_pos = (dq_max**2 + 2 * eps * dq_max) / (dq_max**2 + 2 * eps * dq_max + eps**2 + 1e-30)
-                    phi_neg = (dq_min**2 - 2 * eps * dq_min) / (dq_min**2 - 2 * eps * dq_min + eps**2 + 1e-30)
-                    phi = max(min(min(phi_pos.item(), phi_neg.item()), 1.0), 0.0)
-                    limited[c, v] *= phi
-                elif self.limiter == "barth_jespersen":
-                    recon_max = q_c[v].item()
-                    recon_min = q_c[v].item()
-                    for n_idx in neigh:
-                        dr = mesh.cell_centers[n_idx] - mesh.cell_centers[c]
-                        rv = q_c[v] + torch.dot(grad[c, v], dr)
-                        recon_max = max(recon_max, rv.item())
-                        recon_min = min(recon_min, rv.item())
-                    phi = 1.0
-                    if recon_max > q_max[v].item():
-                        phi = min(phi, (dq_max.item() / (recon_max - q_c[v].item() + 1e-30)))
-                    if recon_min < q_min[v].item():
-                        phi = min(phi, (dq_min.item() / (recon_min - q_c[v].item() + 1e-30)))
-                    phi = max(min(phi, 1.0), 0.0)
-                    limited[c, v] *= phi
+            # Preserve the original frozen-limiter differentiation semantics.
+            limited[ids] = grad[ids] * phi.clamp(0, 1).detach().unsqueeze(-1)
         return limited
 
     def reconstruct_face(self, q: torch.Tensor, grad: torch.Tensor,
@@ -256,7 +274,7 @@ class MUSCLReconstructor:
         if side == "owner":
             c = int(mesh.owner[face_idx])
         else:
-            c = int(mesh.neighbor[face_idx])
+            c = int(mesh.neighbor[face_idx]) if bool(mesh.interior[face_idx]) else int(mesh.owner[face_idx])
         dr = mesh.face_centers[face_idx] - mesh.cell_centers[c]
         return q[c] + grad[c] @ dr
 
@@ -266,7 +284,7 @@ class MUSCLReconstructor:
         if side == "owner":
             cells = mesh.owner
         else:
-            cells = mesh.neighbor
+            cells = torch.where(mesh.interior, mesh.neighbor, mesh.owner)
         dr = mesh.face_centers - mesh.cell_centers[cells]
         return q[cells] + face_increment(grad[cells], dr)
 
@@ -285,6 +303,7 @@ class WENOReconstructor:
         self._build_stencils()
 
     def _build_stencils(self):
+        self._face_batch_cache = {}
         mesh = self.mesh
         ncell = mesh.ncell
         n_stencils = 3 if self.order == 3 else 5
@@ -327,34 +346,20 @@ class WENOReconstructor:
         if npts < 2:
             return q[c0]
 
-        A_rows = []
-        b_rows = [[] for _ in range(nvar)]
-        for i in range(1, npts):
-            ci = stencil[i]
-            dr = self.mesh.cell_centers[ci] - xc
-            A_rows.append(dr.numpy())
-            for v in range(nvar):
-                b_rows[v].append((q[ci, v] - q[c0, v]).item())
-
-        A = torch.tensor(np.array(A_rows), dtype=q.dtype, device=q.device)
-        ATA = A.T @ A
-        result = torch.zeros(nvar, dtype=q.dtype, device=q.device)
-        for v in range(nvar):
-            b = torch.tensor(b_rows[v], dtype=q.dtype, device=q.device)
-            ATb = A.T @ b
-            try:
-                g = torch.linalg.solve(ATA, ATb)
-            except RuntimeError:
-                g = torch.zeros(2, dtype=q.dtype, device=q.device)
-            dr_target = target - xc
-            result[v] = q[c0, v] + torch.dot(g, dr_target)
+        indices = torch.as_tensor(stencil[1:], dtype=torch.long, device=q.device)
+        centers = self.mesh.cell_centers.to(device=q.device, dtype=q.dtype)
+        design = (centers[indices] - centers[c0]).unsqueeze(0)
+        differences = (q[indices] - q[c0]).unsqueeze(0)
+        gradient = solve_local_least_squares(design, differences).transpose(1, 2)
+        displacement = (target.to(q) - centers[c0]).unsqueeze(0)
+        result = q[c0] + face_increment(gradient, displacement)[0]
         return result
 
-    def _smoothness_indicator(self, q: torch.Tensor, stencil: List[int]) -> float:
+    def _smoothness_indicator(self, q: torch.Tensor, stencil: List[int]) -> torch.Tensor:
         if len(stencil) < 2:
-            return 1e-6
+            return q.new_tensor(1e-6)
         vals = q[stencil, 0]
-        return float(torch.var(vals).item()) + 1e-10
+        return torch.var(vals) + 1e-10
 
     def reconstruct_face(self, q: torch.Tensor, face_idx: int,
                          side: str = "owner") -> torch.Tensor:
@@ -372,12 +377,12 @@ class WENOReconstructor:
         nvar = q.shape[1]
         n_stencils = len(stencils)
 
-        q_stencil = torch.zeros(n_stencils, nvar, dtype=q.dtype, device=q.device)
-        beta = torch.zeros(n_stencils, dtype=q.dtype, device=q.device)
-
-        for s, stencil in enumerate(stencils):
-            q_stencil[s] = self._lsq_reconstruct_stencil(q, stencil, target)
-            beta[s] = self._smoothness_indicator(q, stencil)
+        q_stencil = torch.stack([
+            self._lsq_reconstruct_stencil(q, stencil, target)
+            for stencil in stencils
+        ])
+        beta = torch.stack([self._smoothness_indicator(q, stencil)
+                            for stencil in stencils])
 
         gamma = torch.ones(n_stencils, dtype=q.dtype, device=q.device) / n_stencils
         epsilon = 1e-6
@@ -386,14 +391,52 @@ class WENOReconstructor:
 
         return (omega[:, None] * q_stencil).sum(dim=0)
 
+    def _face_batches(self, q, side):
+        key = (q.device, q.dtype, side)
+        if key not in self._face_batch_cache:
+            mesh = self.mesh
+            cells = mesh.owner if side == "owner" else torch.where(mesh.interior, mesh.neighbor, mesh.owner)
+            centers = mesh.cell_centers.to(q)
+            targets = mesh.face_centers.to(q)
+            groups = {}
+            for face, cell in enumerate(cells.tolist()):
+                for stencil in self.stencils[cell]:
+                    groups.setdefault(len(stencil), []).append((face, stencil))
+            batches = []
+            for size, entries in groups.items():
+                faces = torch.tensor([f for f, _ in entries], device=q.device)
+                indices = torch.tensor([st for _, st in entries], device=q.device)
+                base = indices[:, 0]
+                operator = None
+                if size > 1:
+                    design = centers[indices[:, 1:]] - centers[base, None]
+                    response = fixed_stencil_response(design)
+                    operator = apply_local_matrix((targets[faces] - centers[base]).unsqueeze(1), response)
+                batches.append((size, faces, indices, operator))
+            self._face_batch_cache[key] = (cells.to(q.device), batches)
+        return self._face_batch_cache[key]
+
     def reconstruct_faces_vectorized(self, q, side="owner"):
-        """Vectorized WENO reconstruction for all faces."""
+        """Batched WENO on fixed geometry."""
         mesh = self.mesh
-        nface = mesh.nface
-        nvar = q.shape[1]
-        result = torch.zeros(nface, nvar, dtype=q.dtype, device=q.device)
-        for f in range(nface):
-            result[f] = self.reconstruct_face(q, f, side)
+        cells, batches = self._face_batches(q, side)
+        numerator = q.new_zeros((mesh.nface, q.shape[1]))
+        denominator = q.new_zeros(mesh.nface)
+        for size, faces, indices, operator in batches:
+            values = q[indices]
+            if size == 1:
+                reconstructed = values[:, 0]
+                beta = q.new_full((faces.numel(),), 1e-6)
+            else:
+                differences = values[:, 1:] - values[:, :1]
+                reconstructed = values[:, 0] + apply_local_matrix(operator, differences).squeeze(1)
+                beta = values[:, :, 0].var(dim=1) + 1e-10
+            weight = (beta + 1e-6).pow(-2)
+            numerator = numerator.index_add(0, faces, weight[:, None] * reconstructed)
+            denominator = denominator.index_add(0, faces, weight)
+        active = denominator > 0
+        safe = torch.where(active, denominator, torch.ones_like(denominator))
+        result = torch.where(active[:, None], numerator / safe[:, None], q[cells.to(q.device)])
         return result
 
 
@@ -485,33 +528,31 @@ def hllc_flux(UL, UR, n, gamma: float = 1.4):
     cL = torch.sqrt(gamma * pL / rhoL)
     cR = torch.sqrt(gamma * pR / rhoR)
 
-    S_L = min(unL - cL, unR - cR)
-    S_R = max(unL + cL, unR + cR)
-
+    S_L = torch.minimum(unL - cL, unR - cR)
+    S_R = torch.maximum(unL + cL, unR + cR)
     FL = _euler_flux(UL, n, gamma)
     FR = _euler_flux(UR, n, gamma)
-
-    if S_L >= 0:
-        return FL
-    if S_R <= 0:
-        return FR
-
-    # Rankine-Hugoniot mass and normal momentum jump conditions.
+    active = (S_L < 0) & (S_R > 0)
     aL = rhoL * (S_L - unL)
     aR = rhoR * (S_R - unR)
-    S_star = (pR - pL + aL * unL - aR * unR) / (aL - aR)
-
-    if S_star >= 0:
-        U, F, rho, u, v, p, un, S = UL, FL, rhoL, uL, vL, pL, unL, S_L
-    else:
-        U, F, rho, u, v, p, un, S = UR, FR, rhoR, uR, vR, pR, unR, S_R
-    rho_star = rho * (S - un) / (S - S_star)
+    denom = torch.where(active, aL - aR, torch.ones_like(aL))
+    S_star = (pR - pL + aL * unL - aR * unR) / denom
+    left = S_star >= 0
+    U = torch.where(left, UL, UR)
+    F = torch.where(left, FL, FR)
+    rho, u, v, p, un, S = (
+        torch.where(left, l, r) for l, r in
+        ((rhoL, rhoR), (uL, uR), (vL, vR), (pL, pR),
+         (unL, unR), (S_L, S_R))
+    denom_star = torch.where(active, S - S_star, torch.ones_like(S))
+    rho_star = rho * (S - un) / denom_star
     u_star = u + (S_star - un) * n[0]
     v_star = v + (S_star - un) * n[1]
     p_star = p + rho * (S - un) * (S_star - un)
-    E_star = ((S - un) * U[3] - p * un + p_star * S_star) / (S - S_star)
+    E_star = ((S - un) * U[3] - p * un + p_star * S_star) / denom_star
     U_star = torch.stack([rho_star, rho_star * u_star, rho_star * v_star, E_star])
-    return F + S * (U_star - U)
+    middle = F + S * (U_star - U)
+    return torch.where(S_L >= 0, FL, torch.where(S_R <= 0, FR, middle))
 
 
 def ausm_plus_flux(UL, UR, n, gamma: float = 1.4):
@@ -528,40 +569,21 @@ def ausm_plus_flux(UL, UR, n, gamma: float = 1.4):
     ML = unL / (c_hat + 1e-30)
     MR = unR / (c_hat + 1e-30)
 
-    if abs(ML) <= 1:
-        M_plus = 0.25 * (ML + 1)**2
-    else:
-        M_plus = 0.5 * (ML + abs(ML))
-
-    if abs(MR) <= 1:
-        M_minus = -0.25 * (MR - 1)**2
-    else:
-        M_minus = 0.5 * (MR - abs(MR))
-
+    M_plus = torch.where(abs(ML) <= 1, 0.25 * (ML + 1)**2,
+                         0.5 * (ML + abs(ML)))
+    M_minus = torch.where(abs(MR) <= 1, -0.25 * (MR - 1)**2,
+                          0.5 * (MR - abs(MR)))
     M_hat = M_plus + M_minus
-
-    if abs(ML) <= 1:
-        p_plus = 0.25 * pL * (ML + 1)**2 * (2 - ML)
-    else:
-        p_plus = pL * 0.5 * (1 + torch.sign(ML))
-
-    if abs(MR) <= 1:
-        p_minus = 0.25 * pR * (MR - 1)**2 * (2 + MR)
-    else:
-        p_minus = pR * 0.5 * (1 - torch.sign(MR))
-
+    p_plus = torch.where(abs(ML) <= 1, 0.25 * pL * (ML + 1)**2 * (2 - ML),
+                         pL * 0.5 * (1 + torch.sign(ML)))
+    p_minus = torch.where(abs(MR) <= 1, 0.25 * pR * (MR - 1)**2 * (2 + MR),
+                          pR * 0.5 * (1 - torch.sign(MR)))
     p_hat = p_plus + p_minus
-
-    if M_hat >= 0:
-        mdot = c_hat * M_hat * rhoL
-        u_conv = uL
-        v_conv = vL
-        H_conv = (UL[3] + pL) / rhoL
-    else:
-        mdot = c_hat * M_hat * rhoR
-        u_conv = uR
-        v_conv = vR
-        H_conv = (UR[3] + pR) / rhoR
+    left = M_hat >= 0
+    mdot = c_hat * M_hat * torch.where(left, rhoL, rhoR)
+    u_conv = torch.where(left, uL, uR)
+    v_conv = torch.where(left, vL, vR)
+    H_conv = torch.where(left, (UL[3] + pL) / rhoL, (UR[3] + pR) / rhoR)
 
     F = torch.stack([
         mdot,
@@ -691,11 +713,11 @@ class EulerSolver:
 
     def _compute_flux_vectorized(self, qL, qR, n):
         """Vectorized flux computation over all faces."""
-        nface = qL.shape[0]
-        F = torch.zeros_like(qL)
-        for f in range(nface):
-            F[f] = self._compute_flux(qL[f], qR[f], n[f])
-        return F
+        if self.flux_scheme == "roe":
+            return roe_flux(qL.T, qR.T, n.T, self.gamma).T
+        if self.flux_scheme == "ausm_plus":
+            return ausm_plus_flux(qL.T, qR.T, n.T, self.gamma).T
+        return hllc_flux(qL.T, qR.T, n.T, self.gamma).T
 
     def step(self, q, dt=None, cfl: float = 0.5):
         if dt is None:

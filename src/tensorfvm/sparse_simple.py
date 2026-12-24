@@ -9,6 +9,7 @@ from .convergence_diagnosis import ConvergenceMonitor, DiagnosisConfig
 import math
 import numpy as np
 import torch
+from .sparse_linalg import csr_from_scipy, sparse_apply
 from scipy import sparse
 from .body_fitted import BodyFittedSolver
 from .registry import capability
@@ -84,8 +85,8 @@ class SparseBodyFittedSolver(BodyFittedSolver):
         A=self._pressure_csr if pressure else self._matrix(diagonal,ao,an)
         if A is None:raise RuntimeError('pressure CSR not assembled')
         A.sort_indices();device=rhs.device;opts=dict(device=device,dtype=rhs.dtype)
-        M=torch.sparse_csr_tensor(torch.as_tensor(A.indptr,device=device),torch.as_tensor(A.indices,device=device),torch.as_tensor(A.data,**opts),size=A.shape,check_invariants=True)
-        mv=lambda q:torch.sparse.mm(M,q[:,None])[:,0]
+        M=csr_from_scipy(A, **opts)
+        mv=lambda q:sparse_apply(M,q)
         # Check the entire assembled operator against the production matrix-free
         # response for a deterministic vector on every pressure construction.
         if pressure:
@@ -103,17 +104,23 @@ class SparseBodyFittedSolver(BodyFittedSolver):
             for dx,dy in [(0,0),(1,0),(0,1),(1,1)]:
                 xj=x0+dx;yj=np.minimum(y0+dy,cy-1);weight=(wx if dx else 1-wx)*(wy if dy else 1-wy);valid=xj<cx;rows.append(np.arange(self.count)[valid]);cols.append((yj*cx+xj)[valid]);data.append(weight[valid])
             P=sparse.coo_matrix((np.concatenate(data),(np.concatenate(rows),np.concatenate(cols))),shape=(self.count,cx*cy)).tocsr();coarse=(P.T@A@P).toarray();clu,cpiv=torch.linalg.lu_factor(torch.as_tensor(coarse,**opts))
-            def csr(B):
-                B=B.tocsr();return torch.sparse_csr_tensor(torch.as_tensor(B.indptr,device=device),torch.as_tensor(B.indices,device=device),torch.as_tensor(B.data,**opts),size=B.shape)
-            prolong,restrict=csr(P),csr(P.T)
-            def line(q):return torch.linalg.lu_solve(lu,piv,q.reshape(ny,nx).T[:,:,None])[:,:,0].T.reshape(-1)
+            prolong,restrict=csr_from_scipy(P, **opts),csr_from_scipy(P.T, **opts)
+            def line(q):
+                vector = q.ndim == 1
+                fields = q[:, None] if vector else q
+                solved = torch.linalg.lu_solve(lu, piv, fields.reshape(ny,nx,-1).transpose(0,1))
+                result = solved.transpose(0,1).reshape(self.count,-1)
+                return result[:,0] if vector else result
             def pre(q):
-                z=.7*line(q);res=q-mv(z);restricted=torch.sparse.mm(restrict,res[:,None])[:,0]
-                correction=torch.linalg.lu_solve(clu,cpiv,restricted[:,None])[:,0];z+=torch.sparse.mm(prolong,correction[:,None])[:,0]
+                z=.7*line(q);res=q-mv(z);restricted=sparse_apply(restrict,res)
+                vector = restricted.ndim == 1
+                correction=torch.linalg.lu_solve(clu,cpiv,restricted[:,None] if vector else restricted)
+                if vector:correction=correction[:,0]
+                z=z+sparse_apply(prolong,correction)
                 return z+.7*line(q-mv(z))
         else:
             dd=torch.as_tensor(A.diagonal(),**opts)
-            pre=lambda q:q/dd
+            pre=lambda q:q/dd if q.ndim==1 else q/dd[:,None]
         x=initial.clone();bn=float(torch.linalg.vector_norm(rhs));force_scale=max(self.config.density*self.config.inlet_velocity**2*self.config.residual_length,self.config.viscosity*self.config.inlet_velocity);floor=1e-12*min(1.,512/self.count) if pressure else 1e-12;target=max(floor,min(bn*1e-11,self.config.tolerance*force_scale/(10*math.sqrt(self.count))));iterations=0;restart=32;diag=ConvergenceMonitor(DiagnosisConfig(tolerance=target,max_iter=None))
         # Restarted left-preconditioned GMRES; identical operations on CPU/CUDA.
         for cycle in range(80):
