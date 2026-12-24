@@ -8,6 +8,7 @@ from dataclasses import dataclass
 import numpy as np
 import torch
 from .local_linalg import least_squares_response, face_increment
+from .sparse_linalg import csr_from_scipy, batched_gmres
 from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import splu
 from .body_fitted3d import BodyFittedCylinderMesh3D
@@ -23,6 +24,7 @@ class TransientSettings:
     outer_condition: str = 'slip'
     diffusion_cfl_limit: float = .5
     initial_projection: bool = False
+    pressure_backend: str = 'direct'
 
 class BodyFittedTransient3D:
     def __init__(self, config, settings=None):
@@ -134,7 +136,21 @@ class BodyFittedTransient3D:
         row=np.r_[o[i],n[i],o[i],n[i],o[b]];col=np.r_[o[i],n[i],n[i],o[i],o[b]]
         val=np.r_[a[i],a[i],-a[i],-a[i],a[b]]
         self.pressure_matrix=coo_matrix((val,(row,col)),shape=(self.N,self.N)).tocsc()
-        self.pressure_lu=splu(self.pressure_matrix)
+        if self.settings.pressure_backend == 'direct':
+            self.pressure_lu=splu(self.pressure_matrix)
+        elif self.settings.pressure_backend == 'csr_gmres':
+            self.pressure_csr=csr_from_scipy(self.pressure_matrix, device=self.centers.device, dtype=self.centers.dtype)
+            self.pressure_diagonal=torch.as_tensor(self.pressure_matrix.diagonal(), dtype=self.centers.dtype, device=self.centers.device)
+        else:
+            raise ValueError('unsupported pressure backend')
+
+    def _solve_pressure(self, rhs, initial):
+        if self.settings.pressure_backend == 'direct':
+            return torch.from_numpy(self.pressure_lu.solve(rhs.numpy()))
+        result, _ = batched_gmres(self.pressure_csr, rhs[:,None], initial=initial[:,None],
+            restart=32, max_cycles=100, rtol=1e-12, atol=1e-14,
+            preconditioner=lambda q: q/self.pressure_diagonal[:,None])
+        return result[:,0]
 
     def face_values(self, velocity):
         values=.5*(velocity[self.owner]+velocity[self.safe])
@@ -247,7 +263,7 @@ class BodyFittedTransient3D:
             nonorth=self.pressure_flux_gradient(p)
             diff=p[self.safe]-p[self.owner];diff[self.boundary]=0;diff[self.outlet]=self.pressure_outlet_values[self.outlet]-p[self.owner[self.outlet]]
             nonorth-=self.coeff*diff
-            p=torch.from_numpy(self.pressure_lu.solve((rhs+self.integrate(nonorth)).numpy()))
+            p=self._solve_pressure(rhs+self.integrate(nonorth),p)
             q=tentative_flux-dt*self.pressure_flux_gradient(p)
             residual=float((self.integrate(q)/self.volumes).abs().max())
             if before is None:before=residual
