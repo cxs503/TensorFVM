@@ -22,3 +22,28 @@ def test_local_gradcheck(op):
     shape = (3, 2) if op is face_increment else (3, 4, 2)
     b = torch.randn(*shape, dtype=torch.float64, requires_grad=True)
     assert torch.autograd.gradcheck(op, (a, b))
+
+
+def test_muscl_linear_field():
+    from tensorfvm.high_order_reconstruction import make_rectangular_mesh, MUSCLReconstructor
+    mesh = make_rectangular_mesh(4, 5)
+    solver = MUSCLReconstructor(mesh, limiter="none")
+    coefficients = torch.tensor([[2., -3.], [1., 4.]], dtype=torch.float64)
+    q = mesh.cell_centers @ coefficients.T + 2.
+    actual = solver.compute_gradients(q)
+    for c, neighbors in enumerate(solver.cell_neighbours):
+        a = mesh.cell_centers[neighbors] - mesh.cell_centers[c]
+        expected = coefficients if len(neighbors) >= 2 and torch.linalg.matrix_rank(a) == 2 else torch.zeros_like(coefficients)
+        torch.testing.assert_close(actual[c], expected)
+
+
+def test_singular_stencil_and_gradient():
+    from tensorfvm.local_linalg import solve_local_least_squares
+    a = torch.tensor([[[1., 0.], [0., 1.]], [[1., 0.], [2., 0.]]], dtype=torch.float64)
+    b = torch.ones(2, 2, 3, dtype=torch.float64, requires_grad=True)
+    result = solve_local_least_squares(a, b)
+    torch.testing.assert_close(result[0], b[0])
+    torch.testing.assert_close(result[1], torch.zeros_like(result[1]))
+    result.sum().backward()
+    torch.testing.assert_close(b.grad[0], torch.ones_like(b[0]))
+    torch.testing.assert_close(b.grad[1], torch.zeros_like(b[1]))
