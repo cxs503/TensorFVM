@@ -265,7 +265,7 @@ class MUSCLReconstructor:
         if side == "owner":
             c = int(mesh.owner[face_idx])
         else:
-            c = int(mesh.neighbor[face_idx])
+            c = int(mesh.neighbor[face_idx]) if bool(mesh.interior[face_idx]) else int(mesh.owner[face_idx])
         dr = mesh.face_centers[face_idx] - mesh.cell_centers[c]
         return q[c] + grad[c] @ dr
 
@@ -275,7 +275,7 @@ class MUSCLReconstructor:
         if side == "owner":
             cells = mesh.owner
         else:
-            cells = mesh.neighbor
+            cells = torch.where(mesh.interior, mesh.neighbor, mesh.owner)
         dr = mesh.face_centers - mesh.cell_centers[cells]
         return q[cells] + face_increment(grad[cells], dr)
 
@@ -384,7 +384,7 @@ class WENOReconstructor:
     def reconstruct_faces_vectorized(self, q, side="owner"):
         """Vectorized WENO reconstruction for all faces."""
         mesh = self.mesh
-        cells = mesh.owner if side == "owner" else mesh.neighbor
+        cells = mesh.owner if side == "owner" else torch.where(mesh.interior, mesh.neighbor, mesh.owner)
         centers = mesh.cell_centers.to(q)
         targets = mesh.face_centers.to(q)
         groups = {}
