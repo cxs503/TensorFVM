@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import numpy as np
 import torch
+from .local_linalg import least_squares_response
 from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import splu
 
@@ -155,7 +156,7 @@ class BodyFittedTransient3DHill:
                * self.ls_weight[:, None, None])
         rhs.index_add_(0, self.owner, val)
         rhs.index_add_(0, self.neighbor[self.interior], val[self.interior])
-        g = torch.einsum("nij,ncj->nci", self.ls_inverse, rhs)
+        g = least_squares_response(self.ls_inverse, rhs)
         return g[:, 0] if scalar else g
 
     def _build_pressure(self):

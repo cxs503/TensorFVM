@@ -7,6 +7,7 @@ metrics. It deliberately does not inherit the Cartesian mask solver.
 from dataclasses import dataclass
 import numpy as np
 import torch
+from .local_linalg import least_squares_response
 from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import splu
 from .body_fitted3d import BodyFittedCylinderMesh3D
@@ -125,7 +126,7 @@ class BodyFittedTransient3D:
         rhs.index_add_(0,self.owner,val)
         rhs.index_add_(0,self.neighbor[self.interior],val[self.interior])
         inverse=self.pressure_ls_inverse if pressure else self.ls_inverse
-        g=torch.einsum('nij,ncj->nci',inverse,rhs)
+        g=least_squares_response(inverse, rhs)
         return g[:,0] if scalar else g
 
     def _build_pressure(self):
