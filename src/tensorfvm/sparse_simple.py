@@ -9,7 +9,7 @@ from .convergence_diagnosis import ConvergenceMonitor, DiagnosisConfig
 import math
 import numpy as np
 import torch
-from .sparse_linalg import csr_from_scipy, sparse_apply
+from .sparse_linalg import csr_from_scipy, sparse_apply, block_gmres
 from scipy import sparse
 from .body_fitted import BodyFittedSolver
 from .registry import capability
@@ -76,6 +76,29 @@ class SparseBodyFittedSolver(BodyFittedSolver):
         self._pressure_csr=self.pressure_matrix(coefficient,D,steady_D)
         try:return super()._correct(predicted_flux,coefficient,D,steady_D)
         finally:self._pressure_csr=None
+
+    def _linear_momentum(self, diagonal, ao, an, rhs, initial, **kwargs):
+        if not getattr(self, "block_momentum", False):
+            return super()._linear_momentum(diagonal, ao, an, rhs, initial, **kwargs)
+        refuse_gradients('SparseBodyFittedSolver', rhs, initial, diagonal, ao, an)
+        started = time.perf_counter()
+        A = self._matrix(diagonal, ao, an)
+        matrix = csr_from_scipy(A, device=rhs.device, dtype=rhs.dtype)
+        dd = torch.as_tensor(A.diagonal(), device=rhs.device, dtype=rhs.dtype)
+        force_scale = max(self.config.density*self.config.inlet_velocity**2*self.config.residual_length,
+                          self.config.viscosity*self.config.inlet_velocity)
+        # Preserve the strictest original per-component absolute target.
+        target = max(1e-12, min(float(rhs.norm(dim=0).min())*1e-11,
+                               self.config.tolerance*force_scale/(10*math.sqrt(self.count))))
+        x, residual = block_gmres(matrix, rhs, initial=initial, restart=16,
+                                  max_cycles=80, rtol=0., atol=target,
+                                  preconditioner=lambda q: q/dd[:,None])
+        self.linear_history.append(dict(pressure=False, role='block momentum',
+            true_residual=float(residual.max()), target=target,
+            component_residuals=residual.tolist(), matrix_nnz=int(A.nnz),
+            actual_device=str(rhs.device), host_csr_assembly=True,
+            elapsed_s=time.perf_counter()-started))
+        return x
 
     def _linear(self,diagonal,ao,an,rhs,initial,symmetric=False,operator=None,
                 threshold_floor=1e-10,relative_tolerance=1e-9,allow_inexact=False,

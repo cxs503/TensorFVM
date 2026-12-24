@@ -803,6 +803,12 @@ class BodyFittedSolver:
                     f"{float(true_residual):.3g}, tolerance {10 * threshold:.3g}")
         return x
 
+    def _linear_momentum(self, diagonal, ao, an, rhs, initial, **kwargs):
+        """Default componentwise solve; sparse backends may share the operator."""
+        return torch.stack([self._linear(diagonal, ao, an, rhs[:, component],
+                                         initial[:, component], **kwargs)
+                            for component in range(rhs.shape[1])], dim=-1)
+
     def _linear(self, diagonal, ao, an, rhs, initial, symmetric=False, operator=None,
                 threshold_floor=1e-10, relative_tolerance=1e-9, allow_inexact=False,
                 parameters=None):
@@ -978,9 +984,7 @@ class BodyFittedSolver:
         relaxed = (diagonal + transient) / c.velocity_relaxation
         rhs = source + (transient + (1 - c.velocity_relaxation)
                         * relaxed)[:, None] * old
-        solved = [self._linear(relaxed, ao, an, rhs[:, component], old[:, component])
-                  for component in range(2)]
-        self.velocity = torch.stack(solved, -1)
+        self.velocity = self._linear_momentum(relaxed, ao, an, rhs, old)
         D = self.volume / relaxed
         steady_D = self.volume / diagonal
         flux, coefficient = self._rhie_chow(self.velocity, self.p, D, steady_D, old)
@@ -1029,9 +1033,8 @@ class BodyFittedSolver:
             relaxed = (diagonal + inertia) / c.velocity_relaxation
             rhs = (source + inertia[:, None] * physical_velocity
                    + (1 - c.velocity_relaxation) * relaxed[:, None] * old)
-            solved = [self._linear(relaxed, ao, an, rhs[:, component], old[:, component],
-                                   allow_inexact=True) for component in range(2)]
-            self.velocity = torch.stack(solved, -1)
+            self.velocity = self._linear_momentum(relaxed, ao, an, rhs, old,
+                                                  allow_inexact=True)
             D = self.volume / relaxed
             flux, coefficient = self._rhie_chow(self.velocity, self.p, D)
             self._correct(flux, coefficient, D)

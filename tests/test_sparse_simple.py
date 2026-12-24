@@ -32,3 +32,24 @@ def test_stretched_sa_true_pressure_operator_and_device_equivalence():
         assert all(h['actual_device'].startswith(device) for h in s.linear_history)
         values.append(s.p.detach().cpu().numpy())
     assert np.linalg.norm(values[0]-values[1])/np.linalg.norm(values[0])<=1e-6
+
+
+def test_block_momentum_production_step():
+    torch.set_num_threads(1)
+    c = SolverConfig(mesh_type='curved-channel', nx=16, ny=8, length=2,
+                     height=1, cylinder_radius=None, inlet_profile='parabolic',
+                     reynolds=1, tolerance=1e-6, max_iterations=500)
+    scalar = SparseBodyFittedSolver(c)
+    block = SparseBodyFittedSolver(c)
+    block.block_momentum = True
+    for solver in (scalar, block):
+        _, _, force = reference(solver.mesh.centers.reshape(-1, 2), c)
+        solver.momentum_body_force = force
+        for _ in range(3):
+            solver.step()
+    torch.testing.assert_close(block.velocity, scalar.velocity, rtol=1e-7, atol=1e-9)
+    torch.testing.assert_close(block.p, scalar.p, rtol=1e-7, atol=1e-9)
+    torch.testing.assert_close(block.mass_flux, scalar.mass_flux, rtol=1e-7, atol=1e-9)
+    history = [h for h in block.linear_history if h.get('role') == 'block momentum']
+    assert len(history) == 3
+    assert all(h['true_residual'] <= h['target'] for h in history)
