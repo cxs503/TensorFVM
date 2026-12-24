@@ -384,11 +384,35 @@ class WENOReconstructor:
     def reconstruct_faces_vectorized(self, q, side="owner"):
         """Vectorized WENO reconstruction for all faces."""
         mesh = self.mesh
-        nface = mesh.nface
-        nvar = q.shape[1]
-        result = torch.zeros(nface, nvar, dtype=q.dtype, device=q.device)
-        for f in range(nface):
-            result[f] = self.reconstruct_face(q, f, side)
+        cells = mesh.owner if side == "owner" else mesh.neighbor
+        centers = mesh.cell_centers.to(q)
+        targets = mesh.face_centers.to(q)
+        groups = {}
+        for face, cell in enumerate(cells.tolist()):
+            for stencil in self.stencils[cell]:
+                groups.setdefault(len(stencil), []).append((face, stencil))
+        numerator = q.new_zeros((mesh.nface, q.shape[1]))
+        denominator = q.new_zeros(mesh.nface)
+        for size, entries in groups.items():
+            faces = torch.tensor([f for f, _ in entries], device=q.device)
+            indices = torch.tensor([st for _, st in entries], device=q.device)
+            base = indices[:, 0]
+            values = q[indices]
+            if size == 1:
+                reconstructed = values[:, 0]
+                beta = q.new_full((len(entries),), 1e-6)
+            else:
+                design = centers[indices[:, 1:]] - centers[base, None]
+                differences = values[:, 1:] - values[:, :1]
+                gradient = solve_local_least_squares(design, differences).transpose(1, 2)
+                reconstructed = values[:, 0] + face_increment(gradient, targets[faces] - centers[base])
+                beta = values[:, :, 0].var(dim=1) + 1e-10
+            weight = (beta + 1e-6).pow(-2)
+            numerator = numerator.index_add(0, faces, weight[:, None] * reconstructed)
+            denominator = denominator.index_add(0, faces, weight)
+        active = denominator > 0
+        safe = torch.where(active, denominator, torch.ones_like(denominator))
+        result = torch.where(active[:, None], numerator / safe[:, None], q[cells.to(q.device)])
         return result
 
 
