@@ -7,6 +7,9 @@ on:
       - 'tests/test_sparse_linalg.py'
       - 'tests/test_sparse_simple.py'
       - 'tests/test_body_fitted_transient3d.py'
+      - 'benchmarks/audit_common_operators.py'
+      - 'benchmarks/trace_common_operators.py'
+      - 'benchmarks/benchmark_sparse_krylov.py'
       - '.github/workflows/local-matrix-regression.yml'
   workflow_dispatch:
 permissions:
@@ -27,3 +30,20 @@ jobs:
       - run: python -m pytest -ra -q tests/test_sparse_simple.py -k block_momentum_production_step
 
       - run: python -m pytest -ra -q tests/test_body_fitted_transient3d.py -k SharedCSRProjectionTests
+
+      - name: Collect static operator inventory
+        if: always()
+        run: |
+          mkdir -p matrix-evidence
+          python benchmarks/audit_common_operators.py > matrix-evidence/static.json
+      - name: Execute real sparse Krylov trace
+        if: always()
+        run: |
+          mkdir -p matrix-evidence
+          python benchmarks/trace_common_operators.py --output matrix-evidence/runtime.json -- benchmarks/benchmark_sparse_krylov.py --device cpu --sizes 128 --fields 2 --repeats 1 > matrix-evidence/traced-output.json
+          python -c "import json; d=json.load(open('matrix-evidence/runtime.json')); assert d['completed']; assert any(x['function']=='block_gmres' and x['count']>0 for x in d['calls']); assert any(x['function']=='sparse_apply' and x['count']>0 for x in d['calls'])"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: matrix-evidence
+          path: matrix-evidence/
