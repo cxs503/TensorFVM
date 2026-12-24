@@ -124,3 +124,20 @@ def test_euler_uniform_rhs(reconstruction):
     solver = EulerSolver(mesh, reconstruction=reconstruction, limiter="none")
     q = uniform_flow(ncell=mesh.ncell)
     torch.testing.assert_close(solver.compute_rhs(q), torch.zeros_like(q), atol=1e-11, rtol=0)
+
+
+@pytest.mark.parametrize("scheme", ["roe", "ausm_plus"])
+def test_batch_flux_parity(scheme):
+    from tensorfvm.high_order_reconstruction import make_rectangular_mesh, EulerSolver
+    solver = EulerSolver(make_rectangular_mesh(2, 2), flux_scheme=scheme)
+    dtype = torch.float64
+    u = torch.linspace(-3., 3., 17, dtype=dtype)
+    rho = torch.ones_like(u)
+    p = torch.ones_like(u)
+    v = .2 * torch.ones_like(u)
+    left = torch.stack((rho, rho*u, rho*v, p/.4 + .5*rho*(u*u+v*v)), dim=1)
+    right = left * 1.1
+    theta = torch.linspace(0., 2., 17, dtype=dtype)
+    n = torch.stack((theta.cos(), theta.sin()), dim=1)
+    expected = torch.stack([solver._compute_flux(l, r, normal) for l, r, normal in zip(left, right, n)])
+    torch.testing.assert_close(solver._compute_flux_vectorized(left, right, n), expected)
