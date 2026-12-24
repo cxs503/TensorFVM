@@ -62,3 +62,17 @@ def test_weno_local_affine_reconstruction():
     actual = solver._lsq_reconstruct_stencil(q, stencil, target)
     torch.testing.assert_close(actual, target @ coeff.T + 2.)
     assert torch.autograd.gradcheck(lambda values: solver._lsq_reconstruct_stencil(values, stencil, target), (q,))
+
+
+def test_weno_face_nonlinear_weights_gradcheck():
+    from tensorfvm.high_order_reconstruction import make_rectangular_mesh, WENOReconstructor
+    mesh = make_rectangular_mesh(3, 3)
+    solver = WENOReconstructor(mesh, order=3)
+    face = 0
+    owner = int(mesh.owner[face])
+    # Select two full-rank stencils with distinct field variation.
+    solver.stencils[owner] = [[owner, 1, 2], [owner, 2, 3]]
+    for stencil in solver.stencils[owner]:
+        assert torch.linalg.matrix_rank(mesh.cell_centers[stencil[1:]] - mesh.cell_centers[owner]) == 2
+    q = torch.randn(mesh.ncell, 2, generator=torch.Generator().manual_seed(123), dtype=torch.float64, requires_grad=True)
+    assert torch.autograd.gradcheck(lambda values: solver.reconstruct_face(values, face), (q,))
