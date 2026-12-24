@@ -220,43 +220,42 @@ class MUSCLReconstructor:
         return self._apply_limiter(q, grad)
 
     def _apply_limiter(self, q: torch.Tensor, grad: torch.Tensor) -> torch.Tensor:
-        mesh = self.mesh
-        ncell = mesh.ncell
-        nvar = q.shape[1]
         limited = grad.clone()
-
-        for c in range(ncell):
-            neigh = self.cell_neighbours[c]
-            if not neigh:
+        groups = {}
+        for c, neighbors in enumerate(self.cell_neighbours):
+            if neighbors:
+                groups.setdefault(len(neighbors), []).append(c)
+        for cells in groups.values():
+            ids = torch.tensor(cells, dtype=torch.long, device=q.device)
+            neighbors = torch.tensor([self.cell_neighbours[c] for c in cells],
+                                     dtype=torch.long, device=q.device)
+            qc = q[ids]
+            qmin = q[neighbors].amin(dim=1)
+            qmax = q[neighbors].amax(dim=1)
+            hi, lo = qmax - qc, qmin - qc
+            if self.limiter == "venkatakrishnan":
+                eps = 1e-6 * (qmax - qmin + 1e-30)
+                pos = hi.square() + 2 * eps * hi
+                neg = lo.square() - 2 * eps * lo
+                phi = torch.minimum(pos / (pos + eps.square() + 1e-30),
+                                    neg / (neg + eps.square() + 1e-30))
+            elif self.limiter == "barth_jespersen":
+                dr = torch.as_tensor(np.array([self.cell_neigh_deltas[c] for c in cells]),
+                                     dtype=q.dtype, device=q.device)
+                delta = apply_local_matrix(dr, grad[ids].transpose(1, 2))
+                reconstructed = qc[:, None, :] + delta
+                upper = torch.maximum(reconstructed.amax(dim=1), qc)
+                lower = torch.minimum(reconstructed.amin(dim=1), qc)
+                up = upper > qmax
+                down = lower < qmin
+                upden = torch.where(up, upper - qc + 1e-30, torch.ones_like(qc))
+                dnden = torch.where(down, lower - qc + 1e-30, torch.ones_like(qc))
+                phi = torch.minimum(torch.where(up, hi / upden, torch.ones_like(qc)),
+                                    torch.where(down, lo / dnden, torch.ones_like(qc)))
+            else:
                 continue
-            q_c = q[c]
-            q_min = q[neigh].min(dim=0).values
-            q_max = q[neigh].max(dim=0).values
-
-            for v in range(nvar):
-                dq_max = q_max[v] - q_c[v]
-                dq_min = q_min[v] - q_c[v]
-                if self.limiter == "venkatakrishnan":
-                    eps = 1e-6 * (q_max[v] - q_min[v] + 1e-30)
-                    phi_pos = (dq_max**2 + 2 * eps * dq_max) / (dq_max**2 + 2 * eps * dq_max + eps**2 + 1e-30)
-                    phi_neg = (dq_min**2 - 2 * eps * dq_min) / (dq_min**2 - 2 * eps * dq_min + eps**2 + 1e-30)
-                    phi = max(min(min(phi_pos.item(), phi_neg.item()), 1.0), 0.0)
-                    limited[c, v] *= phi
-                elif self.limiter == "barth_jespersen":
-                    recon_max = q_c[v].item()
-                    recon_min = q_c[v].item()
-                    for n_idx in neigh:
-                        dr = mesh.cell_centers[n_idx] - mesh.cell_centers[c]
-                        rv = q_c[v] + torch.dot(grad[c, v], dr)
-                        recon_max = max(recon_max, rv.item())
-                        recon_min = min(recon_min, rv.item())
-                    phi = 1.0
-                    if recon_max > q_max[v].item():
-                        phi = min(phi, (dq_max.item() / (recon_max - q_c[v].item() + 1e-30)))
-                    if recon_min < q_min[v].item():
-                        phi = min(phi, (dq_min.item() / (recon_min - q_c[v].item() + 1e-30)))
-                    phi = max(min(phi, 1.0), 0.0)
-                    limited[c, v] *= phi
+            # Preserve the original frozen-limiter differentiation semantics.
+            limited[ids] = grad[ids] * phi.clamp(0, 1).detach().unsqueeze(-1)
         return limited
 
     def reconstruct_face(self, q: torch.Tensor, grad: torch.Tensor,
