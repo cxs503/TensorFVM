@@ -24,6 +24,7 @@ from typing import Callable, Dict, List, Optional, Tuple
 
 import numpy as np
 import torch
+from .local_linalg import face_increment
 
 
 # ---------------------------------------------------------------------------
@@ -267,7 +268,7 @@ class MUSCLReconstructor:
         else:
             cells = mesh.neighbor
         dr = mesh.face_centers - mesh.cell_centers[cells]
-        return q[cells] + torch.bmm(grad[cells], dr.unsqueeze(-1)).squeeze(-1)
+        return q[cells] + face_increment(grad[cells], dr)
 
 
 # ---------------------------------------------------------------------------
