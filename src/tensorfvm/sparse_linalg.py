@@ -113,7 +113,10 @@ def block_gmres(matrix, rhs, *, initial=None, restart=10, max_cycles=50,
             v = torch.cat(basis, dim=1)
             av = torch.cat(images, dim=1)
             # Explicit projected least squares avoids assuming full block rank.
-            x = base + v @ (torch.linalg.pinv(av) @ r)
+            # QR reduces the projected solve to a small matrix; retain
+            # rank-aware pseudoinverse for singular projected operators.
+            qav, rav = torch.linalg.qr(av, mode="reduced")
+            x = base + v @ (torch.linalg.pinv(rav) @ (qav.T @ r))
             if bool(((rhs-sparse_apply(matrix,x)).norm(dim=0) <= target).all()):
                 break
             w = aq
