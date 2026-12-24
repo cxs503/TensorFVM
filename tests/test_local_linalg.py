@@ -101,3 +101,26 @@ def test_fixed_stencil_response():
     torch.testing.assert_close(actual, solve_local_least_squares(a, b))
     torch.testing.assert_close(actual[1], torch.zeros_like(actual[1]))
     assert torch.autograd.gradcheck(lambda x: apply_local_matrix(operator, x), (b,))
+
+
+@pytest.mark.parametrize("side", ["owner", "neighbor"])
+def test_weno_batch_face_parity(side):
+    from tensorfvm.high_order_reconstruction import make_rectangular_mesh, WENOReconstructor
+    mesh = make_rectangular_mesh(4, 4)
+    solver = WENOReconstructor(mesh)
+    q = torch.randn(mesh.ncell, 4, dtype=torch.float64, generator=torch.Generator().manual_seed(21), requires_grad=True)
+    actual = solver.reconstruct_faces_vectorized(q, side)
+    expected = torch.stack([solver.reconstruct_face(q, f, side) for f in range(mesh.nface)])
+    torch.testing.assert_close(actual, expected)
+    ga, = torch.autograd.grad(actual.square().sum(), q, retain_graph=True)
+    ge, = torch.autograd.grad(expected.square().sum(), q)
+    torch.testing.assert_close(ga, ge)
+
+
+@pytest.mark.parametrize("reconstruction", ["muscl", "weno"])
+def test_euler_uniform_rhs(reconstruction):
+    from tensorfvm.high_order_reconstruction import make_rectangular_mesh, EulerSolver, uniform_flow
+    mesh = make_rectangular_mesh(4, 4)
+    solver = EulerSolver(mesh, reconstruction=reconstruction, limiter="none")
+    q = uniform_flow(ncell=mesh.ncell)
+    torch.testing.assert_close(solver.compute_rhs(q), torch.zeros_like(q), atol=1e-11, rtol=0)
