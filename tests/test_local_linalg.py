@@ -126,7 +126,7 @@ def test_euler_uniform_rhs(reconstruction):
     torch.testing.assert_close(solver.compute_rhs(q), torch.zeros_like(q), atol=1e-11, rtol=0)
 
 
-@pytest.mark.parametrize("scheme", ["roe", "ausm_plus"])
+@pytest.mark.parametrize("scheme", ["roe", "ausm_plus", "hllc"])
 def test_batch_flux_parity(scheme):
     from tensorfvm.high_order_reconstruction import make_rectangular_mesh, EulerSolver
     solver = EulerSolver(make_rectangular_mesh(2, 2), flux_scheme=scheme)
@@ -141,3 +141,15 @@ def test_batch_flux_parity(scheme):
     n = torch.stack((theta.cos(), theta.sin()), dim=1)
     expected = torch.stack([solver._compute_flux(l, r, normal) for l, r, normal in zip(left, right, n)])
     torch.testing.assert_close(solver._compute_flux_vectorized(left, right, n), expected)
+
+
+def test_hllc_supersonic_physical_flux():
+    from tensorfvm.high_order_reconstruction import hllc_flux, _euler_flux
+    n = torch.tensor([1., 0.], dtype=torch.float64)
+    for sign in (-1., 1.):
+        left = torch.tensor([1., sign*4., 0., 10.5], dtype=torch.float64, requires_grad=True)
+        right = torch.tensor([2., sign*8., 0., 21.], dtype=torch.float64, requires_grad=True)
+        flux = hllc_flux(left, right, n)
+        torch.testing.assert_close(flux, _euler_flux(left if sign > 0 else right, n))
+        gradients = torch.autograd.grad(flux.sum(), (left, right))
+        assert all(torch.isfinite(g).all() for g in gradients)
