@@ -9,6 +9,7 @@ from .convergence_diagnosis import ConvergenceMonitor, DiagnosisConfig
 import math
 import numpy as np
 import torch
+from .sparse_linalg import csr_from_scipy, sparse_apply
 from scipy import sparse
 from .body_fitted import BodyFittedSolver
 from .registry import capability
@@ -84,8 +85,8 @@ class SparseBodyFittedSolver(BodyFittedSolver):
         A=self._pressure_csr if pressure else self._matrix(diagonal,ao,an)
         if A is None:raise RuntimeError('pressure CSR not assembled')
         A.sort_indices();device=rhs.device;opts=dict(device=device,dtype=rhs.dtype)
-        M=torch.sparse_csr_tensor(torch.as_tensor(A.indptr,device=device),torch.as_tensor(A.indices,device=device),torch.as_tensor(A.data,**opts),size=A.shape,check_invariants=True)
-        mv=lambda q:torch.sparse.mm(M,q[:,None])[:,0]
+        M=csr_from_scipy(A, **opts)
+        mv=lambda q:sparse_apply(M,q)
         # Check the entire assembled operator against the production matrix-free
         # response for a deterministic vector on every pressure construction.
         if pressure:
@@ -103,13 +104,11 @@ class SparseBodyFittedSolver(BodyFittedSolver):
             for dx,dy in [(0,0),(1,0),(0,1),(1,1)]:
                 xj=x0+dx;yj=np.minimum(y0+dy,cy-1);weight=(wx if dx else 1-wx)*(wy if dy else 1-wy);valid=xj<cx;rows.append(np.arange(self.count)[valid]);cols.append((yj*cx+xj)[valid]);data.append(weight[valid])
             P=sparse.coo_matrix((np.concatenate(data),(np.concatenate(rows),np.concatenate(cols))),shape=(self.count,cx*cy)).tocsr();coarse=(P.T@A@P).toarray();clu,cpiv=torch.linalg.lu_factor(torch.as_tensor(coarse,**opts))
-            def csr(B):
-                B=B.tocsr();return torch.sparse_csr_tensor(torch.as_tensor(B.indptr,device=device),torch.as_tensor(B.indices,device=device),torch.as_tensor(B.data,**opts),size=B.shape)
-            prolong,restrict=csr(P),csr(P.T)
+            prolong,restrict=csr_from_scipy(P, **opts),csr_from_scipy(P.T, **opts)
             def line(q):return torch.linalg.lu_solve(lu,piv,q.reshape(ny,nx).T[:,:,None])[:,:,0].T.reshape(-1)
             def pre(q):
-                z=.7*line(q);res=q-mv(z);restricted=torch.sparse.mm(restrict,res[:,None])[:,0]
-                correction=torch.linalg.lu_solve(clu,cpiv,restricted[:,None])[:,0];z+=torch.sparse.mm(prolong,correction[:,None])[:,0]
+                z=.7*line(q);res=q-mv(z);restricted=sparse_apply(restrict,res)
+                correction=torch.linalg.lu_solve(clu,cpiv,restricted[:,None])[:,0];z+=sparse_apply(prolong,correction)
                 return z+.7*line(q-mv(z))
         else:
             dd=torch.as_tensor(A.diagonal(),**opts)
