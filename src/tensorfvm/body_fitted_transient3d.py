@@ -7,7 +7,7 @@ metrics. It deliberately does not inherit the Cartesian mask solver.
 from dataclasses import dataclass
 import numpy as np
 import torch
-from .local_linalg import least_squares_response
+from .local_linalg import least_squares_response, face_increment
 from scipy.sparse import coo_matrix
 from scipy.sparse.linalg import splu
 from .body_fitted3d import BodyFittedCylinderMesh3D
@@ -273,10 +273,10 @@ class BodyFittedTransient3D:
         delta[self.prescribed]=-velocity[self.owner[self.prescribed]];delta[self.prescribed,0]+=c.inlet_velocity
         delta[self.outlet]=0
         delta[self.slip]=0;delta[self.slip,1]=-velocity[self.owner[self.slip],1]
-        defect=delta-torch.einsum('fcj,fj->fc',gf,self.d)
+        defect=delta-face_increment(gf,self.d)
         gf+=defect[:,:,None]*self.d[:,None,:]/self.distance.square()[:,None,None]
         stress=mu[:,None,None]*(gf+gf.transpose(1,2)-2/3*torch.eye(3,dtype=torch.float64)[None]*gf.diagonal(dim1=1,dim2=2).sum(1)[:,None,None])
-        viscous=torch.einsum('fij,fj->fi',stress,self.area);viscous[self.outlet]=0
+        viscous=face_increment(stress,self.area);viscous[self.outlet]=0
         normal=self.area[self.slip]/self.area_mag[self.slip,None]
         viscous[self.slip]=normal*(viscous[self.slip]*normal).sum(1)[:,None]
         up=velocity[self.owner].clone();reverse=flux<0
