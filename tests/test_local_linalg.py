@@ -90,3 +90,14 @@ def test_muscl_stencil_cache():
     assert all(design.dtype == torch.float32 for _, _, design in solver._gradient_batches(q.float()))
     solver._build_stencil()
     assert solver._gradient_batches(q) is not batches
+
+
+def test_fixed_stencil_response():
+    from tensorfvm.local_linalg import fixed_stencil_response, apply_local_matrix, solve_local_least_squares
+    a = torch.tensor([[[1., 0.], [0., 1.], [1., 1.]], [[1., 0.], [2., 0.], [3., 0.]]], dtype=torch.float64)
+    b = torch.randn(2, 3, 4, dtype=torch.float64, requires_grad=True)
+    operator = fixed_stencil_response(a)
+    actual = apply_local_matrix(operator, b)
+    torch.testing.assert_close(actual, solve_local_least_squares(a, b))
+    torch.testing.assert_close(actual[1], torch.zeros_like(actual[1]))
+    assert torch.autograd.gradcheck(lambda x: apply_local_matrix(operator, x), (b,))
