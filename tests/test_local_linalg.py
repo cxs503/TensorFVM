@@ -153,3 +153,35 @@ def test_hllc_supersonic_physical_flux():
         torch.testing.assert_close(flux, _euler_flux(left if sign > 0 else right, n))
         gradients = torch.autograd.grad(flux.sum(), (left, right))
         assert all(torch.isfinite(g).all() for g in gradients)
+
+
+@pytest.mark.parametrize("limiter", ["venkatakrishnan", "barth_jespersen"])
+def test_limiter_scalar_reference(limiter):
+    from tensorfvm.high_order_reconstruction import make_rectangular_mesh, MUSCLReconstructor
+    mesh = make_rectangular_mesh(4, 3)
+    solver = MUSCLReconstructor(mesh, limiter=limiter)
+    gen = torch.Generator().manual_seed(37)
+    q = torch.randn(mesh.ncell, 4, generator=gen, dtype=torch.float64)
+    grad = torch.randn(mesh.ncell, 4, 2, generator=gen, dtype=torch.float64)
+    expected = grad.clone()
+    for c, neighbors in enumerate(solver.cell_neighbours):
+        if not neighbors:
+            continue
+        for v in range(q.shape[1]):
+            qc = float(q[c, v])
+            lo = float(q[neighbors, v].min())
+            hi = float(q[neighbors, v].max())
+            if limiter == "venkatakrishnan":
+                eps = 1e-6 * (hi-lo+1e-30)
+                pos = (hi-qc)**2 + 2*eps*(hi-qc)
+                neg = (lo-qc)**2 - 2*eps*(lo-qc)
+                phi = min(pos/(pos+eps**2+1e-30), neg/(neg+eps**2+1e-30))
+            else:
+                values = [qc] + [qc + float(grad[c,v] @ (mesh.cell_centers[n]-mesh.cell_centers[c])) for n in neighbors]
+                phi = 1.
+                if max(values) > hi:
+                    phi = min(phi, (hi-qc)/(max(values)-qc+1e-30))
+                if min(values) < lo:
+                    phi = min(phi, (lo-qc)/(min(values)-qc+1e-30))
+            expected[c,v] *= max(0., min(1., phi))
+    torch.testing.assert_close(solver._apply_limiter(q, grad), expected)
