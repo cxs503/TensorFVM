@@ -251,3 +251,31 @@ class CompatibleInitializationRestartTests(unittest.TestCase):
             self.assertEqual(ma.count,mb.count)
             for name in ('velocity','pressure','velocity_product'):
                 self.assertTrue(torch.equal(getattr(ma,name),getattr(mb,name)))
+
+
+class SharedCSRProjectionTests(unittest.TestCase):
+    def compare_backend(self, device):
+        options=dict(nx=32,ny=8,nz=4,mesh_type='body-fitted',time_step=.002)
+        baseline=BodyFittedTransient3D(Cylinder3DConfig(**options),
+            TransientSettings(initial_perturbation=0))
+        candidate=BodyFittedTransient3D(Cylinder3DConfig(**options,device=device),
+            TransientSettings(initial_perturbation=0,pressure_backend='csr_gmres'))
+        self.assertEqual(candidate.pressure_csr.device.type,device)
+        for _ in range(3):
+            baseline.step()
+            metrics=candidate.step()
+            self.assertLess(metrics['continuity'],1e-8)
+            self.assertLess(metrics['momentum_ledger'],1e-10)
+            self.assertLess(metrics['cfl'],1)
+            for field in ('velocity','pressure','flux'):
+                actual=getattr(candidate,field)
+                self.assertEqual(actual.device.type,device)
+                torch.testing.assert_close(actual.cpu(),getattr(baseline,field),
+                                           rtol=1e-7,atol=1e-8)
+
+    def test_cpu_csr_projection(self):
+        self.compare_backend('cpu')
+
+    @unittest.skipUnless(torch.cuda.is_available(),'real CUDA required')
+    def test_cuda_csr_projection(self):
+        self.compare_backend('cuda')
