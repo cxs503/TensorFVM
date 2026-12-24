@@ -102,20 +102,28 @@ def block_gmres(matrix, rhs, *, initial=None, restart=10, max_cycles=50,
             break
         r = pre(residual)
         q = orthogonal_block(r, r.norm())
-        basis, images = [], []
+        basis = []
+        qav = rhs.new_zeros((rhs.shape[0], 0))
+        rav = rhs.new_zeros((0, 0))
         base = x.clone()
         for _step in range(restart):
             if q.shape[1] == 0:
                 break
             basis.append(q)
             aq = pre(sparse_apply(matrix, q))
-            images.append(aq)
             v = torch.cat(basis, dim=1)
-            av = torch.cat(images, dim=1)
-            # Explicit projected least squares avoids assuming full block rank.
-            # QR reduces the projected solve to a small matrix; retain
-            # rank-aware pseudoinverse for singular projected operators.
-            qav, rav = torch.linalg.qr(av, mode="reduced")
+            # Incremental rank-revealing factorization of the operator images.
+            coeff = qav.T @ aq
+            remainder = aq - qav @ coeff
+            correction = qav.T @ remainder
+            coeff = coeff + correction
+            remainder = remainder - qav @ correction
+            new_q = orthogonal_block(remainder, aq.norm())
+            new_r = new_q.T @ remainder
+            top = torch.cat((rav, coeff), dim=1)
+            bottom = torch.cat((rhs.new_zeros((new_q.shape[1], rav.shape[1])), new_r), dim=1)
+            rav = torch.cat((top, bottom), dim=0)
+            qav = torch.cat((qav, new_q), dim=1)
             x = base + v @ (torch.linalg.pinv(rav) @ (qav.T @ r))
             if bool(((rhs-sparse_apply(matrix,x)).norm(dim=0) <= target).all()):
                 break
