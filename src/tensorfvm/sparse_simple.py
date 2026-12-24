@@ -105,14 +105,22 @@ class SparseBodyFittedSolver(BodyFittedSolver):
                 xj=x0+dx;yj=np.minimum(y0+dy,cy-1);weight=(wx if dx else 1-wx)*(wy if dy else 1-wy);valid=xj<cx;rows.append(np.arange(self.count)[valid]);cols.append((yj*cx+xj)[valid]);data.append(weight[valid])
             P=sparse.coo_matrix((np.concatenate(data),(np.concatenate(rows),np.concatenate(cols))),shape=(self.count,cx*cy)).tocsr();coarse=(P.T@A@P).toarray();clu,cpiv=torch.linalg.lu_factor(torch.as_tensor(coarse,**opts))
             prolong,restrict=csr_from_scipy(P, **opts),csr_from_scipy(P.T, **opts)
-            def line(q):return torch.linalg.lu_solve(lu,piv,q.reshape(ny,nx).T[:,:,None])[:,:,0].T.reshape(-1)
+            def line(q):
+                vector = q.ndim == 1
+                fields = q[:, None] if vector else q
+                solved = torch.linalg.lu_solve(lu, piv, fields.reshape(ny,nx,-1).transpose(0,1))
+                result = solved.transpose(0,1).reshape(self.count,-1)
+                return result[:,0] if vector else result
             def pre(q):
                 z=.7*line(q);res=q-mv(z);restricted=sparse_apply(restrict,res)
-                correction=torch.linalg.lu_solve(clu,cpiv,restricted[:,None])[:,0];z+=sparse_apply(prolong,correction)
+                vector = restricted.ndim == 1
+                correction=torch.linalg.lu_solve(clu,cpiv,restricted[:,None] if vector else restricted)
+                if vector:correction=correction[:,0]
+                z=z+sparse_apply(prolong,correction)
                 return z+.7*line(q-mv(z))
         else:
             dd=torch.as_tensor(A.diagonal(),**opts)
-            pre=lambda q:q/dd
+            pre=lambda q:q/dd if q.ndim==1 else q/dd[:,None]
         x=initial.clone();bn=float(torch.linalg.vector_norm(rhs));force_scale=max(self.config.density*self.config.inlet_velocity**2*self.config.residual_length,self.config.viscosity*self.config.inlet_velocity);floor=1e-12*min(1.,512/self.count) if pressure else 1e-12;target=max(floor,min(bn*1e-11,self.config.tolerance*force_scale/(10*math.sqrt(self.count))));iterations=0;restart=32;diag=ConvergenceMonitor(DiagnosisConfig(tolerance=target,max_iter=None))
         # Restarted left-preconditioned GMRES; identical operations on CPU/CUDA.
         for cycle in range(80):
