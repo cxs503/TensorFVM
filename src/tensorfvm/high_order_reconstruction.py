@@ -334,11 +334,11 @@ class WENOReconstructor:
         result = q[c0] + face_increment(gradient, displacement)[0]
         return result
 
-    def _smoothness_indicator(self, q: torch.Tensor, stencil: List[int]) -> float:
+    def _smoothness_indicator(self, q: torch.Tensor, stencil: List[int]) -> torch.Tensor:
         if len(stencil) < 2:
-            return 1e-6
+            return q.new_tensor(1e-6)
         vals = q[stencil, 0]
-        return float(torch.var(vals).item()) + 1e-10
+        return torch.var(vals) + 1e-10
 
     def reconstruct_face(self, q: torch.Tensor, face_idx: int,
                          side: str = "owner") -> torch.Tensor:
@@ -356,12 +356,12 @@ class WENOReconstructor:
         nvar = q.shape[1]
         n_stencils = len(stencils)
 
-        q_stencil = torch.zeros(n_stencils, nvar, dtype=q.dtype, device=q.device)
-        beta = torch.zeros(n_stencils, dtype=q.dtype, device=q.device)
-
-        for s, stencil in enumerate(stencils):
-            q_stencil[s] = self._lsq_reconstruct_stencil(q, stencil, target)
-            beta[s] = self._smoothness_indicator(q, stencil)
+        q_stencil = torch.stack([
+            self._lsq_reconstruct_stencil(q, stencil, target)
+            for stencil in stencils
+        ])
+        beta = torch.stack([self._smoothness_indicator(q, stencil)
+                            for stencil in stencils])
 
         gamma = torch.ones(n_stencils, dtype=q.dtype, device=q.device) / n_stencils
         epsilon = 1e-6
