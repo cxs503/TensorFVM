@@ -24,7 +24,8 @@ from typing import Callable, Dict, List, Optional, Tuple
 
 import numpy as np
 import torch
-from .local_linalg import face_increment, solve_local_least_squares
+from .local_linalg import (face_increment, solve_local_least_squares,
+                           fixed_stencil_response, apply_local_matrix)
 
 
 # ---------------------------------------------------------------------------
@@ -199,7 +200,7 @@ class MUSCLReconstructor:
                                          dtype=torch.long, device=q.device)
                 design = torch.as_tensor(np.array([self.cell_neigh_deltas[c] for c in cells]),
                                          dtype=q.dtype, device=q.device)
-                batches.append((ids, neighbors, design))
+                batches.append((ids, neighbors, fixed_stencil_response(design)))
             self._gradient_batch_cache[key] = batches
         return self._gradient_batch_cache[key]
 
@@ -209,9 +210,9 @@ class MUSCLReconstructor:
         nvar = q.shape[1]
         grad = torch.zeros(ncell, nvar, 2, dtype=q.dtype, device=q.device)
 
-        for ids, neighbors, design in self._gradient_batches(q):
+        for ids, neighbors, operator in self._gradient_batches(q):
             differences = q[neighbors] - q[ids, None, :]
-            response = solve_local_least_squares(design, differences)
+            response = apply_local_matrix(operator, differences)
             grad[ids] = response.transpose(1, 2)
 
         if self.limiter == "none":
