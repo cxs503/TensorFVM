@@ -31,3 +31,11 @@ def solve_local_least_squares(design: torch.Tensor, differences: torch.Tensor) -
     safe = torch.where(valid[:, None, None], normal, eye)
     rhs = torch.where(valid[:, None, None], rhs, torch.zeros_like(rhs))
     return torch.linalg.solve(safe, rhs)
+
+
+def fixed_stencil_response(design: torch.Tensor) -> torch.Tensor:
+    """Precompute (A^T A)^-1 A^T for fixed geometry; singular stencils yield zero."""
+    return solve_local_least_squares(
+        design, torch.eye(design.shape[1], dtype=design.dtype,
+                          device=design.device).expand(design.shape[0], -1, -1)
+    )
