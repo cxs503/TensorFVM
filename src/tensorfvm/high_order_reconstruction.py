@@ -171,6 +171,7 @@ class MUSCLReconstructor:
     def _build_stencil(self):
         mesh = self.mesh
         ncell = mesh.ncell
+        self._gradient_batch_cache = {}
         self.cell_neighbours: List[List[int]] = [[] for _ in range(ncell)]
         self.cell_neigh_deltas: List[List[np.ndarray]] = [[] for _ in range(ncell)]
         for f in range(mesh.nface):
@@ -184,22 +185,31 @@ class MUSCLReconstructor:
                 self.cell_neigh_deltas[n].append(
                     (mesh.cell_centers[o] - mesh.cell_centers[n]).numpy())
 
+    def _gradient_batches(self, q):
+        key = (q.device, q.dtype)
+        if key not in self._gradient_batch_cache:
+            groups = {}
+            for c, neighbors in enumerate(self.cell_neighbours):
+                if len(neighbors) >= 2:
+                    groups.setdefault(len(neighbors), []).append(c)
+            batches = []
+            for cells in groups.values():
+                ids = torch.tensor(cells, dtype=torch.long, device=q.device)
+                neighbors = torch.tensor([self.cell_neighbours[c] for c in cells],
+                                         dtype=torch.long, device=q.device)
+                design = torch.as_tensor(np.array([self.cell_neigh_deltas[c] for c in cells]),
+                                         dtype=q.dtype, device=q.device)
+                batches.append((ids, neighbors, design))
+            self._gradient_batch_cache[key] = batches
+        return self._gradient_batch_cache[key]
+
     def compute_gradients(self, q: torch.Tensor) -> torch.Tensor:
         mesh = self.mesh
         ncell = mesh.ncell
         nvar = q.shape[1]
         grad = torch.zeros(ncell, nvar, 2, dtype=q.dtype, device=q.device)
 
-        groups = {}
-        for c, neighbors in enumerate(self.cell_neighbours):
-            if len(neighbors) >= 2:
-                groups.setdefault(len(neighbors), []).append(c)
-        for cells in groups.values():
-            ids = torch.tensor(cells, dtype=torch.long, device=q.device)
-            neighbors = torch.tensor([self.cell_neighbours[c] for c in cells],
-                                     dtype=torch.long, device=q.device)
-            design = torch.as_tensor(np.array([self.cell_neigh_deltas[c] for c in cells]),
-                                     dtype=q.dtype, device=q.device)
+        for ids, neighbors, design in self._gradient_batches(q):
             differences = q[neighbors] - q[ids, None, :]
             response = solve_local_least_squares(design, differences)
             grad[ids] = response.transpose(1, 2)
