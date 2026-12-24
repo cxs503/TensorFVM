@@ -47,3 +47,18 @@ def test_singular_stencil_and_gradient():
     result.sum().backward()
     torch.testing.assert_close(b.grad[0], torch.ones_like(b[0]))
     torch.testing.assert_close(b.grad[1], torch.zeros_like(b[1]))
+
+
+def test_weno_local_affine_reconstruction():
+    from tensorfvm.high_order_reconstruction import make_rectangular_mesh, WENOReconstructor
+    mesh = make_rectangular_mesh(3, 3)
+    solver = WENOReconstructor(mesh, order=3)
+    centers = mesh.cell_centers
+    coeff = torch.tensor([[2., -3.], [1., 4.]], dtype=centers.dtype)
+    q = (centers @ coeff.T + 2.).requires_grad_()
+    stencil = [0, 1, 2]
+    assert torch.linalg.matrix_rank(centers[stencil[1:]] - centers[0]) == 2
+    target = centers[0] + centers.new_tensor([.02, .03])
+    actual = solver._lsq_reconstruct_stencil(q, stencil, target)
+    torch.testing.assert_close(actual, target @ coeff.T + 2.)
+    assert torch.autograd.gradcheck(lambda values: solver._lsq_reconstruct_stencil(values, stencil, target), (q,))
