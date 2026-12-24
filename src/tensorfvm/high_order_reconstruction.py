@@ -173,6 +173,7 @@ class MUSCLReconstructor:
         mesh = self.mesh
         ncell = mesh.ncell
         self._gradient_batch_cache = {}
+        self._limiter_batch_cache = {}
         self.cell_neighbours: List[List[int]] = [[] for _ in range(ncell)]
         self.cell_neigh_deltas: List[List[np.ndarray]] = [[] for _ in range(ncell)]
         for f in range(mesh.nface):
@@ -219,16 +220,27 @@ class MUSCLReconstructor:
             return grad
         return self._apply_limiter(q, grad)
 
+    def _limiter_batches(self, q):
+        key = (q.device, q.dtype)
+        if key not in self._limiter_batch_cache:
+            groups = {}
+            for c, neighbors in enumerate(self.cell_neighbours):
+                if neighbors:
+                    groups.setdefault(len(neighbors), []).append(c)
+            batches = []
+            for cells in groups.values():
+                ids = torch.tensor(cells, dtype=torch.long, device=q.device)
+                neighbors = torch.tensor([self.cell_neighbours[c] for c in cells],
+                                         dtype=torch.long, device=q.device)
+                dr = torch.as_tensor(np.array([self.cell_neigh_deltas[c] for c in cells]),
+                                     dtype=q.dtype, device=q.device)
+                batches.append((ids, neighbors, dr))
+            self._limiter_batch_cache[key] = batches
+        return self._limiter_batch_cache[key]
+
     def _apply_limiter(self, q: torch.Tensor, grad: torch.Tensor) -> torch.Tensor:
         limited = grad.clone()
-        groups = {}
-        for c, neighbors in enumerate(self.cell_neighbours):
-            if neighbors:
-                groups.setdefault(len(neighbors), []).append(c)
-        for cells in groups.values():
-            ids = torch.tensor(cells, dtype=torch.long, device=q.device)
-            neighbors = torch.tensor([self.cell_neighbours[c] for c in cells],
-                                     dtype=torch.long, device=q.device)
+        for ids, neighbors, dr in self._limiter_batches(q):
             qc = q[ids]
             qmin = q[neighbors].amin(dim=1)
             qmax = q[neighbors].amax(dim=1)
@@ -240,8 +252,6 @@ class MUSCLReconstructor:
                 phi = torch.minimum(pos / (pos + eps.square() + 1e-30),
                                     neg / (neg + eps.square() + 1e-30))
             elif self.limiter == "barth_jespersen":
-                dr = torch.as_tensor(np.array([self.cell_neigh_deltas[c] for c in cells]),
-                                     dtype=q.dtype, device=q.device)
                 delta = apply_local_matrix(dr, grad[ids].transpose(1, 2))
                 reconstructed = qc[:, None, :] + delta
                 upper = torch.maximum(reconstructed.amax(dim=1), qc)
