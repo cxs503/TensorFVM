@@ -76,3 +76,17 @@ def test_weno_face_nonlinear_weights_gradcheck():
         assert torch.linalg.matrix_rank(mesh.cell_centers[stencil[1:]] - mesh.cell_centers[owner]) == 2
     q = torch.randn(mesh.ncell, 2, generator=torch.Generator().manual_seed(123), dtype=torch.float64, requires_grad=True)
     assert torch.autograd.gradcheck(lambda values: solver.reconstruct_face(values, face), (q,))
+
+
+def test_muscl_stencil_cache():
+    from tensorfvm.high_order_reconstruction import make_rectangular_mesh, MUSCLReconstructor
+    solver = MUSCLReconstructor(make_rectangular_mesh(3, 4), limiter="none")
+    q = solver.mesh.cell_centers.clone()
+    first = solver.compute_gradients(q)
+    batches = solver._gradient_batches(q)
+    assert solver._gradient_batches(q + 1) is batches
+    torch.testing.assert_close(solver.compute_gradients(2*q), 2*first)
+    assert solver._gradient_batches(q.float()) is not batches
+    assert all(design.dtype == torch.float32 for _, _, design in solver._gradient_batches(q.float()))
+    solver._build_stencil()
+    assert solver._gradient_batches(q) is not batches
