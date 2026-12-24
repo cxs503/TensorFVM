@@ -303,6 +303,7 @@ class WENOReconstructor:
         self._build_stencils()
 
     def _build_stencils(self):
+        self._face_batch_cache = {}
         mesh = self.mesh
         ncell = mesh.ncell
         n_stencils = 3 if self.order == 3 else 5
@@ -390,31 +391,45 @@ class WENOReconstructor:
 
         return (omega[:, None] * q_stencil).sum(dim=0)
 
+    def _face_batches(self, q, side):
+        key = (q.device, q.dtype, side)
+        if key not in self._face_batch_cache:
+            mesh = self.mesh
+            cells = mesh.owner if side == "owner" else torch.where(mesh.interior, mesh.neighbor, mesh.owner)
+            centers = mesh.cell_centers.to(q)
+            targets = mesh.face_centers.to(q)
+            groups = {}
+            for face, cell in enumerate(cells.tolist()):
+                for stencil in self.stencils[cell]:
+                    groups.setdefault(len(stencil), []).append((face, stencil))
+            batches = []
+            for size, entries in groups.items():
+                faces = torch.tensor([f for f, _ in entries], device=q.device)
+                indices = torch.tensor([st for _, st in entries], device=q.device)
+                base = indices[:, 0]
+                operator = None
+                if size > 1:
+                    design = centers[indices[:, 1:]] - centers[base, None]
+                    response = fixed_stencil_response(design)
+                    operator = apply_local_matrix((targets[faces] - centers[base]).unsqueeze(1), response)
+                batches.append((size, faces, indices, operator))
+            self._face_batch_cache[key] = (cells.to(q.device), batches)
+        return self._face_batch_cache[key]
+
     def reconstruct_faces_vectorized(self, q, side="owner"):
-        """Vectorized WENO reconstruction for all faces."""
+        """Batched WENO on fixed geometry."""
         mesh = self.mesh
-        cells = mesh.owner if side == "owner" else torch.where(mesh.interior, mesh.neighbor, mesh.owner)
-        centers = mesh.cell_centers.to(q)
-        targets = mesh.face_centers.to(q)
-        groups = {}
-        for face, cell in enumerate(cells.tolist()):
-            for stencil in self.stencils[cell]:
-                groups.setdefault(len(stencil), []).append((face, stencil))
+        cells, batches = self._face_batches(q, side)
         numerator = q.new_zeros((mesh.nface, q.shape[1]))
         denominator = q.new_zeros(mesh.nface)
-        for size, entries in groups.items():
-            faces = torch.tensor([f for f, _ in entries], device=q.device)
-            indices = torch.tensor([st for _, st in entries], device=q.device)
-            base = indices[:, 0]
+        for size, faces, indices, operator in batches:
             values = q[indices]
             if size == 1:
                 reconstructed = values[:, 0]
-                beta = q.new_full((len(entries),), 1e-6)
+                beta = q.new_full((faces.numel(),), 1e-6)
             else:
-                design = centers[indices[:, 1:]] - centers[base, None]
                 differences = values[:, 1:] - values[:, :1]
-                gradient = solve_local_least_squares(design, differences).transpose(1, 2)
-                reconstructed = values[:, 0] + face_increment(gradient, targets[faces] - centers[base])
+                reconstructed = values[:, 0] + apply_local_matrix(operator, differences).squeeze(1)
                 beta = values[:, :, 0].var(dim=1) + 1e-10
             weight = (beta + 1e-6).pow(-2)
             numerator = numerator.index_add(0, faces, weight[:, None] * reconstructed)
