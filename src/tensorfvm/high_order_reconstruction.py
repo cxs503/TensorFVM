@@ -504,33 +504,31 @@ def hllc_flux(UL, UR, n, gamma: float = 1.4):
     cL = torch.sqrt(gamma * pL / rhoL)
     cR = torch.sqrt(gamma * pR / rhoR)
 
-    S_L = min(unL - cL, unR - cR)
-    S_R = max(unL + cL, unR + cR)
-
+    S_L = torch.minimum(unL - cL, unR - cR)
+    S_R = torch.maximum(unL + cL, unR + cR)
     FL = _euler_flux(UL, n, gamma)
     FR = _euler_flux(UR, n, gamma)
-
-    if S_L >= 0:
-        return FL
-    if S_R <= 0:
-        return FR
-
-    # Rankine-Hugoniot mass and normal momentum jump conditions.
+    active = (S_L < 0) & (S_R > 0)
     aL = rhoL * (S_L - unL)
     aR = rhoR * (S_R - unR)
-    S_star = (pR - pL + aL * unL - aR * unR) / (aL - aR)
-
-    if S_star >= 0:
-        U, F, rho, u, v, p, un, S = UL, FL, rhoL, uL, vL, pL, unL, S_L
-    else:
-        U, F, rho, u, v, p, un, S = UR, FR, rhoR, uR, vR, pR, unR, S_R
-    rho_star = rho * (S - un) / (S - S_star)
+    denom = torch.where(active, aL - aR, torch.ones_like(aL))
+    S_star = (pR - pL + aL * unL - aR * unR) / denom
+    left = S_star >= 0
+    U = torch.where(left, UL, UR)
+    F = torch.where(left, FL, FR)
+    rho, u, v, p, un, S = (
+        torch.where(left, l, r) for l, r in
+        ((rhoL, rhoR), (uL, uR), (vL, vR), (pL, pR),
+         (unL, unR), (S_L, S_R))
+    denom_star = torch.where(active, S - S_star, torch.ones_like(S))
+    rho_star = rho * (S - un) / denom_star
     u_star = u + (S_star - un) * n[0]
     v_star = v + (S_star - un) * n[1]
     p_star = p + rho * (S - un) * (S_star - un)
-    E_star = ((S - un) * U[3] - p * un + p_star * S_star) / (S - S_star)
+    E_star = ((S - un) * U[3] - p * un + p_star * S_star) / denom_star
     U_star = torch.stack([rho_star, rho_star * u_star, rho_star * v_star, E_star])
-    return F + S * (U_star - U)
+    middle = F + S * (U_star - U)
+    return torch.where(S_L >= 0, FL, torch.where(S_R <= 0, FR, middle))
 
 
 def ausm_plus_flux(UL, UR, n, gamma: float = 1.4):
@@ -695,11 +693,7 @@ class EulerSolver:
             return roe_flux(qL.T, qR.T, n.T, self.gamma).T
         if self.flux_scheme == "ausm_plus":
             return ausm_plus_flux(qL.T, qR.T, n.T, self.gamma).T
-        nface = qL.shape[0]
-        F = torch.zeros_like(qL)
-        for f in range(nface):
-            F[f] = self._compute_flux(qL[f], qR[f], n[f])
-        return F
+        return hllc_flux(qL.T, qR.T, n.T, self.gamma).T
 
     def step(self, q, dt=None, cfl: float = 0.5):
         if dt is None:
