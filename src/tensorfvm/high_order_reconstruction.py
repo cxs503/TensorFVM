@@ -547,40 +547,21 @@ def ausm_plus_flux(UL, UR, n, gamma: float = 1.4):
     ML = unL / (c_hat + 1e-30)
     MR = unR / (c_hat + 1e-30)
 
-    if abs(ML) <= 1:
-        M_plus = 0.25 * (ML + 1)**2
-    else:
-        M_plus = 0.5 * (ML + abs(ML))
-
-    if abs(MR) <= 1:
-        M_minus = -0.25 * (MR - 1)**2
-    else:
-        M_minus = 0.5 * (MR - abs(MR))
-
+    M_plus = torch.where(abs(ML) <= 1, 0.25 * (ML + 1)**2,
+                         0.5 * (ML + abs(ML)))
+    M_minus = torch.where(abs(MR) <= 1, -0.25 * (MR - 1)**2,
+                          0.5 * (MR - abs(MR)))
     M_hat = M_plus + M_minus
-
-    if abs(ML) <= 1:
-        p_plus = 0.25 * pL * (ML + 1)**2 * (2 - ML)
-    else:
-        p_plus = pL * 0.5 * (1 + torch.sign(ML))
-
-    if abs(MR) <= 1:
-        p_minus = 0.25 * pR * (MR - 1)**2 * (2 + MR)
-    else:
-        p_minus = pR * 0.5 * (1 - torch.sign(MR))
-
+    p_plus = torch.where(abs(ML) <= 1, 0.25 * pL * (ML + 1)**2 * (2 - ML),
+                         pL * 0.5 * (1 + torch.sign(ML)))
+    p_minus = torch.where(abs(MR) <= 1, 0.25 * pR * (MR - 1)**2 * (2 + MR),
+                          pR * 0.5 * (1 - torch.sign(MR)))
     p_hat = p_plus + p_minus
-
-    if M_hat >= 0:
-        mdot = c_hat * M_hat * rhoL
-        u_conv = uL
-        v_conv = vL
-        H_conv = (UL[3] + pL) / rhoL
-    else:
-        mdot = c_hat * M_hat * rhoR
-        u_conv = uR
-        v_conv = vR
-        H_conv = (UR[3] + pR) / rhoR
+    left = M_hat >= 0
+    mdot = c_hat * M_hat * torch.where(left, rhoL, rhoR)
+    u_conv = torch.where(left, uL, uR)
+    v_conv = torch.where(left, vL, vR)
+    H_conv = torch.where(left, (UL[3] + pL) / rhoL, (UR[3] + pR) / rhoR)
 
     F = torch.stack([
         mdot,
@@ -710,6 +691,10 @@ class EulerSolver:
 
     def _compute_flux_vectorized(self, qL, qR, n):
         """Vectorized flux computation over all faces."""
+        if self.flux_scheme == "roe":
+            return roe_flux(qL.T, qR.T, n.T, self.gamma).T
+        if self.flux_scheme == "ausm_plus":
+            return ausm_plus_flux(qL.T, qR.T, n.T, self.gamma).T
         nface = qL.shape[0]
         F = torch.zeros_like(qL)
         for f in range(nface):
