@@ -325,27 +325,13 @@ class WENOReconstructor:
         if npts < 2:
             return q[c0]
 
-        A_rows = []
-        b_rows = [[] for _ in range(nvar)]
-        for i in range(1, npts):
-            ci = stencil[i]
-            dr = self.mesh.cell_centers[ci] - xc
-            A_rows.append(dr.numpy())
-            for v in range(nvar):
-                b_rows[v].append((q[ci, v] - q[c0, v]).item())
-
-        A = torch.tensor(np.array(A_rows), dtype=q.dtype, device=q.device)
-        ATA = A.T @ A
-        result = torch.zeros(nvar, dtype=q.dtype, device=q.device)
-        for v in range(nvar):
-            b = torch.tensor(b_rows[v], dtype=q.dtype, device=q.device)
-            ATb = A.T @ b
-            try:
-                g = torch.linalg.solve(ATA, ATb)
-            except RuntimeError:
-                g = torch.zeros(2, dtype=q.dtype, device=q.device)
-            dr_target = target - xc
-            result[v] = q[c0, v] + torch.dot(g, dr_target)
+        indices = torch.as_tensor(stencil[1:], dtype=torch.long, device=q.device)
+        centers = self.mesh.cell_centers.to(device=q.device, dtype=q.dtype)
+        design = (centers[indices] - centers[c0]).unsqueeze(0)
+        differences = (q[indices] - q[c0]).unsqueeze(0)
+        gradient = solve_local_least_squares(design, differences).transpose(1, 2)
+        displacement = (target.to(q) - centers[c0]).unsqueeze(0)
+        result = q[c0] + face_increment(gradient, displacement)[0]
         return result
 
     def _smoothness_indicator(self, q: torch.Tensor, stencil: List[int]) -> float:
