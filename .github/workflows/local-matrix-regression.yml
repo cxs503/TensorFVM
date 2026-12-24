@@ -5,6 +5,7 @@ on:
       - 'src/tensorfvm/**'
       - 'tests/test_local_linalg.py'
       - 'tests/test_sparse_linalg.py'
+      - 'tests/test_sparse_simple.py'
       - '.github/workflows/local-matrix-regression.yml'
   workflow_dispatch:
 permissions:
@@ -21,3 +22,5 @@ jobs:
       - run: python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
       - run: python -m pip install -e . pytest scipy
       - run: python -m pytest -ra -q tests/test_local_linalg.py tests/test_sparse_linalg.py
+
+      - run: python -m pytest -ra -q tests/test_sparse_simple.py -k block_momentum_production_step
