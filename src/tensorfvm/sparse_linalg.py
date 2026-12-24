@@ -72,3 +72,55 @@ def batched_gmres(matrix, rhs, *, initial=None, restart=20, max_cycles=50,
     if not bool(torch.isfinite(x).all() and (residual <= target).all()):
         raise RuntimeError("Batched GMRES failed true residual gate")
     return x, residual
+
+
+@torch.no_grad()
+def block_gmres(matrix, rhs, *, initial=None, restart=10, max_cycles=50,
+                rtol=1e-9, atol=1e-12, preconditioner=None):
+    """Restarted block GMRES with rank-adaptive orthogonal block expansion.
+
+    Minimize the left-preconditioned residual over a shared block Krylov
+    space; acceptance always uses each column's unpreconditioned residual.
+    """
+    if rhs.ndim != 2 or matrix.shape != (rhs.shape[0], rhs.shape[0]):
+        raise ValueError("Expected square CSR and matrix RHS")
+    if restart < 1 or max_cycles < 1 or rtol < 0 or atol < 0:
+        raise ValueError("Invalid solver controls")
+    pre = preconditioner if preconditioner is not None else lambda x: x
+    x = torch.zeros_like(rhs) if initial is None else initial.clone()
+    target = torch.maximum(rhs.norm(dim=0)*rtol, rhs.new_full((rhs.shape[1],), atol))
+    eps = torch.finfo(rhs.dtype).eps
+
+    def orthogonal_block(w, scale):
+        u, s, _ = torch.linalg.svd(w, full_matrices=False)
+        keep = s > eps * max(w.shape) * scale
+        return u[:, keep]
+
+    for _ in range(max_cycles):
+        residual = rhs - sparse_apply(matrix, x)
+        if bool((residual.norm(dim=0) <= target).all()):
+            break
+        r = pre(residual)
+        q = orthogonal_block(r, r.norm())
+        basis, images = [], []
+        base = x.clone()
+        for _step in range(restart):
+            if q.shape[1] == 0:
+                break
+            basis.append(q)
+            aq = pre(sparse_apply(matrix, q))
+            images.append(aq)
+            v = torch.cat(basis, dim=1)
+            av = torch.cat(images, dim=1)
+            # Explicit projected least squares avoids assuming full block rank.
+            x = base + v @ (torch.linalg.pinv(av) @ r)
+            if bool(((rhs-sparse_apply(matrix,x)).norm(dim=0) <= target).all()):
+                break
+            w = aq
+            for _pass in range(2):
+                w = w - v @ (v.T @ w)
+            q = orthogonal_block(w, aq.norm())
+    residual = (rhs-sparse_apply(matrix,x)).norm(dim=0)
+    if not bool(torch.isfinite(x).all() and (residual <= target).all()):
+        raise RuntimeError("Block GMRES failed true residual gate")
+    return x, residual
