@@ -35,7 +35,7 @@ def solve_local_least_squares(design: torch.Tensor, differences: torch.Tensor) -
 
 def fixed_stencil_response(design: torch.Tensor) -> torch.Tensor:
     """Precompute (A^T A)^-1 A^T for fixed geometry; singular stencils yield zero."""
-    return solve_local_least_squares(
-        design, torch.eye(design.shape[1], dtype=design.dtype,
-                          device=design.device).expand(design.shape[0], -1, -1)
-    )
+    at = design.transpose(1, 2)
+    normal = apply_local_matrix(at, design)
+    response, info = torch.linalg.solve_ex(normal, at)
+    return torch.where((info == 0)[:, None, None], response, torch.zeros_like(response))
