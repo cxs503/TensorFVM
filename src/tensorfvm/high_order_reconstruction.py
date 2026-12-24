@@ -24,7 +24,7 @@ from typing import Callable, Dict, List, Optional, Tuple
 
 import numpy as np
 import torch
-from .local_linalg import face_increment
+from .local_linalg import face_increment, solve_local_least_squares
 
 
 # ---------------------------------------------------------------------------
@@ -190,21 +190,19 @@ class MUSCLReconstructor:
         nvar = q.shape[1]
         grad = torch.zeros(ncell, nvar, 2, dtype=q.dtype, device=q.device)
 
-        for c in range(ncell):
-            neigh = self.cell_neighbours[c]
-            if len(neigh) < 2:
-                continue
-            deltas = np.array(self.cell_neigh_deltas[c])
-            A = torch.tensor(deltas, dtype=q.dtype, device=q.device)
-            for v in range(nvar):
-                dq = q[neigh, v] - q[c, v]
-                ATA = A.T @ A
-                ATdq = A.T @ dq
-                try:
-                    g = torch.linalg.solve(ATA, ATdq)
-                except RuntimeError:
-                    g = torch.zeros(2, dtype=q.dtype, device=q.device)
-                grad[c, v] = g
+        groups = {}
+        for c, neighbors in enumerate(self.cell_neighbours):
+            if len(neighbors) >= 2:
+                groups.setdefault(len(neighbors), []).append(c)
+        for cells in groups.values():
+            ids = torch.tensor(cells, dtype=torch.long, device=q.device)
+            neighbors = torch.tensor([self.cell_neighbours[c] for c in cells],
+                                     dtype=torch.long, device=q.device)
+            design = torch.as_tensor(np.array([self.cell_neigh_deltas[c] for c in cells]),
+                                     dtype=q.dtype, device=q.device)
+            differences = q[neighbors] - q[ids, None, :]
+            response = solve_local_least_squares(design, differences)
+            grad[ids] = response.transpose(1, 2)
 
         if self.limiter == "none":
             return grad
