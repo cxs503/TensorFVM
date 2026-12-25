@@ -364,7 +364,8 @@ class WENOReconstructor:
     def reconstruct_face(self, q: torch.Tensor, face_idx: int,
                          side: str = "owner") -> torch.Tensor:
         mesh = self.mesh
-        if side == "owner":
+        # Boundary faces have no neighbor. Use the owner's stencil as in _face_batches.
+        if side == "owner" or not bool(mesh.interior[face_idx]):
             c = int(mesh.owner[face_idx])
         else:
             c = int(mesh.neighbor[face_idx])
@@ -543,7 +544,7 @@ def hllc_flux(UL, UR, n, gamma: float = 1.4):
     rho, u, v, p, un, S = (
         torch.where(left, l, r) for l, r in
         ((rhoL, rhoR), (uL, uR), (vL, vR), (pL, pR),
-         (unL, unR), (S_L, S_R))
+         (unL, unR), (S_L, S_R)))
     denom_star = torch.where(active, S - S_star, torch.ones_like(S))
     rho_star = rho * (S - un) / denom_star
     u_star = u + (S_star - un) * n[0]
