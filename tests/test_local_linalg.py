@@ -117,6 +117,20 @@ def test_weno_batch_face_parity(side):
     torch.testing.assert_close(ga, ge)
 
 
+@pytest.mark.parametrize("order", [3, 5])
+def test_weno_boundary_neighbor_does_not_wrap_to_last_cell(order):
+    from tensorfvm.high_order_reconstruction import make_rectangular_mesh, WENOReconstructor
+    mesh = make_rectangular_mesh(4, 4)
+    solver = WENOReconstructor(mesh, order=order)
+    face = int(torch.where(mesh.boundary & (mesh.owner == 0))[0][0])
+    assert mesh.neighbor[face] == -1
+    # The local field is constant. Only the distant cell at the opposite corner differs.
+    q = torch.ones(mesh.ncell, 1, dtype=torch.float64)
+    q[-1] = 17.0
+    torch.testing.assert_close(solver.reconstruct_face(q, face, "neighbor"), q[0])
+    torch.testing.assert_close(solver.reconstruct_faces_vectorized(q, "neighbor")[face], q[0])
+
+
 @pytest.mark.parametrize("reconstruction", ["muscl", "weno"])
 def test_euler_uniform_rhs(reconstruction):
     from tensorfvm.high_order_reconstruction import make_rectangular_mesh, EulerSolver, uniform_flow
