@@ -1,0 +1,222 @@
+{
+  "independent": {
+    "model": "rt0_capillary",
+    "cells_per_diameter": 16,
+    "duration_s": 3.0,
+    "density_unit_kg_m3": 1000.0,
+    "si_steps": 3021,
+    "converted_steps": 3021,
+    "first_different_accepted_clock": 7,
+    "peak_equal_index_clock_skew_s": 4.4135477427431624e-05,
+    "final_fraction_difference": 0.016838017622054724,
+    "final_velocity_difference_m_s": 0.007188944673165845,
+    "final_pressure_difference_Pa": 7.44824206974809,
+    "transport_reconstruction": "lvira_l1",
+    "pressure_gauge": {
+      "offset_Pa": 3.128226844228976e-14,
+      "rms_Pa": 0.5744012015606212,
+      "mean_free_rms_Pa": 0.5744012015606212,
+      "mean_free_max_Pa": 7.4482420697481215,
+      "x_jump_max_Pa": 11.422065904000078,
+      "y_jump_max_Pa": 10.642065163550797,
+      "gradient_component_max_Pa_m": 365.5061089280025
+    },
+    "canonical_material_units": true,
+    "face_curvature": "height_circular_resolved_extension",
+    "length_unit_m": 0.5,
+    "velocity_unit_m_s": 0.7,
+    "converted_endpoint_time_s": 3.0
+  },
+  "shared": {
+    "complementary_split_flux": false,
+    "stable_step_fraction": 1.0,
+    "steps": 3021,
+    "converted_limited_steps": 1390,
+    "maximum_clock_error_s": 1.021405182655144e-14,
+    "maximum_step_ratio": 1.0,
+    "samples": [
+      {
+        "time_s": 0.25022614334911153,
+        "pressure": {
+          "offset_Pa": -1.3061145047454925e-13,
+          "rms_Pa": 9.68630740115815e-09,
+          "mean_free_rms_Pa": 9.686307400277559e-09,
+          "mean_free_max_Pa": 2.0566445174045704e-07,
+          "x_jump_max_Pa": 1.4833193517915788e-07,
+          "y_jump_max_Pa": 2.4422524802503176e-07,
+          "gradient_component_max_Pa_m": 7.815207936801016e-06
+        },
+        "raw_max_Pa": 2.0566432112900657e-07,
+        "velocity_max_m_s": 4.440511569558936e-09,
+        "fraction_max": 4.8282364772944675e-09
+      },
+      {
+        "time_s": 0.5001580588284925,
+        "pressure": {
+          "offset_Pa": -1.0825053960855646e-14,
+          "rms_Pa": 1.6406579989169712e-07,
+          "mean_free_rms_Pa": 1.6406579989169675e-07,
+          "mean_free_max_Pa": 1.9305501160467677e-06,
+          "x_jump_max_Pa": 1.9449138903837593e-06,
+          "y_jump_max_Pa": 2.427809931759839e-06,
+          "gradient_component_max_Pa_m": 7.768991781631485e-05
+        },
+        "raw_max_Pa": 1.9305501268718217e-06,
+        "velocity_max_m_s": 2.4360338635176504e-08,
+        "fraction_max": 3.49035985669488e-08
+      },
+      {
+        "time_s": 0.7506242631174395,
+        "pressure": {
+          "offset_Pa": 5.70615603379121e-15,
+          "rms_Pa": 1.392163204084949e-07,
+          "mean_free_rms_Pa": 1.3921632040849476e-07,
+          "mean_free_max_Pa": 1.5718439442698445e-06,
+          "x_jump_max_Pa": 1.528993493593589e-06,
+          "y_jump_max_Pa": 1.5724820627838199e-06,
+          "gradient_component_max_Pa_m": 5.0319426009082235e-05
+        },
+        "raw_max_Pa": 1.5718439385636884e-06,
+        "velocity_max_m_s": 1.666215074247468e-08,
+        "fraction_max": 2.9295976533560975e-08
+      },
+      {
+        "time_s": 1.0006082355534944,
+        "pressure": {
+          "offset_Pa": 5.226765201205019e-14,
+          "rms_Pa": 7.442664872055645e-08,
+          "mean_free_rms_Pa": 7.442664872053811e-08,
+          "mean_free_max_Pa": 8.723802647808872e-07,
+          "x_jump_max_Pa": 5.956445647825603e-07,
+          "y_jump_max_Pa": 7.344441144141456e-07,
+          "gradient_component_max_Pa_m": 2.350221166125266e-05
+        },
+        "raw_max_Pa": 8.723802125132352e-07,
+        "velocity_max_m_s": 1.6455444007412723e-08,
+        "fraction_max": 1.1189476178952162e-08
+      },
+      {
+        "time_s": 1.2507214018846393,
+        "pressure": {
+          "offset_Pa": 2.2088071389286812e-14,
+          "rms_Pa": 1.4956504931143675e-07,
+          "mean_free_rms_Pa": 1.495650493114351e-07,
+          "mean_free_max_Pa": 1.1096659370322492e-06,
+          "x_jump_max_Pa": 1.2927997659062385e-06,
+          "y_jump_max_Pa": 1.4483615586868837e-06,
+          "gradient_component_max_Pa_m": 4.634756987798028e-05
+        },
+        "raw_max_Pa": 1.1096659591203206e-06,
+        "velocity_max_m_s": 5.1937661504908306e-08,
+        "fraction_max": 1.3219174199718964e-08
+      },
+      {
+        "time_s": 1.5005050614581918,
+        "pressure": {
+          "offset_Pa": 1.2388424704481982e-13,
+          "rms_Pa": 1.1870673024412537e-07,
+          "mean_free_rms_Pa": 1.1870673024406073e-07,
+          "mean_free_max_Pa": 1.194537493381931e-06,
+          "x_jump_max_Pa": 1.5236131503115757e-06,
+          "y_jump_max_Pa": 1.5181253445462062e-06,
+          "gradient_component_max_Pa_m": 4.8755620809970424e-05
+        },
+        "raw_max_Pa": 1.1945376172661781e-06,
+        "velocity_max_m_s": 5.051889531704212e-09,
+        "fraction_max": 2.1054269772058376e-08
+      },
+      {
+        "time_s": 1.7505602917532639,
+        "pressure": {
+          "offset_Pa": 5.068114574931573e-14,
+          "rms_Pa": 5.949407447465671e-08,
+          "mean_free_rms_Pa": 5.949407447463512e-08,
+          "mean_free_max_Pa": 4.261177304893036e-07,
+          "x_jump_max_Pa": 4.854739898974003e-07,
+          "y_jump_max_Pa": 5.935212072927243e-07,
+          "gradient_component_max_Pa_m": 1.8992678633367177e-05
+        },
+        "raw_max_Pa": 4.2611767980815785e-07,
+        "velocity_max_m_s": 1.2368422480646402e-08,
+        "fraction_max": 5.386863177747614e-09
+      },
+      {
+        "time_s": 2.0002216416765797,
+        "pressure": {
+          "offset_Pa": 2.7370277268581877e-14,
+          "rms_Pa": 1.0677381871955254e-06,
+          "mean_free_rms_Pa": 1.0677381871955252e-06,
+          "mean_free_max_Pa": 2.3774932826739985e-05,
+          "x_jump_max_Pa": 2.0791844434597806e-05,
+          "y_jump_max_Pa": 1.646757650064501e-05,
+          "gradient_component_max_Pa_m": 0.0006653390219071298
+        },
+        "raw_max_Pa": 2.3774932799369708e-05,
+        "velocity_max_m_s": 3.6408176995461616e-07,
+        "fraction_max": 4.312796522132345e-07
+      },
+      {
+        "time_s": 2.2501278536518408,
+        "pressure": {
+          "offset_Pa": 4.14889476940683e-14,
+          "rms_Pa": 2.626795357211737e-06,
+          "mean_free_rms_Pa": 2.6267953572117366e-06,
+          "mean_free_max_Pa": 4.227481389066376e-05,
+          "x_jump_max_Pa": 4.4318416310806796e-05,
+          "y_jump_max_Pa": 5.8619280494554005e-05,
+          "gradient_component_max_Pa_m": 0.0018758169758257282
+        },
+        "raw_max_Pa": 4.227481393215271e-05,
+        "velocity_max_m_s": 6.790705930903584e-07,
+        "fraction_max": 1.1491082948511533e-06
+      },
+      {
+        "time_s": 2.5008496843390753,
+        "pressure": {
+          "offset_Pa": -1.7262199428127317e-14,
+          "rms_Pa": 4.047510492311404e-06,
+          "mean_free_rms_Pa": 4.047510492311404e-06,
+          "mean_free_max_Pa": 5.8175855475685704e-05,
+          "x_jump_max_Pa": 4.366728324178837e-05,
+          "y_jump_max_Pa": 5.9986929443311965e-05,
+          "gradient_component_max_Pa_m": 0.0019195817421859829
+        },
+        "raw_max_Pa": 5.81758554929479e-05,
+        "velocity_max_m_s": 1.7625788850672564e-07,
+        "fraction_max": 4.5237879831017125e-07
+      },
+      {
+        "time_s": 2.7505916030317996,
+        "pressure": {
+          "offset_Pa": 2.4058229367018846e-14,
+          "rms_Pa": 8.523994467509531e-07,
+          "mean_free_rms_Pa": 8.523994467509528e-07,
+          "mean_free_max_Pa": 1.324290014633714e-05,
+          "x_jump_max_Pa": 1.214610710853492e-05,
+          "y_jump_max_Pa": 1.3431227733562423e-05,
+          "gradient_component_max_Pa_m": 0.00042979928747399754
+        },
+        "raw_max_Pa": 1.3242900122278911e-05,
+        "velocity_max_m_s": 1.59506197749959e-07,
+        "fraction_max": 1.5477731318824794e-07
+      },
+      {
+        "time_s": 3.0,
+        "pressure": {
+          "offset_Pa": 1.2032334763961705e-13,
+          "rms_Pa": 9.59014959741469e-06,
+          "mean_free_rms_Pa": 9.59014959741469e-06,
+          "mean_free_max_Pa": 0.0001416149891961567,
+          "x_jump_max_Pa": 0.00027241436777103445,
+          "y_jump_max_Pa": 0.00017635549897931924,
+          "gradient_component_max_Pa_m": 0.008717259768673102
+        },
+        "raw_max_Pa": 0.00014161498907583336,
+        "velocity_max_m_s": 1.3549577491528408e-06,
+        "fraction_max": 3.074264337543653e-07
+      }
+    ],
+    "cells_per_diameter": 16,
+    "transport_reconstruction": "lvira_l1"
+  }
+}

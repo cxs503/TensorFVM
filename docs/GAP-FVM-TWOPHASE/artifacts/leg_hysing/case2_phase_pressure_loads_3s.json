@@ -1,0 +1,57 @@
+{
+  "duration_s": 3.0,
+  "common_step_s": 0.0001,
+  "phase_pressure": {
+    "remaining": {
+      "offset_Pa": 2.7786415144090724e-15,
+      "rms_Pa": 0.0785345404642666,
+      "mean_free_rms_Pa": 0.07853454046426661,
+      "mean_free_max_Pa": 1.4015641031682862,
+      "x_jump_max_Pa": 0.9068565295213773,
+      "y_jump_max_Pa": 1.2424827087258876,
+      "gradient_component_max_Pa_m": 59.639170018842606
+    },
+    "gravity": {
+      "offset_Pa": 5.163462250360832e-14,
+      "rms_Pa": 0.004493609100099657,
+      "mean_free_rms_Pa": 0.004493609100099657,
+      "mean_free_max_Pa": 0.08724809139305924,
+      "x_jump_max_Pa": 0.04791421737239432,
+      "y_jump_max_Pa": 0.10044983500409899,
+      "gradient_component_max_Pa_m": 4.821592080196751
+    },
+    "capillary": {
+      "offset_Pa": -1.002284675008822e-15,
+      "rms_Pa": 0.6029348643211442,
+      "mean_free_rms_Pa": 0.6029348643211442,
+      "mean_free_max_Pa": 18.147130226962872,
+      "x_jump_max_Pa": 27.41576731709233,
+      "y_jump_max_Pa": 14.100873448287473,
+      "gradient_component_max_Pa_m": 1315.956831220432
+    },
+    "interaction": {
+      "offset_Pa": -1.5872180113439704e-13,
+      "rms_Pa": 9.929235832301593e-10,
+      "mean_free_rms_Pa": 9.92923570544082e-10,
+      "mean_free_max_Pa": 7.018937693405015e-09,
+      "x_jump_max_Pa": 9.40289623940771e-10,
+      "y_jump_max_Pa": 7.971635795911425e-09,
+      "gradient_component_max_Pa_m": 3.826385182037484e-07
+    },
+    "full": {
+      "offset_Pa": -1.0531082179138846e-13,
+      "rms_Pa": 0.5997612545201785,
+      "mean_free_rms_Pa": 0.5997612545201785,
+      "mean_free_max_Pa": 18.146110702186895,
+      "x_jump_max_Pa": 27.414169228678702,
+      "y_jump_max_Pa": 14.11931263662268,
+      "gradient_component_max_Pa_m": 1315.8801229765777
+    }
+  },
+  "centered_covariance_share": {
+    "remaining": 0.004360724850159641,
+    "gravity": -0.00031949734869586767,
+    "capillary": 0.9959587724659197,
+    "interaction": 3.261666200567873e-11
+  }
+}

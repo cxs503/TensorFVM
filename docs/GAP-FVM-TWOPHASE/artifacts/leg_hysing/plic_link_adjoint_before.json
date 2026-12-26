@@ -1,0 +1,1202 @@
+[
+  {
+    "case": 1,
+    "cells_per_diameter": 8,
+    "pressure_link_width": null,
+    "potential_acceleration_m_s2": 0.5404581177539235,
+    "release_gravity_minus_potential_m_s2": -0.04275984123224352,
+    "steps": [
+      {
+        "start_s": 0.0,
+        "end_s": 0.019912099510633607,
+        "dt_s": 0.019912099510633607,
+        "projected_m_s2": {
+          "gravity": 0.49769827652167997,
+          "viscosity": 0.0,
+          "capillarity": 4.131934641548891e-05,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "gas_weight_change_m_s2": 0.0,
+        "measured_m_s2": 0.4977395958700691,
+        "closure_m_s2": 1.9736434708761408e-12,
+        "raw_m_s2": {
+          "gravity": -0.98,
+          "viscosity": 0.0,
+          "capillarity": 3.699603535730132e-17,
+          "advection": 0.0,
+          "previous_pressure": 0.0
+        },
+        "direct_m_s2": {
+          "gravity": 0.49769827653135085,
+          "viscosity": 0.0,
+          "capillarity": 4.1319335851640175e-05,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "max_face_residual_m_s2": 2.6666591157464836e-10,
+        "max_adjoint_difference_m_s2": 1.056384873240196e-11
+      },
+      {
+        "start_s": 0.019912099510633607,
+        "end_s": 0.039824199021267215,
+        "dt_s": 0.019912099510633607,
+        "projected_m_s2": {
+          "gravity": 0.49770255348278347,
+          "viscosity": -0.009786585006666848,
+          "capillarity": -6.004638799708868e-05,
+          "advection": -2.0777508990125588e-05,
+          "previous_pressure": -5.334482855445799e-12,
+          "old_velocity_reprojection": -6.691092608178873e-12
+        },
+        "gas_weight_change_m_s2": 4.217782708180695e-06,
+        "measured_m_s2": 0.48783936234991054,
+        "closure_m_s2": 9.855620771668247e-14,
+        "raw_m_s2": {
+          "gravity": -0.9799999999999999,
+          "viscosity": -0.015631486117047906,
+          "capillarity": 0.001673460870375059,
+          "advection": -0.0002082578473711218,
+          "previous_pressure": 1.4820747665494138
+        },
+        "direct_m_s2": {
+          "gravity": 0.49770255349229164,
+          "viscosity": -0.009786585006631618,
+          "capillarity": -6.004639986695836e-05,
+          "advection": -2.077750897114943e-05,
+          "previous_pressure": -3.1939604013961856e-12,
+          "old_velocity_reprojection": -6.688513710453142e-12
+        },
+        "max_face_residual_m_s2": 3.065078191255566e-10,
+        "max_adjoint_difference_m_s2": 1.186986967727623e-11
+      }
+    ]
+  },
+  {
+    "case": 1,
+    "cells_per_diameter": 8,
+    "pressure_link_width": 0.0,
+    "potential_acceleration_m_s2": 0.5404581177539235,
+    "release_gravity_minus_potential_m_s2": -0.056502811924293794,
+    "steps": [
+      {
+        "start_s": 0.0,
+        "end_s": 0.019912099510633607,
+        "dt_s": 0.019912099510633607,
+        "projected_m_s2": {
+          "gravity": 0.4839553058296297,
+          "viscosity": 0.0,
+          "capillarity": 3.7829294346392386e-05,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "gas_weight_change_m_s2": 0.0,
+        "measured_m_s2": 0.49944147081537377,
+        "closure_m_s2": 0.015448335691397697,
+        "raw_m_s2": {
+          "gravity": -0.98,
+          "viscosity": 0.0,
+          "capillarity": 3.699603535730132e-17,
+          "advection": 0.0,
+          "previous_pressure": 0.0
+        },
+        "direct_m_s2": {
+          "gravity": 0.49939963842809054,
+          "viscosity": 0.0,
+          "capillarity": -0.00014534123472113896,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "max_face_residual_m_s2": 0.1739168739537934,
+        "max_adjoint_difference_m_s2": 0.015444332598460841
+      },
+      {
+        "start_s": 0.019912099510633607,
+        "end_s": 0.039824199021267215,
+        "dt_s": 0.019912099510633607,
+        "projected_m_s2": {
+          "gravity": 0.48390421758507657,
+          "viscosity": -0.001203381643656325,
+          "capillarity": 0.0003109514538063053,
+          "advection": 8.369714259621002e-05,
+          "previous_pressure": -1.3518131058987137e-11,
+          "old_velocity_reprojection": -0.0829274079190555
+        },
+        "gas_weight_change_m_s2": 9.177009337729348e-06,
+        "measured_m_s2": 0.48958991902915155,
+        "closure_m_s2": 0.08941266541456472,
+        "raw_m_s2": {
+          "gravity": -0.98,
+          "viscosity": -0.01509110493516754,
+          "capillarity": 0.0014852391749369755,
+          "advection": -0.00012820612277026215,
+          "previous_pressure": 1.30766808600608
+        },
+        "direct_m_s2": {
+          "gravity": 0.49940794462592253,
+          "viscosity": -0.009738926194521345,
+          "capillarity": -0.00012237869081151696,
+          "advection": -9.776050445065628e-06,
+          "previous_pressure": 0.005592226166955665,
+          "old_velocity_reprojection": -9.40000350300829e-12
+        },
+        "max_face_residual_m_s2": 0.3746177815911408,
+        "max_adjoint_difference_m_s2": 0.0829274079096555
+      }
+    ]
+  },
+  {
+    "case": 1,
+    "cells_per_diameter": 8,
+    "pressure_link_width": 0.5,
+    "potential_acceleration_m_s2": 0.5404581177539235,
+    "release_gravity_minus_potential_m_s2": -0.059763579508526066,
+    "steps": [
+      {
+        "start_s": 0.0,
+        "end_s": 0.019912099510633607,
+        "dt_s": 0.019912099510633607,
+        "projected_m_s2": {
+          "gravity": 0.48069453824539743,
+          "viscosity": 0.0,
+          "capillarity": 3.820427765027041e-05,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "gas_weight_change_m_s2": 0.0,
+        "measured_m_s2": 0.49955446650263946,
+        "closure_m_s2": 0.018821723979591753,
+        "raw_m_s2": {
+          "gravity": -0.98,
+          "viscosity": 0.0,
+          "capillarity": 3.699603535730132e-17,
+          "advection": 0.0,
+          "previous_pressure": 0.0
+        },
+        "direct_m_s2": {
+          "gravity": 0.4995121705915448,
+          "viscosity": 0.0,
+          "capillarity": -0.00011200150726217282,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "max_face_residual_m_s2": 0.11209331619973306,
+        "max_adjoint_difference_m_s2": 0.01881763234614736
+      },
+      {
+        "start_s": 0.019912099510633607,
+        "end_s": 0.039824199021267215,
+        "dt_s": 0.019912099510633607,
+        "projected_m_s2": {
+          "gravity": 0.48064254331410716,
+          "viscosity": -0.0017598569943173509,
+          "capillarity": 0.0003208949128425168,
+          "advection": 7.365330731578885e-05,
+          "previous_pressure": -9.480721763210909e-12,
+          "old_velocity_reprojection": -0.07982315013145568
+        },
+        "gas_weight_change_m_s2": 8.276946006565379e-06,
+        "measured_m_s2": 0.48967386580875477,
+        "closure_m_s2": 0.0902115044637365,
+        "raw_m_s2": {
+          "gravity": -0.98,
+          "viscosity": -0.015256711442952913,
+          "capillarity": 0.0015988122888671431,
+          "advection": -0.00011880054836637389,
+          "previous_pressure": 1.3137218380011804
+        },
+        "direct_m_s2": {
+          "gravity": 0.4995151840522335,
+          "viscosity": -0.009779481512498472,
+          "capillarity": -0.00014023014393942728,
+          "advection": -1.0075121368683173e-05,
+          "previous_pressure": 0.005555740949550101,
+          "old_velocity_reprojection": -9.666661994004497e-12
+        },
+        "max_face_residual_m_s2": 0.3750424507657282,
+        "max_adjoint_difference_m_s2": 0.07982315012178902
+      }
+    ]
+  },
+  {
+    "case": 1,
+    "cells_per_diameter": 8,
+    "pressure_link_width": 1.0,
+    "potential_acceleration_m_s2": 0.5404581177539235,
+    "release_gravity_minus_potential_m_s2": -0.07429929437416305,
+    "steps": [
+      {
+        "start_s": 0.0,
+        "end_s": 0.019912099510633607,
+        "dt_s": 0.019912099510633607,
+        "projected_m_s2": {
+          "gravity": 0.46615882337976045,
+          "viscosity": 0.0,
+          "capillarity": 3.809421495480983e-05,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "gas_weight_change_m_s2": 0.0,
+        "measured_m_s2": 0.5015007836043553,
+        "closure_m_s2": 0.035303866009640084,
+        "raw_m_s2": {
+          "gravity": -0.98,
+          "viscosity": 0.0,
+          "capillarity": 3.699603535730132e-17,
+          "advection": 0.0,
+          "previous_pressure": 0.0
+        },
+        "direct_m_s2": {
+          "gravity": 0.5014587545371442,
+          "viscosity": 0.0,
+          "capillarity": -7.387945034644372e-05,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "max_face_residual_m_s2": 0.4983590232307641,
+        "max_adjoint_difference_m_s2": 0.035299931157383724
+      },
+      {
+        "start_s": 0.019912099510633607,
+        "end_s": 0.039824199021267215,
+        "dt_s": 0.019912099510633607,
+        "projected_m_s2": {
+          "gravity": 0.46611711890317603,
+          "viscosity": -0.0063567815181263245,
+          "capillarity": 0.00011157923547542008,
+          "advection": 1.8940902633896797e-05,
+          "previous_pressure": 1.0288769836108713e-11,
+          "old_velocity_reprojection": -0.049764816619666793
+        },
+        "gas_weight_change_m_s2": 8.118749301082525e-06,
+        "measured_m_s2": 0.49162727796819816,
+        "closure_m_s2": 0.08149311830511606,
+        "raw_m_s2": {
+          "gravity": -0.9800000000000001,
+          "viscosity": -0.015190358487000432,
+          "capillarity": 0.0015138821636583454,
+          "advection": -9.262463758224384e-05,
+          "previous_pressure": 1.36203577700587
+        },
+        "direct_m_s2": {
+          "gravity": 0.5014762368690054,
+          "viscosity": -0.009759581705143128,
+          "capillarity": -0.00019978762113265536,
+          "advection": -2.104157324289043e-06,
+          "previous_pressure": 0.0028734791861427383,
+          "old_velocity_reprojection": -1.3935536467611957e-11
+        },
+        "max_face_residual_m_s2": 0.18598274409145404,
+        "max_adjoint_difference_m_s2": 0.04976481660573126
+      }
+    ]
+  },
+  {
+    "case": 1,
+    "cells_per_diameter": 16,
+    "pressure_link_width": null,
+    "potential_acceleration_m_s2": 0.5404581177539235,
+    "release_gravity_minus_potential_m_s2": -0.017673633818842793,
+    "steps": [
+      {
+        "start_s": 0.0,
+        "end_s": 0.007039990295815179,
+        "dt_s": 0.007039990295815179,
+        "projected_m_s2": {
+          "gravity": 0.5227844839350807,
+          "viscosity": 0.0,
+          "capillarity": 5.80137774752092e-06,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "gas_weight_change_m_s2": 0.0,
+        "measured_m_s2": 0.5227902853189783,
+        "closure_m_s2": 6.150080444911055e-12,
+        "raw_m_s2": {
+          "gravity": -0.98,
+          "viscosity": 0.0,
+          "capillarity": 2.2087185287941087e-17,
+          "advection": 0.0,
+          "previous_pressure": 0.0
+        },
+        "direct_m_s2": {
+          "gravity": 0.5227844839492624,
+          "viscosity": 0.0,
+          "capillarity": 5.801388038583405e-06,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "max_face_residual_m_s2": 5.226502251820531e-10,
+        "max_adjoint_difference_m_s2": 1.4181655849654362e-11
+      },
+      {
+        "start_s": 0.007039990295815179,
+        "end_s": 0.014079980591630358,
+        "dt_s": 0.007039990295815179,
+        "projected_m_s2": {
+          "gravity": 0.5227873763758197,
+          "viscosity": -0.005265906967261862,
+          "capillarity": -1.3006606223018701e-05,
+          "advection": -5.752387798915259e-07,
+          "previous_pressure": 6.59294840943403e-12,
+          "old_velocity_reprojection": 6.156551959033891e-13
+        },
+        "gas_weight_change_m_s2": 1.2850771490394182e-06,
+        "measured_m_s2": 0.5175091726479231,
+        "closure_m_s2": 1.0423603542537418e-14,
+        "raw_m_s2": {
+          "gravity": -0.9800000000000001,
+          "viscosity": -0.011618188911223308,
+          "capillarity": 0.00018716348130373052,
+          "advection": -9.907541526310403e-06,
+          "previous_pressure": 1.5039299319182509
+        },
+        "direct_m_s2": {
+          "gravity": 0.5227873763899485,
+          "viscosity": -0.00526590696722757,
+          "capillarity": -1.3006596001070356e-05,
+          "advection": -5.752387810327509e-07,
+          "previous_pressure": 1.054025046750078e-12,
+          "old_velocity_reprojection": 6.157693786863418e-13
+        },
+        "max_face_residual_m_s2": 4.861291091895481e-10,
+        "max_adjoint_difference_m_s2": 1.4128809233682205e-11
+      }
+    ]
+  },
+  {
+    "case": 1,
+    "cells_per_diameter": 16,
+    "pressure_link_width": 0.0,
+    "potential_acceleration_m_s2": 0.5404581177539235,
+    "release_gravity_minus_potential_m_s2": -0.012131376890025414,
+    "steps": [
+      {
+        "start_s": 0.0,
+        "end_s": 0.007039990295815179,
+        "dt_s": 0.007039990295815179,
+        "projected_m_s2": {
+          "gravity": 0.5283267408638981,
+          "viscosity": 0.0,
+          "capillarity": 5.44544242796121e-06,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "gas_weight_change_m_s2": 0.0,
+        "measured_m_s2": 0.5196377274039907,
+        "closure_m_s2": -0.008694458902335334,
+        "raw_m_s2": {
+          "gravity": -0.98,
+          "viscosity": 0.0,
+          "capillarity": 2.2087185287941087e-17,
+          "advection": 0.0,
+          "previous_pressure": 0.0
+        },
+        "direct_m_s2": {
+          "gravity": 0.5196319210328343,
+          "viscosity": 0.0,
+          "capillarity": -9.882492673920559e-05,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "max_face_residual_m_s2": 0.28447344287310394,
+        "max_adjoint_difference_m_s2": 0.008694819831063794
+      },
+      {
+        "start_s": 0.007039990295815179,
+        "end_s": 0.014079980591630358,
+        "dt_s": 0.007039990295815179,
+        "projected_m_s2": {
+          "gravity": 0.5283303171488061,
+          "viscosity": 0.003973128151824977,
+          "capillarity": 0.0003687203527590545,
+          "advection": 1.730182551371287e-05,
+          "previous_pressure": -3.0376257065256596e-12,
+          "old_velocity_reprojection": -0.05987169162858485
+        },
+        "gas_weight_change_m_s2": 1.1863898531171994e-06,
+        "measured_m_s2": 0.5146931121596086,
+        "closure_m_s2": 0.04187414992247409,
+        "raw_m_s2": {
+          "gravity": -0.9800000000000001,
+          "viscosity": -0.010527526054342451,
+          "capillarity": 0.00012907130359039685,
+          "advection": -1.2999328826958232e-05,
+          "previous_pressure": 1.4035116081247923
+        },
+        "direct_m_s2": {
+          "gravity": 0.5196330792796051,
+          "viscosity": -0.004973254375639729,
+          "capillarity": -0.00015228001579695405,
+          "advection": -9.28896162421881e-07,
+          "previous_pressure": 0.009424310721052096,
+          "old_velocity_reprojection": 6.333945193270619e-11
+        },
+        "max_face_residual_m_s2": 0.45924292195744787,
+        "max_adjoint_difference_m_s2": 0.0598716916919243
+      }
+    ]
+  },
+  {
+    "case": 1,
+    "cells_per_diameter": 16,
+    "pressure_link_width": 0.5,
+    "potential_acceleration_m_s2": 0.5404581177539235,
+    "release_gravity_minus_potential_m_s2": -0.019030749518368695,
+    "steps": [
+      {
+        "start_s": 0.0,
+        "end_s": 0.007039990295815179,
+        "dt_s": 0.007039990295815179,
+        "projected_m_s2": {
+          "gravity": 0.5214273682355548,
+          "viscosity": 0.0,
+          "capillarity": 5.474263289209982e-06,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "gas_weight_change_m_s2": 0.0,
+        "measured_m_s2": 0.5209867619581727,
+        "closure_m_s2": -0.0004460805406713009,
+        "raw_m_s2": {
+          "gravity": -0.98,
+          "viscosity": 0.0,
+          "capillarity": 2.2087185287941087e-17,
+          "advection": 0.0,
+          "previous_pressure": 0.0
+        },
+        "direct_m_s2": {
+          "gravity": 0.520980939084044,
+          "viscosity": 0.0,
+          "capillarity": -8.307205080128826e-05,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "max_face_residual_m_s2": 0.6898213783397931,
+        "max_adjoint_difference_m_s2": 0.00044642915151082985
+      },
+      {
+        "start_s": 0.007039990295815179,
+        "end_s": 0.014079980591630358,
+        "dt_s": 0.007039990295815179,
+        "projected_m_s2": {
+          "gravity": 0.5214296520864322,
+          "viscosity": 0.0009058178301996184,
+          "capillarity": 0.00022422621948731906,
+          "advection": 1.4937836836054238e-05,
+          "previous_pressure": 5.459271923413667e-12,
+          "old_velocity_reprojection": -0.04309742277845345
+        },
+        "gas_weight_change_m_s2": 1.2426810151570435e-06,
+        "measured_m_s2": 0.5159571171502316,
+        "closure_m_s2": 0.03647866326925546,
+        "raw_m_s2": {
+          "gravity": -0.9800000000000001,
+          "viscosity": -0.01074216964534053,
+          "capillarity": 0.00014425565456256532,
+          "advection": -1.1864470319418709e-05,
+          "previous_pressure": 1.4141608783578379
+        },
+        "direct_m_s2": {
+          "gravity": 0.5209823355116769,
+          "viscosity": -0.005034613366553456,
+          "capillarity": -0.00012971784812423488,
+          "advection": -8.404875689701771e-07,
+          "previous_pressure": 0.00803354289040428,
+          "old_velocity_reprojection": 5.877466985215279e-11
+        },
+        "max_face_residual_m_s2": 0.3871278068444168,
+        "max_adjoint_difference_m_s2": 0.04309742283722812
+      }
+    ]
+  },
+  {
+    "case": 1,
+    "cells_per_diameter": 16,
+    "pressure_link_width": 1.0,
+    "potential_acceleration_m_s2": 0.5404581177539235,
+    "release_gravity_minus_potential_m_s2": -0.029434023136732268,
+    "steps": [
+      {
+        "start_s": 0.0,
+        "end_s": 0.007039990295815179,
+        "dt_s": 0.007039990295815179,
+        "projected_m_s2": {
+          "gravity": 0.5110240946171912,
+          "viscosity": 0.0,
+          "capillarity": 5.52977246871247e-06,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "gas_weight_change_m_s2": 0.0,
+        "measured_m_s2": 0.5230448504622983,
+        "closure_m_s2": 0.012015226072638385,
+        "raw_m_s2": {
+          "gravity": -0.98,
+          "viscosity": 0.0,
+          "capillarity": 2.2087185287941087e-17,
+          "advection": 0.0,
+          "previous_pressure": 0.0
+        },
+        "direct_m_s2": {
+          "gravity": 0.52303901716909,
+          "viscosity": 0.0,
+          "capillarity": -5.0789126052421814e-05,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "max_face_residual_m_s2": 1.2859020603993976,
+        "max_adjoint_difference_m_s2": 0.012014922551898732
+      },
+      {
+        "start_s": 0.007039990295815179,
+        "end_s": 0.014079980591630358,
+        "dt_s": 0.007039990295815179,
+        "projected_m_s2": {
+          "gravity": 0.5110269944515952,
+          "viscosity": -0.0032803980831495865,
+          "capillarity": 6.370854728831666e-05,
+          "advection": 5.433774034678236e-06,
+          "previous_pressure": 4.432287870059781e-12,
+          "old_velocity_reprojection": -0.023281188318087464
+        },
+        "gas_weight_change_m_s2": 1.403762070237075e-06,
+        "measured_m_s2": 0.5179721532835352,
+        "closure_m_s2": 0.03343619914535158,
+        "raw_m_s2": {
+          "gravity": -0.9800000000000001,
+          "viscosity": -0.010793376525890795,
+          "capillarity": 0.00017853831048809547,
+          "advection": -6.954098417751793e-06,
+          "previous_pressure": 1.4452761770893854
+        },
+        "direct_m_s2": {
+          "gravity": 0.5230422612037968,
+          "viscosity": -0.005058490742927023,
+          "capillarity": -8.497563865758556e-05,
+          "advection": -1.535120015992222e-07,
+          "previous_pressure": 0.004336139138273876,
+          "old_velocity_reprojection": 1.4385363921867039e-11
+        },
+        "max_face_residual_m_s2": 0.25236072618757294,
+        "max_adjoint_difference_m_s2": 0.02328118833247283
+      }
+    ]
+  },
+  {
+    "case": 2,
+    "cells_per_diameter": 8,
+    "pressure_link_width": null,
+    "potential_acceleration_m_s2": 0.638689267827019,
+    "release_gravity_minus_potential_m_s2": -0.023867538767376573,
+    "steps": [
+      {
+        "start_s": 0.0,
+        "end_s": 0.00477072047142238,
+        "dt_s": 0.00477072047142238,
+        "projected_m_s2": {
+          "gravity": 0.6148217290596424,
+          "viscosity": 0.0,
+          "capillarity": 4.068955935695811e-06,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "gas_weight_change_m_s2": 0.0,
+        "measured_m_s2": 0.6148257980225045,
+        "closure_m_s2": 6.926348383728964e-12,
+        "raw_m_s2": {
+          "gravity": -0.98,
+          "viscosity": 0.0,
+          "capillarity": -5.349240186923231e-18,
+          "advection": 0.0,
+          "previous_pressure": 0.0
+        },
+        "direct_m_s2": {
+          "gravity": 0.614821729085469,
+          "viscosity": 0.0,
+          "capillarity": 4.06893802786965e-06,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "max_face_residual_m_s2": 6.571077015848914e-11,
+        "max_adjoint_difference_m_s2": 2.5826563110342704e-11
+      },
+      {
+        "start_s": 0.00477072047142238,
+        "end_s": 0.009535537267034596,
+        "dt_s": 0.004764816795612215,
+        "projected_m_s2": {
+          "gravity": 0.6148218966386042,
+          "viscosity": -0.0024840450375986285,
+          "capillarity": 2.704536785083037e-07,
+          "advection": -2.759073582048474e-06,
+          "previous_pressure": 2.074526384010511e-10,
+          "old_velocity_reprojection": 6.401248321750694e-13
+        },
+        "gas_weight_change_m_s2": 4.450727318732028e-07,
+        "measured_m_s2": 0.6123358082637738,
+        "closure_m_s2": 1.8470964924877004e-12,
+        "raw_m_s2": {
+          "gravity": -0.9800000000000001,
+          "viscosity": -0.05053623898237893,
+          "capillarity": -2.2220264317633584e-05,
+          "advection": -8.050417087363222e-05,
+          "previous_pressure": 1.5949398892264577
+        },
+        "direct_m_s2": {
+          "gravity": 0.6148218969976821,
+          "viscosity": -0.0024840450361202026,
+          "capillarity": 2.7030337781771984e-07,
+          "advection": -2.7590735420753134e-06,
+          "previous_pressure": -2.0069566680301893e-12,
+          "old_velocity_reprojection": 6.242910634499292e-13
+        },
+        "max_face_residual_m_s2": 1.4151946281515393e-10,
+        "max_adjoint_difference_m_s2": 3.590778785422799e-10
+      }
+    ]
+  },
+  {
+    "case": 2,
+    "cells_per_diameter": 8,
+    "pressure_link_width": 0.0,
+    "potential_acceleration_m_s2": 0.638689267827019,
+    "release_gravity_minus_potential_m_s2": 8.43953199613885,
+    "steps": [
+      {
+        "start_s": 0.0,
+        "end_s": 0.00477072047142238,
+        "dt_s": 0.00477072047142238,
+        "projected_m_s2": {
+          "gravity": 9.078221263965869,
+          "viscosity": 0.0,
+          "capillarity": 2.78879198669518e-06,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "gas_weight_change_m_s2": 0.0,
+        "measured_m_s2": 0.601077982202482,
+        "closure_m_s2": -8.477146070555374,
+        "raw_m_s2": {
+          "gravity": -0.98,
+          "viscosity": 0.0,
+          "capillarity": -5.349240186923231e-18,
+          "advection": 0.0,
+          "previous_pressure": 0.0
+        },
+        "direct_m_s2": {
+          "gravity": 0.6010738943592273,
+          "viscosity": 0.0,
+          "capillarity": -1.8365933852563232e-05,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "max_face_residual_m_s2": 0.09238525964148753,
+        "max_adjoint_difference_m_s2": 8.47714736960664
+      },
+      {
+        "start_s": 0.00477072047142238,
+        "end_s": 0.009537424076868774,
+        "dt_s": 0.004766703605446393,
+        "projected_m_s2": {
+          "gravity": 9.078496453278305,
+          "viscosity": 0.04985189858215381,
+          "capillarity": 0.0006447200830195203,
+          "advection": 0.0011720311434189452,
+          "previous_pressure": 1.5734799574396163e-10,
+          "old_velocity_reprojection": -5.832323039684049
+        },
+        "gas_weight_change_m_s2": 2.80884028857855e-07,
+        "measured_m_s2": 0.5988038072284652,
+        "closure_m_s2": -2.6990385372157606,
+        "raw_m_s2": {
+          "gravity": -0.9800000000000001,
+          "viscosity": -0.002396313092241209,
+          "capillarity": -1.6604864225905394e-05,
+          "advection": -4.572112090220344e-05,
+          "previous_pressure": 1.0567600573773448
+        },
+        "direct_m_s2": {
+          "gravity": 0.6010739284413709,
+          "viscosity": -0.0023936712158364928,
+          "capillarity": -2.223278254422321e-05,
+          "advection": 1.568634254817194e-06,
+          "previous_pressure": 0.027104560460976285,
+          "old_velocity_reprojection": 2.867578301491462e-11
+        },
+        "max_face_residual_m_s2": 0.8922766668571054,
+        "max_adjoint_difference_m_s2": 8.477422524836934
+      }
+    ]
+  },
+  {
+    "case": 2,
+    "cells_per_diameter": 8,
+    "pressure_link_width": 0.5,
+    "potential_acceleration_m_s2": 0.638689267827019,
+    "release_gravity_minus_potential_m_s2": 3.0727372665344164,
+    "steps": [
+      {
+        "start_s": 0.0,
+        "end_s": 0.00477072047142238,
+        "dt_s": 0.00477072047142238,
+        "projected_m_s2": {
+          "gravity": 3.7114265343614354,
+          "viscosity": 0.0,
+          "capillarity": 2.7999551997130257e-06,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "gas_weight_change_m_s2": 0.0,
+        "measured_m_s2": 0.6127135374433806,
+        "closure_m_s2": -3.0987157968732544,
+        "raw_m_s2": {
+          "gravity": -0.98,
+          "viscosity": 0.0,
+          "capillarity": -5.349240186923231e-18,
+          "advection": 0.0,
+          "previous_pressure": 0.0
+        },
+        "direct_m_s2": {
+          "gravity": 0.6127093639869376,
+          "viscosity": 0.0,
+          "capillarity": -1.527647980918983e-05,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "max_face_residual_m_s2": 0.17243920883845043,
+        "max_adjoint_difference_m_s2": 3.098717170374498
+      },
+      {
+        "start_s": 0.00477072047142238,
+        "end_s": 0.009536537921241088,
+        "dt_s": 0.004765817449818709,
+        "projected_m_s2": {
+          "gravity": 3.7113916944498113,
+          "viscosity": 0.013966597986310624,
+          "capillarity": 8.930522386007807e-06,
+          "advection": 0.0006608655579534693,
+          "previous_pressure": -5.520825463456447e-11,
+          "old_velocity_reprojection": 1.017232195154426
+        },
+        "gas_weight_change_m_s2": 8.05116364589222e-07,
+        "measured_m_s2": 0.6101432656372651,
+        "closure_m_s2": -4.133117823094779,
+        "raw_m_s2": {
+          "gravity": -0.9800000000000001,
+          "viscosity": -0.027932344635288996,
+          "capillarity": -2.3467023721314857e-05,
+          "advection": -4.620003805521431e-05,
+          "previous_pressure": 1.1591645892573201
+        },
+        "direct_m_s2": {
+          "gravity": 0.6127100935802829,
+          "viscosity": -0.002581951846385271,
+          "capillarity": -1.9601189592502086e-05,
+          "advection": 6.329643474151726e-07,
+          "previous_pressure": 0.019202328916278565,
+          "old_velocity_reprojection": -5.506486407419098e-11
+        },
+        "max_face_residual_m_s2": 0.6428108347327928,
+        "max_adjoint_difference_m_s2": 3.0986816008695284
+      }
+    ]
+  },
+  {
+    "case": 2,
+    "cells_per_diameter": 8,
+    "pressure_link_width": 1.0,
+    "potential_acceleration_m_s2": 0.638689267827019,
+    "release_gravity_minus_potential_m_s2": 0.6138197263297204,
+    "steps": [
+      {
+        "start_s": 0.0,
+        "end_s": 0.00477072047142238,
+        "dt_s": 0.00477072047142238,
+        "projected_m_s2": {
+          "gravity": 1.2525089941567393,
+          "viscosity": 0.0,
+          "capillarity": 2.7448922799540787e-06,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "gas_weight_change_m_s2": 0.0,
+        "measured_m_s2": 0.6179657326637683,
+        "closure_m_s2": -0.6345460063852509,
+        "raw_m_s2": {
+          "gravity": -0.98,
+          "viscosity": 0.0,
+          "capillarity": -5.349240186923231e-18,
+          "advection": 0.0,
+          "previous_pressure": 0.0
+        },
+        "direct_m_s2": {
+          "gravity": 0.6179616142599068,
+          "viscosity": 0.0,
+          "capillarity": -1.5775762569546744e-05,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "max_face_residual_m_s2": 0.2198701191541369,
+        "max_adjoint_difference_m_s2": 0.6345473798968325
+      },
+      {
+        "start_s": 0.00477072047142238,
+        "end_s": 0.009535956497743046,
+        "dt_s": 0.004765236026320665,
+        "projected_m_s2": {
+          "gravity": 1.2524996119321565,
+          "viscosity": 0.010097311162757925,
+          "capillarity": -2.2581009467832096e-05,
+          "advection": 0.00045977079485858365,
+          "previous_pressure": -1.4495804556702296e-10,
+          "old_velocity_reprojection": -0.4592378569296657
+        },
+        "gas_weight_change_m_s2": 1.162562326950844e-06,
+        "measured_m_s2": 0.615540306421692,
+        "closure_m_s2": -0.18825711194631645,
+        "raw_m_s2": {
+          "gravity": -0.9800000000000001,
+          "viscosity": -0.04198157937649736,
+          "capillarity": -2.736041274800162e-05,
+          "advection": -4.844690002473853e-05,
+          "previous_pressure": 1.2230939621495738
+        },
+        "direct_m_s2": {
+          "gravity": 0.6179640143047598,
+          "viscosity": -0.0024241975859781105,
+          "capillarity": -2.369231979183561e-05,
+          "advection": 2.4392766160073713e-07,
+          "previous_pressure": 0.014515475521458772,
+          "old_velocity_reprojection": -1.590297148675187e-12
+        },
+        "max_face_residual_m_s2": 0.49380331048815496,
+        "max_adjoint_difference_m_s2": 0.6345355976273968
+      }
+    ]
+  },
+  {
+    "case": 2,
+    "cells_per_diameter": 16,
+    "pressure_link_width": null,
+    "potential_acceleration_m_s2": 0.638689267827019,
+    "release_gravity_minus_potential_m_s2": -0.005627180302234858,
+    "steps": [
+      {
+        "start_s": 0.0,
+        "end_s": 0.0011740510652407676,
+        "dt_s": 0.0011740510652407676,
+        "projected_m_s2": {
+          "gravity": 0.6330620875247841,
+          "viscosity": 0.0,
+          "capillarity": 5.562394309481034e-07,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "gas_weight_change_m_s2": 0.0,
+        "measured_m_s2": 0.633062643815868,
+        "closure_m_s2": 5.165290417608048e-11,
+        "raw_m_s2": {
+          "gravity": -0.98,
+          "viscosity": 0.0,
+          "capillarity": -2.760898160992636e-18,
+          "advection": 0.0,
+          "previous_pressure": 0.0
+        },
+        "direct_m_s2": {
+          "gravity": 0.6330620875919012,
+          "viscosity": 0.0,
+          "capillarity": 5.562317612422254e-07,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "max_face_residual_m_s2": 1.566604623803869e-10,
+        "max_adjoint_difference_m_s2": 6.711708966378183e-11
+      },
+      {
+        "start_s": 0.0011740510652407676,
+        "end_s": 0.0023479092710785073,
+        "dt_s": 0.0011738582058377395,
+        "projected_m_s2": {
+          "gravity": 0.6330621810306427,
+          "viscosity": -0.0008511867280935189,
+          "capillarity": 5.248385072605165e-07,
+          "advection": -1.289241927032009e-07,
+          "previous_pressure": 5.1615878238209234e-11,
+          "old_velocity_reprojection": 9.69526825981357e-13
+        },
+        "gas_weight_change_m_s2": 5.520512994009683e-08,
+        "measured_m_s2": 0.6322114454743825,
+        "closure_m_s2": -1.9664873282943257e-13,
+        "raw_m_s2": {
+          "gravity": -0.9800000000000001,
+          "viscosity": -0.025101214510365615,
+          "capillarity": 1.6371466723658162e-06,
+          "advection": -3.3457827771428575e-06,
+          "previous_pressure": 1.6130881897815939
+        },
+        "direct_m_s2": {
+          "gravity": 0.6330621810974056,
+          "viscosity": -0.0008511867282879456,
+          "capillarity": 5.248310054340679e-07,
+          "advection": -1.289241944361688e-07,
+          "previous_pressure": -1.569877142533671e-12,
+          "old_velocity_reprojection": 9.69307804027974e-13
+        },
+        "max_face_residual_m_s2": 1.0509376008327465e-10,
+        "max_adjoint_difference_m_s2": 6.67629285189264e-11
+      }
+    ]
+  },
+  {
+    "case": 2,
+    "cells_per_diameter": 16,
+    "pressure_link_width": 0.0,
+    "potential_acceleration_m_s2": 0.638689267827019,
+    "release_gravity_minus_potential_m_s2": 8.33567839558115,
+    "steps": [
+      {
+        "start_s": 0.0,
+        "end_s": 0.0011740510652407676,
+        "dt_s": 0.0011740510652407676,
+        "projected_m_s2": {
+          "gravity": 8.974367663408168,
+          "viscosity": 0.0,
+          "capillarity": 4.475102001512692e-07,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "gas_weight_change_m_s2": 0.0,
+        "measured_m_s2": 0.6175988640790854,
+        "closure_m_s2": -8.356769246839283,
+        "raw_m_s2": {
+          "gravity": -0.98,
+          "viscosity": 0.0,
+          "capillarity": -2.760898160992636e-18,
+          "advection": 0.0,
+          "previous_pressure": 0.0
+        },
+        "direct_m_s2": {
+          "gravity": 0.6175983212336075,
+          "viscosity": 0.0,
+          "capillarity": -1.441614593109114e-05,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "max_face_residual_m_s2": 0.16537941843984408,
+        "max_adjoint_difference_m_s2": 8.35676934217456
+      },
+      {
+        "start_s": 0.0011740510652407676,
+        "end_s": 0.002347979925554941,
+        "dt_s": 0.001173928860314173,
+        "projected_m_s2": {
+          "gravity": 8.974348009120522,
+          "viscosity": 0.036401760330824526,
+          "capillarity": 0.00032886677205610956,
+          "advection": 0.00011636976424516384,
+          "previous_pressure": -1.0507031356077334e-10,
+          "old_velocity_reprojection": -4.951688844637139
+        },
+        "gas_weight_change_m_s2": 5.672077178781154e-08,
+        "measured_m_s2": 0.6170065580650204,
+        "closure_m_s2": -3.4424996599011903,
+        "raw_m_s2": {
+          "gravity": -0.9800000000000001,
+          "viscosity": -0.00307271615954737,
+          "capillarity": 1.9039322887856808e-06,
+          "advection": -3.338062252166612e-06,
+          "previous_pressure": 1.3298532311684987
+        },
+        "direct_m_s2": {
+          "gravity": 0.6175983760864278,
+          "viscosity": -0.000665771316963962,
+          "capillarity": -1.4635551477550718e-05,
+          "advection": 2.207019692169754e-07,
+          "previous_pressure": 0.026246471926788736,
+          "old_velocity_reprojection": 1.4807361279059765e-11
+        },
+        "max_face_residual_m_s2": 1.1507046581787415,
+        "max_adjoint_difference_m_s2": 8.356749633034095
+      }
+    ]
+  },
+  {
+    "case": 2,
+    "cells_per_diameter": 16,
+    "pressure_link_width": 0.5,
+    "potential_acceleration_m_s2": 0.638689267827019,
+    "release_gravity_minus_potential_m_s2": 1.936562083463547,
+    "steps": [
+      {
+        "start_s": 0.0,
+        "end_s": 0.0011740510652407676,
+        "dt_s": 0.0011740510652407676,
+        "projected_m_s2": {
+          "gravity": 2.575251351290566,
+          "viscosity": 0.0,
+          "capillarity": 4.733834481561146e-07,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "gas_weight_change_m_s2": 0.0,
+        "measured_m_s2": 0.6295554772793107,
+        "closure_m_s2": -1.9456963473947035,
+        "raw_m_s2": {
+          "gravity": -0.98,
+          "viscosity": 0.0,
+          "capillarity": -2.760898160992636e-18,
+          "advection": 0.0,
+          "previous_pressure": 0.0
+        },
+        "direct_m_s2": {
+          "gravity": 0.629554911482043,
+          "viscosity": 0.0,
+          "capillarity": -1.4425806086974405e-05,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "max_face_residual_m_s2": 0.3547165988815518,
+        "max_adjoint_difference_m_s2": 1.9456964398085232
+      },
+      {
+        "start_s": 0.0011740510652407676,
+        "end_s": 0.0023479449556728527,
+        "dt_s": 0.001173893890432085,
+        "projected_m_s2": {
+          "gravity": 2.5752454645380523,
+          "viscosity": 0.015813542688806907,
+          "capillarity": 2.2292240376487794e-05,
+          "advection": 5.0052347091979874e-05,
+          "previous_pressure": -1.3363557482826138e-10,
+          "old_velocity_reprojection": -0.5956709918147511
+        },
+        "gas_weight_change_m_s2": 6.310741367128554e-08,
+        "measured_m_s2": 0.6289025491278667,
+        "closure_m_s2": -1.366557873845488,
+        "raw_m_s2": {
+          "gravity": -0.9800000000000001,
+          "viscosity": -0.017918939366299676,
+          "capillarity": 1.0118446581044985e-06,
+          "advection": 6.628696554516103e-07,
+          "previous_pressure": 1.4007958260826325
+        },
+        "direct_m_s2": {
+          "gravity": 0.629554973836255,
+          "viscosity": -0.0006542014560945108,
+          "capillarity": -1.4716860622682834e-05,
+          "advection": 3.739600721173217e-08,
+          "previous_pressure": 0.014732801789995757,
+          "old_velocity_reprojection": 1.201478436293627e-10
+        },
+        "max_face_residual_m_s2": 0.8488492328360993,
+        "max_adjoint_difference_m_s2": 1.9456904907017973
+      }
+    ]
+  },
+  {
+    "case": 2,
+    "cells_per_diameter": 16,
+    "pressure_link_width": 1.0,
+    "potential_acceleration_m_s2": 0.638689267827019,
+    "release_gravity_minus_potential_m_s2": 0.045031817800081364,
+    "steps": [
+      {
+        "start_s": 0.0,
+        "end_s": 0.0011740510652407676,
+        "dt_s": 0.0011740510652407676,
+        "projected_m_s2": {
+          "gravity": 0.6837210856271003,
+          "viscosity": 0.0,
+          "capillarity": 4.792627526149199e-07,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "gas_weight_change_m_s2": 0.0,
+        "measured_m_s2": 0.6333682488525522,
+        "closure_m_s2": -0.050353316037300755,
+        "raw_m_s2": {
+          "gravity": -0.98,
+          "viscosity": 0.0,
+          "capillarity": -2.760898160992636e-18,
+          "advection": 0.0,
+          "previous_pressure": 0.0
+        },
+        "direct_m_s2": {
+          "gravity": 0.6333676852993052,
+          "viscosity": 0.0,
+          "capillarity": -1.1689796123968032e-05,
+          "advection": 0.0,
+          "previous_pressure": 0.0,
+          "old_velocity_reprojection": 0.0
+        },
+        "max_face_residual_m_s2": 0.38296201864233487,
+        "max_adjoint_difference_m_s2": 0.05035340032779512
+      },
+      {
+        "start_s": 0.0011740510652407676,
+        "end_s": 0.002347967302382484,
+        "dt_s": 0.0011739162371417163,
+        "projected_m_s2": {
+          "gravity": 0.6837165996396719,
+          "viscosity": 0.003445314932327165,
+          "capillarity": 4.499875982304311e-08,
+          "advection": 6.881476218484724e-07,
+          "previous_pressure": -1.659403170428675e-11,
+          "old_velocity_reprojection": 0.01609019766002902
+        },
+        "gas_weight_change_m_s2": 7.925778825109322e-08,
+        "measured_m_s2": 0.6325235145928575,
+        "closure_m_s2": -0.07072941002674651,
+        "raw_m_s2": {
+          "gravity": -0.9800000000000002,
+          "viscosity": -0.025736025684958842,
+          "capillarity": 1.0021729134395534e-06,
+          "advection": 3.85368587969253e-07,
+          "previous_pressure": 1.4536152301140302
+        },
+        "direct_m_s2": {
+          "gravity": 0.6333678457185968,
+          "viscosity": -0.0008449841077293158,
+          "capillarity": -1.1907236778920965e-05,
+          "advection": 2.421451037335164e-08,
+          "previous_pressure": 0.0091682193386944,
+          "old_velocity_reprojection": 3.771264893200408e-12
+        },
+        "max_face_residual_m_s2": 0.36940271450687445,
+        "max_adjoint_difference_m_s2": 0.05034875392107507
+      }
+    ]
+  }
+]

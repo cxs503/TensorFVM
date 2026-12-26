@@ -22,6 +22,21 @@ RANS 闭合；网格包括笛卡尔交错网格、圆柱 O 型贴体网格、NAC
 投影/SGS 基线。
 它不是已经验证的工程 CFD 软件。
 
+**SUBOFF AFF-1 阻力案例**：
+`四档自主网格、两组同网格对标、壁面云图与复跑说明 <docs/verification-openfoam-suboff/standalone.md>`_。
+独立 CPU 路径可直接运行 ``python scripts/run_standalone_suboff.py --output /data/suboff-new``；
+无需安装 OpenFOAM。L6 同网格总阻力差 0.000133%，不代表实验精度。
+
+**SUBOFF 的原生 PyTorch 路径（实验性）**：
+`跨设备复跑、国产卡自检和 CPU 实测 <docs/verification-openfoam-suboff/torch-device.md>`_。
+GPU 可选 ``--pressure-kernel compiled`` 融合 PCG 迭代；有序全周网格还可指定
+``--ring-shape 48 8 24`` 作两层压力校正（尺寸须对应实际网格）。
+见 `RTX 3090 计时、同网格收敛复核和使用说明 <docs/verification-openfoam-suboff/torch-pressure.md>`_。
+先运行 ``python scripts/probe_torch_device.py --device cpu --output /data/fvm-probe``，
+再运行 ``python scripts/run_torch_suboff.py --device cpu --output /data/fvm-torch``。
+求解过程不调用独立 C++ 内核或 OpenFOAM。CPU 双精度已做两档小网格核验；
+``npu:0``、``mlu:0``、``musa:0`` 是待实机验证的入口。单精度尚未通过完整算例。
+
 面向 Agent 科研工厂的职责
 ------------------------
 
@@ -534,6 +549,10 @@ SST、壁面函数和原生 SUBOFF 尚待后续接入与验收。
 OpenFOAM SUBOFF 对照基线
 =======================
 
+独立实现见 `原生网格与求解器验证 <docs/verification-openfoam-suboff/standalone.md>`_；
+`可选 Foundation 12 共享库对照 <docs/verification-openfoam-suboff/foundation12-parity.md>`_
+是不同后端，不能代替独立实现的验证。
+
 文献设置核查、Foundation 12 复现脚本和实际网格检查见
 `OpenFOAM SUBOFF 调研与试算报告 <docs/verification-openfoam-suboff/README.md>`_。
 新增 `原生 SIMPLEC 小案例验证 <docs/verification-native-simplec/README.md>`_
@@ -546,3 +565,21 @@ Tensor 生态项目协同
 本文档说明本求解器与共享平台及其他 Tensor 项目的职责边界、数据交换约定和推荐集成路径。
 
 详见 `生态集成说明 <docs/ecosystem-integration.rst>`_。
+
+多孔介质两相毛细反向吸渗
+========================
+
+`McWhorter--Sunada 验证 <docs/verification-mcwhorter/README.rst>`_ 新增实际
+PyTorch 有限体积求解与独立积分参考。100/200/400 单元的饱和度 L1 误差为
+0.051424% / 0.021681% / 0.012618%，附时间步减半、两相质量账与可再生证据。
+运行 ``python -m tensorfvm.verification.mcwhorter --output results/mcwhorter-new-run``。
+该结果仅验证均质水平、不可压缩、总 Darcy 通量为零的特例，尚未验证可压缩空气或土柱实验。
+
+
+Native three-dimensional ship free surfaces
+-------------------------------------------
+
+The CPU polyhedral VOF solver reads uncompressed OpenFOAM meshes and advances
+liquid fraction, velocity and reduced pressure. It includes optional mixture
+SST transport and surface tension. See the
+`fixed-hull case and verification guide <docs/ship-freesurface-verification/native-vof3d.md>`_.

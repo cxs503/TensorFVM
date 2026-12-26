@@ -1,0 +1,542 @@
+{
+  "schema": "tensorfvm.mcwhorter.v1",
+  "evidence_level": "equation_discretization_verification",
+  "passed": true,
+  "parameters": {
+    "permeability_m2": 1e-13,
+    "porosity": 0.2,
+    "entry_pressure_pa": 8000.0,
+    "pore_size_index": 3.0,
+    "residual_wetting": 0.2,
+    "residual_nonwetting": 0.2,
+    "wetting_viscosity_pa_s": 0.001,
+    "nonwetting_viscosity_pa_s": 0.001,
+    "wetting_density_kg_m3": 1000.0,
+    "nonwetting_density_kg_m3": 1000.0
+  },
+  "length_m": 2.0,
+  "final_time_s": 3000000.0,
+  "reference": {
+    "kind": "independent semi-analytical integral solution",
+    "urls": [
+      "https://doi.org/10.1029/WR026i003p00399",
+      "https://dumux.org/docs/doxygen/master/benchmark-mcwhorter-sunada.html",
+      "https://www.opengeosys.org/stable/docs/benchmarks/th2m/mcwhorter_interactive/"
+    ],
+    "points": 16385,
+    "iterations": 13,
+    "residual": 2.97761815204467e-13,
+    "flux_coefficient_m_sqrt_s": 2.1749481557339928e-05
+  },
+  "solver": "PyTorch cell-average FV, Kirchhoff flux, backward Euler, damped Newton",
+  "solver_configs": [
+    {
+      "cells": 100,
+      "length_m": 2.0,
+      "final_time_s": 3000000.0,
+      "max_dt_s": 1000.0,
+      "potential_points": 16385,
+      "newton_tolerance": 1e-11,
+      "newton_max_iterations": 35,
+      "max_steps": 200000,
+      "device": "cpu"
+    },
+    {
+      "cells": 200,
+      "length_m": 2.0,
+      "final_time_s": 3000000.0,
+      "max_dt_s": 1000.0,
+      "potential_points": 16385,
+      "newton_tolerance": 1e-11,
+      "newton_max_iterations": 35,
+      "max_steps": 200000,
+      "device": "cpu"
+    },
+    {
+      "cells": 400,
+      "length_m": 2.0,
+      "final_time_s": 3000000.0,
+      "max_dt_s": 1000.0,
+      "potential_points": 16385,
+      "newton_tolerance": 1e-11,
+      "newton_max_iterations": 35,
+      "max_steps": 200000,
+      "device": "cpu"
+    }
+  ],
+  "time_refinement_config": {
+    "cells": 400,
+    "length_m": 2.0,
+    "final_time_s": 3000000.0,
+    "max_dt_s": 500.0,
+    "potential_points": 16385,
+    "newton_tolerance": 1e-11,
+    "newton_max_iterations": 35,
+    "max_steps": 200000,
+    "device": "cpu"
+  },
+  "provenance": {
+    "python": "3.12.16",
+    "torch": "2.10.0+cpu",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "git_dirty": true,
+    "device": "cpu",
+    "torch_threads": 1,
+    "local_git_head": "c9bc525eca38b4bce624c7ca9c77c764119c812f",
+    "remote_base_sha": "fde2cc2039cf3f007678888e0665697ae3216d76",
+    "source_sha256": {
+      "src/tensorfvm/porous_imbibition.py": "92182a8458287b5b76ba6147eb7298098f8bec5b697aa74cc7f9273150971ef5",
+      "src/tensorfvm/verification/mcwhorter.py": "2bd55c8f07c5860c79af5d21d7d05d0e9f45b84d1d4c0ce2ab2134a315ee56e9",
+      "src/tensorfvm/verification/core.py": "4d34b11e4312667bf23f3d6bdfa695ae95ce8dc30dab2f3867a35e1712a141a6",
+      "pyproject.toml": "c0a976db8bc170b14d77a0034b238d43737fc6461c226fdc7246a319bf57c178"
+    }
+  },
+  "rows": [
+    {
+      "cells": 100,
+      "max_dt_s": 1000.0,
+      "spacing_m": 0.02,
+      "accepted_steps": 3015,
+      "rejected_steps": 11,
+      "final_time_s": 3000000.0,
+      "imbibed_volume_m": 0.07531358418217625,
+      "reference_imbibed_volume_m": 0.07534241419119005,
+      "centroid_m": 0.5474795575342212,
+      "reference_centroid_m": 0.54727006042152,
+      "reference_front_m": 1.3775005638192097,
+      "profile_l1": 0.000514236882946946,
+      "mass_relative_error": 0.0003826531087872723,
+      "centroid_relative_error": 0.0003828038985720681,
+      "wetting_balance_relative": 3.6839243756107875e-15,
+      "nonwetting_balance_relative": 4.052316813171866e-15,
+      "wetting_mass_change_kg_m2": 75.31358418217624,
+      "nonwetting_mass_change_kg_m2": -75.31358418217626,
+      "wetting_boundary_mass_kg_m2": 75.3135841821761,
+      "nonwetting_boundary_mass_kg_m2": -75.3135841821761,
+      "total_flux_max_m_s": 0.0,
+      "saturation_min": 0.2,
+      "saturation_max": 0.6939285537491123,
+      "far_boundary_saturation_change": 0.0,
+      "nonlinear_residual_max": 9.874899509210167e-12,
+      "metrics": [
+        {
+          "name": "profile_l1",
+          "value": 0.000514236882946946,
+          "limit": 0.03,
+          "description": "relative to independent similarity reference",
+          "unit": "1",
+          "passed": true
+        },
+        {
+          "name": "mass_relative_error",
+          "value": 0.0003826531087872723,
+          "limit": 0.03,
+          "description": "relative to independent similarity reference",
+          "unit": "1",
+          "passed": true
+        },
+        {
+          "name": "centroid_relative_error",
+          "value": 0.0003828038985720681,
+          "limit": 0.03,
+          "description": "relative to independent similarity reference",
+          "unit": "1",
+          "passed": true
+        },
+        {
+          "name": "wetting_balance_relative",
+          "value": 3.6839243756107875e-15,
+          "limit": 1e-08,
+          "description": "phase inventory minus integrated signed boundary flux / reference imbibed volume",
+          "unit": "1",
+          "passed": true
+        },
+        {
+          "name": "nonwetting_balance_relative",
+          "value": 4.052316813171866e-15,
+          "limit": 1e-08,
+          "description": "phase inventory minus integrated signed boundary flux / reference imbibed volume",
+          "unit": "1",
+          "passed": true
+        },
+        {
+          "name": "reference_front_fraction",
+          "value": 0.6887502819096049,
+          "limit": 0.95,
+          "description": "semi-infinite reference must retain a margin to the sealed boundary",
+          "unit": "1",
+          "passed": true
+        },
+        {
+          "name": "far_boundary_saturation_change",
+          "value": 0.0,
+          "limit": 1e-08,
+          "description": "finite-domain solution must not reach the sealed boundary",
+          "unit": "1",
+          "passed": true
+        },
+        {
+          "name": "saturation_bound_violation",
+          "value": 0,
+          "limit": 1e-12,
+          "description": "no post-step clipping or mass repair",
+          "unit": "1",
+          "passed": true
+        },
+        {
+          "name": "nonlinear_residual_max",
+          "value": 9.874899509210167e-12,
+          "limit": 1e-09,
+          "description": "backward-Euler FV saturation residual",
+          "unit": "1",
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "wall_time_s": 5.262128086000303
+    },
+    {
+      "cells": 200,
+      "max_dt_s": 1000.0,
+      "spacing_m": 0.01,
+      "accepted_steps": 3023,
+      "rejected_steps": 15,
+      "final_time_s": 3000000.0,
+      "imbibed_volume_m": 0.07532989275262558,
+      "reference_imbibed_volume_m": 0.07534241419119005,
+      "centroid_m": 0.5473610307634087,
+      "reference_centroid_m": 0.54727006042152,
+      "reference_front_m": 1.3775005638192097,
+      "profile_l1": 0.0002168096108118265,
+      "mass_relative_error": 0.0001661937528666042,
+      "centroid_relative_error": 0.00016622568722028132,
+      "wetting_balance_relative": 1.473569750244315e-15,
+      "nonwetting_balance_relative": 1.2893735314637756e-15,
+      "wetting_mass_change_kg_m2": 75.32989275262558,
+      "nonwetting_mass_change_kg_m2": -75.3298927526256,
+      "wetting_boundary_mass_kg_m2": 75.32989275262564,
+      "nonwetting_boundary_mass_kg_m2": -75.32989275262564,
+      "total_flux_max_m_s": 0.0,
+      "saturation_min": 0.2,
+      "saturation_max": 0.7103183574623385,
+      "far_boundary_saturation_change": 0.0,
+      "nonlinear_residual_max": 9.081804156364087e-12,
+      "metrics": [
+        {
+          "name": "profile_l1",
+          "value": 0.0002168096108118265,
+          "limit": 0.03,
+          "description": "relative to independent similarity reference",
+          "unit": "1",
+          "passed": true
+        },
+        {
+          "name": "mass_relative_error",
+          "value": 0.0001661937528666042,
+          "limit": 0.03,
+          "description": "relative to independent similarity reference",
+          "unit": "1",
+          "passed": true
+        },
+        {
+          "name": "centroid_relative_error",
+          "value": 0.00016622568722028132,
+          "limit": 0.03,
+          "description": "relative to independent similarity reference",
+          "unit": "1",
+          "passed": true
+        },
+        {
+          "name": "wetting_balance_relative",
+          "value": 1.473569750244315e-15,
+          "limit": 1e-08,
+          "description": "phase inventory minus integrated signed boundary flux / reference imbibed volume",
+          "unit": "1",
+          "passed": true
+        },
+        {
+          "name": "nonwetting_balance_relative",
+          "value": 1.2893735314637756e-15,
+          "limit": 1e-08,
+          "description": "phase inventory minus integrated signed boundary flux / reference imbibed volume",
+          "unit": "1",
+          "passed": true
+        },
+        {
+          "name": "reference_front_fraction",
+          "value": 0.6887502819096049,
+          "limit": 0.95,
+          "description": "semi-infinite reference must retain a margin to the sealed boundary",
+          "unit": "1",
+          "passed": true
+        },
+        {
+          "name": "far_boundary_saturation_change",
+          "value": 0.0,
+          "limit": 1e-08,
+          "description": "finite-domain solution must not reach the sealed boundary",
+          "unit": "1",
+          "passed": true
+        },
+        {
+          "name": "saturation_bound_violation",
+          "value": 0,
+          "limit": 1e-12,
+          "description": "no post-step clipping or mass repair",
+          "unit": "1",
+          "passed": true
+        },
+        {
+          "name": "nonlinear_residual_max",
+          "value": 9.081804156364087e-12,
+          "limit": 1e-09,
+          "description": "backward-Euler FV saturation residual",
+          "unit": "1",
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "wall_time_s": 6.832380737998392
+    },
+    {
+      "cells": 400,
+      "max_dt_s": 1000.0,
+      "spacing_m": 0.005,
+      "accepted_steps": 3054,
+      "rejected_steps": 46,
+      "final_time_s": 3000000.0,
+      "imbibed_volume_m": 0.07533652308723729,
+      "reference_imbibed_volume_m": 0.07534241419119005,
+      "centroid_m": 0.5473128577572937,
+      "reference_centroid_m": 0.54727006042152,
+      "reference_front_m": 1.3775005638192097,
+      "profile_l1": 0.00012618240257012217,
+      "mass_relative_error": 7.819106961196776e-05,
+      "centroid_relative_error": 7.820149295331622e-05,
+      "wetting_balance_relative": 2.394550844147012e-15,
+      "nonwetting_balance_relative": 2.2103546253664725e-15,
+      "wetting_mass_change_kg_m2": 75.3365230872373,
+      "nonwetting_mass_change_kg_m2": -75.33652308723731,
+      "wetting_boundary_mass_kg_m2": 75.33652308723731,
+      "nonwetting_boundary_mass_kg_m2": -75.33652308723731,
+      "total_flux_max_m_s": 0.0,
+      "saturation_min": 0.2,
+      "saturation_max": 0.7242249700239257,
+      "far_boundary_saturation_change": 0.0,
+      "nonlinear_residual_max": 9.617896350221436e-12,
+      "metrics": [
+        {
+          "name": "profile_l1",
+          "value": 0.00012618240257012217,
+          "limit": 0.03,
+          "description": "relative to independent similarity reference",
+          "unit": "1",
+          "passed": true
+        },
+        {
+          "name": "mass_relative_error",
+          "value": 7.819106961196776e-05,
+          "limit": 0.03,
+          "description": "relative to independent similarity reference",
+          "unit": "1",
+          "passed": true
+        },
+        {
+          "name": "centroid_relative_error",
+          "value": 7.820149295331622e-05,
+          "limit": 0.03,
+          "description": "relative to independent similarity reference",
+          "unit": "1",
+          "passed": true
+        },
+        {
+          "name": "wetting_balance_relative",
+          "value": 2.394550844147012e-15,
+          "limit": 1e-08,
+          "description": "phase inventory minus integrated signed boundary flux / reference imbibed volume",
+          "unit": "1",
+          "passed": true
+        },
+        {
+          "name": "nonwetting_balance_relative",
+          "value": 2.2103546253664725e-15,
+          "limit": 1e-08,
+          "description": "phase inventory minus integrated signed boundary flux / reference imbibed volume",
+          "unit": "1",
+          "passed": true
+        },
+        {
+          "name": "reference_front_fraction",
+          "value": 0.6887502819096049,
+          "limit": 0.95,
+          "description": "semi-infinite reference must retain a margin to the sealed boundary",
+          "unit": "1",
+          "passed": true
+        },
+        {
+          "name": "far_boundary_saturation_change",
+          "value": 0.0,
+          "limit": 1e-08,
+          "description": "finite-domain solution must not reach the sealed boundary",
+          "unit": "1",
+          "passed": true
+        },
+        {
+          "name": "saturation_bound_violation",
+          "value": 0,
+          "limit": 1e-12,
+          "description": "no post-step clipping or mass repair",
+          "unit": "1",
+          "passed": true
+        },
+        {
+          "name": "nonlinear_residual_max",
+          "value": 9.617896350221436e-12,
+          "limit": 1e-09,
+          "description": "backward-Euler FV saturation residual",
+          "unit": "1",
+          "passed": true
+        }
+      ],
+      "passed": true,
+      "wall_time_s": 12.665991718999067
+    }
+  ],
+  "time_refinement": {
+    "cells": 400,
+    "max_dt_s": 500.0,
+    "spacing_m": 0.005,
+    "accepted_steps": 6093,
+    "rejected_steps": 95,
+    "final_time_s": 3000000.0,
+    "imbibed_volume_m": 0.07533712654216763,
+    "reference_imbibed_volume_m": 0.07534241419119005,
+    "centroid_m": 0.5473084737482712,
+    "reference_centroid_m": 0.54727006042152,
+    "reference_front_m": 1.3775005638192097,
+    "profile_l1": 9.290020838124322e-05,
+    "mass_relative_error": 7.018157141864127e-05,
+    "centroid_relative_error": 7.019080620188547e-05,
+    "wetting_balance_relative": 1.473569750244315e-15,
+    "nonwetting_balance_relative": 1.473569750244315e-15,
+    "wetting_mass_change_kg_m2": 75.33712654216764,
+    "nonwetting_mass_change_kg_m2": -75.33712654216765,
+    "wetting_boundary_mass_kg_m2": 75.33712654216772,
+    "nonwetting_boundary_mass_kg_m2": -75.33712654216772,
+    "total_flux_max_m_s": 0.0,
+    "saturation_min": 0.2,
+    "saturation_max": 0.7242258818950663,
+    "far_boundary_saturation_change": 0.0,
+    "nonlinear_residual_max": 8.688157073118152e-12,
+    "metrics": [
+      {
+        "name": "profile_l1",
+        "value": 9.290020838124322e-05,
+        "limit": 0.03,
+        "description": "relative to independent similarity reference",
+        "unit": "1",
+        "passed": true
+      },
+      {
+        "name": "mass_relative_error",
+        "value": 7.018157141864127e-05,
+        "limit": 0.03,
+        "description": "relative to independent similarity reference",
+        "unit": "1",
+        "passed": true
+      },
+      {
+        "name": "centroid_relative_error",
+        "value": 7.019080620188547e-05,
+        "limit": 0.03,
+        "description": "relative to independent similarity reference",
+        "unit": "1",
+        "passed": true
+      },
+      {
+        "name": "wetting_balance_relative",
+        "value": 1.473569750244315e-15,
+        "limit": 1e-08,
+        "description": "phase inventory minus integrated signed boundary flux / reference imbibed volume",
+        "unit": "1",
+        "passed": true
+      },
+      {
+        "name": "nonwetting_balance_relative",
+        "value": 1.473569750244315e-15,
+        "limit": 1e-08,
+        "description": "phase inventory minus integrated signed boundary flux / reference imbibed volume",
+        "unit": "1",
+        "passed": true
+      },
+      {
+        "name": "reference_front_fraction",
+        "value": 0.6887502819096049,
+        "limit": 0.95,
+        "description": "semi-infinite reference must retain a margin to the sealed boundary",
+        "unit": "1",
+        "passed": true
+      },
+      {
+        "name": "far_boundary_saturation_change",
+        "value": 0.0,
+        "limit": 1e-08,
+        "description": "finite-domain solution must not reach the sealed boundary",
+        "unit": "1",
+        "passed": true
+      },
+      {
+        "name": "saturation_bound_violation",
+        "value": 0,
+        "limit": 1e-12,
+        "description": "no post-step clipping or mass repair",
+        "unit": "1",
+        "passed": true
+      },
+      {
+        "name": "nonlinear_residual_max",
+        "value": 8.688157073118152e-12,
+        "limit": 1e-09,
+        "description": "backward-Euler FV saturation residual",
+        "unit": "1",
+        "passed": true
+      }
+    ],
+    "passed": true,
+    "wall_time_s": 22.566601988999537
+  },
+  "campaign_metrics": [
+    {
+      "name": "dt_halving_profile_change",
+      "value": 3.328219418887894e-05,
+      "limit": 0.005,
+      "description": "same finest mesh; halve the maximum accepted time step",
+      "unit": "1",
+      "passed": true
+    },
+    {
+      "name": "reference_refinement_change",
+      "value": 2.099166508718044e-08,
+      "limit": 0.0005,
+      "description": "double saturation quadrature resolution independently of FV grids",
+      "unit": "1",
+      "passed": true
+    },
+    {
+      "name": "grid_nonmonotonic",
+      "value": 0.0,
+      "limit": 0.5,
+      "description": "profile L1 error must decrease on all three fixed-dt meshes",
+      "unit": "1",
+      "passed": true
+    }
+  ],
+  "limitations": [
+    "Incompressible, horizontal, homogeneous, isothermal, zero total Darcy flux.",
+    "Phase pressures are eliminated; this is not a general two-pressure solver.",
+    "Artificial equal-density/equal-viscosity fluids, not physical water-air properties.",
+    "No gas equation of state, entrapped-air dynamics, hysteresis, evaporation, or deformation.",
+    "Agreement with this mathematical reference is not soil experimental validation."
+  ]
+}

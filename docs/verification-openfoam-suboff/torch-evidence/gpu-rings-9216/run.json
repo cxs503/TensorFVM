@@ -1,0 +1,41 @@
+{
+  "schema": "tensorfvm.torch-suboff/v1",
+  "backend": "pytorch",
+  "requested_device": "cuda:0",
+  "requested_dtype": "float64",
+  "pressure_kernel": "compiled",
+  "ring_shape": [
+    48,
+    8,
+    24
+  ],
+  "device": "cuda:0",
+  "dtype": "torch.float64",
+  "torch_version": "2.14.1+cu130",
+  "extension": null,
+  "extension_version": null,
+  "device_name": "NVIDIA GeForce RTX 3090",
+  "mesh": {
+    "source": "TFVM1",
+    "cells": 9216,
+    "faces": 27840
+  },
+  "grid_sha256": "eb0c8539ca30219504ea43d7d953901c9f17b8b1bff33e488693bdf71f2fa312",
+  "Re_L": 13218056.809580836,
+  "steps": 400,
+  "threads": 1,
+  "sources": {
+    "scripts/run_torch_suboff.py": "c02913dcd8cc3e614aab51774dc56d8ea205ed48d596517f89271d3e1de42b28",
+    "scripts/run_standalone_suboff.py": "0fb2c5a4d1dae80f5fcae8ca0549ffb1cbb9ccd395366e866cd85455f0fe9dcd",
+    "src/tensorfvm/torch_suboff.py": "0f6b8570dd70faff13b7f00cff9f596fa7b0b03956bd09a79ef33a8ba55f1eb7",
+    "src/tensorfvm/torch_device.py": "004a8403f83ee996ae91ebfbd8c5c4ec48677143a1125e2629b70f6bc5802078",
+    "src/tensorfvm/torch_comparison.py": "c775c6b5ffa488453d4b8812491db94ac84873ff35d4096e1fe0fcc948f9d154",
+    "src/tensorfvm/standalone_mesh.py": "fc45f4b632ee3df3fe58dc5787777cef139ef719c3d5679fdb1ffdd60327b7dd",
+    "src/tensorfvm/standalone_audit.py": "a688b513a2a0d0d63b6876b3f4c09b23709eca7708de5a1af5bec2aa97ca7e65",
+    "src/tensorfvm/native_rans3d.py": "ac08777705a0bc022fa516d87a0d40d0216674626f041df7bfec0a57a8f4bf3d",
+    "src/tensorfvm/suboff_geometry.py": "473b6dd0c4cd97048131ca8927cfcf300d76c1f994f617e2b3a25daa31105ee9",
+    "src/tensorfvm/foundation_suboff.py": "e21a45658cb6016578190c4b5b418f53658ba5b8115f5ec6ea8c6548cb2c3fd3"
+  },
+  "state_sha256": "35cf65cba4285aee6ca71d168ef3dbff06d85ab9082bf9717115ffd8c5b8f1af",
+  "history_sha256": "3a9c46e21b59219ec9248f104f53f325b3d57acf7d9ae10f6a7376c709d22741"
+}

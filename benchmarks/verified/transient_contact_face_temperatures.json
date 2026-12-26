@@ -1,0 +1,32 @@
+{
+  "source_commit": "d59a86a63d1746c84f8f05418bfdb44c2c0e40d3",
+  "command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q -rs tests/test_robin_conduction.py tests/test_harmonic_conduction.py tests/test_transient_conduction.py tests/test_cht_conjugate_anchors.py -o junit_family=legacy --junitxml=/tmp/fvm-transient-traces.xml",
+  "passed": 186,
+  "skipped": [
+    "test_cylinder_conduction_limit_is_exact",
+    "test_cylinder_drag_and_nusselt_re40"
+  ],
+  "reference": "Analytic time integration of two insulated finite volumes with heat capacities 1 and 1.5 J/(m\u00b2 K) and series areal resistance 0.75 m\u00b2 K/W. The initial 3 K difference decays exponentially; reconstruct face values from the analytic flux and half-cell drops. Errors cover all requested times in [0,0.5] s, both interface sides, absolute and relative coordinates and either axis.",
+  "measurements": {
+    "test_transient_contact_traces_follow_two_volume_decay[False-False]": {
+      "max_trace_error_k_steps_8": 0.0009182038353969801,
+      "max_trace_error_k_steps_16": 0.00022918684220485375,
+      "max_trace_error_k_steps_32": 5.729505608087493e-05
+    },
+    "test_transient_contact_traces_follow_two_volume_decay[False-True]": {
+      "max_trace_error_k_steps_8": 0.0009182038353969801,
+      "max_trace_error_k_steps_16": 0.00022918684220485375,
+      "max_trace_error_k_steps_32": 5.729505608087493e-05
+    },
+    "test_transient_contact_traces_follow_two_volume_decay[True-False]": {
+      "max_trace_error_k_steps_8": 0.0009182038354105249,
+      "max_trace_error_k_steps_16": 0.0002291868422090726,
+      "max_trace_error_k_steps_32": 5.7295056066664074e-05
+    },
+    "test_transient_contact_traces_follow_two_volume_decay[True-True]": {
+      "max_trace_error_k_steps_8": 0.0009182038354105249,
+      "max_trace_error_k_steps_16": 0.0002291868422090726,
+      "max_trace_error_k_steps_32": 5.7295056066664074e-05
+    }
+  }
+}

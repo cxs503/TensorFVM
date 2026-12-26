@@ -1,0 +1,56 @@
+[
+  {
+    "model": "rt0_capillary",
+    "cells_per_diameter": 32,
+    "duration_s": 3.0,
+    "density_unit_kg_m3": 1000.0,
+    "si_steps": 11895,
+    "converted_steps": 11895,
+    "first_different_accepted_clock": 1,
+    "peak_equal_index_clock_skew_s": 9.201346351517259e-10,
+    "final_fraction_difference": 0.7225129968460313,
+    "final_velocity_difference_m_s": 0.09226961260344754,
+    "final_pressure_difference_Pa": 257.88703580623314,
+    "pressure_gauge": {
+      "offset_Pa": 5.986183770900766e-14,
+      "rms_Pa": 5.469419994327175,
+      "mean_free_rms_Pa": 5.469419994327175,
+      "mean_free_max_Pa": 257.8870358062332,
+      "x_jump_max_Pa": 284.94662379973715,
+      "y_jump_max_Pa": 247.20412926833217,
+      "gradient_component_max_Pa_m": 18236.583923183178
+    },
+    "canonical_material_units": true,
+    "face_curvature": "height_circular_resolved_extension",
+    "length_unit_m": 0.5,
+    "velocity_unit_m_s": 0.7,
+    "converted_endpoint_time_s": 3.0
+  },
+  {
+    "model": "rt0_capillary",
+    "cells_per_diameter": 32,
+    "duration_s": 3.0,
+    "density_unit_kg_m3": 1000.0,
+    "si_steps": 11893,
+    "converted_steps": 11893,
+    "first_different_accepted_clock": 1,
+    "peak_equal_index_clock_skew_s": 5.793256985242579e-09,
+    "final_fraction_difference": 0.1697577203246604,
+    "final_velocity_difference_m_s": 0.28916646745636154,
+    "final_pressure_difference_Pa": 126.18104377987072,
+    "pressure_gauge": {
+      "offset_Pa": 9.705777848090236e-15,
+      "rms_Pa": 4.589094631427643,
+      "mean_free_rms_Pa": 4.589094631427643,
+      "mean_free_max_Pa": 126.18104377987073,
+      "x_jump_max_Pa": 164.70259323942796,
+      "y_jump_max_Pa": 181.28647742312998,
+      "gradient_component_max_Pa_m": 11602.334555080319
+    },
+    "canonical_material_units": true,
+    "face_curvature": "height_circular_length_extension",
+    "length_unit_m": 0.5,
+    "velocity_unit_m_s": 0.7,
+    "converted_endpoint_time_s": 3.0
+  }
+]

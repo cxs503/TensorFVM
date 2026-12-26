@@ -1,0 +1,1103 @@
+{
+  "reference_sha256": "99b77bc5ee041dd0bfc41ab6e00a5a0652e0477a1b02f72c6dc79a2bd5e668db",
+  "runs": [
+    {
+      "case": 1,
+      "base_units": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "accepted_steps": 8,
+      "maximum_relative_formula_error": 2.220446049250313e-16,
+      "samples": [
+        {
+          "group": "TP2D",
+          "time_s": 0.05,
+          "reference": {
+            "rise_speed_m_s": 0.0256325,
+            "reynolds": 1.281625,
+            "weber": 0.013408674617346938,
+            "capillary": 0.010462244897959182,
+            "froude": 0.036617857142857146
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.025408392891011253,
+            "reynolds": 1.2704196445505627,
+            "weber": 0.013175233251101861,
+            "capillary": 0.010370772608576023,
+            "froude": 0.036297704130016074
+          },
+          "signed_weber_error": -0.00023344136624507683
+        },
+        {
+          "group": "FreeLIFE",
+          "time_s": 0.05,
+          "reference": {
+            "rise_speed_m_s": 0.02491289,
+            "reynolds": 1.2456445,
+            "weber": 0.012666369145961223,
+            "capillary": 0.010168526530612244,
+            "froude": 0.03558984285714286
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.025408392891011253,
+            "reynolds": 1.2704196445505627,
+            "weber": 0.013175233251101861,
+            "capillary": 0.010370772608576023,
+            "froude": 0.036297704130016074
+          },
+          "signed_weber_error": 0.0005088641051406387
+        },
+        {
+          "group": "MooNMD",
+          "time_s": 0.05,
+          "reference": {
+            "rise_speed_m_s": 0.02572167604756512,
+            "reynolds": 1.2860838023782561,
+            "weber": 0.013502135075426228,
+            "capillary": 0.010498643284720457,
+            "froude": 0.0367452514965216
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.025408392891011253,
+            "reynolds": 1.2704196445505627,
+            "weber": 0.013175233251101861,
+            "capillary": 0.010370772608576023,
+            "froude": 0.036297704130016074
+          },
+          "signed_weber_error": -0.0003269018243243667
+        },
+        {
+          "group": "TP2D",
+          "time_s": 0.1,
+          "reference": {
+            "rise_speed_m_s": 0.049734,
+            "reynolds": 2.4867,
+            "weber": 0.05047899502040817,
+            "capillary": 0.020299591836734694,
+            "froude": 0.07104857142857143
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.04962061768215596,
+            "reynolds": 2.481030884107798,
+            "weber": 0.050249095901197735,
+            "capillary": 0.020253313339655497,
+            "froude": 0.07088659668879424
+          },
+          "signed_weber_error": -0.00022989911921043188
+        },
+        {
+          "group": "FreeLIFE",
+          "time_s": 0.1,
+          "reference": {
+            "rise_speed_m_s": 0.0490735,
+            "reynolds": 2.4536749999999996,
+            "weber": 0.04914711025,
+            "capillary": 0.02003,
+            "froude": 0.070105
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.04962061768215596,
+            "reynolds": 2.481030884107798,
+            "weber": 0.050249095901197735,
+            "capillary": 0.020253313339655497,
+            "froude": 0.07088659668879424
+          },
+          "signed_weber_error": 0.0011019856511977344
+        },
+        {
+          "group": "MooNMD",
+          "time_s": 0.1,
+          "reference": {
+            "rise_speed_m_s": 0.04981906870644698,
+            "reynolds": 2.490953435322349,
+            "weber": 0.050651828709748666,
+            "capillary": 0.02033431375773346,
+            "froude": 0.07117009815206711
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.04962061768215596,
+            "reynolds": 2.481030884107798,
+            "weber": 0.050249095901197735,
+            "capillary": 0.020253313339655497,
+            "froude": 0.07088659668879424
+          },
+          "signed_weber_error": -0.00040273280855093047
+        },
+        {
+          "group": "TP2D",
+          "time_s": 0.15,
+          "reference": {
+            "rise_speed_m_s": 0.072509,
+            "reynolds": 3.62545,
+            "weber": 0.10729704246938776,
+            "capillary": 0.029595510204081632,
+            "froude": 0.10358428571428573
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.07269905908163066,
+            "reynolds": 3.6349529540815326,
+            "weber": 0.1078602692113148,
+            "capillary": 0.029673085339441085,
+            "froude": 0.1038557986880438
+          },
+          "signed_weber_error": 0.0005632267419270337
+        },
+        {
+          "group": "FreeLIFE",
+          "time_s": 0.15,
+          "reference": {
+            "rise_speed_m_s": 0.07193956,
+            "reynolds": 3.596978,
+            "weber": 0.1056183733264,
+            "capillary": 0.029363085714285714,
+            "froude": 0.10277080000000001
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.07269905908163066,
+            "reynolds": 3.6349529540815326,
+            "weber": 0.1078602692113148,
+            "capillary": 0.029673085339441085,
+            "froude": 0.1038557986880438
+          },
+          "signed_weber_error": 0.002241895884914788
+        },
+        {
+          "group": "MooNMD",
+          "time_s": 0.15,
+          "reference": {
+            "rise_speed_m_s": 0.07260743842830555,
+            "reynolds": 3.6303719214152776,
+            "weber": 0.1075885737779629,
+            "capillary": 0.02963568915441043,
+            "froude": 0.10372491204043652
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.07269905908163066,
+            "reynolds": 3.6349529540815326,
+            "weber": 0.1078602692113148,
+            "capillary": 0.029673085339441085,
+            "froude": 0.1038557986880438
+          },
+          "signed_weber_error": 0.0002716954333518984
+        }
+      ]
+    },
+    {
+      "case": 1,
+      "base_units": [
+        0.5,
+        0.7,
+        1000.0
+      ],
+      "accepted_steps": 8,
+      "maximum_relative_formula_error": 2.220446049250313e-16,
+      "samples": [
+        {
+          "group": "TP2D",
+          "time_s": 0.05,
+          "reference": {
+            "rise_speed_m_s": 0.0256325,
+            "reynolds": 1.2816250000000002,
+            "weber": 0.013408674617346942,
+            "capillary": 0.010462244897959183,
+            "froude": 0.036617857142857146
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.025408392891011267,
+            "reynolds": 1.2704196445505633,
+            "weber": 0.013175233251101875,
+            "capillary": 0.010370772608576025,
+            "froude": 0.036297704130016095
+          },
+          "signed_weber_error": -0.00023344136624506642
+        },
+        {
+          "group": "FreeLIFE",
+          "time_s": 0.05,
+          "reference": {
+            "rise_speed_m_s": 0.02491289,
+            "reynolds": 1.2456445,
+            "weber": 0.012666369145961226,
+            "capillary": 0.010168526530612246,
+            "froude": 0.03558984285714286
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.025408392891011267,
+            "reynolds": 1.2704196445505633,
+            "weber": 0.013175233251101875,
+            "capillary": 0.010370772608576025,
+            "froude": 0.036297704130016095
+          },
+          "signed_weber_error": 0.0005088641051406492
+        },
+        {
+          "group": "MooNMD",
+          "time_s": 0.05,
+          "reference": {
+            "rise_speed_m_s": 0.02572167604756512,
+            "reynolds": 1.2860838023782561,
+            "weber": 0.01350213507542623,
+            "capillary": 0.010498643284720457,
+            "froude": 0.0367452514965216
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.025408392891011267,
+            "reynolds": 1.2704196445505633,
+            "weber": 0.013175233251101875,
+            "capillary": 0.010370772608576025,
+            "froude": 0.036297704130016095
+          },
+          "signed_weber_error": -0.00032690182432435454
+        },
+        {
+          "group": "TP2D",
+          "time_s": 0.1,
+          "reference": {
+            "rise_speed_m_s": 0.049734,
+            "reynolds": 2.4867000000000004,
+            "weber": 0.05047899502040817,
+            "capillary": 0.02029959183673469,
+            "froude": 0.07104857142857143
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.04962061768215597,
+            "reynolds": 2.4810308841077986,
+            "weber": 0.05024909590119774,
+            "capillary": 0.020253313339655497,
+            "froude": 0.07088659668879424
+          },
+          "signed_weber_error": -0.00022989911921042494
+        },
+        {
+          "group": "FreeLIFE",
+          "time_s": 0.1,
+          "reference": {
+            "rise_speed_m_s": 0.0490735,
+            "reynolds": 2.453675,
+            "weber": 0.049147110249999994,
+            "capillary": 0.02003,
+            "froude": 0.070105
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.04962061768215597,
+            "reynolds": 2.4810308841077986,
+            "weber": 0.05024909590119774,
+            "capillary": 0.020253313339655497,
+            "froude": 0.07088659668879424
+          },
+          "signed_weber_error": 0.0011019856511977483
+        },
+        {
+          "group": "MooNMD",
+          "time_s": 0.1,
+          "reference": {
+            "rise_speed_m_s": 0.04981906870644698,
+            "reynolds": 2.490953435322349,
+            "weber": 0.050651828709748666,
+            "capillary": 0.02033431375773346,
+            "froude": 0.07117009815206711
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.04962061768215597,
+            "reynolds": 2.4810308841077986,
+            "weber": 0.05024909590119774,
+            "capillary": 0.020253313339655497,
+            "froude": 0.07088659668879424
+          },
+          "signed_weber_error": -0.0004027328085509235
+        },
+        {
+          "group": "TP2D",
+          "time_s": 0.15,
+          "reference": {
+            "rise_speed_m_s": 0.072509,
+            "reynolds": 3.6254500000000007,
+            "weber": 0.10729704246938777,
+            "capillary": 0.029595510204081632,
+            "froude": 0.10358428571428573
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.07269905908163071,
+            "reynolds": 3.634952954081536,
+            "weber": 0.10786026921131497,
+            "capillary": 0.029673085339441106,
+            "froude": 0.10385579868804388
+          },
+          "signed_weber_error": 0.0005632267419272002
+        },
+        {
+          "group": "FreeLIFE",
+          "time_s": 0.15,
+          "reference": {
+            "rise_speed_m_s": 0.07193956,
+            "reynolds": 3.5969780000000005,
+            "weber": 0.1056183733264,
+            "capillary": 0.029363085714285714,
+            "froude": 0.10277080000000001
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.07269905908163071,
+            "reynolds": 3.634952954081536,
+            "weber": 0.10786026921131497,
+            "capillary": 0.029673085339441106,
+            "froude": 0.10385579868804388
+          },
+          "signed_weber_error": 0.0022418958849149684
+        },
+        {
+          "group": "MooNMD",
+          "time_s": 0.15,
+          "reference": {
+            "rise_speed_m_s": 0.07260743842830555,
+            "reynolds": 3.630371921415278,
+            "weber": 0.10758857377796292,
+            "capillary": 0.029635689154410432,
+            "froude": 0.10372491204043652
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.07269905908163071,
+            "reynolds": 3.634952954081536,
+            "weber": 0.10786026921131497,
+            "capillary": 0.029673085339441106,
+            "froude": 0.10385579868804388
+          },
+          "signed_weber_error": 0.00027169543335205104
+        }
+      ]
+    },
+    {
+      "case": 1,
+      "base_units": [
+        0.37,
+        0.43,
+        823.0
+      ],
+      "accepted_steps": 8,
+      "maximum_relative_formula_error": 4.440892098500626e-16,
+      "samples": [
+        {
+          "group": "TP2D",
+          "time_s": 0.05,
+          "reference": {
+            "rise_speed_m_s": 0.0256325,
+            "reynolds": 1.2816250000000005,
+            "weber": 0.013408674617346938,
+            "capillary": 0.010462244897959182,
+            "froude": 0.036617857142857146
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.02540839289101126,
+            "reynolds": 1.270419644550563,
+            "weber": 0.013175233251101868,
+            "capillary": 0.010370772608576023,
+            "froude": 0.03629770413001609
+          },
+          "signed_weber_error": -0.0002334413662450699
+        },
+        {
+          "group": "FreeLIFE",
+          "time_s": 0.05,
+          "reference": {
+            "rise_speed_m_s": 0.02491289,
+            "reynolds": 1.2456445,
+            "weber": 0.012666369145961224,
+            "capillary": 0.010168526530612242,
+            "froude": 0.03558984285714285
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.02540839289101126,
+            "reynolds": 1.270419644550563,
+            "weber": 0.013175233251101868,
+            "capillary": 0.010370772608576023,
+            "froude": 0.03629770413001609
+          },
+          "signed_weber_error": 0.000508864105140644
+        },
+        {
+          "group": "MooNMD",
+          "time_s": 0.05,
+          "reference": {
+            "rise_speed_m_s": 0.02572167604756512,
+            "reynolds": 1.2860838023782564,
+            "weber": 0.013502135075426228,
+            "capillary": 0.010498643284720456,
+            "froude": 0.0367452514965216
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.02540839289101126,
+            "reynolds": 1.270419644550563,
+            "weber": 0.013175233251101868,
+            "capillary": 0.010370772608576023,
+            "froude": 0.03629770413001609
+          },
+          "signed_weber_error": -0.00032690182432435974
+        },
+        {
+          "group": "TP2D",
+          "time_s": 0.1,
+          "reference": {
+            "rise_speed_m_s": 0.049734,
+            "reynolds": 2.4867000000000004,
+            "weber": 0.05047899502040816,
+            "capillary": 0.02029959183673469,
+            "froude": 0.07104857142857143
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.04962061768215597,
+            "reynolds": 2.481030884107799,
+            "weber": 0.05024909590119775,
+            "capillary": 0.020253313339655493,
+            "froude": 0.07088659668879424
+          },
+          "signed_weber_error": -0.00022989911921041106
+        },
+        {
+          "group": "FreeLIFE",
+          "time_s": 0.1,
+          "reference": {
+            "rise_speed_m_s": 0.0490735,
+            "reynolds": 2.4536750000000005,
+            "weber": 0.04914711025,
+            "capillary": 0.020029999999999996,
+            "froude": 0.070105
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.04962061768215597,
+            "reynolds": 2.481030884107799,
+            "weber": 0.05024909590119775,
+            "capillary": 0.020253313339655493,
+            "froude": 0.07088659668879424
+          },
+          "signed_weber_error": 0.0011019856511977483
+        },
+        {
+          "group": "MooNMD",
+          "time_s": 0.1,
+          "reference": {
+            "rise_speed_m_s": 0.04981906870644698,
+            "reynolds": 2.4909534353223495,
+            "weber": 0.050651828709748666,
+            "capillary": 0.020334313757733456,
+            "froude": 0.07117009815206711
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.04962061768215597,
+            "reynolds": 2.481030884107799,
+            "weber": 0.05024909590119775,
+            "capillary": 0.020253313339655493,
+            "froude": 0.07088659668879424
+          },
+          "signed_weber_error": -0.0004027328085509166
+        },
+        {
+          "group": "TP2D",
+          "time_s": 0.15,
+          "reference": {
+            "rise_speed_m_s": 0.072509,
+            "reynolds": 3.6254500000000007,
+            "weber": 0.10729704246938777,
+            "capillary": 0.02959551020408163,
+            "froude": 0.10358428571428573
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.07269905908163071,
+            "reynolds": 3.6349529540815366,
+            "weber": 0.10786026921131495,
+            "capillary": 0.0296730853394411,
+            "froude": 0.10385579868804387
+          },
+          "signed_weber_error": 0.0005632267419271725
+        },
+        {
+          "group": "FreeLIFE",
+          "time_s": 0.15,
+          "reference": {
+            "rise_speed_m_s": 0.07193956,
+            "reynolds": 3.5969780000000005,
+            "weber": 0.1056183733264,
+            "capillary": 0.029363085714285708,
+            "froude": 0.10277080000000001
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.07269905908163071,
+            "reynolds": 3.6349529540815366,
+            "weber": 0.10786026921131495,
+            "capillary": 0.0296730853394411,
+            "froude": 0.10385579868804387
+          },
+          "signed_weber_error": 0.0022418958849149406
+        },
+        {
+          "group": "MooNMD",
+          "time_s": 0.15,
+          "reference": {
+            "rise_speed_m_s": 0.07260743842830555,
+            "reynolds": 3.630371921415278,
+            "weber": 0.10758857377796291,
+            "capillary": 0.029635689154410425,
+            "froude": 0.10372491204043652
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.07269905908163071,
+            "reynolds": 3.6349529540815366,
+            "weber": 0.10786026921131495,
+            "capillary": 0.0296730853394411,
+            "froude": 0.10385579868804387
+          },
+          "signed_weber_error": 0.00027169543335203716
+        }
+      ]
+    },
+    {
+      "case": 2,
+      "base_units": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "accepted_steps": 33,
+      "maximum_relative_formula_error": 2.220446049250313e-16,
+      "samples": [
+        {
+          "group": "TP2D",
+          "time_s": 0.05,
+          "reference": {
+            "rise_speed_m_s": 0.0310849,
+            "reynolds": 1.5542449999999999,
+            "weber": 0.24649770612499997,
+            "capillary": 0.15859642857142855,
+            "froude": 0.044407
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.031019184975946693,
+            "reynolds": 1.5509592487973347,
+            "weber": 0.24545659096224412,
+            "capillary": 0.15826114783646272,
+            "froude": 0.044313121394209565
+          },
+          "signed_weber_error": -0.0010411151627558457
+        },
+        {
+          "group": "FreeLIFE",
+          "time_s": 0.05,
+          "reference": {
+            "rise_speed_m_s": 0.0299126,
+            "reynolds": 1.49563,
+            "weber": 0.2282560302959184,
+            "capillary": 0.15261530612244897,
+            "froude": 0.042732285714285716
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.031019184975946693,
+            "reynolds": 1.5509592487973347,
+            "weber": 0.24545659096224412,
+            "capillary": 0.15826114783646272,
+            "froude": 0.044313121394209565
+          },
+          "signed_weber_error": 0.01720056066632572
+        },
+        {
+          "group": "MooNMD",
+          "time_s": 0.05,
+          "reference": {
+            "rise_speed_m_s": 0.030897005082561834,
+            "reynolds": 1.5448502541280917,
+            "weber": 0.2435267660897581,
+            "capillary": 0.15763778103347875,
+            "froude": 0.04413857868937405
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.031019184975946693,
+            "reynolds": 1.5509592487973347,
+            "weber": 0.24545659096224412,
+            "capillary": 0.15826114783646272,
+            "froude": 0.044313121394209565
+          },
+          "signed_weber_error": 0.0019298248724860245
+        },
+        {
+          "group": "TP2D",
+          "time_s": 0.1,
+          "reference": {
+            "rise_speed_m_s": 0.0604335,
+            "reynolds": 3.021675,
+            "weber": 0.9316856944515307,
+            "capillary": 0.30833418367346943,
+            "froude": 0.08633357142857144
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.0608731790527097,
+            "reynolds": 3.043658952635485,
+            "weber": 0.9452918183630752,
+            "capillary": 0.3105774441464781,
+            "froude": 0.08696168436101386
+          },
+          "signed_weber_error": 0.013606123911544477
+        },
+        {
+          "group": "FreeLIFE",
+          "time_s": 0.1,
+          "reference": {
+            "rise_speed_m_s": 0.0591652,
+            "reynolds": 2.95826,
+            "weber": 0.8929900232244897,
+            "capillary": 0.3018632653061225,
+            "froude": 0.0845217142857143
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.0608731790527097,
+            "reynolds": 3.043658952635485,
+            "weber": 0.9452918183630752,
+            "capillary": 0.3105774441464781,
+            "froude": 0.08696168436101386
+          },
+          "signed_weber_error": 0.05230179513858546
+        },
+        {
+          "group": "MooNMD",
+          "time_s": 0.1,
+          "reference": {
+            "rise_speed_m_s": 0.060041447299333375,
+            "reynolds": 3.002072364966669,
+            "weber": 0.9196365800506702,
+            "capillary": 0.3063339147925172,
+            "froude": 0.08577349614190483
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.0608731790527097,
+            "reynolds": 3.043658952635485,
+            "weber": 0.9452918183630752,
+            "capillary": 0.3105774441464781,
+            "froude": 0.08696168436101386
+          },
+          "signed_weber_error": 0.025655238312405015
+        },
+        {
+          "group": "TP2D",
+          "time_s": 0.15,
+          "reference": {
+            "rise_speed_m_s": 0.0882026,
+            "reynolds": 4.4101300000000005,
+            "weber": 1.98461700172449,
+            "capillary": 0.4500132653061225,
+            "froude": 0.1260037142857143
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.08962628528344765,
+            "reynolds": 4.481314264172383,
+            "weber": 2.049201789211721,
+            "capillary": 0.45727696573187576,
+            "froude": 0.12803755040492523
+          },
+          "signed_weber_error": 0.06458478748723095
+        },
+        {
+          "group": "FreeLIFE",
+          "time_s": 0.15,
+          "reference": {
+            "rise_speed_m_s": 0.0868714,
+            "reynolds": 4.343570000000001,
+            "weber": 1.9251633005000002,
+            "capillary": 0.4432214285714286,
+            "froude": 0.124102
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.08962628528344765,
+            "reynolds": 4.481314264172383,
+            "weber": 2.049201789211721,
+            "capillary": 0.45727696573187576,
+            "froude": 0.12803755040492523
+          },
+          "signed_weber_error": 0.12403848871172074
+        },
+        {
+          "group": "MooNMD",
+          "time_s": 0.15,
+          "reference": {
+            "rise_speed_m_s": 0.08761958834719252,
+            "reynolds": 4.380979417359626,
+            "weber": 1.9584674138090499,
+            "capillary": 0.4470387160571047,
+            "froude": 0.12517084049598934
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.08962628528344765,
+            "reynolds": 4.481314264172383,
+            "weber": 2.049201789211721,
+            "capillary": 0.45727696573187576,
+            "froude": 0.12803755040492523
+          },
+          "signed_weber_error": 0.09073437540267104
+        }
+      ]
+    },
+    {
+      "case": 2,
+      "base_units": [
+        0.5,
+        0.7,
+        1000.0
+      ],
+      "accepted_steps": 33,
+      "maximum_relative_formula_error": 4.440892098500626e-16,
+      "samples": [
+        {
+          "group": "TP2D",
+          "time_s": 0.05,
+          "reference": {
+            "rise_speed_m_s": 0.0310849,
+            "reynolds": 1.554245,
+            "weber": 0.24649770612500002,
+            "capillary": 0.15859642857142858,
+            "froude": 0.044407
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.031019184975946697,
+            "reynolds": 1.5509592487973352,
+            "weber": 0.24545659096224426,
+            "capillary": 0.15826114783646275,
+            "froude": 0.04431312139420957
+          },
+          "signed_weber_error": -0.0010411151627557624
+        },
+        {
+          "group": "FreeLIFE",
+          "time_s": 0.05,
+          "reference": {
+            "rise_speed_m_s": 0.0299126,
+            "reynolds": 1.49563,
+            "weber": 0.2282560302959184,
+            "capillary": 0.152615306122449,
+            "froude": 0.042732285714285716
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.031019184975946697,
+            "reynolds": 1.5509592487973352,
+            "weber": 0.24545659096224426,
+            "capillary": 0.15826114783646275,
+            "froude": 0.04431312139420957
+          },
+          "signed_weber_error": 0.01720056066632586
+        },
+        {
+          "group": "MooNMD",
+          "time_s": 0.05,
+          "reference": {
+            "rise_speed_m_s": 0.030897005082561834,
+            "reynolds": 1.5448502541280917,
+            "weber": 0.2435267660897581,
+            "capillary": 0.15763778103347875,
+            "froude": 0.04413857868937405
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.031019184975946697,
+            "reynolds": 1.5509592487973352,
+            "weber": 0.24545659096224426,
+            "capillary": 0.15826114783646275,
+            "froude": 0.04431312139420957
+          },
+          "signed_weber_error": 0.0019298248724861633
+        },
+        {
+          "group": "TP2D",
+          "time_s": 0.1,
+          "reference": {
+            "rise_speed_m_s": 0.0604335,
+            "reynolds": 3.0216750000000006,
+            "weber": 0.9316856944515308,
+            "capillary": 0.3083341836734694,
+            "froude": 0.08633357142857144
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.060873179052709725,
+            "reynolds": 3.0436589526354867,
+            "weber": 0.9452918183630761,
+            "capillary": 0.3105774441464782,
+            "froude": 0.0869616843610139
+          },
+          "signed_weber_error": 0.013606123911545254
+        },
+        {
+          "group": "FreeLIFE",
+          "time_s": 0.1,
+          "reference": {
+            "rise_speed_m_s": 0.0591652,
+            "reynolds": 2.9582600000000006,
+            "weber": 0.89299002322449,
+            "capillary": 0.30186326530612245,
+            "froude": 0.0845217142857143
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.060873179052709725,
+            "reynolds": 3.0436589526354867,
+            "weber": 0.9452918183630761,
+            "capillary": 0.3105774441464782,
+            "froude": 0.0869616843610139
+          },
+          "signed_weber_error": 0.05230179513858613
+        },
+        {
+          "group": "MooNMD",
+          "time_s": 0.1,
+          "reference": {
+            "rise_speed_m_s": 0.060041447299333375,
+            "reynolds": 3.002072364966669,
+            "weber": 0.9196365800506703,
+            "capillary": 0.3063339147925172,
+            "froude": 0.08577349614190483
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.060873179052709725,
+            "reynolds": 3.0436589526354867,
+            "weber": 0.9452918183630761,
+            "capillary": 0.3105774441464782,
+            "froude": 0.0869616843610139
+          },
+          "signed_weber_error": 0.025655238312405793
+        },
+        {
+          "group": "TP2D",
+          "time_s": 0.15,
+          "reference": {
+            "rise_speed_m_s": 0.0882026,
+            "reynolds": 4.4101300000000005,
+            "weber": 1.9846170017244904,
+            "capillary": 0.45001326530612246,
+            "froude": 0.1260037142857143
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.08962628528344757,
+            "reynolds": 4.481314264172379,
+            "weber": 2.049201789211718,
+            "capillary": 0.45727696573187543,
+            "froude": 0.12803755040492512
+          },
+          "signed_weber_error": 0.0645847874872274
+        },
+        {
+          "group": "FreeLIFE",
+          "time_s": 0.15,
+          "reference": {
+            "rise_speed_m_s": 0.0868714,
+            "reynolds": 4.343570000000001,
+            "weber": 1.9251633005,
+            "capillary": 0.44322142857142854,
+            "froude": 0.124102
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.08962628528344757,
+            "reynolds": 4.481314264172379,
+            "weber": 2.049201789211718,
+            "capillary": 0.45727696573187543,
+            "froude": 0.12803755040492512
+          },
+          "signed_weber_error": 0.12403848871171785
+        },
+        {
+          "group": "MooNMD",
+          "time_s": 0.15,
+          "reference": {
+            "rise_speed_m_s": 0.08761958834719252,
+            "reynolds": 4.380979417359627,
+            "weber": 1.9584674138090505,
+            "capillary": 0.4470387160571047,
+            "froude": 0.12517084049598934
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.08962628528344757,
+            "reynolds": 4.481314264172379,
+            "weber": 2.049201789211718,
+            "capillary": 0.45727696573187543,
+            "froude": 0.12803755040492512
+          },
+          "signed_weber_error": 0.09073437540266727
+        }
+      ]
+    },
+    {
+      "case": 2,
+      "base_units": [
+        0.37,
+        0.43,
+        823.0
+      ],
+      "accepted_steps": 33,
+      "maximum_relative_formula_error": 4.440892098500626e-16,
+      "samples": [
+        {
+          "group": "TP2D",
+          "time_s": 0.05,
+          "reference": {
+            "rise_speed_m_s": 0.0310849,
+            "reynolds": 1.5542450000000003,
+            "weber": 0.24649770612500002,
+            "capillary": 0.15859642857142853,
+            "froude": 0.044407
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.031019184975946683,
+            "reynolds": 1.5509592487973343,
+            "weber": 0.245456590962244,
+            "capillary": 0.15826114783646264,
+            "froude": 0.04431312139420955
+          },
+          "signed_weber_error": -0.0010411151627560122
+        },
+        {
+          "group": "FreeLIFE",
+          "time_s": 0.05,
+          "reference": {
+            "rise_speed_m_s": 0.0299126,
+            "reynolds": 1.49563,
+            "weber": 0.22825603029591832,
+            "capillary": 0.15261530612244895,
+            "froude": 0.042732285714285716
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.031019184975946683,
+            "reynolds": 1.5509592487973343,
+            "weber": 0.245456590962244,
+            "capillary": 0.15826114783646264,
+            "froude": 0.04431312139420955
+          },
+          "signed_weber_error": 0.017200560666325693
+        },
+        {
+          "group": "MooNMD",
+          "time_s": 0.05,
+          "reference": {
+            "rise_speed_m_s": 0.030897005082561834,
+            "reynolds": 1.544850254128092,
+            "weber": 0.2435267660897581,
+            "capillary": 0.15763778103347872,
+            "froude": 0.04413857868937405
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.031019184975946683,
+            "reynolds": 1.5509592487973343,
+            "weber": 0.245456590962244,
+            "capillary": 0.15826114783646264,
+            "froude": 0.04431312139420955
+          },
+          "signed_weber_error": 0.0019298248724859135
+        },
+        {
+          "group": "TP2D",
+          "time_s": 0.1,
+          "reference": {
+            "rise_speed_m_s": 0.0604335,
+            "reynolds": 3.0216750000000006,
+            "weber": 0.9316856944515308,
+            "capillary": 0.3083341836734694,
+            "froude": 0.08633357142857144
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.06087317905270974,
+            "reynolds": 3.0436589526354876,
+            "weber": 0.9452918183630765,
+            "capillary": 0.31057744414647825,
+            "froude": 0.08696168436101392
+          },
+          "signed_weber_error": 0.013606123911545698
+        },
+        {
+          "group": "FreeLIFE",
+          "time_s": 0.1,
+          "reference": {
+            "rise_speed_m_s": 0.0591652,
+            "reynolds": 2.9582600000000006,
+            "weber": 0.89299002322449,
+            "capillary": 0.3018632653061224,
+            "froude": 0.0845217142857143
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.06087317905270974,
+            "reynolds": 3.0436589526354876,
+            "weber": 0.9452918183630765,
+            "capillary": 0.31057744414647825,
+            "froude": 0.08696168436101392
+          },
+          "signed_weber_error": 0.05230179513858657
+        },
+        {
+          "group": "MooNMD",
+          "time_s": 0.1,
+          "reference": {
+            "rise_speed_m_s": 0.060041447299333375,
+            "reynolds": 3.002072364966669,
+            "weber": 0.9196365800506704,
+            "capillary": 0.30633391479251715,
+            "froude": 0.08577349614190483
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.06087317905270974,
+            "reynolds": 3.0436589526354876,
+            "weber": 0.9452918183630765,
+            "capillary": 0.31057744414647825,
+            "froude": 0.08696168436101392
+          },
+          "signed_weber_error": 0.025655238312406126
+        },
+        {
+          "group": "TP2D",
+          "time_s": 0.15,
+          "reference": {
+            "rise_speed_m_s": 0.0882026,
+            "reynolds": 4.410130000000001,
+            "weber": 1.9846170017244904,
+            "capillary": 0.45001326530612246,
+            "froude": 0.1260037142857143
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.08962628528344765,
+            "reynolds": 4.481314264172384,
+            "weber": 2.0492017892117214,
+            "capillary": 0.4572769657318757,
+            "froude": 0.12803755040492523
+          },
+          "signed_weber_error": 0.06458478748723095
+        },
+        {
+          "group": "FreeLIFE",
+          "time_s": 0.15,
+          "reference": {
+            "rise_speed_m_s": 0.0868714,
+            "reynolds": 4.3435700000000015,
+            "weber": 1.9251633005000004,
+            "capillary": 0.44322142857142854,
+            "froude": 0.12410200000000002
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.08962628528344765,
+            "reynolds": 4.481314264172384,
+            "weber": 2.0492017892117214,
+            "capillary": 0.4572769657318757,
+            "froude": 0.12803755040492523
+          },
+          "signed_weber_error": 0.12403848871172096
+        },
+        {
+          "group": "MooNMD",
+          "time_s": 0.15,
+          "reference": {
+            "rise_speed_m_s": 0.08761958834719252,
+            "reynolds": 4.380979417359627,
+            "weber": 1.9584674138090503,
+            "capillary": 0.4470387160571047,
+            "froude": 0.12517084049598934
+          },
+          "youngs": {
+            "rise_speed_m_s": 0.08962628528344765,
+            "reynolds": 4.481314264172384,
+            "weber": 2.0492017892117214,
+            "capillary": 0.4572769657318757,
+            "froude": 0.12803755040492523
+          },
+          "signed_weber_error": 0.09073437540267104
+        }
+      ]
+    }
+  ]
+}

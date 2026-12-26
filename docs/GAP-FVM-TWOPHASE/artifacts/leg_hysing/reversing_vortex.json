@@ -1,0 +1,188 @@
+[
+  {
+    "cells_per_side": 16,
+    "duration_s": 8.0,
+    "steps": 512,
+    "dt_s": 0.015625,
+    "radius_m": 0.15,
+    "centre_m": [
+      0.5,
+      0.75
+    ],
+    "analytic_disk_area_m2": 0.07068583470577035,
+    "grid_disk_area_m2": 0.07068583470577033,
+    "methods": {
+      "carried": {
+        "samples": [
+          {
+            "time_s": 2.0,
+            "distance_to_initial_m2": 0.11294454965271336,
+            "peak_area_drift_m2": 1.6479873021779667e-17
+          },
+          {
+            "time_s": 4.0,
+            "distance_to_initial_m2": 0.11565543960087973,
+            "peak_area_drift_m2": 1.6479873021779667e-17
+          },
+          {
+            "time_s": 6.0,
+            "distance_to_initial_m2": 0.1188710783148519,
+            "peak_area_drift_m2": 1.6479873021779667e-17
+          },
+          {
+            "time_s": 8.0,
+            "distance_to_initial_m2": 0.11548381130513044,
+            "peak_area_drift_m2": 1.6479873021779667e-17
+          }
+        ],
+        "terminal_area_error_m2": 0.11548381130513044,
+        "relative_return_error": 1.633761725893619
+      },
+      "reconstructed": {
+        "samples": [
+          {
+            "time_s": 2.0,
+            "distance_to_initial_m2": 0.1272252544356987,
+            "peak_area_drift_m2": 3.0357660829594124e-17
+          },
+          {
+            "time_s": 4.0,
+            "distance_to_initial_m2": 0.0899791081210547,
+            "peak_area_drift_m2": 3.5561831257524545e-17
+          },
+          {
+            "time_s": 6.0,
+            "distance_to_initial_m2": 0.13521189881369544,
+            "peak_area_drift_m2": 4.683753385137379e-17
+          },
+          {
+            "time_s": 8.0,
+            "distance_to_initial_m2": 0.10746630061463852,
+            "peak_area_drift_m2": 5.551115123125783e-17
+          }
+        ],
+        "terminal_area_error_m2": 0.10746630061463852,
+        "relative_return_error": 1.5203371518772721
+      },
+      "split_plic": {
+        "samples": [
+          {
+            "time_s": 2.0,
+            "distance_to_initial_m2": 0.12512339552265028,
+            "peak_area_drift_m2": 8.764690362372818e-16
+          },
+          {
+            "time_s": 4.0,
+            "distance_to_initial_m2": 0.08125671342179536,
+            "peak_area_drift_m2": 1.319690884349356e-15
+          },
+          {
+            "time_s": 6.0,
+            "distance_to_initial_m2": 0.13389179578673827,
+            "peak_area_drift_m2": 1.740795008142726e-15
+          },
+          {
+            "time_s": 8.0,
+            "distance_to_initial_m2": 0.10323950143591706,
+            "peak_area_drift_m2": 2.2881002648134086e-15
+          }
+        ],
+        "terminal_area_error_m2": 0.10323950143591706,
+        "relative_return_error": 1.4605401756328025
+      }
+    }
+  },
+  {
+    "cells_per_side": 32,
+    "duration_s": 8.0,
+    "steps": 1024,
+    "dt_s": 0.0078125,
+    "radius_m": 0.15,
+    "centre_m": [
+      0.5,
+      0.75
+    ],
+    "analytic_disk_area_m2": 0.07068583470577035,
+    "grid_disk_area_m2": 0.07068583470577036,
+    "methods": {
+      "carried": {
+        "samples": [
+          {
+            "time_s": 2.0,
+            "distance_to_initial_m2": 0.11779429736215052,
+            "peak_area_drift_m2": 1.431146867680866e-17
+          },
+          {
+            "time_s": 4.0,
+            "distance_to_initial_m2": 0.11276079388812374,
+            "peak_area_drift_m2": 1.431146867680866e-17
+          },
+          {
+            "time_s": 6.0,
+            "distance_to_initial_m2": 0.11969478566475536,
+            "peak_area_drift_m2": 1.431146867680866e-17
+          },
+          {
+            "time_s": 8.0,
+            "distance_to_initial_m2": 0.06394508500465095,
+            "peak_area_drift_m2": 1.431146867680866e-17
+          }
+        ],
+        "terminal_area_error_m2": 0.06394508500465095,
+        "relative_return_error": 0.9046378991041449
+      },
+      "reconstructed": {
+        "samples": [
+          {
+            "time_s": 2.0,
+            "distance_to_initial_m2": 0.11634519409675814,
+            "peak_area_drift_m2": 3.642919299551295e-17
+          },
+          {
+            "time_s": 4.0,
+            "distance_to_initial_m2": 0.1187898559710436,
+            "peak_area_drift_m2": 5.681219383824043e-17
+          },
+          {
+            "time_s": 6.0,
+            "distance_to_initial_m2": 0.1141584837644765,
+            "peak_area_drift_m2": 7.806255641895632e-17
+          },
+          {
+            "time_s": 8.0,
+            "distance_to_initial_m2": 0.062142401201584124,
+            "peak_area_drift_m2": 8.239936510889834e-17
+          }
+        ],
+        "terminal_area_error_m2": 0.062142401201584124,
+        "relative_return_error": 0.8791351401628311
+      },
+      "split_plic": {
+        "samples": [
+          {
+            "time_s": 2.0,
+            "distance_to_initial_m2": 0.11803771497960258,
+            "peak_area_drift_m2": 1.0091753821495075e-15
+          },
+          {
+            "time_s": 4.0,
+            "distance_to_initial_m2": 0.11863414381707435,
+            "peak_area_drift_m2": 1.853118353212224e-15
+          },
+          {
+            "time_s": 6.0,
+            "distance_to_initial_m2": 0.11706672341451903,
+            "peak_area_drift_m2": 2.392183673372017e-15
+          },
+          {
+            "time_s": 8.0,
+            "distance_to_initial_m2": 0.06919447803160782,
+            "peak_area_drift_m2": 3.012672576685471e-15
+          }
+        ],
+        "terminal_area_error_m2": 0.06919447803160782,
+        "relative_return_error": 0.9789016189683506
+      }
+    }
+  }
+]

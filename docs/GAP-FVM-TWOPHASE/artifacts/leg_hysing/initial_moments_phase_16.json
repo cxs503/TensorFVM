@@ -1,0 +1,1250 @@
+{
+  "controls": {
+    "cpd": 16,
+    "start_s": 0.0,
+    "end_s": 3.0,
+    "material_transport": true,
+    "throughflow": true,
+    "multidimensional": true,
+    "corrected_momentum": false,
+    "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+    "files_sha256": {
+      "TP2D": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "FreeLIFE": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "MooNMD": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    },
+    "moment_curvature": false,
+    "aligned_normals": false,
+    "facet_radius": 2,
+    "sharp_jump": false,
+    "surface_stress": false,
+    "match_work": false
+  },
+  "initial": {
+    "analytic_area_m2": 0.19634954084936207,
+    "sampled_area_m2": 0.197021484375,
+    "integrated_area_m2": 0.1963495408493621,
+    "l1_difference_m2": 0.0013943946685684772,
+    "max_cell_fraction_difference": 0.052993669846820524
+  },
+  "reconstructed_moments": {
+    "native_plic": {
+      "steps": 155,
+      "terminal_errors": {
+        "TP2D": {
+          "area_l1_m2": 0.02502492270452236,
+          "moment_l1_m3": 0.000213504622316871,
+          "skirt": {
+            "excess_m2": 0.004103738897520865,
+            "missing_m2": 0.0014049285157208705,
+            "l1_m2": 0.005508667413241735,
+            "common_m2": 0.0008003211017357276,
+            "union_m2": 0.006308988514977463,
+            "grid_jaccard": 0.1268541066187987
+          }
+        },
+        "FreeLIFE": {
+          "area_l1_m2": 0.031156394860417543,
+          "moment_l1_m3": 0.00032328886593610984,
+          "skirt": {
+            "excess_m2": 0.0039522119945487105,
+            "missing_m2": 0.004238801378149811,
+            "l1_m2": 0.008191013372698522,
+            "common_m2": 0.000951848004707882,
+            "union_m2": 0.009142861377406403,
+            "grid_jaccard": 0.10410832729675455
+          }
+        },
+        "MooNMD": {
+          "area_l1_m2": 0.022448546193857586,
+          "moment_l1_m3": 0.00022899577404912665,
+          "skirt": {
+            "excess_m2": 0.0045745572534084105,
+            "missing_m2": 0.0018735693228627535,
+            "l1_m2": 0.006448126576271164,
+            "common_m2": 0.00032950274584818206,
+            "union_m2": 0.006777629322119346,
+            "grid_jaccard": 0.048616224078944975
+          }
+        }
+      },
+      "observations": [
+        {
+          "threshold": 0.1,
+          "side": "left",
+          "first_seen_s": [
+            2.3527766476323255,
+            2.369254925073424
+          ],
+          "final_episode_start_s": [
+            2.3527766476323255,
+            2.369254925073424
+          ],
+          "terminal": {
+            "reference": {
+              "area_m2": 0.0011050826606691002,
+              "centroid_x_m": 0.20457772774512414,
+              "centroid_y_m": 0.6147377653458025
+            },
+            "numerical": {
+              "area_m2": 0.002288297727563939,
+              "centroid_x_m": 0.20861504074391016,
+              "centroid_y_m": 0.6548439826351573
+            },
+            "dx_m": 0.0040373129987860135,
+            "dy_m": 0.04010621728935482,
+            "distance_m": 0.04030891416933865,
+            "area_ratio": 2.0707027709388104
+          },
+          "presence_episodes": 1
+        },
+        {
+          "threshold": 0.1,
+          "side": "right",
+          "first_seen_s": [
+            2.3527766476323255,
+            2.369254925073424
+          ],
+          "final_episode_start_s": [
+            2.3527766476323255,
+            2.369254925073424
+          ],
+          "terminal": {
+            "reference": {
+              "area_m2": 0.0011001669567875,
+              "centroid_x_m": 0.7953390523076154,
+              "centroid_y_m": 0.6146939518626079
+            },
+            "numerical": {
+              "area_m2": 0.00237761321201527,
+              "centroid_x_m": 0.7908336064787628,
+              "centroid_y_m": 0.6517425684340448
+            },
+            "dx_m": -0.0045054458288525945,
+            "dy_m": 0.037048616571436876,
+            "distance_m": 0.0373215625607245,
+            "area_ratio": 2.161138541151906
+          },
+          "presence_episodes": 1
+        },
+        {
+          "threshold": 0.5,
+          "side": "left",
+          "first_seen_s": [
+            2.2222209492987552,
+            2.2385512462322765
+          ],
+          "final_episode_start_s": [
+            2.2222209492987552,
+            2.2385512462322765
+          ],
+          "terminal": {
+            "reference": {
+              "area_m2": 0.0011050826606691002,
+              "centroid_x_m": 0.20457772774512414,
+              "centroid_y_m": 0.6147377653458025
+            },
+            "numerical": {
+              "area_m2": 0.0017002468489594584,
+              "centroid_x_m": 0.20402817537384685,
+              "centroid_y_m": 0.6529831931520002
+            },
+            "dx_m": -0.0005495523712772954,
+            "dy_m": 0.03824542780619766,
+            "distance_m": 0.038249375888867176,
+            "area_ratio": 1.5385698368753709
+          },
+          "presence_episodes": 1
+        },
+        {
+          "threshold": 0.5,
+          "side": "right",
+          "first_seen_s": [
+            2.2222209492987552,
+            2.2385512462322765
+          ],
+          "final_episode_start_s": [
+            2.2222209492987552,
+            2.2385512462322765
+          ],
+          "terminal": {
+            "reference": {
+              "area_m2": 0.0011001669567875,
+              "centroid_x_m": 0.7953390523076154,
+              "centroid_y_m": 0.6146939518626079
+            },
+            "numerical": {
+              "area_m2": 0.0015938581593695714,
+              "centroid_x_m": 0.7958896353982763,
+              "centroid_y_m": 0.6513799684808964
+            },
+            "dx_m": 0.0005505830906609166,
+            "dy_m": 0.03668601661828852,
+            "distance_m": 0.036690147956325594,
+            "area_ratio": 1.4487420745880746
+          },
+          "presence_episodes": 1
+        }
+      ],
+      "trajectory_errors": {
+        "TP2D": {
+          "area_m2": {
+            "rms": 1.5408493675531567e-06,
+            "signed_mean": 1.5408493675531565e-06,
+            "peak_signed": 1.5408493726776218e-06,
+            "peak_time_s": 2.36104,
+            "terminal_signed": 1.5408493724278216e-06,
+            "terminal_reference": 0.196348
+          },
+          "circularity": {
+            "rms": 0.026530570341576208,
+            "signed_mean": 0.003042091789842228,
+            "peak_signed": 0.10959437584905618,
+            "peak_time_s": 2.42891,
+            "terminal_signed": -0.04704520413014723,
+            "terminal_reference": 0.714621
+          },
+          "centroid_y_m": {
+            "rms": 0.0015164385118795623,
+            "signed_mean": -0.0007793219259745641,
+            "peak_signed": -0.0024225526097132466,
+            "peak_time_s": 1.12861,
+            "terminal_signed": 0.0016365846451140698,
+            "terminal_reference": 1.13803
+          },
+          "rise_velocity_m_s": {
+            "rms": 0.006357828632991416,
+            "signed_mean": -0.001128414646688083,
+            "peak_signed": -0.01957265638368408,
+            "peak_time_s": 2.108385692254075,
+            "terminal_signed": -0.0032081205159124604,
+            "terminal_reference": 0.216815
+          }
+        },
+        "FreeLIFE": {
+          "area_m2": {
+            "rms": 1.3855756225743418e-05,
+            "signed_mean": 1.2999033055162744e-05,
+            "peak_signed": 2.2600849368364928e-05,
+            "peak_time_s": 1.778125,
+            "terminal_signed": -4.36915062757004e-06,
+            "terminal_reference": 0.19635391
+          },
+          "circularity": {
+            "rms": 0.08013768727162578,
+            "signed_mean": 0.03962263780117168,
+            "peak_signed": 0.20309374871209873,
+            "peak_time_s": 2.99375,
+            "terminal_signed": 0.20286786586985273,
+            "terminal_reference": 0.46470793
+          },
+          "centroid_y_m": {
+            "rms": 0.00543186577032112,
+            "signed_mean": 0.003445388599099665,
+            "peak_signed": 0.014742924645114064,
+            "peak_time_s": 3.0,
+            "terminal_signed": 0.014742924645114064,
+            "terminal_reference": 1.12492366
+          },
+          "rise_velocity_m_s": {
+            "rms": 0.006634565161934231,
+            "signed_mean": 0.002195074238295427,
+            "peak_signed": -0.01614532445512351,
+            "peak_time_s": 2.028125,
+            "terminal_signed": 0.008251229484087547,
+            "terminal_reference": 0.20535565
+          }
+        },
+        "MooNMD": {
+          "circularity": {
+            "rms": 0.05792597809102841,
+            "signed_mean": 0.02266853656634288,
+            "peak_signed": 0.15628237849231985,
+            "peak_time_s": 2.9495249557084304,
+            "terminal_signed": 0.15320588890093567,
+            "terminal_reference": 0.514369906968917
+          },
+          "centroid_y_m": {
+            "rms": 0.0015966861790921404,
+            "signed_mean": -0.0003524060726422021,
+            "peak_signed": 0.0029855598859037658,
+            "peak_time_s": 1.9599700883115951,
+            "terminal_signed": 0.001966965361803963,
+            "terminal_reference": 1.1376996192833102
+          },
+          "rise_velocity_m_s": {
+            "rms": 0.0062011674380295125,
+            "signed_mean": 0.0014487112152493371,
+            "peak_signed": -0.015638895223430455,
+            "peak_time_s": 2.108385692254075,
+            "terminal_signed": 0.0004344229210307138,
+            "terminal_reference": 0.21317245656305683
+          }
+        }
+      },
+      "reference_envelope": {
+        "area_m2": {
+          "reference_groups": [
+            "TP2D",
+            "FreeLIFE"
+          ],
+          "within_reference_fraction": 0.017161407023323902,
+          "outside_rms": 1.522034464872253e-06,
+          "peak_distance": 1.5408493726776218e-06,
+          "peak_time_s": 2.36104,
+          "terminal_distance": 0.0
+        },
+        "circularity": {
+          "reference_groups": [
+            "TP2D",
+            "FreeLIFE",
+            "MooNMD"
+          ],
+          "within_reference_fraction": 0.18670235941948993,
+          "outside_rms": 0.02111943450500525,
+          "peak_distance": 0.10689693166161696,
+          "peak_time_s": 2.4371819426651222,
+          "terminal_distance": 0.0
+        },
+        "centroid_y_m": {
+          "reference_groups": [
+            "TP2D",
+            "FreeLIFE",
+            "MooNMD"
+          ],
+          "within_reference_fraction": 0.4544630855893668,
+          "outside_rms": 0.0008017292809751792,
+          "peak_distance": 0.0018975451479690264,
+          "peak_time_s": 1.96045,
+          "terminal_distance": 0.0016365846451140698
+        },
+        "rise_velocity_m_s": {
+          "reference_groups": [
+            "TP2D",
+            "FreeLIFE",
+            "MooNMD"
+          ],
+          "within_reference_fraction": 0.31316655304339286,
+          "outside_rms": 0.004407100996559707,
+          "peak_distance": 0.015235695357171342,
+          "peak_time_s": 2.0942777029590514,
+          "terminal_distance": 0.0
+        }
+      }
+    },
+    "phase_moments": {
+      "steps": 155,
+      "terminal_errors": {
+        "TP2D": {
+          "area_l1_m2": 0.038673818973028976,
+          "moment_l1_m3": 0.0003295461883713027,
+          "skirt": {
+            "excess_m2": 0.007655515687364665,
+            "missing_m2": 0.0006682124463149754,
+            "l1_m2": 0.008323728133679641,
+            "common_m2": 0.0015370371711416228,
+            "union_m2": 0.009860765304821264,
+            "grid_jaccard": 0.15587402434069828
+          }
+        },
+        "FreeLIFE": {
+          "area_l1_m2": 0.03928115393742379,
+          "moment_l1_m3": 0.00034712197167744406,
+          "skirt": {
+            "excess_m2": 0.00467978014439217,
+            "missing_m2": 0.0006778766687435759,
+            "l1_m2": 0.005357656813135746,
+            "common_m2": 0.0045127727141141185,
+            "union_m2": 0.009870429527249864,
+            "grid_jaccard": 0.45720124961689323
+          }
+        },
+        "MooNMD": {
+          "area_l1_m2": 0.03700691633847038,
+          "moment_l1_m3": 0.0003471629573282484,
+          "skirt": {
+            "excess_m2": 0.007077240082103876,
+            "missing_m2": 8.775929230852462e-05,
+            "l1_m2": 0.0071649993744124,
+            "common_m2": 0.002115312776402411,
+            "union_m2": 0.009280312150814811,
+            "grid_jaccard": 0.2279355200586315
+          }
+        }
+      },
+      "observations": [
+        {
+          "threshold": 0.1,
+          "side": "left",
+          "first_seen_s": null,
+          "final_episode_start_s": null,
+          "terminal": {
+            "reference": {
+              "area_m2": 0.0011050826606691002,
+              "centroid_x_m": 0.20457772774512414,
+              "centroid_y_m": 0.6147377653458025
+            },
+            "numerical": null
+          },
+          "presence_episodes": 0
+        },
+        {
+          "threshold": 0.1,
+          "side": "right",
+          "first_seen_s": [
+            2.910285708843726,
+            2.9298246716878142
+          ],
+          "final_episode_start_s": [
+            2.910285708843726,
+            2.9298246716878142
+          ],
+          "terminal": {
+            "reference": {
+              "area_m2": 0.0011001669567875,
+              "centroid_x_m": 0.7953390523076154,
+              "centroid_y_m": 0.6146939518626079
+            },
+            "numerical": {
+              "area_m2": 0.004298070345132287,
+              "centroid_x_m": 0.820370273891054,
+              "centroid_y_m": 0.6759082385341083
+            },
+            "dx_m": 0.025031221583438623,
+            "dy_m": 0.06121428667150042,
+            "distance_m": 0.0661343401468544,
+            "area_ratio": 3.9067437161380494
+          },
+          "presence_episodes": 1
+        },
+        {
+          "threshold": 0.5,
+          "side": "left",
+          "first_seen_s": [
+            2.1901933637463027,
+            2.206127837049555
+          ],
+          "final_episode_start_s": [
+            2.1901933637463027,
+            2.206127837049555
+          ],
+          "terminal": {
+            "reference": {
+              "area_m2": 0.0011050826606691002,
+              "centroid_x_m": 0.20457772774512414,
+              "centroid_y_m": 0.6147377653458025
+            },
+            "numerical": {
+              "area_m2": 0.002745724001851163,
+              "centroid_x_m": 0.18550768134558598,
+              "centroid_y_m": 0.6426745826979497
+            },
+            "dx_m": -0.01907004639953816,
+            "dy_m": 0.02793681735214726,
+            "distance_m": 0.03382502673240295,
+            "area_ratio": 2.4846322357358273
+          },
+          "presence_episodes": 1
+        },
+        {
+          "threshold": 0.5,
+          "side": "right",
+          "first_seen_s": [
+            2.174108394559663,
+            2.1901933637463027
+          ],
+          "final_episode_start_s": [
+            2.174108394559663,
+            2.1901933637463027
+          ],
+          "terminal": {
+            "reference": {
+              "area_m2": 0.0011001669567875,
+              "centroid_x_m": 0.7953390523076154,
+              "centroid_y_m": 0.6146939518626079
+            },
+            "numerical": {
+              "area_m2": 0.0025845478500741282,
+              "centroid_x_m": 0.8212878771185452,
+              "centroid_y_m": 0.6641290075464825
+            },
+            "dx_m": 0.02594882481092986,
+            "dy_m": 0.04943505568387463,
+            "distance_m": 0.05583158818747783,
+            "area_ratio": 2.3492323907100765
+          },
+          "presence_episodes": 1
+        }
+      ],
+      "trajectory_errors": {
+        "TP2D": {
+          "area_m2": {
+            "rms": 1.540849012704344e-06,
+            "signed_mean": 1.5408490127043393e-06,
+            "peak_signed": 1.540849362074992e-06,
+            "peak_time_s": 0.004336477,
+            "terminal_signed": 1.5408489582868778e-06,
+            "terminal_reference": 0.196348
+          },
+          "circularity": {
+            "rms": 0.04274471233770254,
+            "signed_mean": -0.023727819049713463,
+            "peak_signed": -0.15673086979037043,
+            "peak_time_s": 2.9999,
+            "terminal_signed": -0.15671222253878025,
+            "terminal_reference": 0.714621
+          },
+          "centroid_y_m": {
+            "rms": 0.0035099283335017573,
+            "signed_mean": -0.0032272079117653704,
+            "peak_signed": -0.005048984568874149,
+            "peak_time_s": 2.43672,
+            "terminal_signed": -0.004662998533022877,
+            "terminal_reference": 1.13803
+          },
+          "rise_velocity_m_s": {
+            "rms": 0.00581885423226007,
+            "signed_mean": -0.0013790724665366108,
+            "peak_signed": -0.01776877757896428,
+            "peak_time_s": 2.09844,
+            "terminal_signed": -0.0010957222542199163,
+            "terminal_reference": 0.216815
+          }
+        },
+        "FreeLIFE": {
+          "area_m2": {
+            "rms": 1.3855755904438829e-05,
+            "signed_mean": 1.2999032700313747e-05,
+            "peak_signed": 2.2600848958248543e-05,
+            "peak_time_s": 1.778125,
+            "terminal_signed": -4.3691510417109836e-06,
+            "terminal_reference": 0.19635391
+          },
+          "circularity": {
+            "rms": 0.042748881745380024,
+            "signed_mean": 0.012852726961615988,
+            "peak_signed": 0.11646290078097465,
+            "peak_time_s": 2.6722956791771733,
+            "terminal_signed": 0.0932008474612197,
+            "terminal_reference": 0.46470793
+          },
+          "centroid_y_m": {
+            "rms": 0.002832942011330696,
+            "signed_mean": 0.0009975026133088585,
+            "peak_signed": 0.008443341466977117,
+            "peak_time_s": 3.0,
+            "terminal_signed": 0.008443341466977117,
+            "terminal_reference": 1.12492366
+          },
+          "rise_velocity_m_s": {
+            "rms": 0.006225102012968044,
+            "signed_mean": 0.0019444164184468996,
+            "peak_signed": -0.015640722815670166,
+            "peak_time_s": 2.025,
+            "terminal_signed": 0.01036362774578009,
+            "terminal_reference": 0.20535565
+          }
+        },
+        "MooNMD": {
+          "circularity": {
+            "rms": 0.029385432056962035,
+            "signed_mean": -0.004101374273212818,
+            "peak_signed": -0.08070956618292258,
+            "peak_time_s": 2.255246192905759,
+            "terminal_signed": 0.04353887049230265,
+            "terminal_reference": 0.514369906968917
+          },
+          "centroid_y_m": {
+            "rms": 0.0031168023000968156,
+            "signed_mean": -0.0028002920584330074,
+            "peak_signed": -0.004473615642825779,
+            "peak_time_s": 2.767104,
+            "terminal_signed": -0.004332617816332984,
+            "terminal_reference": 1.1376996192833102
+          },
+          "rise_velocity_m_s": {
+            "rms": 0.005690418094054818,
+            "signed_mean": 0.00119805339540081,
+            "peak_signed": -0.013769097017146154,
+            "peak_time_s": 2.095352,
+            "terminal_signed": 0.002546821182723258,
+            "terminal_reference": 0.21317245656305683
+          }
+        }
+      },
+      "reference_envelope": {
+        "area_m2": {
+          "reference_groups": [
+            "TP2D",
+            "FreeLIFE"
+          ],
+          "within_reference_fraction": 0.01716140867429445,
+          "outside_rms": 1.5220341150642828e-06,
+          "peak_distance": 1.540849362074992e-06,
+          "peak_time_s": 0.004336477,
+          "terminal_distance": 0.0
+        },
+        "circularity": {
+          "reference_groups": [
+            "TP2D",
+            "FreeLIFE",
+            "MooNMD"
+          ],
+          "within_reference_fraction": 0.2302492655516778,
+          "outside_rms": 0.01108908393419293,
+          "peak_distance": 0.04505455919443979,
+          "peak_time_s": 2.1901933637463027,
+          "terminal_distance": 0.0
+        },
+        "centroid_y_m": {
+          "reference_groups": [
+            "TP2D",
+            "FreeLIFE",
+            "MooNMD"
+          ],
+          "within_reference_fraction": 0.48357110099773953,
+          "outside_rms": 0.000914105818384414,
+          "peak_distance": 0.0019407668599660255,
+          "peak_time_s": 1.125,
+          "terminal_distance": 0.0
+        },
+        "rise_velocity_m_s": {
+          "reference_groups": [
+            "TP2D",
+            "FreeLIFE",
+            "MooNMD"
+          ],
+          "within_reference_fraction": 0.38332370955445516,
+          "outside_rms": 0.004080524901346407,
+          "peak_distance": 0.01376438010614392,
+          "peak_time_s": 2.0942777029590514,
+          "terminal_distance": 0.0
+        }
+      }
+    },
+    "trajectory_interval_s": [
+      0.004336477,
+      3.0
+    ],
+    "observed_area_drift_m2": {
+      "native_plic": 1.0574874309554616e-14,
+      "phase_moments": 4.038713807830163e-13
+    }
+  },
+  "integrated_moments": {
+    "native_plic": {
+      "steps": 155,
+      "terminal_errors": {
+        "TP2D": {
+          "area_l1_m2": 0.02506476323686453,
+          "moment_l1_m3": 0.00021297276534474867,
+          "skirt": {
+            "excess_m2": 0.004103640355606926,
+            "missing_m2": 0.0013929365244038426,
+            "l1_m2": 0.005496576880010769,
+            "common_m2": 0.0008123130930527557,
+            "union_m2": 0.0063088899730635245,
+            "grid_jaccard": 0.12875689646213717
+          }
+        },
+        "FreeLIFE": {
+          "area_l1_m2": 0.0313609202266409,
+          "moment_l1_m3": 0.000322241500452887,
+          "skirt": {
+            "excess_m2": 0.0039488929370054245,
+            "missing_m2": 0.004223588871203436,
+            "l1_m2": 0.00817248180820886,
+            "common_m2": 0.000967060511654257,
+            "union_m2": 0.009139542319863117,
+            "grid_jaccard": 0.10581060602482562
+          }
+        },
+        "MooNMD": {
+          "area_l1_m2": 0.022686633234737637,
+          "moment_l1_m3": 0.00022934719945887043,
+          "skirt": {
+            "excess_m2": 0.004584312177356275,
+            "missing_m2": 0.0018714307974075281,
+            "l1_m2": 0.006455742974763803,
+            "common_m2": 0.00033164127130340756,
+            "union_m2": 0.0067873842460672105,
+            "grid_jaccard": 0.04886142573931471
+          }
+        }
+      },
+      "observations": [
+        {
+          "threshold": 0.1,
+          "side": "left",
+          "first_seen_s": [
+            2.3509071601709066,
+            2.3672028882071428
+          ],
+          "final_episode_start_s": [
+            2.3509071601709066,
+            2.3672028882071428
+          ],
+          "terminal": {
+            "reference": {
+              "area_m2": 0.0011050826606691002,
+              "centroid_x_m": 0.20457772774512414,
+              "centroid_y_m": 0.6147377653458025
+            },
+            "numerical": {
+              "area_m2": 0.0022990925999431294,
+              "centroid_x_m": 0.2084414696946144,
+              "centroid_y_m": 0.6546304584672327
+            },
+            "dx_m": 0.003863741949490268,
+            "dy_m": 0.03989269312143018,
+            "distance_m": 0.040079364594924075,
+            "area_ratio": 2.080471155479976
+          },
+          "presence_episodes": 1
+        },
+        {
+          "threshold": 0.1,
+          "side": "right",
+          "first_seen_s": [
+            2.3509071601709066,
+            2.3672028882071428
+          ],
+          "final_episode_start_s": [
+            2.3509071601709066,
+            2.3672028882071428
+          ],
+          "terminal": {
+            "reference": {
+              "area_m2": 0.0011001669567875,
+              "centroid_x_m": 0.7953390523076154,
+              "centroid_y_m": 0.6146939518626079
+            },
+            "numerical": {
+              "area_m2": 0.0023802850919629353,
+              "centroid_x_m": 0.7909705207446369,
+              "centroid_y_m": 0.6518410710903341
+            },
+            "dx_m": -0.0043685315629784505,
+            "dy_m": 0.03714711922772618,
+            "distance_m": 0.03740310862663213,
+            "area_ratio": 2.163567154310283
+          },
+          "presence_episodes": 1
+        },
+        {
+          "threshold": 0.5,
+          "side": "left",
+          "first_seen_s": [
+            2.222698184817773,
+            2.239120500587049
+          ],
+          "final_episode_start_s": [
+            2.222698184817773,
+            2.239120500587049
+          ],
+          "terminal": {
+            "reference": {
+              "area_m2": 0.0011050826606691002,
+              "centroid_x_m": 0.20457772774512414,
+              "centroid_y_m": 0.6147377653458025
+            },
+            "numerical": {
+              "area_m2": 0.0017076725328880992,
+              "centroid_x_m": 0.20399133422558452,
+              "centroid_y_m": 0.6530276938637695
+            },
+            "dx_m": -0.0005863935195396242,
+            "dy_m": 0.038289928517966976,
+            "distance_m": 0.03829441843494661,
+            "area_ratio": 1.545289410164255
+          },
+          "presence_episodes": 1
+        },
+        {
+          "threshold": 0.5,
+          "side": "right",
+          "first_seen_s": [
+            2.222698184817773,
+            2.239120500587049
+          ],
+          "final_episode_start_s": [
+            2.222698184817773,
+            2.239120500587049
+          ],
+          "terminal": {
+            "reference": {
+              "area_m2": 0.0011001669567875,
+              "centroid_x_m": 0.7953390523076154,
+              "centroid_y_m": 0.6146939518626079
+            },
+            "numerical": {
+              "area_m2": 0.0016070616335480364,
+              "centroid_x_m": 0.7959226916337484,
+              "centroid_y_m": 0.651525061890681
+            },
+            "dx_m": 0.0005836393261330342,
+            "dy_m": 0.036831110028073155,
+            "distance_m": 0.03683573401960439,
+            "area_ratio": 1.4607434113824638
+          },
+          "presence_episodes": 1
+        }
+      ],
+      "trajectory_errors": {
+        "TP2D": {
+          "area_m2": {
+            "rms": 1.5408493691651136e-06,
+            "signed_mean": 1.5408493691651134e-06,
+            "peak_signed": 1.5408493757862463e-06,
+            "peak_time_s": 2.59131,
+            "terminal_signed": 1.5408493716506655e-06,
+            "terminal_reference": 0.196348
+          },
+          "circularity": {
+            "rms": 0.02678981901474716,
+            "signed_mean": 0.0030521982980172397,
+            "peak_signed": 0.11326654835438454,
+            "peak_time_s": 2.43301,
+            "terminal_signed": -0.050990826069004735,
+            "terminal_reference": 0.714621
+          },
+          "centroid_y_m": {
+            "rms": 0.0015157205768386117,
+            "signed_mean": -0.0007799944475527123,
+            "peak_signed": -0.0024229388794596574,
+            "peak_time_s": 1.12861,
+            "terminal_signed": 0.0015730370497544222,
+            "terminal_reference": 1.13803
+          },
+          "rise_velocity_m_s": {
+            "rms": 0.006376674924588476,
+            "signed_mean": -0.0011397518759692434,
+            "peak_signed": -0.01961470489567979,
+            "peak_time_s": 2.10938,
+            "terminal_signed": -0.003378506659286823,
+            "terminal_reference": 0.216815
+          }
+        },
+        "FreeLIFE": {
+          "area_m2": {
+            "rms": 1.3855756227158526e-05,
+            "signed_mean": 1.2999033056774691e-05,
+            "peak_signed": 2.2600849372528264e-05,
+            "peak_time_s": 1.778125,
+            "terminal_signed": -4.369150628347196e-06,
+            "terminal_reference": 0.19635391
+          },
+          "circularity": {
+            "rms": 0.08003969442925825,
+            "signed_mean": 0.039632744309346685,
+            "peak_signed": 0.2014361220512902,
+            "peak_time_s": 2.9434221110269525,
+            "terminal_signed": 0.19892224393099522,
+            "terminal_reference": 0.46470793
+          },
+          "centroid_y_m": {
+            "rms": 0.005427776661016555,
+            "signed_mean": 0.003444716077521518,
+            "peak_signed": 0.014679377049754416,
+            "peak_time_s": 3.0,
+            "terminal_signed": 0.014679377049754416,
+            "terminal_reference": 1.12492366
+          },
+          "rise_velocity_m_s": {
+            "rms": 0.006632174711970037,
+            "signed_mean": 0.002183737009014267,
+            "peak_signed": -0.016158305671578,
+            "peak_time_s": 2.028125,
+            "terminal_signed": 0.008080843340713184,
+            "terminal_reference": 0.20535565
+          }
+        },
+        "MooNMD": {
+          "circularity": {
+            "rms": 0.057787796770626385,
+            "signed_mean": 0.022678643074517887,
+            "peak_signed": 0.15510215901830604,
+            "peak_time_s": 2.9434221110269525,
+            "terminal_signed": 0.14926026696207817,
+            "terminal_reference": 0.514369906968917
+          },
+          "centroid_y_m": {
+            "rms": 0.001596560982439304,
+            "signed_mean": -0.00035307859422034784,
+            "peak_signed": 0.002994990586702606,
+            "peak_time_s": 1.960830984400885,
+            "terminal_signed": 0.0019034177664443153,
+            "terminal_reference": 1.1376996192833102
+          },
+          "rise_velocity_m_s": {
+            "rms": 0.006214415408385806,
+            "signed_mean": 0.001437373985968177,
+            "peak_signed": -0.015694157114715612,
+            "peak_time_s": 2.10945657179815,
+            "terminal_signed": 0.00026403677765635125,
+            "terminal_reference": 0.21317245656305683
+          }
+        }
+      },
+      "reference_envelope": {
+        "area_m2": {
+          "reference_groups": [
+            "TP2D",
+            "FreeLIFE"
+          ],
+          "within_reference_fraction": 0.017161407013162513,
+          "outside_rms": 1.5220344664633826e-06,
+          "peak_distance": 1.5408493757862463e-06,
+          "peak_time_s": 2.59131,
+          "terminal_distance": 0.0
+        },
+        "circularity": {
+          "reference_groups": [
+            "TP2D",
+            "FreeLIFE",
+            "MooNMD"
+          ],
+          "within_reference_fraction": 0.18499266216794916,
+          "outside_rms": 0.02122325170019785,
+          "peak_distance": 0.10831159943923108,
+          "peak_time_s": 2.4341766712402104,
+          "terminal_distance": 0.0
+        },
+        "centroid_y_m": {
+          "reference_groups": [
+            "TP2D",
+            "FreeLIFE",
+            "MooNMD"
+          ],
+          "within_reference_fraction": 0.4535748920420988,
+          "outside_rms": 0.0008003914850740816,
+          "peak_distance": 0.0019076515523792636,
+          "peak_time_s": 1.96045,
+          "terminal_distance": 0.0015730370497544222
+        },
+        "rise_velocity_m_s": {
+          "reference_groups": [
+            "TP2D",
+            "FreeLIFE",
+            "MooNMD"
+          ],
+          "within_reference_fraction": 0.3156568161253424,
+          "outside_rms": 0.00442088039782071,
+          "peak_distance": 0.015284333962022917,
+          "peak_time_s": 2.0942777029590514,
+          "terminal_distance": 0.0
+        }
+      }
+    },
+    "phase_moments": {
+      "steps": 155,
+      "terminal_errors": {
+        "TP2D": {
+          "area_l1_m2": 0.03611306320698674,
+          "moment_l1_m3": 0.0003142860998254102,
+          "skirt": {
+            "excess_m2": 0.00754158568411223,
+            "missing_m2": 0.0008429221540274499,
+            "l1_m2": 0.00838450783813968,
+            "common_m2": 0.0013623274634291481,
+            "union_m2": 0.009746835301568828,
+            "grid_jaccard": 0.13977126126362996
+          }
+        },
+        "FreeLIFE": {
+          "area_l1_m2": 0.036992661326090866,
+          "moment_l1_m3": 0.0003455598765851737,
+          "skirt": {
+            "excess_m2": 0.00481067923639085,
+            "missing_m2": 0.0010974154717071662,
+            "l1_m2": 0.005908094708098016,
+            "common_m2": 0.004093233911150528,
+            "union_m2": 0.010001328619248543,
+            "grid_jaccard": 0.4092690148459571
+          }
+        },
+        "MooNMD": {
+          "area_l1_m2": 0.032522418414669386,
+          "moment_l1_m3": 0.00031673749025485514,
+          "skirt": {
+            "excess_m2": 0.006951230410007246,
+            "missing_m2": 0.0002503893311768051,
+            "l1_m2": 0.007201619741184051,
+            "common_m2": 0.0019526827375341306,
+            "union_m2": 0.009154302478718181,
+            "grid_jaccard": 0.21330764873388283
+          }
+        }
+      },
+      "observations": [
+        {
+          "threshold": 0.1,
+          "side": "left",
+          "first_seen_s": [
+            2.6660332277262033,
+            2.6846952046308825
+          ],
+          "final_episode_start_s": [
+            2.6660332277262033,
+            2.6846952046308825
+          ],
+          "terminal": {
+            "reference": {
+              "area_m2": 0.0011050826606691002,
+              "centroid_x_m": 0.20457772774512414,
+              "centroid_y_m": 0.6147377653458025
+            },
+            "numerical": {
+              "area_m2": 0.003931124953233109,
+              "centroid_x_m": 0.1846085242942901,
+              "centroid_y_m": 0.6535730432352498
+            },
+            "dx_m": -0.019969203450834055,
+            "dy_m": 0.038835277889447295,
+            "distance_m": 0.04366861453276709,
+            "area_ratio": 3.5573130347126343
+          },
+          "presence_episodes": 1
+        },
+        {
+          "threshold": 0.1,
+          "side": "right",
+          "first_seen_s": [
+            2.6472820781475166,
+            2.6660332277262033
+          ],
+          "final_episode_start_s": null,
+          "terminal": {
+            "reference": {
+              "area_m2": 0.0011001669567875,
+              "centroid_x_m": 0.7953390523076154,
+              "centroid_y_m": 0.6146939518626079
+            },
+            "numerical": null
+          },
+          "presence_episodes": 1
+        },
+        {
+          "threshold": 0.5,
+          "side": "left",
+          "first_seen_s": [
+            2.2556427348817474,
+            2.2719060508345
+          ],
+          "final_episode_start_s": [
+            2.2556427348817474,
+            2.2719060508345
+          ],
+          "terminal": {
+            "reference": {
+              "area_m2": 0.0011050826606691002,
+              "centroid_x_m": 0.20457772774512414,
+              "centroid_y_m": 0.6147377653458025
+            },
+            "numerical": {
+              "area_m2": 0.0026897915784435777,
+              "centroid_x_m": 0.18617400078227703,
+              "centroid_y_m": 0.6529628315273509
+            },
+            "dx_m": -0.018403726962847117,
+            "dy_m": 0.03822506618154842,
+            "distance_m": 0.042424672664698106,
+            "area_ratio": 2.434018444208486
+          },
+          "presence_episodes": 1
+        },
+        {
+          "threshold": 0.5,
+          "side": "right",
+          "first_seen_s": [
+            2.190674678650107,
+            2.2065977583878857
+          ],
+          "final_episode_start_s": [
+            2.190674678650107,
+            2.2065977583878857
+          ],
+          "terminal": {
+            "reference": {
+              "area_m2": 0.0011001669567875,
+              "centroid_x_m": 0.7953390523076154,
+              "centroid_y_m": 0.6146939518626079
+            },
+            "numerical": {
+              "area_m2": 0.0023850809504565294,
+              "centroid_x_m": 0.8180952616771028,
+              "centroid_y_m": 0.6633765284160754
+            },
+            "dx_m": 0.022756209369487412,
+            "dy_m": 0.04868257655346753,
+            "distance_m": 0.05373861111670242,
+            "area_ratio": 2.167926364032049
+          },
+          "presence_episodes": 1
+        }
+      ],
+      "trajectory_errors": {
+        "TP2D": {
+          "area_m2": {
+            "rms": 1.5408489855438634e-06,
+            "signed_mean": 1.540848985543857e-06,
+            "peak_signed": 1.540849362074992e-06,
+            "peak_time_s": 0.004336477,
+            "terminal_signed": 1.5408489148216464e-06,
+            "terminal_reference": 0.196348
+          },
+          "circularity": {
+            "rms": 0.04434240385792889,
+            "signed_mean": -0.02432055681541562,
+            "peak_signed": -0.16180091442189326,
+            "peak_time_s": 2.9999,
+            "terminal_signed": -0.16177181444951882,
+            "terminal_reference": 0.714621
+          },
+          "centroid_y_m": {
+            "rms": 0.004029180626707784,
+            "signed_mean": -0.0034452719096546426,
+            "peak_signed": -0.008385938299257933,
+            "peak_time_s": 2.99941,
+            "terminal_signed": -0.008383847735436323,
+            "terminal_reference": 1.13803
+          },
+          "rise_velocity_m_s": {
+            "rms": 0.007432458283632766,
+            "signed_mean": -0.002649744642145248,
+            "peak_signed": -0.020026210967202612,
+            "peak_time_s": 2.10635,
+            "terminal_signed": -0.006508249412373768,
+            "terminal_reference": 0.216815
+          }
+        },
+        "FreeLIFE": {
+          "area_m2": {
+            "rms": 1.3855755879006072e-05,
+            "signed_mean": 1.299903267315347e-05,
+            "peak_signed": 2.2600848914838823e-05,
+            "peak_time_s": 1.778125,
+            "terminal_signed": -4.369151085176215e-06,
+            "terminal_reference": 0.19635391
+          },
+          "circularity": {
+            "rms": 0.038551270841179146,
+            "signed_mean": 0.012259989195913831,
+            "peak_signed": 0.09993754457865822,
+            "peak_time_s": 2.609375,
+            "terminal_signed": 0.08814125555048113,
+            "terminal_reference": 0.46470793
+          },
+          "centroid_y_m": {
+            "rms": 0.0022159473735457957,
+            "signed_mean": 0.0007794386154195838,
+            "peak_signed": 0.004722492264563671,
+            "peak_time_s": 3.0,
+            "terminal_signed": 0.004722492264563671,
+            "terminal_reference": 1.12492366
+          },
+          "rise_velocity_m_s": {
+            "rms": 0.005921587203599949,
+            "signed_mean": 0.000673744242838262,
+            "peak_signed": -0.017160684010071287,
+            "peak_time_s": 2.05625,
+            "terminal_signed": 0.004951100587626239,
+            "terminal_reference": 0.20535565
+          }
+        },
+        "MooNMD": {
+          "circularity": {
+            "rms": 0.02488902628868968,
+            "signed_mean": -0.004694112038914976,
+            "peak_signed": -0.06774136268583264,
+            "peak_time_s": 2.2719060508345,
+            "terminal_signed": 0.03847927858156408,
+            "terminal_reference": 0.514369906968917
+          },
+          "centroid_y_m": {
+            "rms": 0.0037089513073030197,
+            "signed_mean": -0.0030183560563222796,
+            "peak_signed": -0.00805346701874643,
+            "peak_time_s": 3.0,
+            "terminal_signed": -0.00805346701874643,
+            "terminal_reference": 1.1376996192833102
+          },
+          "rise_velocity_m_s": {
+            "rms": 0.006843724518317545,
+            "signed_mean": -7.26187802078278e-05,
+            "peak_signed": -0.016107575653831085,
+            "peak_time_s": 2.115555,
+            "terminal_signed": -0.0028657059754305936,
+            "terminal_reference": 0.21317245656305683
+          }
+        }
+      },
+      "reference_envelope": {
+        "area_m2": {
+          "reference_groups": [
+            "TP2D",
+            "FreeLIFE"
+          ],
+          "within_reference_fraction": 0.017161408847683177,
+          "outside_rms": 1.522034088557873e-06,
+          "peak_distance": 1.540849362074992e-06,
+          "peak_time_s": 0.004336477,
+          "terminal_distance": 0.0
+        },
+        "circularity": {
+          "reference_groups": [
+            "TP2D",
+            "FreeLIFE",
+            "MooNMD"
+          ],
+          "within_reference_fraction": 0.27456493187982106,
+          "outside_rms": 0.008491314013935559,
+          "peak_distance": 0.03181557670174029,
+          "peak_time_s": 2.190674678650107,
+          "terminal_distance": 0.0
+        },
+        "centroid_y_m": {
+          "reference_groups": [
+            "TP2D",
+            "FreeLIFE",
+            "MooNMD"
+          ],
+          "within_reference_fraction": 0.5015699529721479,
+          "outside_rms": 0.0008510502642964035,
+          "peak_distance": 0.0017853162464336325,
+          "peak_time_s": 1.1083214128154406,
+          "terminal_distance": 0.0
+        },
+        "rise_velocity_m_s": {
+          "reference_groups": [
+            "TP2D",
+            "FreeLIFE",
+            "MooNMD"
+          ],
+          "within_reference_fraction": 0.3434421638365562,
+          "outside_rms": 0.00486572587607168,
+          "peak_distance": 0.015973448777637456,
+          "peak_time_s": 2.0942777029590514,
+          "terminal_distance": 0.0
+        }
+      }
+    },
+    "trajectory_interval_s": [
+      0.004336477,
+      3.0
+    ],
+    "observed_area_drift_m2": {
+      "native_plic": 1.3683498778505054e-14,
+      "phase_moments": 4.4730885662147557e-13
+    }
+  }
+}

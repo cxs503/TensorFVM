@@ -1,0 +1,656 @@
+{
+  "cells": 24,
+  "model": "rt0_capillary",
+  "time_s": 3.0,
+  "solver_centroid_y_m": 1.1407437186155112,
+  "groups": {
+    "TP2D": {
+      "reference_hashes": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "shift_m": 0.003383282876417981,
+      "reference_centroid_y_m": 1.1373604357390932,
+      "raw": {
+        "row_area_mismatch_m2": 0.0024591310979759644,
+        "lateral_placement_m2": 0.002173131702276274,
+        "subcell_mismatch_m2": 0.0006022299614545539,
+        "difference_m2": 0.005234492761706793,
+        "common_m2": 2.718384318807128e-05,
+        "reference_m2": 0.0022052496174566004,
+        "simulated_m2": 0.0030836108306263356,
+        "jaccard": 0.005166384259112871,
+        "full_difference_m2": 0.015767399374029822,
+        "height_profile": [
+          {
+            "bottom_m": 0.0,
+            "top_m": 0.0625,
+            "common_m2": 0.0,
+            "excess_m2": 3.5735303605122226e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.0625,
+            "top_m": 0.125,
+            "common_m2": 0.0,
+            "excess_m2": 3.2954927367237173e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.125,
+            "top_m": 0.1875,
+            "common_m2": 0.0,
+            "excess_m2": 3.469446951953614e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.1875,
+            "top_m": 0.25,
+            "common_m2": 0.0,
+            "excess_m2": 3.4998046127832083e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.25,
+            "top_m": 0.3125,
+            "common_m2": 0.0,
+            "excess_m2": 3.5046232891053655e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.3125,
+            "top_m": 0.375,
+            "common_m2": 0.0,
+            "excess_m2": 3.292601530930423e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.375,
+            "top_m": 0.4375,
+            "common_m2": 0.0,
+            "excess_m2": 3.188036254739598e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.4375,
+            "top_m": 0.5,
+            "common_m2": 0.0,
+            "excess_m2": 2.965895276288124e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.5,
+            "top_m": 0.5625,
+            "common_m2": 0.0,
+            "excess_m2": 3.1480412412656887e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.5625,
+            "top_m": 0.625,
+            "common_m2": 2.7183843188070703e-05,
+            "excess_m2": 0.0010495671050425905,
+            "missing_m2": 0.0017296386439718792
+          },
+          {
+            "bottom_m": 0.625,
+            "top_m": 0.6875,
+            "common_m2": 5.782411584038533e-19,
+            "excess_m2": 0.00033822028711492,
+            "missing_m2": 0.00044842713029664966
+          },
+          {
+            "bottom_m": 0.6875,
+            "top_m": 0.75,
+            "common_m2": 0.0,
+            "excess_m2": 0.0011122979035321414,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.75,
+            "top_m": 0.8125,
+            "common_m2": 0.0,
+            "excess_m2": 0.0005563416917456184,
+            "missing_m2": 0.0
+          }
+        ]
+      },
+      "aligned": {
+        "row_area_mismatch_m2": 0.0024591310979759657,
+        "lateral_placement_m2": 0.002173131702276274,
+        "subcell_mismatch_m2": 0.0006197384948189148,
+        "difference_m2": 0.005252001295071154,
+        "common_m2": 1.842957650589088e-05,
+        "reference_m2": 0.0022052496174566013,
+        "simulated_m2": 0.0030836108306263356,
+        "jaccard": 0.003496787445838615,
+        "full_difference_m2": 0.014218357757500133,
+        "height_profile": [
+          {
+            "bottom_m": 0.0,
+            "top_m": 0.0625,
+            "common_m2": 0.0,
+            "excess_m2": 3.5735303605122226e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.0625,
+            "top_m": 0.125,
+            "common_m2": 0.0,
+            "excess_m2": 3.2954927367237173e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.125,
+            "top_m": 0.1875,
+            "common_m2": 0.0,
+            "excess_m2": 3.469446951953614e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.1875,
+            "top_m": 0.25,
+            "common_m2": 0.0,
+            "excess_m2": 3.4998046127832083e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.25,
+            "top_m": 0.3125,
+            "common_m2": 0.0,
+            "excess_m2": 3.5046232891053655e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.3125,
+            "top_m": 0.375,
+            "common_m2": 0.0,
+            "excess_m2": 3.292601530930423e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.375,
+            "top_m": 0.4375,
+            "common_m2": 0.0,
+            "excess_m2": 3.188036254739598e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.4375,
+            "top_m": 0.5,
+            "common_m2": 0.0,
+            "excess_m2": 2.965895276288124e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.5,
+            "top_m": 0.5625,
+            "common_m2": 0.0,
+            "excess_m2": 3.1480412412656887e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.5625,
+            "top_m": 0.625,
+            "common_m2": 1.8429576505890304e-05,
+            "excess_m2": 0.0010583213717247708,
+            "missing_m2": 0.0015330518315684095
+          },
+          {
+            "bottom_m": 0.625,
+            "top_m": 0.6875,
+            "common_m2": 5.782411584038512e-19,
+            "excess_m2": 0.00033822028711492,
+            "missing_m2": 0.0006537682093823004
+          },
+          {
+            "bottom_m": 0.6875,
+            "top_m": 0.75,
+            "common_m2": 0.0,
+            "excess_m2": 0.0011122979035321414,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.75,
+            "top_m": 0.8125,
+            "common_m2": 0.0,
+            "excess_m2": 0.0005563416917456184,
+            "missing_m2": 0.0
+          }
+        ]
+      }
+    },
+    "FreeLIFE": {
+      "reference_hashes": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "shift_m": 0.015820058771370604,
+      "reference_centroid_y_m": 1.1249236598441406,
+      "raw": {
+        "row_area_mismatch_m2": 0.0033986141783166482,
+        "lateral_placement_m2": 0.003873816967889195,
+        "subcell_mismatch_m2": 0.0008850579520113593,
+        "difference_m2": 0.008157489098217202,
+        "common_m2": 5.8385557633411293e-05,
+        "reference_m2": 0.005190649382857689,
+        "simulated_m2": 0.0030836108306263356,
+        "jaccard": 0.007106432373798973,
+        "full_difference_m2": 0.02495198540815341,
+        "height_profile": [
+          {
+            "bottom_m": 0.0,
+            "top_m": 0.0625,
+            "common_m2": 0.0,
+            "excess_m2": 3.5735303605122226e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.0625,
+            "top_m": 0.125,
+            "common_m2": 0.0,
+            "excess_m2": 3.2954927367237173e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.125,
+            "top_m": 0.1875,
+            "common_m2": 0.0,
+            "excess_m2": 3.469446951953614e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.1875,
+            "top_m": 0.25,
+            "common_m2": 0.0,
+            "excess_m2": 3.4998046127832083e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.25,
+            "top_m": 0.3125,
+            "common_m2": 0.0,
+            "excess_m2": 3.5046232891053655e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.3125,
+            "top_m": 0.375,
+            "common_m2": 0.0,
+            "excess_m2": 3.292601530930423e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.375,
+            "top_m": 0.4375,
+            "common_m2": 0.0,
+            "excess_m2": 3.188036254739598e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.4375,
+            "top_m": 0.5,
+            "common_m2": 0.0,
+            "excess_m2": 2.965895276288124e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.5,
+            "top_m": 0.5625,
+            "common_m2": 0.0,
+            "excess_m2": 3.1480412412656887e-16,
+            "missing_m2": 1.5425949620006993e-07
+          },
+          {
+            "bottom_m": 0.5625,
+            "top_m": 0.625,
+            "common_m2": 2.248587273308255e-18,
+            "excess_m2": 0.001076750948230659,
+            "missing_m2": 0.0021791011023872937
+          },
+          {
+            "bottom_m": 0.625,
+            "top_m": 0.6875,
+            "common_m2": 1.8262994735394643e-18,
+            "excess_m2": 0.0003382202871149188,
+            "missing_m2": 0.001816348020718343
+          },
+          {
+            "bottom_m": 0.6875,
+            "top_m": 0.75,
+            "common_m2": 3.182415097594753e-05,
+            "excess_m2": 0.0010804737525561938,
+            "missing_m2": 0.0004807523633676014
+          },
+          {
+            "bottom_m": 0.75,
+            "top_m": 0.8125,
+            "common_m2": 2.6561406657459692e-05,
+            "excess_m2": 0.0005297802850881587,
+            "missing_m2": 0.0006559080792548402
+          }
+        ]
+      },
+      "aligned": {
+        "row_area_mismatch_m2": 0.003497961998413543,
+        "lateral_placement_m2": 0.0034410618365605184,
+        "subcell_mismatch_m2": 0.0009334384247454363,
+        "difference_m2": 0.007872462259719498,
+        "common_m2": 4.45776089962878e-05,
+        "reference_m2": 0.004878006647085737,
+        "simulated_m2": 0.0030836108306263356,
+        "jaccard": 0.005630590439797634,
+        "full_difference_m2": 0.026074158752418697,
+        "height_profile": [
+          {
+            "bottom_m": 0.0,
+            "top_m": 0.0625,
+            "common_m2": 0.0,
+            "excess_m2": 3.5735303605122226e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.0625,
+            "top_m": 0.125,
+            "common_m2": 0.0,
+            "excess_m2": 3.2954927367237173e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.125,
+            "top_m": 0.1875,
+            "common_m2": 0.0,
+            "excess_m2": 3.469446951953614e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.1875,
+            "top_m": 0.25,
+            "common_m2": 0.0,
+            "excess_m2": 3.4998046127832083e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.25,
+            "top_m": 0.3125,
+            "common_m2": 0.0,
+            "excess_m2": 3.5046232891053655e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.3125,
+            "top_m": 0.375,
+            "common_m2": 0.0,
+            "excess_m2": 3.292601530930423e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.375,
+            "top_m": 0.4375,
+            "common_m2": 0.0,
+            "excess_m2": 3.188036254739598e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.4375,
+            "top_m": 0.5,
+            "common_m2": 0.0,
+            "excess_m2": 2.965895276288124e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.5,
+            "top_m": 0.5625,
+            "common_m2": 0.0,
+            "excess_m2": 3.1480412412656887e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.5625,
+            "top_m": 0.625,
+            "common_m2": 6.173625071059256e-19,
+            "excess_m2": 0.0010767509482306605,
+            "missing_m2": 0.001355463156388392
+          },
+          {
+            "bottom_m": 0.625,
+            "top_m": 0.6875,
+            "common_m2": 1.9744496813764256e-18,
+            "excess_m2": 0.00033822028711491867,
+            "missing_m2": 0.0024839667601659105
+          },
+          {
+            "bottom_m": 0.6875,
+            "top_m": 0.75,
+            "common_m2": 2.750636024340492e-05,
+            "excess_m2": 0.0010847915432887366,
+            "missing_m2": 0.000539424511714845
+          },
+          {
+            "bottom_m": 0.75,
+            "top_m": 0.8125,
+            "common_m2": 1.707124875288029e-05,
+            "excess_m2": 0.0005392704429927381,
+            "missing_m2": 0.0004545746098203021
+          }
+        ]
+      }
+    },
+    "MooNMD": {
+      "reference_hashes": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      },
+      "shift_m": 0.002947360305911806,
+      "reference_centroid_y_m": 1.1377963583095994,
+      "raw": {
+        "row_area_mismatch_m2": 0.0032154485400702534,
+        "lateral_placement_m2": 0.0006161840432490637,
+        "subcell_mismatch_m2": 0.0005518885163022505,
+        "difference_m2": 0.0043835210996215675,
+        "common_m2": 0.00045158089985785027,
+        "reference_m2": 0.002203072068710933,
+        "simulated_m2": 0.0030836108306263356,
+        "jaccard": 0.09339635439055281,
+        "full_difference_m2": 0.013211775497797784,
+        "height_profile": [
+          {
+            "bottom_m": 0.0,
+            "top_m": 0.0625,
+            "common_m2": 0.0,
+            "excess_m2": 3.5735303605122226e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.0625,
+            "top_m": 0.125,
+            "common_m2": 0.0,
+            "excess_m2": 3.2954927367237173e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.125,
+            "top_m": 0.1875,
+            "common_m2": 0.0,
+            "excess_m2": 3.469446951953614e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.1875,
+            "top_m": 0.25,
+            "common_m2": 0.0,
+            "excess_m2": 3.4998046127832083e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.25,
+            "top_m": 0.3125,
+            "common_m2": 0.0,
+            "excess_m2": 3.5046232891053655e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.3125,
+            "top_m": 0.375,
+            "common_m2": 0.0,
+            "excess_m2": 3.292601530930423e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.375,
+            "top_m": 0.4375,
+            "common_m2": 0.0,
+            "excess_m2": 3.188036254739598e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.4375,
+            "top_m": 0.5,
+            "common_m2": 0.0,
+            "excess_m2": 2.965895276288124e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.5,
+            "top_m": 0.5625,
+            "common_m2": 0.0,
+            "excess_m2": 3.1480412412656887e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.5625,
+            "top_m": 0.625,
+            "common_m2": 0.0,
+            "excess_m2": 0.001076750948230661,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.625,
+            "top_m": 0.6875,
+            "common_m2": 3.905832515072169e-18,
+            "excess_m2": 0.0003382202871149167,
+            "missing_m2": 0.0007835105721977522
+          },
+          {
+            "bottom_m": 0.6875,
+            "top_m": 0.75,
+            "common_m2": 0.0004050542544999023,
+            "excess_m2": 0.0007072436490322392,
+            "missing_m2": 0.0006077031820600136
+          },
+          {
+            "bottom_m": 0.75,
+            "top_m": 0.8125,
+            "common_m2": 4.6526645357944034e-05,
+            "excess_m2": 0.0005098150463876744,
+            "missing_m2": 0.00036027741459531684
+          }
+        ]
+      },
+      "aligned": {
+        "row_area_mismatch_m2": 0.0031053734793421517,
+        "lateral_placement_m2": 0.0006478911509305972,
+        "subcell_mismatch_m2": 0.0005406724267554088,
+        "difference_m2": 0.004293937057028158,
+        "common_m2": 0.0004860483997661345,
+        "reference_m2": 0.0021824230259340914,
+        "simulated_m2": 0.0030836108306263356,
+        "jaccard": 0.10168407501643402,
+        "full_difference_m2": 0.011862513990042567,
+        "height_profile": [
+          {
+            "bottom_m": 0.0,
+            "top_m": 0.0625,
+            "common_m2": 0.0,
+            "excess_m2": 3.5735303605122226e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.0625,
+            "top_m": 0.125,
+            "common_m2": 0.0,
+            "excess_m2": 3.2954927367237173e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.125,
+            "top_m": 0.1875,
+            "common_m2": 0.0,
+            "excess_m2": 3.469446951953614e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.1875,
+            "top_m": 0.25,
+            "common_m2": 0.0,
+            "excess_m2": 3.4998046127832083e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.25,
+            "top_m": 0.3125,
+            "common_m2": 0.0,
+            "excess_m2": 3.5046232891053655e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.3125,
+            "top_m": 0.375,
+            "common_m2": 0.0,
+            "excess_m2": 3.292601530930423e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.375,
+            "top_m": 0.4375,
+            "common_m2": 0.0,
+            "excess_m2": 3.188036254739598e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.4375,
+            "top_m": 0.5,
+            "common_m2": 0.0,
+            "excess_m2": 2.965895276288124e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.5,
+            "top_m": 0.5625,
+            "common_m2": 0.0,
+            "excess_m2": 3.1480412412656887e-16,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.5625,
+            "top_m": 0.625,
+            "common_m2": 0.0,
+            "excess_m2": 0.001076750948230661,
+            "missing_m2": 0.0
+          },
+          {
+            "bottom_m": 0.625,
+            "top_m": 0.6875,
+            "common_m2": 3.836949156943915e-18,
+            "excess_m2": 0.00033822028711491677,
+            "missing_m2": 0.000705934097954309
+          },
+          {
+            "bottom_m": 0.6875,
+            "top_m": 0.75,
+            "common_m2": 0.0004417314509749543,
+            "excess_m2": 0.0006705664525571871,
+            "missing_m2": 0.0006306027252600504
+          },
+          {
+            "bottom_m": 0.75,
+            "top_m": 0.8125,
+            "common_m2": 4.431694879117644e-05,
+            "excess_m2": 0.0005120247429544419,
+            "missing_m2": 0.0003598378029535975
+          }
+        ]
+      }
+    }
+  }
+}

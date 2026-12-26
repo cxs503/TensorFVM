@@ -1,0 +1,380 @@
+[
+  {
+    "cells_per_diameter": 8,
+    "units": {
+      "length_m": 1.0,
+      "velocity_m_s": 1.0,
+      "density_kg_m3": 1.0
+    },
+    "samples": [
+      {
+        "time_s": 0.025,
+        "accepted_steps": 6,
+        "mass_kg_per_m": 1803.8468086914875,
+        "momentum_y_N_s_per_m": -3.070632300114932,
+        "wall_force_y_N_per_m": -1646.2849020203125,
+        "pressure_impulse_N_s_per_m": 41.12210388658565,
+        "gravity_impulse_N_s_per_m": -44.19424681294144,
+        "remainder_N_s_per_m": 0.0015106262408579596,
+        "interior_face_control": {
+          "pressure_impulse_N_s_per_m": 39.59084175483932,
+          "gravity_impulse_N_s_per_m": -42.662996812941444,
+          "remainder_N_s_per_m": 0.0015227579871961439,
+          "pressure_shift_N_s_per_m": -1.531262131746331,
+          "gravity_shift_N_s_per_m": 1.531249999999993
+        }
+      },
+      {
+        "time_s": 0.05,
+        "accepted_steps": 12,
+        "mass_kg_per_m": 1803.8468086914872,
+        "momentum_y_N_s_per_m": -6.07963555179324,
+        "wall_force_y_N_per_m": -1648.676022236228,
+        "pressure_impulse_N_s_per_m": 82.30698494524677,
+        "gravity_impulse_N_s_per_m": -88.38849362588287,
+        "remainder_N_s_per_m": 0.0018731288428597281,
+        "interior_face_control": {
+          "pressure_impulse_N_s_per_m": 79.24437506095461,
+          "gravity_impulse_N_s_per_m": -85.32599362588289,
+          "remainder_N_s_per_m": 0.001983013135031797,
+          "pressure_shift_N_s_per_m": -3.062609884292158,
+          "gravity_shift_N_s_per_m": 3.062499999999986
+        }
+      },
+      {
+        "time_s": 0.1,
+        "accepted_steps": 23,
+        "mass_kg_per_m": 1803.8468086914872,
+        "momentum_y_N_s_per_m": -11.928270528398613,
+        "wall_force_y_N_per_m": -1652.9729227631249,
+        "pressure_impulse_N_s_per_m": 164.8489636065779,
+        "gravity_impulse_N_s_per_m": -176.77698725176575,
+        "remainder_N_s_per_m": -0.00024688321079224806,
+        "interior_face_control": {
+          "pressure_impulse_N_s_per_m": 158.72306113020747,
+          "gravity_impulse_N_s_per_m": -170.65198725176577,
+          "remainder_N_s_per_m": 0.0006555931597063136,
+          "pressure_shift_N_s_per_m": -6.125902476370442,
+          "gravity_shift_N_s_per_m": 6.124999999999972
+        }
+      }
+    ],
+    "max_force_check_error_N_per_m": 6.821210263296962e-13,
+    "max_momentum_check_error_N_s_per_m": 1.7763568394002505e-15
+  },
+  {
+    "cells_per_diameter": 8,
+    "units": {
+      "length_m": 0.5,
+      "velocity_m_s": 0.7,
+      "density_kg_m3": 1000.0
+    },
+    "samples": [
+      {
+        "time_s": 0.025,
+        "accepted_steps": 6,
+        "mass_kg_per_m": 1803.8468086914875,
+        "momentum_y_N_s_per_m": -3.0706323001149327,
+        "wall_force_y_N_per_m": -1646.2849020203112,
+        "pressure_impulse_N_s_per_m": 41.12210388658565,
+        "gravity_impulse_N_s_per_m": -44.194246812941444,
+        "remainder_N_s_per_m": 0.001510626240865065,
+        "interior_face_control": {
+          "pressure_impulse_N_s_per_m": 39.590841754839325,
+          "gravity_impulse_N_s_per_m": -42.662996812941444,
+          "remainder_N_s_per_m": 0.0015227579871890384,
+          "pressure_shift_N_s_per_m": -1.531262131746324,
+          "gravity_shift_N_s_per_m": 1.53125
+        }
+      },
+      {
+        "time_s": 0.05,
+        "accepted_steps": 12,
+        "mass_kg_per_m": 1803.8468086914872,
+        "momentum_y_N_s_per_m": -6.079635551793239,
+        "wall_force_y_N_per_m": -1648.6760222362254,
+        "pressure_impulse_N_s_per_m": 82.30698494524675,
+        "gravity_impulse_N_s_per_m": -88.38849362588287,
+        "remainder_N_s_per_m": 0.001873128842873939,
+        "interior_face_control": {
+          "pressure_impulse_N_s_per_m": 79.24437506095464,
+          "gravity_impulse_N_s_per_m": -85.3259936258829,
+          "remainder_N_s_per_m": 0.001983013135017586,
+          "pressure_shift_N_s_per_m": -3.0626098842921152,
+          "gravity_shift_N_s_per_m": 3.0624999999999716
+        }
+      },
+      {
+        "time_s": 0.1,
+        "accepted_steps": 23,
+        "mass_kg_per_m": 1803.8468086914872,
+        "momentum_y_N_s_per_m": -11.928270528398627,
+        "wall_force_y_N_per_m": -1652.9729227631215,
+        "pressure_impulse_N_s_per_m": 164.8489636065779,
+        "gravity_impulse_N_s_per_m": -176.77698725176575,
+        "remainder_N_s_per_m": -0.00024688321079224806,
+        "interior_face_control": {
+          "pressure_impulse_N_s_per_m": 158.72306113020753,
+          "gravity_impulse_N_s_per_m": -170.65198725176577,
+          "remainder_N_s_per_m": 0.0006555931596210485,
+          "pressure_shift_N_s_per_m": -6.125902476370385,
+          "gravity_shift_N_s_per_m": 6.124999999999972
+        }
+      }
+    ],
+    "max_force_check_error_N_per_m": 1.1368683772161603e-12,
+    "max_momentum_check_error_N_s_per_m": 1.7763568394002505e-15
+  },
+  {
+    "cells_per_diameter": 16,
+    "units": {
+      "length_m": 1.0,
+      "velocity_m_s": 1.0,
+      "density_kg_m3": 1.0
+    },
+    "samples": [
+      {
+        "time_s": 0.025,
+        "accepted_steps": 22,
+        "mass_kg_per_m": 1803.8468086914872,
+        "momentum_y_N_s_per_m": -3.0831447460491495,
+        "wall_force_y_N_per_m": -1646.131194116238,
+        "pressure_impulse_N_s_per_m": 41.11172580410207,
+        "gravity_impulse_N_s_per_m": -44.19424681294143,
+        "remainder_N_s_per_m": -0.0006237372097928073,
+        "interior_face_control": {
+          "pressure_impulse_N_s_per_m": 40.346098031638746,
+          "gravity_impulse_N_s_per_m": -43.42862181294145,
+          "remainder_N_s_per_m": -0.0006209647464459067,
+          "pressure_shift_N_s_per_m": -0.7656277724633256,
+          "gravity_shift_N_s_per_m": 0.7656249999999787
+        }
+      },
+      {
+        "time_s": 0.05,
+        "accepted_steps": 44,
+        "mass_kg_per_m": 1803.8468086914875,
+        "momentum_y_N_s_per_m": -6.08911778674614,
+        "wall_force_y_N_per_m": -1649.1144888171066,
+        "pressure_impulse_N_s_per_m": 82.30237673348896,
+        "gravity_impulse_N_s_per_m": -88.38849362588287,
+        "remainder_N_s_per_m": -0.003000894352226169,
+        "interior_face_control": {
+          "pressure_impulse_N_s_per_m": 80.77110605838546,
+          "gravity_impulse_N_s_per_m": -86.8572436258829,
+          "remainder_N_s_per_m": -0.0029802192486982904,
+          "pressure_shift_N_s_per_m": -1.5312706751034995,
+          "gravity_shift_N_s_per_m": 1.5312499999999716
+        }
+      },
+      {
+        "time_s": 0.1,
+        "accepted_steps": 92,
+        "mass_kg_per_m": 1803.8468086914872,
+        "momentum_y_N_s_per_m": -11.891795715105143,
+        "wall_force_y_N_per_m": -1654.551391928541,
+        "pressure_impulse_N_s_per_m": 164.89668100688203,
+        "gravity_impulse_N_s_per_m": -176.77698725176575,
+        "remainder_N_s_per_m": -0.011489470221420106,
+        "interior_face_control": {
+          "pressure_impulse_N_s_per_m": 161.83403896220716,
+          "gravity_impulse_N_s_per_m": -173.71448725176577,
+          "remainder_N_s_per_m": -0.011347425546517798,
+          "pressure_shift_N_s_per_m": -3.062642044674874,
+          "gravity_shift_N_s_per_m": 3.0624999999999716
+        }
+      }
+    ],
+    "max_force_check_error_N_per_m": 1.3642420526593924e-12,
+    "max_momentum_check_error_N_s_per_m": 3.552713678800501e-15
+  },
+  {
+    "cells_per_diameter": 16,
+    "units": {
+      "length_m": 0.5,
+      "velocity_m_s": 0.7,
+      "density_kg_m3": 1000.0
+    },
+    "samples": [
+      {
+        "time_s": 0.025,
+        "accepted_steps": 22,
+        "mass_kg_per_m": 1803.8468086914872,
+        "momentum_y_N_s_per_m": -3.08314474604915,
+        "wall_force_y_N_per_m": -1646.1311941162405,
+        "pressure_impulse_N_s_per_m": 41.11172580410208,
+        "gravity_impulse_N_s_per_m": -44.19424681294143,
+        "remainder_N_s_per_m": -0.0006237372097999128,
+        "interior_face_control": {
+          "pressure_impulse_N_s_per_m": 40.34609803163876,
+          "gravity_impulse_N_s_per_m": -43.428621812941444,
+          "remainder_N_s_per_m": -0.000620964746467223,
+          "pressure_shift_N_s_per_m": -0.7656277724633185,
+          "gravity_shift_N_s_per_m": 0.7656249999999858
+        }
+      },
+      {
+        "time_s": 0.05,
+        "accepted_steps": 44,
+        "mass_kg_per_m": 1803.8468086914875,
+        "momentum_y_N_s_per_m": -6.089117786746144,
+        "wall_force_y_N_per_m": -1649.1144888171011,
+        "pressure_impulse_N_s_per_m": 82.30237673348897,
+        "gravity_impulse_N_s_per_m": -88.38849362588287,
+        "remainder_N_s_per_m": -0.0030008943522403797,
+        "interior_face_control": {
+          "pressure_impulse_N_s_per_m": 80.77110605838547,
+          "gravity_impulse_N_s_per_m": -86.85724362588287,
+          "remainder_N_s_per_m": -0.002980219248740923,
+          "pressure_shift_N_s_per_m": -1.5312706751034995,
+          "gravity_shift_N_s_per_m": 1.53125
+        }
+      },
+      {
+        "time_s": 0.1,
+        "accepted_steps": 92,
+        "mass_kg_per_m": 1803.8468086914872,
+        "momentum_y_N_s_per_m": -11.891795715105149,
+        "wall_force_y_N_per_m": -1654.5513919285459,
+        "pressure_impulse_N_s_per_m": 164.89668100688203,
+        "gravity_impulse_N_s_per_m": -176.7769872517658,
+        "remainder_N_s_per_m": -0.011489470221391684,
+        "interior_face_control": {
+          "pressure_impulse_N_s_per_m": 161.8340389622073,
+          "gravity_impulse_N_s_per_m": -173.71448725176572,
+          "remainder_N_s_per_m": -0.011347425546745171,
+          "pressure_shift_N_s_per_m": -3.062642044674732,
+          "gravity_shift_N_s_per_m": 3.0625000000000853
+        }
+      }
+    ],
+    "max_force_check_error_N_per_m": 1.5916157281026244e-12,
+    "max_momentum_check_error_N_s_per_m": 3.552713678800501e-15
+  },
+  {
+    "cells_per_diameter": 32,
+    "units": {
+      "length_m": 1.0,
+      "velocity_m_s": 1.0,
+      "density_kg_m3": 1.0
+    },
+    "samples": [
+      {
+        "time_s": 0.025,
+        "accepted_steps": 90,
+        "mass_kg_per_m": 1803.8468086914872,
+        "momentum_y_N_s_per_m": -3.0808628602037436,
+        "wall_force_y_N_per_m": -1646.3826677198504,
+        "pressure_impulse_N_s_per_m": 41.11346665723342,
+        "gravity_impulse_N_s_per_m": -44.194246812941444,
+        "remainder_N_s_per_m": -8.270449571767813e-05,
+        "interior_face_control": {
+          "pressure_impulse_N_s_per_m": 40.73065366259796,
+          "gravity_impulse_N_s_per_m": -43.81143431294144,
+          "remainder_N_s_per_m": -8.22098602668575e-05,
+          "pressure_shift_N_s_per_m": -0.3828129946354579,
+          "gravity_shift_N_s_per_m": 0.3828125000000071
+        }
+      },
+      {
+        "time_s": 0.05,
+        "accepted_steps": 188,
+        "mass_kg_per_m": 1803.8468086914872,
+        "momentum_y_N_s_per_m": -6.076043338137987,
+        "wall_force_y_N_per_m": -1649.691789346997,
+        "pressure_impulse_N_s_per_m": 82.31474860286423,
+        "gravity_impulse_N_s_per_m": -88.38849362588286,
+        "remainder_N_s_per_m": -0.002298315119361405,
+        "interior_face_control": {
+          "pressure_impulse_N_s_per_m": 81.54912057596198,
+          "gravity_impulse_N_s_per_m": -87.62286862588287,
+          "remainder_N_s_per_m": -0.0022952882170983457,
+          "pressure_shift_N_s_per_m": -0.7656280269022488,
+          "gravity_shift_N_s_per_m": 0.7656249999999858
+        }
+      },
+      {
+        "time_s": 0.1,
+        "accepted_steps": 386,
+        "mass_kg_per_m": 1803.8468086914875,
+        "momentum_y_N_s_per_m": -11.836254890832517,
+        "wall_force_y_N_per_m": -1655.7849293046474,
+        "pressure_impulse_N_s_per_m": 164.95368107583764,
+        "gravity_impulse_N_s_per_m": -176.77698725176577,
+        "remainder_N_s_per_m": -0.012948714904382541,
+        "interior_face_control": {
+          "pressure_impulse_N_s_per_m": 163.4224139698047,
+          "gravity_impulse_N_s_per_m": -175.2457372517656,
+          "remainder_N_s_per_m": -0.012931608871610933,
+          "pressure_shift_N_s_per_m": -1.5312671060329421,
+          "gravity_shift_N_s_per_m": 1.5312500000001705
+        }
+      }
+    ],
+    "max_force_check_error_N_per_m": 2.9558577807620168e-12,
+    "max_momentum_check_error_N_s_per_m": 3.552713678800501e-15
+  },
+  {
+    "cells_per_diameter": 32,
+    "units": {
+      "length_m": 0.5,
+      "velocity_m_s": 0.7,
+      "density_kg_m3": 1000.0
+    },
+    "samples": [
+      {
+        "time_s": 0.025,
+        "accepted_steps": 90,
+        "mass_kg_per_m": 1803.8468086914872,
+        "momentum_y_N_s_per_m": -3.080862860203739,
+        "wall_force_y_N_per_m": -1646.3826677199017,
+        "pressure_impulse_N_s_per_m": 41.11346665723342,
+        "gravity_impulse_N_s_per_m": -44.19424681294144,
+        "remainder_N_s_per_m": -8.270449571767813e-05,
+        "interior_face_control": {
+          "pressure_impulse_N_s_per_m": 40.73065366259797,
+          "gravity_impulse_N_s_per_m": -43.811434312941444,
+          "remainder_N_s_per_m": -8.22098602668575e-05,
+          "pressure_shift_N_s_per_m": -0.3828129946354437,
+          "gravity_shift_N_s_per_m": 0.3828124999999929
+        }
+      },
+      {
+        "time_s": 0.05,
+        "accepted_steps": 188,
+        "mass_kg_per_m": 1803.8468086914872,
+        "momentum_y_N_s_per_m": -6.076043338137996,
+        "wall_force_y_N_per_m": -1649.691789347111,
+        "pressure_impulse_N_s_per_m": 82.31474860286419,
+        "gravity_impulse_N_s_per_m": -88.3884936258829,
+        "remainder_N_s_per_m": -0.0022983151192761397,
+        "interior_face_control": {
+          "pressure_impulse_N_s_per_m": 81.54912057596196,
+          "gravity_impulse_N_s_per_m": -87.62286862588293,
+          "remainder_N_s_per_m": -0.0022952882170272915,
+          "pressure_shift_N_s_per_m": -0.7656280269022204,
+          "gravity_shift_N_s_per_m": 0.7656249999999716
+        }
+      },
+      {
+        "time_s": 0.1,
+        "accepted_steps": 386,
+        "mass_kg_per_m": 1803.8468086914875,
+        "momentum_y_N_s_per_m": -11.836254890832539,
+        "wall_force_y_N_per_m": -1655.784929304685,
+        "pressure_impulse_N_s_per_m": 164.95368107583744,
+        "gravity_impulse_N_s_per_m": -176.77698725176583,
+        "remainder_N_s_per_m": -0.012948714904155167,
+        "interior_face_control": {
+          "pressure_impulse_N_s_per_m": 163.42241396980478,
+          "gravity_impulse_N_s_per_m": -175.24573725176577,
+          "remainder_N_s_per_m": -0.01293160887155409,
+          "pressure_shift_N_s_per_m": -1.531267106032658,
+          "gravity_shift_N_s_per_m": 1.5312500000000568
+        }
+      }
+    ],
+    "max_force_check_error_N_per_m": 2.5011104298755527e-12,
+    "max_momentum_check_error_N_s_per_m": 3.552713678800501e-15
+  }
+]

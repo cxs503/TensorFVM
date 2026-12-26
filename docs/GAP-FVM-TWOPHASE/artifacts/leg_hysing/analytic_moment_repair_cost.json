@@ -1,0 +1,778 @@
+{
+  "baseline_revision": "d0d94314",
+  "orientation": [
+    {
+      "cells_per_diameter": 32,
+      "grid_shape": [
+        128,
+        64
+      ],
+      "median_cpu_s": {
+        "bisection": 0.00940111499999996,
+        "quadratic": 0.0006398279999999534
+      },
+      "max_normal_difference": 2.7755575615628914e-15,
+      "torch_version": "2.7.1+cpu"
+    },
+    {
+      "cells_per_diameter": 64,
+      "grid_shape": [
+        256,
+        128
+      ],
+      "median_cpu_s": {
+        "bisection": 0.0340476999999999,
+        "quadratic": 0.003976544000000137
+      },
+      "max_normal_difference": 7.93809462606987e-15,
+      "torch_version": "2.7.1+cpu"
+    },
+    {
+      "cells_per_diameter": 128,
+      "grid_shape": [
+        512,
+        256
+      ],
+      "median_cpu_s": {
+        "bisection": 0.16126165199999942,
+        "quadratic": 0.009164825000000043
+      },
+      "max_normal_difference": 8.992806499463768e-15,
+      "torch_version": "2.7.1+cpu"
+    }
+  ],
+  "projection": [
+    {
+      "cells": 4,
+      "seconds": {
+        "bisection": 0.0007002941000000095,
+        "newton": 0.00015765269999998833
+      },
+      "max_difference": 1.3877787807814457e-16
+    },
+    {
+      "cells": 16,
+      "seconds": {
+        "bisection": 0.0007129817999999899,
+        "newton": 0.00018654250000000873
+      },
+      "max_difference": 1.734723475976807e-16
+    },
+    {
+      "cells": 256,
+      "seconds": {
+        "bisection": 0.0009420825000000077,
+        "newton": 0.0003013957999999928
+      },
+      "max_difference": 2.983724378680108e-16
+    },
+    {
+      "cells": 4096,
+      "seconds": {
+        "bisection": 0.003964794999999998,
+        "newton": 0.0010150898000000018
+      },
+      "max_difference": 3.937822290467352e-16
+    }
+  ],
+  "coupled": {
+    "updated": {
+      "cpu_s": 14.705574786,
+      "run": {
+        "cpd": 16,
+        "paired_history": [],
+        "match_work": true,
+        "surface_stress": false,
+        "facet_radius": 2,
+        "corrected_momentum": false,
+        "moment_curvature": true,
+        "aligned_normals": true,
+        "start_s": 2.8,
+        "end_s": 3.0,
+        "steps": 9,
+        "methods": {
+          "baseline": {
+            "errors": {
+              "TP2D": {
+                "area_l1_m2": 0.02313617816582547,
+                "moment_l1_m3": 0.0002222507463170072,
+                "skirt": {
+                  "excess_m2": 0.005615356079521886,
+                  "missing_m2": 0.0015566988646936758,
+                  "l1_m2": 0.007172054944215561,
+                  "common_m2": 0.0006485507527629225,
+                  "union_m2": 0.007820605696978485,
+                  "grid_jaccard": 0.08292845565829922
+                }
+              },
+              "FreeLIFE": {
+                "area_l1_m2": 0.025672417725440662,
+                "moment_l1_m3": 0.0002939878391912735,
+                "skirt": {
+                  "excess_m2": 0.0034884750630326004,
+                  "missing_m2": 0.0024152176136054853,
+                  "l1_m2": 0.005903692676638086,
+                  "common_m2": 0.002775431769252209,
+                  "union_m2": 0.008679124445890295,
+                  "grid_jaccard": 0.31978246038013897
+                }
+              },
+              "MooNMD": {
+                "area_l1_m2": 0.01827726860043082,
+                "moment_l1_m3": 0.0002082082881286091,
+                "skirt": {
+                  "excess_m2": 0.004931512758170656,
+                  "missing_m2": 0.0008706779945967842,
+                  "l1_m2": 0.005802190752767441,
+                  "common_m2": 0.0013323940741141514,
+                  "union_m2": 0.007134584826881592,
+                  "grid_jaccard": 0.18675145175847865
+                }
+              }
+            },
+            "fragments": [
+              {
+                "threshold": 0.01,
+                "count": 3,
+                "detached_m2": 0.006244799060542046,
+                "excluded_m2": 1.9150708283810513e-05
+              },
+              {
+                "threshold": 0.1,
+                "count": 3,
+                "detached_m2": 0.006244799060542046,
+                "excluded_m2": 0.0006998628616224509
+              },
+              {
+                "threshold": 0.5,
+                "count": 3,
+                "detached_m2": 0.0041196519432882195,
+                "excluded_m2": 0.009894595874148752
+              }
+            ],
+            "peak_divergence_per_s": 2.9124347378228777e-10,
+            "gas_area_delta_m2": 2.034071695800055e-15,
+            "max_velocity_difference_from_baseline_m_s": 0.0
+          },
+          "plic_donor": {
+            "errors": {
+              "TP2D": {
+                "area_l1_m2": 0.022871444512778553,
+                "moment_l1_m3": 0.00021730809785737144,
+                "skirt": {
+                  "excess_m2": 0.005551439989195586,
+                  "missing_m2": 0.0014927827743671212,
+                  "l1_m2": 0.007044222763562707,
+                  "common_m2": 0.0007124668430894771,
+                  "union_m2": 0.007756689606652184,
+                  "grid_jaccard": 0.09185192127302105
+                }
+              },
+              "FreeLIFE": {
+                "area_l1_m2": 0.02552945874217395,
+                "moment_l1_m3": 0.0002898211599800902,
+                "skirt": {
+                  "excess_m2": 0.0034257176230986846,
+                  "missing_m2": 0.002352460173671316,
+                  "l1_m2": 0.0057781777967700005,
+                  "common_m2": 0.002838189209186378,
+                  "union_m2": 0.008616367005956378,
+                  "grid_jaccard": 0.32939511597223936
+                }
+              },
+              "MooNMD": {
+                "area_l1_m2": 0.018806076068202456,
+                "moment_l1_m3": 0.000206008022808288,
+                "skirt": {
+                  "excess_m2": 0.005062015029952861,
+                  "missing_m2": 0.0010011802663787346,
+                  "l1_m2": 0.006063195296331595,
+                  "common_m2": 0.001201891802332201,
+                  "union_m2": 0.007265087098663796,
+                  "grid_jaccard": 0.16543391510794886
+                }
+              }
+            },
+            "fragments": [
+              {
+                "threshold": 0.01,
+                "count": 3,
+                "detached_m2": 0.006244799060542304,
+                "excluded_m2": 1.915070828381268e-05
+              },
+              {
+                "threshold": 0.1,
+                "count": 3,
+                "detached_m2": 0.006244799060542304,
+                "excluded_m2": 0.0006185549288249582
+              },
+              {
+                "threshold": 0.5,
+                "count": 3,
+                "detached_m2": 0.004152187875005823,
+                "excluded_m2": 0.008899346564273302
+              }
+            ],
+            "peak_divergence_per_s": 3.9543834873256856e-10,
+            "gas_area_delta_m2": 1.75694962051276e-15,
+            "max_velocity_difference_from_baseline_m_s": 0.10103157374424092
+          },
+          "moments": {
+            "errors": {
+              "TP2D": {
+                "area_l1_m2": 0.02352236662901566,
+                "moment_l1_m3": 0.00023414568510373498,
+                "skirt": {
+                  "excess_m2": 0.005362164732984803,
+                  "missing_m2": 0.0012991924434637466,
+                  "l1_m2": 0.00666135717644855,
+                  "common_m2": 0.0009060571739928515,
+                  "union_m2": 0.007567414350441401,
+                  "grid_jaccard": 0.11973140785399203
+                }
+              },
+              "FreeLIFE": {
+                "area_l1_m2": 0.027099811080382903,
+                "moment_l1_m3": 0.0002829811288473877,
+                "skirt": {
+                  "excess_m2": 0.003352959855751833,
+                  "missing_m2": 0.0022753873316318732,
+                  "l1_m2": 0.005628347187383706,
+                  "common_m2": 0.0029152620512258205,
+                  "union_m2": 0.008543609238609527,
+                  "grid_jaccard": 0.341221370243787
+                }
+              },
+              "MooNMD": {
+                "area_l1_m2": 0.02102999725992928,
+                "moment_l1_m3": 0.0002286401896594102,
+                "skirt": {
+                  "excess_m2": 0.005154615511992571,
+                  "missing_m2": 0.0010894656737258533,
+                  "l1_m2": 0.006244081185718424,
+                  "common_m2": 0.0011136063949850825,
+                  "union_m2": 0.007357687580703507,
+                  "grid_jaccard": 0.15135276984383791
+                }
+              }
+            },
+            "fragments": [
+              {
+                "threshold": 0.01,
+                "count": 3,
+                "detached_m2": 0.006224183427118462,
+                "excluded_m2": 6.906931869357614e-05
+              },
+              {
+                "threshold": 0.1,
+                "count": 3,
+                "detached_m2": 0.006034879116642941,
+                "excluded_m2": 0.0007137401770233426
+              },
+              {
+                "threshold": 0.5,
+                "count": 3,
+                "detached_m2": 0.003984997482815026,
+                "excluded_m2": 0.0098970211652776
+              }
+            ],
+            "peak_divergence_per_s": 5.883087350611049e-10,
+            "gas_area_delta_m2": -1.349800262881451e-13,
+            "max_velocity_difference_from_baseline_m_s": 0.115051911407892,
+            "work_history": [
+              {
+                "start_s": 2.8,
+                "applied_bands": 1,
+                "wall_bands": 0,
+                "degenerate_bands": 0,
+                "force_change_l1": 13.00709430432581
+              },
+              {
+                "start_s": 2.8227287899562423,
+                "applied_bands": 1,
+                "wall_bands": 0,
+                "degenerate_bands": 0,
+                "force_change_l1": 19.333234358431028
+              },
+              {
+                "start_s": 2.8454072143282687,
+                "applied_bands": 0,
+                "wall_bands": 1,
+                "degenerate_bands": 0,
+                "force_change_l1": 0.0
+              },
+              {
+                "start_s": 2.867935757987594,
+                "applied_bands": 0,
+                "wall_bands": 1,
+                "degenerate_bands": 0,
+                "force_change_l1": 0.0
+              },
+              {
+                "start_s": 2.8903003519810393,
+                "applied_bands": 0,
+                "wall_bands": 1,
+                "degenerate_bands": 0,
+                "force_change_l1": 0.0
+              },
+              {
+                "start_s": 2.9128545272639172,
+                "applied_bands": 0,
+                "wall_bands": 1,
+                "degenerate_bands": 0,
+                "force_change_l1": 0.0
+              },
+              {
+                "start_s": 2.935748727368431,
+                "applied_bands": 0,
+                "wall_bands": 1,
+                "degenerate_bands": 0,
+                "force_change_l1": 0.0
+              },
+              {
+                "start_s": 2.959618012764597,
+                "applied_bands": 0,
+                "wall_bands": 1,
+                "degenerate_bands": 0,
+                "force_change_l1": 0.0
+              },
+              {
+                "start_s": 2.983419734368049,
+                "applied_bands": 0,
+                "wall_bands": 1,
+                "degenerate_bands": 0,
+                "force_change_l1": 0.0
+              }
+            ]
+          }
+        },
+        "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+        "reference_fragments": {
+          "TP2D": [
+            {
+              "threshold": 0.01,
+              "count": 3,
+              "detached_m2": 0.0021949758765469987,
+              "excluded_m2": 3.132517228159981e-05
+            },
+            {
+              "threshold": 0.1,
+              "count": 3,
+              "detached_m2": 0.0020475292743905487,
+              "excluded_m2": 0.0008783445624761
+            },
+            {
+              "threshold": 0.5,
+              "count": 3,
+              "detached_m2": 0.001645952272205649,
+              "excluded_m2": 0.008189542422063795
+            }
+          ],
+          "FreeLIFE": [
+            {
+              "threshold": 0.01,
+              "count": 1,
+              "detached_m2": 0,
+              "excluded_m2": 3.075176115684901e-05
+            },
+            {
+              "threshold": 0.1,
+              "count": 3,
+              "detached_m2": 0.004198867389888145,
+              "excluded_m2": 0.0008917361178070979
+            },
+            {
+              "threshold": 0.5,
+              "count": 3,
+              "detached_m2": 0.0010501153498406006,
+              "excluded_m2": 0.013823294204225478
+            }
+          ],
+          "MooNMD": [
+            {
+              "threshold": 0.01,
+              "count": 1,
+              "detached_m2": 0,
+              "excluded_m2": 3.38512198219522e-05
+            },
+            {
+              "threshold": 0.1,
+              "count": 1,
+              "detached_m2": 0,
+              "excluded_m2": 0.0010164911656491654
+            },
+            {
+              "threshold": 0.5,
+              "count": 1,
+              "detached_m2": 0,
+              "excluded_m2": 0.00936961218388148
+            }
+          ]
+        },
+        "files_sha256": {
+          "TP2D": {
+            "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+            "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+          },
+          "FreeLIFE": {
+            "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+            "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+          },
+          "MooNMD": {
+            "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+            "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+          }
+        }
+      }
+    },
+    "original": {
+      "cpu_s": 36.03245021,
+      "run": {
+        "cpd": 16,
+        "paired_history": [],
+        "match_work": true,
+        "surface_stress": false,
+        "facet_radius": 2,
+        "corrected_momentum": false,
+        "moment_curvature": true,
+        "aligned_normals": true,
+        "start_s": 2.8,
+        "end_s": 3.0,
+        "steps": 9,
+        "methods": {
+          "baseline": {
+            "errors": {
+              "TP2D": {
+                "area_l1_m2": 0.02313617816582547,
+                "moment_l1_m3": 0.0002222507463170072,
+                "skirt": {
+                  "excess_m2": 0.005615356079521886,
+                  "missing_m2": 0.0015566988646936758,
+                  "l1_m2": 0.007172054944215561,
+                  "common_m2": 0.0006485507527629225,
+                  "union_m2": 0.007820605696978485,
+                  "grid_jaccard": 0.08292845565829922
+                }
+              },
+              "FreeLIFE": {
+                "area_l1_m2": 0.025672417725440662,
+                "moment_l1_m3": 0.0002939878391912735,
+                "skirt": {
+                  "excess_m2": 0.0034884750630326004,
+                  "missing_m2": 0.0024152176136054853,
+                  "l1_m2": 0.005903692676638086,
+                  "common_m2": 0.002775431769252209,
+                  "union_m2": 0.008679124445890295,
+                  "grid_jaccard": 0.31978246038013897
+                }
+              },
+              "MooNMD": {
+                "area_l1_m2": 0.01827726860043082,
+                "moment_l1_m3": 0.0002082082881286091,
+                "skirt": {
+                  "excess_m2": 0.004931512758170656,
+                  "missing_m2": 0.0008706779945967842,
+                  "l1_m2": 0.005802190752767441,
+                  "common_m2": 0.0013323940741141514,
+                  "union_m2": 0.007134584826881592,
+                  "grid_jaccard": 0.18675145175847865
+                }
+              }
+            },
+            "fragments": [
+              {
+                "threshold": 0.01,
+                "count": 3,
+                "detached_m2": 0.006244799060542046,
+                "excluded_m2": 1.9150708283810513e-05
+              },
+              {
+                "threshold": 0.1,
+                "count": 3,
+                "detached_m2": 0.006244799060542046,
+                "excluded_m2": 0.0006998628616224509
+              },
+              {
+                "threshold": 0.5,
+                "count": 3,
+                "detached_m2": 0.0041196519432882195,
+                "excluded_m2": 0.009894595874148752
+              }
+            ],
+            "peak_divergence_per_s": 2.9124347378228777e-10,
+            "gas_area_delta_m2": 2.034071695800055e-15,
+            "max_velocity_difference_from_baseline_m_s": 0.0
+          },
+          "plic_donor": {
+            "errors": {
+              "TP2D": {
+                "area_l1_m2": 0.022871444512778553,
+                "moment_l1_m3": 0.00021730809785737144,
+                "skirt": {
+                  "excess_m2": 0.005551439989195586,
+                  "missing_m2": 0.0014927827743671212,
+                  "l1_m2": 0.007044222763562707,
+                  "common_m2": 0.0007124668430894771,
+                  "union_m2": 0.007756689606652184,
+                  "grid_jaccard": 0.09185192127302105
+                }
+              },
+              "FreeLIFE": {
+                "area_l1_m2": 0.02552945874217395,
+                "moment_l1_m3": 0.0002898211599800902,
+                "skirt": {
+                  "excess_m2": 0.0034257176230986846,
+                  "missing_m2": 0.002352460173671316,
+                  "l1_m2": 0.0057781777967700005,
+                  "common_m2": 0.002838189209186378,
+                  "union_m2": 0.008616367005956378,
+                  "grid_jaccard": 0.32939511597223936
+                }
+              },
+              "MooNMD": {
+                "area_l1_m2": 0.018806076068202456,
+                "moment_l1_m3": 0.000206008022808288,
+                "skirt": {
+                  "excess_m2": 0.005062015029952861,
+                  "missing_m2": 0.0010011802663787346,
+                  "l1_m2": 0.006063195296331595,
+                  "common_m2": 0.001201891802332201,
+                  "union_m2": 0.007265087098663796,
+                  "grid_jaccard": 0.16543391510794886
+                }
+              }
+            },
+            "fragments": [
+              {
+                "threshold": 0.01,
+                "count": 3,
+                "detached_m2": 0.006244799060542304,
+                "excluded_m2": 1.915070828381268e-05
+              },
+              {
+                "threshold": 0.1,
+                "count": 3,
+                "detached_m2": 0.006244799060542304,
+                "excluded_m2": 0.0006185549288249582
+              },
+              {
+                "threshold": 0.5,
+                "count": 3,
+                "detached_m2": 0.004152187875005823,
+                "excluded_m2": 0.008899346564273302
+              }
+            ],
+            "peak_divergence_per_s": 3.9543834873256856e-10,
+            "gas_area_delta_m2": 1.75694962051276e-15,
+            "max_velocity_difference_from_baseline_m_s": 0.10103157374424092
+          },
+          "moments": {
+            "errors": {
+              "TP2D": {
+                "area_l1_m2": 0.02352327681714325,
+                "moment_l1_m3": 0.00023429754522445815,
+                "skirt": {
+                  "excess_m2": 0.005362258026837189,
+                  "missing_m2": 0.0012992855223710469,
+                  "l1_m2": 0.006661543549208235,
+                  "common_m2": 0.0009059640950855515,
+                  "union_m2": 0.007567507644293788,
+                  "grid_jaccard": 0.11971763196944846
+                }
+              },
+              "FreeLIFE": {
+                "area_l1_m2": 0.02710103683131245,
+                "moment_l1_m3": 0.00028292326354985883,
+                "skirt": {
+                  "excess_m2": 0.0033532390568294878,
+                  "missing_m2": 0.0022756663177644406,
+                  "l1_m2": 0.005628905374593929,
+                  "common_m2": 0.002914983065093253,
+                  "union_m2": 0.008543888439687182,
+                  "grid_jaccard": 0.34117756635876434
+                }
+              },
+              "MooNMD": {
+                "area_l1_m2": 0.021030574798000492,
+                "moment_l1_m3": 0.0002287778553708165,
+                "skirt": {
+                  "excess_m2": 0.005154713365551137,
+                  "missing_m2": 0.0010895633123393328,
+                  "l1_m2": 0.0062442766778904694,
+                  "common_m2": 0.0011135087563716028,
+                  "union_m2": 0.007357785434262073,
+                  "grid_jaccard": 0.15133748684576567
+                }
+              }
+            },
+            "fragments": [
+              {
+                "threshold": 0.01,
+                "count": 3,
+                "detached_m2": 0.006224178642655752,
+                "excluded_m2": 8.583745376554766e-05
+              },
+              {
+                "threshold": 0.1,
+                "count": 3,
+                "detached_m2": 0.006034900749742526,
+                "excluded_m2": 0.0007316344426462373
+              },
+              {
+                "threshold": 0.5,
+                "count": 3,
+                "detached_m2": 0.003985044613833344,
+                "excluded_m2": 0.00990431625073716
+              }
+            ],
+            "peak_divergence_per_s": 6.048725964546975e-10,
+            "gas_area_delta_m2": -1.2070715520867692e-13,
+            "max_velocity_difference_from_baseline_m_s": 0.11708246850400783,
+            "work_history": [
+              {
+                "start_s": 2.8,
+                "applied_bands": 1,
+                "wall_bands": 0,
+                "degenerate_bands": 0,
+                "force_change_l1": 13.025304105611283
+              },
+              {
+                "start_s": 2.8227287899562423,
+                "applied_bands": 1,
+                "wall_bands": 0,
+                "degenerate_bands": 0,
+                "force_change_l1": 19.305125258184525
+              },
+              {
+                "start_s": 2.8454072143282687,
+                "applied_bands": 0,
+                "wall_bands": 1,
+                "degenerate_bands": 0,
+                "force_change_l1": 0.0
+              },
+              {
+                "start_s": 2.867935757987594,
+                "applied_bands": 0,
+                "wall_bands": 1,
+                "degenerate_bands": 0,
+                "force_change_l1": 0.0
+              },
+              {
+                "start_s": 2.8903003519810393,
+                "applied_bands": 0,
+                "wall_bands": 1,
+                "degenerate_bands": 0,
+                "force_change_l1": 0.0
+              },
+              {
+                "start_s": 2.9128545272639172,
+                "applied_bands": 0,
+                "wall_bands": 1,
+                "degenerate_bands": 0,
+                "force_change_l1": 0.0
+              },
+              {
+                "start_s": 2.935748727368431,
+                "applied_bands": 0,
+                "wall_bands": 1,
+                "degenerate_bands": 0,
+                "force_change_l1": 0.0
+              },
+              {
+                "start_s": 2.959618012764597,
+                "applied_bands": 0,
+                "wall_bands": 1,
+                "degenerate_bands": 0,
+                "force_change_l1": 0.0
+              },
+              {
+                "start_s": 2.983419734368049,
+                "applied_bands": 0,
+                "wall_bands": 1,
+                "degenerate_bands": 0,
+                "force_change_l1": 0.0
+              }
+            ]
+          }
+        },
+        "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+        "reference_fragments": {
+          "TP2D": [
+            {
+              "threshold": 0.01,
+              "count": 3,
+              "detached_m2": 0.0021949758765469987,
+              "excluded_m2": 3.132517228159981e-05
+            },
+            {
+              "threshold": 0.1,
+              "count": 3,
+              "detached_m2": 0.0020475292743905487,
+              "excluded_m2": 0.0008783445624761
+            },
+            {
+              "threshold": 0.5,
+              "count": 3,
+              "detached_m2": 0.001645952272205649,
+              "excluded_m2": 0.008189542422063795
+            }
+          ],
+          "FreeLIFE": [
+            {
+              "threshold": 0.01,
+              "count": 1,
+              "detached_m2": 0,
+              "excluded_m2": 3.075176115684901e-05
+            },
+            {
+              "threshold": 0.1,
+              "count": 3,
+              "detached_m2": 0.004198867389888145,
+              "excluded_m2": 0.0008917361178070979
+            },
+            {
+              "threshold": 0.5,
+              "count": 3,
+              "detached_m2": 0.0010501153498406006,
+              "excluded_m2": 0.013823294204225478
+            }
+          ],
+          "MooNMD": [
+            {
+              "threshold": 0.01,
+              "count": 1,
+              "detached_m2": 0,
+              "excluded_m2": 3.38512198219522e-05
+            },
+            {
+              "threshold": 0.1,
+              "count": 1,
+              "detached_m2": 0,
+              "excluded_m2": 0.0010164911656491654
+            },
+            {
+              "threshold": 0.5,
+              "count": 1,
+              "detached_m2": 0,
+              "excluded_m2": 0.00936961218388148
+            }
+          ]
+        },
+        "files_sha256": {
+          "TP2D": {
+            "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+            "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+          },
+          "FreeLIFE": {
+            "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+            "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+          },
+          "MooNMD": {
+            "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+            "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+          }
+        }
+      }
+    }
+  }
+}

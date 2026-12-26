@@ -1,0 +1,216 @@
+{
+  "manufactured": [
+    {
+      "cells_per_diameter": 16,
+      "case": 1,
+      "method": "jacobi",
+      "density_ratio": 10.0,
+      "iterations": 202,
+      "converged": true,
+      "pressure_max_error_pa": 4.290356958591701e-11,
+      "pressure_mean_pa": -4.6082287511866335e-15,
+      "velocity_max_error_m_s": 1.1657341758564144e-14,
+      "divergence_max_s_inv": 5.648814749292796e-13,
+      "projection_seconds": 0.01974221199998283
+    },
+    {
+      "cells_per_diameter": 16,
+      "case": 1,
+      "method": "amg",
+      "density_ratio": 10.0,
+      "iterations": 10,
+      "converged": true,
+      "pressure_max_error_pa": 1.2511769398315664e-11,
+      "pressure_mean_pa": 2.8803355371382483e-18,
+      "velocity_max_error_m_s": 4.218847493575595e-15,
+      "divergence_max_s_inv": 2.042810365310288e-13,
+      "projection_seconds": 0.0423767840002256
+    },
+    {
+      "cells_per_diameter": 16,
+      "case": 2,
+      "method": "jacobi",
+      "density_ratio": 1000.0,
+      "iterations": 239,
+      "converged": true,
+      "pressure_max_error_pa": 7.105095678472395e-10,
+      "pressure_mean_pa": -3.333974196435656e-15,
+      "velocity_max_error_m_s": 2.0750068330244176e-12,
+      "divergence_max_s_inv": 1.0722445153987792e-10,
+      "projection_seconds": 0.021924262000538874
+    },
+    {
+      "cells_per_diameter": 16,
+      "case": 2,
+      "method": "amg",
+      "density_ratio": 1000.0,
+      "iterations": 11,
+      "converged": true,
+      "pressure_max_error_pa": 1.2111112113188938e-10,
+      "pressure_mean_pa": 6.752546655511282e-18,
+      "velocity_max_error_m_s": 4.2388315080188477e-13,
+      "divergence_max_s_inv": 2.6052049406644073e-11,
+      "projection_seconds": 0.010346052000386408
+    },
+    {
+      "cells_per_diameter": 32,
+      "case": 1,
+      "method": "jacobi",
+      "density_ratio": 10.0,
+      "iterations": 410,
+      "converged": true,
+      "pressure_max_error_pa": 4.138767106809382e-11,
+      "pressure_mean_pa": -2.4160128807002078e-15,
+      "velocity_max_error_m_s": 1.4876988529977098e-14,
+      "divergence_max_s_inv": 1.0302869668521453e-12,
+      "projection_seconds": 0.060204379999049706
+    },
+    {
+      "cells_per_diameter": 32,
+      "case": 1,
+      "method": "amg",
+      "density_ratio": 10.0,
+      "iterations": 12,
+      "converged": true,
+      "pressure_max_error_pa": 7.865263995654459e-12,
+      "pressure_mean_pa": -3.0931260953562896e-19,
+      "velocity_max_error_m_s": 1.7763568394002505e-15,
+      "divergence_max_s_inv": 2.2737367544323206e-13,
+      "projection_seconds": 0.03001294099885854
+    },
+    {
+      "cells_per_diameter": 32,
+      "case": 2,
+      "method": "jacobi",
+      "density_ratio": 1000.0,
+      "iterations": 489,
+      "converged": true,
+      "pressure_max_error_pa": 8.729702793974781e-10,
+      "pressure_mean_pa": 3.658814290499644e-13,
+      "velocity_max_error_m_s": 2.106759211528697e-12,
+      "divergence_max_s_inv": 2.052842340560801e-10,
+      "projection_seconds": 0.06638377999843215
+    },
+    {
+      "cells_per_diameter": 32,
+      "case": 2,
+      "method": "amg",
+      "density_ratio": 1000.0,
+      "iterations": 12,
+      "converged": true,
+      "pressure_max_error_pa": 2.9877900153962855e-10,
+      "pressure_mean_pa": 3.108994728227507e-18,
+      "velocity_max_error_m_s": 6.968037258303639e-13,
+      "divergence_max_s_inv": 1.0480505352461478e-10,
+      "projection_seconds": 0.024362088999623666
+    },
+    {
+      "cells_per_diameter": 64,
+      "case": 1,
+      "method": "jacobi",
+      "density_ratio": 10.0,
+      "iterations": 825,
+      "converged": true,
+      "pressure_max_error_pa": 4.340650061607221e-11,
+      "pressure_mean_pa": -1.0790747908881985e-15,
+      "velocity_max_error_m_s": 1.3655743202889425e-14,
+      "divergence_max_s_inv": 1.872280108727864e-12,
+      "projection_seconds": 0.5722091450006701
+    },
+    {
+      "cells_per_diameter": 64,
+      "case": 1,
+      "method": "amg",
+      "density_ratio": 10.0,
+      "iterations": 14,
+      "converged": true,
+      "pressure_max_error_pa": 5.7698290589769385e-12,
+      "pressure_mean_pa": -1.3356386089220232e-18,
+      "velocity_max_error_m_s": 1.9984014443252818e-15,
+      "divergence_max_s_inv": 6.821210263296962e-13,
+      "projection_seconds": 0.10596507099762675
+    },
+    {
+      "cells_per_diameter": 64,
+      "case": 2,
+      "method": "jacobi",
+      "density_ratio": 1000.0,
+      "iterations": 991,
+      "converged": true,
+      "pressure_max_error_pa": 5.214735865344267e-10,
+      "pressure_mean_pa": -2.274732655537637e-16,
+      "velocity_max_error_m_s": 2.6574298317427747e-12,
+      "divergence_max_s_inv": 4.008207099559513e-10,
+      "projection_seconds": 0.3126043660013238
+    },
+    {
+      "cells_per_diameter": 64,
+      "case": 2,
+      "method": "amg",
+      "density_ratio": 1000.0,
+      "iterations": 15,
+      "converged": true,
+      "pressure_max_error_pa": 2.3402502158376137e-11,
+      "pressure_mean_pa": 1.1160453173463458e-18,
+      "velocity_max_error_m_s": 3.7569947153315297e-13,
+      "divergence_max_s_inv": 1.4122747415967751e-10,
+      "projection_seconds": 0.08305441999982577
+    }
+  ],
+  "coupled": [
+    {
+      "cells_per_diameter": 16,
+      "steps": 12,
+      "end_s": 0.011758515227801454,
+      "iterations": {
+        "jacobi": 2907,
+        "amg": 132
+      },
+      "wall_seconds": {
+        "jacobi": 0.3053750430008222,
+        "amg": 0.1593943260013475
+      },
+      "maximum_field_difference": {
+        "alpha": 9.43689570931383e-16,
+        "velocity_m_s": 3.5133372177243577e-13,
+        "pressure_pa": 5.346350917534437e-09
+      }
+    },
+    {
+      "cells_per_diameter": 32,
+      "steps": 12,
+      "end_s": 0.002941185129259162,
+      "iterations": {
+        "jacobi": 5887,
+        "amg": 145
+      },
+      "wall_seconds": {
+        "jacobi": 0.8674549819916137,
+        "amg": 0.3465632959960203
+      },
+      "maximum_field_difference": {
+        "alpha": 6.661338147750939e-16,
+        "velocity_m_s": 7.57953456806881e-14,
+        "pressure_pa": 1.765215529303532e-09
+      }
+    },
+    {
+      "cells_per_diameter": 64,
+      "steps": 12,
+      "end_s": 0.0007353274374531607,
+      "iterations": {
+        "jacobi": 11736,
+        "amg": 169
+      },
+      "wall_seconds": {
+        "jacobi": 3.9945618610036036,
+        "amg": 1.2106284689980384
+      },
+      "maximum_field_difference": {
+        "alpha": 5.551115123125783e-16,
+        "velocity_m_s": 4.592306352899089e-14,
+        "pressure_pa": 2.424599188088905e-09
+      }
+    }
+  ]
+}

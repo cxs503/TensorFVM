@@ -1,0 +1,681 @@
+{
+  "radius_m": 0.25,
+  "gravity_m_s2": 0.0,
+  "dt_s": 0.00025,
+  "steps": 40,
+  "rows": [
+    {
+      "case": 1,
+      "cells": 8,
+      "pressure_refinement": 1,
+      "reference_jump_pa": 98.0,
+      "reference_speed_m_s": 0.0,
+      "terminal_jump_error_percent": 4.2221574669484285,
+      "physical": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 102.12677430256895,
+          "peak_face_speed_m_s": 7.465222754974962e-06,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 102.13771431760945,
+          "peak_face_speed_m_s": 0.00028832760155082484,
+          "gas_area_change_m2": 6.106226635438361e-16
+        }
+      ],
+      "density_unit_999": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 102.12677430256893,
+          "peak_face_speed_m_s": 7.465222754974962e-06,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 102.13771431760945,
+          "peak_face_speed_m_s": 0.00028832760155082484,
+          "gas_area_change_m2": 6.106226635438361e-16
+        }
+      ],
+      "no_tension": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 0.0,
+          "peak_face_speed_m_s": 0.0,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 0.0,
+          "peak_face_speed_m_s": 0.0,
+          "gas_area_change_m2": 0.0
+        }
+      ]
+    },
+    {
+      "case": 1,
+      "cells": 8,
+      "pressure_refinement": 2,
+      "reference_jump_pa": 98.0,
+      "reference_speed_m_s": 0.0,
+      "terminal_jump_error_percent": 4.2198467644699145,
+      "physical": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 102.12556593130151,
+          "peak_face_speed_m_s": 5.77431163888374e-06,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 102.13544982918052,
+          "peak_face_speed_m_s": 0.00021537831267137898,
+          "gas_area_change_m2": 6.38378239159465e-16
+        }
+      ],
+      "density_unit_999": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 102.12556593130154,
+          "peak_face_speed_m_s": 5.77431163888374e-06,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 102.13544982918053,
+          "peak_face_speed_m_s": 0.00021537831267137898,
+          "gas_area_change_m2": 6.38378239159465e-16
+        }
+      ],
+      "no_tension": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 0.0,
+          "peak_face_speed_m_s": 0.0,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 0.0,
+          "peak_face_speed_m_s": 0.0,
+          "gas_area_change_m2": 0.0
+        }
+      ]
+    },
+    {
+      "case": 1,
+      "cells": 16,
+      "pressure_refinement": 1,
+      "reference_jump_pa": 98.0,
+      "reference_speed_m_s": 0.0,
+      "terminal_jump_error_percent": 0.8049346791948464,
+      "physical": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 98.7886124940609,
+          "peak_face_speed_m_s": 1.8007821773045139e-06,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 98.78883598561096,
+          "peak_face_speed_m_s": 6.409517429629756e-05,
+          "gas_area_change_m2": 6.661338147750939e-16
+        }
+      ],
+      "density_unit_999": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 98.78861249406091,
+          "peak_face_speed_m_s": 1.8007821773045139e-06,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 98.78883598561097,
+          "peak_face_speed_m_s": 6.409517429629756e-05,
+          "gas_area_change_m2": 6.661338147750939e-16
+        }
+      ],
+      "no_tension": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 0.0,
+          "peak_face_speed_m_s": 0.0,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 0.0,
+          "peak_face_speed_m_s": 0.0,
+          "gas_area_change_m2": 0.0
+        }
+      ]
+    },
+    {
+      "case": 1,
+      "cells": 16,
+      "pressure_refinement": 2,
+      "reference_jump_pa": 98.0,
+      "reference_speed_m_s": 0.0,
+      "terminal_jump_error_percent": 0.8053554297992926,
+      "physical": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 98.78883826629227,
+          "peak_face_speed_m_s": 1.9256295369937342e-06,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 98.7892483212033,
+          "peak_face_speed_m_s": 6.337842764292856e-05,
+          "gas_area_change_m2": 6.938893903907228e-16
+        }
+      ],
+      "density_unit_999": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 98.78883826629227,
+          "peak_face_speed_m_s": 1.9256295369937342e-06,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 98.78924832120332,
+          "peak_face_speed_m_s": 6.337842764292856e-05,
+          "gas_area_change_m2": 6.938893903907228e-16
+        }
+      ],
+      "no_tension": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 0.0,
+          "peak_face_speed_m_s": 0.0,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 0.0,
+          "peak_face_speed_m_s": 0.0,
+          "gas_area_change_m2": 0.0
+        }
+      ]
+    },
+    {
+      "case": 1,
+      "cells": 24,
+      "pressure_refinement": 1,
+      "reference_jump_pa": 98.0,
+      "reference_speed_m_s": 0.0,
+      "terminal_jump_error_percent": 0.3462101998858991,
+      "physical": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 98.33915335054432,
+          "peak_face_speed_m_s": 7.424352634874041e-07,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 98.33928599588818,
+          "peak_face_speed_m_s": 2.4143760592036936e-05,
+          "gas_area_change_m2": 6.938893903907228e-16
+        }
+      ],
+      "density_unit_999": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 98.33915335054434,
+          "peak_face_speed_m_s": 7.424352634874041e-07,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 98.33928599588818,
+          "peak_face_speed_m_s": 2.4143760592036936e-05,
+          "gas_area_change_m2": 6.938893903907228e-16
+        }
+      ],
+      "no_tension": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 0.0,
+          "peak_face_speed_m_s": 0.0,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 0.0,
+          "peak_face_speed_m_s": 0.0,
+          "gas_area_change_m2": 0.0
+        }
+      ]
+    },
+    {
+      "case": 1,
+      "cells": 24,
+      "pressure_refinement": 2,
+      "reference_jump_pa": 98.0,
+      "reference_speed_m_s": 0.0,
+      "terminal_jump_error_percent": 0.3462312784368038,
+      "physical": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 98.33916958403731,
+          "peak_face_speed_m_s": 6.845902460226763e-07,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 98.33930665286807,
+          "peak_face_speed_m_s": 2.1100218354086573e-05,
+          "gas_area_change_m2": 7.494005416219807e-16
+        }
+      ],
+      "density_unit_999": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 98.3391695840373,
+          "peak_face_speed_m_s": 6.845902460226763e-07,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 98.33930665286807,
+          "peak_face_speed_m_s": 2.1100218354086573e-05,
+          "gas_area_change_m2": 7.494005416219807e-16
+        }
+      ],
+      "no_tension": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 0.0,
+          "peak_face_speed_m_s": 0.0,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 0.0,
+          "peak_face_speed_m_s": 0.0,
+          "gas_area_change_m2": 0.0
+        }
+      ]
+    },
+    {
+      "case": 2,
+      "cells": 8,
+      "pressure_refinement": 1,
+      "reference_jump_pa": 7.84,
+      "reference_speed_m_s": 0.0,
+      "terminal_jump_error_percent": 4.214989563887461,
+      "physical": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 8.169924621926166,
+          "peak_face_speed_m_s": 9.02270422286645e-07,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 8.170455181808777,
+          "peak_face_speed_m_s": 3.541098745321904e-05,
+          "gas_area_change_m2": 6.661338147750939e-16
+        }
+      ],
+      "density_unit_999": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 8.169924621926166,
+          "peak_face_speed_m_s": 9.02270422286645e-07,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 8.170455181808778,
+          "peak_face_speed_m_s": 3.541098745321904e-05,
+          "gas_area_change_m2": 6.661338147750939e-16
+        }
+      ],
+      "no_tension": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 0.0,
+          "peak_face_speed_m_s": 0.0,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 0.0,
+          "peak_face_speed_m_s": 0.0,
+          "gas_area_change_m2": 0.0
+        }
+      ]
+    },
+    {
+      "case": 2,
+      "cells": 8,
+      "pressure_refinement": 2,
+      "reference_jump_pa": 7.84,
+      "reference_speed_m_s": 0.0,
+      "terminal_jump_error_percent": 4.210410344823212,
+      "physical": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 8.169830173318328,
+          "peak_face_speed_m_s": 8.614048518721204e-07,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 8.170096171034139,
+          "peak_face_speed_m_s": 3.325574109124647e-05,
+          "gas_area_change_m2": 6.38378239159465e-16
+        }
+      ],
+      "density_unit_999": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 8.169830173318328,
+          "peak_face_speed_m_s": 8.614048518721204e-07,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 8.17009617103414,
+          "peak_face_speed_m_s": 3.325574109124647e-05,
+          "gas_area_change_m2": 6.38378239159465e-16
+        }
+      ],
+      "no_tension": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 0.0,
+          "peak_face_speed_m_s": 0.0,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 0.0,
+          "peak_face_speed_m_s": 0.0,
+          "gas_area_change_m2": 0.0
+        }
+      ]
+    },
+    {
+      "case": 2,
+      "cells": 16,
+      "pressure_refinement": 1,
+      "reference_jump_pa": 7.84,
+      "reference_speed_m_s": 0.0,
+      "terminal_jump_error_percent": 0.8055181258747934,
+      "physical": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 7.903139207684203,
+          "peak_face_speed_m_s": 2.2191226038278615e-07,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 7.903152621068584,
+          "peak_face_speed_m_s": 6.595131306028746e-06,
+          "gas_area_change_m2": 7.494005416219807e-16
+        }
+      ],
+      "density_unit_999": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 7.903139207684204,
+          "peak_face_speed_m_s": 2.2191226038278615e-07,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 7.903152621068585,
+          "peak_face_speed_m_s": 6.595131306028746e-06,
+          "gas_area_change_m2": 7.494005416219807e-16
+        }
+      ],
+      "no_tension": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 0.0,
+          "peak_face_speed_m_s": 0.0,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 0.0,
+          "peak_face_speed_m_s": 0.0,
+          "gas_area_change_m2": 0.0
+        }
+      ]
+    },
+    {
+      "case": 2,
+      "cells": 16,
+      "pressure_refinement": 2,
+      "reference_jump_pa": 7.84,
+      "reference_speed_m_s": 0.0,
+      "terminal_jump_error_percent": 0.8055948928340495,
+      "physical": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 7.903144898600678,
+          "peak_face_speed_m_s": 1.8503095609268908e-07,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 7.90315863959819,
+          "peak_face_speed_m_s": 6.892160875461462e-06,
+          "gas_area_change_m2": 7.494005416219807e-16
+        }
+      ],
+      "density_unit_999": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 7.9031448986006785,
+          "peak_face_speed_m_s": 1.8503095609268908e-07,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 7.903158639598189,
+          "peak_face_speed_m_s": 6.892160875461462e-06,
+          "gas_area_change_m2": 7.494005416219807e-16
+        }
+      ],
+      "no_tension": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 0.0,
+          "peak_face_speed_m_s": 0.0,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 0.0,
+          "peak_face_speed_m_s": 0.0,
+          "gas_area_change_m2": 0.0
+        }
+      ]
+    },
+    {
+      "case": 2,
+      "cells": 24,
+      "pressure_refinement": 1,
+      "reference_jump_pa": 7.84,
+      "reference_speed_m_s": 0.0,
+      "terminal_jump_error_percent": 0.346195349016698,
+      "physical": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 7.867139023421604,
+          "peak_face_speed_m_s": 7.600220956771082e-08,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 7.867141715362909,
+          "peak_face_speed_m_s": 2.6752714391804103e-06,
+          "gas_area_change_m2": 8.049116928532385e-16
+        }
+      ],
+      "density_unit_999": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 7.867139023421606,
+          "peak_face_speed_m_s": 7.600220956771082e-08,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 7.8671417153629095,
+          "peak_face_speed_m_s": 2.6752714391804103e-06,
+          "gas_area_change_m2": 8.049116928532385e-16
+        }
+      ],
+      "no_tension": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 0.0,
+          "peak_face_speed_m_s": 0.0,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 0.0,
+          "peak_face_speed_m_s": 0.0,
+          "gas_area_change_m2": 0.0
+        }
+      ]
+    },
+    {
+      "case": 2,
+      "cells": 24,
+      "pressure_refinement": 2,
+      "reference_jump_pa": 7.84,
+      "reference_speed_m_s": 0.0,
+      "terminal_jump_error_percent": 0.3462393022847676,
+      "physical": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 7.867139564982652,
+          "peak_face_speed_m_s": 6.031317480065703e-08,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 7.867145161299126,
+          "peak_face_speed_m_s": 2.0087783898995054e-06,
+          "gas_area_change_m2": 8.049116928532385e-16
+        }
+      ],
+      "density_unit_999": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 7.867139564982652,
+          "peak_face_speed_m_s": 6.031317480065703e-08,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 7.867145161299128,
+          "peak_face_speed_m_s": 2.0087783898995054e-06,
+          "gas_area_change_m2": 8.049116928532385e-16
+        }
+      ],
+      "no_tension": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 0.0,
+          "peak_face_speed_m_s": 0.0,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 0.0,
+          "peak_face_speed_m_s": 0.0,
+          "gas_area_change_m2": 0.0
+        }
+      ]
+    }
+  ],
+  "formulation": "rt0_matched_specific_jump"
+}

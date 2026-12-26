@@ -1,0 +1,240 @@
+{
+  "time_s": 3.0,
+  "reference_source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "reference_sha256": {
+    "TP2D": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "FreeLIFE": {
+      "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+      "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+    },
+    "MooNMD": {
+      "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+      "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+    }
+  },
+  "rows": [
+    {
+      "cells_per_diameter": 8,
+      "history": "case2_complementary_split_8_history.json",
+      "sha256": "51cbcb1ccea75d463069830d081fd8cc3fe371ce716ac508daf338636d6b7eda",
+      "solver": {
+        "production_circularity": 1.028661456888682,
+        "fraction_area_m2": 0.19634954084936215,
+        "enclosed_area_m2": 0.17138995481757216,
+        "perimeter_m": 2.076697696099926,
+        "fraction_circularity": 0.7563914236265006,
+        "enclosed_circularity": 0.7066824939911307,
+        "gas_loops": 3
+      },
+      "references": {
+        "TP2D": {
+          "grid": {
+            "production_circularity": 0.9554934748336684,
+            "fraction_area_m2": 0.1963482573126744,
+            "enclosed_area_m2": 0.18820388326012538,
+            "perimeter_m": 1.773465486584839,
+            "fraction_circularity": 0.8857185011616023,
+            "enclosed_circularity": 0.8671544976355137,
+            "gas_loops": 1
+          },
+          "published": 0.714621,
+          "enclosed_difference": -0.16047200364438297
+        },
+        "FreeLIFE": {
+          "grid": {
+            "production_circularity": 0.9721908803654643,
+            "fraction_area_m2": 0.19635390834001087,
+            "enclosed_area_m2": 0.18181834572931121,
+            "perimeter_m": 1.727735135326732,
+            "fraction_circularity": 0.9091751186522512,
+            "enclosed_circularity": 0.8748762314986294,
+            "gas_loops": 1
+          },
+          "published": 0.46470793,
+          "enclosed_difference": -0.16819373750749866
+        },
+        "MooNMD": {
+          "grid": {
+            "production_circularity": 0.9602482872990984,
+            "fraction_area_m2": 0.1961824557705,
+            "enclosed_area_m2": 0.1844866754852219,
+            "perimeter_m": 1.719219880097097,
+            "fraction_circularity": 0.9132792509053427,
+            "enclosed_circularity": 0.8856375257639029,
+            "gas_loops": 1
+          },
+          "published": 0.514369906968917,
+          "enclosed_difference": -0.17895503177277217
+        }
+      }
+    },
+    {
+      "cells_per_diameter": 16,
+      "history": "case2_complementary_split_16_history.json",
+      "sha256": "1ff2d992150baee274816ce9a5f650b9645d5bc7e4530989f3323b2655fd56c1",
+      "solver": {
+        "production_circularity": 0.8938923616252247,
+        "fraction_area_m2": 0.1963495408493621,
+        "enclosed_area_m2": 0.1922421442856079,
+        "perimeter_m": 1.9825013084244014,
+        "fraction_circularity": 0.7923305372460469,
+        "enclosed_circularity": 0.7839994362260337,
+        "gas_loops": 3
+      },
+      "references": {
+        "TP2D": {
+          "grid": {
+            "production_circularity": 0.8872916990323007,
+            "fraction_area_m2": 0.1963482573126744,
+            "enclosed_area_m2": 0.1933363528850348,
+            "perimeter_m": 1.989640376986635,
+            "fraction_circularity": 0.7894849797020915,
+            "enclosed_circularity": 0.7834063855047295,
+            "gas_loops": 3
+          },
+          "published": 0.714621,
+          "enclosed_difference": 0.0005930507213042224
+        },
+        "FreeLIFE": {
+          "grid": {
+            "production_circularity": 0.9034767322711801,
+            "fraction_area_m2": 0.19635390834001087,
+            "enclosed_area_m2": 0.1863226542633283,
+            "perimeter_m": 1.8188370016356425,
+            "fraction_circularity": 0.8636363760181612,
+            "enclosed_circularity": 0.841286621142921,
+            "gas_loops": 3
+          },
+          "published": 0.46470793,
+          "enclosed_difference": -0.057287184916887224
+        },
+        "MooNMD": {
+          "grid": {
+            "production_circularity": 0.8874691602422587,
+            "fraction_area_m2": 0.19618245577049997,
+            "enclosed_area_m2": 0.19179316218237918,
+            "perimeter_m": 1.8921224877357627,
+            "fraction_circularity": 0.8298235734809998,
+            "enclosed_circularity": 0.8204880204719248,
+            "gas_loops": 1
+          },
+          "published": 0.514369906968917,
+          "enclosed_difference": -0.036488584245891076
+        }
+      }
+    },
+    {
+      "cells_per_diameter": 24,
+      "history": "case2_complementary_split_24_history.json",
+      "sha256": "64c4ae7d92f44b5f1df64bf648a7d3bb83c6afe19a54782ed41ef6431765e5a6",
+      "solver": {
+        "production_circularity": 0.9115936397069462,
+        "fraction_area_m2": 0.19634954084936207,
+        "enclosed_area_m2": 0.19185192633062617,
+        "perimeter_m": 2.0830311547508,
+        "fraction_circularity": 0.7540916146224497,
+        "enclosed_circularity": 0.7454049090860914,
+        "gas_loops": 7
+      },
+      "references": {
+        "TP2D": {
+          "grid": {
+            "production_circularity": 0.8661467547257387,
+            "fraction_area_m2": 0.19634825731267408,
+            "enclosed_area_m2": 0.1950855946822868,
+            "perimeter_m": 2.057090124888493,
+            "fraction_circularity": 0.763598625862297,
+            "enclosed_circularity": 0.7611394175606132,
+            "gas_loops": 3
+          },
+          "published": 0.714621,
+          "enclosed_difference": -0.015734508474521847
+        },
+        "FreeLIFE": {
+          "grid": {
+            "production_circularity": 0.8820309176341481,
+            "fraction_area_m2": 0.1963539083400106,
+            "enclosed_area_m2": 0.1909242836962967,
+            "perimeter_m": 2.325732168840878,
+            "fraction_circularity": 0.6754061442264961,
+            "enclosed_circularity": 0.6660024349985397,
+            "gas_loops": 5
+          },
+          "published": 0.46470793,
+          "enclosed_difference": 0.07940247408755163
+        },
+        "MooNMD": {
+          "grid": {
+            "production_circularity": 0.8648906531317666,
+            "fraction_area_m2": 0.1961824557704997,
+            "enclosed_area_m2": 0.19218661858907904,
+            "perimeter_m": 1.8948792783552506,
+            "fraction_circularity": 0.8286162934873164,
+            "enclosed_circularity": 0.8201342675079688,
+            "gas_loops": 1
+          },
+          "published": 0.514369906968917,
+          "enclosed_difference": -0.07472935842187745
+        }
+      }
+    },
+    {
+      "cells_per_diameter": 32,
+      "history": "case2_complementary_split_32_history.json",
+      "sha256": "6e04bf8724fd3d9038a2a68fe21989678760474aba9b703c4e1b5afcbe655731",
+      "solver": {
+        "production_circularity": 0.8539730595343037,
+        "fraction_area_m2": 0.19634954084936207,
+        "enclosed_area_m2": 0.1948360059928619,
+        "perimeter_m": 1.913976134791925,
+        "fraction_circularity": 0.8206979691341153,
+        "enclosed_circularity": 0.8175287282088224,
+        "gas_loops": 3
+      },
+      "references": {
+        "TP2D": {
+          "grid": {
+            "production_circularity": 0.8553906849304501,
+            "fraction_area_m2": 0.1963482573126744,
+            "enclosed_area_m2": 0.19563428064644497,
+            "perimeter_m": 2.108716705392993,
+            "fraction_circularity": 0.7449038501105881,
+            "enclosed_circularity": 0.743548278284035,
+            "gas_loops": 3
+          },
+          "published": 0.714621,
+          "enclosed_difference": 0.07398044992478736
+        },
+        "FreeLIFE": {
+          "grid": {
+            "production_circularity": 0.8041163113855855,
+            "fraction_area_m2": 0.19635390834001085,
+            "enclosed_area_m2": 0.19316897193420504,
+            "perimeter_m": 2.785986643199445,
+            "fraction_circularity": 0.5638267507472369,
+            "enclosed_circularity": 0.5592353118157825,
+            "gas_loops": 3
+          },
+          "published": 0.46470793,
+          "enclosed_difference": 0.25829341639303993
+        },
+        "MooNMD": {
+          "grid": {
+            "production_circularity": 0.8507539177051087,
+            "fraction_area_m2": 0.1961824557705,
+            "enclosed_area_m2": 0.19303811352913153,
+            "perimeter_m": 2.1227309320212804,
+            "fraction_circularity": 0.7396735123379778,
+            "enclosed_circularity": 0.7337219573966659,
+            "gas_loops": 3
+          },
+          "published": 0.514369906968917,
+          "enclosed_difference": 0.08380677081215648
+        }
+      }
+    }
+  ]
+}

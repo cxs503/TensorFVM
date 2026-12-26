@@ -1,0 +1,224 @@
+[
+  {
+    "case_number": 1,
+    "cpd": 8,
+    "files_sha256": {
+      "TP2D": {
+        "c1g1l7.txt": "4eef7d53ba2766c6250e31ec28c82ce3c16b33f1cc7d6d596fce7efa6c63f6ca",
+        "c1g1l7s.txt": "bff00b6ce66ec3d34f4c8ef318762fc5902dd4445006bb65927d776aa0b1115c"
+      },
+      "FreeLIFE": {
+        "c1g2l3.txt": "d7a5cd18a2d3ce329c2906bf2cfa9762b3cb13d61370ed0d0cf1af9a9b7be4d8",
+        "c1g2l3s.txt": "1c97ab040bce0e23538cea001b1bc203bc9924de8f7db5962cb3668154df1e15"
+      },
+      "MooNMD": {
+        "c1g3l4.txt": "b738b47f3f426bf05f75c7af55125e0bf9074e8bd05f9865d0231ec6fe349c12",
+        "c1g3l4s.txt": "973a74e58202a6e8070adebccb9433219a7f1f1680462d3a5c9d717554582ff6"
+      }
+    },
+    "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+    "steps": [
+      51,
+      101
+    ],
+    "methods": {
+      "centroid_bands": {
+        "reference_rms": {
+          "full": {
+            "TP2D": {
+              "circularity": 0.01941132742849773,
+              "centroid_y_m": 0.00585235588223754,
+              "rise_velocity_m_s": 0.008925274702417808
+            },
+            "FreeLIFE": {
+              "circularity": 0.019545359324007496,
+              "centroid_y_m": 0.007052663069466812,
+              "rise_velocity_m_s": 0.009134746787272488
+            },
+            "MooNMD": {
+              "circularity": 0.019488985346391326,
+              "centroid_y_m": 0.00548496294559435,
+              "rise_velocity_m_s": 0.008922550159309706
+            }
+          },
+          "half": {
+            "TP2D": {
+              "circularity": 0.02034268737378711,
+              "centroid_y_m": 0.005934884972856785,
+              "rise_velocity_m_s": 0.010725212193150795
+            },
+            "FreeLIFE": {
+              "circularity": 0.02044864471472628,
+              "centroid_y_m": 0.007119701203268416,
+              "rise_velocity_m_s": 0.010933350796327939
+            },
+            "MooNMD": {
+              "circularity": 0.020417661499362926,
+              "centroid_y_m": 0.005572725544121239,
+              "rise_velocity_m_s": 0.01072238133520783
+            }
+          }
+        },
+        "time_step_rms": {
+          "circularity": 0.002849222151530601,
+          "centroid_y_m": 0.00033744606437524654,
+          "rise_velocity_m_s": 0.001993569770098095
+        }
+      },
+      "midpoint_carrier": {
+        "reference_rms": {
+          "full": {
+            "TP2D": {
+              "circularity": 0.016210760410775366,
+              "centroid_y_m": 0.006470685992753627,
+              "rise_velocity_m_s": 0.00884239357596768
+            },
+            "FreeLIFE": {
+              "circularity": 0.016334563519014526,
+              "centroid_y_m": 0.0076796932258403165,
+              "rise_velocity_m_s": 0.009033918130771437
+            },
+            "MooNMD": {
+              "circularity": 0.016284381707336124,
+              "centroid_y_m": 0.006100564561937437,
+              "rise_velocity_m_s": 0.008841089316204503
+            }
+          },
+          "half": {
+            "TP2D": {
+              "circularity": 0.018403948569811437,
+              "centroid_y_m": 0.006194586755308055,
+              "rise_velocity_m_s": 0.010253498039518577
+            },
+            "FreeLIFE": {
+              "circularity": 0.018507245423274848,
+              "centroid_y_m": 0.007392554401022842,
+              "rise_velocity_m_s": 0.010456660076102714
+            },
+            "MooNMD": {
+              "circularity": 0.018477010034880326,
+              "centroid_y_m": 0.005827934018534733,
+              "rise_velocity_m_s": 0.010251027368593372
+            }
+          }
+        },
+        "time_step_rms": {
+          "circularity": 0.002732631017542202,
+          "centroid_y_m": 0.00042517860910073514,
+          "rise_velocity_m_s": 0.0017868394169188605
+        }
+      }
+    }
+  },
+  {
+    "case_number": 2,
+    "cpd": 8,
+    "files_sha256": {
+      "TP2D": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "FreeLIFE": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "MooNMD": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    },
+    "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+    "steps": [
+      23,
+      44
+    ],
+    "methods": {
+      "centroid_bands": {
+        "reference_rms": {
+          "full": {
+            "TP2D": {
+              "circularity": 0.20621358333829168,
+              "centroid_y_m": 0.036871544891099464,
+              "rise_velocity_m_s": 0.05761590008206936
+            },
+            "FreeLIFE": {
+              "circularity": 0.32075385366946907,
+              "centroid_y_m": 0.02850358761192184,
+              "rise_velocity_m_s": 0.049580698023492464
+            },
+            "MooNMD": {
+              "circularity": 0.278764172493144,
+              "centroid_y_m": 0.03643276094198497,
+              "rise_velocity_m_s": 0.05480642286351976
+            }
+          },
+          "half": {
+            "TP2D": {
+              "circularity": 0.24642938649746235,
+              "centroid_y_m": 0.03559723961241111,
+              "rise_velocity_m_s": 0.05671195490653887
+            },
+            "FreeLIFE": {
+              "circularity": 0.3576251038857415,
+              "centroid_y_m": 0.027221857230136415,
+              "rise_velocity_m_s": 0.048666715314840375
+            },
+            "MooNMD": {
+              "circularity": 0.31529036392801685,
+              "centroid_y_m": 0.03515448594091044,
+              "rise_velocity_m_s": 0.05390531705002824
+            }
+          }
+        },
+        "time_step_rms": {
+          "circularity": 0.04628300533069536,
+          "centroid_y_m": 0.0013027030400376012,
+          "rise_velocity_m_s": 0.0014241171705757553
+        }
+      },
+      "midpoint_carrier": {
+        "reference_rms": {
+          "full": {
+            "TP2D": {
+              "circularity": 0.22728944809528484,
+              "centroid_y_m": 0.03475365397517465,
+              "rise_velocity_m_s": 0.0554600670482162
+            },
+            "FreeLIFE": {
+              "circularity": 0.344039540156984,
+              "centroid_y_m": 0.026371293722135227,
+              "rise_velocity_m_s": 0.04743433279148668
+            },
+            "MooNMD": {
+              "circularity": 0.3023176644162235,
+              "centroid_y_m": 0.03430706864356577,
+              "rise_velocity_m_s": 0.052640479596717124
+            }
+          },
+          "half": {
+            "TP2D": {
+              "circularity": 0.25465902974184235,
+              "centroid_y_m": 0.03455009739143982,
+              "rise_velocity_m_s": 0.0557817931797857
+            },
+            "FreeLIFE": {
+              "circularity": 0.3655083101959802,
+              "centroid_y_m": 0.02616751627901637,
+              "rise_velocity_m_s": 0.04774029874631025
+            },
+            "MooNMD": {
+              "circularity": 0.32318700024525593,
+              "centroid_y_m": 0.03410336514662924,
+              "rise_velocity_m_s": 0.05297116214695658
+            }
+          }
+        },
+        "time_step_rms": {
+          "circularity": 0.04310153954816233,
+          "centroid_y_m": 0.0002679070219714496,
+          "rise_velocity_m_s": 0.0013344770067350853
+        }
+      }
+    }
+  }
+]

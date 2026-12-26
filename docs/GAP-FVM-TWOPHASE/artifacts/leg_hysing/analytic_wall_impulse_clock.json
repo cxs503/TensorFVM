@@ -1,0 +1,53 @@
+{
+  "exact_impulse_N_s_per_m": 6.0,
+  "rows": [
+    {
+      "panels": 4,
+      "uniform": {
+        "impulse_N_s_per_m": 6.062499999999998,
+        "analytic_bias_N_s_per_m": 0.0625
+      },
+      "alternating": {
+        "impulse_N_s_per_m": 6.109374999999998,
+        "analytic_bias_N_s_per_m": 0.109375
+      },
+      "signed_difference_N_s_per_m": -0.04687499999999967
+    },
+    {
+      "panels": 8,
+      "uniform": {
+        "impulse_N_s_per_m": 6.015624999999998,
+        "analytic_bias_N_s_per_m": 0.015625
+      },
+      "alternating": {
+        "impulse_N_s_per_m": 6.027343750000001,
+        "analytic_bias_N_s_per_m": 0.02734375
+      },
+      "signed_difference_N_s_per_m": -0.011718750000002387
+    },
+    {
+      "panels": 16,
+      "uniform": {
+        "impulse_N_s_per_m": 6.003906249999998,
+        "analytic_bias_N_s_per_m": 0.00390625
+      },
+      "alternating": {
+        "impulse_N_s_per_m": 6.0068359375,
+        "analytic_bias_N_s_per_m": 0.0068359375
+      },
+      "signed_difference_N_s_per_m": -0.0029296875000012768
+    },
+    {
+      "panels": 32,
+      "uniform": {
+        "impulse_N_s_per_m": 6.000976562499998,
+        "analytic_bias_N_s_per_m": 0.0009765625
+      },
+      "alternating": {
+        "impulse_N_s_per_m": 6.001708984374999,
+        "analytic_bias_N_s_per_m": 0.001708984375
+      },
+      "signed_difference_N_s_per_m": -0.0007324218750012906
+    }
+  ]
+}

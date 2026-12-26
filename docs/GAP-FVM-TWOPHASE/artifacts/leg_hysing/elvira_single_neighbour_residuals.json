@@ -1,0 +1,44 @@
+[
+  {
+    "neighbour_fraction_change": 0.0,
+    "stencils": 15,
+    "errors": {
+      "elvira": {
+        "rms_deg": 4.632171911966515e-15,
+        "max_deg": 7.105427357601002e-15
+      },
+      "elvira_l1": {
+        "rms_deg": 4.632171911966515e-15,
+        "max_deg": 7.105427357601002e-15
+      }
+    }
+  },
+  {
+    "neighbour_fraction_change": 0.05,
+    "stencils": 154,
+    "errors": {
+      "elvira": {
+        "rms_deg": 0.7791852574568034,
+        "max_deg": 1.3971810272963765
+      },
+      "elvira_l1": {
+        "rms_deg": 0.5792971846159714,
+        "max_deg": 1.5835679983691477
+      }
+    }
+  },
+  {
+    "neighbour_fraction_change": 0.2,
+    "stencils": 138,
+    "errors": {
+      "elvira": {
+        "rms_deg": 2.9835431258662015,
+        "max_deg": 6.529618818565822
+      },
+      "elvira_l1": {
+        "rms_deg": 1.899711851667399,
+        "max_deg": 5.953237799916508
+      }
+    }
+  }
+]

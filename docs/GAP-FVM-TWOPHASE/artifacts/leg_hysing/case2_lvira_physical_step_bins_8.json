@@ -1,0 +1,113 @@
+{
+  "runs": {
+    "original": {
+      "unit": {
+        "model": "rt0_capillary",
+        "cells_per_diameter": 8,
+        "duration_s": 3.0,
+        "density_unit_kg_m3": 1000.0,
+        "si_steps": 774,
+        "converted_steps": 774,
+        "first_different_accepted_clock": 2,
+        "peak_equal_index_clock_skew_s": 1.1740252547909336e-08,
+        "final_fraction_difference": 3.9054872835730947e-07,
+        "final_velocity_difference_m_s": 3.236032729142524e-07,
+        "final_pressure_difference_Pa": 3.562298587667101e-05,
+        "transport_reconstruction": "lvira_l1",
+        "pressure_gauge": {
+          "offset_Pa": 7.5842110369706e-15,
+          "rms_Pa": 7.646644011171952e-06,
+          "mean_free_rms_Pa": 7.646644011171952e-06,
+          "mean_free_max_Pa": 3.56229858690868e-05,
+          "x_jump_max_Pa": 3.042492430438415e-05,
+          "y_jump_max_Pa": 3.4170332320115904e-05,
+          "gradient_component_max_Pa_m": 0.0005467253171218545
+        },
+        "canonical_material_units": true,
+        "face_curvature": "height_circular_resolved_extension",
+        "length_unit_m": 0.5,
+        "velocity_unit_m_s": 0.7,
+        "converted_endpoint_time_s": 3.0
+      },
+      "score": {
+        "cells": 8,
+        "model": "rt0_capillary",
+        "speed_mm_s": {
+          "pooled_rms": 13.141899257546712,
+          "reference_rms_floor": 2.2408506571284508,
+          "solver_to_mean_rms": 12.94944417447922
+        },
+        "skirt_cm2": {
+          "simulated": 196.5231817410577,
+          "mean_difference": 191.0307256614389,
+          "unconstrained_floor": 27.861582630573853,
+          "fixed_area_floor": 164.5266115109736,
+          "extra_due_to_area": 136.66502888039975,
+          "excess_at_fixed_area": 26.504114150465302
+        }
+      }
+    },
+    "rounded": {
+      "unit": {
+        "model": "rt0_capillary",
+        "cells_per_diameter": 8,
+        "duration_s": 3.0,
+        "density_unit_kg_m3": 1000.0,
+        "si_steps": 776,
+        "converted_steps": 776,
+        "first_different_accepted_clock": 9,
+        "peak_equal_index_clock_skew_s": 2.4424906541753444e-15,
+        "final_fraction_difference": 3.485383504031603e-08,
+        "final_velocity_difference_m_s": 1.2124124801338176e-08,
+        "final_pressure_difference_Pa": 7.7819477724006e-06,
+        "transport_reconstruction": "lvira_l1",
+        "step_significand_bits": 8,
+        "pressure_gauge": {
+          "offset_Pa": 4.804490139065365e-14,
+          "rms_Pa": 1.043381668282405e-06,
+          "mean_free_rms_Pa": 1.043381668282404e-06,
+          "mean_free_max_Pa": 7.7819478204455e-06,
+          "x_jump_max_Pa": 1.4659764786983942e-05,
+          "y_jump_max_Pa": 1.5420181398440036e-05,
+          "gradient_component_max_Pa_m": 0.0002467229023750406
+        },
+        "canonical_material_units": true,
+        "face_curvature": "height_circular_resolved_extension",
+        "length_unit_m": 0.5,
+        "velocity_unit_m_s": 0.7,
+        "converted_endpoint_time_s": 3.0
+      },
+      "score": {
+        "cells": 8,
+        "model": "rt0_capillary",
+        "speed_mm_s": {
+          "pooled_rms": 13.387523874844682,
+          "reference_rms_floor": 2.2408506571284508,
+          "solver_to_mean_rms": 13.198650833777796
+        },
+        "skirt_cm2": {
+          "simulated": 195.4685430514877,
+          "mean_difference": 186.77009150107423,
+          "unconstrained_floor": 27.861582630573853,
+          "fixed_area_floor": 163.4719728214036,
+          "extra_due_to_area": 135.61039019082975,
+          "excess_at_fixed_area": 23.29811867967064
+        }
+      }
+    }
+  },
+  "reference_hashes": {
+    "TP2D": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "FreeLIFE": {
+      "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+      "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+    },
+    "MooNMD": {
+      "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+      "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+    }
+  }
+}

@@ -1,0 +1,185 @@
+{
+  "case": 1,
+  "interval_s": [
+    0.95,
+    1.5
+  ],
+  "reference_speed_changes_m_s": {
+    "TP2D": -0.023007,
+    "FreeLIFE": -0.022794180000000025,
+    "MooNMD": -0.02294975078891573
+  },
+  "files_sha256": {
+    "TP2D": {
+      "c1g1l7.txt": "4eef7d53ba2766c6250e31ec28c82ce3c16b33f1cc7d6d596fce7efa6c63f6ca",
+      "c1g1l7s.txt": "bff00b6ce66ec3d34f4c8ef318762fc5902dd4445006bb65927d776aa0b1115c"
+    },
+    "FreeLIFE": {
+      "c1g2l3.txt": "d7a5cd18a2d3ce329c2906bf2cfa9762b3cb13d61370ed0d0cf1af9a9b7be4d8",
+      "c1g2l3s.txt": "1c97ab040bce0e23538cea001b1bc203bc9924de8f7db5962cb3668154df1e15"
+    },
+    "MooNMD": {
+      "c1g3l4.txt": "b738b47f3f426bf05f75c7af55125e0bf9074e8bd05f9865d0231ec6fe349c12",
+      "c1g3l4s.txt": "973a74e58202a6e8070adebccb9433219a7f1f1680462d3a5c9d717554582ff6"
+    }
+  },
+  "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "runs": [
+    {
+      "cells_per_diameter": 8,
+      "pressure_link_width": null,
+      "budget": {
+        "start_s": 0.95,
+        "end_s": 1.5,
+        "steps": 29,
+        "integrated_time_s": 0.55,
+        "projected_m_s": {
+          "gravity": 0.18655420109931597,
+          "viscosity": -0.09367324551188246,
+          "capillarity": 0.03882454488498496,
+          "advection": -0.05316876537193305,
+          "previous_pressure": -1.0142081680696806e-11,
+          "old_velocity_reprojection": -1.9999530386334237e-13
+        },
+        "gas_weight_change_m_s": -0.09546040632075237,
+        "measured_change_m_s": -0.01692367123083156,
+        "closure_m_s": -2.2255808307392044e-13
+      },
+      "speed_change_minus_reference_m_s": {
+        "TP2D": 0.00608332876916844,
+        "FreeLIFE": 0.005870508769168465,
+        "MooNMD": 0.006026079558084169
+      }
+    },
+    {
+      "cells_per_diameter": 8,
+      "pressure_link_width": 1.0,
+      "budget": {
+        "start_s": 0.95,
+        "end_s": 1.5,
+        "steps": 29,
+        "integrated_time_s": 0.55,
+        "projected_m_s": {
+          "gravity": 0.18878627666832332,
+          "viscosity": -0.0959155608941292,
+          "capillarity": 0.03973251782202326,
+          "advection": -0.05426350335369367,
+          "previous_pressure": -3.112995390807577e-12,
+          "old_velocity_reprojection": 2.4839422227245307e-14
+        },
+        "gas_weight_change_m_s": -0.09765671752984781,
+        "measured_change_m_s": -0.0193169872907926,
+        "closure_m_s": -3.80334652660963e-13
+      },
+      "speed_change_minus_reference_m_s": {
+        "TP2D": 0.0036900127092074006,
+        "FreeLIFE": 0.003477192709207426,
+        "MooNMD": 0.00363276349812313
+      }
+    },
+    {
+      "cells_per_diameter": 16,
+      "pressure_link_width": null,
+      "budget": {
+        "start_s": 0.95,
+        "end_s": 1.5,
+        "steps": 80,
+        "integrated_time_s": 0.55,
+        "projected_m_s": {
+          "gravity": 0.19642339744800782,
+          "viscosity": -0.11323123844034201,
+          "capillarity": 0.04789495083665251,
+          "advection": -0.054221148297902436,
+          "previous_pressure": -2.5882288485515134e-12,
+          "old_velocity_reprojection": 1.1987959764492194e-12
+        },
+        "gas_weight_change_m_s": -0.09958147420172178,
+        "measured_change_m_s": -0.02271551265772019,
+        "closure_m_s": -1.0248607518192898e-12
+      },
+      "speed_change_minus_reference_m_s": {
+        "TP2D": 0.00029148734227980866,
+        "FreeLIFE": 7.866734227983396e-05,
+        "MooNMD": 0.00023423813119553827
+      }
+    },
+    {
+      "cells_per_diameter": 16,
+      "pressure_link_width": 1.0,
+      "budget": {
+        "start_s": 0.95,
+        "end_s": 1.5,
+        "steps": 80,
+        "integrated_time_s": 0.55,
+        "projected_m_s": {
+          "gravity": 0.19733645840059771,
+          "viscosity": -0.11464456879888962,
+          "capillarity": 0.047557089901604295,
+          "advection": -0.053514835528370365,
+          "previous_pressure": -6.264655749785154e-12,
+          "old_velocity_reprojection": 1.4369693192763846e-12
+        },
+        "gas_weight_change_m_s": -0.0992764096885362,
+        "measured_change_m_s": -0.0225422657200148,
+        "closure_m_s": -1.5929479957321746e-12
+      },
+      "speed_change_minus_reference_m_s": {
+        "TP2D": 0.0004647342799851996,
+        "FreeLIFE": 0.0002519142799852249,
+        "MooNMD": 0.0004074850689009292
+      }
+    },
+    {
+      "cells_per_diameter": 32,
+      "pressure_link_width": null,
+      "budget": {
+        "start_s": 0.95,
+        "end_s": 1.5,
+        "steps": 250,
+        "integrated_time_s": 0.55,
+        "projected_m_s": {
+          "gravity": 0.20161152168767846,
+          "viscosity": -0.1224887471293285,
+          "capillarity": 0.0492322590384741,
+          "advection": -0.052611281094046274,
+          "previous_pressure": -3.850799604607393e-13,
+          "old_velocity_reprojection": 3.0072072174150544e-12
+        },
+        "gas_weight_change_m_s": -0.09899989293629725,
+        "measured_change_m_s": -0.02325614043386476,
+        "closure_m_s": -2.9674179780059262e-12
+      },
+      "speed_change_minus_reference_m_s": {
+        "TP2D": -0.00024914043386476195,
+        "FreeLIFE": -0.00046196043386473665,
+        "MooNMD": -0.00030638964494903234
+      }
+    },
+    {
+      "cells_per_diameter": 32,
+      "pressure_link_width": 1.0,
+      "budget": {
+        "start_s": 0.95,
+        "end_s": 1.5,
+        "steps": 249,
+        "integrated_time_s": 0.55,
+        "projected_m_s": {
+          "gravity": 0.20189696820709188,
+          "viscosity": -0.12347198516425216,
+          "capillarity": 0.04859427854819938,
+          "advection": -0.0516476361435872,
+          "previous_pressure": -4.192550405556555e-12,
+          "old_velocity_reprojection": -1.165007356183865e-12
+        },
+        "gas_weight_change_m_s": -0.09827112447977296,
+        "measured_change_m_s": -0.022899499036656022,
+        "closure_m_s": 1.0225847946188082e-12
+      },
+      "speed_change_minus_reference_m_s": {
+        "TP2D": 0.00010750096334397746,
+        "FreeLIFE": -0.00010531903665599723,
+        "MooNMD": 5.025175225970707e-05
+      }
+    }
+  ]
+}

@@ -1,0 +1,917 @@
+{
+  "spacing_m": 0.0005,
+  "runs": {
+    "16": {
+      "TP2D": {
+        "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_TP2D.csv",
+        "reference_to_solver": {
+          "mean_m": 0.02519196990035836,
+          "maximum_m": 0.11755251788038255,
+          "maximum_upper_m": 0.1177933595937604,
+          "traces": [
+            {
+              "length_m": 0.1211427147083266,
+              "mean_m": 0.0974422250658522,
+              "maximum_m": 0.11755251788038255,
+              "maximum_upper_m": 0.1177933595937604,
+              "farthest_sample_xy_m": [
+                0.19966875,
+                0.5938572916666667
+              ]
+            },
+            {
+              "length_m": 0.12128230095293802,
+              "mean_m": 0.09680973227332568,
+              "maximum_m": 0.11604141189465922,
+              "maximum_upper_m": 0.11628611666647053,
+              "farthest_sample_xy_m": [
+                0.8081054166666667,
+                0.5958622916666667
+              ]
+            },
+            {
+              "length_m": 2.0201507517880812,
+              "mean_m": 0.016559664096756237,
+              "maximum_m": 0.07504506973030682,
+              "maximum_upper_m": 0.07528545008822818,
+              "farthest_sample_xy_m": [
+                0.8202528571428571,
+                0.8937990476190476
+              ]
+            }
+          ]
+        },
+        "solver_to_reference": {
+          "mean_m": 0.031915757583779555,
+          "maximum_m": 0.1369808386351029,
+          "maximum_upper_m": 0.13722827460215567,
+          "traces": [
+            {
+              "length_m": 0.20146363868401024,
+              "mean_m": 0.11055893254066737,
+              "maximum_m": 0.1369808386351029,
+              "maximum_upper_m": 0.13722827460215567,
+              "farthest_sample_xy_m": [
+                0.21636669672283945,
+                0.7734375
+              ]
+            },
+            {
+              "length_m": 0.20146363868376033,
+              "mean_m": 0.10596127744205525,
+              "maximum_m": 0.13152082405720836,
+              "maximum_upper_m": 0.13176826002426154,
+              "farthest_sample_xy_m": [
+                0.7819063732158875,
+                0.7677556818181818
+              ]
+            },
+            {
+              "length_m": 0.11900900616209248,
+              "mean_m": 0.021072954394005618,
+              "maximum_m": 0.03808940917213374,
+              "maximum_upper_m": 0.03833719389499983,
+              "farthest_sample_xy_m": [
+                0.20780944156106906,
+                1.002363212839163
+              ]
+            },
+            {
+              "length_m": 0.11900900616210601,
+              "mean_m": 0.021655765788831258,
+              "maximum_m": 0.03874458722324629,
+              "maximum_upper_m": 0.0389923719461124,
+              "farthest_sample_xy_m": [
+                0.7917101028942048,
+                1.0014963110155897
+              ]
+            },
+            {
+              "length_m": 1.7096550365276841,
+              "mean_m": 0.015392074863341505,
+              "maximum_m": 0.06411559062508171,
+              "maximum_upper_m": 0.06436463517283499,
+              "farthest_sample_xy_m": [
+                0.2367957746478873,
+                1.0406003296829178
+              ]
+            }
+          ]
+        },
+        "reference_to_own_grid_contour": {
+          "mean_m": 0.0047072782631879745,
+          "maximum_m": 0.06014031281831451,
+          "maximum_upper_m": 0.060380214259471945,
+          "traces": [
+            {
+              "length_m": 0.1211427147083266,
+              "mean_m": 0.0077454762105207626,
+              "maximum_m": 0.017154926303946834,
+              "maximum_upper_m": 0.01740203864379779,
+              "farthest_sample_xy_m": [
+                0.2203532608695652,
+                0.630988695652174
+              ]
+            },
+            {
+              "length_m": 0.12128230095293802,
+              "mean_m": 0.008150455819454346,
+              "maximum_m": 0.01853650403663682,
+              "maximum_upper_m": 0.018779964924992197,
+              "farthest_sample_xy_m": [
+                0.7799217391304347,
+                0.633316304347826
+              ]
+            },
+            {
+              "length_m": 2.0201507517880812,
+              "mean_m": 0.004318370631874192,
+              "maximum_m": 0.06014031281831451,
+              "maximum_upper_m": 0.060380214259471945,
+              "farthest_sample_xy_m": [
+                0.8202528571428571,
+                0.8937990476190476
+              ]
+            }
+          ]
+        }
+      },
+      "FreeLIFE": {
+        "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_FreeLIFE.csv",
+        "reference_to_solver": {
+          "mean_m": 0.0351369850487103,
+          "maximum_m": 0.150449102085414,
+          "maximum_upper_m": 0.15068437280206956,
+          "traces": [
+            {
+              "length_m": 2.545046168862232,
+              "mean_m": 0.02377342298023496,
+              "maximum_m": 0.08490806579869815,
+              "maximum_upper_m": 0.08515540828539397,
+              "farthest_sample_xy_m": [
+                0.8222541457257893,
+                0.8840834975336244
+              ]
+            },
+            {
+              "length_m": 0.46345017633357727,
+              "mean_m": 0.06461468670934994,
+              "maximum_m": 0.150449102085414,
+              "maximum_upper_m": 0.15068437280206956,
+              "farthest_sample_xy_m": [
+                0.18164563758067814,
+                0.562451066409972
+              ]
+            },
+            {
+              "length_m": 0.3815430123682356,
+              "mean_m": 0.07513075660215754,
+              "maximum_m": 0.14490720982375407,
+              "maximum_upper_m": 0.14515110070438225,
+              "farthest_sample_xy_m": [
+                0.8175183686170883,
+                0.5679297350486637
+              ]
+            }
+          ]
+        },
+        "solver_to_reference": {
+          "mean_m": 0.019397110432482392,
+          "maximum_m": 0.0614102922465007,
+          "maximum_upper_m": 0.06165933679425397,
+          "traces": [
+            {
+              "length_m": 0.20146363868401024,
+              "mean_m": 0.026895435559496608,
+              "maximum_m": 0.04536858050988645,
+              "maximum_upper_m": 0.045615747894424546,
+              "farthest_sample_xy_m": [
+                0.2187026629948985,
+                0.765380859375
+              ]
+            },
+            {
+              "length_m": 0.20146363868376033,
+              "mean_m": 0.025501692091506382,
+              "maximum_m": 0.044012602720976624,
+              "maximum_upper_m": 0.04425977010551467,
+              "farthest_sample_xy_m": [
+                0.7855392188478951,
+                0.738525390625
+              ]
+            },
+            {
+              "length_m": 0.11900900616209248,
+              "mean_m": 0.01688768233599206,
+              "maximum_m": 0.035484869056718805,
+              "maximum_upper_m": 0.03573265377958489,
+              "farthest_sample_xy_m": [
+                0.20660830269925648,
+                1.0045304673980984
+              ]
+            },
+            {
+              "length_m": 0.11900900616210601,
+              "mean_m": 0.017217117981030126,
+              "maximum_m": 0.03522726830751295,
+              "maximum_upper_m": 0.03547505303037906,
+              "farthest_sample_xy_m": [
+                0.7933916973007429,
+                1.0045304673980993
+              ]
+            },
+            {
+              "length_m": 1.7096550365276841,
+              "mean_m": 0.018120591033961592,
+              "maximum_m": 0.0614102922465007,
+              "maximum_upper_m": 0.06165933679425397,
+              "farthest_sample_xy_m": [
+                0.7632042253521126,
+                1.0406003296829192
+              ]
+            }
+          ]
+        },
+        "reference_to_own_grid_contour": {
+          "mean_m": 0.037039877940410235,
+          "maximum_m": 0.1730449062030177,
+          "maximum_upper_m": 0.1732873444445469,
+          "traces": [
+            {
+              "length_m": 2.545046168862232,
+              "mean_m": 0.02991640651035446,
+              "maximum_m": 0.1730449062030177,
+              "maximum_upper_m": 0.1732873444445469,
+              "farthest_sample_xy_m": [
+                0.8275705635640698,
+                0.7922615603423468
+              ]
+            },
+            {
+              "length_m": 0.46345017633357727,
+              "mean_m": 0.06882999854379541,
+              "maximum_m": 0.1624069837448025,
+              "maximum_upper_m": 0.1626495827698902,
+              "farthest_sample_xy_m": [
+                0.16890413906220791,
+                0.7721958573053204
+              ]
+            },
+            {
+              "length_m": 0.3815430123682356,
+              "mean_m": 0.04594169651042381,
+              "maximum_m": 0.11572349445683285,
+              "maximum_upper_m": 0.11596712405043269,
+              "farthest_sample_xy_m": [
+                0.830766726727837,
+                0.7322021980109956
+              ]
+            }
+          ]
+        }
+      },
+      "MooNMD": {
+        "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_MooNMD.csv",
+        "reference_to_solver": {
+          "mean_m": 0.023700352672457813,
+          "maximum_m": 0.0893933221879472,
+          "maximum_upper_m": 0.0896401884376334,
+          "traces": [
+            {
+              "length_m": 3.0732573677224657,
+              "mean_m": 0.023700352672457813,
+              "maximum_m": 0.0893933221879472,
+              "maximum_upper_m": 0.0896401884376334,
+              "farthest_sample_xy_m": [
+                0.16492142560714285,
+                0.8842912619642858
+              ]
+            }
+          ]
+        },
+        "solver_to_reference": {
+          "mean_m": 0.016711147893578006,
+          "maximum_m": 0.056439638092306295,
+          "maximum_upper_m": 0.056687077864983455,
+          "traces": [
+            {
+              "length_m": 0.20146363868401024,
+              "mean_m": 0.023654159148641787,
+              "maximum_m": 0.042721430516329754,
+              "maximum_upper_m": 0.042968866483382516,
+              "farthest_sample_xy_m": [
+                0.21866927013788587,
+                0.7658617424242424
+              ]
+            },
+            {
+              "length_m": 0.20146363868376033,
+              "mean_m": 0.021688688111983455,
+              "maximum_m": 0.04155466747772155,
+              "maximum_upper_m": 0.0418018348622596,
+              "farthest_sample_xy_m": [
+                0.7812973370050998,
+                0.765380859375
+              ]
+            },
+            {
+              "length_m": 0.11900900616209248,
+              "mean_m": 0.016418113988756044,
+              "maximum_m": 0.035302266887549415,
+              "maximum_upper_m": 0.0355510277670931,
+              "farthest_sample_xy_m": [
+                0.20296309388328204,
+                1.0106266448645893
+              ]
+            },
+            {
+              "length_m": 0.11900900616210601,
+              "mean_m": 0.016695035894081767,
+              "maximum_m": 0.03638425932918947,
+              "maximum_upper_m": 0.036633020208733165,
+              "farthest_sample_xy_m": [
+                0.797036906116718,
+                1.0106266448645904
+              ]
+            },
+            {
+              "length_m": 1.7096550365276841,
+              "mean_m": 0.015327964457383318,
+              "maximum_m": 0.056439638092306295,
+              "maximum_upper_m": 0.056687077864983455,
+              "farthest_sample_xy_m": [
+                0.7658333333333334,
+                1.0417492656954594
+              ]
+            }
+          ]
+        },
+        "reference_to_own_grid_contour": {
+          "mean_m": 0.05752219212192269,
+          "maximum_m": 0.2906498356501264,
+          "maximum_upper_m": 0.2908907736186188,
+          "traces": [
+            {
+              "length_m": 3.0732573677224657,
+              "mean_m": 0.05752219212192269,
+              "maximum_m": 0.2906498356501264,
+              "maximum_upper_m": 0.2908907736186188,
+              "farthest_sample_xy_m": [
+                0.18376292935294117,
+                0.6531446840882352
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "32": {
+      "TP2D": {
+        "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_TP2D.csv",
+        "reference_to_solver": {
+          "mean_m": 0.012526687709761961,
+          "maximum_m": 0.07291251233577754,
+          "maximum_upper_m": 0.0731516666470088,
+          "traces": [
+            {
+              "length_m": 0.1211427147083266,
+              "mean_m": 0.056508344064923215,
+              "maximum_m": 0.0726073783018975,
+              "maximum_upper_m": 0.07285273633464986,
+              "farthest_sample_xy_m": [
+                0.200109375,
+                0.5939179166666667
+              ]
+            },
+            {
+              "length_m": 0.12128230095293802,
+              "mean_m": 0.05623224575236416,
+              "maximum_m": 0.07203598297601305,
+              "maximum_upper_m": 0.07228401131220784,
+              "farthest_sample_xy_m": [
+                0.7964058333333334,
+                0.5956408333333334
+              ]
+            },
+            {
+              "length_m": 2.0201507517880812,
+              "mean_m": 0.0072653140807572075,
+              "maximum_m": 0.07291251233577754,
+              "maximum_upper_m": 0.0731516666470088,
+              "farthest_sample_xy_m": [
+                0.8202528571428571,
+                0.8937990476190476
+              ]
+            }
+          ]
+        },
+        "solver_to_reference": {
+          "mean_m": 0.003504519930444027,
+          "maximum_m": 0.03946852541224393,
+          "maximum_upper_m": 0.039682792710495615,
+          "traces": [
+            {
+              "length_m": 0.005162605505556937,
+              "mean_m": 0.038591046867657415,
+              "maximum_m": 0.03946758978504112,
+              "maximum_upper_m": 0.039681857091067904,
+              "farthest_sample_xy_m": [
+                0.17962895706971824,
+                0.6655053017824892
+              ]
+            },
+            {
+              "length_m": 0.005162605564842628,
+              "mean_m": 0.03862494409537784,
+              "maximum_m": 0.03946852541224393,
+              "maximum_upper_m": 0.039682792710495615,
+              "farthest_sample_xy_m": [
+                0.82037104293491,
+                0.6655053017167085
+              ]
+            },
+            {
+              "length_m": 1.8359232260499971,
+              "mean_m": 0.0033070983883949807,
+              "maximum_m": 0.027455214800334738,
+              "maximum_upper_m": 0.027697284284237685,
+              "farthest_sample_xy_m": [
+                0.8027463183485946,
+                0.9823869124972631
+              ]
+            }
+          ]
+        },
+        "reference_to_own_grid_contour": {
+          "mean_m": 0.0020166476966708992,
+          "maximum_m": 0.04367695720185333,
+          "maximum_upper_m": 0.04391611151308459,
+          "traces": [
+            {
+              "length_m": 0.1211427147083266,
+              "mean_m": 0.0018758036939092546,
+              "maximum_m": 0.005392376003455713,
+              "maximum_upper_m": 0.005639068094628541,
+              "farthest_sample_xy_m": [
+                0.22060520833333333,
+                0.6306258333333333
+              ]
+            },
+            {
+              "length_m": 0.12128230095293802,
+              "mean_m": 0.001853750409391855,
+              "maximum_m": 0.004962790392199115,
+              "maximum_upper_m": 0.005206251280554491,
+              "farthest_sample_xy_m": [
+                0.7799217391304347,
+                0.633316304347826
+              ]
+            },
+            {
+              "length_m": 2.0201507517880812,
+              "mean_m": 0.002034873456621011,
+              "maximum_m": 0.04367695720185333,
+              "maximum_upper_m": 0.04391611151308459,
+              "farthest_sample_xy_m": [
+                0.8202528571428571,
+                0.8937990476190476
+              ]
+            }
+          ]
+        }
+      },
+      "FreeLIFE": {
+        "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_FreeLIFE.csv",
+        "reference_to_solver": {
+          "mean_m": 0.035698266934077974,
+          "maximum_m": 0.1506459351644724,
+          "maximum_upper_m": 0.15088881005288635,
+          "traces": [
+            {
+              "length_m": 2.545046168862232,
+              "mean_m": 0.031135828955178614,
+              "maximum_m": 0.1506459351644724,
+              "maximum_upper_m": 0.15088881005288635,
+              "farthest_sample_xy_m": [
+                0.1712467482389495,
+                0.8163022552063111
+              ]
+            },
+            {
+              "length_m": 0.46345017633357727,
+              "mean_m": 0.05307569940397582,
+              "maximum_m": 0.10702904766681343,
+              "maximum_upper_m": 0.10727164669190112,
+              "farthest_sample_xy_m": [
+                0.16890413906220791,
+                0.7721958573053204
+              ]
+            },
+            {
+              "length_m": 0.3815430123682356,
+              "mean_m": 0.045023666800231024,
+              "maximum_m": 0.09570521775623353,
+              "maximum_upper_m": 0.0959491086368617,
+              "farthest_sample_xy_m": [
+                0.8175183686170883,
+                0.5679297350486637
+              ]
+            }
+          ]
+        },
+        "solver_to_reference": {
+          "mean_m": 0.006165894068111622,
+          "maximum_m": 0.02299992737782842,
+          "maximum_upper_m": 0.023240626847557115,
+          "traces": [
+            {
+              "length_m": 0.005162605505556937,
+              "mean_m": 0.0044948209434986855,
+              "maximum_m": 0.004946580141396969,
+              "maximum_upper_m": 0.005160847447423753,
+              "farthest_sample_xy_m": [
+                0.17962895706971824,
+                0.6655053017824892
+              ]
+            },
+            {
+              "length_m": 0.005162605564842628,
+              "mean_m": 0.004885984804472954,
+              "maximum_m": 0.005626940532524231,
+              "maximum_upper_m": 0.005857145569824779,
+              "farthest_sample_xy_m": [
+                0.8202099760548635,
+                0.6655053017167085
+              ]
+            },
+            {
+              "length_m": 1.8359232260499971,
+              "mean_m": 0.006174192213580944,
+              "maximum_m": 0.02299992737782842,
+              "maximum_upper_m": 0.023240626847557115,
+              "farthest_sample_xy_m": [
+                0.8048575637533021,
+                0.9832056270841425
+              ]
+            }
+          ]
+        },
+        "reference_to_own_grid_contour": {
+          "mean_m": 0.006202080608179687,
+          "maximum_m": 0.06963918860533096,
+          "maximum_upper_m": 0.0698828181989308,
+          "traces": [
+            {
+              "length_m": 2.545046168862232,
+              "mean_m": 0.0019446525982656075,
+              "maximum_m": 0.03610921163383008,
+              "maximum_upper_m": 0.03634959102163495,
+              "farthest_sample_xy_m": [
+                0.8242749239519497,
+                0.759745041766747
+              ]
+            },
+            {
+              "length_m": 0.46345017633357727,
+              "mean_m": 0.02030355284672911,
+              "maximum_m": 0.06862957289917687,
+              "maximum_upper_m": 0.06887789690367704,
+              "farthest_sample_xy_m": [
+                0.1657128516861653,
+                0.7395604499235782
+              ]
+            },
+            {
+              "length_m": 0.3815430123682356,
+              "mean_m": 0.017472162645928453,
+              "maximum_m": 0.06963918860533096,
+              "maximum_upper_m": 0.0698828181989308,
+              "farthest_sample_xy_m": [
+                0.832757665322079,
+                0.726704483781657
+              ]
+            }
+          ]
+        }
+      },
+      "MooNMD": {
+        "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_MooNMD.csv",
+        "reference_to_solver": {
+          "mean_m": 0.032973499733448854,
+          "maximum_m": 0.15090775292620062,
+          "maximum_upper_m": 0.1511545548130718,
+          "traces": [
+            {
+              "length_m": 3.0732573677224657,
+              "mean_m": 0.032973499733448854,
+              "maximum_m": 0.15090775292620062,
+              "maximum_upper_m": 0.1511545548130718,
+              "farthest_sample_xy_m": [
+                0.16688892541836736,
+                0.8163474889693878
+              ]
+            }
+          ]
+        },
+        "solver_to_reference": {
+          "mean_m": 0.003613112079262778,
+          "maximum_m": 0.014757605249177463,
+          "maximum_upper_m": 0.014998304718906159,
+          "traces": [
+            {
+              "length_m": 0.005162605505556937,
+              "mean_m": 0.00034355324820509306,
+              "maximum_m": 0.0007909303248754139,
+              "maximum_upper_m": 0.0009651956402268073,
+              "farthest_sample_xy_m": [
+                0.17933624241830945,
+                0.6639454141394365
+              ]
+            },
+            {
+              "length_m": 0.005162605564842628,
+              "mean_m": 0.0020966855822125152,
+              "maximum_m": 0.0027319657685643266,
+              "maximum_upper_m": 0.0028975501936262522,
+              "farthest_sample_xy_m": [
+                0.8206637576094605,
+                0.6639454141301798
+              ]
+            },
+            {
+              "length_m": 1.8359232260499971,
+              "mean_m": 0.0036265702424058345,
+              "maximum_m": 0.014757605249177463,
+              "maximum_upper_m": 0.014998304718906159,
+              "farthest_sample_xy_m": [
+                0.8048575637533021,
+                0.9832056270841425
+              ]
+            }
+          ]
+        },
+        "reference_to_own_grid_contour": {
+          "mean_m": 0.01566906311453426,
+          "maximum_m": 0.10360576321981181,
+          "maximum_upper_m": 0.10385257737606181,
+          "traces": [
+            {
+              "length_m": 3.0732573677224657,
+              "mean_m": 0.01566906311453426,
+              "maximum_m": 0.10360576321981181,
+              "maximum_upper_m": 0.10385257737606181,
+              "farthest_sample_xy_m": [
+                0.825919139,
+                0.83580221421875
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "64": {
+      "TP2D": {
+        "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_TP2D.csv",
+        "reference_to_solver": {
+          "mean_m": 0.03822439772854651,
+          "maximum_m": 0.34823710939015057,
+          "maximum_upper_m": 0.3484779511035284,
+          "traces": [
+            {
+              "length_m": 0.1211427147083266,
+              "mean_m": 0.32788298319184694,
+              "maximum_m": 0.34823710939015057,
+              "maximum_upper_m": 0.3484779511035284,
+              "farthest_sample_xy_m": [
+                0.19966875,
+                0.5938572916666667
+              ]
+            },
+            {
+              "length_m": 0.12128230095293802,
+              "mean_m": 0.32728563868073374,
+              "maximum_m": 0.34678407528054944,
+              "maximum_upper_m": 0.34702878005236076,
+              "farthest_sample_xy_m": [
+                0.7968545833333334,
+                0.5955077083333333
+              ]
+            },
+            {
+              "length_m": 2.0201507517880812,
+              "mean_m": 0.003500236802189239,
+              "maximum_m": 0.04809520706854528,
+              "maximum_upper_m": 0.04833454775199072,
+              "farthest_sample_xy_m": [
+                0.8202528571428571,
+                0.8937990476190476
+              ]
+            }
+          ]
+        },
+        "solver_to_reference": {
+          "mean_m": 0.0018005639463364391,
+          "maximum_m": 0.006924852554238852,
+          "maximum_upper_m": 0.007160571172921216,
+          "traces": [
+            {
+              "length_m": 1.8608546749842572,
+              "mean_m": 0.0018005639463364391,
+              "maximum_m": 0.006924852554238852,
+              "maximum_upper_m": 0.007160571172921216,
+              "farthest_sample_xy_m": [
+                0.7302389705882353,
+                0.977332470922022
+              ]
+            }
+          ]
+        },
+        "reference_to_own_grid_contour": {
+          "mean_m": 0.0012676311122845505,
+          "maximum_m": 0.036532908383618036,
+          "maximum_upper_m": 0.03677234093454974,
+          "traces": [
+            {
+              "length_m": 0.1211427147083266,
+              "mean_m": 0.0006355441037564658,
+              "maximum_m": 0.0022975366079426643,
+              "maximum_upper_m": 0.0025446489477936227,
+              "farthest_sample_xy_m": [
+                0.2108167391304348,
+                0.636211304347826
+              ]
+            },
+            {
+              "length_m": 0.12128230095293802,
+              "mean_m": 0.0006783218767233829,
+              "maximum_m": 0.0028754953729374162,
+              "maximum_upper_m": 0.0031164160066243464,
+              "farthest_sample_xy_m": [
+                0.7802239583333332,
+                0.6336075
+              ]
+            },
+            {
+              "length_m": 2.0201507517880812,
+              "mean_m": 0.0013409155026081908,
+              "maximum_m": 0.036532908383618036,
+              "maximum_upper_m": 0.03677234093454974,
+              "farthest_sample_xy_m": [
+                0.8202528571428571,
+                0.8937990476190476
+              ]
+            }
+          ]
+        }
+      },
+      "FreeLIFE": {
+        "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_FreeLIFE.csv",
+        "reference_to_solver": {
+          "mean_m": 0.09069737695440958,
+          "maximum_m": 0.3792771202921458,
+          "maximum_upper_m": 0.37951354875897225,
+          "traces": [
+            {
+              "length_m": 2.545046168862232,
+              "mean_m": 0.025857181356935353,
+              "maximum_m": 0.18216516632525348,
+              "maximum_upper_m": 0.18240554571305836,
+              "farthest_sample_xy_m": [
+                0.8242749239519497,
+                0.759745041766747
+              ]
+            },
+            {
+              "length_m": 0.46345017633357727,
+              "mean_m": 0.27768357508666797,
+              "maximum_m": 0.3792771202921458,
+              "maximum_upper_m": 0.37951354875897225,
+              "farthest_sample_xy_m": [
+                0.18164563758067814,
+                0.562451066409972
+              ]
+            },
+            {
+              "length_m": 0.3815430123682356,
+              "mean_m": 0.2960805247439431,
+              "maximum_m": 0.3738121032616398,
+              "maximum_upper_m": 0.374055994142268,
+              "farthest_sample_xy_m": [
+                0.8175183686170883,
+                0.5679297350486637
+              ]
+            }
+          ]
+        },
+        "solver_to_reference": {
+          "mean_m": 0.004428179985971885,
+          "maximum_m": 0.009880157385013485,
+          "maximum_upper_m": 0.010121674652625397,
+          "traces": [
+            {
+              "length_m": 1.8608546749842572,
+              "mean_m": 0.004428179985971885,
+              "maximum_m": 0.009880157385013485,
+              "maximum_upper_m": 0.010121674652625397,
+              "farthest_sample_xy_m": [
+                0.22242647058823528,
+                0.9616162543772848
+              ]
+            }
+          ]
+        },
+        "reference_to_own_grid_contour": {
+          "mean_m": 0.0007342419314638996,
+          "maximum_m": 0.012359228939062031,
+          "maximum_upper_m": 0.012603037961662197,
+          "traces": [
+            {
+              "length_m": 2.545046168862232,
+              "mean_m": 0.00046263052904775434,
+              "maximum_m": 0.01032227788346003,
+              "maximum_upper_m": 0.010562570083756275,
+              "farthest_sample_xy_m": [
+                0.8241807469504545,
+                0.7597448716844429
+              ]
+            },
+            {
+              "length_m": 0.46345017633357727,
+              "mean_m": 0.0018743922705632794,
+              "maximum_m": 0.012359228939062031,
+              "maximum_upper_m": 0.012603037961662197,
+              "farthest_sample_xy_m": [
+                0.1721501859546275,
+                0.7002241654395429
+              ]
+            },
+            {
+              "length_m": 0.3815430123682356,
+              "mean_m": 0.001161089437922574,
+              "maximum_m": 0.008141975684126836,
+              "maximum_upper_m": 0.008385866564755002,
+              "farthest_sample_xy_m": [
+                0.8175183686170883,
+                0.5679297350486637
+              ]
+            }
+          ]
+        }
+      },
+      "MooNMD": {
+        "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_MooNMD.csv",
+        "reference_to_solver": {
+          "mean_m": 0.058589173276113043,
+          "maximum_m": 0.28857854904622476,
+          "maximum_upper_m": 0.28881948701471716,
+          "traces": [
+            {
+              "length_m": 3.0732573677224657,
+              "mean_m": 0.058589173276113043,
+              "maximum_m": 0.28857854904622476,
+              "maximum_upper_m": 0.28881948701471716,
+              "farthest_sample_xy_m": [
+                0.18376292935294117,
+                0.6531446840882352
+              ]
+            }
+          ]
+        },
+        "solver_to_reference": {
+          "mean_m": 0.004119890445886269,
+          "maximum_m": 0.017377610230755437,
+          "maximum_upper_m": 0.01761912749836735,
+          "traces": [
+            {
+              "length_m": 1.8608546749842572,
+              "mean_m": 0.004119890445886269,
+              "maximum_m": 0.017377610230755437,
+              "maximum_upper_m": 0.01761912749836735,
+              "farthest_sample_xy_m": [
+                0.22242647058823528,
+                0.9616162543772848
+              ]
+            }
+          ]
+        },
+        "reference_to_own_grid_contour": {
+          "mean_m": 0.0011698894246816327,
+          "maximum_m": 0.020966972233972498,
+          "maximum_upper_m": 0.021214255361948202,
+          "traces": [
+            {
+              "length_m": 3.0732573677224657,
+              "mean_m": 0.0011698894246816327,
+              "maximum_m": 0.020966972233972498,
+              "maximum_upper_m": 0.021214255361948202,
+              "farthest_sample_xy_m": [
+                0.1686202556147541,
+                0.779830132
+              ]
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "source_commit": "d867a8b639df1eddb61d572abc17ed49372a23b5",
+  "command": "PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m pytest -q tests/test_harmonic_conduction.py tests/test_transient_conduction.py tests/test_robin_conduction.py -o junit_family=legacy --junitxml=/tmp/fvm_seam_jump.xml",
+  "reference": "Two rows with 0.375 m\u00b2 K/W combined normal half-cell resistance. For finite R the north-minus-south jump is the row difference times R/(0.375+R); insulated columns retain the entire row difference. Compare transient, harmonic, DC and first-order frequency responses against the two-node antisymmetric solution.",
+  "regression": {
+    "tests": 186,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "measurements": {
+    "test_periodic_trace_transfer_and_contact_jump": {
+      "harmonic_tiny_jump_relative_error": 2.220446049250313e-16,
+      "steady_tiny_jump_relative_error": 2.220446049250313e-16,
+      "first_tiny_jump_relative_error": 1.1102230246251565e-16
+    },
+    "test_mixed_periodic_seam_jump_below_temperature_spacing": {
+      "tiny_jump_relative_error": 2.864375403532904e-14,
+      "insulated_jump_error_K": 5.684341886080802e-14
+    }
+  }
+}

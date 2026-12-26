@@ -1,0 +1,308 @@
+[
+  {
+    "case": 2,
+    "cells_per_diameter": 8,
+    "length_unit_m": 1.0,
+    "velocity_unit_m_s": 1.0,
+    "density_units_kg_m3": [
+      1.0,
+      999.0
+    ],
+    "canonical_material_units": false,
+    "planar_stress": false,
+    "endpoint_s": 3.0,
+    "accepted_steps": [
+      766,
+      766
+    ],
+    "clocks_sha256": [
+      "93455e5b3dfd4032513de38de615a02b0e6b5475da1153bfbd745ea1aa5dbc16",
+      "06e416724366cdb6a47cf3eec58e438613c095d2db3ece328bbc4802692db4ab"
+    ],
+    "peak_step_index_difference": {
+      "time_s": 2.1477930545188428e-11,
+      "fraction": 5.336029895719463e-09,
+      "velocity_m_s": 1.0951703721673312e-07,
+      "pressure_pa": 4.612786739244257e-06
+    },
+    "final_fraction_sha256": [
+      "6ef5c10dd143de1017e00018cc7e0d79d3147b96840b08b9b0992f90332825ba",
+      "4d893d59146137e903f6d35493fddae6c1f7d0aa0853402529d4eeb86695d103"
+    ],
+    "source": "docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/rt0_canonical_units_legacy_base_8.json",
+    "errors_mm_s": {
+      "TP2D": 15.940418081294506,
+      "FreeLIFE": 12.883266423350783,
+      "MooNMD": 14.532656022226597
+    },
+    "reference_hashes": {
+      "TP2D": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "FreeLIFE": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "MooNMD": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    }
+  },
+  {
+    "case": 2,
+    "cells_per_diameter": 8,
+    "length_unit_m": 1.0,
+    "velocity_unit_m_s": 1.0,
+    "density_units_kg_m3": [
+      1.0,
+      999.0
+    ],
+    "canonical_material_units": true,
+    "planar_stress": false,
+    "endpoint_s": 3.0,
+    "accepted_steps": [
+      766,
+      766
+    ],
+    "clocks_sha256": [
+      "93455e5b3dfd4032513de38de615a02b0e6b5475da1153bfbd745ea1aa5dbc16",
+      "93455e5b3dfd4032513de38de615a02b0e6b5475da1153bfbd745ea1aa5dbc16"
+    ],
+    "peak_step_index_difference": {
+      "time_s": 0.0,
+      "fraction": 0.0,
+      "velocity_m_s": 0.0,
+      "pressure_pa": 2.2737367544323206e-13
+    },
+    "final_fraction_sha256": [
+      "6ef5c10dd143de1017e00018cc7e0d79d3147b96840b08b9b0992f90332825ba",
+      "6ef5c10dd143de1017e00018cc7e0d79d3147b96840b08b9b0992f90332825ba"
+    ],
+    "source": "docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/rt0_canonical_units_base_8.json",
+    "errors_mm_s": {
+      "TP2D": 15.940418081294506,
+      "FreeLIFE": 12.883266423350783,
+      "MooNMD": 14.532656022226597
+    },
+    "reference_hashes": {
+      "TP2D": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "FreeLIFE": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "MooNMD": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    }
+  },
+  {
+    "case": 2,
+    "cells_per_diameter": 8,
+    "length_unit_m": 1.0,
+    "velocity_unit_m_s": 1.0,
+    "density_units_kg_m3": [
+      1.0,
+      999.0
+    ],
+    "canonical_material_units": false,
+    "planar_stress": true,
+    "endpoint_s": 3.0,
+    "accepted_steps": [
+      762,
+      762
+    ],
+    "clocks_sha256": [
+      "b3bff7a1b4086b8e2d0c5e447a161985c83d5e5c3b269b9c7c60f31b13c52c59",
+      "13f67a78b7616ba3936f7803223b8ae96812b186c11bf861ef47dcc10ea06416"
+    ],
+    "peak_step_index_difference": {
+      "time_s": 1.302885799248088e-08,
+      "fraction": 2.891796257398216e-06,
+      "velocity_m_s": 5.429522413447074e-06,
+      "pressure_pa": 0.050624709802207235
+    },
+    "final_fraction_sha256": [
+      "821214d22422c958d2d55c037730f2b1c75ef3551c92b4612a1dcb7c7b4ca20b",
+      "4437c93a5294c6ba13d1a05e03649ac6d99cf35bfcf0e0d76494d8d027fcb24b"
+    ],
+    "source": "docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/rt0_canonical_units_legacy_planar_8.json",
+    "errors_mm_s": {
+      "TP2D": 10.95594154022824,
+      "FreeLIFE": 7.302919282407971,
+      "MooNMD": 9.766506874306579
+    },
+    "reference_hashes": {
+      "TP2D": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "FreeLIFE": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "MooNMD": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    }
+  },
+  {
+    "case": 2,
+    "cells_per_diameter": 8,
+    "length_unit_m": 1.0,
+    "velocity_unit_m_s": 1.0,
+    "density_units_kg_m3": [
+      1.0,
+      999.0
+    ],
+    "canonical_material_units": true,
+    "planar_stress": true,
+    "endpoint_s": 3.0,
+    "accepted_steps": [
+      762,
+      762
+    ],
+    "clocks_sha256": [
+      "b3bff7a1b4086b8e2d0c5e447a161985c83d5e5c3b269b9c7c60f31b13c52c59",
+      "b3bff7a1b4086b8e2d0c5e447a161985c83d5e5c3b269b9c7c60f31b13c52c59"
+    ],
+    "peak_step_index_difference": {
+      "time_s": 0.0,
+      "fraction": 0.0,
+      "velocity_m_s": 0.0,
+      "pressure_pa": 2.2737367544323206e-13
+    },
+    "final_fraction_sha256": [
+      "821214d22422c958d2d55c037730f2b1c75ef3551c92b4612a1dcb7c7b4ca20b",
+      "821214d22422c958d2d55c037730f2b1c75ef3551c92b4612a1dcb7c7b4ca20b"
+    ],
+    "source": "docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/rt0_canonical_units_planar_8.json",
+    "errors_mm_s": {
+      "TP2D": 10.95594154022824,
+      "FreeLIFE": 7.302919282407971,
+      "MooNMD": 9.766506874306579
+    },
+    "reference_hashes": {
+      "TP2D": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "FreeLIFE": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "MooNMD": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    }
+  },
+  {
+    "case": 2,
+    "cells_per_diameter": 16,
+    "length_unit_m": 1.0,
+    "velocity_unit_m_s": 1.0,
+    "density_units_kg_m3": [
+      1.0,
+      999.0
+    ],
+    "canonical_material_units": true,
+    "planar_stress": false,
+    "endpoint_s": 3.0,
+    "accepted_steps": [
+      2996,
+      2996
+    ],
+    "clocks_sha256": [
+      "e0d8fcd4e9623fb83bd1b1cfde7957027d653a3cdd1cb93d828c34f93677581e",
+      "e0d8fcd4e9623fb83bd1b1cfde7957027d653a3cdd1cb93d828c34f93677581e"
+    ],
+    "peak_step_index_difference": {
+      "time_s": 0.0,
+      "fraction": 0.0,
+      "velocity_m_s": 0.0,
+      "pressure_pa": 2.2737367544323206e-13
+    },
+    "final_fraction_sha256": [
+      "37004dcd7943817844c636182c495351dea880835ff252233a1e63265326b562",
+      "37004dcd7943817844c636182c495351dea880835ff252233a1e63265326b562"
+    ],
+    "source": "docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/rt0_canonical_units_base_16.json",
+    "errors_mm_s": {
+      "TP2D": 4.541392153554644,
+      "FreeLIFE": 6.4248594757687645,
+      "MooNMD": 4.709440611040081
+    },
+    "reference_hashes": {
+      "TP2D": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "FreeLIFE": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "MooNMD": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    }
+  },
+  {
+    "case": 2,
+    "cells_per_diameter": 16,
+    "length_unit_m": 1.0,
+    "velocity_unit_m_s": 1.0,
+    "density_units_kg_m3": [
+      1.0,
+      999.0
+    ],
+    "canonical_material_units": true,
+    "planar_stress": true,
+    "endpoint_s": 3.0,
+    "accepted_steps": [
+      2997,
+      2997
+    ],
+    "clocks_sha256": [
+      "b95bb997518b25448dc5f1e4c6211ee48dbd9acf9c85ee6c044864570d1fab78",
+      "b95bb997518b25448dc5f1e4c6211ee48dbd9acf9c85ee6c044864570d1fab78"
+    ],
+    "peak_step_index_difference": {
+      "time_s": 0.0,
+      "fraction": 0.0,
+      "velocity_m_s": 0.0,
+      "pressure_pa": 2.2737367544323206e-13
+    },
+    "final_fraction_sha256": [
+      "87bf43cef9724698a3aac5541ebed2bd812cc60f5385ef015350d42d928ad610",
+      "87bf43cef9724698a3aac5541ebed2bd812cc60f5385ef015350d42d928ad610"
+    ],
+    "source": "docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/rt0_canonical_units_planar_16.json",
+    "errors_mm_s": {
+      "TP2D": 3.8152452382135515,
+      "FreeLIFE": 6.432017659540327,
+      "MooNMD": 4.1169451661473895
+    },
+    "reference_hashes": {
+      "TP2D": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "FreeLIFE": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "MooNMD": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    }
+  }
+]

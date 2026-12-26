@@ -1,0 +1,1851 @@
+{
+  "interval_s": [
+    2.0,
+    2.1
+  ],
+  "files_sha256": {
+    "TP2D": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "FreeLIFE": {
+      "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+      "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+    },
+    "MooNMD": {
+      "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+      "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+    }
+  },
+  "phase_subcycles": 1,
+  "phase_curvature": "height_parabola",
+  "material_transport": true,
+  "exact_disc": true,
+  "grids": {
+    "8": {
+      "observations": [
+        {
+          "time_s": 2.0,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084933864,
+              "perimeter_m": 2.2676892394490458,
+              "contours": 1,
+              "circularity": 0.6926858845863911,
+              "centroid_y_m": 0.9041594559982429,
+              "rise_velocity_m_s": 0.2145837758501429
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084933864,
+              "perimeter_m": 2.2676892394490458,
+              "contours": 1,
+              "circularity": 0.6926858845863911,
+              "centroid_y_m": 0.9041594559982429,
+              "rise_velocity_m_s": 0.2145837758501429
+            }
+          }
+        },
+        {
+          "time_s": 2.0410046982991124,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084933834,
+              "perimeter_m": 2.2488509356089192,
+              "contours": 1,
+              "circularity": 0.6984884155380795,
+              "centroid_y_m": 0.9133310761669035,
+              "rise_velocity_m_s": 0.21035931623016216
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084933864,
+              "perimeter_m": 2.2817883938647734,
+              "contours": 1,
+              "circularity": 0.6884057833839142,
+              "centroid_y_m": 0.9129312242187676,
+              "rise_velocity_m_s": 0.20874821557042467
+            }
+          }
+        },
+        {
+          "time_s": 2.0763928692190046,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084927028,
+              "perimeter_m": 2.2737178007717067,
+              "contours": 1,
+              "circularity": 0.6908492893275483,
+              "centroid_y_m": 0.9205847986774693,
+              "rise_velocity_m_s": 0.20394925664913166
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084933298,
+              "perimeter_m": 2.2772776974343554,
+              "contours": 1,
+              "circularity": 0.6897693366797045,
+              "centroid_y_m": 0.9208832821001708,
+              "rise_velocity_m_s": 0.204539542917845
+            }
+          }
+        },
+        {
+          "time_s": 2.1137967304475946,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084926154,
+              "perimeter_m": 2.3221338312949222,
+              "contours": 1,
+              "circularity": 0.6764452184560571,
+              "centroid_y_m": 0.928111505601663,
+              "rise_velocity_m_s": 0.19742495349747977
+            },
+            "plic_donor": {
+              "area_m2": 0.1963495408493324,
+              "perimeter_m": 2.378683381389119,
+              "contours": 1,
+              "circularity": 0.6603637705987814,
+              "centroid_y_m": 0.9287601111066913,
+              "rise_velocity_m_s": 0.19853879232301086
+            }
+          }
+        }
+      ],
+      "methods": {
+        "moments": {
+          "area_m2": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE"
+            ],
+            "within_reference_fraction": 0.0,
+            "outside_rms": 1.540849309648548e-06,
+            "peak_distance": 1.540849338649286e-06,
+            "peak_time_s": 2.0,
+            "terminal_distance": 1.5408492647639438e-06
+          },
+          "circularity": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE",
+              "MooNMD"
+            ],
+            "within_reference_fraction": 0.0,
+            "outside_rms": 0.010423307105675897,
+            "peak_distance": 0.013876247387111351,
+            "peak_time_s": 2.0410046982991124,
+            "terminal_distance": 0.006598434875576875
+          },
+          "centroid_y_m": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE",
+              "MooNMD"
+            ],
+            "within_reference_fraction": 0.0,
+            "outside_rms": 0.008821613060610937,
+            "peak_distance": 0.010242283882369363,
+            "peak_time_s": 2.1,
+            "terminal_distance": 0.010242283882369363
+          },
+          "rise_velocity_m_s": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE",
+              "MooNMD"
+            ],
+            "within_reference_fraction": 0.0,
+            "outside_rms": 0.03130056330512799,
+            "peak_distance": 0.03818817212487907,
+            "peak_time_s": 2.1,
+            "terminal_distance": 0.03818817212487907
+          }
+        },
+        "plic_donor": {
+          "area_m2": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE"
+            ],
+            "within_reference_fraction": 0.0,
+            "outside_rms": 1.540849336268162e-06,
+            "peak_distance": 1.540849338649286e-06,
+            "peak_time_s": 2.0,
+            "terminal_distance": 1.5408493326263262e-06
+          },
+          "circularity": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE",
+              "MooNMD"
+            ],
+            "within_reference_fraction": 0.06529405639011715,
+            "outside_rms": 0.005453186271529365,
+            "peak_distance": 0.01050804607789746,
+            "peak_time_s": 2.0763928692190046,
+            "terminal_distance": 0.0
+          },
+          "centroid_y_m": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE",
+              "MooNMD"
+            ],
+            "within_reference_fraction": 0.0,
+            "outside_rms": 0.008809174813306666,
+            "peak_distance": 0.009722823867537755,
+            "peak_time_s": 2.1,
+            "terminal_distance": 0.009722823867537755
+          },
+          "rise_velocity_m_s": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE",
+              "MooNMD"
+            ],
+            "within_reference_fraction": 0.0,
+            "outside_rms": 0.03155894764660948,
+            "peak_distance": 0.03733069146838039,
+            "peak_time_s": 2.0942777029590514,
+            "terminal_distance": 0.03726745008634008
+          }
+        }
+      }
+    },
+    "16": {
+      "observations": [
+        {
+          "time_s": 2.0,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.1963495408493618,
+              "perimeter_m": 2.249385772373186,
+              "contours": 1,
+              "circularity": 0.6983223358515541,
+              "centroid_y_m": 0.9155820381424086,
+              "rise_velocity_m_s": 0.22639998177162204
+            },
+            "plic_donor": {
+              "area_m2": 0.1963495408493618,
+              "perimeter_m": 2.249385772373186,
+              "contours": 1,
+              "circularity": 0.6983223358515541,
+              "centroid_y_m": 0.9155820381424086,
+              "rise_velocity_m_s": 0.22639998177162204
+            }
+          }
+        },
+        {
+          "time_s": 2.0148045273216475,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.1963495408493268,
+              "perimeter_m": 2.2634849334711413,
+              "contours": 1,
+              "circularity": 0.6939725127243851,
+              "centroid_y_m": 0.9189800869733243,
+              "rise_velocity_m_s": 0.22560122750564515
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936207,
+              "perimeter_m": 2.2636664454652675,
+              "contours": 1,
+              "circularity": 0.6939168665691113,
+              "centroid_y_m": 0.9189817930650683,
+              "rise_velocity_m_s": 0.2255885826183429
+            }
+          }
+        },
+        {
+          "time_s": 2.0296906652793414,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084930262,
+              "perimeter_m": 2.282570245593906,
+              "contours": 1,
+              "circularity": 0.6881699828633097,
+              "centroid_y_m": 0.9223349037380352,
+              "rise_velocity_m_s": 0.22444536374067797
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936213,
+              "perimeter_m": 2.287650532099281,
+              "contours": 1,
+              "circularity": 0.6866417334090985,
+              "centroid_y_m": 0.9223445238139065,
+              "rise_velocity_m_s": 0.22454149012610825
+            }
+          }
+        },
+        {
+          "time_s": 2.045391157568148,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.196349540849297,
+              "perimeter_m": 2.296848712676077,
+              "contours": 1,
+              "circularity": 0.6838919420881181,
+              "centroid_y_m": 0.9258404455981591,
+              "rise_velocity_m_s": 0.223502219378079
+            },
+            "plic_donor": {
+              "area_m2": 0.1963495408493625,
+              "perimeter_m": 2.3025505297452584,
+              "contours": 1,
+              "circularity": 0.6821984171477369,
+              "centroid_y_m": 0.9259101276390354,
+              "rise_velocity_m_s": 0.22373251951584844
+            }
+          }
+        },
+        {
+          "time_s": 2.0619504788306164,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084929018,
+              "perimeter_m": 2.3022437518523087,
+              "contours": 1,
+              "circularity": 0.6822893212461967,
+              "centroid_y_m": 0.9295002614261477,
+              "rise_velocity_m_s": 0.22278713541820253
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936235,
+              "perimeter_m": 2.3176465861617332,
+              "contours": 1,
+              "circularity": 0.6777548985137988,
+              "centroid_y_m": 0.9296220465433845,
+              "rise_velocity_m_s": 0.22317543931722258
+            }
+          }
+        },
+        {
+          "time_s": 2.078122449471559,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084928807,
+              "perimeter_m": 2.3092383724889802,
+              "contours": 1,
+              "circularity": 0.680222685326998,
+              "centroid_y_m": 0.9330588112726882,
+              "rise_velocity_m_s": 0.22226928716232228
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936213,
+              "perimeter_m": 2.339938827772188,
+              "contours": 1,
+              "circularity": 0.6712980305944247,
+              "centroid_y_m": 0.9332573870451486,
+              "rise_velocity_m_s": 0.22260375738167892
+            }
+          }
+        },
+        {
+          "time_s": 2.093822386416602,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084928583,
+              "perimeter_m": 2.316095769895814,
+              "contours": 1,
+              "circularity": 0.6782087110608778,
+              "centroid_y_m": 0.9365079262350824,
+              "rise_velocity_m_s": 0.22183176737289087
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936215,
+              "perimeter_m": 2.3588479855432074,
+              "contours": 1,
+              "circularity": 0.6659167256312898,
+              "centroid_y_m": 0.9367430225224175,
+              "rise_velocity_m_s": 0.22217878784678133
+            }
+          }
+        },
+        {
+          "time_s": 2.109473463161599,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084928574,
+              "perimeter_m": 2.3238531107072267,
+              "contours": 1,
+              "circularity": 0.6759447572469609,
+              "centroid_y_m": 0.939976999384127,
+              "rise_velocity_m_s": 0.22151701601428556
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936201,
+              "perimeter_m": 2.372319093876987,
+              "contours": 1,
+              "circularity": 0.662135347158466,
+              "centroid_y_m": 0.9402665446058458,
+              "rise_velocity_m_s": 0.22135047247672293
+            }
+          }
+        }
+      ],
+      "methods": {
+        "moments": {
+          "area_m2": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE"
+            ],
+            "within_reference_fraction": 0.0,
+            "outside_rms": 1.540849302978272e-06,
+            "peak_distance": 1.5408493617974361e-06,
+            "peak_time_s": 2.0,
+            "terminal_distance": 1.5408492858026701e-06
+          },
+          "circularity": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE",
+              "MooNMD"
+            ],
+            "within_reference_fraction": 0.005946887811112406,
+            "outside_rms": 0.00292879603442968,
+            "peak_distance": 0.007015335851554116,
+            "peak_time_s": 2.0,
+            "terminal_distance": 0.002155262264598723
+          },
+          "centroid_y_m": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE",
+              "MooNMD"
+            ],
+            "within_reference_fraction": 1.0,
+            "outside_rms": 0.0,
+            "peak_distance": 0.0,
+            "peak_time_s": 2.0,
+            "terminal_distance": 0.0
+          },
+          "rise_velocity_m_s": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE",
+              "MooNMD"
+            ],
+            "within_reference_fraction": 0.0,
+            "outside_rms": 0.015529086720284406,
+            "peak_distance": 0.017179032362738766,
+            "peak_time_s": 2.093822386416602,
+            "terminal_distance": 0.01631213767495876
+          }
+        },
+        "plic_donor": {
+          "area_m2": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE"
+            ],
+            "within_reference_fraction": 0.0,
+            "outside_rms": 1.5408493621988129e-06,
+            "peak_distance": 1.5408493625190811e-06,
+            "peak_time_s": 2.044845,
+            "terminal_distance": 1.5408493621027475e-06
+          },
+          "circularity": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE",
+              "MooNMD"
+            ],
+            "within_reference_fraction": 0.6810362812522136,
+            "outside_rms": 0.002603072489533202,
+            "peak_distance": 0.007015335851554116,
+            "peak_time_s": 2.0,
+            "terminal_distance": 0.0
+          },
+          "centroid_y_m": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE",
+              "MooNMD"
+            ],
+            "within_reference_fraction": 1.0,
+            "outside_rms": 0.0,
+            "peak_distance": 0.0,
+            "peak_time_s": 2.0,
+            "terminal_distance": 0.0
+          },
+          "rise_velocity_m_s": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE",
+              "MooNMD"
+            ],
+            "within_reference_fraction": 0.0,
+            "outside_rms": 0.015307483264654179,
+            "peak_distance": 0.016846256275230453,
+            "peak_time_s": 2.0942777029590514,
+            "terminal_distance": 0.01616782529999264
+          }
+        }
+      }
+    },
+    "32": {
+      "observations": [
+        {
+          "time_s": 2.0,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084936254,
+              "perimeter_m": 2.1900401070662543,
+              "contours": 1,
+              "circularity": 0.7172454612710788,
+              "centroid_y_m": 0.916786679731053,
+              "rise_velocity_m_s": 0.2387452627368475
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936254,
+              "perimeter_m": 2.1900401070662543,
+              "contours": 1,
+              "circularity": 0.7172454612710788,
+              "centroid_y_m": 0.916786679731053,
+              "rise_velocity_m_s": 0.2387452627368475
+            }
+          }
+        },
+        {
+          "time_s": 2.0082356086659536,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084935052,
+              "perimeter_m": 2.190439698057053,
+              "contours": 1,
+              "circularity": 0.7171146177583277,
+              "centroid_y_m": 0.918755865336316,
+              "rise_velocity_m_s": 0.23866945512366722
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936254,
+              "perimeter_m": 2.1902053394422127,
+              "contours": 1,
+              "circularity": 0.7171913511976638,
+              "centroid_y_m": 0.9187560213971252,
+              "rise_velocity_m_s": 0.23876490353003388
+            }
+          }
+        },
+        {
+          "time_s": 2.016739838059898,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.1963495408493471,
+              "perimeter_m": 2.1926776345858086,
+              "contours": 1,
+              "circularity": 0.7163827012316639,
+              "centroid_y_m": 0.9207862199566826,
+              "rise_velocity_m_s": 0.2387597696636939
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936254,
+              "perimeter_m": 2.1922037370032132,
+              "contours": 1,
+              "circularity": 0.7165375645888683,
+              "centroid_y_m": 0.9207831502097659,
+              "rise_velocity_m_s": 0.2389191295948418
+            }
+          }
+        },
+        {
+          "time_s": 2.024484997979933,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084934653,
+              "perimeter_m": 2.195471223183672,
+              "contours": 1,
+              "circularity": 0.7154711527109013,
+              "centroid_y_m": 0.9226358417177888,
+              "rise_velocity_m_s": 0.23893630360010157
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936254,
+              "perimeter_m": 2.193646903836063,
+              "contours": 1,
+              "circularity": 0.7160661654562652,
+              "centroid_y_m": 0.9226419358007735,
+              "rise_velocity_m_s": 0.23929954518442398
+            }
+          }
+        },
+        {
+          "time_s": 2.0318593744579974,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.1963495408493417,
+              "perimeter_m": 2.197309567212973,
+              "contours": 1,
+              "circularity": 0.7148725651739568,
+              "centroid_y_m": 0.9243996860952285,
+              "rise_velocity_m_s": 0.2390334671640037
+            },
+            "plic_donor": {
+              "area_m2": 0.1963495408493625,
+              "perimeter_m": 2.1937292718007724,
+              "contours": 1,
+              "circularity": 0.7160392793161184,
+              "centroid_y_m": 0.9244082562182747,
+              "rise_velocity_m_s": 0.2398113474909762
+            }
+          }
+        },
+        {
+          "time_s": 2.038964294602201,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.1963495408493403,
+              "perimeter_m": 2.199075939687831,
+              "contours": 1,
+              "circularity": 0.7142983552527027,
+              "centroid_y_m": 0.9261002268166908,
+              "rise_velocity_m_s": 0.2395800048492133
+            },
+            "plic_donor": {
+              "area_m2": 0.1963495408493625,
+              "perimeter_m": 2.193146481815116,
+              "contours": 1,
+              "circularity": 0.7162295541221025,
+              "centroid_y_m": 0.9261219624737475,
+              "rise_velocity_m_s": 0.2403054657338173
+            }
+          }
+        },
+        {
+          "time_s": 2.0459600353969853,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084934003,
+              "perimeter_m": 2.202828061044851,
+              "contours": 1,
+              "circularity": 0.7130816764926011,
+              "centroid_y_m": 0.9277786601753276,
+              "rise_velocity_m_s": 0.2400417151417501
+            },
+            "plic_donor": {
+              "area_m2": 0.1963495408493625,
+              "perimeter_m": 2.192841761136063,
+              "contours": 1,
+              "circularity": 0.716329082487513,
+              "centroid_y_m": 0.9278058037991357,
+              "rise_velocity_m_s": 0.24072270855731828
+            }
+          }
+        },
+        {
+          "time_s": 2.0528094215425616,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084933934,
+              "perimeter_m": 2.205983831375306,
+              "contours": 1,
+              "circularity": 0.7120615774484181,
+              "centroid_y_m": 0.9294230323450967,
+              "rise_velocity_m_s": 0.23958593294559835
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936257,
+              "perimeter_m": 2.191333494341892,
+              "contours": 1,
+              "circularity": 0.7168221226256777,
+              "centroid_y_m": 0.929463162410577,
+              "rise_velocity_m_s": 0.2410463634161839
+            }
+          }
+        },
+        {
+          "time_s": 2.0594336105610904,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.1963495408493392,
+              "perimeter_m": 2.2067248207607135,
+              "contours": 1,
+              "circularity": 0.7118224764668719,
+              "centroid_y_m": 0.9310060552659212,
+              "rise_velocity_m_s": 0.23916229401349343
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936257,
+              "perimeter_m": 2.184535568521337,
+              "contours": 1,
+              "circularity": 0.7190527585953362,
+              "centroid_y_m": 0.9310589876446324,
+              "rise_velocity_m_s": 0.24043825418894557
+            }
+          }
+        },
+        {
+          "time_s": 2.0661485805196955,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.1963495408493368,
+              "perimeter_m": 2.2043967377934663,
+              "contours": 1,
+              "circularity": 0.7125742385044148,
+              "centroid_y_m": 0.9326060186211307,
+              "rise_velocity_m_s": 0.23918275026789682
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936285,
+              "perimeter_m": 2.1789873590205384,
+              "contours": 1,
+              "circularity": 0.720883634451637,
+              "centroid_y_m": 0.9326768271860226,
+              "rise_velocity_m_s": 0.23999025147173297
+            }
+          }
+        },
+        {
+          "time_s": 2.072814980097342,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.1963495408493298,
+              "perimeter_m": 2.1979133989345447,
+              "contours": 1,
+              "circularity": 0.7146761685679804,
+              "centroid_y_m": 0.9341929203091186,
+              "rise_velocity_m_s": 0.2389098945165243
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936282,
+              "perimeter_m": 2.1755666895612453,
+              "contours": 1,
+              "circularity": 0.7220170883898245,
+              "centroid_y_m": 0.9342719768920756,
+              "rise_velocity_m_s": 0.23956501565078672
+            }
+          }
+        },
+        {
+          "time_s": 2.079469017335472,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084932968,
+              "perimeter_m": 2.1900947389682877,
+              "contours": 1,
+              "circularity": 0.7172275695866652,
+              "centroid_y_m": 0.9357786739438316,
+              "rise_velocity_m_s": 0.2384069121617918
+            },
+            "plic_donor": {
+              "area_m2": 0.1963495408493628,
+              "perimeter_m": 2.174667854778233,
+              "contours": 1,
+              "circularity": 0.7223155128464825,
+              "centroid_y_m": 0.9358701344294036,
+              "rise_velocity_m_s": 0.2391293284618715
+            }
+          }
+        },
+        {
+          "time_s": 2.086248460053526,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084932937,
+              "perimeter_m": 2.1817018161326627,
+              "contours": 1,
+              "circularity": 0.719986716415352,
+              "centroid_y_m": 0.9373911334504392,
+              "rise_velocity_m_s": 0.23783688905136263
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936265,
+              "perimeter_m": 2.1763346732378874,
+              "contours": 1,
+              "circularity": 0.7217623034319045,
+              "centroid_y_m": 0.937491434148896,
+              "rise_velocity_m_s": 0.23866714874658176
+            }
+          }
+        },
+        {
+          "time_s": 2.093126161973207,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084932882,
+              "perimeter_m": 2.173966662909284,
+              "contours": 1,
+              "circularity": 0.7225484887117196,
+              "centroid_y_m": 0.9390259019097521,
+              "rise_velocity_m_s": 0.2372957502429894
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936276,
+              "perimeter_m": 2.175085736263267,
+              "contours": 1,
+              "circularity": 0.7221767402573662,
+              "centroid_y_m": 0.9391392632067486,
+              "rise_velocity_m_s": 0.23819623204671936
+            }
+          }
+        },
+        {
+          "time_s": 2.1000643584004965,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084932493,
+              "perimeter_m": 2.1671444715181165,
+              "contours": 1,
+              "circularity": 0.7248230782207068,
+              "centroid_y_m": 0.9406716674779071,
+              "rise_velocity_m_s": 0.23688795287902578
+            },
+            "plic_donor": {
+              "area_m2": 0.1963495408493628,
+              "perimeter_m": 2.1589928864585968,
+              "contours": 1,
+              "circularity": 0.7275597509593845,
+              "centroid_y_m": 0.9407926271745738,
+              "rise_velocity_m_s": 0.2377999595567083
+            }
+          }
+        }
+      ],
+      "methods": {
+        "moments": {
+          "area_m2": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE"
+            ],
+            "within_reference_fraction": 0.0,
+            "outside_rms": 1.540849339336052e-06,
+            "peak_distance": 1.5408493625468367e-06,
+            "peak_time_s": 2.0,
+            "terminal_distance": 1.5408493249657873e-06
+          },
+          "circularity": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE",
+              "MooNMD"
+            ],
+            "within_reference_fraction": 0.0,
+            "outside_rms": 0.03340229784946903,
+            "peak_distance": 0.04964213232830361,
+            "peak_time_s": 2.1,
+            "terminal_distance": 0.04964213232830361
+          },
+          "centroid_y_m": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE",
+              "MooNMD"
+            ],
+            "within_reference_fraction": 0.0,
+            "outside_rms": 0.00032031233007615245,
+            "peak_distance": 0.0003423431559356205,
+            "peak_time_s": 2.05244,
+            "terminal_distance": 0.00029740142992640273
+          },
+          "rise_velocity_m_s": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE",
+              "MooNMD"
+            ],
+            "within_reference_fraction": 0.31684404626588475,
+            "outside_rms": 0.0006587331739176369,
+            "peak_distance": 0.0017728794003337711,
+            "peak_time_s": 2.0942777029590514,
+            "terminal_distance": 0.0011279344108208744
+          }
+        },
+        "plic_donor": {
+          "area_m2": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE"
+            ],
+            "within_reference_fraction": 0.0,
+            "outside_rms": 1.5408493626318237e-06,
+            "peak_distance": 1.540849362852148e-06,
+            "peak_time_s": 2.06582,
+            "terminal_distance": 1.5408493627966369e-06
+          },
+          "circularity": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE",
+              "MooNMD"
+            ],
+            "within_reference_fraction": 0.0,
+            "outside_rms": 0.03637468590273893,
+            "peak_distance": 0.05234997149068388,
+            "peak_time_s": 2.1,
+            "terminal_distance": 0.05234997149068388
+          },
+          "centroid_y_m": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE",
+              "MooNMD"
+            ],
+            "within_reference_fraction": 0.0,
+            "outside_rms": 0.0003676104421687874,
+            "peak_distance": 0.00042339244036515566,
+            "peak_time_s": 2.09512,
+            "terminal_distance": 0.00041829064417686634
+          },
+          "rise_velocity_m_s": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE",
+              "MooNMD"
+            ],
+            "within_reference_fraction": 0.774841766837761,
+            "outside_rms": 0.0002558802416248015,
+            "peak_distance": 0.0008704847991135578,
+            "peak_time_s": 2.0942777029590514,
+            "terminal_distance": 0.00021603463735492268
+          }
+        }
+      }
+    },
+    "64": {
+      "observations": [
+        {
+          "time_s": 2.0,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.1963495408493658,
+              "perimeter_m": 2.2256668873212906,
+              "contours": 1,
+              "circularity": 0.7057643422486503,
+              "centroid_y_m": 0.9153377916967546,
+              "rise_velocity_m_s": 0.23802334895736912
+            },
+            "plic_donor": {
+              "area_m2": 0.1963495408493658,
+              "perimeter_m": 2.2256668873212906,
+              "contours": 1,
+              "circularity": 0.7057643422486503,
+              "centroid_y_m": 0.9153377916967546,
+              "rise_velocity_m_s": 0.23802334895736912
+            }
+          }
+        },
+        {
+          "time_s": 2.0031112655485366,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.1963495408493631,
+              "perimeter_m": 2.2246314465259864,
+              "contours": 1,
+              "circularity": 0.7060928358483275,
+              "centroid_y_m": 0.916079268854194,
+              "rise_velocity_m_s": 0.23811491820380887
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936582,
+              "perimeter_m": 2.224663298900924,
+              "contours": 1,
+              "circularity": 0.7060827261235217,
+              "centroid_y_m": 0.916078009257792,
+              "rise_velocity_m_s": 0.23811276092919223
+            }
+          }
+        },
+        {
+          "time_s": 2.006222531097073,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.1963495408493624,
+              "perimeter_m": 2.2240492385628396,
+              "contours": 1,
+              "circularity": 0.7062776756731933,
+              "centroid_y_m": 0.9168200037823176,
+              "rise_velocity_m_s": 0.23818349523140941
+            },
+            "plic_donor": {
+              "area_m2": 0.1963495408493658,
+              "perimeter_m": 2.2239427656141153,
+              "contours": 1,
+              "circularity": 0.7063114892532564,
+              "centroid_y_m": 0.9168192403234279,
+              "rise_velocity_m_s": 0.23819981653122163
+            }
+          }
+        },
+        {
+          "time_s": 2.0093337966456097,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084936201,
+              "perimeter_m": 2.2247224838672617,
+              "contours": 1,
+              "circularity": 0.7060639419908061,
+              "centroid_y_m": 0.9175604104557576,
+              "rise_velocity_m_s": 0.2382190563812665
+            },
+            "plic_donor": {
+              "area_m2": 0.1963495408493658,
+              "perimeter_m": 2.2245663514702563,
+              "contours": 1,
+              "circularity": 0.7061134974718752,
+              "centroid_y_m": 0.9175591635491644,
+              "rise_velocity_m_s": 0.23827964419300415
+            }
+          }
+        },
+        {
+          "time_s": 2.0124450621941463,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084936118,
+              "perimeter_m": 2.225352860268169,
+              "contours": 1,
+              "circularity": 0.7058639350370719,
+              "centroid_y_m": 0.9183006168406593,
+              "rise_velocity_m_s": 0.2382038957824528
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936582,
+              "perimeter_m": 2.2251009756431053,
+              "contours": 1,
+              "circularity": 0.7059438398479492,
+              "centroid_y_m": 0.9183003467453275,
+              "rise_velocity_m_s": 0.23833676918324062
+            }
+          }
+        },
+        {
+          "time_s": 2.015556327742683,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084936054,
+              "perimeter_m": 2.2261362102218247,
+              "contours": 1,
+              "circularity": 0.7056155501995844,
+              "centroid_y_m": 0.9190412347647189,
+              "rise_velocity_m_s": 0.23811409055523783
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936582,
+              "perimeter_m": 2.2258274414794736,
+              "contours": 1,
+              "circularity": 0.7057134338099575,
+              "centroid_y_m": 0.9190411341486975,
+              "rise_velocity_m_s": 0.23836033188247535
+            }
+          }
+        },
+        {
+          "time_s": 2.0186675932912195,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084935918,
+              "perimeter_m": 2.2274845958013536,
+              "contours": 1,
+              "circularity": 0.705188412865221,
+              "centroid_y_m": 0.9197815897314277,
+              "rise_velocity_m_s": 0.23806380484857598
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936582,
+              "perimeter_m": 2.2264210895982517,
+              "contours": 1,
+              "circularity": 0.7055252639016077,
+              "centroid_y_m": 0.9197833952206916,
+              "rise_velocity_m_s": 0.23837951750242936
+            }
+          }
+        },
+        {
+          "time_s": 2.021778858839756,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084935863,
+              "perimeter_m": 2.2283243025071915,
+              "contours": 1,
+              "circularity": 0.704922674418399,
+              "centroid_y_m": 0.920521901018555,
+              "rise_velocity_m_s": 0.23801616407021944
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936573,
+              "perimeter_m": 2.226109765128708,
+              "contours": 1,
+              "circularity": 0.705623932566547,
+              "centroid_y_m": 0.9205245466061849,
+              "rise_velocity_m_s": 0.23838050464942792
+            }
+          }
+        },
+        {
+          "time_s": 2.0248901243882926,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084935746,
+              "perimeter_m": 2.2292611191613245,
+              "contours": 1,
+              "circularity": 0.7046264402556086,
+              "centroid_y_m": 0.9212622548031394,
+              "rise_velocity_m_s": 0.2379574607571239
+            },
+            "plic_donor": {
+              "area_m2": 0.1963495408493658,
+              "perimeter_m": 2.22549294902856,
+              "contours": 1,
+              "circularity": 0.7058195028119827,
+              "centroid_y_m": 0.9212670742682723,
+              "rise_velocity_m_s": 0.23841575827756595
+            }
+          }
+        },
+        {
+          "time_s": 2.028001389936829,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.1963495408493556,
+              "perimeter_m": 2.230143328300291,
+              "contours": 1,
+              "circularity": 0.7043477012717639,
+              "centroid_y_m": 0.9220022871462418,
+              "rise_velocity_m_s": 0.23789202767243467
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936582,
+              "perimeter_m": 2.2235083911199576,
+              "contours": 1,
+              "circularity": 0.7064494710558381,
+              "centroid_y_m": 0.9220083876110513,
+              "rise_velocity_m_s": 0.23847017792701558
+            }
+          }
+        },
+        {
+          "time_s": 2.031112655485366,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084935538,
+              "perimeter_m": 2.2315940903341502,
+              "contours": 1,
+              "circularity": 0.7038898039740126,
+              "centroid_y_m": 0.922742038659717,
+              "rise_velocity_m_s": 0.23782519875058125
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936587,
+              "perimeter_m": 2.220970836440007,
+              "contours": 1,
+              "circularity": 0.7072566199530744,
+              "centroid_y_m": 0.9227512090463493,
+              "rise_velocity_m_s": 0.23837614326560302
+            }
+          }
+        },
+        {
+          "time_s": 2.0342239210339024,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084935513,
+              "perimeter_m": 2.232964179376056,
+              "contours": 1,
+              "circularity": 0.7034579154036349,
+              "centroid_y_m": 0.9234815475173267,
+              "rise_velocity_m_s": 0.23776811215980523
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936582,
+              "perimeter_m": 2.220399221400157,
+              "contours": 1,
+              "circularity": 0.7074386946525708,
+              "centroid_y_m": 0.9234923713054369,
+              "rise_velocity_m_s": 0.23828523805566498
+            }
+          }
+        },
+        {
+          "time_s": 2.037335186582439,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084935424,
+              "perimeter_m": 2.2228353552112217,
+              "contours": 1,
+              "circularity": 0.7066633716763078,
+              "centroid_y_m": 0.9242207997499221,
+              "rise_velocity_m_s": 0.23772045925679874
+            },
+            "plic_donor": {
+              "area_m2": 0.1963495408493658,
+              "perimeter_m": 2.219996530456778,
+              "contours": 1,
+              "circularity": 0.7075670187969665,
+              "centroid_y_m": 0.9242345716415117,
+              "rise_velocity_m_s": 0.23826061202155083
+            }
+          }
+        },
+        {
+          "time_s": 2.0404464521309755,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.1963495408493537,
+              "perimeter_m": 2.222957390561631,
+              "contours": 1,
+              "circularity": 0.7066245774499531,
+              "centroid_y_m": 0.9249598433315402,
+              "rise_velocity_m_s": 0.23768262917493257
+            },
+            "plic_donor": {
+              "area_m2": 0.1963495408493658,
+              "perimeter_m": 2.2195338306778996,
+              "contours": 1,
+              "circularity": 0.7077145232407438,
+              "centroid_y_m": 0.924975214619272,
+              "rise_velocity_m_s": 0.23827094124604833
+            }
+          }
+        },
+        {
+          "time_s": 2.043557717679512,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084935338,
+              "perimeter_m": 2.223888849222051,
+              "contours": 1,
+              "circularity": 0.7063286132058035,
+              "centroid_y_m": 0.9256988202352194,
+              "rise_velocity_m_s": 0.23764774580781653
+            },
+            "plic_donor": {
+              "area_m2": 0.1963495408493658,
+              "perimeter_m": 2.2196516495778407,
+              "contours": 1,
+              "circularity": 0.707676957820685,
+              "centroid_y_m": 0.9257171701771933,
+              "rise_velocity_m_s": 0.23829397442859696
+            }
+          }
+        },
+        {
+          "time_s": 2.0466689832280487,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084935333,
+              "perimeter_m": 2.2258324289485154,
+              "contours": 1,
+              "circularity": 0.7057118525031585,
+              "centroid_y_m": 0.9264377242261445,
+              "rise_velocity_m_s": 0.23758845739140602
+            },
+            "plic_donor": {
+              "area_m2": 0.1963495408493658,
+              "perimeter_m": 2.2205784289945516,
+              "contours": 1,
+              "circularity": 0.7073816021468546,
+              "centroid_y_m": 0.9264577474221009,
+              "rise_velocity_m_s": 0.23831643658471563
+            }
+          }
+        },
+        {
+          "time_s": 2.0497802487765853,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084935305,
+              "perimeter_m": 2.2281646777925337,
+              "contours": 1,
+              "circularity": 0.7049731747615104,
+              "centroid_y_m": 0.9271768004345882,
+              "rise_velocity_m_s": 0.2375502443474925
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936582,
+              "perimeter_m": 2.221876888465048,
+              "contours": 1,
+              "circularity": 0.7069682100523913,
+              "centroid_y_m": 0.9272001385214323,
+              "rise_velocity_m_s": 0.2383814218665865
+            }
+          }
+        },
+        {
+          "time_s": 2.052891514325122,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084935238,
+              "perimeter_m": 2.2300044160481356,
+              "contours": 1,
+              "circularity": 0.704391576756838,
+              "centroid_y_m": 0.9279161223356617,
+              "rise_velocity_m_s": 0.23751094300408201
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936582,
+              "perimeter_m": 2.2225738217341995,
+              "contours": 1,
+              "circularity": 0.7067465257776104,
+              "centroid_y_m": 0.9279419442021524,
+              "rise_velocity_m_s": 0.2384264466514345
+            }
+          }
+        },
+        {
+          "time_s": 2.0560027798736584,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084935102,
+              "perimeter_m": 2.231423191586992,
+              "contours": 1,
+              "circularity": 0.7039437130155931,
+              "centroid_y_m": 0.9286553720197973,
+              "rise_velocity_m_s": 0.23747518951337215
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936587,
+              "perimeter_m": 2.222365343068745,
+              "contours": 1,
+              "circularity": 0.7068128252152653,
+              "centroid_y_m": 0.9286852423011885,
+              "rise_velocity_m_s": 0.23846320969484353
+            }
+          }
+        },
+        {
+          "time_s": 2.059114045422195,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084935055,
+              "perimeter_m": 2.232316558790517,
+              "contours": 1,
+              "circularity": 0.7036619965968974,
+              "centroid_y_m": 0.9293942784848802,
+              "rise_velocity_m_s": 0.23744894775575293
+            },
+            "plic_donor": {
+              "area_m2": 0.1963495408493659,
+              "perimeter_m": 2.2209305087150533,
+              "contours": 1,
+              "circularity": 0.7072694623406814,
+              "centroid_y_m": 0.9294270005362608,
+              "rise_velocity_m_s": 0.23848431475543777
+            }
+          }
+        },
+        {
+          "time_s": 2.0622253109707316,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084934986,
+              "perimeter_m": 2.2340614481118175,
+              "contours": 1,
+              "circularity": 0.7031124090711347,
+              "centroid_y_m": 0.9301326708625809,
+              "rise_velocity_m_s": 0.23744136221777562
+            },
+            "plic_donor": {
+              "area_m2": 0.1963495408493659,
+              "perimeter_m": 2.220265631013674,
+              "contours": 1,
+              "circularity": 0.7074812602840482,
+              "centroid_y_m": 0.9301699748574087,
+              "rise_velocity_m_s": 0.23858758299277077
+            }
+          }
+        },
+        {
+          "time_s": 2.065336576519268,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084934972,
+              "perimeter_m": 2.23645945713764,
+              "contours": 1,
+              "circularity": 0.7023585076767945,
+              "centroid_y_m": 0.9308710786310334,
+              "rise_velocity_m_s": 0.2374356261715406
+            },
+            "plic_donor": {
+              "area_m2": 0.1963495408493659,
+              "perimeter_m": 2.2209770825937376,
+              "contours": 1,
+              "circularity": 0.7072546309034756,
+              "centroid_y_m": 0.9309119366470886,
+              "rise_velocity_m_s": 0.2387101264059577
+            }
+          }
+        },
+        {
+          "time_s": 2.0684478420678047,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084934936,
+              "perimeter_m": 2.2388424325848835,
+              "contours": 1,
+              "circularity": 0.7016109324769512,
+              "centroid_y_m": 0.9316092321930844,
+              "rise_velocity_m_s": 0.23740029876134217
+            },
+            "plic_donor": {
+              "area_m2": 0.1963495408493659,
+              "perimeter_m": 2.221900862591328,
+              "contours": 1,
+              "circularity": 0.706960581923959,
+              "centroid_y_m": 0.9316554829530055,
+              "rise_velocity_m_s": 0.23867891094124627
+            }
+          }
+        },
+        {
+          "time_s": 2.0715591076163413,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084934858,
+              "perimeter_m": 2.2410486565334637,
+              "contours": 1,
+              "circularity": 0.7009202242063802,
+              "centroid_y_m": 0.9323474301432568,
+              "rise_velocity_m_s": 0.2373596298197475
+            },
+            "plic_donor": {
+              "area_m2": 0.1963495408493659,
+              "perimeter_m": 2.223426099132828,
+              "contours": 1,
+              "circularity": 0.7064756176998856,
+              "centroid_y_m": 0.932397441675295,
+              "rise_velocity_m_s": 0.2386175473286926
+            }
+          }
+        },
+        {
+          "time_s": 2.074670373164878,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084934853,
+              "perimeter_m": 2.2428378680789276,
+              "contours": 1,
+              "circularity": 0.7003610689613898,
+              "centroid_y_m": 0.9330850076201227,
+              "rise_velocity_m_s": 0.23730773088434132
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936593,
+              "perimeter_m": 2.2241216306687837,
+              "contours": 1,
+              "circularity": 0.70625468730439,
+              "centroid_y_m": 0.9331401644371585,
+              "rise_velocity_m_s": 0.2384035945219918
+            }
+          }
+        },
+        {
+          "time_s": 2.0777816387134145,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084934797,
+              "perimeter_m": 2.244806146639184,
+              "contours": 1,
+              "circularity": 0.6997469822267554,
+              "centroid_y_m": 0.9338225203434111,
+              "rise_velocity_m_s": 0.23726317991927803
+            },
+            "plic_donor": {
+              "area_m2": 0.1963495408493659,
+              "perimeter_m": 2.224827588903514,
+              "contours": 1,
+              "circularity": 0.7060305862033402,
+              "centroid_y_m": 0.9338807655854121,
+              "rise_velocity_m_s": 0.2381348694997298
+            }
+          }
+        },
+        {
+          "time_s": 2.080892904261951,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084934772,
+              "perimeter_m": 2.2475220457393608,
+              "contours": 1,
+              "circularity": 0.698901410009573,
+              "centroid_y_m": 0.9345595409659336,
+              "rise_velocity_m_s": 0.23722039337286185
+            },
+            "plic_donor": {
+              "area_m2": 0.196349540849366,
+              "perimeter_m": 2.2254731798514857,
+              "contours": 1,
+              "circularity": 0.705825772701398,
+              "centroid_y_m": 0.9346216439463078,
+              "rise_velocity_m_s": 0.23794077335466993
+            }
+          }
+        },
+        {
+          "time_s": 2.0840041698104876,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084934736,
+              "perimeter_m": 2.250511833559259,
+              "contours": 1,
+              "circularity": 0.6979729248126509,
+              "centroid_y_m": 0.9352966927942231,
+              "rise_velocity_m_s": 0.23717902767691576
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936596,
+              "perimeter_m": 2.22638361479963,
+              "contours": 1,
+              "circularity": 0.7055371394009655,
+              "centroid_y_m": 0.9353606693536383,
+              "rise_velocity_m_s": 0.23780798047645943
+            }
+          }
+        },
+        {
+          "time_s": 2.087115435359024,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084934658,
+              "perimeter_m": 2.253184739158461,
+              "contours": 1,
+              "circularity": 0.6971449342327382,
+              "centroid_y_m": 0.9360343116897671,
+              "rise_velocity_m_s": 0.23713403009084918
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936596,
+              "perimeter_m": 2.226246836189033,
+              "contours": 1,
+              "circularity": 0.7055804869705536,
+              "centroid_y_m": 0.9361013561458987,
+              "rise_velocity_m_s": 0.23770633601995916
+            }
+          }
+        },
+        {
+          "time_s": 2.090226700907561,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084934647,
+              "perimeter_m": 2.2559599705677638,
+              "contours": 1,
+              "circularity": 0.6962873221547045,
+              "centroid_y_m": 0.936772003963297,
+              "rise_velocity_m_s": 0.2370806692317348
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936596,
+              "perimeter_m": 2.2255153684591362,
+              "contours": 1,
+              "circularity": 0.7058123925167378,
+              "centroid_y_m": 0.9368406722440369,
+              "rise_velocity_m_s": 0.23761300433401372
+            }
+          }
+        },
+        {
+          "time_s": 2.0933379664560974,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084934617,
+              "perimeter_m": 2.2587767448474905,
+              "contours": 1,
+              "circularity": 0.6954190273022716,
+              "centroid_y_m": 0.9375097264211523,
+              "rise_velocity_m_s": 0.2370255721084909
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936598,
+              "perimeter_m": 2.2227102657282405,
+              "contours": 1,
+              "circularity": 0.7067031412122724,
+              "centroid_y_m": 0.937581273488187,
+              "rise_velocity_m_s": 0.23753917507571304
+            }
+          }
+        },
+        {
+          "time_s": 2.096449232004634,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084934514,
+              "perimeter_m": 2.2613953602295833,
+              "contours": 1,
+              "circularity": 0.6946137568069287,
+              "centroid_y_m": 0.9382473363501745,
+              "rise_velocity_m_s": 0.2369676426383044
+            },
+            "plic_donor": {
+              "area_m2": 0.19634954084936596,
+              "perimeter_m": 2.220362291874922,
+              "contours": 1,
+              "circularity": 0.7074504609193744,
+              "centroid_y_m": 0.9383203899656715,
+              "rise_velocity_m_s": 0.2374684298691969
+            }
+          }
+        },
+        {
+          "time_s": 2.0995604975531705,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.19634954084934503,
+              "perimeter_m": 2.270781453890383,
+              "contours": 2,
+              "circularity": 0.6917426263560875,
+              "centroid_y_m": 0.9389848068158054,
+              "rise_velocity_m_s": 0.23690732614888893
+            },
+            "plic_donor": {
+              "area_m2": 0.196349540849366,
+              "perimeter_m": 2.2181987611352323,
+              "contours": 1,
+              "circularity": 0.7081404761000806,
+              "centroid_y_m": 0.9390606998210735,
+              "rise_velocity_m_s": 0.2373981857522695
+            }
+          }
+        },
+        {
+          "time_s": 2.102671763101707,
+          "bubble": {
+            "moments": {
+              "area_m2": 0.1963495408493444,
+              "perimeter_m": 2.2713030054268253,
+              "contours": 3,
+              "circularity": 0.6915837838640294,
+              "centroid_y_m": 0.9397220017996368,
+              "rise_velocity_m_s": 0.23683174616918515
+            },
+            "plic_donor": {
+              "area_m2": 0.196349540849366,
+              "perimeter_m": 2.2168917573690945,
+              "contours": 1,
+              "circularity": 0.7085579715714498,
+              "centroid_y_m": 0.9397994220195757,
+              "rise_velocity_m_s": 0.23733058076007418
+            }
+          }
+        }
+      ],
+      "methods": {
+        "moments": {
+          "area_m2": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE"
+            ],
+            "within_reference_fraction": 0.0,
+            "outside_rms": 1.5408493531291856e-06,
+            "peak_distance": 1.540849365794239e-06,
+            "peak_time_s": 2.0,
+            "terminal_distance": 1.5408493449498017e-06
+          },
+          "circularity": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE",
+              "MooNMD"
+            ],
+            "within_reference_fraction": 0.0,
+            "outside_rms": 0.01955105804591869,
+            "peak_distance": 0.022120753152713446,
+            "peak_time_s": 2.043557717679512,
+            "terminal_distance": 0.016560341104934095
+          },
+          "centroid_y_m": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE",
+              "MooNMD"
+            ],
+            "within_reference_fraction": 1.0,
+            "outside_rms": 0.0,
+            "peak_distance": 0.0,
+            "peak_time_s": 2.0,
+            "terminal_distance": 0.0
+          },
+          "rise_velocity_m_s": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE",
+              "MooNMD"
+            ],
+            "within_reference_fraction": 0.0,
+            "outside_rms": 0.0015670692658860518,
+            "peak_distance": 0.0020121049686066816,
+            "peak_time_s": 2.085251,
+            "terminal_distance": 0.0011230204023384982
+          }
+        },
+        "plic_donor": {
+          "area_m2": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE"
+            ],
+            "within_reference_fraction": 0.0,
+            "outside_rms": 1.540849365867828e-06,
+            "peak_distance": 1.5408493660162836e-06,
+            "peak_time_s": 2.08057,
+            "terminal_distance": 1.5408493660162836e-06
+          },
+          "circularity": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE",
+              "MooNMD"
+            ],
+            "within_reference_fraction": 0.0,
+            "outside_rms": 0.023863822407301474,
+            "peak_distance": 0.033039605289827634,
+            "peak_time_s": 2.1,
+            "terminal_distance": 0.033039605289827634
+          },
+          "centroid_y_m": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE",
+              "MooNMD"
+            ],
+            "within_reference_fraction": 1.0,
+            "outside_rms": 0.0,
+            "peak_distance": 0.0,
+            "peak_time_s": 2.0,
+            "terminal_distance": 0.0
+          },
+          "rise_velocity_m_s": {
+            "reference_groups": [
+              "TP2D",
+              "FreeLIFE",
+              "MooNMD"
+            ],
+            "within_reference_fraction": 0.0,
+            "outside_rms": 0.0008996801798008277,
+            "peak_distance": 0.0014831400443627296,
+            "peak_time_s": 2.0942777029590514,
+            "terminal_distance": 0.000631034239212791
+          }
+        }
+      }
+    }
+  },
+  "checkpoint_key_64": "coupled-1bd713a58f210fd4250adba37942d3695dd39f13f7feadc84378bd658e805dc4",
+  "reference_holdout": {
+    "TP2D": {
+      "area_m2": {
+        "reference_groups": [
+          "FreeLIFE"
+        ],
+        "within_reference_fraction": 0.0,
+        "outside_rms": 1.1174132050552608e-05,
+        "peak_distance": 1.7619999999995972e-05,
+        "peak_time_s": 2.059375,
+        "terminal_distance": 9.060000000005175e-06
+      },
+      "circularity": {
+        "reference_groups": [
+          "FreeLIFE",
+          "MooNMD"
+        ],
+        "within_reference_fraction": 0.7413483876811615,
+        "outside_rms": 0.0004658933798953424,
+        "peak_distance": 0.0012431519801979762,
+        "peak_time_s": 2.00557,
+        "terminal_distance": 0.0
+      },
+      "centroid_y_m": {
+        "reference_groups": [
+          "FreeLIFE",
+          "MooNMD"
+        ],
+        "within_reference_fraction": 0.0,
+        "outside_rms": 0.0011113036992305707,
+        "peak_distance": 0.001128299999999971,
+        "peak_time_s": 2.02646,
+        "terminal_distance": 0.0010932700059392841
+      },
+      "rise_velocity_m_s": {
+        "reference_groups": [
+          "FreeLIFE",
+          "MooNMD"
+        ],
+        "within_reference_fraction": 0.32367334254143704,
+        "outside_rms": 0.002104698253177875,
+        "peak_distance": 0.0039998777865769275,
+        "peak_time_s": 2.09844,
+        "terminal_distance": 0.003984584181350226
+      }
+    },
+    "FreeLIFE": {
+      "area_m2": {
+        "reference_groups": [
+          "TP2D"
+        ],
+        "within_reference_fraction": 0.0,
+        "outside_rms": 1.1174132050552608e-05,
+        "peak_distance": 1.7619999999995972e-05,
+        "peak_time_s": 2.059375,
+        "terminal_distance": 9.060000000005175e-06
+      },
+      "circularity": {
+        "reference_groups": [
+          "TP2D",
+          "MooNMD"
+        ],
+        "within_reference_fraction": 0.0,
+        "outside_rms": 0.019259773793895818,
+        "peak_distance": 0.020671491200000003,
+        "peak_time_s": 2.0585,
+        "terminal_distance": 0.01971901999999992
+      },
+      "centroid_y_m": {
+        "reference_groups": [
+          "TP2D",
+          "MooNMD"
+        ],
+        "within_reference_fraction": 0.0,
+        "outside_rms": 0.003508310989564081,
+        "peak_distance": 0.00368822999406071,
+        "peak_time_s": 2.1,
+        "terminal_distance": 0.00368822999406071
+      },
+      "rise_velocity_m_s": {
+        "reference_groups": [
+          "TP2D",
+          "MooNMD"
+        ],
+        "within_reference_fraction": 0.6191036870490757,
+        "outside_rms": 0.000570555638000616,
+        "peak_distance": 0.001415119999999992,
+        "peak_time_s": 2.0,
+        "terminal_distance": 0.0008367458186497867
+      }
+    },
+    "MooNMD": {
+      "circularity": {
+        "reference_groups": [
+          "TP2D",
+          "FreeLIFE"
+        ],
+        "within_reference_fraction": 0.2586516123188385,
+        "outside_rms": 0.003966425465900569,
+        "peak_distance": 0.008444846901603742,
+        "peak_time_s": 2.1,
+        "terminal_distance": 0.008444846901603742
+      },
+      "centroid_y_m": {
+        "reference_groups": [
+          "TP2D",
+          "FreeLIFE"
+        ],
+        "within_reference_fraction": 1.0,
+        "outside_rms": 0.0,
+        "peak_distance": 0.0,
+        "peak_time_s": 2.0,
+        "terminal_distance": 0.0
+      },
+      "rise_velocity_m_s": {
+        "reference_groups": [
+          "TP2D",
+          "FreeLIFE"
+        ],
+        "within_reference_fraction": 0.05722297040948727,
+        "outside_rms": 0.0028478831598394753,
+        "peak_distance": 0.0039878605148515045,
+        "peak_time_s": 2.02764,
+        "terminal_distance": 0.0
+      }
+    }
+  }
+}

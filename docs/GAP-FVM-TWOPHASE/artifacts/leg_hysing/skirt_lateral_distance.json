@@ -1,0 +1,727 @@
+{
+  "time_s": 3.0,
+  "bottom_m": 0.5625,
+  "top_m": 0.625,
+  "rows": [
+    {
+      "model": "rt0_capillary",
+      "cells": 16,
+      "strips_per_cell": 1,
+      "group": "TP2D",
+      "field_sha256": "6f64fd68d1a778db6776d7d004a97ab21ccfef7bfc68f44db5e5a3e07812db84",
+      "reference_sha256": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "gas_m2": 0.0016056190312490354,
+      "reference_m2": 0.0017568224871599499,
+      "gas_left_m2": 0.0006383855545335918,
+      "reference_left_m2": 0.00087936741189355,
+      "horizontal_w1_m": 0.06332053243951716,
+      "radial_w1_m": 0.00135998185735536,
+      "toward_wall_m": 0.0004250014967111928,
+      "toward_center_m": 0.0009349803606441673,
+      "reference_minus_solver_radius_m": -0.0005099788639329745
+    },
+    {
+      "model": "rt0_capillary",
+      "cells": 16,
+      "strips_per_cell": 1,
+      "group": "FreeLIFE",
+      "field_sha256": "6f64fd68d1a778db6776d7d004a97ab21ccfef7bfc68f44db5e5a3e07812db84",
+      "reference_sha256": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "gas_m2": 0.0016056190312490354,
+      "reference_m2": 0.0021791011023872976,
+      "gas_left_m2": 0.0006383855545335918,
+      "reference_left_m2": 0.0010362079196713494,
+      "horizontal_w1_m": 0.05535309480462248,
+      "radial_w1_m": 0.01184454328646505,
+      "toward_wall_m": 0.011844543286461706,
+      "toward_center_m": 3.3444977328002825e-15,
+      "reference_minus_solver_radius_m": 0.011844543286458361
+    },
+    {
+      "model": "rt0_capillary",
+      "cells": 16,
+      "strips_per_cell": 1,
+      "group": "MooNMD",
+      "field_sha256": "6f64fd68d1a778db6776d7d004a97ab21ccfef7bfc68f44db5e5a3e07812db84",
+      "reference_sha256": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      },
+      "gas_m2": 0.0016056190312490354,
+      "reference_m2": 0.0,
+      "gas_left_m2": 0.0006383855545335918,
+      "reference_left_m2": 0.0,
+      "horizontal_w1_m": null,
+      "radial_w1_m": null,
+      "toward_wall_m": null,
+      "toward_center_m": null,
+      "reference_minus_solver_radius_m": null
+    },
+    {
+      "model": "rt0_capillary",
+      "cells": 16,
+      "strips_per_cell": 4,
+      "group": "TP2D",
+      "field_sha256": "6f64fd68d1a778db6776d7d004a97ab21ccfef7bfc68f44db5e5a3e07812db84",
+      "reference_sha256": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "gas_m2": 0.0016056190312490359,
+      "reference_m2": 0.001756822487159949,
+      "gas_left_m2": 0.0006383855545335921,
+      "reference_left_m2": 0.0008793674118935496,
+      "horizontal_w1_m": 0.06309816593057677,
+      "radial_w1_m": 0.001720516168638395,
+      "toward_wall_m": 0.0014466316043174102,
+      "toward_center_m": 0.00027388456432098486,
+      "reference_minus_solver_radius_m": 0.0011727470399964255
+    },
+    {
+      "model": "rt0_capillary",
+      "cells": 16,
+      "strips_per_cell": 4,
+      "group": "FreeLIFE",
+      "field_sha256": "6f64fd68d1a778db6776d7d004a97ab21ccfef7bfc68f44db5e5a3e07812db84",
+      "reference_sha256": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "gas_m2": 0.0016056190312490359,
+      "reference_m2": 0.0021791011023872993,
+      "gas_left_m2": 0.0006383855545335921,
+      "reference_left_m2": 0.0010362079196713503,
+      "horizontal_w1_m": 0.05715292156827904,
+      "radial_w1_m": 0.013356026783926665,
+      "toward_wall_m": 0.013356026783922725,
+      "toward_center_m": 3.939274456136136e-15,
+      "reference_minus_solver_radius_m": 0.013356026783918786
+    },
+    {
+      "model": "rt0_capillary",
+      "cells": 16,
+      "strips_per_cell": 4,
+      "group": "MooNMD",
+      "field_sha256": "6f64fd68d1a778db6776d7d004a97ab21ccfef7bfc68f44db5e5a3e07812db84",
+      "reference_sha256": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      },
+      "gas_m2": 0.0016056190312490359,
+      "reference_m2": 0.0,
+      "gas_left_m2": 0.0006383855545335921,
+      "reference_left_m2": 0.0,
+      "horizontal_w1_m": null,
+      "radial_w1_m": null,
+      "toward_wall_m": null,
+      "toward_center_m": null,
+      "reference_minus_solver_radius_m": null
+    },
+    {
+      "model": "rt0_capillary",
+      "cells": 16,
+      "strips_per_cell": 16,
+      "group": "TP2D",
+      "field_sha256": "6f64fd68d1a778db6776d7d004a97ab21ccfef7bfc68f44db5e5a3e07812db84",
+      "reference_sha256": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "gas_m2": 0.0016056190312490357,
+      "reference_m2": 0.0017568224871599492,
+      "gas_left_m2": 0.0006383855545335919,
+      "reference_left_m2": 0.0008793674118935497,
+      "horizontal_w1_m": 0.06304702238952899,
+      "radial_w1_m": 0.0018877050662376251,
+      "toward_wall_m": 0.001589873785333858,
+      "toward_center_m": 0.00029783128090376707,
+      "reference_minus_solver_radius_m": 0.0012920425044300908
+    },
+    {
+      "model": "rt0_capillary",
+      "cells": 16,
+      "strips_per_cell": 16,
+      "group": "FreeLIFE",
+      "field_sha256": "6f64fd68d1a778db6776d7d004a97ab21ccfef7bfc68f44db5e5a3e07812db84",
+      "reference_sha256": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "gas_m2": 0.0016056190312490357,
+      "reference_m2": 0.0021791011023872993,
+      "gas_left_m2": 0.0006383855545335919,
+      "reference_left_m2": 0.0010362079196713505,
+      "horizontal_w1_m": 0.057383754520772726,
+      "radial_w1_m": 0.013490440990628324,
+      "toward_wall_m": 0.013490440990624304,
+      "toward_center_m": 4.019470533187988e-15,
+      "reference_minus_solver_radius_m": 0.013490440990620285
+    },
+    {
+      "model": "rt0_capillary",
+      "cells": 16,
+      "strips_per_cell": 16,
+      "group": "MooNMD",
+      "field_sha256": "6f64fd68d1a778db6776d7d004a97ab21ccfef7bfc68f44db5e5a3e07812db84",
+      "reference_sha256": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      },
+      "gas_m2": 0.0016056190312490357,
+      "reference_m2": 0.0,
+      "gas_left_m2": 0.0006383855545335919,
+      "reference_left_m2": 0.0,
+      "horizontal_w1_m": null,
+      "radial_w1_m": null,
+      "toward_wall_m": null,
+      "toward_center_m": null,
+      "reference_minus_solver_radius_m": null
+    },
+    {
+      "model": "rt0_subcells2",
+      "cells": 16,
+      "strips_per_cell": 1,
+      "group": "TP2D",
+      "field_sha256": "cbfc36af8ba1f8f5f6e873bee14555f69917eabf87e929d56eed5052be4a49aa",
+      "reference_sha256": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "gas_m2": 1.83772268236293e-16,
+      "reference_m2": 0.0017568224871599499,
+      "gas_left_m2": 8.391724815037804e-17,
+      "reference_left_m2": 0.00087936741189355,
+      "horizontal_w1_m": null,
+      "radial_w1_m": null,
+      "toward_wall_m": null,
+      "toward_center_m": null,
+      "reference_minus_solver_radius_m": null
+    },
+    {
+      "model": "rt0_subcells2",
+      "cells": 16,
+      "strips_per_cell": 1,
+      "group": "FreeLIFE",
+      "field_sha256": "cbfc36af8ba1f8f5f6e873bee14555f69917eabf87e929d56eed5052be4a49aa",
+      "reference_sha256": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "gas_m2": 1.83772268236293e-16,
+      "reference_m2": 0.0021791011023872976,
+      "gas_left_m2": 8.391724815037804e-17,
+      "reference_left_m2": 0.0010362079196713494,
+      "horizontal_w1_m": null,
+      "radial_w1_m": null,
+      "toward_wall_m": null,
+      "toward_center_m": null,
+      "reference_minus_solver_radius_m": null
+    },
+    {
+      "model": "rt0_subcells2",
+      "cells": 16,
+      "strips_per_cell": 1,
+      "group": "MooNMD",
+      "field_sha256": "cbfc36af8ba1f8f5f6e873bee14555f69917eabf87e929d56eed5052be4a49aa",
+      "reference_sha256": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      },
+      "gas_m2": 1.83772268236293e-16,
+      "reference_m2": 0.0,
+      "gas_left_m2": 8.391724815037804e-17,
+      "reference_left_m2": 0.0,
+      "horizontal_w1_m": null,
+      "radial_w1_m": null,
+      "toward_wall_m": null,
+      "toward_center_m": null,
+      "reference_minus_solver_radius_m": null
+    },
+    {
+      "model": "rt0_subcells2",
+      "cells": 16,
+      "strips_per_cell": 4,
+      "group": "TP2D",
+      "field_sha256": "cbfc36af8ba1f8f5f6e873bee14555f69917eabf87e929d56eed5052be4a49aa",
+      "reference_sha256": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "gas_m2": 1.83772268236293e-16,
+      "reference_m2": 0.001756822487159949,
+      "gas_left_m2": 8.391724815037804e-17,
+      "reference_left_m2": 0.0008793674118935496,
+      "horizontal_w1_m": null,
+      "radial_w1_m": null,
+      "toward_wall_m": null,
+      "toward_center_m": null,
+      "reference_minus_solver_radius_m": null
+    },
+    {
+      "model": "rt0_subcells2",
+      "cells": 16,
+      "strips_per_cell": 4,
+      "group": "FreeLIFE",
+      "field_sha256": "cbfc36af8ba1f8f5f6e873bee14555f69917eabf87e929d56eed5052be4a49aa",
+      "reference_sha256": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "gas_m2": 1.83772268236293e-16,
+      "reference_m2": 0.0021791011023872993,
+      "gas_left_m2": 8.391724815037804e-17,
+      "reference_left_m2": 0.0010362079196713503,
+      "horizontal_w1_m": null,
+      "radial_w1_m": null,
+      "toward_wall_m": null,
+      "toward_center_m": null,
+      "reference_minus_solver_radius_m": null
+    },
+    {
+      "model": "rt0_subcells2",
+      "cells": 16,
+      "strips_per_cell": 4,
+      "group": "MooNMD",
+      "field_sha256": "cbfc36af8ba1f8f5f6e873bee14555f69917eabf87e929d56eed5052be4a49aa",
+      "reference_sha256": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      },
+      "gas_m2": 1.83772268236293e-16,
+      "reference_m2": 0.0,
+      "gas_left_m2": 8.391724815037804e-17,
+      "reference_left_m2": 0.0,
+      "horizontal_w1_m": null,
+      "radial_w1_m": null,
+      "toward_wall_m": null,
+      "toward_center_m": null,
+      "reference_minus_solver_radius_m": null
+    },
+    {
+      "model": "rt0_subcells2",
+      "cells": 16,
+      "strips_per_cell": 16,
+      "group": "TP2D",
+      "field_sha256": "cbfc36af8ba1f8f5f6e873bee14555f69917eabf87e929d56eed5052be4a49aa",
+      "reference_sha256": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "gas_m2": 1.83772268236293e-16,
+      "reference_m2": 0.0017568224871599492,
+      "gas_left_m2": 8.391724815037804e-17,
+      "reference_left_m2": 0.0008793674118935497,
+      "horizontal_w1_m": null,
+      "radial_w1_m": null,
+      "toward_wall_m": null,
+      "toward_center_m": null,
+      "reference_minus_solver_radius_m": null
+    },
+    {
+      "model": "rt0_subcells2",
+      "cells": 16,
+      "strips_per_cell": 16,
+      "group": "FreeLIFE",
+      "field_sha256": "cbfc36af8ba1f8f5f6e873bee14555f69917eabf87e929d56eed5052be4a49aa",
+      "reference_sha256": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "gas_m2": 1.83772268236293e-16,
+      "reference_m2": 0.0021791011023872993,
+      "gas_left_m2": 8.391724815037804e-17,
+      "reference_left_m2": 0.0010362079196713505,
+      "horizontal_w1_m": null,
+      "radial_w1_m": null,
+      "toward_wall_m": null,
+      "toward_center_m": null,
+      "reference_minus_solver_radius_m": null
+    },
+    {
+      "model": "rt0_subcells2",
+      "cells": 16,
+      "strips_per_cell": 16,
+      "group": "MooNMD",
+      "field_sha256": "cbfc36af8ba1f8f5f6e873bee14555f69917eabf87e929d56eed5052be4a49aa",
+      "reference_sha256": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      },
+      "gas_m2": 1.83772268236293e-16,
+      "reference_m2": 0.0,
+      "gas_left_m2": 8.391724815037804e-17,
+      "reference_left_m2": 0.0,
+      "horizontal_w1_m": null,
+      "radial_w1_m": null,
+      "toward_wall_m": null,
+      "toward_center_m": null,
+      "reference_minus_solver_radius_m": null
+    },
+    {
+      "model": "rt0_capillary",
+      "cells": 24,
+      "strips_per_cell": 1,
+      "group": "TP2D",
+      "field_sha256": "62d25342ee4baf2f137d65bd88043fe863943ab9bb9c5ec4751dbec38754656b",
+      "reference_sha256": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "gas_m2": 0.001076750948230661,
+      "reference_m2": 0.0017568224871599499,
+      "gas_left_m2": 0.0005384560577858146,
+      "reference_left_m2": 0.0008793674118935506,
+      "horizontal_w1_m": 0.03140682667021978,
+      "radial_w1_m": 0.031191566770494034,
+      "toward_wall_m": 0.031191566770485513,
+      "toward_center_m": 8.520100063891529e-15,
+      "reference_minus_solver_radius_m": 0.03119156677047699
+    },
+    {
+      "model": "rt0_capillary",
+      "cells": 24,
+      "strips_per_cell": 1,
+      "group": "FreeLIFE",
+      "field_sha256": "62d25342ee4baf2f137d65bd88043fe863943ab9bb9c5ec4751dbec38754656b",
+      "reference_sha256": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "gas_m2": 0.001076750948230661,
+      "reference_m2": 0.002179101102387298,
+      "gas_left_m2": 0.0005384560577858146,
+      "reference_left_m2": 0.0010362079196713499,
+      "horizontal_w1_m": 0.056470902616838056,
+      "radial_w1_m": 0.04493118762976743,
+      "toward_wall_m": 0.04493118762975893,
+      "toward_center_m": 8.500042323700547e-15,
+      "reference_minus_solver_radius_m": 0.04493118762975043
+    },
+    {
+      "model": "rt0_capillary",
+      "cells": 24,
+      "strips_per_cell": 1,
+      "group": "MooNMD",
+      "field_sha256": "62d25342ee4baf2f137d65bd88043fe863943ab9bb9c5ec4751dbec38754656b",
+      "reference_sha256": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      },
+      "gas_m2": 0.001076750948230661,
+      "reference_m2": 0.0,
+      "gas_left_m2": 0.0005384560577858146,
+      "reference_left_m2": 0.0,
+      "horizontal_w1_m": null,
+      "radial_w1_m": null,
+      "toward_wall_m": null,
+      "toward_center_m": null,
+      "reference_minus_solver_radius_m": null
+    },
+    {
+      "model": "rt0_capillary",
+      "cells": 24,
+      "strips_per_cell": 4,
+      "group": "TP2D",
+      "field_sha256": "62d25342ee4baf2f137d65bd88043fe863943ab9bb9c5ec4751dbec38754656b",
+      "reference_sha256": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "gas_m2": 0.001076750948230661,
+      "reference_m2": 0.0017568224871599527,
+      "gas_left_m2": 0.0005384560577858146,
+      "reference_left_m2": 0.0008793674118935501,
+      "horizontal_w1_m": 0.03274213294258235,
+      "radial_w1_m": 0.03251228531585534,
+      "toward_wall_m": 0.03251228531584523,
+      "toward_center_m": 1.0112277389988838e-14,
+      "reference_minus_solver_radius_m": 0.03251228531583512
+    },
+    {
+      "model": "rt0_capillary",
+      "cells": 24,
+      "strips_per_cell": 4,
+      "group": "FreeLIFE",
+      "field_sha256": "62d25342ee4baf2f137d65bd88043fe863943ab9bb9c5ec4751dbec38754656b",
+      "reference_sha256": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "gas_m2": 0.001076750948230661,
+      "reference_m2": 0.0021791011023873036,
+      "gas_left_m2": 0.0005384560577858146,
+      "reference_left_m2": 0.0010362079196713494,
+      "horizontal_w1_m": 0.056830622536367226,
+      "radial_w1_m": 0.04473793239196246,
+      "toward_wall_m": 0.04473793239195335,
+      "toward_center_m": 9.104518811615771e-15,
+      "reference_minus_solver_radius_m": 0.04473793239194425
+    },
+    {
+      "model": "rt0_capillary",
+      "cells": 24,
+      "strips_per_cell": 4,
+      "group": "MooNMD",
+      "field_sha256": "62d25342ee4baf2f137d65bd88043fe863943ab9bb9c5ec4751dbec38754656b",
+      "reference_sha256": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      },
+      "gas_m2": 0.001076750948230661,
+      "reference_m2": 0.0,
+      "gas_left_m2": 0.0005384560577858146,
+      "reference_left_m2": 0.0,
+      "horizontal_w1_m": null,
+      "radial_w1_m": null,
+      "toward_wall_m": null,
+      "toward_center_m": null,
+      "reference_minus_solver_radius_m": null
+    },
+    {
+      "model": "rt0_capillary",
+      "cells": 24,
+      "strips_per_cell": 16,
+      "group": "TP2D",
+      "field_sha256": "62d25342ee4baf2f137d65bd88043fe863943ab9bb9c5ec4751dbec38754656b",
+      "reference_sha256": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "gas_m2": 0.001076750948230661,
+      "reference_m2": 0.0017568224871599635,
+      "gas_left_m2": 0.0005384560577858145,
+      "reference_left_m2": 0.0008793674118935522,
+      "horizontal_w1_m": 0.032738483429299116,
+      "radial_w1_m": 0.032508385076462844,
+      "toward_wall_m": 0.03250838507645225,
+      "toward_center_m": 1.0594023883976875e-14,
+      "reference_minus_solver_radius_m": 0.03250838507644165
+    },
+    {
+      "model": "rt0_capillary",
+      "cells": 24,
+      "strips_per_cell": 16,
+      "group": "FreeLIFE",
+      "field_sha256": "62d25342ee4baf2f137d65bd88043fe863943ab9bb9c5ec4751dbec38754656b",
+      "reference_sha256": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "gas_m2": 0.001076750948230661,
+      "reference_m2": 0.002179101102387311,
+      "gas_left_m2": 0.0005384560577858145,
+      "reference_left_m2": 0.0010362079196713518,
+      "horizontal_w1_m": 0.05686438873658806,
+      "radial_w1_m": 0.04470849985856047,
+      "toward_wall_m": 0.04470849985855103,
+      "toward_center_m": 9.445252260406681e-15,
+      "reference_minus_solver_radius_m": 0.044708499858541584
+    },
+    {
+      "model": "rt0_capillary",
+      "cells": 24,
+      "strips_per_cell": 16,
+      "group": "MooNMD",
+      "field_sha256": "62d25342ee4baf2f137d65bd88043fe863943ab9bb9c5ec4751dbec38754656b",
+      "reference_sha256": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      },
+      "gas_m2": 0.001076750948230661,
+      "reference_m2": 0.0,
+      "gas_left_m2": 0.0005384560577858145,
+      "reference_left_m2": 0.0,
+      "horizontal_w1_m": null,
+      "radial_w1_m": null,
+      "toward_wall_m": null,
+      "toward_center_m": null,
+      "reference_minus_solver_radius_m": null
+    },
+    {
+      "model": "rt0_subcells2",
+      "cells": 24,
+      "strips_per_cell": 1,
+      "group": "TP2D",
+      "field_sha256": "ea69a1193c4ee5d54e69b3961c03760ac72a12f7eb8638c649486f4a4d06f9ab",
+      "reference_sha256": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "gas_m2": 0.0008820131395020823,
+      "reference_m2": 0.0017568224871599499,
+      "gas_left_m2": 0.0004604379058351795,
+      "reference_left_m2": 0.0008793674118935506,
+      "horizontal_w1_m": 0.03303040111674499,
+      "radial_w1_m": 0.021804340377346652,
+      "toward_wall_m": 0.019500133580390967,
+      "toward_center_m": 0.002304206796955685,
+      "reference_minus_solver_radius_m": 0.017195926783435282
+    },
+    {
+      "model": "rt0_subcells2",
+      "cells": 24,
+      "strips_per_cell": 1,
+      "group": "FreeLIFE",
+      "field_sha256": "ea69a1193c4ee5d54e69b3961c03760ac72a12f7eb8638c649486f4a4d06f9ab",
+      "reference_sha256": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "gas_m2": 0.0008820131395020823,
+      "reference_m2": 0.002179101102387298,
+      "gas_left_m2": 0.0004604379058351795,
+      "reference_left_m2": 0.0010362079196713499,
+      "horizontal_w1_m": 0.056268602481348406,
+      "radial_w1_m": 0.03245445026783835,
+      "toward_wall_m": 0.031694998955273536,
+      "toward_center_m": 0.0007594513125648167,
+      "reference_minus_solver_radius_m": 0.03093554764270872
+    },
+    {
+      "model": "rt0_subcells2",
+      "cells": 24,
+      "strips_per_cell": 1,
+      "group": "MooNMD",
+      "field_sha256": "ea69a1193c4ee5d54e69b3961c03760ac72a12f7eb8638c649486f4a4d06f9ab",
+      "reference_sha256": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      },
+      "gas_m2": 0.0008820131395020823,
+      "reference_m2": 0.0,
+      "gas_left_m2": 0.0004604379058351795,
+      "reference_left_m2": 0.0,
+      "horizontal_w1_m": null,
+      "radial_w1_m": null,
+      "toward_wall_m": null,
+      "toward_center_m": null,
+      "reference_minus_solver_radius_m": null
+    },
+    {
+      "model": "rt0_subcells2",
+      "cells": 24,
+      "strips_per_cell": 4,
+      "group": "TP2D",
+      "field_sha256": "ea69a1193c4ee5d54e69b3961c03760ac72a12f7eb8638c649486f4a4d06f9ab",
+      "reference_sha256": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "gas_m2": 0.0008820131395020823,
+      "reference_m2": 0.0017568224871599527,
+      "gas_left_m2": 0.0004604379058351795,
+      "reference_left_m2": 0.0008793674118935501,
+      "horizontal_w1_m": 0.034503561909276156,
+      "radial_w1_m": 0.022823315765887597,
+      "toward_wall_m": 0.020568564946672113,
+      "toward_center_m": 0.0022547508192154826,
+      "reference_minus_solver_radius_m": 0.01831381412745663
+    },
+    {
+      "model": "rt0_subcells2",
+      "cells": 24,
+      "strips_per_cell": 4,
+      "group": "FreeLIFE",
+      "field_sha256": "ea69a1193c4ee5d54e69b3961c03760ac72a12f7eb8638c649486f4a4d06f9ab",
+      "reference_sha256": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "gas_m2": 0.0008820131395020823,
+      "reference_m2": 0.0021791011023873036,
+      "gas_left_m2": 0.0004604379058351795,
+      "reference_left_m2": 0.0010362079196713494,
+      "horizontal_w1_m": 0.057974808355573074,
+      "radial_w1_m": 0.03309896907023975,
+      "toward_wall_m": 0.03181921513690275,
+      "toward_center_m": 0.0012797539333370027,
+      "reference_minus_solver_radius_m": 0.030539461203565748
+    },
+    {
+      "model": "rt0_subcells2",
+      "cells": 24,
+      "strips_per_cell": 4,
+      "group": "MooNMD",
+      "field_sha256": "ea69a1193c4ee5d54e69b3961c03760ac72a12f7eb8638c649486f4a4d06f9ab",
+      "reference_sha256": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      },
+      "gas_m2": 0.0008820131395020823,
+      "reference_m2": 0.0,
+      "gas_left_m2": 0.0004604379058351795,
+      "reference_left_m2": 0.0,
+      "horizontal_w1_m": null,
+      "radial_w1_m": null,
+      "toward_wall_m": null,
+      "toward_center_m": null,
+      "reference_minus_solver_radius_m": null
+    },
+    {
+      "model": "rt0_subcells2",
+      "cells": 24,
+      "strips_per_cell": 16,
+      "group": "TP2D",
+      "field_sha256": "ea69a1193c4ee5d54e69b3961c03760ac72a12f7eb8638c649486f4a4d06f9ab",
+      "reference_sha256": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "gas_m2": 0.0008820131395020823,
+      "reference_m2": 0.0017568224871599635,
+      "gas_left_m2": 0.00046043790583517944,
+      "reference_left_m2": 0.0008793674118935522,
+      "horizontal_w1_m": 0.03462484164988932,
+      "radial_w1_m": 0.02292695808980913,
+      "toward_wall_m": 0.020629601573844684,
+      "toward_center_m": 0.0022973565159644447,
+      "reference_minus_solver_radius_m": 0.01833224505788024
+    },
+    {
+      "model": "rt0_subcells2",
+      "cells": 24,
+      "strips_per_cell": 16,
+      "group": "FreeLIFE",
+      "field_sha256": "ea69a1193c4ee5d54e69b3961c03760ac72a12f7eb8638c649486f4a4d06f9ab",
+      "reference_sha256": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "gas_m2": 0.0008820131395020823,
+      "reference_m2": 0.002179101102387311,
+      "gas_left_m2": 0.00046043790583517944,
+      "reference_left_m2": 0.0010362079196713518,
+      "horizontal_w1_m": 0.058138136530834675,
+      "radial_w1_m": 0.033259244414093884,
+      "toward_wall_m": 0.03189580212703704,
+      "toward_center_m": 0.0013634422870568413,
+      "reference_minus_solver_radius_m": 0.0305323598399802
+    },
+    {
+      "model": "rt0_subcells2",
+      "cells": 24,
+      "strips_per_cell": 16,
+      "group": "MooNMD",
+      "field_sha256": "ea69a1193c4ee5d54e69b3961c03760ac72a12f7eb8638c649486f4a4d06f9ab",
+      "reference_sha256": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      },
+      "gas_m2": 0.0008820131395020823,
+      "reference_m2": 0.0,
+      "gas_left_m2": 0.00046043790583517944,
+      "reference_left_m2": 0.0,
+      "horizontal_w1_m": null,
+      "radial_w1_m": null,
+      "toward_wall_m": null,
+      "toward_center_m": null,
+      "reference_minus_solver_radius_m": null
+    }
+  ]
+}

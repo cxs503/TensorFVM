@@ -1,0 +1,117 @@
+{
+  "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "runs": [
+    {
+      "case": 2,
+      "cells_per_diameter": 8,
+      "mirrored_half": false,
+      "curvature": "height_parabola",
+      "pressure_link_width": null,
+      "interval_s": [
+        0.01,
+        3.0
+      ],
+      "fields": {
+        "circularity": {
+          "pooled_rms": 0.25496779539841363,
+          "reference_rms_floor": 0.032499507395383834,
+          "solver_to_mean_rms": 0.2528880359158667
+        },
+        "centroid_y_m": {
+          "pooled_rms": 0.013015945612833653,
+          "reference_rms_floor": 0.002445176939580144,
+          "solver_to_mean_rms": 0.012784207051295326
+        },
+        "rise_velocity_m_s": {
+          "pooled_rms": 0.021829945023507984,
+          "reference_rms_floor": 0.0022408506571284506,
+          "solver_to_mean_rms": 0.021714628434809286
+        }
+      }
+    },
+    {
+      "case": 2,
+      "cells_per_diameter": 8,
+      "mirrored_half": false,
+      "curvature": "height_circular",
+      "pressure_link_width": null,
+      "interval_s": [
+        0.01,
+        3.0
+      ],
+      "fields": {
+        "circularity": {
+          "pooled_rms": 0.25500744081512694,
+          "reference_rms_floor": 0.032499507395383834,
+          "solver_to_mean_rms": 0.25292800732646803
+        },
+        "centroid_y_m": {
+          "pooled_rms": 0.01335816464183169,
+          "reference_rms_floor": 0.002445176939580144,
+          "solver_to_mean_rms": 0.013132466346137265
+        },
+        "rise_velocity_m_s": {
+          "pooled_rms": 0.0222305944800705,
+          "reference_rms_floor": 0.0022408506571284506,
+          "solver_to_mean_rms": 0.022117366915385468
+        }
+      }
+    },
+    {
+      "case": 2,
+      "cells_per_diameter": 16,
+      "mirrored_half": false,
+      "curvature": "height_parabola",
+      "pressure_link_width": null,
+      "interval_s": [
+        0.01,
+        3.0
+      ],
+      "fields": {
+        "circularity": {
+          "pooled_rms": 0.16395399046848594,
+          "reference_rms_floor": 0.032499507395383834,
+          "solver_to_mean_rms": 0.16070063164031986
+        },
+        "centroid_y_m": {
+          "pooled_rms": 0.0036937286964864903,
+          "reference_rms_floor": 0.002445176939580144,
+          "solver_to_mean_rms": 0.002768526939979683
+        },
+        "rise_velocity_m_s": {
+          "pooled_rms": 0.004693934151404375,
+          "reference_rms_floor": 0.002240850657128451,
+          "solver_to_mean_rms": 0.00412451283792005
+        }
+      }
+    },
+    {
+      "case": 2,
+      "cells_per_diameter": 16,
+      "mirrored_half": false,
+      "curvature": "height_circular",
+      "pressure_link_width": null,
+      "interval_s": [
+        0.01,
+        3.0
+      ],
+      "fields": {
+        "circularity": {
+          "pooled_rms": 0.16395162689830184,
+          "reference_rms_floor": 0.032499507395383834,
+          "solver_to_mean_rms": 0.16069822021932093
+        },
+        "centroid_y_m": {
+          "pooled_rms": 0.0036507973362231608,
+          "reference_rms_floor": 0.002445176939580144,
+          "solver_to_mean_rms": 0.002710983386950132
+        },
+        "rise_velocity_m_s": {
+          "pooled_rms": 0.004680456423159734,
+          "reference_rms_floor": 0.0022408506571284506,
+          "solver_to_mean_rms": 0.004109167879454939
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+[
+  {
+    "units": {
+      "length_m": 1.0,
+      "velocity_m_s": 1.0,
+      "density_kg_m3": 1.0
+    },
+    "reference_sha256": "99b77bc5ee041dd0bfc41ab6e00a5a0652e0477a1b02f72c6dc79a2bd5e668db",
+    "accepted_steps": 22,
+    "samples": [
+      {
+        "time_s": 0.05,
+        "load": {
+          "force_x_N_per_m": 4.440892098500626e-14,
+          "force_y_N_per_m": -1648.3567611351582,
+          "moment_about_centre_N": -1.1741533671264886e-13
+        },
+        "gauss_reference": {
+          "force_x_N_per_m": 1.4725845683414853e-13,
+          "force_y_N_per_m": -1648.3567611351584,
+          "moment_about_centre_N": -2.5474705551330117e-13
+        },
+        "residual": {
+          "force_x_N_per_m": -1.0284953584914227e-13,
+          "force_y_N_per_m": 2.2737367544323206e-13,
+          "moment_about_centre_N": 1.373317188006523e-13
+        }
+      },
+      {
+        "time_s": 0.1,
+        "load": {
+          "force_x_N_per_m": 5.275779813018744e-13,
+          "force_y_N_per_m": -1652.860978616748,
+          "moment_about_centre_N": -1.651826823471462e-13
+        },
+        "gauss_reference": {
+          "force_x_N_per_m": 4.896114028634168e-13,
+          "force_y_N_per_m": -1652.860978616748,
+          "moment_about_centre_N": -2.3918858979197556e-13
+        },
+        "residual": {
+          "force_x_N_per_m": 3.796657843845756e-14,
+          "force_y_N_per_m": 0.0,
+          "moment_about_centre_N": 7.400590744482937e-14
+        }
+      }
+    ]
+  },
+  {
+    "units": {
+      "length_m": 0.5,
+      "velocity_m_s": 0.7,
+      "density_kg_m3": 1000.0
+    },
+    "reference_sha256": "99b77bc5ee041dd0bfc41ab6e00a5a0652e0477a1b02f72c6dc79a2bd5e668db",
+    "accepted_steps": 22,
+    "samples": [
+      {
+        "time_s": 0.05,
+        "load": {
+          "force_x_N_per_m": 4.796163466380676e-14,
+          "force_y_N_per_m": -1648.3567611351584,
+          "moment_about_centre_N": -8.502457996920992e-14
+        },
+        "gauss_reference": {
+          "force_x_N_per_m": 6.680136932869678e-14,
+          "force_y_N_per_m": -1648.3567611351586,
+          "moment_about_centre_N": -1.557109484182553e-13
+        },
+        "residual": {
+          "force_x_N_per_m": -1.883973466489002e-14,
+          "force_y_N_per_m": 2.2737367544323206e-13,
+          "moment_about_centre_N": 7.068636844904537e-14
+        }
+      },
+      {
+        "time_s": 0.1,
+        "load": {
+          "force_x_N_per_m": 1.8829382497642655e-13,
+          "force_y_N_per_m": -1652.86097861675,
+          "moment_about_centre_N": -1.4980609345608778e-13
+        },
+        "gauss_reference": {
+          "force_x_N_per_m": 3.294802470518582e-13,
+          "force_y_N_per_m": -1652.8609786167494,
+          "moment_about_centre_N": -4.7048572354717116e-14
+        },
+        "residual": {
+          "force_x_N_per_m": -1.4118642207543164e-13,
+          "force_y_N_per_m": -4.547473508864641e-13,
+          "moment_about_centre_N": -1.0275752110137067e-13
+        }
+      }
+    ]
+  }
+]

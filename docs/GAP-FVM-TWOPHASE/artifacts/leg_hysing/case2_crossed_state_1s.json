@@ -1,0 +1,58 @@
+{
+  "duration_s": 1.0,
+  "common_step_s": 0.0001,
+  "prior_raw_max_Pa": 2.2364804408425698e-07,
+  "next_pressure": {
+    "phase_only": {
+      "offset_Pa": 3.883313423911103e-14,
+      "rms_Pa": 4.573031508288888e-09,
+      "mean_free_rms_Pa": 4.573031508124007e-09,
+      "mean_free_max_Pa": 9.671706966172009e-08,
+      "x_jump_max_Pa": 6.695438514725538e-08,
+      "y_jump_max_Pa": 1.0411861239845166e-07,
+      "gradient_component_max_Pa_m": 4.99769339512568e-06
+    },
+    "velocity_only": {
+      "offset_Pa": 6.5749874680578714e-15,
+      "rms_Pa": 1.1217900462756396e-08,
+      "mean_free_rms_Pa": 1.1217900462754469e-08,
+      "mean_free_max_Pa": 1.7132459309257246e-07,
+      "x_jump_max_Pa": 1.7524746454000706e-07,
+      "y_jump_max_Pa": 1.2678799521381734e-07,
+      "gradient_component_max_Pa_m": 8.411878297920339e-06
+    },
+    "interaction": {
+      "offset_Pa": -8.860813317647221e-14,
+      "rms_Pa": 1.0028965303912738e-09,
+      "mean_free_rms_Pa": 1.002896526476911e-09,
+      "mean_free_max_Pa": 4.674486785304231e-09,
+      "x_jump_max_Pa": 7.285052561201155e-10,
+      "y_jump_max_Pa": 3.863192432618234e-09,
+      "gradient_component_max_Pa_m": 1.8543323676567525e-07
+    },
+    "unit_on_same_state": {
+      "offset_Pa": 6.666470038034038e-14,
+      "rms_Pa": 3.152122617814697e-10,
+      "mean_free_rms_Pa": 3.1521225473196236e-10,
+      "mean_free_max_Pa": 1.6623759633028108e-09,
+      "x_jump_max_Pa": 3.851710062008351e-10,
+      "y_jump_max_Pa": 1.9687149688252248e-09,
+      "gradient_component_max_Pa_m": 9.449831850361079e-08
+    },
+    "total": {
+      "offset_Pa": 2.346468891103706e-14,
+      "rms_Pa": 1.248771439016324e-08,
+      "mean_free_rms_Pa": 1.2487714390141196e-08,
+      "mean_free_max_Pa": 2.2513921253421205e-07,
+      "x_jump_max_Pa": 2.2480045913653157e-07,
+      "y_jump_max_Pa": 1.744743372000812e-07,
+      "gradient_component_max_Pa_m": 1.0790422038553515e-05
+    }
+  },
+  "centered_covariance_share": {
+    "phase_only": 0.17285395521430752,
+    "velocity_only": 0.8272715439722996,
+    "interaction": -0.010753402048783658,
+    "unit_on_same_state": 0.010627902862176544
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "case": 1,
+  "cells": 8,
+  "end_s": 3.0,
+  "accepted_steps": 151,
+  "unit_scales": {
+    "length_m": 0.5,
+    "velocity_m_s": 0.7,
+    "density_kg_m3": 1000.0
+  },
+  "max_stable_step_difference_s": 3.469446951953614e-18,
+  "maxima": {
+    "material_increment_m_s": {
+      "max_abs": 1.6145727775584984e-09,
+      "step": 105,
+      "start_s": 2.070858349105899,
+      "end_s": 2.090770448616533
+    },
+    "predictor_m_s": {
+      "max_abs": 1.6145727636807106e-09,
+      "step": 105,
+      "start_s": 2.070858349105899,
+      "end_s": 2.090770448616533
+    },
+    "fraction": {
+      "max_abs": 3.3306690738754696e-16,
+      "step": 10,
+      "start_s": 0.17920889559570247,
+      "end_s": 0.19912099510633607
+    },
+    "velocity_m_s": {
+      "max_abs": 9.08840135094291e-10,
+      "step": 105,
+      "start_s": 2.070858349105899,
+      "end_s": 2.090770448616533
+    },
+    "pressure_Pa": {
+      "max_abs": 2.177875160214171e-07,
+      "step": 105,
+      "start_s": 2.070858349105899,
+      "end_s": 2.090770448616533
+    },
+    "capillary_force_N_m3": {
+      "max_abs": 1.2187229003757238e-10,
+      "step": 146,
+      "start_s": 2.8872544290418793,
+      "end_s": 2.907166528552513
+    }
+  },
+  "face_curvature": "height_circular_resolved_extension"
+}

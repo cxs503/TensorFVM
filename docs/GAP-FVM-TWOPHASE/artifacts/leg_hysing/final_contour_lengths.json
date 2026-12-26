@@ -1,0 +1,653 @@
+{
+  "case1_zkr": {
+    "source_commit": "c3da3d47",
+    "command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/compare_hysing_trajectory.py --shape --cases 1 --cpd 16 32 --mass-momentum --conservative-stress --harmonic-vertex",
+    "result": {
+      "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/rising-bubble.py#L94-L128",
+      "curvature": "divergence",
+      "conservative_stress": true,
+      "harmonic_vertex": true,
+      "exact_disc": false,
+      "reconstruction": "youngs",
+      "mass_momentum": true,
+      "volume_flux_control": false,
+      "runs": [
+        {
+          "case": 1,
+          "cells_per_diameter": 16,
+          "steps": 427,
+          "errors": {
+            "H": {
+              "centroid_y_m": {
+                "samples": 11,
+                "max_abs": 0.010399757808914112,
+                "worst_time_s": 2.74912,
+                "worst_signed": 0.010399757808914112,
+                "rms": 0.004567133954480189
+              },
+              "rise_velocity_m_s": {
+                "samples": 11,
+                "max_abs": 0.009098724441180733,
+                "worst_time_s": 2.49706,
+                "worst_signed": 0.009098724441180733,
+                "rms": 0.006231154828420876
+              }
+            },
+            "ZKR": {
+              "centroid_y_m": {
+                "samples": 33,
+                "max_abs": 0.010885713358436577,
+                "worst_time_s": 2.979,
+                "worst_signed": 0.010885713358436577,
+                "rms": 0.004585869399966344
+              },
+              "rise_velocity_m_s": {
+                "samples": 44,
+                "max_abs": 0.009893622247532208,
+                "worst_time_s": 2.441,
+                "worst_signed": 0.009893622247532208,
+                "rms": 0.005396516288920957
+              }
+            }
+          },
+          "final_contour": {
+            "bounds_m": {
+              "x_min": 0.16382989137351373,
+              "x_max": 0.8361701086264867,
+              "y_min": 0.9266119053130693,
+              "y_max": 1.297241898670897
+            },
+            "closed_loop_areas_m2": [
+              0.19512732954390288
+            ],
+            "contour_length_m": 1.7083578839311966,
+            "gas_area_m2": 0.1970214843750009,
+            "circularity": 0.9210492837080619,
+            "open_traces": 0,
+            "shape_error": {
+              "ZKR": {
+                "length_m": -0.09428006058998628,
+                "circularity": 0.049661697770980284
+              }
+            },
+            "signed_error_m": {
+              "ZKR": {
+                "x_min": 0.006108372386171956,
+                "x_max": -0.009146347069715954,
+                "y_min": 0.013289814250674548,
+                "y_max": 0.011575794117777205
+              }
+            }
+          }
+        },
+        {
+          "case": 1,
+          "cells_per_diameter": 32,
+          "steps": 1341,
+          "errors": {
+            "H": {
+              "centroid_y_m": {
+                "samples": 11,
+                "max_abs": 0.0030543983720987544,
+                "worst_time_s": 2.74912,
+                "worst_signed": 0.0030543983720987544,
+                "rms": 0.0016696901274414703
+              },
+              "rise_velocity_m_s": {
+                "samples": 11,
+                "max_abs": 0.00271228266794582,
+                "worst_time_s": 1.99275,
+                "worst_signed": 0.00271228266794582,
+                "rms": 0.0019248224409834033
+              }
+            },
+            "ZKR": {
+              "centroid_y_m": {
+                "samples": 33,
+                "max_abs": 0.0022461679485505925,
+                "worst_time_s": 2.908,
+                "worst_signed": 0.0022461679485505925,
+                "rms": 0.0011913063363810587
+              },
+              "rise_velocity_m_s": {
+                "samples": 44,
+                "max_abs": 0.003467070048931175,
+                "worst_time_s": 0.001,
+                "worst_signed": -0.003467070048931175,
+                "rms": 0.0016413615963068787
+              }
+            }
+          },
+          "final_contour": {
+            "bounds_m": {
+              "x_min": 0.15783584455318517,
+              "x_max": 0.8421641554468154,
+              "y_min": 0.9196649928265952,
+              "y_max": 1.2840039819327558
+            },
+            "closed_loop_areas_m2": [
+              0.1963219469116777
+            ],
+            "contour_length_m": 1.7118747717577367,
+            "gas_area_m2": 0.1967163085937345,
+            "circularity": 0.9184449349058519,
+            "open_traces": 0,
+            "shape_error": {
+              "ZKR": {
+                "length_m": -0.09076317276344614,
+                "circularity": 0.04705734896877023
+              }
+            },
+            "signed_error_m": {
+              "ZKR": {
+                "x_min": 0.00011432556584339837,
+                "x_max": -0.0031523002493871743,
+                "y_min": 0.0063429017642004926,
+                "y_max": -0.001662122620363915
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "component_upwind_16": {
+    "source_commit": "43b2c684",
+    "command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/compare_hysing_trajectory.py --shape --cases 1 2 --cpd 16",
+    "result": {
+      "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/rising-bubble.py#L102-L128",
+      "curvature": "divergence",
+      "conservative_stress": false,
+      "harmonic_vertex": false,
+      "exact_disc": false,
+      "reconstruction": "youngs",
+      "mass_momentum": false,
+      "volume_flux_control": false,
+      "runs": [
+        {
+          "case": 1,
+          "cells_per_diameter": 16,
+          "steps": 427,
+          "errors": {
+            "H": {
+              "centroid_y_m": {
+                "samples": 11,
+                "max_abs": 0.004209311520879999,
+                "worst_time_s": 1.75014,
+                "worst_signed": 0.004209311520879999,
+                "rms": 0.0029605631812789465
+              },
+              "rise_velocity_m_s": {
+                "samples": 11,
+                "max_abs": 0.0036569606220421547,
+                "worst_time_s": 2.74796,
+                "worst_signed": 0.0036569606220421547,
+                "rms": 0.0023529335563845346
+              }
+            }
+          },
+          "final_contour": {
+            "bounds_m": {
+              "x_min": 0.15910719160639916,
+              "x_max": 0.8408928083936011,
+              "y_min": 0.9104041577988349,
+              "y_max": 1.282699469285365
+            },
+            "closed_loop_areas_m2": [
+              0.19702518932705926
+            ],
+            "contour_length_m": 1.7042194038406282,
+            "gas_area_m2": 0.19702148437500736,
+            "circularity": 0.9232859347604405,
+            "open_traces": 0,
+            "shape_error": {
+              "ZKR": {
+                "length_m": -0.09841854068055467,
+                "circularity": 0.051898348823358864
+              }
+            },
+            "signed_error_m": {
+              "ZKR": {
+                "x_min": 0.0013856726190573931,
+                "x_max": -0.004423647302601474,
+                "y_min": -0.0029179332635598243,
+                "y_max": -0.002966635267754647
+              }
+            }
+          }
+        },
+        {
+          "case": 2,
+          "cells_per_diameter": 16,
+          "steps": 1353,
+          "errors": {
+            "TP2D": {
+              "centroid_y_m": {
+                "samples": 13,
+                "max_abs": 0.02838729955887387,
+                "worst_time_s": 3.0,
+                "worst_signed": 0.02838729955887387,
+                "rms": 0.015455195788069597
+              },
+              "rise_velocity_m_s": {
+                "samples": 13,
+                "max_abs": 0.016795787073473095,
+                "worst_time_s": 0.498,
+                "worst_signed": 0.016795787073473095,
+                "rms": 0.007761181829332075
+              }
+            },
+            "FreeLIFE": {
+              "centroid_y_m": {
+                "samples": 13,
+                "max_abs": 0.04138729955887377,
+                "worst_time_s": 3.0,
+                "worst_signed": 0.04138729955887377,
+                "rms": 0.020840591184337186
+              },
+              "rise_velocity_m_s": {
+                "samples": 13,
+                "max_abs": 0.02171503989260526,
+                "worst_time_s": 2.747,
+                "worst_signed": 0.02171503989260526,
+                "rms": 0.011369741378317538
+              }
+            },
+            "MooNMD": {
+              "centroid_y_m": {
+                "samples": 13,
+                "max_abs": 0.02838729955887387,
+                "worst_time_s": 3.0,
+                "worst_signed": 0.02838729955887387,
+                "rms": 0.015455195788069597
+              },
+              "rise_velocity_m_s": {
+                "samples": 13,
+                "max_abs": 0.018613059666807763,
+                "worst_time_s": 0.487,
+                "worst_signed": 0.018613059666807763,
+                "rms": 0.009539131299004331
+              }
+            }
+          },
+          "final_contour": {
+            "bounds_m": {
+              "x_min": 0.17154628651856393,
+              "x_max": 0.8284537134814414,
+              "y_min": 0.760544545105838,
+              "y_max": 1.3960382912169973
+            },
+            "closed_loop_areas_m2": [
+              0.18859373889491238,
+              0.0008570917134441184,
+              0.0008570917134439957,
+              2.264067395584745e-05,
+              2.2640673955481206e-05
+            ],
+            "contour_length_m": 2.1523381462451923,
+            "gas_area_m2": 0.19702148437500472,
+            "circularity": 0.7310569707909711,
+            "open_traces": 0,
+            "shape_error": {
+              "TP2D": {
+                "length_m": -0.11023762120415359,
+                "circularity": 0.036805600563625473
+              },
+              "FreeLIFE": {
+                "length_m": -1.2377012113188526,
+                "circularity": 0.26770060199541473
+              },
+              "MooNMD": {
+                "length_m": -0.9209192214772735,
+                "circularity": 0.21993924166990342
+              }
+            },
+            "signed_error_m": {
+              "TP2D": {
+                "x_min": 0.0019462865185639333,
+                "x_max": -0.0022162865185586522,
+                "y_min": 0.16675454510583798,
+                "y_max": 0.03589829121699739
+              },
+              "FreeLIFE": {
+                "x_min": 0.005923443298851944,
+                "x_max": -0.0065437577591596074,
+                "y_min": 0.19832560763185902,
+                "y_max": 0.04327272258143733
+              },
+              "MooNMD": {
+                "x_min": 0.010414608518563934,
+                "x_max": -0.00968710551855867,
+                "y_min": 0.10753290310583807,
+                "y_max": 0.036294474216997274
+              }
+            }
+          },
+          "final_skirt": {
+            "cut_m": 0.8125,
+            "total_gas_m2": 0.1970214843750047,
+            "gas_below_cut_m2": 0.0034768214658781505,
+            "gas_below_cut_in_gas_majority_cells_m2": 0.001030227183556201,
+            "peak_gas_fraction_below_cut": 0.527476317980896
+          }
+        }
+      ]
+    }
+  },
+  "harmonic_full_stress_16": {
+    "source_commit": "43b2c684",
+    "command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/compare_hysing_trajectory.py --shape --cases 1 2 --cpd 16 --mass-momentum --conservative-stress --harmonic-vertex",
+    "result": {
+      "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/rising-bubble.py#L102-L128",
+      "curvature": "divergence",
+      "conservative_stress": true,
+      "harmonic_vertex": true,
+      "exact_disc": false,
+      "reconstruction": "youngs",
+      "mass_momentum": true,
+      "volume_flux_control": false,
+      "runs": [
+        {
+          "case": 1,
+          "cells_per_diameter": 16,
+          "steps": 427,
+          "errors": {
+            "H": {
+              "centroid_y_m": {
+                "samples": 11,
+                "max_abs": 0.010399757808914112,
+                "worst_time_s": 2.74912,
+                "worst_signed": 0.010399757808914112,
+                "rms": 0.004567133954480189
+              },
+              "rise_velocity_m_s": {
+                "samples": 11,
+                "max_abs": 0.009098724441180733,
+                "worst_time_s": 2.49706,
+                "worst_signed": 0.009098724441180733,
+                "rms": 0.006231154828420876
+              }
+            }
+          },
+          "final_contour": {
+            "bounds_m": {
+              "x_min": 0.16382989137351373,
+              "x_max": 0.8361701086264867,
+              "y_min": 0.9266119053130693,
+              "y_max": 1.297241898670897
+            },
+            "closed_loop_areas_m2": [
+              0.19512732954390288
+            ],
+            "contour_length_m": 1.7083578839311966,
+            "gas_area_m2": 0.1970214843750009,
+            "circularity": 0.9210492837080619,
+            "open_traces": 0,
+            "shape_error": {
+              "ZKR": {
+                "length_m": -0.09428006058998628,
+                "circularity": 0.049661697770980284
+              }
+            },
+            "signed_error_m": {
+              "ZKR": {
+                "x_min": 0.006108372386171956,
+                "x_max": -0.009146347069715954,
+                "y_min": 0.013289814250674548,
+                "y_max": 0.011575794117777205
+              }
+            }
+          }
+        },
+        {
+          "case": 2,
+          "cells_per_diameter": 16,
+          "steps": 2997,
+          "errors": {
+            "TP2D": {
+              "centroid_y_m": {
+                "samples": 13,
+                "max_abs": 0.009393736778549266,
+                "worst_time_s": 3.0,
+                "worst_signed": 0.009393736778549266,
+                "rms": 0.004960081169576895
+              },
+              "rise_velocity_m_s": {
+                "samples": 13,
+                "max_abs": 0.0077379324306112995,
+                "worst_time_s": 2.245,
+                "worst_signed": -0.0077379324306112995,
+                "rms": 0.00373093724566005
+              }
+            },
+            "FreeLIFE": {
+              "centroid_y_m": {
+                "samples": 13,
+                "max_abs": 0.022393736778549167,
+                "worst_time_s": 3.0,
+                "worst_signed": 0.022393736778549167,
+                "rms": 0.010223986351284962
+              },
+              "rise_velocity_m_s": {
+                "samples": 13,
+                "max_abs": 0.016548383256788785,
+                "worst_time_s": 2.999,
+                "worst_signed": 0.016548383256788785,
+                "rms": 0.005962323962653137
+              }
+            },
+            "MooNMD": {
+              "centroid_y_m": {
+                "samples": 13,
+                "max_abs": 0.009393736778549266,
+                "worst_time_s": 3.0,
+                "worst_signed": 0.009393736778549266,
+                "rms": 0.004960081169576895
+              },
+              "rise_velocity_m_s": {
+                "samples": 13,
+                "max_abs": 0.008629136769232854,
+                "worst_time_s": 1.728,
+                "worst_signed": 0.008629136769232854,
+                "rms": 0.004592778011437852
+              }
+            }
+          },
+          "final_contour": {
+            "bounds_m": {
+              "x_min": 0.1779601554424241,
+              "x_max": 0.8220398445575725,
+              "y_min": 0.7113494583891115,
+              "y_max": 1.3803353557836557
+            },
+            "closed_loop_areas_m2": [
+              0.18155602964001794,
+              0.0021088238828505306,
+              0.0021088238828478466,
+              0.000852985606756717,
+              0.0008529856067559705
+            ],
+            "contour_length_m": 2.3505248333671105,
+            "gas_area_m2": 0.19702148437500783,
+            "circularity": 0.6694172224753205,
+            "open_traces": 0,
+            "shape_error": {
+              "TP2D": {
+                "length_m": 0.08794906591776464,
+                "circularity": -0.024834147752025082
+              },
+              "FreeLIFE": {
+                "length_m": -1.0395145241969344,
+                "circularity": 0.20606085367976418
+              },
+              "MooNMD": {
+                "length_m": -0.7227325343553552,
+                "circularity": 0.15829949335425286
+              }
+            },
+            "signed_error_m": {
+              "TP2D": {
+                "x_min": 0.008360155442424105,
+                "x_max": -0.008630155442427512,
+                "y_min": 0.11755945838911142,
+                "y_max": 0.020195355783655833
+              },
+              "FreeLIFE": {
+                "x_min": 0.012337312222712116,
+                "x_max": -0.012957626683028467,
+                "y_min": 0.14913052091513246,
+                "y_max": 0.02756978714809577
+              },
+              "MooNMD": {
+                "x_min": 0.016828477442424106,
+                "x_max": -0.01610097444242753,
+                "y_min": 0.05833781638911151,
+                "y_max": 0.020591538783655716
+              }
+            }
+          },
+          "final_skirt": {
+            "cut_m": 0.8125,
+            "total_gas_m2": 0.1970214843750078,
+            "gas_below_cut_m2": 0.007485856498148698,
+            "gas_below_cut_in_gas_majority_cells_m2": 0.004646903429696895,
+            "peak_gas_fraction_below_cut": 0.9989602336953156
+          }
+        }
+      ]
+    }
+  },
+  "mass_transport_32": {
+    "source_commit": "43b2c684",
+    "command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/compare_hysing_trajectory.py --shape --cases 2 --cpd 32 --mass-momentum",
+    "result": {
+      "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/rising-bubble.py#L102-L128",
+      "curvature": "divergence",
+      "conservative_stress": false,
+      "harmonic_vertex": false,
+      "exact_disc": false,
+      "reconstruction": "youngs",
+      "mass_momentum": true,
+      "volume_flux_control": false,
+      "runs": [
+        {
+          "case": 2,
+          "cells_per_diameter": 32,
+          "steps": 5192,
+          "errors": {
+            "TP2D": {
+              "centroid_y_m": {
+                "samples": 13,
+                "max_abs": 0.011071362239657767,
+                "worst_time_s": 0.988,
+                "worst_signed": 0.011071362239657767,
+                "rms": 0.007352945271144056
+              },
+              "rise_velocity_m_s": {
+                "samples": 13,
+                "max_abs": 0.02319111842281149,
+                "worst_time_s": 0.498,
+                "worst_signed": 0.02319111842281149,
+                "rms": 0.013045035521608348
+              }
+            },
+            "FreeLIFE": {
+              "centroid_y_m": {
+                "samples": 13,
+                "max_abs": 0.014200840825325911,
+                "worst_time_s": 2.247,
+                "worst_signed": 0.014200840825325911,
+                "rms": 0.01107115183412283
+              },
+              "rise_velocity_m_s": {
+                "samples": 13,
+                "max_abs": 0.023759001763073523,
+                "worst_time_s": 0.496,
+                "worst_signed": 0.023759001763073523,
+                "rms": 0.010774345716587731
+              }
+            },
+            "MooNMD": {
+              "centroid_y_m": {
+                "samples": 13,
+                "max_abs": 0.011071362239657767,
+                "worst_time_s": 0.988,
+                "worst_signed": 0.011071362239657767,
+                "rms": 0.007352945271144056
+              },
+              "rise_velocity_m_s": {
+                "samples": 13,
+                "max_abs": 0.024759837474159857,
+                "worst_time_s": 0.487,
+                "worst_signed": 0.024759837474159857,
+                "rms": 0.01257624164011807
+              }
+            }
+          },
+          "final_contour": {
+            "bounds_m": {
+              "x_min": 0.10908093272839514,
+              "x_max": 0.8909190672715976,
+              "y_min": 0.48467108164855943,
+              "y_max": 1.3761244422307966
+            },
+            "closed_loop_areas_m2": [
+              0.1855518316901028,
+              0.004287960116868474,
+              0.004287960116867837,
+              0.0003322080102010678,
+              0.000332208010200484,
+              5.454048024723456e-05,
+              5.454048024663525e-05
+            ],
+            "contour_length_m": 2.7505289753105813,
+            "gas_area_m2": 0.19671630859376077,
+            "circularity": 0.5716219416072774,
+            "open_traces": 0,
+            "shape_error": {
+              "TP2D": {
+                "length_m": 0.4879532078612354,
+                "circularity": -0.1226294286200682
+              },
+              "FreeLIFE": {
+                "length_m": -0.6395103822534636,
+                "circularity": 0.10826557281172106
+              },
+              "MooNMD": {
+                "length_m": -0.32272839241188445,
+                "circularity": 0.06050421248620974
+              }
+            },
+            "signed_error_m": {
+              "TP2D": {
+                "x_min": -0.06051906727160486,
+                "x_max": 0.06024906727159762,
+                "y_min": -0.10911891835144061,
+                "y_max": 0.015984442230796647
+              },
+              "FreeLIFE": {
+                "x_min": -0.05654191049131685,
+                "x_max": 0.05592159603099667,
+                "y_min": -0.07754785582541956,
+                "y_max": 0.023358873595236584
+              },
+              "MooNMD": {
+                "x_min": -0.05205074527160486,
+                "x_max": 0.052778248271597605,
+                "y_min": -0.16834056035144052,
+                "y_max": 0.01638062523079653
+              }
+            }
+          },
+          "final_skirt": {
+            "cut_m": 0.8125,
+            "total_gas_m2": 0.1967163085937608,
+            "gas_below_cut_m2": 0.009911962618787623,
+            "gas_below_cut_in_gas_majority_cells_m2": 0.008316407430815957,
+            "peak_gas_fraction_below_cut": 1.0
+          }
+        }
+      ]
+    }
+  }
+}

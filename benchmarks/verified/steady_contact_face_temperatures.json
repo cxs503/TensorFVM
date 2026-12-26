@@ -1,0 +1,28 @@
+{
+  "source_commit": "89f892bcd2e4f325e6f553bc1761d372e7e0a47b",
+  "command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q -rs tests/test_robin_conduction.py tests/test_harmonic_conduction.py tests/test_transient_conduction.py tests/test_cht_conjugate_anchors.py -o junit_family=legacy --junitxml=/tmp/fvm-contact-traces.xml",
+  "passed": 180,
+  "skipped": [
+    "test_cylinder_conduction_limit_is_exact",
+    "test_cylinder_drag_and_nusselt_re40"
+  ],
+  "reference": "Two 0.5 m layers with conductivities 2 and 0.5 W/(m K) and areal contact resistance 0.375 m\u00b2 K/W. For each side of each internal face the reference subtracts the analytic series flux times resistance from the first wall to that side. Fixed wall differences \u00b18 K, in x and y.",
+  "measurements": {
+    "test_steady_face_temperatures_at_resistive_and_perfect_contacts[-8.0-False]": {
+      "max_trace_error_k": 4.440892098500626e-16,
+      "max_jump_error_k": 4.440892098500626e-16
+    },
+    "test_steady_face_temperatures_at_resistive_and_perfect_contacts[-8.0-True]": {
+      "max_trace_error_k": 8.881784197001252e-16,
+      "max_jump_error_k": 4.440892098500626e-16
+    },
+    "test_steady_face_temperatures_at_resistive_and_perfect_contacts[8.0-False]": {
+      "max_trace_error_k": 3.552713678800501e-15,
+      "max_jump_error_k": 4.440892098500626e-16
+    },
+    "test_steady_face_temperatures_at_resistive_and_perfect_contacts[8.0-True]": {
+      "max_trace_error_k": 3.552713678800501e-15,
+      "max_jump_error_k": 2.220446049250313e-15
+    }
+  }
+}

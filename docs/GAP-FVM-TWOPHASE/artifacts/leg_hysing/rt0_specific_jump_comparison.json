@@ -1,0 +1,90 @@
+{
+  "trajectories": [
+    {
+      "cells": 8,
+      "refinement": 2,
+      "accepted_steps": 744,
+      "speed_rms_mm_s": 11.97647778358361,
+      "mean_skirt_error_cm2": 36.124141812024064,
+      "group_coverage": {
+        "TP2D": 9.394967963897816e-16,
+        "FreeLIFE": 0.02464417667276549,
+        "MooNMD": 0.015765019493962373
+      },
+      "group_skirt_error_cm2": {
+        "TP2D": 27.264406120154973,
+        "FreeLIFE": 54.56001816541545,
+        "MooNMD": 26.548001150501758
+      },
+      "model": "rt0_matched_specific_clock",
+      "solver_skirt_area_cm2": 5.211909945589035
+    },
+    {
+      "cells": 8,
+      "refinement": 2,
+      "accepted_steps": 752,
+      "speed_rms_mm_s": 13.314521187429724,
+      "mean_skirt_error_cm2": 42.929766906388934,
+      "group_coverage": {
+        "TP2D": 1.5730816285219318e-15,
+        "FreeLIFE": 0.04818433896264986,
+        "MooNMD": 0.03832205531799975
+      },
+      "group_skirt_error_cm2": {
+        "TP2D": 35.21592124411455,
+        "FreeLIFE": 60.06775871212788,
+        "MooNMD": 33.50562076292438
+      },
+      "model": "rt0_matched_specific_jump",
+      "solver_skirt_area_cm2": 13.163425069548634
+    },
+    {
+      "cells": 16,
+      "refinement": 2,
+      "accepted_steps": 2955,
+      "speed_rms_mm_s": 9.437304275435864,
+      "mean_skirt_error_cm2": 31.996570230110613,
+      "group_coverage": {
+        "TP2D": 2.2200918936553544e-15,
+        "FreeLIFE": 3.8986316157513124e-15,
+        "MooNMD": 4.7048038874904705e-15
+      },
+      "group_skirt_error_cm2": {
+        "TP2D": 22.05249617459265,
+        "FreeLIFE": 51.90649382860329,
+        "MooNMD": 22.030720687135904
+      },
+      "model": "rt0_matched_specific_clock",
+      "solver_skirt_area_cm2": 2.675810961694225e-11
+    },
+    {
+      "cells": 16,
+      "refinement": 2,
+      "accepted_steps": 2948,
+      "speed_rms_mm_s": 9.741081007168122,
+      "mean_skirt_error_cm2": 31.99657023011122,
+      "group_coverage": {
+        "TP2D": 2.9160444057138437e-15,
+        "FreeLIFE": 3.2258935789496548e-15,
+        "MooNMD": 1.7061390034362938e-15
+      },
+      "group_skirt_error_cm2": {
+        "TP2D": 22.052496174593166,
+        "FreeLIFE": 51.90649382860391,
+        "MooNMD": 22.03072068713659
+      },
+      "model": "rt0_matched_specific_jump",
+      "solver_skirt_area_cm2": 2.730599311477159e-11
+    }
+  ],
+  "wheel_samples": [
+    {
+      "samples": 78,
+      "max_abs_difference": 1.1102230246251565e-16
+    },
+    {
+      "samples": 78,
+      "max_abs_difference": 1.1102230246251565e-16
+    }
+  ]
+}

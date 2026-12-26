@@ -1,0 +1,53 @@
+{
+  "source_commit": "7d66d48581c584002a5486aaee0f63d35ed01210",
+  "command": "PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m pytest -q tests/test_robin_conduction.py tests/test_transient_conduction.py tests/test_harmonic_conduction.py -o junit_family=legacy --junitxml=/tmp/fvm_insulating_internal.xml",
+  "reference": "A three-layer slab is held at 300 K on one end and 300 +/- 1 K on the other. An infinite contact resistance disconnects the slab into two isothermal components, each pinned to its own wall. Both conductive fluxes vanish. The other interface has resistance 0.25 m\u00b2 K/W.",
+  "regression": {
+    "tests": 194,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "measurements": {
+    "test_three_layers_with_one_insulated_face[-1.0-0-x]": {
+      "field_error_K": 5.684341886080802e-14,
+      "jump_error_K": 5.684341886080802e-14,
+      "flux_error_W_m2": 7.275957614183426e-14
+    },
+    "test_three_layers_with_one_insulated_face[-1.0-0-y]": {
+      "field_error_K": 5.684341886080802e-14,
+      "jump_error_K": 1.8189894035458565e-14,
+      "flux_error_W_m2": 7.275957614183426e-14
+    },
+    "test_three_layers_with_one_insulated_face[-1.0-1-x]": {
+      "field_error_K": 5.684341886080802e-14,
+      "jump_error_K": 1.7490282726402467e-14,
+      "flux_error_W_m2": 6.996113090560987e-14
+    },
+    "test_three_layers_with_one_insulated_face[-1.0-1-y]": {
+      "field_error_K": 5.684341886080802e-14,
+      "jump_error_K": 5.684341886080802e-14,
+      "flux_error_W_m2": 1.3992226181121974e-13
+    },
+    "test_three_layers_with_one_insulated_face[1.0-0-x]": {
+      "field_error_K": 5.684341886080802e-14,
+      "jump_error_K": 5.684341886080802e-14,
+      "flux_error_W_m2": 7.275957614183426e-14
+    },
+    "test_three_layers_with_one_insulated_face[1.0-0-y]": {
+      "field_error_K": 5.684341886080802e-14,
+      "jump_error_K": 1.8189894035458565e-14,
+      "flux_error_W_m2": 7.275957614183426e-14
+    },
+    "test_three_layers_with_one_insulated_face[1.0-1-x]": {
+      "field_error_K": 5.684341886080802e-14,
+      "jump_error_K": 5.684341886080802e-14,
+      "flux_error_W_m2": 1.3992226181121974e-13
+    },
+    "test_three_layers_with_one_insulated_face[1.0-1-y]": {
+      "field_error_K": 5.684341886080802e-14,
+      "jump_error_K": 5.684341886080802e-14,
+      "flux_error_W_m2": 0.0
+    }
+  }
+}

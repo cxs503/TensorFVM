@@ -1,0 +1,455 @@
+{
+  "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "reference_sha256": {
+    "TP2D": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "FreeLIFE": {
+      "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+      "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+    },
+    "MooNMD": {
+      "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+      "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+    }
+  },
+  "runs": [
+    {
+      "history": "rt0_capillary_resolved_face_history_16.json",
+      "sha256": "9aaaba38eb0e805366bdad80c0351f9abc7bd7bd029363c07a45fb43957c9454",
+      "cells_per_diameter": 16,
+      "groups": {
+        "TP2D": [
+          {
+            "search_s": [
+              0.01,
+              1.5
+            ],
+            "score_s": [
+              0.25,
+              1.25
+            ],
+            "solver_peak_s": 0.6827511904164265,
+            "reference_peak_s": 0.733203,
+            "shift_s": 0.05045180958357354,
+            "physical_rms_mm_s": 3.4735068951622754,
+            "first_shift_rms_mm_s": 8.813936515819863,
+            "local_shift_rms_mm_s": 8.813936515819863
+          },
+          {
+            "search_s": [
+              1.5,
+              3.0
+            ],
+            "score_s": [
+              1.75,
+              2.75
+            ],
+            "solver_peak_s": 2.1654722341349397,
+            "reference_peak_s": 2.07051,
+            "shift_s": -0.09496223413493965,
+            "physical_rms_mm_s": 6.5982362639476415,
+            "first_shift_rms_mm_s": 6.433270206330787,
+            "local_shift_rms_mm_s": 7.522158944650273
+          }
+        ],
+        "FreeLIFE": [
+          {
+            "search_s": [
+              0.01,
+              1.5
+            ],
+            "score_s": [
+              0.25,
+              1.25
+            ],
+            "solver_peak_s": 0.6827511904164265,
+            "reference_peak_s": 0.728125,
+            "shift_s": 0.04537380958357351,
+            "physical_rms_mm_s": 3.1408393417484364,
+            "first_shift_rms_mm_s": 6.984521041243769,
+            "local_shift_rms_mm_s": 6.984521041243769
+          },
+          {
+            "search_s": [
+              1.5,
+              3.0
+            ],
+            "score_s": [
+              1.75,
+              2.75
+            ],
+            "solver_peak_s": 2.1654722341349397,
+            "reference_peak_s": 1.984375,
+            "shift_s": -0.18109723413493972,
+            "physical_rms_mm_s": 7.709067005490393,
+            "first_shift_rms_mm_s": 8.152778361484867,
+            "local_shift_rms_mm_s": 7.432755556918376
+          }
+        ],
+        "MooNMD": [
+          {
+            "search_s": [
+              0.01,
+              1.5
+            ],
+            "score_s": [
+              0.25,
+              1.25
+            ],
+            "solver_peak_s": 0.6827511904164265,
+            "reference_peak_s": 0.7316463,
+            "shift_s": 0.04889510958357346,
+            "physical_rms_mm_s": 3.2271140807474303,
+            "first_shift_rms_mm_s": 7.686469024998046,
+            "local_shift_rms_mm_s": 7.686469024998046
+          },
+          {
+            "search_s": [
+              1.5,
+              3.0
+            ],
+            "score_s": [
+              1.75,
+              2.75
+            ],
+            "solver_peak_s": 2.1654722341349397,
+            "reference_peak_s": 2.059997,
+            "shift_s": -0.10547523413493964,
+            "physical_rms_mm_s": 4.347855789465802,
+            "first_shift_rms_mm_s": 4.662836563454039,
+            "local_shift_rms_mm_s": 4.810287928037563
+          }
+        ]
+      }
+    },
+    {
+      "history": "case2_curvature_resolved_history_24.json",
+      "sha256": "86e98c4948412f9aac972d62634fd6a9f17c5405d065bb09854bdc565c9543d9",
+      "cells_per_diameter": 24,
+      "groups": {
+        "TP2D": [
+          {
+            "search_s": [
+              0.01,
+              1.5
+            ],
+            "score_s": [
+              0.25,
+              1.25
+            ],
+            "solver_peak_s": 0.7092461896903975,
+            "reference_peak_s": 0.733203,
+            "shift_s": 0.023956810309602505,
+            "physical_rms_mm_s": 2.3223077775921244,
+            "first_shift_rms_mm_s": 4.143308318265344,
+            "local_shift_rms_mm_s": 4.143308318265344
+          },
+          {
+            "search_s": [
+              1.5,
+              3.0
+            ],
+            "score_s": [
+              1.75,
+              2.75
+            ],
+            "solver_peak_s": 2.0097308978029433,
+            "reference_peak_s": 2.07051,
+            "shift_s": 0.060779102197056734,
+            "physical_rms_mm_s": 5.40237554869522,
+            "first_shift_rms_mm_s": 4.804725581126601,
+            "local_shift_rms_mm_s": 4.179726955843422
+          }
+        ],
+        "FreeLIFE": [
+          {
+            "search_s": [
+              0.01,
+              1.5
+            ],
+            "score_s": [
+              0.25,
+              1.25
+            ],
+            "solver_peak_s": 0.7092461896903975,
+            "reference_peak_s": 0.728125,
+            "shift_s": 0.01887881030960248,
+            "physical_rms_mm_s": 1.856009347456967,
+            "first_shift_rms_mm_s": 2.2847849435410708,
+            "local_shift_rms_mm_s": 2.2847849435410708
+          },
+          {
+            "search_s": [
+              1.5,
+              3.0
+            ],
+            "score_s": [
+              1.75,
+              2.75
+            ],
+            "solver_peak_s": 2.0097308978029433,
+            "reference_peak_s": 1.984375,
+            "shift_s": -0.02535589780294334,
+            "physical_rms_mm_s": 4.253309615519839,
+            "first_shift_rms_mm_s": 4.425857184102396,
+            "local_shift_rms_mm_s": 4.27553271964677
+          }
+        ],
+        "MooNMD": [
+          {
+            "search_s": [
+              0.01,
+              1.5
+            ],
+            "score_s": [
+              0.25,
+              1.25
+            ],
+            "solver_peak_s": 0.7092461896903975,
+            "reference_peak_s": 0.7316463,
+            "shift_s": 0.022400110309602428,
+            "physical_rms_mm_s": 1.9816802708822459,
+            "first_shift_rms_mm_s": 2.9450343388147755,
+            "local_shift_rms_mm_s": 2.9450343388147755
+          },
+          {
+            "search_s": [
+              1.5,
+              3.0
+            ],
+            "score_s": [
+              1.75,
+              2.75
+            ],
+            "solver_peak_s": 2.0097308978029433,
+            "reference_peak_s": 2.059997,
+            "shift_s": 0.05026610219705674,
+            "physical_rms_mm_s": 2.726462202610991,
+            "first_shift_rms_mm_s": 1.9846644083184803,
+            "local_shift_rms_mm_s": 1.2630945500636366
+          }
+        ]
+      }
+    },
+    {
+      "history": "case2_transport_youngs_history_32.json",
+      "sha256": "73ebd6bcae940998d7064080623f6ad54cdb15e1d1c7c05366e664463bac5da4",
+      "cells_per_diameter": 32,
+      "groups": {
+        "TP2D": [
+          {
+            "search_s": [
+              0.01,
+              1.5
+            ],
+            "score_s": [
+              0.25,
+              1.25
+            ],
+            "solver_peak_s": 0.7144735340769246,
+            "reference_peak_s": 0.733203,
+            "shift_s": 0.01872946592307545,
+            "physical_rms_mm_s": 2.3282613518430955,
+            "first_shift_rms_mm_s": 3.736827242301828,
+            "local_shift_rms_mm_s": 3.736827242301828
+          },
+          {
+            "search_s": [
+              1.5,
+              3.0
+            ],
+            "score_s": [
+              1.75,
+              2.75
+            ],
+            "solver_peak_s": 1.9823951154250323,
+            "reference_peak_s": 2.07051,
+            "shift_s": 0.08811488457496774,
+            "physical_rms_mm_s": 3.994879062578945,
+            "first_shift_rms_mm_s": 3.839210482417737,
+            "local_shift_rms_mm_s": 4.430258148530195
+          }
+        ],
+        "FreeLIFE": [
+          {
+            "search_s": [
+              0.01,
+              1.5
+            ],
+            "score_s": [
+              0.25,
+              1.25
+            ],
+            "solver_peak_s": 0.7144735340769246,
+            "reference_peak_s": 0.728125,
+            "shift_s": 0.013651465923075423,
+            "physical_rms_mm_s": 1.480756566719329,
+            "first_shift_rms_mm_s": 1.77747476048327,
+            "local_shift_rms_mm_s": 1.77747476048327
+          },
+          {
+            "search_s": [
+              1.5,
+              3.0
+            ],
+            "score_s": [
+              1.75,
+              2.75
+            ],
+            "solver_peak_s": 1.9823951154250323,
+            "reference_peak_s": 1.984375,
+            "shift_s": 0.001979884574967672,
+            "physical_rms_mm_s": 5.897067378409012,
+            "first_shift_rms_mm_s": 6.167752601446759,
+            "local_shift_rms_mm_s": 5.933495492666313
+          }
+        ],
+        "MooNMD": [
+          {
+            "search_s": [
+              0.01,
+              1.5
+            ],
+            "score_s": [
+              0.25,
+              1.25
+            ],
+            "solver_peak_s": 0.7144735340769246,
+            "reference_peak_s": 0.7316463,
+            "shift_s": 0.017172765923075373,
+            "physical_rms_mm_s": 1.4133114683054278,
+            "first_shift_rms_mm_s": 2.2780441779047624,
+            "local_shift_rms_mm_s": 2.2780441779047624
+          },
+          {
+            "search_s": [
+              1.5,
+              3.0
+            ],
+            "score_s": [
+              1.75,
+              2.75
+            ],
+            "solver_peak_s": 1.9823951154250323,
+            "reference_peak_s": 2.059997,
+            "shift_s": 0.07760188457496775,
+            "physical_rms_mm_s": 1.7120089063008246,
+            "first_shift_rms_mm_s": 1.74193611507786,
+            "local_shift_rms_mm_s": 3.0714935111972377
+          }
+        ]
+      }
+    },
+    {
+      "history": "case2_transport_youngs_history_48.json",
+      "sha256": "f4902b3c23cf1b94e58a176fd803341884d69850d3b63423febae183f21eadf2",
+      "cells_per_diameter": 48,
+      "groups": {
+        "TP2D": [
+          {
+            "search_s": [
+              0.01,
+              1.5
+            ],
+            "score_s": [
+              0.25,
+              1.25
+            ],
+            "solver_peak_s": 0.7220854921765474,
+            "reference_peak_s": 0.733203,
+            "shift_s": 0.011117507823452666,
+            "physical_rms_mm_s": 2.7304437985228147,
+            "first_shift_rms_mm_s": 3.3036882157294962,
+            "local_shift_rms_mm_s": 3.3036882157294962
+          },
+          {
+            "search_s": [
+              1.5,
+              3.0
+            ],
+            "score_s": [
+              1.75,
+              2.75
+            ],
+            "solver_peak_s": 2.0350827486564165,
+            "reference_peak_s": 2.07051,
+            "shift_s": 0.0354272513435836,
+            "physical_rms_mm_s": 4.390241823362374,
+            "first_shift_rms_mm_s": 4.345095001293112,
+            "local_shift_rms_mm_s": 4.4229901532914955
+          }
+        ],
+        "FreeLIFE": [
+          {
+            "search_s": [
+              0.01,
+              1.5
+            ],
+            "score_s": [
+              0.25,
+              1.25
+            ],
+            "solver_peak_s": 0.7220854921765474,
+            "reference_peak_s": 0.728125,
+            "shift_s": 0.006039507823452639,
+            "physical_rms_mm_s": 1.5578777254346667,
+            "first_shift_rms_mm_s": 1.4401560724374818,
+            "local_shift_rms_mm_s": 1.4401560724374818
+          },
+          {
+            "search_s": [
+              1.5,
+              3.0
+            ],
+            "score_s": [
+              1.75,
+              2.75
+            ],
+            "solver_peak_s": 2.0350827486564165,
+            "reference_peak_s": 1.984375,
+            "shift_s": -0.050707748656416474,
+            "physical_rms_mm_s": 5.747483032190508,
+            "first_shift_rms_mm_s": 5.901408278749685,
+            "local_shift_rms_mm_s": 4.848229928426969
+          }
+        ],
+        "MooNMD": [
+          {
+            "search_s": [
+              0.01,
+              1.5
+            ],
+            "score_s": [
+              0.25,
+              1.25
+            ],
+            "solver_peak_s": 0.7220854921765474,
+            "reference_peak_s": 0.7316463,
+            "shift_s": 0.009560807823452588,
+            "physical_rms_mm_s": 1.1345459687429813,
+            "first_shift_rms_mm_s": 1.3409110806347677,
+            "local_shift_rms_mm_s": 1.3409110806347677
+          },
+          {
+            "search_s": [
+              1.5,
+              3.0
+            ],
+            "score_s": [
+              1.75,
+              2.75
+            ],
+            "solver_peak_s": 2.0350827486564165,
+            "reference_peak_s": 2.059997,
+            "shift_s": 0.024914251343583604,
+            "physical_rms_mm_s": 1.460788535154255,
+            "first_shift_rms_mm_s": 1.547020798182611,
+            "local_shift_rms_mm_s": 1.8412337868361266
+          }
+        ]
+      }
+    }
+  ]
+}

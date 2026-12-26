@@ -1,0 +1,142 @@
+{
+  "reference_files_sha256": {
+    "TP2D": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "FreeLIFE": {
+      "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+      "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+    },
+    "MooNMD": {
+      "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+      "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+    }
+  },
+  "regions": {
+    "full": {
+      "reference_m2": {
+        "TP2D": 0.1963482573126744,
+        "FreeLIFE": 0.19635390834001087,
+        "MooNMD": 0.1961824557705
+      },
+      "vote_areas_m2": [
+        1.790996955231174,
+        0.015194963200694023,
+        0.007734586481904726,
+        0.18607349508622728
+      ]
+    },
+    "skirt": {
+      "reference_m2": {
+        "TP2D": 0.0022052496174565983,
+        "FreeLIFE": 0.005190649382857694,
+        "MooNMD": 0.002203072068710936
+      },
+      "vote_areas_m2": [
+        0.8041415252108278,
+        0.007117978509319085,
+        0.0012404962798530702,
+        8.673617379884035e-19
+      ]
+    }
+  },
+  "comparisons": [
+    {
+      "cpd": 8,
+      "curvature": "height_circular",
+      "pressure_link_width": null,
+      "mirrored_half": false,
+      "regions": {
+        "full": {
+          "simulated_m2": 0.19634954084936287,
+          "mean_difference_m2": 0.06103750792663367,
+          "unconstrained_floor_m2": 0.0076431832275329166,
+          "fixed_area_floor_m2": 0.008490336321276567,
+          "extra_due_to_area_m2": 0.0008471530937436507,
+          "excess_at_fixed_area_m2": 0.0525471716053571
+        },
+        "skirt": {
+          "simulated_m2": 0.024938415571812506,
+          "mean_difference_m2": 0.025486533313518966,
+          "unconstrained_floor_m2": 0.0027861582630573853,
+          "fixed_area_floor_m2": 0.021738758548804096,
+          "extra_due_to_area_m2": 0.01895260028574671,
+          "excess_at_fixed_area_m2": 0.00374777476471487
+        }
+      }
+    },
+    {
+      "cpd": 8,
+      "curvature": "height_circular_extended",
+      "pressure_link_width": null,
+      "mirrored_half": false,
+      "regions": {
+        "full": {
+          "simulated_m2": 0.19634954084936337,
+          "mean_difference_m2": 0.05985679199221731,
+          "unconstrained_floor_m2": 0.0076431832275329166,
+          "fixed_area_floor_m2": 0.008490336321276715,
+          "extra_due_to_area_m2": 0.0008471530937437981,
+          "excess_at_fixed_area_m2": 0.05136645567094059
+        },
+        "skirt": {
+          "simulated_m2": 0.02597180809056938,
+          "mean_difference_m2": 0.026526223698836882,
+          "unconstrained_floor_m2": 0.0027861582630573853,
+          "fixed_area_floor_m2": 0.02277215106756097,
+          "extra_due_to_area_m2": 0.019985992804503586,
+          "excess_at_fixed_area_m2": 0.0037540726312759107
+        }
+      }
+    },
+    {
+      "cpd": 16,
+      "curvature": "height_circular",
+      "pressure_link_width": null,
+      "mirrored_half": false,
+      "regions": {
+        "full": {
+          "simulated_m2": 0.19634954084936995,
+          "mean_difference_m2": 0.024868108383180876,
+          "unconstrained_floor_m2": 0.0076431832275329166,
+          "fixed_area_floor_m2": 0.00849033632127886,
+          "extra_due_to_area_m2": 0.000847153093745944,
+          "excess_at_fixed_area_m2": 0.016377772061902017
+        },
+        "skirt": {
+          "simulated_m2": 0.004460654672020714,
+          "mean_difference_m2": 0.007406637795559185,
+          "unconstrained_floor_m2": 0.0027861582630573853,
+          "fixed_area_floor_m2": 0.003859544393779932,
+          "extra_due_to_area_m2": 0.001073386130722547,
+          "excess_at_fixed_area_m2": 0.003547093401779253
+        }
+      }
+    },
+    {
+      "cpd": 16,
+      "curvature": "height_circular_extended",
+      "pressure_link_width": null,
+      "mirrored_half": false,
+      "regions": {
+        "full": {
+          "simulated_m2": 0.19634954084936984,
+          "mean_difference_m2": 0.024570613087530464,
+          "unconstrained_floor_m2": 0.0076431832275329166,
+          "fixed_area_floor_m2": 0.00849033632127886,
+          "extra_due_to_area_m2": 0.000847153093745944,
+          "excess_at_fixed_area_m2": 0.0160802767662516
+        },
+        "skirt": {
+          "simulated_m2": 0.004502124653261336,
+          "mean_difference_m2": 0.0069013179226537595,
+          "unconstrained_floor_m2": 0.0027861582630573853,
+          "fixed_area_floor_m2": 0.0038733677208601398,
+          "extra_due_to_area_m2": 0.0010872094578027545,
+          "excess_at_fixed_area_m2": 0.0030279502017936197
+        }
+      }
+    }
+  ]
+}

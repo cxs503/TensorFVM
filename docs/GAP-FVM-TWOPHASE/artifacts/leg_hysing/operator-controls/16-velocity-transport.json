@@ -1,0 +1,112 @@
+{
+  "component": "velocity",
+  "mode": "transport",
+  "paired_calls": {
+    "curvature": 427,
+    "transport": 427
+  },
+  "run": {
+    "initial_plic_gas_shape_si": {
+      "gas_variance_x": 0.01562504395701475,
+      "gas_covariance_xy": 2.1569516882754966e-19,
+      "gas_variance_y": 0.01562504395701475,
+      "gas_axis_aspect": 1.0
+    },
+    "first_field_crossings": {
+      "alpha": null,
+      "u_m_s": null,
+      "v_m_s": null,
+      "p_Pa": null,
+      "mean_free_p_Pa": null
+    },
+    "unit_scales": {
+      "length_m": 1.0,
+      "velocity_m_s": 0.7,
+      "density_kg_m3": 1.0
+    },
+    "passed": true,
+    "case": 1,
+    "cells_per_diameter": 16,
+    "time_s": 3.0,
+    "time_scaled_units": 2.100000000000002,
+    "final_observables": {
+      "volume": {
+        "unit": "m\u00b2",
+        "si": 0.1963495408493796,
+        "scaled_units": 0.19634954084937956,
+        "scale_to_si": 1.0,
+        "absolute_difference": 5.551115123125783e-17
+      },
+      "xc": {
+        "unit": "m",
+        "si": 0.5000000000421135,
+        "scaled_units": 0.5000000000421136,
+        "scale_to_si": 1.0,
+        "absolute_difference": 1.1102230246251565e-16
+      },
+      "yc": {
+        "unit": "m",
+        "si": 1.0868821621632392,
+        "scaled_units": 1.0868821621632396,
+        "scale_to_si": 1.0,
+        "absolute_difference": 4.440892098500626e-16
+      },
+      "rise_velocity": {
+        "unit": "m/s",
+        "si": 0.19604603717148533,
+        "scaled_units": 0.2800657673878363,
+        "scale_to_si": 0.7,
+        "absolute_difference": 5.551115123125783e-17
+      },
+      "circularity": {
+        "unit": "1",
+        "si": 0.9318046638317948,
+        "scaled_units": 0.9318046638317948,
+        "scale_to_si": 1.0,
+        "absolute_difference": 0.0
+      },
+      "gas_variance_x": {
+        "unit": "m\u00b2",
+        "si": 0.029413702797148715,
+        "scaled_units": 0.029413702797148722,
+        "scale_to_si": 1.0,
+        "absolute_difference": 6.938893903907228e-18
+      },
+      "gas_covariance_xy": {
+        "unit": "m\u00b2",
+        "si": 9.089159073707328e-12,
+        "scaled_units": 9.089181454238047e-12,
+        "scale_to_si": 1.0,
+        "absolute_difference": 2.238053071939863e-17
+      },
+      "gas_variance_y": {
+        "unit": "m\u00b2",
+        "si": 0.00855186985945349,
+        "scaled_units": 0.008551869859453592,
+        "scale_to_si": 1.0,
+        "absolute_difference": 1.0234868508263162e-16
+      },
+      "gas_axis_aspect": {
+        "unit": "1",
+        "si": 1.85457460372659,
+        "scaled_units": 1.8545746037265791,
+        "scale_to_si": 1.0,
+        "absolute_difference": 1.0880185641326534e-14
+      }
+    },
+    "requested_duration_s": 3.0,
+    "first_stable_step_mismatch": null,
+    "steps": 427,
+    "max_relative_gas_volume_drift": 9.170442183403793e-14,
+    "first_alpha_mismatch": null,
+    "reynolds": 35.0,
+    "eotvos": 10.0,
+    "max_conversion_errors": {
+      "alpha": 8.326672684688674e-15,
+      "velocity_m_s": 7.035344529171539e-14,
+      "pressure_Pa": 2.0304469217080623e-10
+    },
+    "final_gas_rise_velocity_m_s": 0.19604603717148533,
+    "final_centroid_y_m": 1.0868821621632392
+  }
+}

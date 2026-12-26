@@ -1,0 +1,29 @@
+[
+  {
+    "model": "rt0_capillary",
+    "cells_per_diameter": 8,
+    "duration_s": 3.0,
+    "density_unit_kg_m3": 1000.0,
+    "si_steps": 768,
+    "converted_steps": 768,
+    "first_different_accepted_clock": 3,
+    "peak_equal_index_clock_skew_s": 5.24833509985001e-11,
+    "final_fraction_difference": 1.826767792589834e-09,
+    "final_velocity_difference_m_s": 6.706586674898318e-10,
+    "final_pressure_difference_Pa": 1.0730951771620312e-07,
+    "pressure_gauge": {
+      "offset_Pa": -1.495088775005371e-13,
+      "rms_Pa": 1.483948255832547e-08,
+      "mean_free_rms_Pa": 1.4839482557572315e-08,
+      "mean_free_max_Pa": 1.0730936820732562e-07,
+      "x_jump_max_Pa": 1.0084738732984988e-07,
+      "y_jump_max_Pa": 9.590030458639376e-08,
+      "gradient_component_max_Pa_m": 1.613558197277598e-06
+    },
+    "canonical_material_units": true,
+    "face_curvature": "height_circular_integrated_segment_extension",
+    "length_unit_m": 0.5,
+    "velocity_unit_m_s": 0.7,
+    "converted_endpoint_time_s": 3.0
+  }
+]

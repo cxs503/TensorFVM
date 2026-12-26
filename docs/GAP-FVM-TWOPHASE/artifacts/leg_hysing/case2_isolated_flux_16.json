@@ -1,0 +1,89 @@
+{
+  "history": "case2_complementary_split_16_history.json",
+  "sha256": "1ff2d992150baee274816ce9a5f650b9645d5bc7e4530989f3323b2655fd56c1",
+  "cells_per_diameter": 16,
+  "cell_width_m": 0.03125,
+  "tank_gas_area_m2": 0.1963495408493621,
+  "cells": [
+    {
+      "row": 21,
+      "column": 30,
+      "gas_fraction": 0.0016899163179948662,
+      "area_m2": 1.6503089042918615e-06,
+      "cases": [
+        {
+          "courant": 0.125,
+          "lower": 0.0,
+          "upper": 0.0016899163179948662,
+          "centred_disk": 0.0,
+          "observed": {
+            "east": 0.001689916317994873,
+            "west": 0.0,
+            "north": 0.001689916317994873,
+            "south": 0.0
+          }
+        },
+        {
+          "courant": 0.25,
+          "lower": 0.0,
+          "upper": 0.0016899163179948662,
+          "centred_disk": 0.0,
+          "observed": {
+            "east": 0.001689916317994873,
+            "west": 0.0,
+            "north": 0.001689916317994873,
+            "south": 0.0
+          }
+        },
+        {
+          "courant": 0.49,
+          "lower": 0.0,
+          "upper": 0.0016899163179948662,
+          "centred_disk": 0.00039589957728100383,
+          "observed": {
+            "east": 0.0016899163179948727,
+            "west": 0.0,
+            "north": 0.0016899163179948727,
+            "south": 0.0
+          }
+        },
+        {
+          "courant": 0.5,
+          "lower": 0.0,
+          "upper": 0.0016899163179948662,
+          "centred_disk": 0.0008449581589974329,
+          "observed": {
+            "east": 0.001689916317994873,
+            "west": 0.0,
+            "north": 0.001689916317994873,
+            "south": 0.0
+          }
+        },
+        {
+          "courant": 0.51,
+          "lower": 0.0,
+          "upper": 0.0016899163179948662,
+          "centred_disk": 0.001294016740713862,
+          "observed": {
+            "east": 0.001689916317994873,
+            "west": 0.0,
+            "north": 0.001689916317994873,
+            "south": 0.0
+          }
+        },
+        {
+          "courant": 0.75,
+          "lower": 0.0,
+          "upper": 0.0016899163179948662,
+          "centred_disk": 0.0016899163179948662,
+          "observed": {
+            "east": 0.001689916317994873,
+            "west": 0.0,
+            "north": 0.001689916317994873,
+            "south": 0.0
+          }
+        }
+      ]
+    }
+  ]
+}

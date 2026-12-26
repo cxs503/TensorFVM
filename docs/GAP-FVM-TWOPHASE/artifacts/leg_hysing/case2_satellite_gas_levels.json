@@ -1,0 +1,381 @@
+{
+  "reference_hashes": {
+    "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+    "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+  },
+  "margin_equivalent_satellite_radii": 2.0,
+  "grids": [
+    {
+      "cells": 24,
+      "field": "rasterized_TP2D",
+      "windows": {
+        "left": {
+          "bounds_m": [
+            0.14583333333333331,
+            0.2708333333333333,
+            0.5416666666666666,
+            0.6875
+          ],
+          "gas_cm2": 11.050826606691007,
+          "reference_cm2": 11.050826606691007,
+          "peak_gas": 0.9277069696812952
+        },
+        "right": {
+          "bounds_m": [
+            0.7291666666666666,
+            0.8541666666666666,
+            0.5416666666666666,
+            0.6875
+          ],
+          "gas_cm2": 11.001669567874991,
+          "reference_cm2": 11.001669567874991,
+          "peak_gas": 0.9237708177398307
+        }
+      },
+      "levels": [
+        {
+          "gas_fraction": 0.1,
+          "contour_count": 3,
+          "arc_mean_mm": {
+            "left": 9.91424406684405,
+            "right": 9.904317140766794
+          }
+        },
+        {
+          "gas_fraction": 0.25,
+          "contour_count": 3,
+          "arc_mean_mm": {
+            "left": 3.3062363609912855,
+            "right": 3.2997456477822937
+          }
+        },
+        {
+          "gas_fraction": 0.5,
+          "contour_count": 3,
+          "arc_mean_mm": {
+            "left": 5.128023348862019,
+            "right": 5.096045909018562
+          }
+        },
+        {
+          "gas_fraction": 0.75,
+          "contour_count": 3,
+          "arc_mean_mm": {
+            "left": 13.167166695584136,
+            "right": 13.198093129794218
+          }
+        }
+      ]
+    },
+    {
+      "cells": 24,
+      "field": "original",
+      "windows": {
+        "left": {
+          "bounds_m": [
+            0.14583333333333331,
+            0.2708333333333333,
+            0.5416666666666666,
+            0.6875
+          ],
+          "gas_cm2": 12.74657229952945,
+          "reference_cm2": 11.050826606691007,
+          "peak_gas": 0.9899899843034267
+        },
+        "right": {
+          "bounds_m": [
+            0.7291666666666666,
+            0.8541666666666666,
+            0.5416666666666666,
+            0.6875
+          ],
+          "gas_cm2": 12.746544878454342,
+          "reference_cm2": 11.001669567874991,
+          "peak_gas": 0.9899559203796807
+        }
+      },
+      "levels": [
+        {
+          "gas_fraction": 0.1,
+          "contour_count": 7,
+          "arc_mean_mm": {
+            "left": 9.088067746572433,
+            "right": 9.096418816339792
+          }
+        },
+        {
+          "gas_fraction": 0.25,
+          "contour_count": 3,
+          "arc_mean_mm": {
+            "left": 6.370720316471461,
+            "right": 6.368984602434649
+          }
+        },
+        {
+          "gas_fraction": 0.5,
+          "contour_count": 3,
+          "arc_mean_mm": {
+            "left": 9.787262905714604,
+            "right": 9.771382905061301
+          }
+        },
+        {
+          "gas_fraction": 0.75,
+          "contour_count": 3,
+          "arc_mean_mm": {
+            "left": 20.535946668154008,
+            "right": 20.50369371864138
+          }
+        }
+      ]
+    },
+    {
+      "cells": 24,
+      "field": "refined",
+      "windows": {
+        "left": {
+          "bounds_m": [
+            0.14583333333333331,
+            0.2708333333333333,
+            0.5416666666666666,
+            0.6875
+          ],
+          "gas_cm2": 12.738782031476072,
+          "reference_cm2": 11.050826606691007,
+          "peak_gas": 0.9701457752632595
+        },
+        "right": {
+          "bounds_m": [
+            0.7291666666666666,
+            0.8541666666666666,
+            0.5416666666666666,
+            0.6875
+          ],
+          "gas_cm2": 12.738840544339556,
+          "reference_cm2": 11.001669567874991,
+          "peak_gas": 0.972944592282045
+        }
+      },
+      "levels": [
+        {
+          "gas_fraction": 0.1,
+          "contour_count": 7,
+          "arc_mean_mm": {
+            "left": 9.36785520200807,
+            "right": 9.304779010214283
+          }
+        },
+        {
+          "gas_fraction": 0.25,
+          "contour_count": 3,
+          "arc_mean_mm": {
+            "left": 6.613594767167732,
+            "right": 6.455768742344071
+          }
+        },
+        {
+          "gas_fraction": 0.5,
+          "contour_count": 3,
+          "arc_mean_mm": {
+            "left": 12.631528080423875,
+            "right": 11.601076150411574
+          }
+        },
+        {
+          "gas_fraction": 0.75,
+          "contour_count": 3,
+          "arc_mean_mm": {
+            "left": 20.963947659035718,
+            "right": 20.909944162504654
+          }
+        }
+      ]
+    },
+    {
+      "cells": 32,
+      "field": "rasterized_TP2D",
+      "windows": {
+        "left": {
+          "bounds_m": [
+            0.140625,
+            0.265625,
+            0.546875,
+            0.6875
+          ],
+          "gas_cm2": 11.050826606690993,
+          "reference_cm2": 11.050826606690993,
+          "peak_gas": 0.99999529242624
+        },
+        "right": {
+          "bounds_m": [
+            0.734375,
+            0.859375,
+            0.546875,
+            0.6875
+          ],
+          "gas_cm2": 11.00166956787499,
+          "reference_cm2": 11.00166956787499,
+          "peak_gas": 1.0
+        }
+      },
+      "levels": [
+        {
+          "gas_fraction": 0.1,
+          "contour_count": 3,
+          "arc_mean_mm": {
+            "left": 6.714137063641955,
+            "right": 6.718555661476847
+          }
+        },
+        {
+          "gas_fraction": 0.25,
+          "contour_count": 3,
+          "arc_mean_mm": {
+            "left": 2.938154782349901,
+            "right": 2.9557892509880994
+          }
+        },
+        {
+          "gas_fraction": 0.5,
+          "contour_count": 3,
+          "arc_mean_mm": {
+            "left": 1.7640018858648114,
+            "right": 1.759868508792055
+          }
+        },
+        {
+          "gas_fraction": 0.75,
+          "contour_count": 3,
+          "arc_mean_mm": {
+            "left": 6.587883211763029,
+            "right": 6.60421765136445
+          }
+        }
+      ]
+    },
+    {
+      "cells": 32,
+      "field": "original",
+      "windows": {
+        "left": {
+          "bounds_m": [
+            0.140625,
+            0.265625,
+            0.546875,
+            0.6875
+          ],
+          "gas_cm2": 2.497165611304537,
+          "reference_cm2": 11.050826606690993,
+          "peak_gas": 0.4878529833335671
+        },
+        "right": {
+          "bounds_m": [
+            0.734375,
+            0.859375,
+            0.546875,
+            0.6875
+          ],
+          "gas_cm2": 2.4970771666582396,
+          "reference_cm2": 11.00166956787499,
+          "peak_gas": 0.48815411031971534
+        }
+      },
+      "levels": [
+        {
+          "gas_fraction": 0.1,
+          "contour_count": 5,
+          "arc_mean_mm": {
+            "left": 20.61195589918026,
+            "right": 20.545200455752713
+          }
+        },
+        {
+          "gas_fraction": 0.25,
+          "contour_count": 3,
+          "arc_mean_mm": {
+            "left": 26.984138269558535,
+            "right": 26.967575949381533
+          }
+        },
+        {
+          "gas_fraction": 0.5,
+          "contour_count": 1,
+          "arc_mean_mm": {
+            "left": 334.50083950125185,
+            "right": 334.5571335035838
+          }
+        },
+        {
+          "gas_fraction": 0.75,
+          "contour_count": 1,
+          "arc_mean_mm": {
+            "left": 340.8446428300977,
+            "right": 340.8949833850548
+          }
+        }
+      ]
+    },
+    {
+      "cells": 32,
+      "field": "refined",
+      "windows": {
+        "left": {
+          "bounds_m": [
+            0.140625,
+            0.265625,
+            0.546875,
+            0.6875
+          ],
+          "gas_cm2": 2.497223320589967,
+          "reference_cm2": 11.050826606690993,
+          "peak_gas": 0.4877249368555454
+        },
+        "right": {
+          "bounds_m": [
+            0.734375,
+            0.859375,
+            0.546875,
+            0.6875
+          ],
+          "gas_cm2": 2.4971880274538036,
+          "reference_cm2": 11.00166956787499,
+          "peak_gas": 0.587941428592093
+        }
+      },
+      "levels": [
+        {
+          "gas_fraction": 0.1,
+          "contour_count": 5,
+          "arc_mean_mm": {
+            "left": 20.629692688429127,
+            "right": 21.18978550636575
+          }
+        },
+        {
+          "gas_fraction": 0.25,
+          "contour_count": 3,
+          "arc_mean_mm": {
+            "left": 27.03038048799489,
+            "right": 28.473421334681703
+          }
+        },
+        {
+          "gas_fraction": 0.5,
+          "contour_count": 2,
+          "arc_mean_mm": {
+            "left": 334.4273196242139,
+            "right": 38.918992965904216
+          }
+        },
+        {
+          "gas_fraction": 0.75,
+          "contour_count": 1,
+          "arc_mean_mm": {
+            "left": 340.8102236147764,
+            "right": 340.962094061942
+          }
+        }
+      ]
+    }
+  ]
+}

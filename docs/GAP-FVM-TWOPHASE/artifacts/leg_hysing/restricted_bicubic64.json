@@ -1,0 +1,102 @@
+{
+  "start_s": 2.4000276023134584,
+  "end_s": 2.5,
+  "fine_steps": 1596,
+  "reconstruction": "youngs",
+  "fine_dx_m": 0.0078125,
+  "fine_dy_m": 0.0078125,
+  "initial_gas_m2": 0.19634954084938977,
+  "initial_skirt_m2": 0.000853578825260851,
+  "overlap": {
+    "full": {
+      "common_m2": 0.19607095870529861,
+      "union_m2": 0.19662812299348237,
+      "symmetric_difference_m2": 0.0005571642881837535,
+      "geometric_jaccard": 0.9971664059052111,
+      "grid_jaccard": 0.9972761750874601,
+      "unshared_within_cell_m2": 1.0806571738741777e-05
+    },
+    "skirt": {
+      "common_m2": 9.534083608528102e-15,
+      "union_m2": 0.0002937482764610308,
+      "symmetric_difference_m2": 0.0002937482764514967,
+      "geometric_jaccard": 3.245664527258226e-11,
+      "grid_jaccard": 7.492446162714221e-05,
+      "unshared_within_cell_m2": 2.200727305057486e-08
+    }
+  },
+  "restricted_fine": {
+    "skirt_m2": 8.867658322874895e-05,
+    "skirt_occupancy": {
+      "equivalent_full_cells": 0.3632192849049557,
+      "effective_occupied_cells": 3.4910692099352714,
+      "peak_gas_fraction": 0.12842039994031862,
+      "majority_gas_cells": 0,
+      "gas_share_in_majority_cells": 0.0
+    },
+    "gas_drift_m2": 7.216449660063518e-16,
+    "gas_loops": [
+      {
+        "area_m2": 0.1961132170136448,
+        "centroid_x_m": 0.5000000000000124,
+        "centroid_y_m": 1.0323026060178488
+      }
+    ]
+  },
+  "coarse_transport": {
+    "skirt_m2": 0.00020507169324181592,
+    "skirt_occupancy": {
+      "equivalent_full_cells": 0.839973655518478,
+      "effective_occupied_cells": 5.376664947687641,
+      "peak_gas_fraction": 0.2342818646815995,
+      "majority_gas_cells": 0,
+      "gas_share_in_majority_cells": 0.0
+    },
+    "gas_drift_m2": 7.216449660063518e-16,
+    "gas_loops": [
+      {
+        "area_m2": 0.19597160942530945,
+        "centroid_x_m": 0.5000000000000093,
+        "centroid_y_m": 1.032452883380576
+      }
+    ]
+  },
+  "bicubic_half_face_velocities": true,
+  "peak_speed_correction_m_s": 3.680389326632394e-14,
+  "skirt_error_m2": {
+    "transfers": {
+      "fine": {
+        "upward": -0.0007767375653405398,
+        "downward": 1.1835323308075666e-05,
+        "compression": 6.384379008019163e-20,
+        "bounds": 1.341971238993933e-16
+      },
+      "reset_coarse": {
+        "upward": -0.0007360050015428419,
+        "downward": 3.3905802436303583e-19,
+        "compression": 0.0,
+        "bounds": 1.6263032587282567e-19
+      },
+      "evolving_coarse": {
+        "upward": -0.0006485071320194104,
+        "downward": 3.391374337018409e-19,
+        "compression": 0.0,
+        "bounds": 2.3852447794681098e-17
+      }
+    },
+    "single_step": {
+      "upward": 4.07325637976979e-05,
+      "downward": -1.1835323308075327e-05,
+      "compression": -6.384379008019163e-20,
+      "bounds": -1.3403449357352049e-16
+    },
+    "accumulated_state": {
+      "upward": 8.749786952343152e-05,
+      "downward": 7.940933880509066e-23,
+      "compression": 0.0,
+      "bounds": 2.3689817468808272e-17
+    },
+    "terminal_excess": 0.00011639511001306697,
+    "closure": 1.2328733953875792e-16
+  }
+}

@@ -1,0 +1,301 @@
+{
+  "runs": [
+    {
+      "cpd": 8,
+      "steps": 22,
+      "start_s": 2.0,
+      "end_s": 3.0,
+      "phase_curvature": "height_parabola",
+      "phase_subcycles": 1,
+      "exact_disc": true,
+      "material_transport": true,
+      "feedback_dt_factor": 1.0,
+      "donor_volume_fit": "lvira",
+      "methods": {
+        "plic_donor": {
+          "cell_centre": {
+            "centroid_y_m": 1.087836370760371,
+            "rise_velocity_m_s": 0.18491579568920966
+          },
+          "subcell": {
+            "centroid_y_m": 1.0876947073519554,
+            "rise_velocity_m_s": 0.18571452208377603
+          },
+          "published": {
+            "TP2D": {
+              "centroid_y_m": 1.13803,
+              "rise_velocity_m_s": 0.216815
+            },
+            "FreeLIFE": {
+              "centroid_y_m": 1.12492366,
+              "rise_velocity_m_s": 0.20535565
+            },
+            "MooNMD": {
+              "centroid_y_m": 1.1376996192833102,
+              "rise_velocity_m_s": 0.21317245656305683
+            }
+          }
+        },
+        "moments": {
+          "cell_centre": {
+            "centroid_y_m": 1.0768369833644464,
+            "rise_velocity_m_s": 0.16712772166735507
+          },
+          "subcell": {
+            "centroid_y_m": 1.076990254867582,
+            "rise_velocity_m_s": 0.16745107068076848
+          },
+          "published": {
+            "TP2D": {
+              "centroid_y_m": 1.13803,
+              "rise_velocity_m_s": 0.216815
+            },
+            "FreeLIFE": {
+              "centroid_y_m": 1.12492366,
+              "rise_velocity_m_s": 0.20535565
+            },
+            "MooNMD": {
+              "centroid_y_m": 1.1376996192833102,
+              "rise_velocity_m_s": 0.21317245656305683
+            }
+          }
+        },
+        "reconstructed_moments": {
+          "cell_centre": {
+            "centroid_y_m": 1.0876722931690415,
+            "rise_velocity_m_s": 0.17811051287284568
+          },
+          "subcell": {
+            "centroid_y_m": 1.087551831170537,
+            "rise_velocity_m_s": 0.17908904639485215
+          },
+          "published": {
+            "TP2D": {
+              "centroid_y_m": 1.13803,
+              "rise_velocity_m_s": 0.216815
+            },
+            "FreeLIFE": {
+              "centroid_y_m": 1.12492366,
+              "rise_velocity_m_s": 0.20535565
+            },
+            "MooNMD": {
+              "centroid_y_m": 1.1376996192833102,
+              "rise_velocity_m_s": 0.21317245656305683
+            }
+          }
+        },
+        "volume_fit_moments": {
+          "cell_centre": {
+            "centroid_y_m": 1.0898330499464703,
+            "rise_velocity_m_s": 0.17454732077559
+          },
+          "subcell": {
+            "centroid_y_m": 1.089605802301748,
+            "rise_velocity_m_s": 0.17525799167362135
+          },
+          "published": {
+            "TP2D": {
+              "centroid_y_m": 1.13803,
+              "rise_velocity_m_s": 0.216815
+            },
+            "FreeLIFE": {
+              "centroid_y_m": 1.12492366,
+              "rise_velocity_m_s": 0.20535565
+            },
+            "MooNMD": {
+              "centroid_y_m": 1.1376996192833102,
+              "rise_velocity_m_s": 0.21317245656305683
+            }
+          }
+        }
+      }
+    },
+    {
+      "cpd": 16,
+      "steps": 57,
+      "start_s": 2.0,
+      "end_s": 3.0,
+      "phase_curvature": "height_parabola",
+      "phase_subcycles": 1,
+      "exact_disc": true,
+      "material_transport": true,
+      "feedback_dt_factor": 1.0,
+      "donor_volume_fit": "lvira",
+      "methods": {
+        "plic_donor": {
+          "cell_centre": {
+            "centroid_y_m": 1.1309490591326046,
+            "rise_velocity_m_s": 0.20533277475161718
+          },
+          "subcell": {
+            "centroid_y_m": 1.131073852145426,
+            "rise_velocity_m_s": 0.2055345562467296
+          },
+          "published": {
+            "TP2D": {
+              "centroid_y_m": 1.13803,
+              "rise_velocity_m_s": 0.216815
+            },
+            "FreeLIFE": {
+              "centroid_y_m": 1.12492366,
+              "rise_velocity_m_s": 0.20535565
+            },
+            "MooNMD": {
+              "centroid_y_m": 1.1376996192833102,
+              "rise_velocity_m_s": 0.21317245656305683
+            }
+          }
+        },
+        "moments": {
+          "cell_centre": {
+            "centroid_y_m": 1.1318758225624626,
+            "rise_velocity_m_s": 0.21210985072936273
+          },
+          "subcell": {
+            "centroid_y_m": 1.1318119194040568,
+            "rise_velocity_m_s": 0.21225423898389423
+          },
+          "published": {
+            "TP2D": {
+              "centroid_y_m": 1.13803,
+              "rise_velocity_m_s": 0.216815
+            },
+            "FreeLIFE": {
+              "centroid_y_m": 1.12492366,
+              "rise_velocity_m_s": 0.20535565
+            },
+            "MooNMD": {
+              "centroid_y_m": 1.1376996192833102,
+              "rise_velocity_m_s": 0.21317245656305683
+            }
+          }
+        },
+        "reconstructed_moments": {
+          "cell_centre": {
+            "centroid_y_m": 1.133097945410686,
+            "rise_velocity_m_s": 0.21022925706921988
+          },
+          "subcell": {
+            "centroid_y_m": 1.1331786689613412,
+            "rise_velocity_m_s": 0.21057812710034876
+          },
+          "published": {
+            "TP2D": {
+              "centroid_y_m": 1.13803,
+              "rise_velocity_m_s": 0.216815
+            },
+            "FreeLIFE": {
+              "centroid_y_m": 1.12492366,
+              "rise_velocity_m_s": 0.20535565
+            },
+            "MooNMD": {
+              "centroid_y_m": 1.1376996192833102,
+              "rise_velocity_m_s": 0.21317245656305683
+            }
+          }
+        },
+        "volume_fit_moments": {
+          "cell_centre": {
+            "centroid_y_m": 1.133780800593445,
+            "rise_velocity_m_s": 0.21367528362071925
+          },
+          "subcell": {
+            "centroid_y_m": 1.1337964996887189,
+            "rise_velocity_m_s": 0.2140312162432388
+          },
+          "published": {
+            "TP2D": {
+              "centroid_y_m": 1.13803,
+              "rise_velocity_m_s": 0.216815
+            },
+            "FreeLIFE": {
+              "centroid_y_m": 1.12492366,
+              "rise_velocity_m_s": 0.20535565
+            },
+            "MooNMD": {
+              "centroid_y_m": 1.1376996192833102,
+              "rise_velocity_m_s": 0.21317245656305683
+            }
+          }
+        }
+      }
+    },
+    {
+      "cpd": 32,
+      "steps": 119,
+      "start_s": 2.0,
+      "end_s": 3.0,
+      "phase_curvature": "height_parabola",
+      "phase_subcycles": 1,
+      "exact_disc": true,
+      "material_transport": true,
+      "feedback_dt_factor": 1.0,
+      "donor_volume_fit": null,
+      "methods": {
+        "plic_donor": {
+          "cell_centre": {
+            "centroid_y_m": 1.142217788338257,
+            "rise_velocity_m_s": 0.21968576369171355
+          },
+          "subcell": {
+            "centroid_y_m": 1.1422165133917588,
+            "rise_velocity_m_s": 0.21975357383319966
+          },
+          "published": {
+            "TP2D": {
+              "centroid_y_m": 1.13803,
+              "rise_velocity_m_s": 0.216815
+            },
+            "FreeLIFE": {
+              "centroid_y_m": 1.12492366,
+              "rise_velocity_m_s": 0.20535565
+            },
+            "MooNMD": {
+              "centroid_y_m": 1.1376996192833102,
+              "rise_velocity_m_s": 0.21317245656305683
+            }
+          }
+        },
+        "moments": {
+          "cell_centre": {
+            "centroid_y_m": 1.1405214580374659,
+            "rise_velocity_m_s": 0.21662500144641061
+          },
+          "subcell": {
+            "centroid_y_m": 1.14054052142778,
+            "rise_velocity_m_s": 0.21671294071116604
+          },
+          "published": {
+            "TP2D": {
+              "centroid_y_m": 1.13803,
+              "rise_velocity_m_s": 0.216815
+            },
+            "FreeLIFE": {
+              "centroid_y_m": 1.12492366,
+              "rise_velocity_m_s": 0.20535565
+            },
+            "MooNMD": {
+              "centroid_y_m": 1.1376996192833102,
+              "rise_velocity_m_s": 0.21317245656305683
+            }
+          }
+        }
+      }
+    }
+  ],
+  "files_sha256": {
+    "TP2D": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "FreeLIFE": {
+      "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+      "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+    },
+    "MooNMD": {
+      "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+      "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+    }
+  },
+  "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2"
+}

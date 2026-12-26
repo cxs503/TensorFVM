@@ -1,0 +1,298 @@
+{
+  "rest-moments-reconstructed": {
+    "cpd": 32,
+    "start_s": 0.0,
+    "end_s": 3.0,
+    "trajectory_interval_s": [
+      2.0,
+      3.0
+    ],
+    "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+    "files_sha256": {
+      "TP2D": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "FreeLIFE": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "MooNMD": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    },
+    "native_plic": {
+      "TP2D": {
+        "balance": {
+          "numerical": {
+            "initial_height_m": 0.9191510337067442,
+            "integrated_rise_m": 0.22663727735694844,
+            "closure_residual_m": 9.68730337588819e-05
+          },
+          "reference": {
+            "initial_height_m": 0.916466,
+            "integrated_rise_m": 0.224953139425,
+            "closure_residual_m": -0.0033891394249999096
+          }
+        },
+        "difference_m": {
+          "initial_height_m": 0.002685033706744222,
+          "integrated_rise_m": 0.0016841379319484373,
+          "closure_residual_m": 0.0034860124587587915
+        },
+        "terminal_height_error_m": 0.00785518409745145
+      },
+      "FreeLIFE": {
+        "balance": {
+          "numerical": {
+            "initial_height_m": 0.9191510337067442,
+            "integrated_rise_m": 0.2266372773569484,
+            "closure_residual_m": 9.687303375890965e-05
+          },
+          "reference": {
+            "initial_height_m": 0.91194688,
+            "integrated_rise_m": 0.21717378714062502,
+            "closure_residual_m": -0.004197007140624931
+          }
+        },
+        "difference_m": {
+          "initial_height_m": 0.00720415370674421,
+          "integrated_rise_m": 0.009463490216323395,
+          "closure_residual_m": 0.004293880174383841
+        },
+        "terminal_height_error_m": 0.020961524097451445
+      },
+      "MooNMD": {
+        "balance": {
+          "numerical": {
+            "initial_height_m": 0.9191510337067442,
+            "integrated_rise_m": 0.2266372773569484,
+            "closure_residual_m": 9.687303375890965e-05
+          },
+          "reference": {
+            "initial_height_m": 0.9153519300732528,
+            "integrated_rise_m": 0.2220152511475137,
+            "closure_residual_m": 0.0003324380625437384
+          }
+        },
+        "difference_m": {
+          "initial_height_m": 0.003799103633491452,
+          "integrated_rise_m": 0.004622026209434721,
+          "closure_residual_m": -0.00023556502878482877
+        },
+        "terminal_height_error_m": 0.008185564814141344
+      }
+    },
+    "phase_moments": {
+      "TP2D": {
+        "balance": {
+          "numerical": {
+            "initial_height_m": 0.9190496477918,
+            "integrated_rise_m": 0.2300423101286495,
+            "closure_residual_m": -0.0004941740816664097
+          },
+          "reference": {
+            "initial_height_m": 0.916466,
+            "integrated_rise_m": 0.224953139425,
+            "closure_residual_m": -0.0033891394249999096
+          }
+        },
+        "difference_m": {
+          "initial_height_m": 0.002583647791799981,
+          "integrated_rise_m": 0.005089170703649504,
+          "closure_residual_m": 0.0028949653433335
+        },
+        "terminal_height_error_m": 0.010567783838782985
+      },
+      "FreeLIFE": {
+        "balance": {
+          "numerical": {
+            "initial_height_m": 0.9190496477918,
+            "integrated_rise_m": 0.2300423101286495,
+            "closure_residual_m": -0.0004941740816664097
+          },
+          "reference": {
+            "initial_height_m": 0.91194688,
+            "integrated_rise_m": 0.21717378714062502,
+            "closure_residual_m": -0.004197007140624931
+          }
+        },
+        "difference_m": {
+          "initial_height_m": 0.007102767791799969,
+          "integrated_rise_m": 0.012868522988024489,
+          "closure_residual_m": 0.0037028330589585212
+        },
+        "terminal_height_error_m": 0.02367412383878298
+      },
+      "MooNMD": {
+        "balance": {
+          "numerical": {
+            "initial_height_m": 0.9190496477918,
+            "integrated_rise_m": 0.2300423101286495,
+            "closure_residual_m": -0.0004941740816664097
+          },
+          "reference": {
+            "initial_height_m": 0.9153519300732528,
+            "integrated_rise_m": 0.2220152511475137,
+            "closure_residual_m": 0.0003324380625437384
+          }
+        },
+        "difference_m": {
+          "initial_height_m": 0.003697717718547211,
+          "integrated_rise_m": 0.008027058981135815,
+          "closure_residual_m": -0.0008266121442101482
+        },
+        "terminal_height_error_m": 0.010898164555472878
+      }
+    }
+  },
+  "exact-phase-trajectory": {
+    "cpd": 32,
+    "start_s": 2.0,
+    "end_s": 3.0,
+    "trajectory_interval_s": [
+      2.0,
+      3.0
+    ],
+    "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+    "files_sha256": {
+      "TP2D": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "FreeLIFE": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "MooNMD": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    },
+    "native_plic": {
+      "TP2D": {
+        "balance": {
+          "numerical": {
+            "initial_height_m": 0.916786679731053,
+            "integrated_rise_m": 0.22586809153905074,
+            "closure_residual_m": 0.00011395888209631
+          },
+          "reference": {
+            "initial_height_m": 0.916466,
+            "integrated_rise_m": 0.224953139425,
+            "closure_residual_m": -0.0033891394249999096
+          }
+        },
+        "difference_m": {
+          "initial_height_m": 0.0003206797310529863,
+          "integrated_rise_m": 0.0009149521140507377,
+          "closure_residual_m": 0.0035030983070962196
+        },
+        "terminal_height_error_m": 0.004738730152199944
+      },
+      "FreeLIFE": {
+        "balance": {
+          "numerical": {
+            "initial_height_m": 0.916786679731053,
+            "integrated_rise_m": 0.22586809153905074,
+            "closure_residual_m": 0.00011395888209631
+          },
+          "reference": {
+            "initial_height_m": 0.91194688,
+            "integrated_rise_m": 0.21717378714062502,
+            "closure_residual_m": -0.004197007140624931
+          }
+        },
+        "difference_m": {
+          "initial_height_m": 0.004839799731052974,
+          "integrated_rise_m": 0.008694304398425723,
+          "closure_residual_m": 0.004310966022721241
+        },
+        "terminal_height_error_m": 0.017845070152199938
+      },
+      "MooNMD": {
+        "balance": {
+          "numerical": {
+            "initial_height_m": 0.916786679731053,
+            "integrated_rise_m": 0.2258680915390507,
+            "closure_residual_m": 0.00011395888209633775
+          },
+          "reference": {
+            "initial_height_m": 0.9153519300732528,
+            "integrated_rise_m": 0.22201525114751372,
+            "closure_residual_m": 0.00033243806254371067
+          }
+        },
+        "difference_m": {
+          "initial_height_m": 0.0014347496578002161,
+          "integrated_rise_m": 0.0038528403915369935,
+          "closure_residual_m": -0.0002184791804473729
+        },
+        "terminal_height_error_m": 0.005069110868889837
+      }
+    },
+    "phase_moments": {
+      "TP2D": {
+        "balance": {
+          "numerical": {
+            "initial_height_m": 0.916786679731053,
+            "integrated_rise_m": 0.22332310938196143,
+            "closure_residual_m": -0.00043996273280810794
+          },
+          "reference": {
+            "initial_height_m": 0.916466,
+            "integrated_rise_m": 0.224953139425,
+            "closure_residual_m": -0.0033891394249999096
+          }
+        },
+        "difference_m": {
+          "initial_height_m": 0.0003206797310529863,
+          "integrated_rise_m": -0.0016300300430385772,
+          "closure_residual_m": 0.0029491766921918017
+        },
+        "terminal_height_error_m": 0.0016398263802062107
+      },
+      "FreeLIFE": {
+        "balance": {
+          "numerical": {
+            "initial_height_m": 0.916786679731053,
+            "integrated_rise_m": 0.22332310938196143,
+            "closure_residual_m": -0.00043996273280810794
+          },
+          "reference": {
+            "initial_height_m": 0.91194688,
+            "integrated_rise_m": 0.21717378714062502,
+            "closure_residual_m": -0.004197007140624931
+          }
+        },
+        "difference_m": {
+          "initial_height_m": 0.004839799731052974,
+          "integrated_rise_m": 0.006149322241336408,
+          "closure_residual_m": 0.003757044407816823
+        },
+        "terminal_height_error_m": 0.014746166380206205
+      },
+      "MooNMD": {
+        "balance": {
+          "numerical": {
+            "initial_height_m": 0.916786679731053,
+            "integrated_rise_m": 0.22332310938196148,
+            "closure_residual_m": -0.00043996273280816345
+          },
+          "reference": {
+            "initial_height_m": 0.9153519300732528,
+            "integrated_rise_m": 0.22201525114751372,
+            "closure_residual_m": 0.00033243806254371067
+          }
+        },
+        "difference_m": {
+          "initial_height_m": 0.0014347496578002161,
+          "integrated_rise_m": 0.0013078582344477618,
+          "closure_residual_m": -0.0007724007953518741
+        },
+        "terminal_height_error_m": 0.001970207096896104
+      }
+    }
+  }
+}

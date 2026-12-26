@@ -1,0 +1,67 @@
+[
+  {
+    "model": "rt0_capillary",
+    "cells_per_diameter": 32,
+    "duration_s": 3.0,
+    "density_unit_kg_m3": 1000.0,
+    "si_steps": 11894,
+    "converted_steps": 11894,
+    "first_different_accepted_clock": 1,
+    "peak_equal_index_clock_skew_s": 1.942330884574517e-06,
+    "final_fraction_difference": 0.003946054902291607,
+    "final_velocity_difference_m_s": 0.0026087913216043673,
+    "final_pressure_difference_Pa": 1.6981387524466527,
+    "rise_speed_budget": {
+      "si_m_s": 0.21661412074852063,
+      "converted_m_s": 0.21661514496756754,
+      "difference_m_s": 1.0242190469078594e-06,
+      "velocity_field_m_s": 3.2797588748687905e-07,
+      "gas_weights_m_s": 6.96243159383374e-07,
+      "closure_residual_m_s": 3.760635703395961e-17
+    },
+    "pressure_gauge": {
+      "offset_Pa": 1.0681776643761687e-14,
+      "rms_Pa": 0.04042381806368525,
+      "mean_free_rms_Pa": 0.04042381806368525,
+      "mean_free_max_Pa": 1.698138752446642,
+      "x_jump_max_Pa": 1.9375658539583753,
+      "y_jump_max_Pa": 3.1981035624971526,
+      "gradient_component_max_Pa_m": 204.67862799981776
+    },
+    "pressure_regions": {
+      "pure_phase_tolerance": 1e-06,
+      "regions": {
+        "gas": {
+          "cells": 734,
+          "squared_error_sum_Pa2": 0.09851026219518869,
+          "squared_error_share": 0.007358967249994118,
+          "rms_Pa": 0.011584911155397727
+        },
+        "liquid": {
+          "cells": 7269,
+          "squared_error_sum_Pa2": 4.156181350944201,
+          "squared_error_share": 0.3104773225152221,
+          "rms_Pa": 0.023911670097210527
+        },
+        "mixed_or_disagreeing": {
+          "cells": 189,
+          "squared_error_sum_Pa2": 9.131733254462436,
+          "squared_error_share": 0.6821637102347838,
+          "rms_Pa": 0.21980911938636602
+        }
+      },
+      "peak_cell_center_m": [
+        0.1796875,
+        0.6953125
+      ],
+      "peak_signed_centered_Pa": 1.698138752446642,
+      "peak_alpha_si": 0.9331694185957847,
+      "peak_alpha_converted": 0.9364105571497915
+    },
+    "canonical_material_units": true,
+    "face_curvature": "height_circular_weighted_frame_extension",
+    "length_unit_m": 0.5,
+    "velocity_unit_m_s": 0.7,
+    "converted_endpoint_time_s": 3.0
+  }
+]

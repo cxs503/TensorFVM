@@ -1,5 +1,7 @@
 # Hysing 上升气泡腿修复（m16730, 2026-11-12）
 
+工况勘误：下文保留历史测试记录。该材料集使用 Eo=10、密度比 1000、黏度比 10；论文工况 2 使用 Eo=125、密度比 1000、黏度比 100。历史目标值的来源仍待核实。[按物理时钟复核的结果](HYSING-DECLARED-RESOLUTION.md)
+
 - 锚点: `GAP-FVM-TWOPHASE`（feature_ledger, in_progress）＝ 验证欠账 D9
   （`docs/VERIFICATION_DEBT_LEDGER.md` §4b，来源 m16314 D3 复核）。
 - 平台报告: /tensor/reports id=15743（scenario_key=gap-fvm-twophase-hysing-leg-repair）

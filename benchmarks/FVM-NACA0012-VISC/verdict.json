@@ -1,0 +1,47 @@
+{
+  "mission_id": 35243,
+  "round": 3,
+  "verdict": "FAIL",
+  "code": "FVM-NACA0012-VISC",
+  "ref": {
+    "Cl": 1.0909146672,
+    "Cd": 0.012310544747,
+    "source": "NASA Turbulence Modeling Resource, 2D NACA0012 validation case, SA model, CFL3D on the 897x257 grid, Re=6e6, M=0.15, alpha=10 deg (tmbwg.github.io/turbmodels/naca0012_val_sa.html; seven-code spread: Cl 1.0891-1.1000, Cd 0.01225-0.01245)"
+  },
+  "ref_designed": {
+    "Cl": 1.08,
+    "Cd": 0.0065,
+    "source": "A2FD (Adams et al. 2007) - NOT verifiable (see round-2 ref_check); the corrected TMR/CFL3D values above are used for the tolerance check"
+  },
+  "got": {
+    "Cl": 10.49503495986312,
+    "Cd": 4.097889668090394,
+    "grid": "128x64 (8192 cells), stretch 5, SA, 30 SIMPLE iterations, NOT converged (momentum residual stagnated ~0.7 then rose to 1.74; y+ 48-342, not wall-resolved)",
+    "converged": false,
+    "note": "The reported Cl/Cd are from a non-converged iterate and are NOT a valid solution; they are recorded only to document that the run did not reach the reference. No converged wall-resolved solution was obtainable this round (see failure_reason)."
+  },
+  "rel_error": {
+    "Cl": 8.57,
+    "Cd": 323.2,
+    "note": "Computed against the non-converged iterate; not meaningful as a solution error because the run did not converge."
+  },
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "Cl and Cd (time-averaged over the last 50% of the run, after the RANS field has converged)"
+  },
+  "fix_this_round": {
+    "change": "c-grid backend now routes to SparseBodyFittedSolver (assembled sparse GMRES + line/coarse preconditioner) instead of the matrix-free BodyFittedSolver (diagonal-preconditioned BiCGSTAB)",
+    "file": "src/tensorfvm/backend_registry.py",
+    "regression_test": "tests/test_cgrid_sparse_pressure.py (fails before the fix with AttributeError/no linear_history, passes after)",
+    "evidence": "On a stretched NACA0012 C-grid the matrix-free pressure-correction BiCGSTAB stagnates at ~1e-3 relative residual (then breaks down); the sparse backend drives the same operator to ~1e-12 in 10-14 GMRES iterations. All existing c-grid tests still pass (test_body_fitted 27 passed, test_benchmark_airfoil + registry 30 passed)."
+  },
+  "failure_reason": "honest-FAIL. The inner linear-solve robustness was fixed (sparse backend), but the OUTER segregated SIMPLE iteration still cannot converge on a wall-resolved (y+<=1) stretched C-grid at Re=6e6: with the sparse backend the momentum residual stagnates at ~0.7 (stretch 5, 128x64) or diverges (stretch 12), and the C-grid generator cannot achieve y+<=1 uniformly (measured y+ 48-342 at stretch 5). The cluster runs this round failed on a path error (stage_dir extracts to repo/, not the local worktree path), so no converged cluster result was obtained. The capability gap is the segregated SIMPLE outer iteration on highly stretched high-Re grids, not the inner linear solve.",
+  "fail_stage": "outer_simple_convergence_on_stretched_grid",
+  "repro_cmd": "PYTHONPATH=$PWD/src python benchmarks/FVM-NACA0012-VISC/run.py --Re 6e6 --alpha 10 --nx 128 --ny 64 --max-iterations 30 --body-fitted-stretching 5 --output benchmarks/FVM-NACA0012-VISC/results",
+  "artifacts": [
+    "src/tensorfvm/backend_registry.py",
+    "tests/test_cgrid_sparse_pressure.py",
+    "benchmarks/FVM-NACA0012-VISC/verdict.json",
+    "docs/m35243/report.md"
+  ]
+}

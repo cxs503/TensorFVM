@@ -1,0 +1,33 @@
+{
+  "code": "FVM-RM-INSTABILITY",
+  "title": "Richtmyer-Meshkov 不稳定性：Mach-1.5 激波加速空气/SF6 界面",
+  "physics": "Mach 1.5 激波在空气中传播，撞击正弦扰动的空气/SF6 界面。Richtmyer 脉冲模型给出激波后振幅 a0+ = a0(1 - u*/D_t)，激波后 Atwood 数 A+，线性增长率 da/dt = k a0+ A+ u*。验证激波后界面振幅、Atwood 数、线性增长率。",
+  "params": {
+    "lx": 1.0,
+    "ly": 0.2,
+    "nx": 800,
+    "ny": 1,
+    "cfl": 0.4,
+    "p_0": 101325.0,
+    "mach": 1.5,
+    "order": 2,
+    "t_end": 0.0005,
+    "limiter": "mc",
+    "rho_air": 1.18,
+    "rho_sf6": 6.14,
+    "amplitude": 0.01,
+    "flux_mode": "gfm",
+    "gamma_air": 1.4,
+    "gamma_sf6": 1.09,
+    "wavenumber": 10.0,
+    "interface_x0": 0.5
+  },
+  "ref": {
+    "post_shock_amplitude": 0.0082,
+    "post_shock_atwood": 0.685,
+    "linear_growth_rate": 0.0015
+  },
+  "tolerance": {
+    "rel_tol": 0.15
+  }
+}

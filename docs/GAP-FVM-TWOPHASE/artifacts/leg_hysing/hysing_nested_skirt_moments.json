@@ -1,0 +1,798 @@
+{
+  "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "skirt_ceiling_m": 0.8125,
+  "cases": [
+    {
+      "group": "TP2D",
+      "cells_per_diameter": 16,
+      "refinement": 2,
+      "gas_below_cut_cm2": 22.052496174565988,
+      "max_parent_fraction_difference": 9.992007221626409e-16,
+      "max_child_fit_rms": 0.12353083873692543,
+      "methods": {
+        "uniform": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 1.3843401098075536,
+            "max_unit_cell_moment_error": 0.02235894980394131
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.1893263122122393,
+            "max_unit_cell_moment_error": 0.030733209045002246
+          }
+        },
+        "elvira": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.4295952975407831,
+            "max_unit_cell_moment_error": 0.010007504128251432
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.008443952946732003,
+            "max_unit_cell_moment_error": 0.010007504128251432
+          }
+        },
+        "centroid_band": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 2.331508370688675,
+            "max_unit_cell_moment_error": 0.04806459887876298
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.10566915458882191,
+            "max_unit_cell_moment_error": 0.04806459887876298
+          }
+        }
+      },
+      "reference_sha256": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      }
+    },
+    {
+      "group": "TP2D",
+      "cells_per_diameter": 16,
+      "refinement": 4,
+      "gas_below_cut_cm2": 22.052496174565988,
+      "max_parent_fraction_difference": 9.992007221626409e-16,
+      "max_child_fit_rms": 0.2898561111113142,
+      "methods": {
+        "uniform": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.3873269878839572,
+            "max_unit_cell_moment_error": 0.004715127274611966
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.05164961565664966,
+            "max_unit_cell_moment_error": 0.0072297382086954805
+          }
+        },
+        "elvira": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.03556767675132157,
+            "max_unit_cell_moment_error": 0.0006990313896396232
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.0006864593820197557,
+            "max_unit_cell_moment_error": 0.0008794537617217121
+          }
+        },
+        "centroid_band": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 2.149766212873448,
+            "max_unit_cell_moment_error": 0.04488544336722945
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.10205029466675473,
+            "max_unit_cell_moment_error": 0.04488544336722945
+          }
+        }
+      },
+      "reference_sha256": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      }
+    },
+    {
+      "group": "TP2D",
+      "cells_per_diameter": 24,
+      "refinement": 2,
+      "gas_below_cut_cm2": 22.052496174566006,
+      "max_parent_fraction_difference": 6.661338147750939e-15,
+      "max_child_fit_rms": 0.2752581963918218,
+      "methods": {
+        "uniform": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.7716197068907837,
+            "max_unit_cell_moment_error": 0.02279190556677092
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.09531500237140844,
+            "max_unit_cell_moment_error": 0.030587773880752605
+          }
+        },
+        "elvira": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.045830065435729476,
+            "max_unit_cell_moment_error": 0.002879974865492511
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.002176766750356092,
+            "max_unit_cell_moment_error": 0.010927442340343194
+          }
+        },
+        "centroid_band": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 1.370908583655177,
+            "max_unit_cell_moment_error": 0.07934359112963778
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.04965993309165555,
+            "max_unit_cell_moment_error": 0.07934359112963778
+          }
+        }
+      },
+      "reference_sha256": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      }
+    },
+    {
+      "group": "TP2D",
+      "cells_per_diameter": 24,
+      "refinement": 4,
+      "gas_below_cut_cm2": 22.052496174566006,
+      "max_parent_fraction_difference": 1.2989609388114332e-14,
+      "max_child_fit_rms": 0.4272121891758879,
+      "methods": {
+        "uniform": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.2120519595990681,
+            "max_unit_cell_moment_error": 0.006156098960024993
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.024334351745739252,
+            "max_unit_cell_moment_error": 0.007644040685622367
+          }
+        },
+        "elvira": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.003647207099462626,
+            "max_unit_cell_moment_error": 0.00017446535197990158
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.00024283177838887256,
+            "max_unit_cell_moment_error": 0.0018458436998548568
+          }
+        },
+        "centroid_band": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 1.4369262252311523,
+            "max_unit_cell_moment_error": 0.0837103957947852
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.0501080436919178,
+            "max_unit_cell_moment_error": 0.0837103957947852
+          }
+        }
+      },
+      "reference_sha256": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      }
+    },
+    {
+      "group": "TP2D",
+      "cells_per_diameter": 32,
+      "refinement": 2,
+      "gas_below_cut_cm2": 22.052496174565984,
+      "max_parent_fraction_difference": 5.551115123125783e-16,
+      "max_child_fit_rms": 0.14228183020461188,
+      "methods": {
+        "uniform": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.5194717421100923,
+            "max_unit_cell_moment_error": 0.029548218292524134
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.053213957204870106,
+            "max_unit_cell_moment_error": 0.03099451906494547
+          }
+        },
+        "elvira": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.03831088242304481,
+            "max_unit_cell_moment_error": 0.0055922511171169875
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.0008145476189271024,
+            "max_unit_cell_moment_error": 0.006992220768161603
+          }
+        },
+        "centroid_band": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.5203604272651248,
+            "max_unit_cell_moment_error": 0.032109844767677795
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.02524874133328049,
+            "max_unit_cell_moment_error": 0.09380638817646018
+          }
+        }
+      },
+      "reference_sha256": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      }
+    },
+    {
+      "group": "TP2D",
+      "cells_per_diameter": 32,
+      "refinement": 4,
+      "gas_below_cut_cm2": 22.052496174565984,
+      "max_parent_fraction_difference": 2.275957200481571e-15,
+      "max_child_fit_rms": 0.24922463000325668,
+      "methods": {
+        "uniform": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.1262171373139573,
+            "max_unit_cell_moment_error": 0.007322352444341205
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.014024437520788273,
+            "max_unit_cell_moment_error": 0.007702870624805327
+          }
+        },
+        "elvira": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.002642187515307134,
+            "max_unit_cell_moment_error": 0.0004919479443819893
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.00013356419061140518,
+            "max_unit_cell_moment_error": 0.002156499773603773
+          }
+        },
+        "centroid_band": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.48884476784218445,
+            "max_unit_cell_moment_error": 0.03184057098362511
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.02317266611770844,
+            "max_unit_cell_moment_error": 0.08287448451689927
+          }
+        }
+      },
+      "reference_sha256": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "cells_per_diameter": 16,
+      "refinement": 2,
+      "gas_below_cut_cm2": 51.906493828576934,
+      "max_parent_fraction_difference": 6.661338147750939e-16,
+      "max_child_fit_rms": 0.22440789754334337,
+      "methods": {
+        "uniform": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 2.310299630469949,
+            "max_unit_cell_moment_error": 0.03010654144348601
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.27078161538070217,
+            "max_unit_cell_moment_error": 0.03112813429629215
+          }
+        },
+        "elvira": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 1.118115784450009,
+            "max_unit_cell_moment_error": 0.019770965824986195
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.0520759311537081,
+            "max_unit_cell_moment_error": 0.04495958255825147
+          }
+        },
+        "centroid_band": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 2.6861234217909153,
+            "max_unit_cell_moment_error": 0.05561615010918779
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.16831493815753878,
+            "max_unit_cell_moment_error": 0.05561615010918779
+          }
+        }
+      },
+      "reference_sha256": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "cells_per_diameter": 16,
+      "refinement": 4,
+      "gas_below_cut_cm2": 51.906493828576934,
+      "max_parent_fraction_difference": 1.582067810090848e-15,
+      "max_child_fit_rms": 0.3183732992484555,
+      "methods": {
+        "uniform": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.46683847804443923,
+            "max_unit_cell_moment_error": 0.0067159953035040255
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.06451866867514985,
+            "max_unit_cell_moment_error": 0.007669465151430809
+          }
+        },
+        "elvira": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.20428458127184032,
+            "max_unit_cell_moment_error": 0.006355645923611686
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.006193235486658981,
+            "max_unit_cell_moment_error": 0.006355645923611686
+          }
+        },
+        "centroid_band": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 2.3170940233460917,
+            "max_unit_cell_moment_error": 0.05252417264169258
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.12780779264840927,
+            "max_unit_cell_moment_error": 0.05252417264169258
+          }
+        }
+      },
+      "reference_sha256": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "cells_per_diameter": 24,
+      "refinement": 2,
+      "gas_below_cut_cm2": 51.90649382857689,
+      "max_parent_fraction_difference": 5.995204332975845e-15,
+      "max_child_fit_rms": 0.22436969410770385,
+      "methods": {
+        "uniform": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 1.2078941587345673,
+            "max_unit_cell_moment_error": 0.031184090361076992
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.1270934505657992,
+            "max_unit_cell_moment_error": 0.031184090361076992
+          }
+        },
+        "elvira": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.5203077866897012,
+            "max_unit_cell_moment_error": 0.02792213799121088
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.01690684005432798,
+            "max_unit_cell_moment_error": 0.02792213799121088
+          }
+        },
+        "centroid_band": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 1.7186008822118797,
+            "max_unit_cell_moment_error": 0.06672254237779386
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.07998579780383022,
+            "max_unit_cell_moment_error": 0.06672254237779386
+          }
+        }
+      },
+      "reference_sha256": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "cells_per_diameter": 24,
+      "refinement": 4,
+      "gas_below_cut_cm2": 51.90649382857689,
+      "max_parent_fraction_difference": 1.4432899320127035e-14,
+      "max_child_fit_rms": 0.3165408619476547,
+      "methods": {
+        "uniform": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.2650964216714958,
+            "max_unit_cell_moment_error": 0.007126666571672308
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.0311801630189645,
+            "max_unit_cell_moment_error": 0.007780280793031331
+          }
+        },
+        "elvira": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.06069395143830122,
+            "max_unit_cell_moment_error": 0.007771789163990796
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.0018499336589109503,
+            "max_unit_cell_moment_error": 0.007771789163990796
+          }
+        },
+        "centroid_band": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 1.1053516934920742,
+            "max_unit_cell_moment_error": 0.06937917423028198
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.058779201982098364,
+            "max_unit_cell_moment_error": 0.06937917423028198
+          }
+        }
+      },
+      "reference_sha256": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "cells_per_diameter": 32,
+      "refinement": 2,
+      "gas_below_cut_cm2": 51.90649382857695,
+      "max_parent_fraction_difference": 4.440892098500626e-15,
+      "max_child_fit_rms": 0.20121579517622967,
+      "methods": {
+        "uniform": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.648310793078816,
+            "max_unit_cell_moment_error": 0.030517373226449564
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.07055994175297352,
+            "max_unit_cell_moment_error": 0.031156361602599582
+          }
+        },
+        "elvira": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.21839875342721884,
+            "max_unit_cell_moment_error": 0.03165087713969442
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.006822699801464611,
+            "max_unit_cell_moment_error": 0.03165087713969442
+          }
+        },
+        "centroid_band": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.6912689569003488,
+            "max_unit_cell_moment_error": 0.06430167961488188
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.036001667084530654,
+            "max_unit_cell_moment_error": 0.06430167961488188
+          }
+        }
+      },
+      "reference_sha256": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      }
+    },
+    {
+      "group": "FreeLIFE",
+      "cells_per_diameter": 32,
+      "refinement": 4,
+      "gas_below_cut_cm2": 51.90649382857695,
+      "max_parent_fraction_difference": 5.995204332975845e-15,
+      "max_child_fit_rms": 0.3465589602260086,
+      "methods": {
+        "uniform": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.17529112650811746,
+            "max_unit_cell_moment_error": 0.007528575977461753
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.01812802607443497,
+            "max_unit_cell_moment_error": 0.007768930485071202
+          }
+        },
+        "elvira": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.02259982554468296,
+            "max_unit_cell_moment_error": 0.005928660440961769
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.0007230966748564841,
+            "max_unit_cell_moment_error": 0.005928660440961769
+          }
+        },
+        "centroid_band": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.5111641228041205,
+            "max_unit_cell_moment_error": 0.06301088846638883
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.029523307537745888,
+            "max_unit_cell_moment_error": 0.06301088846638883
+          }
+        }
+      },
+      "reference_sha256": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      }
+    },
+    {
+      "group": "MooNMD",
+      "cells_per_diameter": 16,
+      "refinement": 2,
+      "gas_below_cut_cm2": 22.030720687109355,
+      "max_parent_fraction_difference": 1.1657341758564144e-15,
+      "max_child_fit_rms": 0.05557749665577813,
+      "methods": {
+        "uniform": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 3.546461423999501,
+            "max_unit_cell_moment_error": 0.03049604932266126
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.24970740956878817,
+            "max_unit_cell_moment_error": 0.030894115532667975
+          }
+        },
+        "elvira": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 1.803146723952976,
+            "max_unit_cell_moment_error": 0.020789688479926433
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.056746354026179606,
+            "max_unit_cell_moment_error": 0.03318710364810194
+          }
+        },
+        "centroid_band": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 2.4167120337551307,
+            "max_unit_cell_moment_error": 0.0397148552573112
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.1271866625097717,
+            "max_unit_cell_moment_error": 0.05817932802676026
+          }
+        }
+      },
+      "reference_sha256": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    },
+    {
+      "group": "MooNMD",
+      "cells_per_diameter": 16,
+      "refinement": 4,
+      "gas_below_cut_cm2": 22.030720687109355,
+      "max_parent_fraction_difference": 1.734723475976807e-15,
+      "max_child_fit_rms": 0.0858508803307987,
+      "methods": {
+        "uniform": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.8099141397831409,
+            "max_unit_cell_moment_error": 0.00744836290286752
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.059628949959259527,
+            "max_unit_cell_moment_error": 0.00744836290286752
+          }
+        },
+        "elvira": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.3772032748467207,
+            "max_unit_cell_moment_error": 0.004828251274922584
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.011311438522744589,
+            "max_unit_cell_moment_error": 0.011986143814836302
+          }
+        },
+        "centroid_band": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 1.1759604094987186,
+            "max_unit_cell_moment_error": 0.014747517337433864
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.08763050463880337,
+            "max_unit_cell_moment_error": 0.050935173167356906
+          }
+        }
+      },
+      "reference_sha256": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    },
+    {
+      "group": "MooNMD",
+      "cells_per_diameter": 24,
+      "refinement": 2,
+      "gas_below_cut_cm2": 22.03072068710933,
+      "max_parent_fraction_difference": 6.994405055138486e-15,
+      "max_child_fit_rms": 0.13634636239175985,
+      "methods": {
+        "uniform": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 1.344741174318673,
+            "max_unit_cell_moment_error": 0.0310327416838771
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.11686269874612135,
+            "max_unit_cell_moment_error": 0.031047848975130504
+          }
+        },
+        "elvira": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 1.020109981971202,
+            "max_unit_cell_moment_error": 0.028158009918419425
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.027385035736383317,
+            "max_unit_cell_moment_error": 0.03952403781761612
+          }
+        },
+        "centroid_band": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 1.6650036434291227,
+            "max_unit_cell_moment_error": 0.047054281124193256
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.06970654147699072,
+            "max_unit_cell_moment_error": 0.053312806188700906
+          }
+        }
+      },
+      "reference_sha256": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    },
+    {
+      "group": "MooNMD",
+      "cells_per_diameter": 24,
+      "refinement": 4,
+      "gas_below_cut_cm2": 22.03072068710933,
+      "max_parent_fraction_difference": 1.3322676295501878e-14,
+      "max_child_fit_rms": 0.17876568902762033,
+      "methods": {
+        "uniform": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.30508832584671297,
+            "max_unit_cell_moment_error": 0.007355396054850882
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.028918856615910347,
+            "max_unit_cell_moment_error": 0.007696209591502046
+          }
+        },
+        "elvira": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.018373018648148744,
+            "max_unit_cell_moment_error": 0.0008697609035986793
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.0007327978395885293,
+            "max_unit_cell_moment_error": 0.0041861197194960785
+          }
+        },
+        "centroid_band": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.8590319207539756,
+            "max_unit_cell_moment_error": 0.028102077460481354
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.03417195878210449,
+            "max_unit_cell_moment_error": 0.028102077460481354
+          }
+        }
+      },
+      "reference_sha256": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    },
+    {
+      "group": "MooNMD",
+      "cells_per_diameter": 32,
+      "refinement": 2,
+      "gas_below_cut_cm2": 22.03072068710936,
+      "max_parent_fraction_difference": 6.161737786669619e-15,
+      "max_child_fit_rms": 0.09207128922647406,
+      "methods": {
+        "uniform": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 1.2268966244146151,
+            "max_unit_cell_moment_error": 0.030233088754413627
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.0672424212759035,
+            "max_unit_cell_moment_error": 0.031077565221373813
+          }
+        },
+        "elvira": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.3885807805224553,
+            "max_unit_cell_moment_error": 0.031137839167752035
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.011831571428749294,
+            "max_unit_cell_moment_error": 0.051520316930907625
+          }
+        },
+        "centroid_band": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.6732679379649176,
+            "max_unit_cell_moment_error": 0.06202797890876191
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.02573062848710263,
+            "max_unit_cell_moment_error": 0.06202797890876191
+          }
+        }
+      },
+      "reference_sha256": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    },
+    {
+      "group": "MooNMD",
+      "cells_per_diameter": 32,
+      "refinement": 4,
+      "gas_below_cut_cm2": 22.03072068710936,
+      "max_parent_fraction_difference": 6.7584826624056404e-15,
+      "max_child_fit_rms": 0.1955046935785665,
+      "methods": {
+        "uniform": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.31311062349940655,
+            "max_unit_cell_moment_error": 0.0077184567340749105
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.01694460297556849,
+            "max_unit_cell_moment_error": 0.007797582605065889
+          }
+        },
+        "elvira": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.009967480836913949,
+            "max_unit_cell_moment_error": 0.0009137658156737292
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.00017102806777533964,
+            "max_unit_cell_moment_error": 0.0009137658156737292
+          }
+        },
+        "centroid_band": {
+          "skirt": {
+            "area_weighted_centroid_error_mm": 0.4232789684221791,
+            "max_unit_cell_moment_error": 0.026239885322794355
+          },
+          "full": {
+            "area_weighted_centroid_error_mm": 0.01879127537547805,
+            "max_unit_cell_moment_error": 0.026719201195639638
+          }
+        }
+      },
+      "reference_sha256": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    }
+  ]
+}

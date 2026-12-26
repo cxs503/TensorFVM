@@ -1,0 +1,163 @@
+{
+  "reference_hashes": {
+    "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+    "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+  },
+  "observation": "youngs",
+  "windows": {
+    "left": {
+      "box": [
+        [
+          0.14887923554319743,
+          0.5559470555431975
+        ],
+        [
+          0.26042395445680255,
+          0.5559470555431975
+        ],
+        [
+          0.26042395445680255,
+          0.6733682444568025
+        ],
+        [
+          0.14887923554319743,
+          0.6733682444568025
+        ]
+      ],
+      "reference_box_cm2": 11.050826606691007,
+      "reference_satellite_cm2": 11.050826606691002
+    },
+    "right": {
+      "box": [
+        [
+          0.7396148368280979,
+          0.556046126828098
+        ],
+        [
+          0.850906453171902,
+          0.556046126828098
+        ],
+        [
+          0.850906453171902,
+          0.6731915231719021
+        ],
+        [
+          0.7396148368280979,
+          0.6731915231719021
+        ]
+      ],
+      "reference_box_cm2": 11.001669567874979,
+      "reference_satellite_cm2": 11.001669567875
+    }
+  },
+  "rows": [
+    {
+      "cells": 32,
+      "field": "rasterized_TP2D",
+      "side": "left",
+      "gas_in_box_cm2": 11.050826606690995,
+      "gas_in_satellite_cm2": 10.735287628280151,
+      "gas_elsewhere_in_box_cm2": 0.315538978410844,
+      "satellite_covered_percent": 97.14465723116314
+    },
+    {
+      "cells": 32,
+      "field": "rasterized_TP2D",
+      "side": "right",
+      "gas_in_box_cm2": 11.00166956787499,
+      "gas_in_satellite_cm2": 10.689804009853827,
+      "gas_elsewhere_in_box_cm2": 0.31186555802116267,
+      "satellite_covered_percent": 97.16528881278325
+    },
+    {
+      "cells": 32,
+      "field": "youngs",
+      "side": "left",
+      "gas_in_box_cm2": 2.802131520188077,
+      "gas_in_satellite_cm2": 0.13160665041298086,
+      "gas_elsewhere_in_box_cm2": 2.6705248697750963,
+      "satellite_covered_percent": 1.190921322874583
+    },
+    {
+      "cells": 32,
+      "field": "youngs",
+      "side": "right",
+      "gas_in_box_cm2": 2.802756328889323,
+      "gas_in_satellite_cm2": 1.4950479569619923e-14,
+      "gas_elsewhere_in_box_cm2": 2.802756328889308,
+      "satellite_covered_percent": 1.3589282496972544e-13
+    },
+    {
+      "cells": 32,
+      "field": "elvira",
+      "side": "left",
+      "gas_in_box_cm2": 2.8094786012711017,
+      "gas_in_satellite_cm2": 1.4558368868276912,
+      "gas_elsewhere_in_box_cm2": 1.3536417144434105,
+      "satellite_covered_percent": 13.174008955549244
+    },
+    {
+      "cells": 32,
+      "field": "elvira",
+      "side": "right",
+      "gas_in_box_cm2": 2.4169754863459216,
+      "gas_in_satellite_cm2": 2.8746738699630606e-14,
+      "gas_elsewhere_in_box_cm2": 2.4169754863458928,
+      "satellite_covered_percent": 2.612943292131897e-13
+    },
+    {
+      "cells": 48,
+      "field": "rasterized_TP2D",
+      "side": "left",
+      "gas_in_box_cm2": 11.05082660669097,
+      "gas_in_satellite_cm2": 10.948336031078599,
+      "gas_elsewhere_in_box_cm2": 0.10249057561237152,
+      "satellite_covered_percent": 99.07255285726457
+    },
+    {
+      "cells": 48,
+      "field": "rasterized_TP2D",
+      "side": "right",
+      "gas_in_box_cm2": 11.001669567874949,
+      "gas_in_satellite_cm2": 10.89915468111108,
+      "gas_elsewhere_in_box_cm2": 0.10251488676386877,
+      "satellite_covered_percent": 99.06818791337575
+    },
+    {
+      "cells": 48,
+      "field": "youngs",
+      "side": "left",
+      "gas_in_box_cm2": 0.7701477644850204,
+      "gas_in_satellite_cm2": 5.0437696188909615e-14,
+      "gas_elsewhere_in_box_cm2": 0.77014776448497,
+      "satellite_covered_percent": 4.56415596624879e-13
+    },
+    {
+      "cells": 48,
+      "field": "youngs",
+      "side": "right",
+      "gas_in_box_cm2": 0.46077404211905,
+      "gas_in_satellite_cm2": 7.581113944541988e-14,
+      "gas_elsewhere_in_box_cm2": 0.46077404211897416,
+      "satellite_covered_percent": 6.890875878220273e-13
+    },
+    {
+      "cells": 48,
+      "field": "elvira",
+      "side": "left",
+      "gas_in_box_cm2": 0.822827051774787,
+      "gas_in_satellite_cm2": 4.218081199412843e-14,
+      "gas_elsewhere_in_box_cm2": 0.8228270517747448,
+      "satellite_covered_percent": 3.816982520437792e-13
+    },
+    {
+      "cells": 48,
+      "field": "elvira",
+      "side": "right",
+      "gas_in_box_cm2": 0.8044027176877488,
+      "gas_in_satellite_cm2": 4.6824401913276613e-14,
+      "gas_elsewhere_in_box_cm2": 0.804402717687702,
+      "satellite_covered_percent": 4.2561178214263406e-13
+    }
+  ]
+}

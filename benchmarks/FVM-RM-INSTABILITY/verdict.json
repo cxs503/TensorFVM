@@ -1,0 +1,29 @@
+{
+  "mission_id": "m31946",
+  "round": 2,
+  "verdict": "FAIL",
+  "ref": {
+    "post_shock_amplitude": 0.0082,
+    "post_shock_atwood": 0.685,
+    "linear_growth_rate": 0.0015
+  },
+  "got": {
+    "post_shock_amplitude": 0.04937500000000006,
+    "post_shock_atwood": 0.7810092660000472,
+    "linear_growth_rate": 26.901831568921708
+  },
+  "rel_error": {
+    "post_shock_amplitude": 6.0742897228224475,
+    "post_shock_atwood": 0.1401595124088279,
+    "linear_growth_rate": 17933.554379281137
+  },
+  "tolerance": {
+    "rel_tol": 0.15
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m31946/benchmarks/FVM-RM-INSTABILITY && python run.py",
+  "artifacts": [
+    "/root/tp-agent/work/m31946/benchmarks/FVM-RM-INSTABILITY/results.json",
+    "/root/tp-agent/work/m31946/benchmarks/FVM-RM-INSTABILITY/verdict.json"
+  ],
+  "notes": "R1 fix: post-shock velocity now uses RH mass balance u2=D*(1-rho1/rho2) and Richtmyer compression uses the INCIDENT shock speed D_t=mach*a1 (was the SF6 transmitted shock speed). Corrected reference a0+=0.00698 m (14.9% vs lit 0.0082, in gate); A+=0.781 (14.0% vs 0.685, in gate). Still FAIL: the ny=1 simulation measures the flat-interface DISPLACEMENT (0.0494 m = u**(t_end-t_hit), matches analytic 0.0514 m to 4%), which is a different quantity from the Richtmyer post-shock AMPLITUDE a0+; a sinusoidal amplitude is undefined at ny=1. The linear_growth_rate literature anchor (0.0015 m/s) is also inconsistent with da/dt=k*a0+*A+*u*=26.9 m/s (factor ~1.8e4). Needs a 2D (ny>=32) run measuring the mode-1 amplitude, or a re-anchored 1D displacement reference."
+}

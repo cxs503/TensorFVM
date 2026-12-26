@@ -1,0 +1,388 @@
+[
+  {
+    "case_number": 2,
+    "cpd": 8,
+    "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+    "files_sha256": {
+      "TP2D": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "FreeLIFE": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "MooNMD": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    },
+    "factors": [
+      1.0,
+      0.5,
+      0.25
+    ],
+    "steps": [
+      23,
+      44,
+      88
+    ],
+    "methods": {
+      "centroid_bands": {
+        "changes": {
+          "circularity": {
+            "rms": [
+              0.04628300533069536,
+              0.02127353377656818
+            ],
+            "ratio": 0.45964028533945167,
+            "cosine": 0.8103769332384487
+          },
+          "centroid_y_m": {
+            "rms": [
+              0.0013027030400375745,
+              0.0004935027965337603
+            ],
+            "ratio": 0.378829849448671,
+            "cosine": 0.9913757773937995
+          },
+          "rise_velocity_m_s": {
+            "rms": [
+              0.0014241171705757561,
+              0.0005423690575739352
+            ],
+            "ratio": 0.38084581014823443,
+            "cosine": 0.8118522302994493
+          }
+        },
+        "reference_rms": {
+          "full": {
+            "TP2D": {
+              "circularity": 0.20621358333829168,
+              "centroid_y_m": 0.036871544891099464,
+              "rise_velocity_m_s": 0.05761590008206936
+            },
+            "FreeLIFE": {
+              "circularity": 0.32075385366946907,
+              "centroid_y_m": 0.02850358761192184,
+              "rise_velocity_m_s": 0.049580698023492464
+            },
+            "MooNMD": {
+              "circularity": 0.278764172493144,
+              "centroid_y_m": 0.03643276094198497,
+              "rise_velocity_m_s": 0.05480642286351976
+            }
+          },
+          "half": {
+            "TP2D": {
+              "circularity": 0.24642938649746235,
+              "centroid_y_m": 0.03559723961241111,
+              "rise_velocity_m_s": 0.05671195490653887
+            },
+            "FreeLIFE": {
+              "circularity": 0.3576251038857415,
+              "centroid_y_m": 0.027221857230136415,
+              "rise_velocity_m_s": 0.048666715314840375
+            },
+            "MooNMD": {
+              "circularity": 0.31529036392801685,
+              "centroid_y_m": 0.03515448594091044,
+              "rise_velocity_m_s": 0.05390531705002824
+            }
+          },
+          "quarter": {
+            "TP2D": {
+              "circularity": 0.26151835443288696,
+              "centroid_y_m": 0.03511666438085538,
+              "rise_velocity_m_s": 0.05656394677855822
+            },
+            "FreeLIFE": {
+              "circularity": 0.3696688779228937,
+              "centroid_y_m": 0.02673902206026952,
+              "rise_velocity_m_s": 0.048515344852023336
+            },
+            "MooNMD": {
+              "circularity": 0.32722526490219545,
+              "centroid_y_m": 0.034672619258657236,
+              "rise_velocity_m_s": 0.053760885748169236
+            }
+          }
+        }
+      },
+      "midpoint_carrier": {
+        "changes": {
+          "circularity": {
+            "rms": [
+              0.04310153954816235,
+              0.012318169622253412
+            ],
+            "ratio": 0.285794190912575,
+            "cosine": 0.6001704846392139
+          },
+          "centroid_y_m": {
+            "rms": [
+              0.00026790702197144166,
+              9.671387445959034e-05
+            ],
+            "ratio": 0.3609979079603962,
+            "cosine": 0.8441357717865834
+          },
+          "rise_velocity_m_s": {
+            "rms": [
+              0.0013344770067350855,
+              0.0004516015033738234
+            ],
+            "ratio": 0.33841085391100584,
+            "cosine": 0.9276282366830609
+          }
+        },
+        "reference_rms": {
+          "full": {
+            "TP2D": {
+              "circularity": 0.22728944809528484,
+              "centroid_y_m": 0.03475365397517465,
+              "rise_velocity_m_s": 0.0554600670482162
+            },
+            "FreeLIFE": {
+              "circularity": 0.344039540156984,
+              "centroid_y_m": 0.026371293722135227,
+              "rise_velocity_m_s": 0.04743433279148668
+            },
+            "MooNMD": {
+              "circularity": 0.3023176644162235,
+              "centroid_y_m": 0.03430706864356577,
+              "rise_velocity_m_s": 0.052640479596717124
+            }
+          },
+          "half": {
+            "TP2D": {
+              "circularity": 0.25465902974184235,
+              "centroid_y_m": 0.03455009739143982,
+              "rise_velocity_m_s": 0.0557817931797857
+            },
+            "FreeLIFE": {
+              "circularity": 0.3655083101959802,
+              "centroid_y_m": 0.02616751627901637,
+              "rise_velocity_m_s": 0.04774029874631025
+            },
+            "MooNMD": {
+              "circularity": 0.32318700024525593,
+              "centroid_y_m": 0.03410336514662924,
+              "rise_velocity_m_s": 0.05297116214695658
+            }
+          },
+          "quarter": {
+            "TP2D": {
+              "circularity": 0.263413607014024,
+              "centroid_y_m": 0.03449670461339848,
+              "rise_velocity_m_s": 0.055882026896402044
+            },
+            "FreeLIFE": {
+              "circularity": 0.3729023877575441,
+              "centroid_y_m": 0.026114585659330617,
+              "rise_velocity_m_s": 0.04783630032118567
+            },
+            "MooNMD": {
+              "circularity": 0.33052345537694805,
+              "centroid_y_m": 0.034050199862875795,
+              "rise_velocity_m_s": 0.053075261291738965
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "case_number": 2,
+    "cpd": 16,
+    "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+    "files_sha256": {
+      "TP2D": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "FreeLIFE": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "MooNMD": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    },
+    "factors": [
+      1.0,
+      0.5,
+      0.25
+    ],
+    "steps": [
+      56,
+      115,
+      233
+    ],
+    "methods": {
+      "centroid_bands": {
+        "changes": {
+          "circularity": {
+            "rms": [
+              0.006454545012262481,
+              0.006766146459433668
+            ],
+            "ratio": 1.0482762838556707,
+            "cosine": 0.2939887979430914
+          },
+          "centroid_y_m": {
+            "rms": [
+              0.00019639892743755362,
+              9.032903960888714e-05
+            ],
+            "ratio": 0.4599263386385238,
+            "cosine": 0.9105677585454743
+          },
+          "rise_velocity_m_s": {
+            "rms": [
+              0.0011964078728788116,
+              0.00047950297279407254
+            ],
+            "ratio": 0.4007855378285722,
+            "cosine": 0.7802258204231395
+          }
+        },
+        "reference_rms": {
+          "full": {
+            "TP2D": {
+              "circularity": 0.06478633627849605,
+              "centroid_y_m": 0.004316146845196005,
+              "rise_velocity_m_s": 0.01090658206389853
+            },
+            "FreeLIFE": {
+              "circularity": 0.1756601828063422,
+              "centroid_y_m": 0.004276664021776514,
+              "rise_velocity_m_s": 0.008114336375527303
+            },
+            "MooNMD": {
+              "circularity": 0.13634412701866302,
+              "centroid_y_m": 0.00378552781038825,
+              "rise_velocity_m_s": 0.008241910738429904
+            }
+          },
+          "half": {
+            "TP2D": {
+              "circularity": 0.06305527294144386,
+              "centroid_y_m": 0.004139498085902608,
+              "rise_velocity_m_s": 0.011288786938267115
+            },
+            "FreeLIFE": {
+              "circularity": 0.17445249743498906,
+              "centroid_y_m": 0.004426509256158222,
+              "rise_velocity_m_s": 0.007676082002557914
+            },
+            "MooNMD": {
+              "circularity": 0.13528115116121117,
+              "centroid_y_m": 0.0036129096160442274,
+              "rise_velocity_m_s": 0.008503641579063016
+            }
+          },
+          "quarter": {
+            "TP2D": {
+              "circularity": 0.06171836233656047,
+              "centroid_y_m": 0.004068868471794054,
+              "rise_velocity_m_s": 0.011457958666220918
+            },
+            "FreeLIFE": {
+              "circularity": 0.17190751165260926,
+              "centroid_y_m": 0.004481571700222522,
+              "rise_velocity_m_s": 0.007555431056222919
+            },
+            "MooNMD": {
+              "circularity": 0.13269392472095332,
+              "centroid_y_m": 0.0035461924360160437,
+              "rise_velocity_m_s": 0.00864813447943773
+            }
+          }
+        }
+      },
+      "midpoint_carrier": {
+        "changes": {
+          "circularity": {
+            "rms": [
+              0.006643190866703245,
+              0.006607632540532838
+            ],
+            "ratio": 0.9946474025985568,
+            "cosine": -0.13414412970248016
+          },
+          "centroid_y_m": {
+            "rms": [
+              9.186305175580251e-05,
+              0.00013255396523371532
+            ],
+            "ratio": 1.4429519017730932,
+            "cosine": 0.5223364387872694
+          },
+          "rise_velocity_m_s": {
+            "rms": [
+              0.0006020391950112369,
+              0.0003471917515351097
+            ],
+            "ratio": 0.5766929369584142,
+            "cosine": 0.7902110685353827
+          }
+        },
+        "reference_rms": {
+          "full": {
+            "TP2D": {
+              "circularity": 0.06068934476240685,
+              "centroid_y_m": 0.0038880660463465173,
+              "rise_velocity_m_s": 0.011327234058993123
+            },
+            "FreeLIFE": {
+              "circularity": 0.17283667953806625,
+              "centroid_y_m": 0.004699862196925176,
+              "rise_velocity_m_s": 0.007826876306001774
+            },
+            "MooNMD": {
+              "circularity": 0.13382189494025754,
+              "centroid_y_m": 0.0033490944714927627,
+              "rise_velocity_m_s": 0.008554166524771074
+            }
+          },
+          "half": {
+            "TP2D": {
+              "circularity": 0.06245747424190286,
+              "centroid_y_m": 0.00387768150580079,
+              "rise_velocity_m_s": 0.01138834761401443
+            },
+            "FreeLIFE": {
+              "circularity": 0.1731445633060679,
+              "centroid_y_m": 0.004687337288309661,
+              "rise_velocity_m_s": 0.007582789148540409
+            },
+            "MooNMD": {
+              "circularity": 0.13401623828082843,
+              "centroid_y_m": 0.0033450071722048113,
+              "rise_velocity_m_s": 0.008581556648114953
+            }
+          },
+          "quarter": {
+            "TP2D": {
+              "circularity": 0.0621977228666398,
+              "centroid_y_m": 0.003975261659433284,
+              "rise_velocity_m_s": 0.011544639724824543
+            },
+            "FreeLIFE": {
+              "circularity": 0.1706693835404234,
+              "centroid_y_m": 0.004571554650927914,
+              "rise_velocity_m_s": 0.0075143938794547125
+            },
+            "MooNMD": {
+              "circularity": 0.13142203892041213,
+              "centroid_y_m": 0.0034520676962127624,
+              "rise_velocity_m_s": 0.008718441796467075
+            }
+          }
+        }
+      }
+    }
+  }
+]

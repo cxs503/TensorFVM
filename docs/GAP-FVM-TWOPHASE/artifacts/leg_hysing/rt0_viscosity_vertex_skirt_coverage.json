@@ -1,0 +1,314 @@
+{
+  "reference_sha256": {
+    "TP2D": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "FreeLIFE": {
+      "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+      "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+    },
+    "MooNMD": {
+      "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+      "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+    }
+  },
+  "runs": [
+    {
+      "model": "rt0_matched_specific_clock",
+      "cells": 8,
+      "groups": {
+        "TP2D": {
+          "reference_cm2": 22.052496174565984,
+          "simulated_cm2": 5.211909945589035,
+          "common_cm2": 2.0718249508402655e-14,
+          "missed_cm2": 22.05249617456596,
+          "extra_cm2": 5.2119099455890145,
+          "recall": 9.394967963897816e-16,
+          "precision": 3.975174115572931e-15,
+          "jaccard": 7.599010012210335e-16
+        },
+        "FreeLIFE": {
+          "reference_cm2": 51.906493828576934,
+          "simulated_cm2": 5.211909945589035,
+          "common_cm2": 1.2791928043752616,
+          "missed_cm2": 50.62730102420168,
+          "extra_cm2": 3.9327171412137734,
+          "recall": 0.02464417667276549,
+          "precision": 0.24543647486808046,
+          "jaccard": 0.02290850429579514
+        },
+        "MooNMD": {
+          "reference_cm2": 22.030720687109362,
+          "simulated_cm2": 5.211909945589035,
+          "common_cm2": 0.3473147410983192,
+          "missed_cm2": 21.683405946011042,
+          "extra_cm2": 4.8645952044907155,
+          "recall": 0.015765019493962373,
+          "precision": 0.06663866888035164,
+          "jaccard": 0.012913577312055006
+        }
+      },
+      "history": "rt0_matched_specific_clock_subcells2_history_8.json"
+    },
+    {
+      "model": "rt0_matched_specific_clock",
+      "cells": 16,
+      "groups": {
+        "TP2D": {
+          "reference_cm2": 22.052496174565984,
+          "simulated_cm2": 2.6766783234322133e-11,
+          "common_cm2": 4.895856799201965e-14,
+          "missed_cm2": 22.052496174565935,
+          "extra_cm2": 2.671782466633011e-11,
+          "recall": 2.2200918936553544e-15,
+          "precision": null,
+          "jaccard": 2.2200918936526644e-15
+        },
+        "FreeLIFE": {
+          "reference_cm2": 51.906493828576934,
+          "simulated_cm2": 2.675810961694225e-11,
+          "common_cm2": 2.0236429790289044e-13,
+          "missed_cm2": 51.906493828576735,
+          "extra_cm2": 2.6555745319039358e-11,
+          "recall": 3.8986316157513124e-15,
+          "precision": null,
+          "jaccard": 3.898631615749317e-15
+        },
+        "MooNMD": {
+          "reference_cm2": 22.030720687109362,
+          "simulated_cm2": 2.6749435999562365e-11,
+          "common_cm2": 1.0365022033292885e-13,
+          "missed_cm2": 22.03072068710926,
+          "extra_cm2": 2.6645785779229437e-11,
+          "recall": 4.7048038874904705e-15,
+          "precision": null,
+          "jaccard": 4.7048038874847804e-15
+        }
+      },
+      "history": "rt0_matched_specific_clock_subcells2_history_16.json"
+    },
+    {
+      "model": "rt0_matched_specific_clock",
+      "cells": 8,
+      "groups": {
+        "TP2D": {
+          "reference_cm2": 22.052496174565984,
+          "simulated_cm2": 5.899658194457985,
+          "common_cm2": 1.7041554339296172e-14,
+          "missed_cm2": 22.052496174565967,
+          "extra_cm2": 5.8996581944579685,
+          "recall": 7.727721254046003e-16,
+          "precision": 2.8885663842872537e-15,
+          "jaccard": 6.096687258632665e-16
+        },
+        "FreeLIFE": {
+          "reference_cm2": 51.906493828576934,
+          "simulated_cm2": 5.89965819445799,
+          "common_cm2": 1.455607644389021,
+          "missed_cm2": 50.450886184187915,
+          "extra_cm2": 4.444050550068969,
+          "recall": 0.02804288128564833,
+          "precision": 0.24672745376272592,
+          "jaccard": 0.025831296936691613
+        },
+        "MooNMD": {
+          "reference_cm2": 22.030720687109362,
+          "simulated_cm2": 5.899658194457985,
+          "common_cm2": 0.38077889100668644,
+          "missed_cm2": 21.649941796102677,
+          "extra_cm2": 5.5188793034513,
+          "recall": 0.01728399612589561,
+          "precision": 0.0645425342377262,
+          "jaccard": 0.013821576035120402
+        }
+      },
+      "history": "rt0_parent_viscosity_history_8.json"
+    },
+    {
+      "model": "rt0_matched_specific_clock",
+      "cells": 16,
+      "groups": {
+        "TP2D": {
+          "reference_cm2": 22.052496174565984,
+          "simulated_cm2": 2.6775456851702018e-11,
+          "common_cm2": 4.4460906411132495e-14,
+          "missed_cm2": 22.05249617456594,
+          "extra_cm2": 2.6730995945290883e-11,
+          "recall": 2.0161394002376485e-15,
+          "precision": null,
+          "jaccard": 2.0161394002352046e-15
+        },
+        "FreeLIFE": {
+          "reference_cm2": 51.906493828576934,
+          "simulated_cm2": 2.6766783234322133e-11,
+          "common_cm2": 1.014560784993913e-13,
+          "missed_cm2": 51.906493828576835,
+          "extra_cm2": 2.6665327155822743e-11,
+          "recall": 1.9545931735334242e-15,
+          "precision": null,
+          "jaccard": 1.9545931735324204e-15
+        },
+        "MooNMD": {
+          "reference_cm2": 22.030720687109362,
+          "simulated_cm2": 2.675810961694225e-11,
+          "common_cm2": 1.16792289094798e-14,
+          "missed_cm2": 22.030720687109348,
+          "extra_cm2": 2.674643038803277e-11,
+          "recall": 5.301337652704917e-16,
+          "precision": null,
+          "jaccard": 5.301337652698481e-16
+        }
+      },
+      "history": "rt0_parent_viscosity_history_16.json"
+    },
+    {
+      "model": "rt0_matched_specific_jump",
+      "cells": 8,
+      "groups": {
+        "TP2D": {
+          "reference_cm2": 22.052496174565984,
+          "simulated_cm2": 12.653876559984809,
+          "common_cm2": 6.293090722348101e-15,
+          "missed_cm2": 22.052496174565977,
+          "extra_cm2": 12.653876559984804,
+          "recall": 2.853686345768953e-16,
+          "precision": 4.973251234525758e-16,
+          "jaccard": 1.8132378080764464e-16
+        },
+        "FreeLIFE": {
+          "reference_cm2": 51.906493828576934,
+          "simulated_cm2": 12.653876559984809,
+          "common_cm2": 2.4342888787928225,
+          "missed_cm2": 49.472204949784114,
+          "extra_cm2": 10.219587681191987,
+          "recall": 0.04689757868894303,
+          "precision": 0.19237495065273064,
+          "jaccard": 0.03918304228490649
+        },
+        "MooNMD": {
+          "reference_cm2": 22.030720687109362,
+          "simulated_cm2": 12.653876559984809,
+          "common_cm2": 0.8123679898307887,
+          "missed_cm2": 21.218352697278572,
+          "extra_cm2": 11.841508570154021,
+          "recall": 0.03687432659913492,
+          "precision": 0.0641991397639937,
+          "jaccard": 0.023983304543104107
+        }
+      },
+      "history": "rt0_five_height_history_8.json"
+    },
+    {
+      "model": "rt0_matched_specific_jump",
+      "cells": 16,
+      "groups": {
+        "TP2D": {
+          "reference_cm2": 22.052496174565984,
+          "simulated_cm2": 2.611192512214089e-11,
+          "common_cm2": 3.590601792600851e-14,
+          "missed_cm2": 22.05249617456595,
+          "extra_cm2": 2.607601910421488e-11,
+          "recall": 1.6282065142095045e-15,
+          "precision": null,
+          "jaccard": 1.628206514207579e-15
+        },
+        "FreeLIFE": {
+          "reference_cm2": 51.906493828576934,
+          "simulated_cm2": 2.6098914696071063e-11,
+          "common_cm2": 7.234023956599548e-14,
+          "missed_cm2": 51.90649382857687,
+          "extra_cm2": 2.6026574456505066e-11,
+          "recall": 1.393664534632251e-15,
+          "precision": null,
+          "jaccard": 1.393664534631552e-15
+        },
+        "MooNMD": {
+          "reference_cm2": 22.030720687109362,
+          "simulated_cm2": 2.609457788738112e-11,
+          "common_cm2": 3.849278123375438e-14,
+          "missed_cm2": 22.030720687109323,
+          "extra_cm2": 2.6056085106147364e-11,
+          "recall": 1.7472320483949178e-15,
+          "precision": null,
+          "jaccard": 1.7472320483928513e-15
+        }
+      },
+      "history": "rt0_five_height_history_16.json"
+    },
+    {
+      "model": "rt0_matched_specific_jump",
+      "cells": 8,
+      "groups": {
+        "TP2D": {
+          "reference_cm2": 22.052496174565984,
+          "simulated_cm2": 12.416849391531965,
+          "common_cm2": 2.8175071612281252e-14,
+          "missed_cm2": 22.052496174565956,
+          "extra_cm2": 12.416849391531937,
+          "recall": 1.277636390422626e-15,
+          "precision": 2.2690998919175155e-15,
+          "jaccard": 8.17395025915219e-16
+        },
+        "FreeLIFE": {
+          "reference_cm2": 51.906493828576934,
+          "simulated_cm2": 12.41684939153196,
+          "common_cm2": 2.405734935483359,
+          "missed_cm2": 49.500758893093575,
+          "extra_cm2": 10.0111144560486,
+          "recall": 0.04634747520085608,
+          "precision": 0.19374761339410473,
+          "jaccard": 0.03885380915271424
+        },
+        "MooNMD": {
+          "reference_cm2": 22.030720687109362,
+          "simulated_cm2": 12.416849391531965,
+          "common_cm2": 0.7982116172006317,
+          "missed_cm2": 21.232509069908733,
+          "extra_cm2": 11.618637774331333,
+          "recall": 0.03623175240325579,
+          "precision": 0.06428455335417015,
+          "jaccard": 0.023721451275670363
+        }
+      },
+      "history": "rt0_graph_vertices_history_8.json"
+    },
+    {
+      "model": "rt0_matched_specific_jump",
+      "cells": 16,
+      "groups": {
+        "TP2D": {
+          "reference_cm2": 22.052496174565984,
+          "simulated_cm2": 2.5977484052752686e-11,
+          "common_cm2": 8.737268781336621e-14,
+          "missed_cm2": 22.052496174565896,
+          "extra_cm2": 2.5890111364939323e-11,
+          "recall": 3.962031650373285e-15,
+          "precision": null,
+          "jaccard": 3.962031650368633e-15
+        },
+        "FreeLIFE": {
+          "reference_cm2": 51.906493828576934,
+          "simulated_cm2": 2.5960136817992918e-11,
+          "common_cm2": 1.238762687495547e-13,
+          "missed_cm2": 51.906493828576814,
+          "extra_cm2": 2.5836260549243365e-11,
+          "recall": 2.3865273805366343e-15,
+          "precision": null,
+          "jaccard": 2.3865273805354463e-15
+        },
+        "MooNMD": {
+          "reference_cm2": 22.030720687109362,
+          "simulated_cm2": 2.5960136817992918e-11,
+          "common_cm2": 2.9890953937918986e-14,
+          "missed_cm2": 22.03072068710933,
+          "extra_cm2": 2.5930245864055e-11,
+          "recall": 1.3567851166761336e-15,
+          "precision": null,
+          "jaccard": 1.3567851166745367e-15
+        }
+      },
+      "history": "rt0_graph_vertices_history_16.json"
+    }
+  ]
+}

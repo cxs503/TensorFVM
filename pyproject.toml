@@ -7,6 +7,7 @@ requires-python = ">=3.10"
 dependencies = ["torch>=2.7"]
 
 [project.scripts]
+tensorfvm-ship-vof = "tensorfvm.ship_freesurface.native_case3d:main"
 tensorfvm-benchmark = "tensorfvm.verification.__main__:main"
 tensorfvm-cylinder = "tensorfvm.cylinder:main"
 tensorfvm-benchmark-dfg = "tensorfvm.benchmark_dfg:main"
@@ -18,6 +19,8 @@ tensorfvm-benchmark-30p30n = "tensorfvm.benchmark_30p30n:main"
 tensorfvm-benchmark-cylinder-3d = "tensorfvm.benchmark_cylinder3d:main"
 tensorfvm-mesh-cylinder-3d = "tensorfvm.mesh_cylinder3d:main"
 tensorfvm-thermal = "tensorfvm.thermal.study:main"
+tensorfvm-hysing-trajectory = "tensorfvm.twophase_gap.hysing_trajectory:main"
+tensorfvm-hysing-rt0 = "tensorfvm.twophase_gap.hysing_rt0:main"
 tensorfvm-twophase-gap = "tensorfvm.twophase_gap.__main__:main"
 tensorfvm-convergence-diagnosis = "tensorfvm.convergence_diagnosis:main"
 tensorfvm-ice = "tensorfvm.ice.__main__:main"
@@ -31,6 +34,8 @@ requires = ["setuptools>=84"]
 build-backend = "setuptools.build_meta"
 
 [project.optional-dependencies]
+vof3d-cuda12 = ["numpy>=1.24", "scipy>=1.12", "cupy-cuda12x>=13.6,<14"]
+vof3d = ["numpy>=1.24", "scipy>=1.12", "pyamg>=5.3"]
 benchmark = ["numpy>=1.24", "matplotlib>=3.7", "scipy>=1.11"]
 mesh = ["gmsh>=4.12"]
 amg = ["numpy>=1.24", "scipy>=1.11", "pyamg>=5.3"]

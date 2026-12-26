@@ -1,0 +1,186 @@
+[
+  {
+    "case": 1,
+    "cells_per_diameter": 8,
+    "viscous_bound_iterations": 0,
+    "capillary_step_s": 0.019912099510633607,
+    "counts": {
+      "capillary": 151,
+      "advection_viscosity": 0
+    },
+    "duration_by_limit_s": {
+      "capillary": 3.0,
+      "advection_viscosity": 0.0
+    },
+    "transitions": [
+      {
+        "time_s": 0.0,
+        "active": "capillary"
+      }
+    ],
+    "minimum_candidate_s": 0.019912099510633607,
+    "maximum_candidate_s": 0.019912099510633607,
+    "maximum_relative_step_error": 0.0
+  },
+  {
+    "case": 1,
+    "cells_per_diameter": 8,
+    "viscous_bound_iterations": 4,
+    "capillary_step_s": 0.019912099510633607,
+    "counts": {
+      "capillary": 151,
+      "advection_viscosity": 0
+    },
+    "duration_by_limit_s": {
+      "capillary": 3.0,
+      "advection_viscosity": 0.0
+    },
+    "transitions": [
+      {
+        "time_s": 0.0,
+        "active": "capillary"
+      }
+    ],
+    "minimum_candidate_s": 0.019912099510633607,
+    "maximum_candidate_s": 0.019912099510633607,
+    "maximum_relative_step_error": 0.0
+  },
+  {
+    "case": 2,
+    "cells_per_diameter": 8,
+    "viscous_bound_iterations": 0,
+    "capillary_step_s": 0.0703999029581518,
+    "counts": {
+      "capillary": 0,
+      "advection_viscosity": 767
+    },
+    "duration_by_limit_s": {
+      "capillary": 0.0,
+      "advection_viscosity": 3.0
+    },
+    "transitions": [
+      {
+        "time_s": 0.0,
+        "active": "advection_viscosity"
+      }
+    ],
+    "minimum_candidate_s": 0.0035764076756557646,
+    "maximum_candidate_s": 0.00477072047142238,
+    "maximum_relative_step_error": 2.4252317315289433e-16
+  },
+  {
+    "case": 2,
+    "cells_per_diameter": 8,
+    "viscous_bound_iterations": 4,
+    "capillary_step_s": 0.0703999029581518,
+    "counts": {
+      "capillary": 0,
+      "advection_viscosity": 665
+    },
+    "duration_by_limit_s": {
+      "capillary": 0.0,
+      "advection_viscosity": 3.0
+    },
+    "transitions": [
+      {
+        "time_s": 0.0,
+        "active": "advection_viscosity"
+      }
+    ],
+    "minimum_candidate_s": 0.004302695218349609,
+    "maximum_candidate_s": 0.004916858941039242,
+    "maximum_relative_step_error": 3.997463080333792e-16
+  },
+  {
+    "case": 1,
+    "cells_per_diameter": 16,
+    "viscous_bound_iterations": 0,
+    "capillary_step_s": 0.007039990295815179,
+    "counts": {
+      "capillary": 427,
+      "advection_viscosity": 0
+    },
+    "duration_by_limit_s": {
+      "capillary": 3.0,
+      "advection_viscosity": 0.0
+    },
+    "transitions": [
+      {
+        "time_s": 0.0,
+        "active": "capillary"
+      }
+    ],
+    "minimum_candidate_s": 0.007039990295815179,
+    "maximum_candidate_s": 0.007039990295815179,
+    "maximum_relative_step_error": 0.0
+  },
+  {
+    "case": 1,
+    "cells_per_diameter": 16,
+    "viscous_bound_iterations": 4,
+    "capillary_step_s": 0.007039990295815179,
+    "counts": {
+      "capillary": 427,
+      "advection_viscosity": 0
+    },
+    "duration_by_limit_s": {
+      "capillary": 3.0,
+      "advection_viscosity": 0.0
+    },
+    "transitions": [
+      {
+        "time_s": 0.0,
+        "active": "capillary"
+      }
+    ],
+    "minimum_candidate_s": 0.007039990295815179,
+    "maximum_candidate_s": 0.007039990295815179,
+    "maximum_relative_step_error": 0.0
+  },
+  {
+    "case": 2,
+    "cells_per_diameter": 16,
+    "viscous_bound_iterations": 0,
+    "capillary_step_s": 0.02489012438829201,
+    "counts": {
+      "capillary": 0,
+      "advection_viscosity": 3005
+    },
+    "duration_by_limit_s": {
+      "capillary": 0.0,
+      "advection_viscosity": 3.0
+    },
+    "transitions": [
+      {
+        "time_s": 0.0,
+        "active": "advection_viscosity"
+      }
+    ],
+    "minimum_candidate_s": 0.0009172571721532603,
+    "maximum_candidate_s": 0.0011740510652407676,
+    "maximum_relative_step_error": 2.347086155499117e-16
+  },
+  {
+    "case": 2,
+    "cells_per_diameter": 16,
+    "viscous_bound_iterations": 4,
+    "capillary_step_s": 0.02489012438829201,
+    "counts": {
+      "capillary": 0,
+      "advection_viscosity": 2599
+    },
+    "duration_by_limit_s": {
+      "capillary": 0.0,
+      "advection_viscosity": 3.0
+    },
+    "transitions": [
+      {
+        "time_s": 0.0,
+        "active": "advection_viscosity"
+      }
+    ],
+    "minimum_candidate_s": 0.0011111099337508372,
+    "maximum_candidate_s": 0.0012206898620654764,
+    "maximum_relative_step_error": 3.868559903644877e-16
+  }
+]

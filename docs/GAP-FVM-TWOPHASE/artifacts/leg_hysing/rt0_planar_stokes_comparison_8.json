@@ -1,0 +1,44 @@
+[
+  {
+    "model": "rt0_specific_clock",
+    "cells": 8,
+    "groups": {
+      "TP2D": {
+        "speed_rms_mm_s": 15.940418081294506,
+        "skirt_difference_cm2": 164.08446257430853,
+        "skirt_jaccard": 0.07562265104421242
+      },
+      "FreeLIFE": {
+        "speed_rms_mm_s": 12.883266423350783,
+        "skirt_difference_cm2": 175.54764164284933,
+        "skirt_jaccard": 0.11414149756296174
+      },
+      "MooNMD": {
+        "speed_rms_mm_s": 14.532656022226597,
+        "skirt_difference_cm2": 179.26075821434813,
+        "skirt_jaccard": 0.03146978956757117
+      }
+    }
+  },
+  {
+    "model": "rt0_planar_stokes",
+    "cells": 8,
+    "groups": {
+      "TP2D": {
+        "speed_rms_mm_s": 10.95594154022824,
+        "skirt_difference_cm2": 100.66035684998566,
+        "skirt_jaccard": 0.15073954803661013
+      },
+      "FreeLIFE": {
+        "speed_rms_mm_s": 7.302919282407971,
+        "skirt_difference_cm2": 108.85140006433805,
+        "skirt_jaccard": 0.2086388903904815
+      },
+      "MooNMD": {
+        "speed_rms_mm_s": 9.766506874306579,
+        "skirt_difference_cm2": 117.55045129851439,
+        "skirt_jaccard": 0.07412327665938669
+      }
+    }
+  }
+]

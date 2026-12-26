@@ -1,0 +1,42 @@
+{
+  "archive_source": "cbc41d0846dc794306badcc244b59b28bf233e0d",
+  "replay_source": "ad0d6baf7c61851ada813df57c5c5736fe43161f",
+  "cpu_replay_environment": {
+    "torch": "2.7.1+cpu",
+    "intraop_threads": 1
+  },
+  "readings": {
+    "recorded": {
+      "steps": 254,
+      "speed_bubble_units": 0.4348051663808299,
+      "phase_sha256_le_f64": "cfc17cd0ba564c1cde3ca50945da53a11da88848d8aa7be8e813902a7897c025"
+    },
+    "old_cpu": {
+      "steps": 254,
+      "speed_bubble_units": 0.43511635688448475,
+      "phase_sha256_le_f64": "ebd4ff2750af2d80af844adac3083d52288c2e89fca6c23002321027278cdf53"
+    },
+    "current_cpu": {
+      "steps": 254,
+      "speed_bubble_units": 0.43297609524278724,
+      "phase_sha256_le_f64": "471563a0de037fb20a223fd2025f8f943113bdcbe2d347f9aaa04ba9fc369746"
+    }
+  },
+  "differences": {
+    "recorded_to_old_cpu": {
+      "speed_difference_bubble_units": 0.0003111905036548568,
+      "phase_max_absolute": 0.45833014610297096,
+      "phase_l1_diameter_squared": 0.2160581819288326
+    },
+    "old_cpu_to_current_cpu": {
+      "speed_difference_bubble_units": -0.002140261641697505,
+      "phase_max_absolute": 0.4389202683744178,
+      "phase_l1_diameter_squared": 0.21712915106275718
+    },
+    "recorded_to_current_cpu": {
+      "speed_difference_bubble_units": -0.0018290711380426483,
+      "phase_max_absolute": 0.5109906729827931,
+      "phase_l1_diameter_squared": 0.21871967627274044
+    }
+  }
+}

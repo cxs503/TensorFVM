@@ -1,0 +1,19 @@
+{
+  "source_commit": "76abff1d81e16f9d7ef333ff2fb8ea030faddfb1",
+  "command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q -rs tests/test_robin_conduction.py tests/test_harmonic_conduction.py tests/test_transient_conduction.py tests/test_cht_conjugate_anchors.py -o junit_family=legacy --junitxml=/tmp/fvm-insulating-seam.xml",
+  "passed": 195,
+  "skipped": [
+    "test_cylinder_conduction_limit_is_exact",
+    "test_cylinder_drag_and_nusselt_re40"
+  ],
+  "reference": "Manufactured antisymmetric harmonic and steady row temperatures with insulated and conducting seam columns. A separate fully insulated seam leaves two unit-capacity volumes joined by interior conductance 2 per unit area; exact temperatures \u00b1exp(-4t), zero seam power and heat. 64 Crank-Nicolson steps over 0.25 s.",
+  "measurements": {
+    "test_partially_insulated_periodic_seam": {
+      "harmonic_max_temperature_error_k": 2.3392467464352353e-16,
+      "steady_max_temperature_error_k": 3.3306690738754696e-16
+    },
+    "test_insulated_periodic_seam_transient_limit": {
+      "max_trace_error_k": 7.4847243540787645e-06
+    }
+  }
+}

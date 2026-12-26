@@ -1,0 +1,2503 @@
+{
+  "grids": {
+    "8": {
+      "common_time_s": [
+        2.0,
+        2.0410046982991124,
+        2.0763928692190046,
+        2.1134658061134157,
+        2.1535906720931863,
+        2.194583540496,
+        2.2381256871894872,
+        2.281377384268039,
+        2.323933629256803,
+        2.3689658558184252,
+        2.4043799803920254,
+        2.4522783181127092,
+        2.502202604212695,
+        2.5530887358487573,
+        2.604055926883372,
+        2.6551203765872105,
+        2.7062673183373285,
+        2.757339165535658,
+        2.8082455696721316,
+        2.8590149625780152,
+        2.9095927749785733,
+        2.9599368359840224,
+        3.0
+      ],
+      "methods": {
+        "plic_donor": {
+          "errors": {
+            "TP2D": {
+              "area_l1_m2": 0.06311859632899955,
+              "moment_l1_m3": 0.0011704348220463244,
+              "skirt": {
+                "excess_m2": 0.023188068670520437,
+                "missing_m2": 0.001476807787310179,
+                "l1_m2": 0.024664876457830616,
+                "common_m2": 0.0007284418301464194,
+                "union_m2": 0.025393318287977036,
+                "grid_jaccard": 0.028686358430410983
+              }
+            },
+            "FreeLIFE": {
+              "area_l1_m2": 0.0573239642343458,
+              "moment_l1_m3": 0.0010980215457243028,
+              "skirt": {
+                "excess_m2": 0.02023046613427315,
+                "missing_m2": 0.0015046050164639932,
+                "l1_m2": 0.021735071150737143,
+                "common_m2": 0.003686044366393701,
+                "union_m2": 0.025421115517130843,
+                "grid_jaccard": 0.1449993161751592
+              }
+            },
+            "MooNMD": {
+              "area_l1_m2": 0.05511262329560993,
+              "moment_l1_m3": 0.001031878405756994,
+              "skirt": {
+                "excess_m2": 0.021713438431955917,
+                "missing_m2": 0.0,
+                "l1_m2": 0.021713438431955917,
+                "common_m2": 0.0022030720687109357,
+                "union_m2": 0.023916510500666854,
+                "grid_jaccard": 0.09211511305754694
+              }
+            }
+          },
+          "reference_envelope": {
+            "area_m2": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE"
+              ],
+              "within_reference_fraction": 0.051409801569144875,
+              "outside_rms": 1.4837732174534591e-06,
+              "peak_distance": 1.540849338649286e-06,
+              "peak_time_s": 2.0,
+              "terminal_distance": 0.0
+            },
+            "circularity": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.09224675475775657,
+              "outside_rms": 0.18574252385127688,
+              "peak_distance": 0.351822111144542,
+              "peak_time_s": 2.6543,
+              "terminal_distance": 0.0
+            },
+            "centroid_y_m": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.0,
+              "outside_rms": 0.024198739543912627,
+              "peak_distance": 0.037147470610552125,
+              "peak_time_s": 3.0,
+              "terminal_distance": 0.037147470610552125
+            },
+            "rise_velocity_m_s": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.0,
+              "outside_rms": 0.03803561638500856,
+              "peak_distance": 0.04507357559449646,
+              "peak_time_s": 2.5530887358487573,
+              "terminal_distance": 0.021172546492950584
+            }
+          },
+          "window_flux_budget": [
+            {
+              "side": "left",
+              "margin_radii": 0.0,
+              "initial_gas_m2": 0.0064143476345412094,
+              "terminal_gas_m2": 0.003833299046394868,
+              "peak_gas_m2": 0.006438366056187087,
+              "peak_time_s": 2.604055926883372,
+              "inward_m2": {
+                "left": 4.0657581468206416e-19,
+                "right": 0.0001122679231380785,
+                "bottom": 5.6795871670798625e-05,
+                "top": -0.0027501123829491267
+              },
+              "total_balance_residual_m2": -6.092260756204032e-15,
+              "max_step_residual_m2": 5.481292503217716e-15
+            },
+            {
+              "side": "left",
+              "margin_radii": 1.0,
+              "initial_gas_m2": 0.0064143476345412094,
+              "terminal_gas_m2": 0.003833299046394868,
+              "peak_gas_m2": 0.006438366056187087,
+              "peak_time_s": 2.604055926883372,
+              "inward_m2": {
+                "left": 4.0657581468206416e-19,
+                "right": 0.0001122679231380785,
+                "bottom": 5.6795871670798625e-05,
+                "top": -0.0027501123829491267
+              },
+              "total_balance_residual_m2": -6.092260756204032e-15,
+              "max_step_residual_m2": 5.481292503217716e-15
+            },
+            {
+              "side": "left",
+              "margin_radii": 2.0,
+              "initial_gas_m2": 0.006618503791836608,
+              "terminal_gas_m2": 0.003833299046394871,
+              "peak_gas_m2": 0.006618503791836608,
+              "peak_time_s": 2.0,
+              "inward_m2": {
+                "left": 9.215718466126788e-19,
+                "right": -4.45539330255762e-19,
+                "bottom": -1.2485265642528387e-18,
+                "top": -0.00278520474543565
+              },
+              "total_balance_residual_m2": -6.08589106844068e-15,
+              "max_step_residual_m2": 5.479883040393485e-15
+            },
+            {
+              "side": "right",
+              "margin_radii": 0.0,
+              "initial_gas_m2": 0.006414347634516371,
+              "terminal_gas_m2": 0.0038332990464113657,
+              "peak_gas_m2": 0.006438366056163802,
+              "peak_time_s": 2.604055926883372,
+              "inward_m2": {
+                "left": 0.00011226792313722847,
+                "right": 0.0,
+                "bottom": 5.679587167401955e-05,
+                "top": -0.002750112382913106
+              },
+              "total_balance_residual_m2": -3.1470526597014714e-15,
+              "max_step_residual_m2": 1.2766209530473693e-15
+            },
+            {
+              "side": "right",
+              "margin_radii": 1.0,
+              "initial_gas_m2": 0.006414347634516371,
+              "terminal_gas_m2": 0.0038332990464113657,
+              "peak_gas_m2": 0.006438366056163802,
+              "peak_time_s": 2.604055926883372,
+              "inward_m2": {
+                "left": 0.00011226792313722847,
+                "right": 0.0,
+                "bottom": 5.679587167401955e-05,
+                "top": -0.002750112382913106
+              },
+              "total_balance_residual_m2": -3.1470526597014714e-15,
+              "max_step_residual_m2": 1.2766209530473693e-15
+            },
+            {
+              "side": "right",
+              "margin_radii": 2.0,
+              "initial_gas_m2": 0.006618503791814457,
+              "terminal_gas_m2": 0.003833299046411367,
+              "peak_gas_m2": 0.006618503791814457,
+              "peak_time_s": 2.0,
+              "inward_m2": {
+                "left": -4.972083400382743e-19,
+                "right": 0.0,
+                "bottom": 8.216219588366713e-19,
+                "top": -0.002785204745399949
+              },
+              "total_balance_residual_m2": -3.141675694552301e-15,
+              "max_step_residual_m2": 1.27637700755856e-15
+            }
+          ],
+          "gas_area_delta_m2": -3.528687758658222e-14
+        },
+        "moments": {
+          "errors": {
+            "TP2D": {
+              "area_l1_m2": 0.07006772424763746,
+              "moment_l1_m3": 0.0012941779179962134,
+              "skirt": {
+                "excess_m2": 0.022700577192130134,
+                "missing_m2": 0.0,
+                "l1_m2": 0.022700577192130134,
+                "common_m2": 0.0022052496174565983,
+                "union_m2": 0.024905826809586733,
+                "grid_jaccard": 0.08854352173555448
+              }
+            },
+            "FreeLIFE": {
+              "area_l1_m2": 0.06223238189175262,
+              "moment_l1_m3": 0.0011760244486039553,
+              "skirt": {
+                "excess_m2": 0.019715177426729038,
+                "missing_m2": 0.0,
+                "l1_m2": 0.019715177426729038,
+                "common_m2": 0.005190649382857694,
+                "union_m2": 0.02490582680958673,
+                "grid_jaccard": 0.20841104463392934
+              }
+            },
+            "MooNMD": {
+              "area_l1_m2": 0.06541555828593096,
+              "moment_l1_m3": 0.001275167860951603,
+              "skirt": {
+                "excess_m2": 0.022702754740875797,
+                "missing_m2": 0.0,
+                "l1_m2": 0.022702754740875797,
+                "common_m2": 0.0022030720687109357,
+                "union_m2": 0.024905826809586733,
+                "grid_jaccard": 0.08845609043836002
+              }
+            }
+          },
+          "reference_envelope": {
+            "area_m2": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE"
+              ],
+              "within_reference_fraction": 0.05140980312634902,
+              "outside_rms": 1.4837731029286365e-06,
+              "peak_distance": 1.540849338649286e-06,
+              "peak_time_s": 2.0,
+              "terminal_distance": 0.0
+            },
+            "circularity": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.0,
+              "outside_rms": 0.13759686297839335,
+              "peak_distance": 0.22424924353025744,
+              "peak_time_s": 2.4388425996579914,
+              "terminal_distance": 0.056959674232556434
+            },
+            "centroid_y_m": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.0,
+              "outside_rms": 0.02938163483730878,
+              "peak_distance": 0.04815217797353166,
+              "peak_time_s": 3.0,
+              "terminal_distance": 0.04815217797353166
+            },
+            "rise_velocity_m_s": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.0,
+              "outside_rms": 0.04268986762934021,
+              "peak_distance": 0.04763609071909308,
+              "peak_time_s": 2.5530887358487573,
+              "terminal_distance": 0.03808632481188143
+            }
+          },
+          "window_flux_budget": [
+            {
+              "side": "left",
+              "margin_radii": 0.0,
+              "initial_gas_m2": 0.0064143476345412094,
+              "terminal_gas_m2": 0.006165488538817008,
+              "peak_gas_m2": 0.006985391363803226,
+              "peak_time_s": 2.7062673183373285,
+              "inward_m2": {
+                "left": 8.335605180857115e-05,
+                "right": 0.00011308280369055958,
+                "bottom": -4.510159324674396e-06,
+                "top": -0.00044078779189865873
+              },
+              "total_balance_residual_m2": 6.2002811739014785e-19,
+              "max_step_residual_m2": 1.8566962203814263e-18
+            },
+            {
+              "side": "left",
+              "margin_radii": 1.0,
+              "initial_gas_m2": 0.0064143476345412094,
+              "terminal_gas_m2": 0.006165488538817008,
+              "peak_gas_m2": 0.006985391363803226,
+              "peak_time_s": 2.7062673183373285,
+              "inward_m2": {
+                "left": 8.335605180857115e-05,
+                "right": 0.00011308280369055958,
+                "bottom": -4.510159324674396e-06,
+                "top": -0.00044078779189865873
+              },
+              "total_balance_residual_m2": 6.2002811739014785e-19,
+              "max_step_residual_m2": 1.8566962203814263e-18
+            },
+            {
+              "side": "left",
+              "margin_radii": 2.0,
+              "initial_gas_m2": 0.006618503791836608,
+              "terminal_gas_m2": 0.006217874728999453,
+              "peak_gas_m2": 0.0070564768341868185,
+              "peak_time_s": 2.7062673183373285,
+              "inward_m2": {
+                "left": 8.450164702736784e-05,
+                "right": -5.235936154354226e-06,
+                "bottom": -3.0824504572978066e-07,
+                "top": -0.00047958652866444024
+              },
+              "total_balance_residual_m2": 1.2010927192065979e-18,
+              "max_step_residual_m2": 2.520770051028798e-18
+            },
+            {
+              "side": "right",
+              "margin_radii": 0.0,
+              "initial_gas_m2": 0.006414347634516371,
+              "terminal_gas_m2": 0.006161526698815169,
+              "peak_gas_m2": 0.006987938151086866,
+              "peak_time_s": 2.7062673183373285,
+              "inward_m2": {
+                "left": 0.00011050589377623,
+                "right": 8.030922510033706e-05,
+                "bottom": -2.807951098425724e-06,
+                "top": -0.0004408281034793433
+              },
+              "total_balance_residual_m2": 5.234663614031576e-19,
+              "max_step_residual_m2": 1.4094628242311558e-18
+            },
+            {
+              "side": "right",
+              "margin_radii": 1.0,
+              "initial_gas_m2": 0.006414347634516371,
+              "terminal_gas_m2": 0.006161526698815169,
+              "peak_gas_m2": 0.006987938151086866,
+              "peak_time_s": 2.7062673183373285,
+              "inward_m2": {
+                "left": 0.00011050589377623,
+                "right": 8.030922510033706e-05,
+                "bottom": -2.807951098425724e-06,
+                "top": -0.0004408281034793433
+              },
+              "total_balance_residual_m2": 5.234663614031576e-19,
+              "max_step_residual_m2": 1.4094628242311558e-18
+            },
+            {
+              "side": "right",
+              "margin_radii": 2.0,
+              "initial_gas_m2": 0.006618503791814457,
+              "terminal_gas_m2": 0.006217328160377633,
+              "peak_gas_m2": 0.007058660873251726,
+              "peak_time_s": 2.7062673183373285,
+              "inward_m2": {
+                "left": -2.3351319819543674e-06,
+                "right": 8.147539270908589e-05,
+                "bottom": -2.987783098444478e-07,
+                "top": -0.0004800171138541102
+              },
+              "total_balance_residual_m2": -8.707498697774207e-19,
+              "max_step_residual_m2": 1.9109063290057016e-18
+            }
+          ],
+          "gas_area_delta_m2": -1.6682271883339261e-13
+        },
+        "reconstructed_moments": {
+          "errors": {
+            "TP2D": {
+              "area_l1_m2": 0.0643812262365283,
+              "moment_l1_m3": 0.0010412944824798103,
+              "skirt": {
+                "excess_m2": 0.02639383088479581,
+                "missing_m2": 0.0014970711339508257,
+                "l1_m2": 0.027890902018746635,
+                "common_m2": 0.0007081784835057727,
+                "union_m2": 0.02859908050225241,
+                "grid_jaccard": 0.02476228155132463
+              }
+            },
+            "FreeLIFE": {
+              "area_l1_m2": 0.05940608483308388,
+              "moment_l1_m3": 0.001000513344374855,
+              "skirt": {
+                "excess_m2": 0.02389310549878583,
+                "missing_m2": 0.0019817455133419393,
+                "l1_m2": 0.02587485101212777,
+                "common_m2": 0.003208903869515755,
+                "union_m2": 0.029083754881643522,
+                "grid_jaccard": 0.11033320431197431
+              }
+            },
+            "MooNMD": {
+              "area_l1_m2": 0.05756063703442299,
+              "moment_l1_m3": 0.0009162376763717893,
+              "skirt": {
+                "excess_m2": 0.02489893729959065,
+                "missing_m2": 0.0,
+                "l1_m2": 0.02489893729959065,
+                "common_m2": 0.0022030720687109357,
+                "union_m2": 0.027102009368301587,
+                "grid_jaccard": 0.08128814505125369
+              }
+            }
+          },
+          "reference_envelope": {
+            "area_m2": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE"
+              ],
+              "within_reference_fraction": 0.05140980670484607,
+              "outside_rms": 1.4837727333118377e-06,
+              "peak_distance": 1.540849338649286e-06,
+              "peak_time_s": 2.0,
+              "terminal_distance": 0.0
+            },
+            "circularity": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.20956863932293812,
+              "outside_rms": 0.20405411836451315,
+              "peak_distance": 0.3521782102116937,
+              "peak_time_s": 2.502202604212695,
+              "terminal_distance": 0.0
+            },
+            "centroid_y_m": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.0,
+              "outside_rms": 0.023921028800752142,
+              "peak_distance": 0.03721778926654595,
+              "peak_time_s": 3.0,
+              "terminal_distance": 0.03721778926654595
+            },
+            "rise_velocity_m_s": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.0,
+              "outside_rms": 0.04039921381801285,
+              "peak_distance": 0.048116394184491984,
+              "peak_time_s": 2.5530887358487573,
+              "terminal_distance": 0.02673526470769405
+            }
+          },
+          "window_flux_budget": [
+            {
+              "side": "left",
+              "margin_radii": 0.0,
+              "initial_gas_m2": 0.0064143476345412094,
+              "terminal_gas_m2": 0.0031007921265666107,
+              "peak_gas_m2": 0.006732934609277735,
+              "peak_time_s": 2.6551203765872105,
+              "inward_m2": {
+                "left": 0.0,
+                "right": 7.339321913403955e-05,
+                "bottom": 5.6495782690854905e-05,
+                "top": -0.0034434445097994916
+              },
+              "total_balance_residual_m2": -1.4501204056993622e-18,
+              "max_step_residual_m2": 1.0842021724855044e-18
+            },
+            {
+              "side": "left",
+              "margin_radii": 1.0,
+              "initial_gas_m2": 0.0064143476345412094,
+              "terminal_gas_m2": 0.0031007921265666107,
+              "peak_gas_m2": 0.006732934609277735,
+              "peak_time_s": 2.6551203765872105,
+              "inward_m2": {
+                "left": 0.0,
+                "right": 7.339321913403955e-05,
+                "bottom": 5.6495782690854905e-05,
+                "top": -0.0034434445097994916
+              },
+              "total_balance_residual_m2": -1.4501204056993622e-18,
+              "max_step_residual_m2": 1.0842021724855044e-18
+            },
+            {
+              "side": "left",
+              "margin_radii": 2.0,
+              "initial_gas_m2": 0.006618503791836608,
+              "terminal_gas_m2": 0.0031010922155465495,
+              "peak_gas_m2": 0.006780955094733774,
+              "peak_time_s": 2.6551203765872105,
+              "inward_m2": {
+                "left": 5.7036069234723185e-22,
+                "right": 8.713465055829963e-18,
+                "bottom": -4.6922448904335866e-18,
+                "top": -0.00351741157629006
+              },
+              "total_balance_residual_m2": -2.3107058801097313e-18,
+              "max_step_residual_m2": 1.0842021724855044e-18
+            },
+            {
+              "side": "right",
+              "margin_radii": 0.0,
+              "initial_gas_m2": 0.006414347634516371,
+              "terminal_gas_m2": 0.003002570784288721,
+              "peak_gas_m2": 0.0067320157159351445,
+              "peak_time_s": 2.6551203765872105,
+              "inward_m2": {
+                "left": 7.273849695433845e-05,
+                "right": 3.4170206296493905e-17,
+                "bottom": 5.6365861271221415e-05,
+                "top": -0.0035408812084532434
+              },
+              "total_balance_residual_m2": -1.8973538018496328e-19,
+              "max_step_residual_m2": 1.3078188705606397e-18
+            },
+            {
+              "side": "right",
+              "margin_radii": 1.0,
+              "initial_gas_m2": 0.006414347634516371,
+              "terminal_gas_m2": 0.003002570784288721,
+              "peak_gas_m2": 0.0067320157159351445,
+              "peak_time_s": 2.6551203765872105,
+              "inward_m2": {
+                "left": 7.273849695433845e-05,
+                "right": 3.4170206296493905e-17,
+                "bottom": 5.6365861271221415e-05,
+                "top": -0.0035408812084532434
+              },
+              "total_balance_residual_m2": -1.8973538018496328e-19,
+              "max_step_residual_m2": 1.3078188705606397e-18
+            },
+            {
+              "side": "right",
+              "margin_radii": 2.0,
+              "initial_gas_m2": 0.006618503791814457,
+              "terminal_gas_m2": 0.0030030007946915127,
+              "peak_gas_m2": 0.00678714870616757,
+              "peak_time_s": 2.6551203765872105,
+              "inward_m2": {
+                "left": -1.6137614301844625e-19,
+                "right": 4.7823564435337843e-17,
+                "bottom": -1.8044428615321322e-17,
+                "top": -0.0036155029971229723
+              },
+              "total_balance_residual_m2": -1.8295911660692887e-18,
+              "max_step_residual_m2": 1.463672932855431e-18
+            }
+          ],
+          "gas_area_delta_m2": -1.1144115144579025e-12
+        },
+        "blended_moments": {
+          "errors": {
+            "TP2D": {
+              "area_l1_m2": 0.06201944670934677,
+              "moment_l1_m3": 0.0011226102251856054,
+              "skirt": {
+                "excess_m2": 0.021681456660936804,
+                "missing_m2": 0.0,
+                "l1_m2": 0.021681456660936804,
+                "common_m2": 0.0022052496174565983,
+                "union_m2": 0.023886706278393403,
+                "grid_jaccard": 0.09232120961990249
+              }
+            },
+            "FreeLIFE": {
+              "area_l1_m2": 0.054278775565259674,
+              "moment_l1_m3": 0.000992751152496228,
+              "skirt": {
+                "excess_m2": 0.018696056895535707,
+                "missing_m2": 0.0,
+                "l1_m2": 0.018696056895535707,
+                "common_m2": 0.005190649382857694,
+                "union_m2": 0.0238867062783934,
+                "grid_jaccard": 0.21730285131662835
+              }
+            },
+            "MooNMD": {
+              "area_l1_m2": 0.057227793109031644,
+              "moment_l1_m3": 0.0011028010157640557,
+              "skirt": {
+                "excess_m2": 0.021683634209682466,
+                "missing_m2": 0.0,
+                "l1_m2": 0.021683634209682466,
+                "common_m2": 0.0022030720687109357,
+                "union_m2": 0.023886706278393403,
+                "grid_jaccard": 0.09223004808761404
+              }
+            }
+          },
+          "reference_envelope": {
+            "area_m2": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE"
+              ],
+              "within_reference_fraction": 0.051409802535770766,
+              "outside_rms": 1.4837731506307415e-06,
+              "peak_distance": 1.540849338649286e-06,
+              "peak_time_s": 2.0,
+              "terminal_distance": 0.0
+            },
+            "circularity": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.0,
+              "outside_rms": 0.2073241038253344,
+              "peak_distance": 0.3203924452702531,
+              "peak_time_s": 2.43945,
+              "terminal_distance": 0.01910115089041975
+            },
+            "centroid_y_m": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.0,
+              "outside_rms": 0.026013014118154296,
+              "peak_distance": 0.04167025284680914,
+              "peak_time_s": 3.0,
+              "terminal_distance": 0.04167025284680914
+            },
+            "rise_velocity_m_s": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.0,
+              "outside_rms": 0.04080716814782858,
+              "peak_distance": 0.046380746763534236,
+              "peak_time_s": 2.502202604212695,
+              "terminal_distance": 0.030897128832114124
+            }
+          },
+          "window_flux_budget": [
+            {
+              "side": "left",
+              "margin_radii": 0.0,
+              "initial_gas_m2": 0.0064143476345412094,
+              "terminal_gas_m2": 0.005797791987629629,
+              "peak_gas_m2": 0.006851243779979753,
+              "peak_time_s": 2.757339165535658,
+              "inward_m2": {
+                "left": 3.800269571295189e-05,
+                "right": 0.00010232969564266896,
+                "bottom": -6.575897031462641e-06,
+                "top": -0.0007503121412357367
+              },
+              "total_balance_residual_m2": -1.7414997395548415e-18,
+              "max_step_residual_m2": 1.4094628242311558e-18
+            },
+            {
+              "side": "left",
+              "margin_radii": 1.0,
+              "initial_gas_m2": 0.0064143476345412094,
+              "terminal_gas_m2": 0.005797791987629629,
+              "peak_gas_m2": 0.006851243779979753,
+              "peak_time_s": 2.757339165535658,
+              "inward_m2": {
+                "left": 3.800269571295189e-05,
+                "right": 0.00010232969564266896,
+                "bottom": -6.575897031462641e-06,
+                "top": -0.0007503121412357367
+              },
+              "total_balance_residual_m2": -1.7414997395548415e-18,
+              "max_step_residual_m2": 1.4094628242311558e-18
+            },
+            {
+              "side": "left",
+              "margin_radii": 2.0,
+              "initial_gas_m2": 0.006618503791836608,
+              "terminal_gas_m2": 0.00582411618971271,
+              "peak_gas_m2": 0.006968016722927796,
+              "peak_time_s": 2.757339165535658,
+              "inward_m2": {
+                "left": 3.8180081613490783e-05,
+                "right": -1.0153482189686292e-07,
+                "bottom": -3.7126162315637924e-05,
+                "top": -0.000795339986599852
+              },
+              "total_balance_residual_m2": -2.1480755542369057e-18,
+              "max_step_residual_m2": 1.4094628242311558e-18
+            },
+            {
+              "side": "right",
+              "margin_radii": 0.0,
+              "initial_gas_m2": 0.006414347634516371,
+              "terminal_gas_m2": 0.005793378838849082,
+              "peak_gas_m2": 0.006853081194401523,
+              "peak_time_s": 2.757339165535658,
+              "inward_m2": {
+                "left": 0.00010233967905288937,
+                "right": 3.788253042974139e-05,
+                "bottom": -7.266455518447926e-06,
+                "top": -0.00075392454963147
+              },
+              "total_balance_residual_m2": -1.446732273910345e-18,
+              "max_step_residual_m2": 9.690056916589196e-19
+            },
+            {
+              "side": "right",
+              "margin_radii": 1.0,
+              "initial_gas_m2": 0.006414347634516371,
+              "terminal_gas_m2": 0.005793378838849082,
+              "peak_gas_m2": 0.006853081194401523,
+              "peak_time_s": 2.757339165535658,
+              "inward_m2": {
+                "left": 0.00010233967905288937,
+                "right": 3.788253042974139e-05,
+                "bottom": -7.266455518447926e-06,
+                "top": -0.00075392454963147
+              },
+              "total_balance_residual_m2": -1.446732273910345e-18,
+              "max_step_residual_m2": 9.690056916589196e-19
+            },
+            {
+              "side": "right",
+              "margin_radii": 2.0,
+              "initial_gas_m2": 0.006618503791814457,
+              "terminal_gas_m2": 0.005820267296411432,
+              "peak_gas_m2": 0.006969727955771773,
+              "peak_time_s": 2.757339165535658,
+              "inward_m2": {
+                "left": -1.0114044912151494e-07,
+                "right": 3.805885334059616e-05,
+                "bottom": -3.7244400179389386e-05,
+                "top": -0.0007989498081151077
+              },
+              "total_balance_residual_m2": -2.5106056556617462e-18,
+              "max_step_residual_m2": 1.2468324983583301e-18
+            }
+          ],
+          "gas_area_delta_m2": -9.32101618111858e-14
+        }
+      }
+    },
+    "16": {
+      "common_time_s": [
+        2.0,
+        2.0148045273216475,
+        2.0296906652793414,
+        2.0453026936480234,
+        2.0617009137124067,
+        2.077876453706159,
+        2.093299712972044,
+        2.1089257086643816,
+        2.1250427910050584,
+        2.1418570663022702,
+        2.159665848726035,
+        2.1767743046102623,
+        2.193665715186198,
+        2.2107984593603827,
+        2.2283718906815992,
+        2.2460253466554074,
+        2.263956815844687,
+        2.2822463156452177,
+        2.2997423437538793,
+        2.3168092883534066,
+        2.3335369870362084,
+        2.350143876469307,
+        2.366819440917736,
+        2.3837189254873437,
+        2.4009620640408085,
+        2.4179357754865265,
+        2.4346344589651956,
+        2.451080174412292,
+        2.46739301040609,
+        2.4838222896819677,
+        2.500377755155506,
+        2.5172812687343544,
+        2.5348033737346514,
+        2.5525227303595712,
+        2.570105607336536,
+        2.5875655310671957,
+        2.604911527529703,
+        2.6222842350689564,
+        2.6398707682465195,
+        2.6577308959354333,
+        2.6759753331599523,
+        2.694924241238187,
+        2.7137534210347427,
+        2.73243573427699,
+        2.7509362088252933,
+        2.769488746514951,
+        2.7883050989671894,
+        2.807580345892734,
+        2.827597365904404,
+        2.847679179245438,
+        2.8673430915132,
+        2.886721203298787,
+        2.9059986944305005,
+        2.925333214098809,
+        2.9449122074617433,
+        2.9649336974572664,
+        2.9855152741550928,
+        3.0
+      ],
+      "methods": {
+        "plic_donor": {
+          "errors": {
+            "TP2D": {
+              "area_l1_m2": 0.01899317897668581,
+              "moment_l1_m3": 0.00018947776902419192,
+              "skirt": {
+                "excess_m2": 0.004776642127829607,
+                "missing_m2": 0.0008729397573713989,
+                "l1_m2": 0.005649581885201006,
+                "common_m2": 0.0013323098600851993,
+                "union_m2": 0.006981891745286206,
+                "grid_jaccard": 0.19082362040126197
+              }
+            },
+            "FreeLIFE": {
+              "area_l1_m2": 0.022023988732196582,
+              "moment_l1_m3": 0.0002451567318614826,
+              "skirt": {
+                "excess_m2": 0.0032274205034798532,
+                "missing_m2": 0.002309117898422739,
+                "l1_m2": 0.005536538401902592,
+                "common_m2": 0.0028815314844349554,
+                "union_m2": 0.008418069886337547,
+                "grid_jaccard": 0.34230310787888035
+              }
+            },
+            "MooNMD": {
+              "area_l1_m2": 0.01682755845941834,
+              "moment_l1_m3": 0.00019314099380177932,
+              "skirt": {
+                "excess_m2": 0.005730783503188033,
+                "missing_m2": 0.00182490358398416,
+                "l1_m2": 0.007555687087172192,
+                "common_m2": 0.00037816848472677566,
+                "union_m2": 0.00793385557189897,
+                "grid_jaccard": 0.047665158673446964
+              }
+            }
+          },
+          "reference_envelope": {
+            "area_m2": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE"
+              ],
+              "within_reference_fraction": 0.05140980117033278,
+              "outside_rms": 1.4837732545144737e-06,
+              "peak_distance": 1.5408493628243924e-06,
+              "peak_time_s": 2.84648,
+              "terminal_distance": 0.0
+            },
+            "circularity": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.4268655594892481,
+              "outside_rms": 0.037596315355126114,
+              "peak_distance": 0.08260719642431746,
+              "peak_time_s": 2.57031,
+              "terminal_distance": 0.0
+            },
+            "centroid_y_m": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 1.0,
+              "outside_rms": 0.0,
+              "peak_distance": 0.0,
+              "peak_time_s": 2.0,
+              "terminal_distance": 0.0
+            },
+            "rise_velocity_m_s": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.34423738430727724,
+              "outside_rms": 0.006792334615213984,
+              "peak_distance": 0.0168498350903723,
+              "peak_time_s": 2.0942777029590514,
+              "terminal_distance": 0.0
+            }
+          },
+          "window_flux_budget": [
+            {
+              "side": "left",
+              "margin_radii": 0.0,
+              "initial_gas_m2": 0.0017855812900058616,
+              "terminal_gas_m2": 0.00243732941732562,
+              "peak_gas_m2": 0.00243732941732562,
+              "peak_time_s": 3.0,
+              "inward_m2": {
+                "left": 0.00015046921481965712,
+                "right": 5.52159602491397e-20,
+                "bottom": 1.8973538018496328e-19,
+                "top": 0.0005012789125002825
+              },
+              "total_balance_residual_m2": -1.8155134784859223e-16,
+              "max_step_residual_m2": 6.219051424012634e-16
+            },
+            {
+              "side": "left",
+              "margin_radii": 1.0,
+              "initial_gas_m2": 0.0017855812900058616,
+              "terminal_gas_m2": 0.00243732941732562,
+              "peak_gas_m2": 0.00243732941732562,
+              "peak_time_s": 3.0,
+              "inward_m2": {
+                "left": 0.00015046921481965712,
+                "right": 5.52159602491397e-20,
+                "bottom": 1.8973538018496328e-19,
+                "top": 0.0005012789125002825
+              },
+              "total_balance_residual_m2": -1.8155134784859223e-16,
+              "max_step_residual_m2": 6.219051424012634e-16
+            },
+            {
+              "side": "left",
+              "margin_radii": 2.0,
+              "initial_gas_m2": 0.0030166860165471276,
+              "terminal_gas_m2": 0.0030456827692330276,
+              "peak_gas_m2": 0.003045935052753613,
+              "peak_time_s": 2.827597365904404,
+              "inward_m2": {
+                "left": 9.305083387213174e-07,
+                "right": 7.74929267619278e-19,
+                "bottom": 8.300922883092143e-20,
+                "top": 2.8066244347191086e-05
+              },
+              "total_balance_residual_m2": -1.324420716326824e-17,
+              "max_step_residual_m2": 4.0961158076502358e-16
+            },
+            {
+              "side": "right",
+              "margin_radii": 0.0,
+              "initial_gas_m2": 0.0017855812900064044,
+              "terminal_gas_m2": 0.002437329200919693,
+              "peak_gas_m2": 0.002437329200919693,
+              "peak_time_s": 3.0,
+              "inward_m2": {
+                "left": 1.1996104115489029e-19,
+                "right": 0.00015046923541626127,
+                "bottom": -2.202285662861181e-19,
+                "top": 0.0005012786754964735
+              },
+              "total_balance_residual_m2": 5.539324424500003e-16,
+              "max_step_residual_m2": 6.561998123696955e-16
+            },
+            {
+              "side": "right",
+              "margin_radii": 1.0,
+              "initial_gas_m2": 0.0017855812900064044,
+              "terminal_gas_m2": 0.002437329200919693,
+              "peak_gas_m2": 0.002437329200919693,
+              "peak_time_s": 3.0,
+              "inward_m2": {
+                "left": 1.1996104115489029e-19,
+                "right": 0.00015046923541626127,
+                "bottom": -2.202285662861181e-19,
+                "top": 0.0005012786754964735
+              },
+              "total_balance_residual_m2": 5.539324424500003e-16,
+              "max_step_residual_m2": 6.561998123696955e-16
+            },
+            {
+              "side": "right",
+              "margin_radii": 2.0,
+              "initial_gas_m2": 0.0030166860165479416,
+              "terminal_gas_m2": 0.003045682764238105,
+              "peak_gas_m2": 0.0030459350381512014,
+              "peak_time_s": 2.827597365904404,
+              "inward_m2": {
+                "left": 2.5612158742601907e-19,
+                "right": 9.305095375357365e-07,
+                "bottom": 1.9820570965750628e-19,
+                "top": 2.8066238151500567e-05
+              },
+              "total_balance_residual_m2": 1.1268124825344872e-15,
+              "max_step_residual_m2": 1.440240613402588e-15
+            }
+          ],
+          "gas_area_delta_m2": -1.818423883692688e-15
+        },
+        "moments": {
+          "errors": {
+            "TP2D": {
+              "area_l1_m2": 0.022003836725393064,
+              "moment_l1_m3": 0.000203994152722352,
+              "skirt": {
+                "excess_m2": 0.005589621422772536,
+                "missing_m2": 0.001593703064028559,
+                "l1_m2": 0.007183324486801096,
+                "common_m2": 0.0006115465534280391,
+                "union_m2": 0.007794871040229134,
+                "grid_jaccard": 0.07845499306811654
+              }
+            },
+            "FreeLIFE": {
+              "area_l1_m2": 0.0268762828889685,
+              "moment_l1_m3": 0.00029919205686147017,
+              "skirt": {
+                "excess_m2": 0.0038975940454153888,
+                "missing_m2": 0.002887075452072508,
+                "l1_m2": 0.0067846694974878965,
+                "common_m2": 0.002303573930785186,
+                "union_m2": 0.009088243428273083,
+                "grid_jaccard": 0.2534674548459914
+              }
+            },
+            "MooNMD": {
+              "area_l1_m2": 0.017032166415012363,
+              "moment_l1_m3": 0.00020167528573573033,
+              "skirt": {
+                "excess_m2": 0.004493181029326446,
+                "missing_m2": 0.0004950851218368076,
+                "l1_m2": 0.004988266151163254,
+                "common_m2": 0.001707986946874128,
+                "union_m2": 0.006696253098037381,
+                "grid_jaccard": 0.255066067824516
+              }
+            }
+          },
+          "reference_envelope": {
+            "area_m2": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE"
+              ],
+              "within_reference_fraction": 0.05140980324032496,
+              "outside_rms": 1.4837730970212572e-06,
+              "peak_distance": 1.5408493617974361e-06,
+              "peak_time_s": 2.0,
+              "terminal_distance": 0.0
+            },
+            "circularity": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.1937108135652248,
+              "outside_rms": 0.04431416996038687,
+              "peak_distance": 0.08837160765934338,
+              "peak_time_s": 2.4388425996579914,
+              "terminal_distance": 0.0
+            },
+            "centroid_y_m": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 1.0,
+              "outside_rms": 0.0,
+              "peak_distance": 0.0,
+              "peak_time_s": 2.0,
+              "terminal_distance": 0.0
+            },
+            "rise_velocity_m_s": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.663332470053271,
+              "outside_rms": 0.006577063677137723,
+              "peak_distance": 0.017167971686540773,
+              "peak_time_s": 2.093299712972044,
+              "terminal_distance": 0.0
+            }
+          },
+          "window_flux_budget": [
+            {
+              "side": "left",
+              "margin_radii": 0.0,
+              "initial_gas_m2": 0.0017855812900058616,
+              "terminal_gas_m2": 0.0012508441225605584,
+              "peak_gas_m2": 0.001952019079834401,
+              "peak_time_s": 2.5348033737346514,
+              "inward_m2": {
+                "left": 2.335793531603768e-06,
+                "right": -2.229879025080777e-05,
+                "bottom": -5.311566188549786e-05,
+                "top": -0.00046165850884060256
+              },
+              "total_balance_residual_m2": 1.1919871150236142e-18,
+              "max_step_residual_m2": 6.132518538121134e-19
+            },
+            {
+              "side": "left",
+              "margin_radii": 1.0,
+              "initial_gas_m2": 0.0017855812900058616,
+              "terminal_gas_m2": 0.0012508441225605584,
+              "peak_gas_m2": 0.001952019079834401,
+              "peak_time_s": 2.5348033737346514,
+              "inward_m2": {
+                "left": 2.335793531603768e-06,
+                "right": -2.229879025080777e-05,
+                "bottom": -5.311566188549786e-05,
+                "top": -0.00046165850884060256
+              },
+              "total_balance_residual_m2": 1.1919871150236142e-18,
+              "max_step_residual_m2": 6.132518538121134e-19
+            },
+            {
+              "side": "left",
+              "margin_radii": 2.0,
+              "initial_gas_m2": 0.0030166860165471276,
+              "terminal_gas_m2": 0.002377865614359527,
+              "peak_gas_m2": 0.0030166860165471276,
+              "peak_time_s": 2.0,
+              "inward_m2": {
+                "left": 3.027598996038407e-07,
+                "right": -8.993006058634433e-06,
+                "bottom": -1.7830842527873772e-05,
+                "top": -0.000612299313500698
+              },
+              "total_balance_residual_m2": 1.896983224935209e-18,
+              "max_step_residual_m2": 8.605854744103691e-19
+            },
+            {
+              "side": "right",
+              "margin_radii": 0.0,
+              "initial_gas_m2": 0.0017855812900064044,
+              "terminal_gas_m2": 0.0012634344415652877,
+              "peak_gas_m2": 0.0019489071331802437,
+              "peak_time_s": 2.5348033737346514,
+              "inward_m2": {
+                "left": -2.3063541176457955e-05,
+                "right": 1.955349675848344e-06,
+                "bottom": -5.3854253255732686e-05,
+                "top": -0.00044718440368477397
+              },
+              "total_balance_residual_m2": -3.7004751883172246e-19,
+              "max_step_residual_m2": 4.0488174878755556e-19
+            },
+            {
+              "side": "right",
+              "margin_radii": 1.0,
+              "initial_gas_m2": 0.0017855812900064044,
+              "terminal_gas_m2": 0.0012634344415652877,
+              "peak_gas_m2": 0.0019489071331802437,
+              "peak_time_s": 2.5348033737346514,
+              "inward_m2": {
+                "left": -2.3063541176457955e-05,
+                "right": 1.955349675848344e-06,
+                "bottom": -5.3854253255732686e-05,
+                "top": -0.00044718440368477397
+              },
+              "total_balance_residual_m2": -3.7004751883172246e-19,
+              "max_step_residual_m2": 4.0488174878755556e-19
+            },
+            {
+              "side": "right",
+              "margin_radii": 2.0,
+              "initial_gas_m2": 0.0030166860165479416,
+              "terminal_gas_m2": 0.0023387713681108993,
+              "peak_gas_m2": 0.0030166860165479416,
+              "peak_time_s": 2.0,
+              "inward_m2": {
+                "left": -8.819921222975115e-06,
+                "right": 2.0203340350953262e-07,
+                "bottom": -1.692233625841688e-05,
+                "top": -0.0006523744243591591
+              },
+              "total_balance_residual_m2": -7.323393922401477e-19,
+              "max_step_residual_m2": 7.394597629530042e-19
+            }
+          ],
+          "gas_area_delta_m2": -1.951336228017686e-13
+        },
+        "reconstructed_moments": {
+          "errors": {
+            "TP2D": {
+              "area_l1_m2": 0.01699136939358003,
+              "moment_l1_m3": 0.00016968399114567485,
+              "skirt": {
+                "excess_m2": 0.003697622496539719,
+                "missing_m2": 0.0004515893027576562,
+                "l1_m2": 0.004149211799297375,
+                "common_m2": 0.0017536603146989422,
+                "union_m2": 0.005902872113996318,
+                "grid_jaccard": 0.29708594067976385
+              }
+            },
+            "FreeLIFE": {
+              "area_l1_m2": 0.023214974784257485,
+              "moment_l1_m3": 0.00025475617861051876,
+              "skirt": {
+                "excess_m2": 0.0033705301087659477,
+                "missing_m2": 0.0031098966803849806,
+                "l1_m2": 0.006480426789150928,
+                "common_m2": 0.0020807527024727136,
+                "union_m2": 0.008561179491623641,
+                "grid_jaccard": 0.2430450972916228
+              }
+            },
+            "MooNMD": {
+              "area_l1_m2": 0.016276253780907836,
+              "moment_l1_m3": 0.00017759799658990542,
+              "skirt": {
+                "excess_m2": 0.005259592616646564,
+                "missing_m2": 0.0020113818741188385,
+                "l1_m2": 0.007270974490765403,
+                "common_m2": 0.00019169019459209705,
+                "union_m2": 0.0074626646853575,
+                "grid_jaccard": 0.025686561392502673
+              }
+            }
+          },
+          "reference_envelope": {
+            "area_m2": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE"
+              ],
+              "within_reference_fraction": 0.05140980538187723,
+              "outside_rms": 1.4837728810359344e-06,
+              "peak_distance": 1.5408493617974361e-06,
+              "peak_time_s": 2.0,
+              "terminal_distance": 0.0
+            },
+            "circularity": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.4154444952036771,
+              "outside_rms": 0.04379588361330857,
+              "peak_distance": 0.11016647438763505,
+              "peak_time_s": 2.48369,
+              "terminal_distance": 0.0
+            },
+            "centroid_y_m": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 1.0,
+              "outside_rms": 0.0,
+              "peak_distance": 0.0,
+              "peak_time_s": 2.0,
+              "terminal_distance": 0.0
+            },
+            "rise_velocity_m_s": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.5941851060735273,
+              "outside_rms": 0.0069862450880795995,
+              "peak_distance": 0.01728865398242374,
+              "peak_time_s": 2.0942777029590514,
+              "terminal_distance": 0.0
+            }
+          },
+          "window_flux_budget": [
+            {
+              "side": "left",
+              "margin_radii": 0.0,
+              "initial_gas_m2": 0.0017855812900058616,
+              "terminal_gas_m2": 0.002642621491890091,
+              "peak_gas_m2": 0.0026655057399842096,
+              "peak_time_s": 2.9649336974572664,
+              "inward_m2": {
+                "left": 3.971209097045721e-05,
+                "right": 1.4119195115373538e-17,
+                "bottom": -1.0842021724855042e-19,
+                "top": 0.0008173281109137571
+              },
+              "total_balance_residual_m2": 1.1668937639612055e-18,
+              "max_step_residual_m2": 6.403569081242511e-19
+            },
+            {
+              "side": "left",
+              "margin_radii": 1.0,
+              "initial_gas_m2": 0.0017855812900058616,
+              "terminal_gas_m2": 0.002642621491890091,
+              "peak_gas_m2": 0.0026655057399842096,
+              "peak_time_s": 2.9649336974572664,
+              "inward_m2": {
+                "left": 3.971209097045721e-05,
+                "right": 1.4119195115373538e-17,
+                "bottom": -1.0842021724855042e-19,
+                "top": 0.0008173281109137571
+              },
+              "total_balance_residual_m2": 1.1668937639612055e-18,
+              "max_step_residual_m2": 6.403569081242511e-19
+            },
+            {
+              "side": "left",
+              "margin_radii": 2.0,
+              "initial_gas_m2": 0.0030166860165471276,
+              "terminal_gas_m2": 0.002737797624455942,
+              "peak_gas_m2": 0.0030166860165471276,
+              "peak_time_s": 2.0,
+              "inward_m2": {
+                "left": 8.98145230265116e-06,
+                "right": 1.979143428443147e-17,
+                "bottom": -5.9776149676948456e-18,
+                "top": -0.000287869844393852
+              },
+              "total_balance_residual_m2": 1.4072997102630747e-18,
+              "max_step_residual_m2": 6.445920728605226e-19
+            },
+            {
+              "side": "right",
+              "margin_radii": 0.0,
+              "initial_gas_m2": 0.0017855812900064044,
+              "terminal_gas_m2": 0.00196698834278013,
+              "peak_gas_m2": 0.0021244634902328153,
+              "peak_time_s": 2.7137534210347427,
+              "inward_m2": {
+                "left": -2.4870234601808886e-19,
+                "right": 3.431460512088341e-05,
+                "bottom": -2.085654850852418e-17,
+                "top": 0.0001470924476528636
+              },
+              "total_balance_residual_m2": -2.3563397801430568e-19,
+              "max_step_residual_m2": 5.590417451878382e-19
+            },
+            {
+              "side": "right",
+              "margin_radii": 1.0,
+              "initial_gas_m2": 0.0017855812900064044,
+              "terminal_gas_m2": 0.00196698834278013,
+              "peak_gas_m2": 0.0021244634902328153,
+              "peak_time_s": 2.7137534210347427,
+              "inward_m2": {
+                "left": -2.4870234601808886e-19,
+                "right": 3.431460512088341e-05,
+                "bottom": -2.085654850852418e-17,
+                "top": 0.0001470924476528636
+              },
+              "total_balance_residual_m2": -2.3563397801430568e-19,
+              "max_step_residual_m2": 5.590417451878382e-19
+            },
+            {
+              "side": "right",
+              "margin_radii": 2.0,
+              "initial_gas_m2": 0.0030166860165479416,
+              "terminal_gas_m2": 0.0027130236800991794,
+              "peak_gas_m2": 0.0030166860165479416,
+              "peak_time_s": 2.0,
+              "inward_m2": {
+                "left": -7.316399392570475e-18,
+                "right": 1.8504701617842425e-05,
+                "bottom": -3.496099749011773e-17,
+                "top": -0.000322167038066561
+              },
+              "total_balance_residual_m2": -1.3488886837289084e-18,
+              "max_step_residual_m2": 6.572975670693371e-19
+            }
+          ],
+          "gas_area_delta_m2": -7.456021477308949e-13
+        },
+        "blended_moments": {
+          "errors": {
+            "TP2D": {
+              "area_l1_m2": 0.0183346065578881,
+              "moment_l1_m3": 0.00019390533212911603,
+              "skirt": {
+                "excess_m2": 0.004038132855237134,
+                "missing_m2": 0.0007784022588363298,
+                "l1_m2": 0.0048165351140734645,
+                "common_m2": 0.0014268473586202684,
+                "union_m2": 0.006243382472693733,
+                "grid_jaccard": 0.22853755393983566
+              }
+            },
+            "FreeLIFE": {
+              "area_l1_m2": 0.02543914075751904,
+              "moment_l1_m3": 0.00029284108565903413,
+              "skirt": {
+                "excess_m2": 0.0037299122057806635,
+                "missing_m2": 0.0034555813747809546,
+                "l1_m2": 0.007185493580561618,
+                "common_m2": 0.0017350680080767391,
+                "union_m2": 0.008920561588638357,
+                "grid_jaccard": 0.19450210514622784
+              }
+            },
+            "MooNMD": {
+              "area_l1_m2": 0.017904293061341118,
+              "moment_l1_m3": 0.00021840685656279843,
+              "skirt": {
+                "excess_m2": 0.005157296662040256,
+                "missing_m2": 0.001895388516893789,
+                "l1_m2": 0.007052685178934046,
+                "common_m2": 0.00030768355181714656,
+                "union_m2": 0.007360368730751191,
+                "grid_jaccard": 0.04180273612267041
+              }
+            }
+          },
+          "reference_envelope": {
+            "area_m2": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE"
+              ],
+              "within_reference_fraction": 0.05140980241490212,
+              "outside_rms": 1.4837731463047704e-06,
+              "peak_distance": 1.5408493617974361e-06,
+              "peak_time_s": 2.0,
+              "terminal_distance": 0.0
+            },
+            "circularity": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.3904827867438363,
+              "outside_rms": 0.038437297221573616,
+              "peak_distance": 0.11031778890298694,
+              "peak_time_s": 2.4346344589651956,
+              "terminal_distance": 0.0
+            },
+            "centroid_y_m": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 1.0,
+              "outside_rms": 0.0,
+              "peak_distance": 0.0,
+              "peak_time_s": 2.0,
+              "terminal_distance": 0.0
+            },
+            "rise_velocity_m_s": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.6174780321826812,
+              "outside_rms": 0.006976149411951958,
+              "peak_distance": 0.017487275013235964,
+              "peak_time_s": 2.0942777029590514,
+              "terminal_distance": 0.0
+            }
+          },
+          "window_flux_budget": [
+            {
+              "side": "left",
+              "margin_radii": 0.0,
+              "initial_gas_m2": 0.0017855812900058616,
+              "terminal_gas_m2": 0.002243612734779177,
+              "peak_gas_m2": 0.002495976769931671,
+              "peak_time_s": 2.807580345892734,
+              "inward_m2": {
+                "left": 1.9061636082025285e-06,
+                "right": -5.3267576530410235e-06,
+                "bottom": -4.263666925184743e-06,
+                "top": 0.00046571570574333775
+              },
+              "total_balance_residual_m2": 9.12029491066267e-19,
+              "max_step_residual_m2": 6.708500942254059e-19
+            },
+            {
+              "side": "left",
+              "margin_radii": 1.0,
+              "initial_gas_m2": 0.0017855812900058616,
+              "terminal_gas_m2": 0.002243612734779177,
+              "peak_gas_m2": 0.002495976769931671,
+              "peak_time_s": 2.807580345892734,
+              "inward_m2": {
+                "left": 1.9061636082025285e-06,
+                "right": -5.3267576530410235e-06,
+                "bottom": -4.263666925184743e-06,
+                "top": 0.00046571570574333775
+              },
+              "total_balance_residual_m2": 9.12029491066267e-19,
+              "max_step_residual_m2": 6.708500942254059e-19
+            },
+            {
+              "side": "left",
+              "margin_radii": 2.0,
+              "initial_gas_m2": 0.0030166860165471276,
+              "terminal_gas_m2": 0.002715265199389143,
+              "peak_gas_m2": 0.0030166860165471276,
+              "peak_time_s": 2.0,
+              "inward_m2": {
+                "left": 1.5039711026536436e-06,
+                "right": -1.1655599293342165e-06,
+                "bottom": -4.179816027340662e-07,
+                "top": -0.0003013412467285696
+              },
+              "total_balance_residual_m2": -4.60468285951119e-19,
+              "max_step_residual_m2": 1.0230040420463812e-18
+            },
+            {
+              "side": "right",
+              "margin_radii": 0.0,
+              "initial_gas_m2": 0.0017855812900064044,
+              "terminal_gas_m2": 0.0021301533653703374,
+              "peak_gas_m2": 0.0024875676276968836,
+              "peak_time_s": 2.6759753331599523,
+              "inward_m2": {
+                "left": -5.110623477849601e-06,
+                "right": 1.429353177719201e-06,
+                "bottom": -4.4432914126825375e-06,
+                "top": 0.00035269663707674634
+              },
+              "total_balance_residual_m2": -4.1859309462123455e-19,
+              "max_step_residual_m2": 6.301925127571995e-19
+            },
+            {
+              "side": "right",
+              "margin_radii": 1.0,
+              "initial_gas_m2": 0.0017855812900064044,
+              "terminal_gas_m2": 0.0021301533653703374,
+              "peak_gas_m2": 0.0024875676276968836,
+              "peak_time_s": 2.6759753331599523,
+              "inward_m2": {
+                "left": -5.110623477849601e-06,
+                "right": 1.429353177719201e-06,
+                "bottom": -4.4432914126825375e-06,
+                "top": 0.00035269663707674634
+              },
+              "total_balance_residual_m2": -4.1859309462123455e-19,
+              "max_step_residual_m2": 6.301925127571995e-19
+            },
+            {
+              "side": "right",
+              "margin_radii": 2.0,
+              "initial_gas_m2": 0.0030166860165479416,
+              "terminal_gas_m2": 0.0027201157570605886,
+              "peak_gas_m2": 0.0030166860165479416,
+              "peak_time_s": 2.0,
+              "inward_m2": {
+                "left": -1.1855281757574011e-06,
+                "right": 6.592976379449308e-07,
+                "bottom": -4.065086793134351e-07,
+                "top": -0.00029563752027022644
+              },
+              "total_balance_residual_m2": -6.110548621051726e-19,
+              "max_step_residual_m2": 1.0771876808910548e-18
+            }
+          ],
+          "gas_area_delta_m2": -1.518235407185764e-13
+        }
+      }
+    },
+    "32": {
+      "common_time_s": [
+        2.0,
+        2.0082356086659536,
+        2.016739838059898,
+        2.024484997979933,
+        2.0318593744579974,
+        2.0389252276155116,
+        2.0456904418648,
+        2.052384538261513,
+        2.058933776564568,
+        2.065571907087482,
+        2.0722466888120574,
+        2.078902044647453,
+        2.0856717804509612,
+        2.0925187462444583,
+        2.0993849691429722,
+        2.1063414341548974,
+        2.113347662212191,
+        2.1204791674703687,
+        2.127682539551142,
+        2.134943942571264,
+        2.142235172041685,
+        2.1495909235330015,
+        2.1570470805260116,
+        2.164489531764157,
+        2.171689190215798,
+        2.1790336534103436,
+        2.186588456715394,
+        2.1943425806801935,
+        2.202095959988037,
+        2.2098528734573812,
+        2.2174263631356945,
+        2.2252078521715255,
+        2.2332668342661277,
+        2.24146941899907,
+        2.249207413550877,
+        2.2569736251597727,
+        2.2650126130561294,
+        2.2731825162628017,
+        2.2819825041325705,
+        2.290362888151134,
+        2.2988075109455957,
+        2.307300193618794,
+        2.3159722219258208,
+        2.3247722097955896,
+        2.3335721976653585,
+        2.3423721855351274,
+        2.351085314694538,
+        2.35978410434185,
+        2.368584092211619,
+        2.377384080081388,
+        2.386184067951157,
+        2.3949840558209257,
+        2.4037840436906945,
+        2.4123646622477297,
+        2.4211646501174986,
+        2.4299646379872675,
+        2.4387646258570363,
+        2.4475646137268052,
+        2.456138477288609,
+        2.464523926853998,
+        2.472757207447254,
+        2.481022838023346,
+        2.489822825893115,
+        2.498622813762884,
+        2.5074228016326527,
+        2.5162227895024216,
+        2.5250227773721905,
+        2.5338227652419594,
+        2.5426227531117283,
+        2.551422740981497,
+        2.560222728851266,
+        2.569022716721035,
+        2.5778227045908038,
+        2.5866226924605726,
+        2.5954226803303415,
+        2.6042226682001104,
+        2.6130226560698793,
+        2.621822643939648,
+        2.630622631809417,
+        2.639422619679186,
+        2.6482226075489548,
+        2.6570225954187237,
+        2.6658225832884925,
+        2.6746225711582614,
+        2.6834225590280303,
+        2.692222546897799,
+        2.701022534767568,
+        2.709822522637337,
+        2.718622510507106,
+        2.7274224983768747,
+        2.7362224862466435,
+        2.7450224741164124,
+        2.7538224619861813,
+        2.76262244985595,
+        2.771422437725719,
+        2.780222425595488,
+        2.789022413465257,
+        2.7978224013350257,
+        2.8066223892047946,
+        2.8154223770745634,
+        2.8242223649443323,
+        2.833022352814101,
+        2.84182234068387,
+        2.850622328553639,
+        2.859422316423408,
+        2.8682223042931767,
+        2.8770222921629456,
+        2.8858222800327145,
+        2.8946222679024833,
+        2.903422255772252,
+        2.912222243642021,
+        2.92102223151179,
+        2.929822219381559,
+        2.9386222072513277,
+        2.9474221951210966,
+        2.9562221829908655,
+        2.9650221708606344,
+        2.9738221587304032,
+        2.982622146600172,
+        2.991422134469941,
+        3.0
+      ],
+      "methods": {
+        "plic_donor": {
+          "errors": {
+            "TP2D": {
+              "area_l1_m2": 0.008829322211364595,
+              "moment_l1_m3": 4.1079668325935986e-05,
+              "skirt": {
+                "excess_m2": 0.001261196461237058,
+                "missing_m2": 0.002067851453570347,
+                "l1_m2": 0.003329047914807405,
+                "common_m2": 0.0001373981638862514,
+                "union_m2": 0.0034664460786936564,
+                "grid_jaccard": 0.039636607859202706
+              }
+            },
+            "FreeLIFE": {
+              "area_l1_m2": 0.01821089509348244,
+              "moment_l1_m3": 7.772308505348775e-05,
+              "skirt": {
+                "excess_m2": 0.0012169108000937017,
+                "missing_m2": 0.005008965557828087,
+                "l1_m2": 0.006225876357921789,
+                "common_m2": 0.00018168382502960773,
+                "union_m2": 0.006407560182951397,
+                "grid_jaccard": 0.028354602975562228
+              }
+            },
+            "MooNMD": {
+              "area_l1_m2": 0.009615235500024293,
+              "moment_l1_m3": 4.774439835963366e-05,
+              "skirt": {
+                "excess_m2": 0.001285777807459578,
+                "missing_m2": 0.0020902552510472044,
+                "l1_m2": 0.0033760330585067824,
+                "common_m2": 0.00011281681766373144,
+                "union_m2": 0.0034888498761705138,
+                "grid_jaccard": 0.032336392125752116
+              }
+            }
+          },
+          "reference_envelope": {
+            "area_m2": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE"
+              ],
+              "within_reference_fraction": 0.051409801162136226,
+              "outside_rms": 1.4837732552914775e-06,
+              "peak_distance": 1.540849362990926e-06,
+              "peak_time_s": 2.99502,
+              "terminal_distance": 0.0
+            },
+            "circularity": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.0,
+              "outside_rms": 0.11504527389399527,
+              "peak_distance": 0.17013053096933717,
+              "peak_time_s": 2.46484,
+              "terminal_distance": 0.07529060146246702
+            },
+            "centroid_y_m": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.0,
+              "outside_rms": 0.0022920112465218035,
+              "peak_distance": 0.004232881710495517,
+              "peak_time_s": 2.9998,
+              "terminal_distance": 0.004226561333081191
+            },
+            "rise_velocity_m_s": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.3781821716278042,
+              "outside_rms": 0.0019614995793233777,
+              "peak_distance": 0.003440649983044053,
+              "peak_time_s": 2.86895,
+              "terminal_distance": 0.0024800445285250994
+            }
+          },
+          "window_flux_budget": [
+            {
+              "side": "left",
+              "margin_radii": 0.0,
+              "initial_gas_m2": 0.00024069246727722676,
+              "terminal_gas_m2": 0.00031954290407684445,
+              "peak_gas_m2": 0.0005427674436521529,
+              "peak_time_s": 2.859422316423408,
+              "inward_m2": {
+                "left": 9.086442844708535e-05,
+                "right": -0.0002232245395752126,
+                "bottom": -1.635170634894825e-20,
+                "top": 0.00021121054792762616
+              },
+              "total_balance_residual_m2": 1.1878402931767633e-16,
+              "max_step_residual_m2": 2.4210912137959117e-16
+            },
+            {
+              "side": "left",
+              "margin_radii": 1.0,
+              "initial_gas_m2": 0.0006409288917442009,
+              "terminal_gas_m2": 0.0005427674436519732,
+              "peak_gas_m2": 0.0006409288917442009,
+              "peak_time_s": 2.0,
+              "inward_m2": {
+                "left": 3.8370592510619805e-19,
+                "right": -2.044707756169829e-19,
+                "bottom": 1.470396256874262e-20,
+                "top": -9.816144809178698e-05
+              },
+              "total_balance_residual_m2": -4.4086086288561106e-16,
+              "max_step_residual_m2": 3.5964150731646657e-16
+            },
+            {
+              "side": "left",
+              "margin_radii": 2.0,
+              "initial_gas_m2": 0.0019085165086290077,
+              "terminal_gas_m2": 0.0006544223742888033,
+              "peak_gas_m2": 0.0019085165086290077,
+              "peak_time_s": 2.0,
+              "inward_m2": {
+                "left": 2.90532300908225e-19,
+                "right": -1.1368770338928812e-19,
+                "bottom": 2.6715452243625135e-19,
+                "top": -0.001254094134341055
+              },
+              "total_balance_residual_m2": 8.501590464232342e-16,
+              "max_step_residual_m2": 4.143414127424916e-16
+            },
+            {
+              "side": "right",
+              "margin_radii": 0.0,
+              "initial_gas_m2": 0.000240692467277388,
+              "terminal_gas_m2": 0.0003008788708414199,
+              "peak_gas_m2": 0.0005427674436536263,
+              "peak_time_s": 2.859422316423408,
+              "inward_m2": {
+                "left": -0.00024188857281236574,
+                "right": 9.086442220967326e-05,
+                "bottom": 7.320052112726763e-20,
+                "top": 0.0002112105541659303
+              },
+              "total_balance_residual_m2": 7.939670014707534e-16,
+              "max_step_residual_m2": 3.3620495269888733e-16
+            },
+            {
+              "side": "right",
+              "margin_radii": 1.0,
+              "initial_gas_m2": 0.0006409288917444513,
+              "terminal_gas_m2": 0.0005427674436537844,
+              "peak_gas_m2": 0.0006409288917444513,
+              "peak_time_s": 2.0,
+              "inward_m2": {
+                "left": 6.610413865217521e-20,
+                "right": 0.0,
+                "bottom": -8.88722850126973e-21,
+                "top": -9.81614480915953e-05
+              },
+              "total_balance_residual_m2": 9.28314166834277e-16,
+              "max_step_residual_m2": 3.3609759127282285e-16
+            },
+            {
+              "side": "right",
+              "margin_radii": 2.0,
+              "initial_gas_m2": 0.0019085165086292354,
+              "terminal_gas_m2": 0.0005427674436537919,
+              "peak_gas_m2": 0.0019085165086292354,
+              "peak_time_s": 2.0,
+              "inward_m2": {
+                "left": 2.0285115597760408e-19,
+                "right": 0.0,
+                "bottom": -1.3532674821367533e-21,
+                "top": -0.0013657490649761645
+              },
+              "total_balance_residual_m2": 7.207994186754776e-16,
+              "max_step_residual_m2": 4.4098568113132286e-16
+            }
+          ],
+          "gas_area_delta_m2": 6.132247487578013e-16
+        },
+        "moments": {
+          "errors": {
+            "TP2D": {
+              "area_l1_m2": 0.012857180005673829,
+              "moment_l1_m3": 6.388047262432487e-05,
+              "skirt": {
+                "excess_m2": 0.0014700977354100914,
+                "missing_m2": 0.0014244150112794024,
+                "l1_m2": 0.0028945127466894938,
+                "common_m2": 0.000780834606177196,
+                "union_m2": 0.0036753473528666897,
+                "grid_jaccard": 0.21245192119546533
+              }
+            },
+            "FreeLIFE": {
+              "area_l1_m2": 0.020509819180048162,
+              "moment_l1_m3": 0.00010293442805900434,
+              "skirt": {
+                "excess_m2": 0.0014581310606358489,
+                "missing_m2": 0.004397848101906257,
+                "l1_m2": 0.0058559791625421055,
+                "common_m2": 0.0007928012809514386,
+                "union_m2": 0.006648780443493545,
+                "grid_jaccard": 0.11924010541320687
+              }
+            },
+            "MooNMD": {
+              "area_l1_m2": 0.01008247749798436,
+              "moment_l1_m3": 5.479988751287534e-05,
+              "skirt": {
+                "excess_m2": 0.0019519113548052218,
+                "missing_m2": 0.0019040510819288703,
+                "l1_m2": 0.003855962436734092,
+                "common_m2": 0.00029902098678206545,
+                "union_m2": 0.004154983423516157,
+                "grid_jaccard": 0.07196683026210939
+              }
+            }
+          },
+          "reference_envelope": {
+            "area_m2": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE"
+              ],
+              "within_reference_fraction": 0.05140980220315505,
+              "outside_rms": 1.4837731755970145e-06,
+              "peak_distance": 1.5408493625468367e-06,
+              "peak_time_s": 2.0,
+              "terminal_distance": 0.0
+            },
+            "circularity": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.0,
+              "outside_rms": 0.1333345357101709,
+              "peak_distance": 0.20532941252253922,
+              "peak_time_s": 2.48369,
+              "terminal_distance": 0.07684330549818441
+            },
+            "centroid_y_m": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.002761214523730793,
+              "outside_rms": 0.0014297262211340948,
+              "peak_distance": 0.002448022295662655,
+              "peak_time_s": 2.97959,
+              "terminal_distance": 0.0024332748325004427
+            },
+            "rise_velocity_m_s": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.34532411268910046,
+              "outside_rms": 0.0007649427951259848,
+              "peak_distance": 0.0017480516197415086,
+              "peak_time_s": 2.0942777029590514,
+              "terminal_distance": 0.0
+            }
+          },
+          "window_flux_budget": [
+            {
+              "side": "left",
+              "margin_radii": 0.0,
+              "initial_gas_m2": 0.00024069246727722676,
+              "terminal_gas_m2": 0.0005739738320230487,
+              "peak_gas_m2": 0.0005739738320230487,
+              "peak_time_s": 3.0,
+              "inward_m2": {
+                "left": 0.00013200112447689467,
+                "right": -5.98853374667586e-05,
+                "bottom": -8.393357369848895e-05,
+                "top": 0.0003450991514341741
+              },
+              "total_balance_residual_m2": 7.939080995936947e-19,
+              "max_step_residual_m2": 1.5754812818929986e-19
+            },
+            {
+              "side": "left",
+              "margin_radii": 1.0,
+              "initial_gas_m2": 0.0006409288917442009,
+              "terminal_gas_m2": 0.0007505341665833761,
+              "peak_gas_m2": 0.0007525867410733611,
+              "peak_time_s": 2.9738221587304032,
+              "inward_m2": {
+                "left": 4.222874589341578e-07,
+                "right": -2.7379158122264424e-05,
+                "bottom": -5.9821785766145295e-05,
+                "top": 0.00019638393126864982
+              },
+              "total_balance_residual_m2": 9.470357745895112e-19,
+              "max_step_residual_m2": 1.6167741380716458e-19
+            },
+            {
+              "side": "left",
+              "margin_radii": 2.0,
+              "initial_gas_m2": 0.0019085165086290077,
+              "terminal_gas_m2": 0.0008610608425379717,
+              "peak_gas_m2": 0.0019085165086290077,
+              "peak_time_s": 2.0,
+              "inward_m2": {
+                "left": 1.1387505606048597e-07,
+                "right": -1.091560953779409e-05,
+                "bottom": -3.497351314127353e-05,
+                "top": -0.0010016804184680293
+              },
+              "total_balance_residual_m2": 4.7155912360423e-19,
+              "max_step_residual_m2": 2.846030702774449e-19
+            },
+            {
+              "side": "right",
+              "margin_radii": 0.0,
+              "initial_gas_m2": 0.000240692467277388,
+              "terminal_gas_m2": 0.0005679262379731998,
+              "peak_gas_m2": 0.0005706450445367246,
+              "peak_time_s": 2.903422255772252,
+              "inward_m2": {
+                "left": -6.608550342994331e-05,
+                "right": 0.000137500870610129,
+                "bottom": -8.43318449308995e-05,
+                "top": 0.0003401502484465256
+              },
+              "total_balance_residual_m2": -4.7637331476928864e-21,
+              "max_step_residual_m2": 1.8168856718604742e-19
+            },
+            {
+              "side": "right",
+              "margin_radii": 1.0,
+              "initial_gas_m2": 0.0006409288917444513,
+              "terminal_gas_m2": 0.000751043559470097,
+              "peak_gas_m2": 0.000751043559470097,
+              "peak_time_s": 3.0,
+              "inward_m2": {
+                "left": -2.9269798227978386e-05,
+                "right": 1.2089175087140119e-06,
+                "bottom": -6.004178377353144e-05,
+                "top": 0.00019821733221844155
+              },
+              "total_balance_residual_m2": 3.0704944337968387e-21,
+              "max_step_residual_m2": 1.6983010592448722e-19
+            },
+            {
+              "side": "right",
+              "margin_radii": 2.0,
+              "initial_gas_m2": 0.0019085165086292354,
+              "terminal_gas_m2": 0.0008884712857267723,
+              "peak_gas_m2": 0.0019085165086292354,
+              "peak_time_s": 2.0,
+              "inward_m2": {
+                "left": -1.0963441634020258e-05,
+                "right": 3.392987521747909e-07,
+                "bottom": -3.530322758921163e-05,
+                "top": -0.0009741178524314052
+              },
+              "total_balance_residual_m2": -8.098693766935179e-19,
+              "max_step_residual_m2": 3.2271955290388843e-19
+            }
+          ],
+          "gas_area_delta_m2": -1.2117390424393193e-13
+        },
+        "reconstructed_moments": {
+          "errors": {
+            "TP2D": {
+              "area_l1_m2": 0.009216622780697199,
+              "moment_l1_m3": 4.3025875171648254e-05,
+              "skirt": {
+                "excess_m2": 0.0012386778700518928,
+                "missing_m2": 0.002099674811223386,
+                "l1_m2": 0.0033383526812752785,
+                "common_m2": 0.00010557480623321271,
+                "union_m2": 0.0034439274875084913,
+                "grid_jaccard": 0.03065535108278101
+              }
+            },
+            "FreeLIFE": {
+              "area_l1_m2": 0.018358471966064938,
+              "moment_l1_m3": 7.859276646766756e-05,
+              "skirt": {
+                "excess_m2": 0.0011325649515391612,
+                "missing_m2": 0.004978961658111751,
+                "l1_m2": 0.006111526609650912,
+                "common_m2": 0.00021168772474594412,
+                "union_m2": 0.006323214334396856,
+                "grid_jaccard": 0.033477866406395676
+              }
+            },
+            "MooNMD": {
+              "area_l1_m2": 0.009666043800344457,
+              "moment_l1_m3": 4.736303629694935e-05,
+              "skirt": {
+                "excess_m2": 0.0011693704928498348,
+                "missing_m2": 0.002028189885275666,
+                "l1_m2": 0.003197560378125501,
+                "common_m2": 0.00017488218343527043,
+                "union_m2": 0.0033724425615607708,
+                "grid_jaccard": 0.051856237798853635
+              }
+            }
+          },
+          "reference_envelope": {
+            "area_m2": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE"
+              ],
+              "within_reference_fraction": 0.05140980384445326,
+              "outside_rms": 1.4837730210091845e-06,
+              "peak_distance": 1.5408493625468367e-06,
+              "peak_time_s": 2.0,
+              "terminal_distance": 0.0
+            },
+            "circularity": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.0,
+              "outside_rms": 0.12244282373607884,
+              "peak_distance": 0.17548629699115148,
+              "peak_time_s": 2.4299646379872675,
+              "terminal_distance": 0.08104795687949062
+            },
+            "centroid_y_m": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.0,
+              "outside_rms": 0.002518150434957807,
+              "peak_distance": 0.004656376746906998,
+              "peak_time_s": 2.9998,
+              "terminal_distance": 0.004650297114817681
+            },
+            "rise_velocity_m_s": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.3926681372256957,
+              "outside_rms": 0.0020806718723634476,
+              "peak_distance": 0.0034054967004704395,
+              "peak_time_s": 2.77129,
+              "terminal_distance": 0.003084070763789415
+            }
+          },
+          "window_flux_budget": [
+            {
+              "side": "left",
+              "margin_radii": 0.0,
+              "initial_gas_m2": 0.00024069246727722676,
+              "terminal_gas_m2": 0.00029256253132163947,
+              "peak_gas_m2": 0.0004582630492796703,
+              "peak_time_s": 2.718622510507106,
+              "inward_m2": {
+                "left": 8.920987977496109e-05,
+                "right": -3.435942214030251e-05,
+                "bottom": -1.3461378834862449e-18,
+                "top": -2.9803935902446825e-06
+              },
+              "total_balance_residual_m2": 1.6666544388555094e-19,
+              "max_step_residual_m2": 1.1858461261560205e-19
+            },
+            {
+              "side": "left",
+              "margin_radii": 1.0,
+              "initial_gas_m2": 0.0006409288917442009,
+              "terminal_gas_m2": 0.0005880692875429212,
+              "peak_gas_m2": 0.0006409288917442009,
+              "peak_time_s": 2.0,
+              "inward_m2": {
+                "left": 9.61142871499603e-21,
+                "right": 1.1899697132267168e-17,
+                "bottom": -3.058744504008373e-18,
+                "top": -5.285960420128874e-05
+              },
+              "total_balance_residual_m2": 2.341458149088596e-19,
+              "max_step_residual_m2": 2.168404344971009e-19
+            },
+            {
+              "side": "left",
+              "margin_radii": 2.0,
+              "initial_gas_m2": 0.0019085165086290077,
+              "terminal_gas_m2": 0.0005881977785339877,
+              "peak_gas_m2": 0.0019085165086290077,
+              "peak_time_s": 2.0,
+              "inward_m2": {
+                "left": 1.2048241494803994e-20,
+                "right": 1.5869397781915348e-17,
+                "bottom": -1.1329584165217454e-17,
+                "top": -0.001320318730095025
+              },
+              "total_balance_residual_m2": 4.51303114789959e-19,
+              "max_step_residual_m2": 3.1170812458958252e-19
+            },
+            {
+              "side": "right",
+              "margin_radii": 0.0,
+              "initial_gas_m2": 0.000240692467277388,
+              "terminal_gas_m2": 3.801651398580895e-05,
+              "peak_gas_m2": 0.00046106930909368027,
+              "peak_time_s": 2.6482226075489548,
+              "inward_m2": {
+                "left": -0.0003825053223713477,
+                "right": 7.477591769952919e-05,
+                "bottom": -3.981794990208374e-17,
+                "top": 0.00010505345138027975
+              },
+              "total_balance_residual_m2": -4.885217244001808e-19,
+              "max_step_residual_m2": 1.3552527156068805e-19
+            },
+            {
+              "side": "right",
+              "margin_radii": 1.0,
+              "initial_gas_m2": 0.0006409288917444513,
+              "terminal_gas_m2": 0.00045959379776977933,
+              "peak_gas_m2": 0.0006409288917444513,
+              "peak_time_s": 2.0,
+              "inward_m2": {
+                "left": -4.213146002092746e-05,
+                "right": 8.660326550353664e-17,
+                "bottom": -5.810146923740675e-17,
+                "top": -0.00013920363395377228
+              },
+              "total_balance_residual_m2": -7.615625417358134e-19,
+              "max_step_residual_m2": 1.8758765787697699e-19
+            },
+            {
+              "side": "right",
+              "margin_radii": 2.0,
+              "initial_gas_m2": 0.0019085165086292354,
+              "terminal_gas_m2": 0.0005017252659145759,
+              "peak_gas_m2": 0.0019085165086292354,
+              "peak_time_s": 2.0,
+              "inward_m2": {
+                "left": -2.5513598682328864e-17,
+                "right": 1.2286093962889712e-16,
+                "bottom": -7.234222939472872e-17,
+                "top": -0.0014067912427146833
+              },
+              "total_balance_residual_m2": -1.0851522448053537e-18,
+              "max_step_residual_m2": 2.981555974335137e-19
+            }
+          ],
+          "gas_area_delta_m2": -4.61563079423577e-13
+        },
+        "blended_moments": {
+          "errors": {
+            "TP2D": {
+              "area_l1_m2": 0.009822115409749506,
+              "moment_l1_m3": 4.650868055655127e-05,
+              "skirt": {
+                "excess_m2": 0.001534561467483292,
+                "missing_m2": 0.0021110345766627726,
+                "l1_m2": 0.0036455960441460645,
+                "common_m2": 9.421504079382607e-05,
+                "union_m2": 0.0037398110849398906,
+                "grid_jaccard": 0.02519245990077608
+              }
+            },
+            "FreeLIFE": {
+              "area_l1_m2": 0.01917129597773789,
+              "moment_l1_m3": 8.279470357811162e-05,
+              "skirt": {
+                "excess_m2": 0.0014918491453839856,
+                "missing_m2": 0.005053722019964563,
+                "l1_m2": 0.006545571165348549,
+                "common_m2": 0.00013692736289313247,
+                "union_m2": 0.0066824985282416816,
+                "grid_jaccard": 0.02049044415265456
+              }
+            },
+            "MooNMD": {
+              "area_l1_m2": 0.010233782663046843,
+              "moment_l1_m3": 5.081275534064109e-05,
+              "skirt": {
+                "excess_m2": 0.0013335057888877932,
+                "missing_m2": 0.001907801349321611,
+                "l1_m2": 0.003241307138209404,
+                "common_m2": 0.00029527071938932506,
+                "union_m2": 0.003536577857598729,
+                "grid_jaccard": 0.08349051859692647
+              }
+            }
+          },
+          "reference_envelope": {
+            "area_m2": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE"
+              ],
+              "within_reference_fraction": 0.051409802512853986,
+              "outside_rms": 1.4837731420246744e-06,
+              "peak_distance": 1.5408493625468367e-06,
+              "peak_time_s": 2.0,
+              "terminal_distance": 0.0
+            },
+            "circularity": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.0,
+              "outside_rms": 0.11391098450679261,
+              "peak_distance": 0.17711299519225987,
+              "peak_time_s": 2.464523926853998,
+              "terminal_distance": 0.08491081344025841
+            },
+            "centroid_y_m": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.0,
+              "outside_rms": 0.002170950965212901,
+              "peak_distance": 0.00414783180910927,
+              "peak_time_s": 2.9998,
+              "terminal_distance": 0.004141853331280698
+            },
+            "rise_velocity_m_s": {
+              "reference_groups": [
+                "TP2D",
+                "FreeLIFE",
+                "MooNMD"
+              ],
+              "within_reference_fraction": 0.41351735157405844,
+              "outside_rms": 0.001906190225377048,
+              "peak_distance": 0.003542322590497249,
+              "peak_time_s": 2.96504,
+              "terminal_distance": 0.0033031723899289156
+            }
+          },
+          "window_flux_budget": [
+            {
+              "side": "left",
+              "margin_radii": 0.0,
+              "initial_gas_m2": 0.00024069246727722676,
+              "terminal_gas_m2": 0.000246536908138515,
+              "peak_gas_m2": 0.0006226369073686098,
+              "peak_time_s": 2.6482226075489548,
+              "inward_m2": {
+                "left": 0.0002688829350020862,
+                "right": -0.0003729345914038185,
+                "bottom": -4.261393621738371e-06,
+                "top": 0.00011415749088475884
+              },
+              "total_balance_residual_m2": 1.0767244597480251e-19,
+              "max_step_residual_m2": 1.8888834723770898e-19
+            },
+            {
+              "side": "left",
+              "margin_radii": 1.0,
+              "initial_gas_m2": 0.0006409288917442009,
+              "terminal_gas_m2": 0.0006215680815517431,
+              "peak_gas_m2": 0.0006409288917442009,
+              "peak_time_s": 2.0,
+              "inward_m2": {
+                "left": 1.5761184693157766e-08,
+                "right": -3.58617208256528e-06,
+                "bottom": -2.1544906669436888e-07,
+                "top": -1.5574950227891835e-05
+              },
+              "total_balance_residual_m2": 5.62797145168829e-19,
+              "max_step_residual_m2": 3.009349242916919e-19
+            },
+            {
+              "side": "left",
+              "margin_radii": 2.0,
+              "initial_gas_m2": 0.0019085165086290077,
+              "terminal_gas_m2": 0.0007564409428670155,
+              "peak_gas_m2": 0.0019085165086290077,
+              "peak_time_s": 2.0,
+              "inward_m2": {
+                "left": 1.3547267440676927e-08,
+                "right": -4.278105142863711e-07,
+                "bottom": -4.766915971697702e-09,
+                "top": -0.0011516565355991762
+              },
+              "total_balance_residual_m2": 1.3805789180117229e-18,
+              "max_step_residual_m2": 3.6827404359840877e-19
+            },
+            {
+              "side": "right",
+              "margin_radii": 0.0,
+              "initial_gas_m2": 0.000240692467277388,
+              "terminal_gas_m2": 0.00021012387285471312,
+              "peak_gas_m2": 0.0006283257740889411,
+              "peak_time_s": 2.639422619679186,
+              "inward_m2": {
+                "left": -0.0004161045290785523,
+                "right": 0.00026886092119268577,
+                "bottom": -3.268286737464043e-06,
+                "top": 0.000119943300200655
+              },
+              "total_balance_residual_m2": 6.598585182458012e-19,
+              "max_step_residual_m2": 2.1006417091906648e-19
+            },
+            {
+              "side": "right",
+              "margin_radii": 1.0,
+              "initial_gas_m2": 0.0006409288917444513,
+              "terminal_gas_m2": 0.0006243647572353159,
+              "peak_gas_m2": 0.0006409288917444513,
+              "peak_time_s": 2.0,
+              "inward_m2": {
+                "left": -6.920635089831926e-06,
+                "right": 3.6707662938042037e-08,
+                "bottom": -2.3139993384986907e-07,
+                "top": -9.448807148392155e-06
+              },
+              "total_balance_residual_m2": 4.882193683216605e-19,
+              "max_step_residual_m2": 2.2577481229328614e-19
+            },
+            {
+              "side": "right",
+              "margin_radii": 2.0,
+              "initial_gas_m2": 0.0019085165086292354,
+              "terminal_gas_m2": 0.0007644584899402402,
+              "peak_gas_m2": 0.0019085165086292354,
+              "peak_time_s": 2.0,
+              "inward_m2": {
+                "left": -4.541084524245945e-07,
+                "right": 2.8518813540318967e-08,
+                "bottom": -5.448157285776284e-09,
+                "top": -0.0011436269808928249
+              },
+              "total_balance_residual_m2": -2.990692701188668e-19,
+              "max_step_residual_m2": 3.7947076036992655e-19
+            }
+          ],
+          "gas_area_delta_m2": -1.9904911052748275e-13
+        }
+      }
+    }
+  },
+  "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "files_sha256": {
+    "TP2D": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "FreeLIFE": {
+      "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+      "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+    },
+    "MooNMD": {
+      "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+      "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+    }
+  },
+  "reconstruction_weight": 0.5,
+  "paired_phase": true,
+  "phase_curvature": "height_parabola",
+  "exact_disc": true,
+  "material_transport": true,
+  "phase_subcycles": 1,
+  "start_s": 2.0,
+  "end_s": 3.0
+}

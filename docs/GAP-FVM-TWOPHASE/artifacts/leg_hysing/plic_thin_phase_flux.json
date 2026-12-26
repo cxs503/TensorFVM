@@ -1,0 +1,514 @@
+[
+  {
+    "gas_fraction": 0.00390625,
+    "axis": "x",
+    "courant": -0.1,
+    "analytical_gas_flux": -0.000390625,
+    "complement": -0.00039062500000000555,
+    "direct": -0.000390625
+  },
+  {
+    "gas_fraction": 0.00390625,
+    "axis": "x",
+    "courant": 0.1,
+    "analytical_gas_flux": 0.000390625,
+    "complement": 0.0003906250000000333,
+    "direct": 0.000390625
+  },
+  {
+    "gas_fraction": 0.00390625,
+    "axis": "x",
+    "courant": -1e-06,
+    "analytical_gas_flux": -3.90625e-09,
+    "complement": -3.906250000000095e-09,
+    "direct": -3.90625e-09
+  },
+  {
+    "gas_fraction": 0.00390625,
+    "axis": "x",
+    "courant": 1e-06,
+    "analytical_gas_flux": 3.90625e-09,
+    "complement": 3.906249971356617e-09,
+    "direct": 3.90625e-09
+  },
+  {
+    "gas_fraction": 0.00390625,
+    "axis": "x",
+    "courant": -1e-12,
+    "analytical_gas_flux": -3.90625e-15,
+    "complement": -3.9062499999999865e-15,
+    "direct": -3.90625e-15
+  },
+  {
+    "gas_fraction": 0.00390625,
+    "axis": "x",
+    "courant": 1e-12,
+    "analytical_gas_flux": 3.90625e-15,
+    "complement": 3.928285307152259e-15,
+    "direct": 3.90625e-15
+  },
+  {
+    "gas_fraction": 0.00390625,
+    "axis": "x",
+    "courant": -1.3877787807814457e-17,
+    "analytical_gas_flux": -5.421010862427522e-20,
+    "complement": -5.421010862427522e-20,
+    "direct": -5.421010862427522e-20
+  },
+  {
+    "gas_fraction": 0.00390625,
+    "axis": "x",
+    "courant": 1.3877787807814457e-17,
+    "analytical_gas_flux": 5.421010862427522e-20,
+    "complement": 1.3877787807814457e-17,
+    "direct": 5.421010862427522e-20
+  },
+  {
+    "gas_fraction": 0.00390625,
+    "axis": "y",
+    "courant": -0.1,
+    "analytical_gas_flux": -0.000390625,
+    "complement": -0.00039062500000000555,
+    "direct": -0.000390625
+  },
+  {
+    "gas_fraction": 0.00390625,
+    "axis": "y",
+    "courant": 0.1,
+    "analytical_gas_flux": 0.000390625,
+    "complement": 0.0003906250000000333,
+    "direct": 0.000390625
+  },
+  {
+    "gas_fraction": 0.00390625,
+    "axis": "y",
+    "courant": -1e-06,
+    "analytical_gas_flux": -3.90625e-09,
+    "complement": -3.906250000000095e-09,
+    "direct": -3.90625e-09
+  },
+  {
+    "gas_fraction": 0.00390625,
+    "axis": "y",
+    "courant": 1e-06,
+    "analytical_gas_flux": 3.90625e-09,
+    "complement": 3.906249971356617e-09,
+    "direct": 3.90625e-09
+  },
+  {
+    "gas_fraction": 0.00390625,
+    "axis": "y",
+    "courant": -1e-12,
+    "analytical_gas_flux": -3.90625e-15,
+    "complement": -3.9062499999999865e-15,
+    "direct": -3.90625e-15
+  },
+  {
+    "gas_fraction": 0.00390625,
+    "axis": "y",
+    "courant": 1e-12,
+    "analytical_gas_flux": 3.90625e-15,
+    "complement": 3.928285307152259e-15,
+    "direct": 3.90625e-15
+  },
+  {
+    "gas_fraction": 0.00390625,
+    "axis": "y",
+    "courant": -1.3877787807814457e-17,
+    "analytical_gas_flux": -5.421010862427522e-20,
+    "complement": -5.421010862427522e-20,
+    "direct": -5.421010862427522e-20
+  },
+  {
+    "gas_fraction": 0.00390625,
+    "axis": "y",
+    "courant": 1.3877787807814457e-17,
+    "analytical_gas_flux": 5.421010862427522e-20,
+    "complement": 1.3877787807814457e-17,
+    "direct": 5.421010862427522e-20
+  },
+  {
+    "gas_fraction": 5.960464477539063e-08,
+    "axis": "x",
+    "courant": -0.1,
+    "analytical_gas_flux": -5.960464477539063e-09,
+    "complement": -5.960464483090178e-09,
+    "direct": -5.960464477539063e-09
+  },
+  {
+    "gas_fraction": 5.960464477539063e-08,
+    "axis": "x",
+    "courant": 0.1,
+    "analytical_gas_flux": 5.960464477539063e-09,
+    "complement": 5.960464510845753e-09,
+    "direct": 5.960464477539063e-09
+  },
+  {
+    "gas_fraction": 5.960464477539063e-08,
+    "axis": "x",
+    "courant": -1e-06,
+    "analytical_gas_flux": -5.960464477539062e-14,
+    "complement": -5.96046448366616e-14,
+    "direct": -5.960464477539062e-14
+  },
+  {
+    "gas_fraction": 5.960464477539063e-08,
+    "axis": "x",
+    "courant": 1e-06,
+    "analytical_gas_flux": 5.960464477539062e-14,
+    "complement": 5.95758891268935e-14,
+    "direct": 5.960464477539062e-14
+  },
+  {
+    "gas_fraction": 5.960464477539063e-08,
+    "axis": "x",
+    "courant": -1e-12,
+    "analytical_gas_flux": -5.960464477539062e-20,
+    "complement": -5.960464473917061e-20,
+    "direct": -5.960464477539062e-20
+  },
+  {
+    "gas_fraction": 5.960464477539063e-08,
+    "axis": "x",
+    "courant": 1e-12,
+    "analytical_gas_flux": 5.960464477539062e-20,
+    "complement": 2.2181323447702048e-17,
+    "direct": 5.960464477539062e-20
+  },
+  {
+    "gas_fraction": 5.960464477539063e-08,
+    "axis": "x",
+    "courant": -1.3877787807814457e-17,
+    "analytical_gas_flux": -8.271806125530277e-25,
+    "complement": -8.271806125530277e-25,
+    "direct": -8.271806125530277e-25
+  },
+  {
+    "gas_fraction": 5.960464477539063e-08,
+    "axis": "x",
+    "courant": 1.3877787807814457e-17,
+    "analytical_gas_flux": 8.271806125530277e-25,
+    "complement": 1.3877787807814457e-17,
+    "direct": 8.271806125530277e-25
+  },
+  {
+    "gas_fraction": 5.960464477539063e-08,
+    "axis": "y",
+    "courant": -0.1,
+    "analytical_gas_flux": -5.960464477539063e-09,
+    "complement": -5.960464483090178e-09,
+    "direct": -5.960464477539063e-09
+  },
+  {
+    "gas_fraction": 5.960464477539063e-08,
+    "axis": "y",
+    "courant": 0.1,
+    "analytical_gas_flux": 5.960464477539063e-09,
+    "complement": 5.960464510845753e-09,
+    "direct": 5.960464477539063e-09
+  },
+  {
+    "gas_fraction": 5.960464477539063e-08,
+    "axis": "y",
+    "courant": -1e-06,
+    "analytical_gas_flux": -5.960464477539062e-14,
+    "complement": -5.96046448366616e-14,
+    "direct": -5.960464477539062e-14
+  },
+  {
+    "gas_fraction": 5.960464477539063e-08,
+    "axis": "y",
+    "courant": 1e-06,
+    "analytical_gas_flux": 5.960464477539062e-14,
+    "complement": 5.95758891268935e-14,
+    "direct": 5.960464477539062e-14
+  },
+  {
+    "gas_fraction": 5.960464477539063e-08,
+    "axis": "y",
+    "courant": -1e-12,
+    "analytical_gas_flux": -5.960464477539062e-20,
+    "complement": -5.960464473917061e-20,
+    "direct": -5.960464477539062e-20
+  },
+  {
+    "gas_fraction": 5.960464477539063e-08,
+    "axis": "y",
+    "courant": 1e-12,
+    "analytical_gas_flux": 5.960464477539062e-20,
+    "complement": 2.2181323447702048e-17,
+    "direct": 5.960464477539062e-20
+  },
+  {
+    "gas_fraction": 5.960464477539063e-08,
+    "axis": "y",
+    "courant": -1.3877787807814457e-17,
+    "analytical_gas_flux": -8.271806125530277e-25,
+    "complement": -8.271806125530277e-25,
+    "direct": -8.271806125530277e-25
+  },
+  {
+    "gas_fraction": 5.960464477539063e-08,
+    "axis": "y",
+    "courant": 1.3877787807814457e-17,
+    "analytical_gas_flux": 8.271806125530277e-25,
+    "complement": 1.3877787807814457e-17,
+    "direct": 8.271806125530277e-25
+  },
+  {
+    "gas_fraction": 2.3283064365386963e-10,
+    "axis": "x",
+    "courant": -0.1,
+    "analytical_gas_flux": -2.3283064365386964e-11,
+    "complement": -2.3283069916502086e-11,
+    "direct": -2.3283064365386964e-11
+  },
+  {
+    "gas_fraction": 2.3283064365386963e-10,
+    "axis": "x",
+    "courant": 0.1,
+    "analytical_gas_flux": 2.3283064365386964e-11,
+    "complement": 2.3283097672077702e-11,
+    "direct": 2.3283064365386964e-11
+  },
+  {
+    "gas_fraction": 2.3283064365386963e-10,
+    "axis": "x",
+    "courant": -1e-06,
+    "analytical_gas_flux": -2.328306436538696e-16,
+    "complement": -2.3283072247536757e-16,
+    "direct": -2.328306436538696e-16
+  },
+  {
+    "gas_fraction": 2.3283064365386963e-10,
+    "axis": "x",
+    "courant": 1e-06,
+    "analytical_gas_flux": 2.328306436538696e-16,
+    "complement": 2.0407501270726814e-16,
+    "direct": 2.328306436538696e-16
+  },
+  {
+    "gas_fraction": 2.3283064365386963e-10,
+    "axis": "x",
+    "courant": -1e-12,
+    "analytical_gas_flux": -2.3283064365386962e-22,
+    "complement": -2.3283074369772016e-22,
+    "direct": -2.3283064365386962e-22
+  },
+  {
+    "gas_fraction": 2.3283064365386963e-10,
+    "axis": "x",
+    "courant": 1e-12,
+    "analytical_gas_flux": 2.3283064365386962e-22,
+    "complement": 2.2121952946976967e-17,
+    "direct": 2.3283064365386962e-22
+  },
+  {
+    "gas_fraction": 2.3283064365386963e-10,
+    "axis": "x",
+    "courant": -1.3877787807814457e-17,
+    "analytical_gas_flux": -3.2311742677852644e-27,
+    "complement": -3.2311742677852644e-27,
+    "direct": -3.2311742677852644e-27
+  },
+  {
+    "gas_fraction": 2.3283064365386963e-10,
+    "axis": "x",
+    "courant": 1.3877787807814457e-17,
+    "analytical_gas_flux": 3.2311742677852644e-27,
+    "complement": 1.3877787807814457e-17,
+    "direct": 3.2311742677852644e-27
+  },
+  {
+    "gas_fraction": 2.3283064365386963e-10,
+    "axis": "y",
+    "courant": -0.1,
+    "analytical_gas_flux": -2.3283064365386964e-11,
+    "complement": -2.3283069916502086e-11,
+    "direct": -2.3283064365386964e-11
+  },
+  {
+    "gas_fraction": 2.3283064365386963e-10,
+    "axis": "y",
+    "courant": 0.1,
+    "analytical_gas_flux": 2.3283064365386964e-11,
+    "complement": 2.3283097672077702e-11,
+    "direct": 2.3283064365386964e-11
+  },
+  {
+    "gas_fraction": 2.3283064365386963e-10,
+    "axis": "y",
+    "courant": -1e-06,
+    "analytical_gas_flux": -2.328306436538696e-16,
+    "complement": -2.3283072247536757e-16,
+    "direct": -2.328306436538696e-16
+  },
+  {
+    "gas_fraction": 2.3283064365386963e-10,
+    "axis": "y",
+    "courant": 1e-06,
+    "analytical_gas_flux": 2.328306436538696e-16,
+    "complement": 2.0407501270726814e-16,
+    "direct": 2.328306436538696e-16
+  },
+  {
+    "gas_fraction": 2.3283064365386963e-10,
+    "axis": "y",
+    "courant": -1e-12,
+    "analytical_gas_flux": -2.3283064365386962e-22,
+    "complement": -2.3283074369772016e-22,
+    "direct": -2.3283064365386962e-22
+  },
+  {
+    "gas_fraction": 2.3283064365386963e-10,
+    "axis": "y",
+    "courant": 1e-12,
+    "analytical_gas_flux": 2.3283064365386962e-22,
+    "complement": 2.2121952946976967e-17,
+    "direct": 2.3283064365386962e-22
+  },
+  {
+    "gas_fraction": 2.3283064365386963e-10,
+    "axis": "y",
+    "courant": -1.3877787807814457e-17,
+    "analytical_gas_flux": -3.2311742677852644e-27,
+    "complement": -3.2311742677852644e-27,
+    "direct": -3.2311742677852644e-27
+  },
+  {
+    "gas_fraction": 2.3283064365386963e-10,
+    "axis": "y",
+    "courant": 1.3877787807814457e-17,
+    "analytical_gas_flux": 3.2311742677852644e-27,
+    "complement": 1.3877787807814457e-17,
+    "direct": 3.2311742677852644e-27
+  },
+  {
+    "gas_fraction": 3.552713678800501e-15,
+    "axis": "x",
+    "courant": -0.1,
+    "analytical_gas_flux": -3.552713678800501e-16,
+    "complement": 0.0,
+    "direct": -3.552713678800501e-16
+  },
+  {
+    "gas_fraction": 3.552713678800501e-15,
+    "axis": "x",
+    "courant": 0.1,
+    "analytical_gas_flux": 3.552713678800501e-16,
+    "complement": 2.7755575615628914e-17,
+    "direct": 3.552713678800501e-16
+  },
+  {
+    "gas_fraction": 3.552713678800501e-15,
+    "axis": "x",
+    "courant": -1e-06,
+    "analytical_gas_flux": -3.552713678800501e-21,
+    "complement": 0.0,
+    "direct": -3.552713678800501e-21
+  },
+  {
+    "gas_fraction": 3.552713678800501e-15,
+    "axis": "x",
+    "courant": 1e-06,
+    "analytical_gas_flux": 3.552713678800501e-21,
+    "complement": -2.875570976809943e-17,
+    "direct": 3.552713678800501e-21
+  },
+  {
+    "gas_fraction": 3.552713678800501e-15,
+    "axis": "x",
+    "courant": -1e-12,
+    "analytical_gas_flux": -3.552713678800501e-27,
+    "complement": 0.0,
+    "direct": -3.552713678800501e-27
+  },
+  {
+    "gas_fraction": 3.552713678800501e-15,
+    "axis": "x",
+    "courant": 1e-12,
+    "analytical_gas_flux": 3.552713678800501e-27,
+    "complement": 2.2121720121483927e-17,
+    "direct": 3.552713678800501e-27
+  },
+  {
+    "gas_fraction": 3.552713678800501e-15,
+    "axis": "x",
+    "courant": -1.3877787807814457e-17,
+    "analytical_gas_flux": -4.930380657631324e-32,
+    "complement": 0.0,
+    "direct": -4.930380657631324e-32
+  },
+  {
+    "gas_fraction": 3.552713678800501e-15,
+    "axis": "x",
+    "courant": 1.3877787807814457e-17,
+    "analytical_gas_flux": 4.930380657631324e-32,
+    "complement": 1.3877787807814457e-17,
+    "direct": 4.930380657631324e-32
+  },
+  {
+    "gas_fraction": 3.552713678800501e-15,
+    "axis": "y",
+    "courant": -0.1,
+    "analytical_gas_flux": -3.552713678800501e-16,
+    "complement": 0.0,
+    "direct": -3.552713678800501e-16
+  },
+  {
+    "gas_fraction": 3.552713678800501e-15,
+    "axis": "y",
+    "courant": 0.1,
+    "analytical_gas_flux": 3.552713678800501e-16,
+    "complement": 2.7755575615628914e-17,
+    "direct": 3.552713678800501e-16
+  },
+  {
+    "gas_fraction": 3.552713678800501e-15,
+    "axis": "y",
+    "courant": -1e-06,
+    "analytical_gas_flux": -3.552713678800501e-21,
+    "complement": 0.0,
+    "direct": -3.552713678800501e-21
+  },
+  {
+    "gas_fraction": 3.552713678800501e-15,
+    "axis": "y",
+    "courant": 1e-06,
+    "analytical_gas_flux": 3.552713678800501e-21,
+    "complement": -2.875570976809943e-17,
+    "direct": 3.552713678800501e-21
+  },
+  {
+    "gas_fraction": 3.552713678800501e-15,
+    "axis": "y",
+    "courant": -1e-12,
+    "analytical_gas_flux": -3.552713678800501e-27,
+    "complement": 0.0,
+    "direct": -3.552713678800501e-27
+  },
+  {
+    "gas_fraction": 3.552713678800501e-15,
+    "axis": "y",
+    "courant": 1e-12,
+    "analytical_gas_flux": 3.552713678800501e-27,
+    "complement": 2.2121720121483927e-17,
+    "direct": 3.552713678800501e-27
+  },
+  {
+    "gas_fraction": 3.552713678800501e-15,
+    "axis": "y",
+    "courant": -1.3877787807814457e-17,
+    "analytical_gas_flux": -4.930380657631324e-32,
+    "complement": 0.0,
+    "direct": -4.930380657631324e-32
+  },
+  {
+    "gas_fraction": 3.552713678800501e-15,
+    "axis": "y",
+    "courant": 1.3877787807814457e-17,
+    "analytical_gas_flux": 4.930380657631324e-32,
+    "complement": 1.3877787807814457e-17,
+    "direct": 4.930380657631324e-32
+  }
+]

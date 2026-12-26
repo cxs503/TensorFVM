@@ -1,0 +1,162 @@
+{
+  "wave_amplitude_m": 0.07,
+  "wave_phase_rad": 0.31,
+  "wavelength_m": 1.0,
+  "wave_rows": [
+    {
+      "cells_per_wavelength": 32,
+      "circular_graph": false,
+      "curvature_rms_per_m": 0.005781766549611629
+    },
+    {
+      "cells_per_wavelength": 32,
+      "circular_graph": true,
+      "curvature_rms_per_m": 0.008836707944237741
+    },
+    {
+      "cells_per_wavelength": 64,
+      "circular_graph": false,
+      "curvature_rms_per_m": 0.00173353572608122
+    },
+    {
+      "cells_per_wavelength": 64,
+      "circular_graph": true,
+      "curvature_rms_per_m": 0.002678408226454007
+    },
+    {
+      "cells_per_wavelength": 128,
+      "circular_graph": false,
+      "curvature_rms_per_m": 0.0004039264745800861
+    },
+    {
+      "cells_per_wavelength": 128,
+      "circular_graph": true,
+      "curvature_rms_per_m": 0.0006202238096318366
+    }
+  ],
+  "radius_m": 0.25,
+  "surface_tension_N_m": 1.96,
+  "liquid_minus_gas_pa": -7.84,
+  "rows": [
+    {
+      "cells_per_diameter": 8,
+      "offset_cells": [
+        0.0,
+        0.0
+      ],
+      "method": "height_parabola",
+      "jump_error_rms_pa": 0.36712138617998674,
+      "max_force_error_N_m3": 7.431362483758178
+    },
+    {
+      "cells_per_diameter": 8,
+      "offset_cells": [
+        0.0,
+        0.0
+      ],
+      "method": "height_circular_extended",
+      "jump_error_rms_pa": 0.11391073115862826,
+      "max_force_error_N_m3": 2.795682406239308
+    },
+    {
+      "cells_per_diameter": 8,
+      "offset_cells": [
+        0.25,
+        0.375
+      ],
+      "method": "height_parabola",
+      "jump_error_rms_pa": 0.30833533843611993,
+      "max_force_error_N_m3": 6.1159043391215135
+    },
+    {
+      "cells_per_diameter": 8,
+      "offset_cells": [
+        0.25,
+        0.375
+      ],
+      "method": "height_circular_extended",
+      "jump_error_rms_pa": 5.0073569591770823e-05,
+      "max_force_error_N_m3": 0.0018504410877824284
+    },
+    {
+      "cells_per_diameter": 16,
+      "offset_cells": [
+        0.0,
+        0.0
+      ],
+      "method": "height_parabola",
+      "jump_error_rms_pa": 0.06528966052746878,
+      "max_force_error_N_m3": 2.4566359485452267
+    },
+    {
+      "cells_per_diameter": 16,
+      "offset_cells": [
+        0.0,
+        0.0
+      ],
+      "method": "height_circular_extended",
+      "jump_error_rms_pa": 3.380055820921622e-07,
+      "max_force_error_N_m3": 2.212080110552961e-05
+    },
+    {
+      "cells_per_diameter": 16,
+      "offset_cells": [
+        0.25,
+        0.375
+      ],
+      "method": "height_parabola",
+      "jump_error_rms_pa": 0.07269274107623244,
+      "max_force_error_N_m3": 4.606126814394429
+    },
+    {
+      "cells_per_diameter": 16,
+      "offset_cells": [
+        0.25,
+        0.375
+      ],
+      "method": "height_circular_extended",
+      "jump_error_rms_pa": 3.6868428622320534e-06,
+      "max_force_error_N_m3": 0.0004084973490421362
+    },
+    {
+      "cells_per_diameter": 32,
+      "offset_cells": [
+        0.0,
+        0.0
+      ],
+      "method": "height_parabola",
+      "jump_error_rms_pa": 0.01597087637377265,
+      "max_force_error_N_m3": 1.1188295595993623
+    },
+    {
+      "cells_per_diameter": 32,
+      "offset_cells": [
+        0.0,
+        0.0
+      ],
+      "method": "height_circular_extended",
+      "jump_error_rms_pa": 3.5375899885011125e-09,
+      "max_force_error_N_m3": 5.571823180616775e-07
+    },
+    {
+      "cells_per_diameter": 32,
+      "offset_cells": [
+        0.25,
+        0.375
+      ],
+      "method": "height_parabola",
+      "jump_error_rms_pa": 0.016161357951306684,
+      "max_force_error_N_m3": 1.1442480553309338
+    },
+    {
+      "cells_per_diameter": 32,
+      "offset_cells": [
+        0.25,
+        0.375
+      ],
+      "method": "height_circular_extended",
+      "jump_error_rms_pa": 1.0198255834718918e-08,
+      "max_force_error_N_m3": 3.852070165066834e-06
+    }
+  ]
+}

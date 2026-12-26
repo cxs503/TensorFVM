@@ -1,0 +1,677 @@
+{
+  "interval_s": [
+    0.01,
+    3.0
+  ],
+  "skirt_cut_m": 0.8125,
+  "reference_files_sha256": {
+    "TP2D": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "FreeLIFE": {
+      "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+      "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+    },
+    "MooNMD": {
+      "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+      "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+    }
+  },
+  "histories_sha256": {
+    "rt0_history_8.json": "40b9c8a09e362be2dd69ff188e51eaf661a4b711d4603f953a9c99ae41a2f141",
+    "rt0_history_16.json": "0584b39b612bb227399fc317e67e2e00b67e869e09a53edd85039f2949a59e38",
+    "rt0_subcells2_history_8.json": "04ac55745fd5d947f3f1c61b7227948d74e9c498dca21d4fd74d9a50cbfb6b9d",
+    "rt0_subcells2_history_16.json": "3fc145cbc697dd850590cb16428fa394d8d9333ad050ed1c6277f400b63221fe",
+    "rt0_capillary_history_8.json": "dea88da11c6eb3fef2c25ef09c35e48983474d56733dd25fbb4d61247e1de93e",
+    "rt0_capillary_history_16.json": "b812a8c1e3e1798012ca14604dc70a48e5c42ecd41efe29aff06175951d140d9",
+    "rt0_subcells2_capillary_history_8.json": "4f6719574dd0dc6c0222662778782015ebaa10823f83ab90dc172c8bd00051be",
+    "rt0_subcells2_capillary_history_16.json": "bff573a90ec4cc7cb7dea6f1eb967d73d608120507b56d0e02808ff21c5b698b",
+    "coupled_stokes_face_work_8.json": "68e0042868aa51a299a736bd9845379a08cb90b8610a78dde13ac53e5f0a6785",
+    "coupled_stokes_face_work_16.json": "7d94a720c8c54dd3eae76b963e4e87343dec7f08b77936984adebe5ee987f938",
+    "coupled_stokes_interface_jump_8.json": "b65a873cbab8ed130fd4281bb6f039c5db9d2e3508c56f6be4524c76ae67c77b",
+    "coupled_stokes_interface_jump_16.json": "ab92847422ae3f7f382f6944f6933bdc035898537a230b539878d5220b93f05d",
+    "coupled_subcell_stokes_face_work_8.json": "65e338ac3db473d2dc9bee3b129f7021b945cad77b5a01e04124d2edcada8073",
+    "coupled_subcell_stokes_face_work_16.json": "5d2de54c432d1ff316633b16c736067fcbe9a6542407082b29a4a431696009b5",
+    "coupled_subcell_stokes_interface_jump_8.json": "d7590bb05194abc0254e66749d1d01c39d27d1bf1f17e54b36d69eff8a6ea187",
+    "coupled_subcell_stokes_interface_jump_16.json": "30b870d7f6ab6630901c51193b87c3abd7682ccb66ededf1a37c35dffa3d473f",
+    "rt0_subface_transport_history_8.json": "1e9f10368d4dfb203cb4fb368b00ce682114f5ba7454be62cde0c4494c95112c",
+    "rt0_subface_transport_history_16.json": "2af1e10f6d2c0df0f40c68451c5db6f19c76911d540212b2f73a6a1922fc788b",
+    "rt0_specific_clock_history_8.json": "6a74cb4c190be9d0b6ac08db379848d8e99b9e3ec491ebc97cabb2fd2cab942e",
+    "rt0_specific_clock_history_16.json": "c96086784ace2e046b54cc6a28f8f159afc9c726c4755372313c2ba66a3b58cb",
+    "rt0_planar_stokes_history_8.json": "045dff6560014b3f6e130e76aed38dddcef359e939a756e16dc25f97e27df820",
+    "rt0_planar_stokes_history_16.json": "bfb2949f2f1597116e5e3fde84534f51821eaab17f57965b08d9661c920b73d4",
+    "rt0_transport_elvira_8.json": "f223a00aac84e1850d2ddb50b27fa418046fd045fc980ced984b16137bf73fa8",
+    "rt0_transport_elvira_16.json": "f446f7cb4ff5788c4a2aa8cc6e0febba014eb904cd6684f8d2fc5a1116536180",
+    "rt0_retained_velocity_history_8.json": "41e68196ff6fb7db9f1c99350bcc7f1f8ff7527306f2f4300ec51d821ff1837a",
+    "rt0_retained_velocity_history_16.json": "1b888833ba8721a322c1e42296ff74f398cd0d99fa1fe349b9bbcccc3bc688eb"
+  },
+  "reference_skirt_cm2": {
+    "TP2D": 22.052496174565984,
+    "FreeLIFE": 51.906493828576934,
+    "MooNMD": 22.030720687109362
+  },
+  "reference_speed_floor_mm_s": 2.2408506571284508,
+  "reference_skirt_floor_cm2": 27.861582630573853,
+  "per_grid": [
+    {
+      "history": "rt0_history",
+      "file": "rt0_history_8.json",
+      "cells": 8,
+      "steps": 767,
+      "speed_mm_s": 16.97763643760367,
+      "skirt_cm2": 179.06672164724515,
+      "simulated_cm2": 183.76835317253696,
+      "coverage_pct": {
+        "TP2D": 96.29375944193012,
+        "FreeLIFE": 57.4697255699383,
+        "MooNMD": 18.072969632155946
+      },
+      "min_coverage_pct": 18.072969632155946,
+      "mean_coverage_pct": 57.27881821467479,
+      "dominated_by": [
+        "rt0_planar_stokes_history"
+      ]
+    },
+    {
+      "history": "rt0_history",
+      "file": "rt0_history_16.json",
+      "cells": 16,
+      "steps": 3002,
+      "speed_mm_s": 3.73181952008889,
+      "skirt_cm2": 67.11500149226876,
+      "simulated_cm2": 35.853881404249286,
+      "coverage_pct": {
+        "TP2D": 5.00249588238969,
+        "FreeLIFE": 2.011072701718111e-13,
+        "MooNMD": 7.983008697389538e-14
+      },
+      "min_coverage_pct": 7.983008697389538e-14,
+      "mean_coverage_pct": 1.6674986274633234,
+      "dominated_by": []
+    },
+    {
+      "history": "rt0_subcells2_history",
+      "file": "rt0_subcells2_history_8.json",
+      "cells": 8,
+      "steps": 760,
+      "speed_mm_s": 17.563735526047843,
+      "skirt_cm2": 135.7707509490552,
+      "simulated_cm2": 112.26657113731763,
+      "coverage_pct": {
+        "TP2D": 0.0,
+        "FreeLIFE": 8.088165381310853,
+        "MooNMD": 38.76542526373942
+      },
+      "min_coverage_pct": 0.0,
+      "mean_coverage_pct": 15.617863548350089,
+      "dominated_by": [
+        "rt0_planar_stokes_history"
+      ]
+    },
+    {
+      "history": "rt0_subcells2_history",
+      "file": "rt0_subcells2_history_16.json",
+      "cells": 16,
+      "steps": 2963,
+      "speed_mm_s": 3.653467959207122,
+      "skirt_cm2": 33.77552545606265,
+      "simulated_cm2": 1.7789552259786716,
+      "coverage_pct": {
+        "TP2D": 1.3970680390002445e-13,
+        "FreeLIFE": 2.113084271050574e-13,
+        "MooNMD": 1.4321803168369055e-13
+      },
+      "min_coverage_pct": 1.3970680390002445e-13,
+      "mean_coverage_pct": 1.6474442089625744e-13,
+      "dominated_by": []
+    },
+    {
+      "history": "rt0_capillary_history",
+      "file": "rt0_capillary_history_8.json",
+      "cells": 8,
+      "steps": 767,
+      "speed_mm_s": 16.337171496528395,
+      "skirt_cm2": 175.94479718433712,
+      "simulated_cm2": 176.52118459131847,
+      "coverage_pct": {
+        "TP2D": 96.60288874529388,
+        "FreeLIFE": 50.244183622313884,
+        "MooNMD": 6.700162288610598
+      },
+      "min_coverage_pct": 6.700162288610598,
+      "mean_coverage_pct": 51.182411552072786,
+      "dominated_by": [
+        "rt0_planar_stokes_history"
+      ]
+    },
+    {
+      "history": "rt0_capillary_history",
+      "file": "rt0_capillary_history_16.json",
+      "cells": 16,
+      "steps": 3006,
+      "speed_mm_s": 4.198949114599007,
+      "skirt_cm2": 48.68518667258713,
+      "simulated_cm2": 34.903186159725706,
+      "coverage_pct": {
+        "TP2D": 78.51379827360522,
+        "FreeLIFE": 19.28005819096772,
+        "MooNMD": 2.8051521658510356e-13
+      },
+      "min_coverage_pct": 2.8051521658510356e-13,
+      "mean_coverage_pct": 32.59795215485774,
+      "dominated_by": []
+    },
+    {
+      "history": "rt0_subcells2_capillary_history",
+      "file": "rt0_subcells2_capillary_history_8.json",
+      "cells": 8,
+      "steps": 886,
+      "speed_mm_s": 35.04440334514754,
+      "skirt_cm2": 192.17363822356157,
+      "simulated_cm2": 165.99586092294743,
+      "coverage_pct": {
+        "TP2D": 1.4344601363265652,
+        "FreeLIFE": 12.286675295668296,
+        "MooNMD": 9.233800393206405
+      },
+      "min_coverage_pct": 1.4344601363265652,
+      "mean_coverage_pct": 7.6516452750670885,
+      "dominated_by": [
+        "rt0_history",
+        "rt0_capillary_history",
+        "coupled_stokes_face_work",
+        "coupled_stokes_interface_jump",
+        "rt0_specific_clock_history",
+        "rt0_planar_stokes_history"
+      ]
+    },
+    {
+      "history": "rt0_subcells2_capillary_history",
+      "file": "rt0_subcells2_capillary_history_16.json",
+      "cells": 16,
+      "steps": 3300,
+      "speed_mm_s": 10.412760323236439,
+      "skirt_cm2": 52.727167226121125,
+      "simulated_cm2": 23.909889082673747,
+      "coverage_pct": {
+        "TP2D": 2.8358288601054225e-13,
+        "FreeLIFE": 6.920732679685609,
+        "MooNMD": 5.340853190382328
+      },
+      "min_coverage_pct": 2.8358288601054225e-13,
+      "mean_coverage_pct": 4.08719529002274,
+      "dominated_by": [
+        "rt0_capillary_history"
+      ]
+    },
+    {
+      "history": "coupled_stokes_face_work",
+      "file": "coupled_stokes_face_work_8.json",
+      "cells": 8,
+      "steps": 766,
+      "speed_mm_s": 14.331891491128307,
+      "skirt_cm2": 172.96428783864073,
+      "simulated_cm2": 168.8792321954614,
+      "coverage_pct": {
+        "TP2D": 60.87126166034489,
+        "FreeLIFE": 43.57651686043837,
+        "MooNMD": 26.43852318383477
+      },
+      "min_coverage_pct": 26.43852318383477,
+      "mean_coverage_pct": 43.628767234872676,
+      "dominated_by": [
+        "rt0_planar_stokes_history"
+      ]
+    },
+    {
+      "history": "coupled_stokes_face_work",
+      "file": "coupled_stokes_face_work_16.json",
+      "cells": 16,
+      "steps": 2996,
+      "speed_mm_s": 4.7964427555827305,
+      "skirt_cm2": 59.16381073013295,
+      "simulated_cm2": 41.24990682664593,
+      "coverage_pct": {
+        "TP2D": 69.53769177365827,
+        "FreeLIFE": 11.153137583800495,
+        "MooNMD": 2.0177410277002777e-13
+      },
+      "min_coverage_pct": 2.0177410277002777e-13,
+      "mean_coverage_pct": 26.89694311915299,
+      "dominated_by": [
+        "rt0_capillary_history"
+      ]
+    },
+    {
+      "history": "coupled_stokes_interface_jump",
+      "file": "coupled_stokes_interface_jump_8.json",
+      "cells": 8,
+      "steps": 766,
+      "speed_mm_s": 18.18053730911687,
+      "skirt_cm2": 175.0863962646389,
+      "simulated_cm2": 174.18946055648823,
+      "coverage_pct": {
+        "TP2D": 72.21534012026486,
+        "FreeLIFE": 49.63393672334021,
+        "MooNMD": 22.518239115760394
+      },
+      "min_coverage_pct": 22.518239115760394,
+      "mean_coverage_pct": 48.12250531978848,
+      "dominated_by": [
+        "rt0_planar_stokes_history"
+      ]
+    },
+    {
+      "history": "coupled_stokes_interface_jump",
+      "file": "coupled_stokes_interface_jump_16.json",
+      "cells": 16,
+      "steps": 2997,
+      "speed_mm_s": 4.69342954372322,
+      "skirt_cm2": 63.030841203048396,
+      "simulated_cm2": 40.71498603152083,
+      "coverage_pct": {
+        "TP2D": 55.94724249926466,
+        "FreeLIFE": 4.206234932992656,
+        "MooNMD": 1.2774040410634307e-13
+      },
+      "min_coverage_pct": 1.2774040410634307e-13,
+      "mean_coverage_pct": 20.051159144085815,
+      "dominated_by": [
+        "rt0_capillary_history"
+      ]
+    },
+    {
+      "history": "coupled_subcell_stokes_face_work",
+      "file": "coupled_subcell_stokes_face_work_8.json",
+      "cells": 8,
+      "steps": 745,
+      "speed_mm_s": 12.58442416833301,
+      "skirt_cm2": 36.700449580882925,
+      "simulated_cm2": 5.951985320617179,
+      "coverage_pct": {
+        "TP2D": 1.5915601999864938e-13,
+        "FreeLIFE": 2.8352603477302316,
+        "MooNMD": 1.8178012557852135
+      },
+      "min_coverage_pct": 1.5915601999864938e-13,
+      "mean_coverage_pct": 1.5510205345052013,
+      "dominated_by": []
+    },
+    {
+      "history": "coupled_subcell_stokes_face_work",
+      "file": "coupled_subcell_stokes_face_work_16.json",
+      "cells": 16,
+      "steps": 2954,
+      "speed_mm_s": 9.78065764973311,
+      "skirt_cm2": 31.99657023011086,
+      "simulated_cm2": 2.6969167639852763e-11,
+      "coverage_pct": {
+        "TP2D": 3.146633808182592e-13,
+        "FreeLIFE": 3.350695365905705e-13,
+        "MooNMD": 2.7975633819107696e-13
+      },
+      "min_coverage_pct": 2.7975633819107696e-13,
+      "mean_coverage_pct": 3.0982975186663555e-13,
+      "dominated_by": [
+        "rt0_retained_velocity_history"
+      ]
+    },
+    {
+      "history": "coupled_subcell_stokes_interface_jump",
+      "file": "coupled_subcell_stokes_interface_jump_8.json",
+      "cells": 8,
+      "steps": 751,
+      "speed_mm_s": 14.827921931502567,
+      "skirt_cm2": 47.61870020695935,
+      "simulated_cm2": 18.396677801457503,
+      "coverage_pct": {
+        "TP2D": 1.635244542457767e-14,
+        "FreeLIFE": 5.888769145041823,
+        "MooNMD": 5.016486567639839
+      },
+      "min_coverage_pct": 1.635244542457767e-14,
+      "mean_coverage_pct": 3.6350852375605593,
+      "dominated_by": []
+    },
+    {
+      "history": "coupled_subcell_stokes_interface_jump",
+      "file": "coupled_subcell_stokes_interface_jump_16.json",
+      "cells": 16,
+      "steps": 2950,
+      "speed_mm_s": 10.14038012223954,
+      "skirt_cm2": 31.9965702301103,
+      "simulated_cm2": 2.6414056127540185e-11,
+      "coverage_pct": {
+        "TP2D": 2.843324437861633e-13,
+        "FreeLIFE": 3.2052370176204273e-13,
+        "MooNMD": 3.9460056517478305e-13
+      },
+      "min_coverage_pct": 2.843324437861633e-13,
+      "mean_coverage_pct": 3.3315223690766303e-13,
+      "dominated_by": [
+        "coupled_subcell_stokes_face_work",
+        "rt0_subface_transport_history",
+        "rt0_retained_velocity_history"
+      ]
+    },
+    {
+      "history": "rt0_subface_transport_history",
+      "file": "rt0_subface_transport_history_8.json",
+      "cells": 8,
+      "steps": 745,
+      "speed_mm_s": 12.554715769269805,
+      "skirt_cm2": 36.00720230106659,
+      "simulated_cm2": 5.1476924423463455,
+      "coverage_pct": {
+        "TP2D": 4.5898688480482444e-14,
+        "FreeLIFE": 2.591045079514102,
+        "MooNMD": 1.6371225793042725
+      },
+      "min_coverage_pct": 4.5898688480482444e-14,
+      "mean_coverage_pct": 1.4093892196061402,
+      "dominated_by": []
+    },
+    {
+      "history": "rt0_subface_transport_history",
+      "file": "rt0_subface_transport_history_16.json",
+      "cells": 16,
+      "steps": 2957,
+      "speed_mm_s": 9.8133832672394,
+      "skirt_cm2": 31.996570230118127,
+      "simulated_cm2": 3.431572156061454e-11,
+      "coverage_pct": {
+        "TP2D": 4.166509222640529e-13,
+        "FreeLIFE": 5.663195842448851e-13,
+        "MooNMD": 1.6707423993065295e-13
+      },
+      "min_coverage_pct": 1.6707423993065295e-13,
+      "mean_coverage_pct": 3.83348248813197e-13,
+      "dominated_by": [
+        "coupled_subcell_stokes_face_work",
+        "rt0_retained_velocity_history"
+      ]
+    },
+    {
+      "history": "rt0_specific_clock_history",
+      "file": "rt0_specific_clock_history_8.json",
+      "cells": 8,
+      "steps": 766,
+      "speed_mm_s": 14.331891459250338,
+      "skirt_cm2": 172.96428747716865,
+      "simulated_cm2": 168.87923190024662,
+      "coverage_pct": {
+        "TP2D": 60.87126211922462,
+        "FreeLIFE": 43.57651687607202,
+        "MooNMD": 26.438523138791503
+      },
+      "min_coverage_pct": 26.438523138791503,
+      "mean_coverage_pct": 43.62876737802938,
+      "dominated_by": [
+        "rt0_planar_stokes_history"
+      ]
+    },
+    {
+      "history": "rt0_specific_clock_history",
+      "file": "rt0_specific_clock_history_16.json",
+      "cells": 16,
+      "steps": 2996,
+      "speed_mm_s": 4.796445136487296,
+      "skirt_cm2": 59.163810552051004,
+      "simulated_cm2": 41.249906027145435,
+      "coverage_pct": {
+        "TP2D": 69.53769145192989,
+        "FreeLIFE": 11.15313592470417,
+        "MooNMD": 3.937055669299812e-13
+      },
+      "min_coverage_pct": 3.937055669299812e-13,
+      "mean_coverage_pct": 26.896942458878147,
+      "dominated_by": [
+        "rt0_capillary_history"
+      ]
+    },
+    {
+      "history": "rt0_planar_stokes_history",
+      "file": "rt0_planar_stokes_history_8.json",
+      "cells": 8,
+      "steps": 762,
+      "speed_mm_s": 9.195754574829328,
+      "skirt_cm2": 109.02073607094604,
+      "simulated_cm2": 114.34129595241016,
+      "coverage_pct": {
+        "TP2D": 81.0190261322962,
+        "FreeLIFE": 55.28825536377268,
+        "MooNMD": 42.716635575199376
+      },
+      "min_coverage_pct": 42.716635575199376,
+      "mean_coverage_pct": 59.67463902375609,
+      "dominated_by": []
+    },
+    {
+      "history": "rt0_planar_stokes_history",
+      "file": "rt0_planar_stokes_history_16.json",
+      "cells": 16,
+      "steps": 2997,
+      "speed_mm_s": 4.389834844985823,
+      "skirt_cm2": 51.07562016499756,
+      "simulated_cm2": 19.221558564070392,
+      "coverage_pct": {
+        "TP2D": 1.8401474827920435e-13,
+        "FreeLIFE": 0.24238278608007469,
+        "MooNMD": 0.39921770643038446
+      },
+      "min_coverage_pct": 1.8401474827920435e-13,
+      "mean_coverage_pct": 0.21386683083688104,
+      "dominated_by": [
+        "rt0_capillary_history"
+      ]
+    },
+    {
+      "history": "rt0_transport_elvira",
+      "file": "rt0_transport_elvira_8.json",
+      "cells": 8,
+      "steps": 766,
+      "speed_mm_s": 11.729844044828372,
+      "skirt_cm2": 178.92716128184708,
+      "simulated_cm2": 150.89466874085687,
+      "coverage_pct": {
+        "TP2D": 3.4336179930207735,
+        "FreeLIFE": 0.7787583007195251,
+        "MooNMD": 21.718272387602074
+      },
+      "min_coverage_pct": 0.7787583007195251,
+      "mean_coverage_pct": 8.643549560447457,
+      "dominated_by": [
+        "rt0_planar_stokes_history"
+      ]
+    },
+    {
+      "history": "rt0_transport_elvira",
+      "file": "rt0_transport_elvira_16.json",
+      "cells": 16,
+      "steps": 2996,
+      "speed_mm_s": 4.906382391165401,
+      "skirt_cm2": 63.058696778913486,
+      "simulated_cm2": 41.916992458067675,
+      "coverage_pct": {
+        "TP2D": 49.99801236168625,
+        "FreeLIFE": 10.126842929898553,
+        "MooNMD": 3.1004313420716337e-13
+      },
+      "min_coverage_pct": 3.1004313420716337e-13,
+      "mean_coverage_pct": 20.04161843052837,
+      "dominated_by": [
+        "rt0_capillary_history",
+        "coupled_stokes_face_work",
+        "coupled_stokes_interface_jump",
+        "rt0_specific_clock_history"
+      ]
+    },
+    {
+      "history": "rt0_retained_velocity_history",
+      "file": "rt0_retained_velocity_history_8.json",
+      "cells": 8,
+      "steps": 764,
+      "speed_mm_s": 6.972955132440876,
+      "skirt_cm2": 40.7507990870513,
+      "simulated_cm2": 8.795099847661746,
+      "coverage_pct": {
+        "TP2D": 0.0,
+        "FreeLIFE": 0.11810947247613238,
+        "MooNMD": 7.874111309179305e-14
+      },
+      "min_coverage_pct": 0.0,
+      "mean_coverage_pct": 0.03936982415873704,
+      "dominated_by": []
+    },
+    {
+      "history": "rt0_retained_velocity_history",
+      "file": "rt0_retained_velocity_history_16.json",
+      "cells": 16,
+      "steps": 2982,
+      "speed_mm_s": 4.379644461925332,
+      "skirt_cm2": 31.996570230118614,
+      "simulated_cm2": 3.46106245515306e-11,
+      "coverage_pct": {
+        "TP2D": 1.1556676532284735e-13,
+        "FreeLIFE": 7.948280162031386e-14,
+        "MooNMD": 2.936640655094417e-13
+      },
+      "min_coverage_pct": 7.948280162031386e-14,
+      "mean_coverage_pct": 1.6290454415086762e-13,
+      "dominated_by": []
+    }
+  ],
+  "worst_across_grids": [
+    {
+      "history": "rt0_history",
+      "speed_mm_s": 16.97763643760367,
+      "skirt_cm2": 179.06672164724515,
+      "min_coverage_pct": 7.983008697389538e-14,
+      "mean_coverage_pct": 1.6674986274633234,
+      "dominated_by": [
+        "rt0_capillary_history",
+        "coupled_stokes_face_work",
+        "rt0_specific_clock_history",
+        "rt0_transport_elvira"
+      ]
+    },
+    {
+      "history": "rt0_subcells2_history",
+      "speed_mm_s": 17.563735526047843,
+      "skirt_cm2": 135.7707509490552,
+      "min_coverage_pct": 0.0,
+      "mean_coverage_pct": 1.6474442089625744e-13,
+      "dominated_by": [
+        "coupled_subcell_stokes_face_work",
+        "coupled_subcell_stokes_interface_jump",
+        "rt0_subface_transport_history",
+        "rt0_planar_stokes_history",
+        "rt0_retained_velocity_history"
+      ]
+    },
+    {
+      "history": "rt0_capillary_history",
+      "speed_mm_s": 16.337171496528395,
+      "skirt_cm2": 175.94479718433712,
+      "min_coverage_pct": 2.8051521658510356e-13,
+      "mean_coverage_pct": 32.59795215485774,
+      "dominated_by": []
+    },
+    {
+      "history": "rt0_subcells2_capillary_history",
+      "speed_mm_s": 35.04440334514754,
+      "skirt_cm2": 192.17363822356157,
+      "min_coverage_pct": 2.8358288601054225e-13,
+      "mean_coverage_pct": 4.08719529002274,
+      "dominated_by": [
+        "rt0_capillary_history",
+        "coupled_stokes_face_work",
+        "coupled_stokes_interface_jump",
+        "rt0_specific_clock_history",
+        "rt0_transport_elvira"
+      ]
+    },
+    {
+      "history": "coupled_stokes_face_work",
+      "speed_mm_s": 14.331891491128307,
+      "skirt_cm2": 172.96428783864073,
+      "min_coverage_pct": 2.0177410277002777e-13,
+      "mean_coverage_pct": 26.89694311915299,
+      "dominated_by": []
+    },
+    {
+      "history": "coupled_stokes_interface_jump",
+      "speed_mm_s": 18.18053730911687,
+      "skirt_cm2": 175.0863962646389,
+      "min_coverage_pct": 1.2774040410634307e-13,
+      "mean_coverage_pct": 20.051159144085815,
+      "dominated_by": [
+        "coupled_stokes_face_work",
+        "rt0_specific_clock_history"
+      ]
+    },
+    {
+      "history": "coupled_subcell_stokes_face_work",
+      "speed_mm_s": 12.58442416833301,
+      "skirt_cm2": 36.700449580882925,
+      "min_coverage_pct": 1.5915601999864938e-13,
+      "mean_coverage_pct": 3.0982975186663555e-13,
+      "dominated_by": [
+        "rt0_subface_transport_history"
+      ]
+    },
+    {
+      "history": "coupled_subcell_stokes_interface_jump",
+      "speed_mm_s": 14.827921931502567,
+      "skirt_cm2": 47.61870020695935,
+      "min_coverage_pct": 1.635244542457767e-14,
+      "mean_coverage_pct": 3.3315223690766303e-13,
+      "dominated_by": [
+        "coupled_subcell_stokes_face_work",
+        "rt0_subface_transport_history",
+        "rt0_retained_velocity_history"
+      ]
+    },
+    {
+      "history": "rt0_subface_transport_history",
+      "speed_mm_s": 12.554715769269805,
+      "skirt_cm2": 36.00720230106659,
+      "min_coverage_pct": 4.5898688480482444e-14,
+      "mean_coverage_pct": 3.83348248813197e-13,
+      "dominated_by": []
+    },
+    {
+      "history": "rt0_specific_clock_history",
+      "speed_mm_s": 14.331891459250338,
+      "skirt_cm2": 172.96428747716865,
+      "min_coverage_pct": 3.937055669299812e-13,
+      "mean_coverage_pct": 26.896942458878147,
+      "dominated_by": []
+    },
+    {
+      "history": "rt0_planar_stokes_history",
+      "speed_mm_s": 9.195754574829328,
+      "skirt_cm2": 109.02073607094604,
+      "min_coverage_pct": 1.8401474827920435e-13,
+      "mean_coverage_pct": 0.21386683083688104,
+      "dominated_by": []
+    },
+    {
+      "history": "rt0_transport_elvira",
+      "speed_mm_s": 11.729844044828372,
+      "skirt_cm2": 178.92716128184708,
+      "min_coverage_pct": 3.1004313420716337e-13,
+      "mean_coverage_pct": 8.643549560447457,
+      "dominated_by": []
+    },
+    {
+      "history": "rt0_retained_velocity_history",
+      "speed_mm_s": 6.972955132440876,
+      "skirt_cm2": 40.7507990870513,
+      "min_coverage_pct": 0.0,
+      "mean_coverage_pct": 1.6290454415086762e-13,
+      "dominated_by": []
+    }
+  ]
+}

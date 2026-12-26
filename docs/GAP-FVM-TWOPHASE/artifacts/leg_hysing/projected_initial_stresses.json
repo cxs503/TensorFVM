@@ -1,0 +1,86 @@
+{
+  "16": {
+    "start_s": 0.0,
+    "end_s": 0.245,
+    "steps": 241,
+    "integrated_time_s": 0.245,
+    "projected_m_s": {
+      "gravity": 0.15474507143842464,
+      "viscosity": -0.016159784039737248,
+      "capillarity": -1.2920281053525073e-05,
+      "advection": -0.0011905989343935475,
+      "previous_pressure": 1.5303212279117985e-11,
+      "old_velocity_reprojection": -1.5695927392922744e-14
+    },
+    "gas_weight_change_m_s": -0.0004617099937716073,
+    "measured_change_m_s": 0.1369200582049293,
+    "closure_m_s": 1.7305601396344628e-13,
+    "stress_m_s": {
+      "normal_x_gas": -0.00011102161150800327,
+      "normal_x_liquid": -0.00461114330776612,
+      "normal_x_mixed": -0.00016473913803820859,
+      "normal_y_gas": -0.00011102161155465112,
+      "normal_y_liquid": -0.0046111433077748905,
+      "normal_y_mixed": -0.00016473913801251942,
+      "shear_gas": -2.6287541835755883e-05,
+      "shear_liquid": -0.00543463404123626,
+      "shear_mixed": -0.0009250543420108388
+    }
+  },
+  "32": {
+    "start_s": 0.0,
+    "end_s": 0.245,
+    "steps": 956,
+    "integrated_time_s": 0.245,
+    "projected_m_s": {
+      "gravity": 0.15607999608139503,
+      "viscosity": -0.018373857086047253,
+      "capillarity": -7.081040719812327e-06,
+      "advection": -0.00074442016732119,
+      "previous_pressure": 9.477912640308387e-13,
+      "old_velocity_reprojection": 2.689744865590254e-15
+    },
+    "gas_weight_change_m_s": -0.00034381086989744857,
+    "measured_change_m_s": 0.13661082691838705,
+    "closure_m_s": 2.7255975254547593e-14,
+    "stress_m_s": {
+      "normal_x_gas": -9.376398601801153e-05,
+      "normal_x_liquid": -0.005098810883571363,
+      "normal_x_mixed": -0.00010625080961903572,
+      "normal_y_gas": -9.376398603196624e-05,
+      "normal_y_liquid": -0.005098810883570621,
+      "normal_y_mixed": -0.00010625080962581024,
+      "shear_gas": -2.3383867633505683e-05,
+      "shear_liquid": -0.007208676371891295,
+      "shear_mixed": -0.0005441454880856415
+    }
+  },
+  "64": {
+    "start_s": 0.0,
+    "end_s": 0.245,
+    "steps": 3865,
+    "integrated_time_s": 0.245,
+    "projected_m_s": {
+      "gravity": 0.15648005418975205,
+      "viscosity": -0.019396012263165268,
+      "capillarity": -6.957695112492426e-06,
+      "advection": -0.0005083459513219002,
+      "previous_pressure": 7.070711090036978e-13,
+      "old_velocity_reprojection": -3.6952591594280145e-15
+    },
+    "gas_weight_change_m_s": -0.0003121005874521535,
+    "measured_change_m_s": 0.13625663769341073,
+    "closure_m_s": 7.105427357601002e-15,
+    "stress_m_s": {
+      "normal_x_gas": -7.920373250141068e-05,
+      "normal_x_liquid": -0.005331274305198533,
+      "normal_x_mixed": -4.593875852129864e-05,
+      "normal_y_gas": -7.920373249779332e-05,
+      "normal_y_liquid": -0.0053312743051930804,
+      "normal_y_mixed": -4.593875853109283e-05,
+      "shear_gas": -1.9748772964449477e-05,
+      "shear_liquid": -0.008164501836482773,
+      "shear_mixed": -0.00029892806127484615
+    }
+  }
+}

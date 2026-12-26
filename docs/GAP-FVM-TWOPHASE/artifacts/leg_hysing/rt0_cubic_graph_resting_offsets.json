@@ -1,0 +1,388 @@
+{
+  "case": 2,
+  "pressure_refinement": 2,
+  "dt_s": 0.00025,
+  "steps": 40,
+  "reference_jump_pa": 7.84,
+  "reference_speed_m_s": 0.0,
+  "cubic_graph_vertices": true,
+  "fourth_order_jump": true,
+  "rows": [
+    {
+      "cells": 8,
+      "formulation": "rt0_matched_specific_jump",
+      "offset_cells_xy": [
+        0.0,
+        0.0
+      ],
+      "centre_m": [
+        0.5,
+        0.5
+      ],
+      "terminal_jump_error_percent": 3.105181758354969,
+      "peak_speed_mm_s": 0.040360575210676944,
+      "history": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 8.082895636070832,
+          "peak_face_speed_m_s": 1.040745043422401e-06,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 8.08344624985503,
+          "peak_face_speed_m_s": 4.036057521067694e-05,
+          "gas_area_change_m2": 6.38378239159465e-16
+        }
+      ]
+    },
+    {
+      "cells": 8,
+      "formulation": "rt0_matched_specific_jump",
+      "offset_cells_xy": [
+        0.25,
+        0.375
+      ],
+      "centre_m": [
+        0.515625,
+        0.5234375
+      ],
+      "terminal_jump_error_percent": 2.3519533652217817,
+      "peak_speed_mm_s": 0.04423560917527927,
+      "history": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 8.02432368623285,
+          "peak_face_speed_m_s": 1.3050486240749694e-06,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 8.024393143833388,
+          "peak_face_speed_m_s": 4.423560917527927e-05,
+          "gas_area_change_m2": 6.661338147750939e-16
+        }
+      ]
+    },
+    {
+      "cells": 8,
+      "formulation": "rt0_matched_specific_jump",
+      "offset_cells_xy": [
+        -0.25,
+        0.375
+      ],
+      "centre_m": [
+        0.484375,
+        0.5234375
+      ],
+      "terminal_jump_error_percent": 2.351953365222448,
+      "peak_speed_mm_s": 0.04423560917527812,
+      "history": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 8.024323686232856,
+          "peak_face_speed_m_s": 1.3050486240750848e-06,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 8.02439314383344,
+          "peak_face_speed_m_s": 4.423560917527812e-05,
+          "gas_area_change_m2": 6.661338147750939e-16
+        }
+      ]
+    },
+    {
+      "cells": 8,
+      "formulation": "rt0_matched_specific_jump",
+      "offset_cells_xy": [
+        0.5,
+        0.5
+      ],
+      "centre_m": [
+        0.53125,
+        0.53125
+      ],
+      "terminal_jump_error_percent": 2.3214619910538303,
+      "peak_speed_mm_s": 0.05057021755155826,
+      "history": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 8.02154632446243,
+          "peak_face_speed_m_s": 1.3253496385548056e-06,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 8.02200262009862,
+          "peak_face_speed_m_s": 5.0570217551558255e-05,
+          "gas_area_change_m2": 6.661338147750939e-16
+        }
+      ]
+    },
+    {
+      "cells": 16,
+      "formulation": "rt0_matched_specific_jump",
+      "offset_cells_xy": [
+        0.0,
+        0.0
+      ],
+      "centre_m": [
+        0.5,
+        0.5
+      ],
+      "terminal_jump_error_percent": 0.32186986687146035,
+      "peak_speed_mm_s": 0.012505849142201621,
+      "history": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 7.865212246164392,
+          "peak_face_speed_m_s": 3.3867230483254534e-07,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 7.865234597562722,
+          "peak_face_speed_m_s": 1.2505849142201621e-05,
+          "gas_area_change_m2": 7.216449660063518e-16
+        }
+      ]
+    },
+    {
+      "cells": 16,
+      "formulation": "rt0_matched_specific_jump",
+      "offset_cells_xy": [
+        0.25,
+        0.375
+      ],
+      "centre_m": [
+        0.5078125,
+        0.51171875
+      ],
+      "terminal_jump_error_percent": 0.36125489408389555,
+      "peak_speed_mm_s": 0.024847933298618143,
+      "history": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 7.868327882003036,
+          "peak_face_speed_m_s": 7.12503999174665e-07,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 7.868322383696177,
+          "peak_face_speed_m_s": 2.4847933298618142e-05,
+          "gas_area_change_m2": 7.216449660063518e-16
+        }
+      ]
+    },
+    {
+      "cells": 16,
+      "formulation": "rt0_matched_specific_jump",
+      "offset_cells_xy": [
+        -0.25,
+        0.375
+      ],
+      "centre_m": [
+        0.4921875,
+        0.51171875
+      ],
+      "terminal_jump_error_percent": 0.3612548940841176,
+      "peak_speed_mm_s": 0.02484793329860967,
+      "history": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 7.868327882003038,
+          "peak_face_speed_m_s": 7.125039991747346e-07,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 7.868322383696194,
+          "peak_face_speed_m_s": 2.484793329860967e-05,
+          "gas_area_change_m2": 7.771561172376096e-16
+        }
+      ]
+    },
+    {
+      "cells": 16,
+      "formulation": "rt0_matched_specific_jump",
+      "offset_cells_xy": [
+        0.5,
+        0.5
+      ],
+      "centre_m": [
+        0.515625,
+        0.515625
+      ],
+      "terminal_jump_error_percent": 0.3067326893338107,
+      "peak_speed_mm_s": 0.016343828122045958,
+      "history": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 7.863997999118039,
+          "peak_face_speed_m_s": 5.524347709607024e-07,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 7.864047842843771,
+          "peak_face_speed_m_s": 1.634382812204596e-05,
+          "gas_area_change_m2": 7.216449660063518e-16
+        }
+      ]
+    },
+    {
+      "cells": 24,
+      "formulation": "rt0_matched_specific_jump",
+      "offset_cells_xy": [
+        0.0,
+        0.0
+      ],
+      "centre_m": [
+        0.5,
+        0.5
+      ],
+      "terminal_jump_error_percent": 0.1415910183506286,
+      "peak_speed_mm_s": 0.005382102344443276,
+      "history": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 7.851094769607544,
+          "peak_face_speed_m_s": 1.7419662441505268e-07,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 7.851100735838688,
+          "peak_face_speed_m_s": 5.382102344443276e-06,
+          "gas_area_change_m2": 7.771561172376096e-16
+        }
+      ]
+    },
+    {
+      "cells": 24,
+      "formulation": "rt0_matched_specific_jump",
+      "offset_cells_xy": [
+        0.25,
+        0.375
+      ],
+      "centre_m": [
+        0.5052083333333334,
+        0.5078125
+      ],
+      "terminal_jump_error_percent": 0.10703105764628962,
+      "peak_speed_mm_s": 0.013223017078112171,
+      "history": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 7.8483480323828525,
+          "peak_face_speed_m_s": 4.5526566304228845e-07,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 7.848391234919468,
+          "peak_face_speed_m_s": 1.322301707811217e-05,
+          "gas_area_change_m2": 6.938893903907228e-16
+        }
+      ]
+    },
+    {
+      "cells": 24,
+      "formulation": "rt0_matched_specific_jump",
+      "offset_cells_xy": [
+        -0.25,
+        0.375
+      ],
+      "centre_m": [
+        0.4947916666666667,
+        0.5078125
+      ],
+      "terminal_jump_error_percent": 0.10703105764613419,
+      "peak_speed_mm_s": 0.013223017078094906,
+      "history": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 7.8483480323828525,
+          "peak_face_speed_m_s": 4.552656630437127e-07,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 7.848391234919458,
+          "peak_face_speed_m_s": 1.3223017078094906e-05,
+          "gas_area_change_m2": 7.771561172376096e-16
+        }
+      ]
+    },
+    {
+      "cells": 24,
+      "formulation": "rt0_matched_specific_jump",
+      "offset_cells_xy": [
+        0.5,
+        0.5
+      ],
+      "centre_m": [
+        0.5104166666666666,
+        0.5104166666666666
+      ],
+      "terminal_jump_error_percent": 0.14660005916047325,
+      "peak_speed_mm_s": 0.005098258044921012,
+      "history": [
+        {
+          "step": 1,
+          "time_s": 0.00025,
+          "jump_pa": 7.851097974476001,
+          "peak_face_speed_m_s": 1.6594278075407372e-07,
+          "gas_area_change_m2": 0.0
+        },
+        {
+          "step": 40,
+          "time_s": 0.010000000000000007,
+          "jump_pa": 7.85149344463818,
+          "peak_face_speed_m_s": 5.098258044921012e-06,
+          "gas_area_change_m2": 8.604228440844963e-16
+        }
+      ]
+    }
+  ],
+  "unforced_offset_control": [
+    {
+      "step": 1,
+      "time_s": 0.00025,
+      "jump_pa": 0.0,
+      "peak_face_speed_m_s": 0.0,
+      "gas_area_change_m2": 0.0
+    },
+    {
+      "step": 40,
+      "time_s": 0.010000000000000007,
+      "jump_pa": 0.0,
+      "peak_face_speed_m_s": 0.0,
+      "gas_area_change_m2": 0.0
+    }
+  ]
+}

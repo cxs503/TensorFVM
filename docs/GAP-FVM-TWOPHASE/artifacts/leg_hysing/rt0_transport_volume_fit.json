@@ -1,0 +1,154 @@
+{
+  "rows": [
+    {
+      "cells": 8,
+      "transport": "youngs",
+      "steps": 766,
+      "rms_to_mean_mm_s": 14.331891459250338,
+      "mean_skirt_cm2": 172.96428747716865,
+      "per_group": {
+        "TP2D": {
+          "rms_mm_s": 15.940418081294506,
+          "skirt_youngs_cm2": 164.08446257430853,
+          "skirt_elvira_cm2": 154.44156369439142
+        },
+        "FreeLIFE": {
+          "rms_mm_s": 12.883266423350783,
+          "skirt_youngs_cm2": 175.54764164284933,
+          "skirt_elvira_cm2": 167.07960830185147
+        },
+        "MooNMD": {
+          "rms_mm_s": 14.532656022226597,
+          "skirt_youngs_cm2": 179.26075821434813,
+          "skirt_elvira_cm2": 184.66639374223752
+        }
+      }
+    },
+    {
+      "cells": 8,
+      "transport": "elvira",
+      "steps": 766,
+      "rms_to_mean_mm_s": 11.729844044828372,
+      "mean_skirt_cm2": 178.92716128184708,
+      "per_group": {
+        "TP2D": {
+          "rms_mm_s": 12.657940144814631,
+          "skirt_youngs_cm2": 171.43276796230265,
+          "skirt_elvira_cm2": 170.91478437500862
+        },
+        "FreeLIFE": {
+          "rms_mm_s": 11.32012401232209,
+          "skirt_youngs_cm2": 201.9927103108288,
+          "skirt_elvira_cm2": 197.8750775999486
+        },
+        "MooNMD": {
+          "rms_mm_s": 11.809458183447063,
+          "skirt_youngs_cm2": 163.3560055724098,
+          "skirt_elvira_cm2": 161.05819132341588
+        }
+      }
+    },
+    {
+      "cells": 8,
+      "transport": "lvira",
+      "steps": 766,
+      "rms_to_mean_mm_s": 12.293266802546723,
+      "mean_skirt_cm2": 164.66611557936525,
+      "per_group": {
+        "TP2D": {
+          "rms_mm_s": 13.343243533327499,
+          "skirt_youngs_cm2": 151.70857756541082,
+          "skirt_elvira_cm2": 136.90711028475832
+        },
+        "FreeLIFE": {
+          "rms_mm_s": 11.618882704688733,
+          "skirt_youngs_cm2": 186.391382953368,
+          "skirt_elvira_cm2": 176.97247635080478
+        },
+        "MooNMD": {
+          "rms_mm_s": 12.465828401813095,
+          "skirt_youngs_cm2": 155.8983862193169,
+          "skirt_elvira_cm2": 162.18706113344172
+        }
+      }
+    },
+    {
+      "cells": 16,
+      "transport": "youngs",
+      "steps": 2996,
+      "rms_to_mean_mm_s": 4.796445136487296,
+      "mean_skirt_cm2": 59.163810552051004,
+      "per_group": {
+        "TP2D": {
+          "rms_mm_s": 4.541392153554644,
+          "skirt_youngs_cm2": 32.63280870707476,
+          "skirt_elvira_cm2": 32.671379382108746
+        },
+        "FreeLIFE": {
+          "rms_mm_s": 6.4248594757687645,
+          "skirt_youngs_cm2": 81.57799623482363,
+          "skirt_elvira_cm2": 83.63569520715284
+        },
+        "MooNMD": {
+          "rms_mm_s": 4.709440611040081,
+          "skirt_youngs_cm2": 63.280626714254616,
+          "skirt_elvira_cm2": 63.280626714254616
+        }
+      }
+    },
+    {
+      "cells": 16,
+      "transport": "elvira",
+      "steps": 2996,
+      "rms_to_mean_mm_s": 4.906382391165401,
+      "mean_skirt_cm2": 63.058696778913486,
+      "per_group": {
+        "TP2D": {
+          "rms_mm_s": 4.332079972400864,
+          "skirt_youngs_cm2": 41.91786910579389,
+          "skirt_elvira_cm2": 41.74374745699849
+        },
+        "FreeLIFE": {
+          "rms_mm_s": 6.642909825821807,
+          "skirt_youngs_cm2": 83.31050808576967,
+          "skirt_elvira_cm2": 86.2012745887872
+        },
+        "MooNMD": {
+          "rms_mm_s": 4.938302508595055,
+          "skirt_youngs_cm2": 63.94771314517689,
+          "skirt_elvira_cm2": 63.94771314517689
+        }
+      }
+    },
+    {
+      "cells": 16,
+      "transport": "lvira",
+      "steps": 2996,
+      "rms_to_mean_mm_s": 5.268215988243287,
+      "mean_skirt_cm2": 61.96705267803005,
+      "per_group": {
+        "TP2D": {
+          "rms_mm_s": 4.370801120496128,
+          "skirt_youngs_cm2": 43.17113457062232,
+          "skirt_elvira_cm2": 43.46605019476117
+        },
+        "FreeLIFE": {
+          "rms_mm_s": 7.177655979884859,
+          "skirt_youngs_cm2": 85.8125209606366,
+          "skirt_elvira_cm2": 85.8125209606366
+        },
+        "MooNMD": {
+          "rms_mm_s": 5.263448137722889,
+          "skirt_youngs_cm2": 56.91750250283121,
+          "skirt_elvira_cm2": 56.91750250283121
+        }
+      }
+    }
+  ],
+  "cli": {
+    "samples": 78,
+    "max_abs_difference": 1.1102230246251565e-16
+  },
+  "planar_cases": 32,
+  "max_planar_fraction_error": 2.1649348980190553e-15
+}

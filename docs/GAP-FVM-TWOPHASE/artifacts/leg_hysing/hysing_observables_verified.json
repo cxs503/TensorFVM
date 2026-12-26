@@ -1,0 +1,89 @@
+{
+  "source_commit": "f22cd3383ddc4e8113a90062e496207e30635af9",
+  "tests_command": "PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m pytest -q tests/test_hysing_gate.py tests/test_twophase_gap.py tests/test_gap_twophase_round1_surface.py -o junit_family=legacy --junitxml=/tmp/hysing-observables.xml",
+  "run_commands": [
+    "PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python scripts/run_hysing_leg.py --cpd 8 --end-time 3 --pressure-form total --out /tmp/hysing-observables",
+    "PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python scripts/run_hysing_leg.py --cpd 16 --end-time 3 --pressure-form total --out /tmp/hysing-observables"
+  ],
+  "historical_input": "docs/GAP-FVM-TWOPHASE/artifacts/leg_hysing/hysing_declared_summary.json",
+  "shape_reference": "Hysing circularity is 2*sqrt(pi*A)/P. Ellipse P=4*a*E(1-(b/a)^2), where E uses the parameter convention.",
+  "scope": "Paired reruns of the repository configuration. External reference constants and their unit mapping are unverified. Values slightly above one on the coarse grid are retained as contour discretisation error.",
+  "regression": {
+    "tests": 47,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "ellipses": {
+    "test_ellipse_circularity[2.0]": {
+      "measured": 0.9172337973524108,
+      "analytic": 0.9171505770626321,
+      "absolute_error": 8.3220289778696e-05
+    },
+    "test_ellipse_circularity[4.0]": {
+      "measured": 0.732858279849726,
+      "analytic": 0.7324407066782066,
+      "absolute_error": 0.0004175731715193587
+    }
+  },
+  "runs": [
+    {
+      "case": "hysing",
+      "cells_per_diameter": 8,
+      "pressure_form": "total",
+      "eotvos": 10.0,
+      "morton": 0.001,
+      "end_time": 3.0,
+      "terminal_velocity": 0.1839538198189365,
+      "peak_velocity": 0.2450796092784945,
+      "peak_gas_rise_velocity": 0.2512176524244273,
+      "min_circularity": 1.0013156413888877,
+      "circularity_definition": "equal_area_circle_perimeter_over_interface_perimeter",
+      "worst_step_drift": 7.207109053430533e-06,
+      "total_volume_drift": 7.980296758505058e-05,
+      "diverged": false,
+      "steps": 734,
+      "declared": false,
+      "reference": {
+        "source": "Legacy campaign targets; published case and unit mapping unverified (F3)",
+        "terminal_velocity": 0.2342,
+        "min_circularity": 0.4644,
+        "centroid_y_at_t3": 1.984
+      },
+      "terminal_velocity_rel_error": 0.2145438948807152,
+      "circularity_rel_error": 1.1561490985979497,
+      "gas_rise_peak_time": 0.9405849295213107,
+      "historical_squared_metric": 1.0026330136900379,
+      "historical_converted_min_circularity": 1.0013156413888868
+    },
+    {
+      "case": "hysing",
+      "cells_per_diameter": 16,
+      "pressure_form": "total",
+      "eotvos": 10.0,
+      "morton": 0.001,
+      "end_time": 3.0,
+      "terminal_velocity": 0.21654808777880993,
+      "peak_velocity": 0.28145342352473895,
+      "peak_gas_rise_velocity": 0.2867553943061376,
+      "min_circularity": 0.9512706171333872,
+      "circularity_definition": "equal_area_circle_perimeter_over_interface_perimeter",
+      "worst_step_drift": 9.154383679847561e-09,
+      "total_volume_drift": -2.8657612136128393e-06,
+      "diverged": false,
+      "steps": 3946,
+      "declared": true,
+      "reference": {
+        "source": "Legacy campaign targets; published case and unit mapping unverified (F3)",
+        "terminal_velocity": 0.2342,
+        "min_circularity": 0.4644,
+        "centroid_y_at_t3": 1.984
+      },
+      "terminal_velocity_rel_error": 0.07537110256699427,
+      "circularity_rel_error": 1.0483863418031596,
+      "gas_rise_peak_time": 0.9435792153686766,
+      "historical_squared_metric": 0.9049157875773591,
+      "historical_converted_min_circularity": 0.9512706174256405
+    }
+  ]
+}

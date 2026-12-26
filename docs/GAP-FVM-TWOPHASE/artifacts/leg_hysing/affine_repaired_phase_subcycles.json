@@ -1,0 +1,1550 @@
+{
+  "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "files_sha256": {
+    "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+    "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+  },
+  "satellite": {
+    "area_m2": 0.0011050826606691002,
+    "centroid_x_m": 0.20457772774512414,
+    "centroid_y_m": 0.6147377653458025
+  },
+  "subcycles": {
+    "1": {
+      "16": {
+        "shear": {
+          "h_m": 0.03125,
+          "dt_s": 0.04827586206896552,
+          "gradient_per_s": [
+            [
+              0.0,
+              1.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "methods": {
+            "normal_linear": {
+              "relative_area_l1": 0.02545516391118029,
+              "centred_moment_l1_cells": 0.00916533103976612,
+              "centroid_bias_m": [
+                5.521097833977955e-06,
+                3.952205377682396e-18
+              ],
+              "relative_mass_drift": 2.220446049250313e-16,
+              "max_cell_flux_residual": 6.938893903907228e-18
+            },
+            "faces_only": {
+              "relative_area_l1": 0.0075084544639648825,
+              "centred_moment_l1_cells": 0.005443474747801402,
+              "centroid_bias_m": [
+                5.521097833987219e-06,
+                -5.137866990987114e-18
+              ],
+              "relative_mass_drift": 2.220446049250313e-16,
+              "max_cell_flux_residual": 2.0816681711721685e-17
+            },
+            "source_only": {
+              "relative_area_l1": 0.02545516391118029,
+              "centred_moment_l1_cells": 0.0169039403287226,
+              "centroid_bias_m": [
+                -8.790662870360237e-18,
+                3.952205377682396e-18
+              ],
+              "relative_mass_drift": 2.220446049250313e-16,
+              "max_cell_flux_residual": 6.938893903907228e-18
+            },
+            "affine": {
+              "relative_area_l1": 0.0075084544639648825,
+              "centred_moment_l1_cells": 0.005500983677432681,
+              "centroid_bias_m": [
+                -8.81461563022498e-18,
+                3.254581246621791e-18
+              ],
+              "relative_mass_drift": 2.220446049250313e-16,
+              "max_cell_flux_residual": 2.0816681711721685e-17
+            }
+          }
+        },
+        "rotation": {
+          "h_m": 0.03125,
+          "dt_s": 0.04827586206896552,
+          "gradient_per_s": [
+            [
+              0.0,
+              -1.0
+            ],
+            [
+              1.0,
+              0.0
+            ]
+          ],
+          "methods": {
+            "normal_linear": {
+              "relative_area_l1": 0.028629676758181708,
+              "centred_moment_l1_cells": 0.011795955907602514,
+              "centroid_bias_m": [
+                -8.334183081558943e-06,
+                -1.495544375819162e-05
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 2.6020852139652106e-17
+            },
+            "faces_only": {
+              "relative_area_l1": 0.032416977097551314,
+              "centred_moment_l1_cells": 0.012705989622464817,
+              "centroid_bias_m": [
+                -5.413561618592318e-06,
+                -1.382073792852449e-05
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 2.6020852139652106e-17
+            },
+            "source_only": {
+              "relative_area_l1": 0.028629676758181708,
+              "centred_moment_l1_cells": 0.01561504621260623,
+              "centroid_bias_m": [
+                -7.930764932756332e-08,
+                -1.7982032130949862e-07
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 2.6020852139652106e-17
+            },
+            "affine": {
+              "relative_area_l1": 0.032416977097551314,
+              "centred_moment_l1_cells": 0.020612319465263762,
+              "centroid_bias_m": [
+                -7.930764932746751e-08,
+                -1.7982032130921118e-07
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 2.6020852139652106e-17
+            }
+          }
+        },
+        "strain": {
+          "h_m": 0.03125,
+          "dt_s": 0.03218390804597701,
+          "gradient_per_s": [
+            [
+              0.5,
+              1.0
+            ],
+            [
+              0.25,
+              -0.5
+            ]
+          ],
+          "methods": {
+            "normal_linear": {
+              "relative_area_l1": 0.019549859873829057,
+              "centred_moment_l1_cells": 0.008123539617162792,
+              "centroid_bias_m": [
+                4.1476919023410965e-06,
+                -2.5716484557384024e-06
+              ],
+              "relative_mass_drift": 2.220446049250313e-16,
+              "max_cell_flux_residual": 1.3010426069826053e-17
+            },
+            "faces_only": {
+              "relative_area_l1": 0.008164220444069838,
+              "centred_moment_l1_cells": 0.0044487220865744035,
+              "centroid_bias_m": [
+                3.707157657860277e-06,
+                -2.4854828373418477e-06
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 2.3418766925686896e-17
+            },
+            "source_only": {
+              "relative_area_l1": 0.019549859873829057,
+              "centred_moment_l1_cells": 0.015076363499586676,
+              "centroid_bias_m": [
+                4.192923063215503e-10,
+                1.2820333605130054e-08
+              ],
+              "relative_mass_drift": 2.220446049250313e-16,
+              "max_cell_flux_residual": 1.3010426069826053e-17
+            },
+            "affine": {
+              "relative_area_l1": 0.008164220444069838,
+              "centred_moment_l1_cells": 0.0058692956395519505,
+              "centroid_bias_m": [
+                4.192923056149439e-10,
+                1.2820333606300746e-08
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 2.3418766925686896e-17
+            }
+          }
+        }
+      },
+      "32": {
+        "shear": {
+          "h_m": 0.015625,
+          "dt_s": 0.04242424242424242,
+          "gradient_per_s": [
+            [
+              0.0,
+              1.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "methods": {
+            "normal_linear": {
+              "relative_area_l1": 0.006503875722977219,
+              "centred_moment_l1_cells": 0.004301518179672918,
+              "centroid_bias_m": [
+                -1.2602541697597601e-05,
+                9.468825384030732e-19
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 4.597017211338539e-17
+            },
+            "faces_only": {
+              "relative_area_l1": 0.0024675965337593937,
+              "centred_moment_l1_cells": 0.002566614190560575,
+              "centroid_bias_m": [
+                -1.2602541697597815e-05,
+                9.034681611482286e-19
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 4.163336342344337e-17
+            },
+            "source_only": {
+              "relative_area_l1": 0.006503875722977219,
+              "centred_moment_l1_cells": 0.00649000744465448,
+              "centroid_bias_m": [
+                4.343121903912436e-18,
+                9.678412032847223e-19
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 4.597017211338539e-17
+            },
+            "affine": {
+              "relative_area_l1": 0.0024675965337593937,
+              "centred_moment_l1_cells": 0.0016036892227288462,
+              "centroid_bias_m": [
+                4.131570380263291e-18,
+                8.974799711820433e-19
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 4.163336342344337e-17
+            }
+          }
+        },
+        "rotation": {
+          "h_m": 0.015625,
+          "dt_s": 0.04242424242424242,
+          "gradient_per_s": [
+            [
+              0.0,
+              -1.0
+            ],
+            [
+              1.0,
+              0.0
+            ]
+          ],
+          "methods": {
+            "normal_linear": {
+              "relative_area_l1": 0.018235146387057206,
+              "centred_moment_l1_cells": 0.011325217000031598,
+              "centroid_bias_m": [
+                1.186082753469458e-05,
+                1.624097693860482e-06
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 8.326672684688674e-17
+            },
+            "faces_only": {
+              "relative_area_l1": 0.015240649972964732,
+              "centred_moment_l1_cells": 0.010415823988741385,
+              "centroid_bias_m": [
+                1.1732465494828476e-05,
+                1.4544982062257062e-06
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 4.5102810375396984e-17
+            },
+            "source_only": {
+              "relative_area_l1": 0.018235146387057206,
+              "centred_moment_l1_cells": 0.01205860966024266,
+              "centroid_bias_m": [
+                -5.454026384609696e-08,
+                -1.217295669875861e-07
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 8.326672684688674e-17
+            },
+            "affine": {
+              "relative_area_l1": 0.015240649972964732,
+              "centred_moment_l1_cells": 0.010482880565468032,
+              "centroid_bias_m": [
+                -5.4540263846607126e-08,
+                -1.2172956698774058e-07
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 4.5102810375396984e-17
+            }
+          }
+        },
+        "strain": {
+          "h_m": 0.015625,
+          "dt_s": 0.02828282828282828,
+          "gradient_per_s": [
+            [
+              0.5,
+              1.0
+            ],
+            [
+              0.25,
+              -0.5
+            ]
+          ],
+          "methods": {
+            "normal_linear": {
+              "relative_area_l1": 0.005893638015561168,
+              "centred_moment_l1_cells": 0.003960837904796241,
+              "centroid_bias_m": [
+                -8.418055701980619e-06,
+                5.537102793729548e-08
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 8.326672684688674e-17
+            },
+            "faces_only": {
+              "relative_area_l1": 0.0024214807550411,
+              "centred_moment_l1_cells": 0.0020041503429579647,
+              "centroid_bias_m": [
+                -8.433601250534081e-06,
+                6.541686101326395e-08
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 3.122502256758253e-17
+            },
+            "source_only": {
+              "relative_area_l1": 0.005893638015561168,
+              "centred_moment_l1_cells": 0.00612818593852293,
+              "centroid_bias_m": [
+                2.5005457989052524e-10,
+                8.717219301182114e-09
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 8.326672684688674e-17
+            },
+            "affine": {
+              "relative_area_l1": 0.0024214807550411,
+              "centred_moment_l1_cells": 0.002436816767036676,
+              "centroid_bias_m": [
+                2.500545792071231e-10,
+                8.71721930141715e-09
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 3.122502256758253e-17
+            }
+          }
+        }
+      },
+      "64": {
+        "shear": {
+          "h_m": 0.0078125,
+          "dt_s": 0.03414634146341463,
+          "gradient_per_s": [
+            [
+              0.0,
+              1.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "methods": {
+            "normal_linear": {
+              "relative_area_l1": 0.0022976634420762516,
+              "centred_moment_l1_cells": 0.0022688326495394658,
+              "centroid_bias_m": [
+                -1.0802051962312064e-07,
+                -1.840619890856251e-18
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 5.551115123125783e-17
+            },
+            "faces_only": {
+              "relative_area_l1": 0.0009227349341054991,
+              "centred_moment_l1_cells": 0.0036103618318480066,
+              "centroid_bias_m": [
+                -1.080205196205678e-07,
+                2.6946854847834506e-20
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 5.551115123125783e-17
+            },
+            "source_only": {
+              "relative_area_l1": 0.0022976634420762516,
+              "centred_moment_l1_cells": 0.0034941360780743076,
+              "centroid_bias_m": [
+                -3.211166869366945e-18,
+                -6.886418461113262e-20
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 5.551115123125783e-17
+            },
+            "affine": {
+              "relative_area_l1": 0.0009227349341054991,
+              "centred_moment_l1_cells": 0.0007866140438660459,
+              "centroid_bias_m": [
+                -5.35980428160886e-18,
+                -1.2193451818645113e-18
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 5.551115123125783e-17
+            }
+          }
+        },
+        "rotation": {
+          "h_m": 0.0078125,
+          "dt_s": 0.03414634146341463,
+          "gradient_per_s": [
+            [
+              0.0,
+              -1.0
+            ],
+            [
+              1.0,
+              0.0
+            ]
+          ],
+          "methods": {
+            "normal_linear": {
+              "relative_area_l1": 0.004577659205767269,
+              "centred_moment_l1_cells": 0.004056303473847677,
+              "centroid_bias_m": [
+                4.006256190157602e-07,
+                -1.9302027374618865e-06
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 1.1102230246251565e-16
+            },
+            "faces_only": {
+              "relative_area_l1": 0.004060314224332497,
+              "centred_moment_l1_cells": 0.00369612418847873,
+              "centroid_bias_m": [
+                3.572100882468614e-07,
+                -1.9875848129793626e-06
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 8.326672684688674e-17
+            },
+            "source_only": {
+              "relative_area_l1": 0.004577659205767269,
+              "centred_moment_l1_cells": 0.0034918665780338475,
+              "centroid_bias_m": [
+                -2.8965648612391506e-08,
+                -6.324107676484709e-08
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 1.1102230246251565e-16
+            },
+            "affine": {
+              "relative_area_l1": 0.004060314224332497,
+              "centred_moment_l1_cells": 0.003103919627476907,
+              "centroid_bias_m": [
+                -2.896564861241911e-08,
+                -6.324107676493243e-08
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 8.326672684688674e-17
+            }
+          }
+        },
+        "strain": {
+          "h_m": 0.0078125,
+          "dt_s": 0.02276422764227642,
+          "gradient_per_s": [
+            [
+              0.5,
+              1.0
+            ],
+            [
+              0.25,
+              -0.5
+            ]
+          ],
+          "methods": {
+            "normal_linear": {
+              "relative_area_l1": 0.002515452824094284,
+              "centred_moment_l1_cells": 0.0021512172642476107,
+              "centroid_bias_m": [
+                -6.617786564578786e-08,
+                -3.659956882659072e-07
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 6.591949208711867e-17
+            },
+            "faces_only": {
+              "relative_area_l1": 0.0016908553304934377,
+              "centred_moment_l1_cells": 0.0027699606228621973,
+              "centroid_bias_m": [
+                -6.303830663503963e-08,
+                -3.620208104748922e-07
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 7.28583859910259e-17
+            },
+            "source_only": {
+              "relative_area_l1": 0.002515452824094284,
+              "centred_moment_l1_cells": 0.0031828141078830722,
+              "centroid_bias_m": [
+                1.0493810554784593e-10,
+                4.5576602946953414e-09
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 6.591949208711867e-17
+            },
+            "affine": {
+              "relative_area_l1": 0.0016908553304934377,
+              "centred_moment_l1_cells": 0.001594898185956604,
+              "centroid_bias_m": [
+                1.0493810248413824e-10,
+                4.557660297894907e-09
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 7.28583859910259e-17
+            }
+          }
+        }
+      }
+    },
+    "2": {
+      "16": {
+        "shear": {
+          "h_m": 0.03125,
+          "dt_s": 0.04827586206896552,
+          "gradient_per_s": [
+            [
+              0.0,
+              1.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "methods": {
+            "normal_linear": {
+              "relative_area_l1": 0.025456282238590647,
+              "centred_moment_l1_cells": 0.009275922429521268,
+              "centroid_bias_m": [
+                5.521097833977189e-06,
+                3.904299857952912e-18
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 6.938893903907228e-18
+            },
+            "faces_only": {
+              "relative_area_l1": 0.008160298676381293,
+              "centred_moment_l1_cells": 0.0054074904156589665,
+              "centroid_bias_m": [
+                5.521097833901963e-06,
+                5.138316105234578e-17
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 3.0357660829594124e-17
+            },
+            "source_only": {
+              "relative_area_l1": 0.024830370626266956,
+              "centred_moment_l1_cells": 0.016591325582420158,
+              "centroid_bias_m": [
+                -9.844584304408876e-18,
+                5.036067761561962e-18
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 3.122502256758253e-17
+            },
+            "affine": {
+              "relative_area_l1": 0.007741071378238542,
+              "centred_moment_l1_cells": 0.0056222580607906405,
+              "centroid_bias_m": [
+                -9.137977888398993e-18,
+                3.640819499440752e-18
+              ],
+              "relative_mass_drift": 2.220446049250313e-16,
+              "max_cell_flux_residual": 3.382710778154774e-17
+            }
+          }
+        },
+        "rotation": {
+          "h_m": 0.03125,
+          "dt_s": 0.04827586206896552,
+          "gradient_per_s": [
+            [
+              0.0,
+              -1.0
+            ],
+            [
+              1.0,
+              0.0
+            ]
+          ],
+          "methods": {
+            "normal_linear": {
+              "relative_area_l1": 0.0290188741884792,
+              "centred_moment_l1_cells": 0.011532080090700166,
+              "centroid_bias_m": [
+                -8.497600042938856e-06,
+                -1.4973233705196548e-05
+              ],
+              "relative_mass_drift": 2.220446049250313e-16,
+              "max_cell_flux_residual": 2.0816681711721685e-17
+            },
+            "faces_only": {
+              "relative_area_l1": 0.03383997461640349,
+              "centred_moment_l1_cells": 0.012052291128044495,
+              "centroid_bias_m": [
+                -5.559882510439019e-06,
+                -1.395341613027267e-05
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 6.245004513516506e-17
+            },
+            "source_only": {
+              "relative_area_l1": 0.029383234398625887,
+              "centred_moment_l1_cells": 0.015197547237554308,
+              "centroid_bias_m": [
+                -1.983195180287249e-08,
+                -4.496693467349267e-08
+              ],
+              "relative_mass_drift": 2.220446049250313e-16,
+              "max_cell_flux_residual": 1.0408340855860843e-17
+            },
+            "affine": {
+              "relative_area_l1": 0.033515384121240034,
+              "centred_moment_l1_cells": 0.020453210107707686,
+              "centroid_bias_m": [
+                -1.983195180215391e-08,
+                -4.49669346728699e-08
+              ],
+              "relative_mass_drift": 2.220446049250313e-16,
+              "max_cell_flux_residual": 8.673617379884035e-18
+            }
+          }
+        },
+        "strain": {
+          "h_m": 0.03125,
+          "dt_s": 0.03218390804597701,
+          "gradient_per_s": [
+            [
+              0.5,
+              1.0
+            ],
+            [
+              0.25,
+              -0.5
+            ]
+          ],
+          "methods": {
+            "normal_linear": {
+              "relative_area_l1": 0.019292185209151484,
+              "centred_moment_l1_cells": 0.008028423007086444,
+              "centroid_bias_m": [
+                4.14154364373084e-06,
+                -2.5619171829939324e-06
+              ],
+              "relative_mass_drift": 2.220446049250313e-16,
+              "max_cell_flux_residual": 8.673617379884035e-18
+            },
+            "faces_only": {
+              "relative_area_l1": 0.008485038099468383,
+              "centred_moment_l1_cells": 0.004533822446820897,
+              "centroid_bias_m": [
+                3.7085960664783173e-06,
+                -2.4791958798409067e-06
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 2.6020852139652106e-17
+            },
+            "source_only": {
+              "relative_area_l1": 0.01906142201368471,
+              "centred_moment_l1_cells": 0.014717799389728434,
+              "centroid_bias_m": [
+                1.0481524810586918e-10,
+                3.204897486391011e-09
+              ],
+              "relative_mass_drift": 2.220446049250313e-16,
+              "max_cell_flux_residual": 3.0357660829594124e-17
+            },
+            "affine": {
+              "relative_area_l1": 0.008243322733549826,
+              "centred_moment_l1_cells": 0.005829809252433128,
+              "centroid_bias_m": [
+                1.0481524866875904e-10,
+                3.2048974879404553e-09
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 3.9898639947466563e-17
+            }
+          }
+        }
+      },
+      "32": {
+        "shear": {
+          "h_m": 0.015625,
+          "dt_s": 0.04242424242424242,
+          "gradient_per_s": [
+            [
+              0.0,
+              1.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "methods": {
+            "normal_linear": {
+              "relative_area_l1": 0.006599378536538035,
+              "centred_moment_l1_cells": 0.004348029128634076,
+              "centroid_bias_m": [
+                -1.2602541697597755e-05,
+                4.633361986335986e-19
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 4.163336342344337e-17
+            },
+            "faces_only": {
+              "relative_area_l1": 0.0026605524232296363,
+              "centred_moment_l1_cells": 0.0033613570636266215,
+              "centroid_bias_m": [
+                -1.2602541697598177e-05,
+                1.0569155290317308e-18
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 8.500145032286355e-17
+            },
+            "source_only": {
+              "relative_area_l1": 0.006376297730872379,
+              "centred_moment_l1_cells": 0.00626166934406052,
+              "centroid_bias_m": [
+                4.489177599806428e-18,
+                1.0591611002690502e-18
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 9.020562075079397e-17
+            },
+            "affine": {
+              "relative_area_l1": 0.002556338301373464,
+              "centred_moment_l1_cells": 0.0016608541285296457,
+              "centroid_bias_m": [
+                6.1900106811395365e-18,
+                -7.507693170104999e-19
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 7.632783294297951e-17
+            }
+          }
+        },
+        "rotation": {
+          "h_m": 0.015625,
+          "dt_s": 0.04242424242424242,
+          "gradient_per_s": [
+            [
+              0.0,
+              -1.0
+            ],
+            [
+              1.0,
+              0.0
+            ]
+          ],
+          "methods": {
+            "normal_linear": {
+              "relative_area_l1": 0.016661508048081537,
+              "centred_moment_l1_cells": 0.00995510192378332,
+              "centroid_bias_m": [
+                1.1728227330451615e-05,
+                1.5289015554981014e-06
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 1.457167719820518e-16
+            },
+            "faces_only": {
+              "relative_area_l1": 0.0146468245042901,
+              "centred_moment_l1_cells": 0.00970526714490506,
+              "centroid_bias_m": [
+                1.163078229537883e-05,
+                1.4274974949889926e-06
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 9.020562075079397e-17
+            },
+            "source_only": {
+              "relative_area_l1": 0.016454980694709413,
+              "centred_moment_l1_cells": 0.010773064832329048,
+              "centroid_bias_m": [
+                -1.3637753806787682e-08,
+                -3.043858539524184e-08
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 6.245004513516506e-17
+            },
+            "affine": {
+              "relative_area_l1": 0.014712178063538096,
+              "centred_moment_l1_cells": 0.010054421697539631,
+              "centroid_bias_m": [
+                -1.3637753808526128e-08,
+                -3.043858539370886e-08
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 1.0408340855860843e-16
+            }
+          }
+        },
+        "strain": {
+          "h_m": 0.015625,
+          "dt_s": 0.02828282828282828,
+          "gradient_per_s": [
+            [
+              0.5,
+              1.0
+            ],
+            [
+              0.25,
+              -0.5
+            ]
+          ],
+          "methods": {
+            "normal_linear": {
+              "relative_area_l1": 0.005748760343894905,
+              "centred_moment_l1_cells": 0.003794340690439251,
+              "centroid_bias_m": [
+                -8.41376599241684e-06,
+                5.3732543497378665e-08
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 1.5612511283791264e-16
+            },
+            "faces_only": {
+              "relative_area_l1": 0.0025861282033237277,
+              "centred_moment_l1_cells": 0.00486956549411693,
+              "centroid_bias_m": [
+                -8.425370025136289e-06,
+                5.7352405119882515e-08
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 8.673617379884035e-17
+            },
+            "source_only": {
+              "relative_area_l1": 0.005629722118506324,
+              "centred_moment_l1_cells": 0.005887111011995592,
+              "centroid_bias_m": [
+                6.251005594816812e-11,
+                2.179207142999663e-09
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 1.2663481374630692e-16
+            },
+            "affine": {
+              "relative_area_l1": 0.0022754266206311546,
+              "centred_moment_l1_cells": 0.0023944005625496515,
+              "centroid_bias_m": [
+                6.251005619892358e-11,
+                2.179207143540846e-09
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 1.196959198423997e-16
+            }
+          }
+        }
+      },
+      "64": {
+        "shear": {
+          "h_m": 0.0078125,
+          "dt_s": 0.03414634146341463,
+          "gradient_per_s": [
+            [
+              0.0,
+              1.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "methods": {
+            "normal_linear": {
+              "relative_area_l1": 0.0023280125386140084,
+              "centred_moment_l1_cells": 0.0022994755119819118,
+              "centroid_bias_m": [
+                -1.0802051962074483e-07,
+                5.239666220412265e-21
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 7.28583859910259e-17
+            },
+            "faces_only": {
+              "relative_area_l1": 0.0011396020291527967,
+              "centred_moment_l1_cells": 0.005428294026065203,
+              "centroid_bias_m": [
+                -1.0802051962062394e-07,
+                -1.94616173901027e-20
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 5.551115123125783e-17
+            },
+            "source_only": {
+              "relative_area_l1": 0.0021928584490767903,
+              "centred_moment_l1_cells": 0.00334427094043015,
+              "centroid_bias_m": [
+                -3.649801784390029e-18,
+                -9.880513444205986e-20
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 1.0408340855860843e-16
+            },
+            "affine": {
+              "relative_area_l1": 0.0009482544873276275,
+              "centred_moment_l1_cells": 0.0009293611919622858,
+              "centroid_bias_m": [
+                -4.253111923483213e-18,
+                4.0046020398865166e-19
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 8.326672684688674e-17
+            }
+          }
+        },
+        "rotation": {
+          "h_m": 0.0078125,
+          "dt_s": 0.03414634146341463,
+          "gradient_per_s": [
+            [
+              0.0,
+              -1.0
+            ],
+            [
+              1.0,
+              0.0
+            ]
+          ],
+          "methods": {
+            "normal_linear": {
+              "relative_area_l1": 0.0032710496817216096,
+              "centred_moment_l1_cells": 0.00279997916621185,
+              "centroid_bias_m": [
+                3.171598617976139e-07,
+                -1.974115008305988e-06
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 1.5959455978986625e-16
+            },
+            "faces_only": {
+              "relative_area_l1": 0.0023286893656078436,
+              "centred_moment_l1_cells": 0.0025454950907177107,
+              "centroid_bias_m": [
+                2.727762655189933e-07,
+                -2.026267178342669e-06
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 1.3357370765021415e-16
+            },
+            "source_only": {
+              "relative_area_l1": 0.0032127455764950274,
+              "centred_moment_l1_cells": 0.0042997188651552835,
+              "centroid_bias_m": [
+                -7.2423422761327245e-09,
+                -1.5812351885673087e-08
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 9.71445146547012e-17
+            },
+            "affine": {
+              "relative_area_l1": 0.0026287650118911195,
+              "centred_moment_l1_cells": 0.0022040226599448123,
+              "centroid_bias_m": [
+                -7.242342276588949e-09,
+                -1.58123518868827e-08
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 1.3877787807814457e-16
+            }
+          }
+        },
+        "strain": {
+          "h_m": 0.0078125,
+          "dt_s": 0.02276422764227642,
+          "gradient_per_s": [
+            [
+              0.5,
+              1.0
+            ],
+            [
+              0.25,
+              -0.5
+            ]
+          ],
+          "methods": {
+            "normal_linear": {
+              "relative_area_l1": 0.0023195595794812955,
+              "centred_moment_l1_cells": 0.0018740665015111561,
+              "centroid_bias_m": [
+                -6.17728878273528e-08,
+                -3.68855938382284e-07
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 1.457167719820518e-16
+            },
+            "faces_only": {
+              "relative_area_l1": 0.0014119782416195062,
+              "centred_moment_l1_cells": 0.0032104872435694495,
+              "centroid_bias_m": [
+                -5.739247787137653e-08,
+                -3.646188089982286e-07
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 1.3877787807814457e-16
+            },
+            "source_only": {
+              "relative_area_l1": 0.002317391401198908,
+              "centred_moment_l1_cells": 0.002871167647279541,
+              "centroid_bias_m": [
+                2.6233549961687883e-11,
+                1.1393819629963452e-09
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 1.1449174941446927e-16
+            },
+            "affine": {
+              "relative_area_l1": 0.0013077094456051088,
+              "centred_moment_l1_cells": 0.0012355880747101917,
+              "centroid_bias_m": [
+                2.6233550368136276e-11,
+                1.1393819630161812e-09
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 1.0408340855860843e-16
+            }
+          }
+        }
+      }
+    },
+    "4": {
+      "16": {
+        "shear": {
+          "h_m": 0.03125,
+          "dt_s": 0.04827586206896552,
+          "gradient_per_s": [
+            [
+              0.0,
+              1.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "methods": {
+            "normal_linear": {
+              "relative_area_l1": 0.02545639800880287,
+              "centred_moment_l1_cells": 0.009341145023179568,
+              "centroid_bias_m": [
+                5.521097833978674e-06,
+                3.101882402484062e-18
+              ],
+              "relative_mass_drift": 2.220446049250313e-16,
+              "max_cell_flux_residual": 2.7755575615628914e-17
+            },
+            "faces_only": {
+              "relative_area_l1": 0.008476517976989055,
+              "centred_moment_l1_cells": 0.005410795348975974,
+              "centroid_bias_m": [
+                5.521097833815671e-06,
+                9.812547488089784e-17
+              ],
+              "relative_mass_drift": 2.220446049250313e-16,
+              "max_cell_flux_residual": 4.5102810375396984e-17
+            },
+            "source_only": {
+              "relative_area_l1": 0.024536996847592637,
+              "centred_moment_l1_cells": 0.016457479493442607,
+              "centroid_bias_m": [
+                -8.40741871252437e-18,
+                2.8922957536675713e-18
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 2.2551405187698492e-17
+            },
+            "affine": {
+              "relative_area_l1": 0.007857604095940314,
+              "centred_moment_l1_cells": 0.005691562896854292,
+              "centroid_bias_m": [
+                -9.413434626843525e-18,
+                3.580937599778898e-18
+              ],
+              "relative_mass_drift": 2.220446049250313e-16,
+              "max_cell_flux_residual": 3.9898639947466563e-17
+            }
+          }
+        },
+        "rotation": {
+          "h_m": 0.03125,
+          "dt_s": 0.04827586206896552,
+          "gradient_per_s": [
+            [
+              0.0,
+              -1.0
+            ],
+            [
+              1.0,
+              0.0
+            ]
+          ],
+          "methods": {
+            "normal_linear": {
+              "relative_area_l1": 0.029192105453482418,
+              "centred_moment_l1_cells": 0.011398075682370938,
+              "centroid_bias_m": [
+                -8.498612868737394e-06,
+                -1.5020289400730602e-05
+              ],
+              "relative_mass_drift": 2.220446049250313e-16,
+              "max_cell_flux_residual": 8.326672684688674e-17
+            },
+            "faces_only": {
+              "relative_area_l1": 0.034508442015822455,
+              "centred_moment_l1_cells": 0.011743913807380808,
+              "centroid_bias_m": [
+                -5.562364625766524e-06,
+                -1.4113922823733957e-05
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 3.2959746043559335e-17
+            },
+            "source_only": {
+              "relative_area_l1": 0.02965805423939352,
+              "centred_moment_l1_cells": 0.015042572405207176,
+              "centroid_bias_m": [
+                -4.9583028835809275e-09,
+                -1.1242474835088631e-08
+              ],
+              "relative_mass_drift": 2.220446049250313e-16,
+              "max_cell_flux_residual": 9.8879238130678e-17
+            },
+            "affine": {
+              "relative_area_l1": 0.0339575035373011,
+              "centred_moment_l1_cells": 0.02043539480049637,
+              "centroid_bias_m": [
+                -4.958303422853363e-09,
+                -1.1242474622436028e-08
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 9.540979117872439e-17
+            }
+          }
+        },
+        "strain": {
+          "h_m": 0.03125,
+          "dt_s": 0.03218390804597701,
+          "gradient_per_s": [
+            [
+              0.5,
+              1.0
+            ],
+            [
+              0.25,
+              -0.5
+            ]
+          ],
+          "methods": {
+            "normal_linear": {
+              "relative_area_l1": 0.01916649711057074,
+              "centred_moment_l1_cells": 0.007990182265108644,
+              "centroid_bias_m": [
+                4.138350895838005e-06,
+                -2.5591632456830596e-06
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 6.331740687315346e-17
+            },
+            "faces_only": {
+              "relative_area_l1": 0.00863713942971101,
+              "centred_moment_l1_cells": 0.0045781443819994765,
+              "centroid_bias_m": [
+                3.7115374097248976e-06,
+                -2.476467952385276e-06
+              ],
+              "relative_mass_drift": 2.220446049250313e-16,
+              "max_cell_flux_residual": 9.020562075079397e-17
+            },
+            "source_only": {
+              "relative_area_l1": 0.01882426305715592,
+              "centred_moment_l1_cells": 0.01455203941410501,
+              "centroid_bias_m": [
+                2.6203282281241937e-11,
+                8.012127460909461e-10
+              ],
+              "relative_mass_drift": 2.220446049250313e-16,
+              "max_cell_flux_residual": 4.85722573273506e-17
+            },
+            "affine": {
+              "relative_area_l1": 0.008282343516454823,
+              "centred_moment_l1_cells": 0.005819351278793717,
+              "centroid_bias_m": [
+                2.6203234543391527e-11,
+                8.012128281680718e-10
+              ],
+              "relative_mass_drift": 2.220446049250313e-16,
+              "max_cell_flux_residual": 5.551115123125783e-17
+            }
+          }
+        }
+      },
+      "32": {
+        "shear": {
+          "h_m": 0.015625,
+          "dt_s": 0.04242424242424242,
+          "gradient_per_s": [
+            [
+              0.0,
+              1.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "methods": {
+            "normal_linear": {
+              "relative_area_l1": 0.006646289232217773,
+              "centred_moment_l1_cells": 0.004367941907022381,
+              "centroid_bias_m": [
+                -1.2602541697563842e-05,
+                -3.3334756494262815e-17
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 1.0408340855860843e-16
+            },
+            "faces_only": {
+              "relative_area_l1": 0.002941766113704442,
+              "centred_moment_l1_cells": 0.004646340768897916,
+              "centroid_bias_m": [
+                -1.2602541697595518e-05,
+                2.3683291316263428e-17
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 7.632783294297951e-17
+            },
+            "source_only": {
+              "relative_area_l1": 0.006330082550687139,
+              "centred_moment_l1_cells": 0.006190804801389951,
+              "centroid_bias_m": [
+                2.5361855816159785e-18,
+                1.2268304193222427e-18
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 1.1102230246251565e-16
+            },
+            "affine": {
+              "relative_area_l1": 0.0025988054916809417,
+              "centred_moment_l1_cells": 0.0016891752464754466,
+              "centroid_bias_m": [
+                4.650203770615883e-18,
+                6.572038487888524e-19
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 8.153200337090993e-17
+            }
+          }
+        },
+        "rotation": {
+          "h_m": 0.015625,
+          "dt_s": 0.04242424242424242,
+          "gradient_per_s": [
+            [
+              0.0,
+              -1.0
+            ],
+            [
+              1.0,
+              0.0
+            ]
+          ],
+          "methods": {
+            "normal_linear": {
+              "relative_area_l1": 0.016033670440394235,
+              "centred_moment_l1_cells": 0.009406952952755983,
+              "centroid_bias_m": [
+                1.1676778302585137e-05,
+                1.4521926883363144e-06
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 1.0061396160665481e-16
+            },
+            "faces_only": {
+              "relative_area_l1": 0.014509058267024429,
+              "centred_moment_l1_cells": 0.00948356986353822,
+              "centroid_bias_m": [
+                1.1582823617418378e-05,
+                1.3846486668984017e-06
+              ],
+              "relative_mass_drift": 2.220446049250313e-16,
+              "max_cell_flux_residual": 9.71445146547012e-17
+            },
+            "source_only": {
+              "relative_area_l1": 0.015687770590836925,
+              "centred_moment_l1_cells": 0.010265498239139892,
+              "centroid_bias_m": [
+                -3.409606571770447e-09,
+                -7.610033499863096e-09
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 2.0122792321330962e-16
+            },
+            "affine": {
+              "relative_area_l1": 0.014465623371403129,
+              "centred_moment_l1_cells": 0.009880817704226443,
+              "centroid_bias_m": [
+                -3.4096064910624647e-09,
+                -7.610033584258611e-09
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 1.457167719820518e-16
+            }
+          }
+        },
+        "strain": {
+          "h_m": 0.015625,
+          "dt_s": 0.02828282828282828,
+          "gradient_per_s": [
+            [
+              0.5,
+              1.0
+            ],
+            [
+              0.25,
+              -0.5
+            ]
+          ],
+          "methods": {
+            "normal_linear": {
+              "relative_area_l1": 0.005682644234487004,
+              "centred_moment_l1_cells": 0.0037318364679931448,
+              "centroid_bias_m": [
+                -8.409444017214135e-06,
+                5.4749175268998456e-08
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 1.4224732503009818e-16
+            },
+            "faces_only": {
+              "relative_area_l1": 0.0025597714745068606,
+              "centred_moment_l1_cells": 0.004884315178897434,
+              "centroid_bias_m": [
+                -8.419711539546659e-06,
+                5.7035865086961804e-08
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 1.3704315460216776e-16
+            },
+            "source_only": {
+              "relative_area_l1": 0.005507997499108178,
+              "centred_moment_l1_cells": 0.005785420382802978,
+              "centroid_bias_m": [
+                1.5627295103915422e-11,
+                5.447956825898835e-10
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 1.8388068845354155e-16
+            },
+            "affine": {
+              "relative_area_l1": 0.002252721699939607,
+              "centred_moment_l1_cells": 0.0023820065040732804,
+              "centroid_bias_m": [
+                1.5627293809717867e-11,
+                5.447956816156798e-10
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 6.071532165918825e-17
+            }
+          }
+        }
+      },
+      "64": {
+        "shear": {
+          "h_m": 0.0078125,
+          "dt_s": 0.03414634146341463,
+          "gradient_per_s": [
+            [
+              0.0,
+              1.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "methods": {
+            "normal_linear": {
+              "relative_area_l1": 0.002340737525298861,
+              "centred_moment_l1_cells": 0.0023109278017377412,
+              "centroid_bias_m": [
+                -1.0802051961752917e-07,
+                -4.466441191028569e-18
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 1.4051260155412137e-16
+            },
+            "faces_only": {
+              "relative_area_l1": 0.002242521638773563,
+              "centred_moment_l1_cells": 0.004889611053842169,
+              "centroid_bias_m": [
+                -1.0802051962309668e-07,
+                2.259044664743459e-18
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 1.4051260155412137e-16
+            },
+            "source_only": {
+              "relative_area_l1": 0.002163302798686409,
+              "centred_moment_l1_cells": 0.0032780490860068183,
+              "centroid_bias_m": [
+                -1.6931607129389348e-18,
+                1.2612625116278095e-18
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 1.3877787807814457e-16
+            },
+            "affine": {
+              "relative_area_l1": 0.0009607467651730875,
+              "centred_moment_l1_cells": 0.0008801974690732488,
+              "centroid_bias_m": [
+                -3.626971810143947e-18,
+                -2.253056474777274e-19
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 1.1102230246251565e-16
+            }
+          }
+        },
+        "rotation": {
+          "h_m": 0.0078125,
+          "dt_s": 0.03414634146341463,
+          "gradient_per_s": [
+            [
+              0.0,
+              -1.0
+            ],
+            [
+              1.0,
+              0.0
+            ]
+          ],
+          "methods": {
+            "normal_linear": {
+              "relative_area_l1": 0.0029677999277913005,
+              "centred_moment_l1_cells": 0.0024883212413638854,
+              "centroid_bias_m": [
+                2.8482823746476756e-07,
+                -2.0052335920332797e-06
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 1.6653345369377348e-16
+            },
+            "faces_only": {
+              "relative_area_l1": 0.0027526419200403184,
+              "centred_moment_l1_cells": 0.0029763738089923202,
+              "centroid_bias_m": [
+                2.836819155367897e-07,
+                -2.032387164040635e-06
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 1.6653345369377348e-16
+            },
+            "source_only": {
+              "relative_area_l1": 0.0028679052498280194,
+              "centred_moment_l1_cells": 0.0023504149430528193,
+              "centroid_bias_m": [
+                -1.8106437172553817e-09,
+                -3.953218164179628e-09
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 1.6653345369377348e-16
+            },
+            "affine": {
+              "relative_area_l1": 0.0023816913154821335,
+              "centred_moment_l1_cells": 0.002054690700858682,
+              "centroid_bias_m": [
+                -1.8106437158254208e-09,
+                -3.953218167077911e-09
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 1.717376241217039e-16
+            }
+          }
+        },
+        "strain": {
+          "h_m": 0.0078125,
+          "dt_s": 0.02276422764227642,
+          "gradient_per_s": [
+            [
+              0.5,
+              1.0
+            ],
+            [
+              0.25,
+              -0.5
+            ]
+          ],
+          "methods": {
+            "normal_linear": {
+              "relative_area_l1": 0.002234420903500004,
+              "centred_moment_l1_cells": 0.001762386756202989,
+              "centroid_bias_m": [
+                -5.921838342596031e-08,
+                -3.6877891983252676e-07
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 2.3592239273284576e-16
+            },
+            "faces_only": {
+              "relative_area_l1": 0.0018430823996488227,
+              "centred_moment_l1_cells": 0.004068500520380019,
+              "centroid_bias_m": [
+                -5.55974841815963e-08,
+                -3.613099512532669e-07
+              ],
+              "relative_mass_drift": 0.0,
+              "max_cell_flux_residual": 1.5265566588595902e-16
+            },
+            "source_only": {
+              "relative_area_l1": 0.002155045959025656,
+              "centred_moment_l1_cells": 0.0027381758565837057,
+              "centroid_bias_m": [
+                6.55832453134119e-12,
+                2.8484342141804566e-10
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 1.717376241217039e-16
+            },
+            "affine": {
+              "relative_area_l1": 0.0011975967909675996,
+              "centred_moment_l1_cells": 0.001141191003674307,
+              "centroid_bias_m": [
+                6.558328725319738e-12,
+                2.8484342078180046e-10
+              ],
+              "relative_mass_drift": -2.220446049250313e-16,
+              "max_cell_flux_residual": 1.700029006457271e-16
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "cells_per_diameter": 8,
+  "start_s": 2.0,
+  "end_s": 3.0,
+  "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "files_sha256": {
+    "TP2D": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "FreeLIFE": {
+      "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+      "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+    },
+    "MooNMD": {
+      "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+      "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+    }
+  },
+  "runs": [
+    {
+      "pressure_rtol": 1e-10,
+      "steps": 22,
+      "methods": {
+        "plic_donor": {
+          "peak_area_drift_m2": 3.8996583739958623e-14,
+          "peak_divergence_s_inv": 6.178484390773065e-10,
+          "speed_envelope_rms_m_s": 0.038036918972087726,
+          "terminal_l1_m2": {
+            "TP2D": 0.06312345736903088,
+            "FreeLIFE": 0.05733101119189474,
+            "MooNMD": 0.055071331152961436
+          }
+        },
+        "moments": {
+          "peak_area_drift_m2": 1.668387650255454e-13,
+          "peak_divergence_s_inv": 5.928892932161034e-10,
+          "speed_envelope_rms_m_s": 0.04268979074037757,
+          "terminal_l1_m2": {
+            "TP2D": 0.06998454077677232,
+            "FreeLIFE": 0.0620827309539637,
+            "MooNMD": 0.06525973804671215
+          }
+        },
+        "reconstructed_moments": {
+          "peak_area_drift_m2": 1.6788237466869305e-12,
+          "peak_divergence_s_inv": 1.5386878438050644e-09,
+          "speed_envelope_rms_m_s": 0.04039380982450977,
+          "terminal_l1_m2": {
+            "TP2D": 0.06437649923690386,
+            "FreeLIFE": 0.05937392778512582,
+            "MooNMD": 0.057552974260353225
+          }
+        }
+      }
+    },
+    {
+      "pressure_rtol": 1e-12,
+      "steps": 22,
+      "methods": {
+        "plic_donor": {
+          "peak_area_drift_m2": 2.7755575615628914e-16,
+          "peak_divergence_s_inv": 7.347900066179136e-12,
+          "speed_envelope_rms_m_s": 0.038029924091493736,
+          "terminal_l1_m2": {
+            "TP2D": 0.06311247652261412,
+            "FreeLIFE": 0.057196385758069866,
+            "MooNMD": 0.05516584967694953
+          }
+        },
+        "moments": {
+          "peak_area_drift_m2": 8.049116928532385e-16,
+          "peak_divergence_s_inv": 5.5142557187082275e-12,
+          "speed_envelope_rms_m_s": 0.04335340058518624,
+          "terminal_l1_m2": {
+            "TP2D": 0.07081598089021048,
+            "FreeLIFE": 0.06308935966475324,
+            "MooNMD": 0.06591145580848151
+          }
+        },
+        "reconstructed_moments": {
+          "peak_area_drift_m2": 1.4627188349436437e-14,
+          "peak_divergence_s_inv": 7.44559969234615e-12,
+          "speed_envelope_rms_m_s": 0.040325789828168826,
+          "terminal_l1_m2": {
+            "TP2D": 0.06406798968584775,
+            "FreeLIFE": 0.059176461578026696,
+            "MooNMD": 0.057290249244423976
+          }
+        }
+      }
+    }
+  ]
+}

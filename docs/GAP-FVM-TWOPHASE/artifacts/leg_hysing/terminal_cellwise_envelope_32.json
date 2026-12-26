@@ -1,0 +1,230 @@
+{
+  "original": {
+    "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+    "files_sha256": {
+      "TP2D": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "FreeLIFE": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "MooNMD": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    },
+    "phase_curvature": "height_facet",
+    "transport_donor_moment": false,
+    "exact_disc": true,
+    "material_transport": true,
+    "paired_phase": true,
+    "start_s": 2.0,
+    "end_s": 3.0,
+    "cpd": 32,
+    "steps": 121,
+    "methods": {
+      "baseline": {
+        "full": {
+          "unconstrained_floor_m2": 0.0074427402265040965,
+          "below_all_m2": 0.0006332739653244287,
+          "above_all_m2": 0.0029448243089612853,
+          "within_band_penalty_m2": 0.001540026204942685,
+          "mean_l1_m2": 0.012560864705732495
+        },
+        "skirt": {
+          "unconstrained_floor_m2": 0.002705837125684705,
+          "below_all_m2": 0.0,
+          "above_all_m2": 0.0013279264560897212,
+          "within_band_penalty_m2": 0.0005440193739634387,
+          "mean_l1_m2": 0.004577782955737865
+        }
+      },
+      "plic_donor": {
+        "full": {
+          "unconstrained_floor_m2": 0.0074427402265040965,
+          "below_all_m2": 0.0004777149629753342,
+          "above_all_m2": 0.002575638765344903,
+          "within_band_penalty_m2": 0.0016182920028940326,
+          "mean_l1_m2": 0.012114385957718365
+        },
+        "skirt": {
+          "unconstrained_floor_m2": 0.002705837125684705,
+          "below_all_m2": 0.0,
+          "above_all_m2": 0.0009023809462624069,
+          "within_band_penalty_m2": 0.00053333228363516,
+          "mean_l1_m2": 0.004141550355582272
+        }
+      },
+      "moments": {
+        "full": {
+          "unconstrained_floor_m2": 0.0074427402265040965,
+          "below_all_m2": 0.003213067910426051,
+          "above_all_m2": 0.004404591735978203,
+          "within_band_penalty_m2": 0.0027765789529675057,
+          "mean_l1_m2": 0.017836978825875857
+        },
+        "skirt": {
+          "unconstrained_floor_m2": 0.002705837125684705,
+          "below_all_m2": 0.0,
+          "above_all_m2": 0.0005075176976350195,
+          "within_band_penalty_m2": 0.0006998608421293885,
+          "mean_l1_m2": 0.003913215665449113
+        }
+      }
+    }
+  },
+  "donor": {
+    "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+    "files_sha256": {
+      "TP2D": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "FreeLIFE": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "MooNMD": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    },
+    "phase_curvature": "height_facet",
+    "transport_donor_moment": true,
+    "exact_disc": true,
+    "material_transport": true,
+    "paired_phase": true,
+    "start_s": 2.0,
+    "end_s": 3.0,
+    "cpd": 32,
+    "steps": 121,
+    "methods": {
+      "baseline": {
+        "full": {
+          "unconstrained_floor_m2": 0.0074427402265040965,
+          "below_all_m2": 0.0006332739653244287,
+          "above_all_m2": 0.0029448243089612853,
+          "within_band_penalty_m2": 0.001540026204942685,
+          "mean_l1_m2": 0.012560864705732495
+        },
+        "skirt": {
+          "unconstrained_floor_m2": 0.002705837125684705,
+          "below_all_m2": 0.0,
+          "above_all_m2": 0.0013279264560897212,
+          "within_band_penalty_m2": 0.0005440193739634387,
+          "mean_l1_m2": 0.004577782955737865
+        }
+      },
+      "plic_donor": {
+        "full": {
+          "unconstrained_floor_m2": 0.0074427402265040965,
+          "below_all_m2": 0.0004777149629753342,
+          "above_all_m2": 0.002575638765344903,
+          "within_band_penalty_m2": 0.0016182920028940326,
+          "mean_l1_m2": 0.012114385957718365
+        },
+        "skirt": {
+          "unconstrained_floor_m2": 0.002705837125684705,
+          "below_all_m2": 0.0,
+          "above_all_m2": 0.0009023809462624069,
+          "within_band_penalty_m2": 0.00053333228363516,
+          "mean_l1_m2": 0.004141550355582272
+        }
+      },
+      "moments": {
+        "full": {
+          "unconstrained_floor_m2": 0.0074427402265040965,
+          "below_all_m2": 0.0030569588740937954,
+          "above_all_m2": 0.00315541121252399,
+          "within_band_penalty_m2": 0.002601634047548492,
+          "mean_l1_m2": 0.016256744360670372
+        },
+        "skirt": {
+          "unconstrained_floor_m2": 0.002705837125684705,
+          "below_all_m2": 0.0,
+          "above_all_m2": 0.0004853509693532449,
+          "within_band_penalty_m2": 0.0006853902274785995,
+          "mean_l1_m2": 0.0038765783225165494
+        }
+      }
+    }
+  },
+  "parabola": {
+    "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+    "files_sha256": {
+      "TP2D": {
+        "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+        "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+      },
+      "FreeLIFE": {
+        "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+        "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+      },
+      "MooNMD": {
+        "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+        "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+      }
+    },
+    "phase_curvature": "height_parabola",
+    "transport_donor_moment": false,
+    "exact_disc": true,
+    "material_transport": true,
+    "paired_phase": true,
+    "start_s": 2.0,
+    "end_s": 3.0,
+    "cpd": 32,
+    "steps": 119,
+    "methods": {
+      "baseline": {
+        "full": {
+          "unconstrained_floor_m2": 0.0074427402265040965,
+          "below_all_m2": 0.0006397327038116689,
+          "above_all_m2": 0.002968403664487629,
+          "within_band_penalty_m2": 0.0015734959968022259,
+          "mean_l1_m2": 0.01262437259160562
+        },
+        "skirt": {
+          "unconstrained_floor_m2": 0.002705837125684705,
+          "below_all_m2": 0.0,
+          "above_all_m2": 0.0013542078663453666,
+          "within_band_penalty_m2": 0.0005594529148375752,
+          "mean_l1_m2": 0.004619497906867647
+        }
+      },
+      "plic_donor": {
+        "full": {
+          "unconstrained_floor_m2": 0.0074427402265040965,
+          "below_all_m2": 0.000606642803128768,
+          "above_all_m2": 0.0026497496175812204,
+          "within_band_penalty_m2": 0.0014051889011407904,
+          "mean_l1_m2": 0.012104321548354875
+        },
+        "skirt": {
+          "unconstrained_floor_m2": 0.002705837125684705,
+          "below_all_m2": 0.0,
+          "above_all_m2": 0.0010730866105358272,
+          "within_band_penalty_m2": 0.000531584876399406,
+          "mean_l1_m2": 0.0043105086126199385
+        }
+      },
+      "moments": {
+        "full": {
+          "unconstrained_floor_m2": 0.0074427402265040965,
+          "below_all_m2": 0.002016041529326414,
+          "above_all_m2": 0.002580236021535352,
+          "within_band_penalty_m2": 0.0025490160138186015,
+          "mean_l1_m2": 0.014588033791184465
+        },
+        "skirt": {
+          "unconstrained_floor_m2": 0.002705837125684705,
+          "below_all_m2": 0.0,
+          "above_all_m2": 0.0007622999669962189,
+          "within_band_penalty_m2": 0.0007056021988465702,
+          "mean_l1_m2": 0.004173739291527494
+        }
+      }
+    }
+  }
+}

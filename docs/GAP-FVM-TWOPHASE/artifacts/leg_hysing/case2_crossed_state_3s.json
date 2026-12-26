@@ -1,0 +1,58 @@
+{
+  "duration_s": 3.0,
+  "common_step_s": 0.0001,
+  "prior_raw_max_Pa": 19.78205920392645,
+  "next_pressure": {
+    "phase_only": {
+      "offset_Pa": -1.0531082179138846e-13,
+      "rms_Pa": 0.5997612545201785,
+      "mean_free_rms_Pa": 0.5997612545201785,
+      "mean_free_max_Pa": 18.146110702186895,
+      "x_jump_max_Pa": 27.414169228678702,
+      "y_jump_max_Pa": 14.11931263662268,
+      "gradient_component_max_Pa_m": 1315.8801229765777
+    },
+    "velocity_only": {
+      "offset_Pa": -8.807769328692909e-14,
+      "rms_Pa": 0.11527582309660259,
+      "mean_free_rms_Pa": 0.11527582309660259,
+      "mean_free_max_Pa": 3.5067489981985576,
+      "x_jump_max_Pa": 5.85875840735946,
+      "y_jump_max_Pa": 3.0405333017091607,
+      "gradient_component_max_Pa_m": 281.2204035532541
+    },
+    "interaction": {
+      "offset_Pa": 8.478403164720778e-14,
+      "rms_Pa": 0.002206317296343638,
+      "mean_free_rms_Pa": 0.002206317296343638,
+      "mean_free_max_Pa": 0.06352957192117921,
+      "x_jump_max_Pa": 0.10622541868406188,
+      "y_jump_max_Pa": 0.04837392979129618,
+      "gradient_component_max_Pa_m": 5.09882009683497
+    },
+    "unit_on_same_state": {
+      "offset_Pa": 2.0248126694804826e-13,
+      "rms_Pa": 4.931778441439697e-10,
+      "mean_free_rms_Pa": 4.931778025781677e-10,
+      "mean_free_max_Pa": 2.132342279316996e-09,
+      "x_jump_max_Pa": 5.145466275280342e-10,
+      "y_jump_max_Pa": 3.5714720070245676e-09,
+      "gradient_component_max_Pa_m": 1.7143065633717924e-07
+    },
+    "total": {
+      "offset_Pa": 9.388400550807635e-14,
+      "rms_Pa": 0.6103865206670881,
+      "mean_free_rms_Pa": 0.6103865206670881,
+      "mean_free_max_Pa": 19.097210448114716,
+      "x_jump_max_Pa": 27.651746785967447,
+      "y_jump_max_Pa": 15.557526822247581,
+      "gradient_component_max_Pa_m": 1327.2838457264374
+    }
+  },
+  "centered_covariance_share": {
+    "phase_only": 0.9648098482075738,
+    "velocity_only": 0.03193147279609553,
+    "interaction": 0.0032586789656759217,
+    "unit_on_same_state": 3.0654790520789176e-11
+  }
+}

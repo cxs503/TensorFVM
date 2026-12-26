@@ -1,0 +1,277 @@
+{
+  "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "runs": [
+    {
+      "case": 2,
+      "cpd": 48,
+      "width": null,
+      "curvature": "height_circular_resolved_extension",
+      "mirrored_half": false,
+      "accepted_steps": 26776,
+      "duration_s": 0.75,
+      "solver": {
+        "start_s": 2.25,
+        "end_s": 3.0,
+        "centroid_speed_m_s": 0.21804781033903753,
+        "gas_speed_m_s": 0.21781105843957196,
+        "centroid_minus_gas_m_s": 0.00023675189946556485
+      },
+      "groups": {
+        "TP2D": {
+          "reference": {
+            "start_s": 2.25,
+            "end_s": 3.0,
+            "centroid_speed_m_s": 0.21668400000000018,
+            "gas_speed_m_s": 0.21993724082,
+            "centroid_minus_gas_m_s": -0.0032532408199998086
+          },
+          "centroid_error_m_s": 0.0013638103390373468,
+          "gas_speed_error_m_s": -0.0021261823804280267
+        },
+        "FreeLIFE": {
+          "reference": {
+            "start_s": 2.25,
+            "end_s": 3.0,
+            "centroid_speed_m_s": 0.20717828000000008,
+            "gas_speed_m_s": 0.21113518714583332,
+            "centroid_minus_gas_m_s": -0.003956907145833244
+          },
+          "centroid_error_m_s": 0.010869530339037453,
+          "gas_speed_error_m_s": 0.006675871293738644
+        },
+        "MooNMD": {
+          "reference": {
+            "start_s": 2.25,
+            "end_s": 3.0,
+            "centroid_speed_m_s": 0.2176660891968587,
+            "gas_speed_m_s": 0.21725920681581068,
+            "centroid_minus_gas_m_s": 0.00040688238104802377
+          },
+          "centroid_error_m_s": 0.0003817211421788258,
+          "gas_speed_error_m_s": 0.0005518516237612847
+        }
+      },
+      "transport_reconstruction": "youngs",
+      "sample_quarter_start_s": 2.2557180432037547,
+      "sample_quarter_centroid_speed_m_s": 0.2179609071219083,
+      "files_sha256": {
+        "TP2D": {
+          "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+          "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+        },
+        "FreeLIFE": {
+          "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+          "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+        },
+        "MooNMD": {
+          "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+          "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+        }
+      }
+    },
+    {
+      "case": 2,
+      "cpd": 48,
+      "width": null,
+      "curvature": "height_circular_resolved_extension",
+      "mirrored_half": false,
+      "accepted_steps": 26776,
+      "duration_s": 0.375,
+      "solver": {
+        "start_s": 2.625,
+        "end_s": 3.0,
+        "centroid_speed_m_s": 0.21521788015238622,
+        "gas_speed_m_s": 0.21506652622560848,
+        "centroid_minus_gas_m_s": 0.00015135392677773085
+      },
+      "groups": {
+        "TP2D": {
+          "reference": {
+            "start_s": 2.625,
+            "end_s": 3.0,
+            "centroid_speed_m_s": 0.2145866666666668,
+            "gas_speed_m_s": 0.21670705362666665,
+            "centroid_minus_gas_m_s": -0.0021203869599998593
+          },
+          "centroid_error_m_s": 0.0006312134857194285,
+          "gas_speed_error_m_s": -0.0016405274010581616
+        },
+        "FreeLIFE": {
+          "reference": {
+            "start_s": 2.625,
+            "end_s": 3.0,
+            "centroid_speed_m_s": 0.20334410666666672,
+            "gas_speed_m_s": 0.2071257027083333,
+            "centroid_minus_gas_m_s": -0.003781596041666585
+          },
+          "centroid_error_m_s": 0.011873773485719497,
+          "gas_speed_error_m_s": 0.00794082351727518
+        },
+        "MooNMD": {
+          "reference": {
+            "start_s": 2.625,
+            "end_s": 3.0,
+            "centroid_speed_m_s": 0.21459174303932174,
+            "gas_speed_m_s": 0.2141398774140454,
+            "centroid_minus_gas_m_s": 0.0004518656252763542
+          },
+          "centroid_error_m_s": 0.0006261371130644733,
+          "gas_speed_error_m_s": 0.0009266488115630966
+        }
+      },
+      "transport_reconstruction": "youngs",
+      "sample_quarter_start_s": 2.2557180432037547,
+      "sample_quarter_centroid_speed_m_s": 0.2179609071219083,
+      "files_sha256": {
+        "TP2D": {
+          "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+          "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+        },
+        "FreeLIFE": {
+          "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+          "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+        },
+        "MooNMD": {
+          "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+          "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+        }
+      }
+    },
+    {
+      "case": 2,
+      "cpd": 48,
+      "width": null,
+      "curvature": "height_circular_resolved_extension",
+      "mirrored_half": false,
+      "accepted_steps": 26748,
+      "duration_s": 0.75,
+      "solver": {
+        "start_s": 2.25,
+        "end_s": 3.0,
+        "centroid_speed_m_s": 0.21815813893374583,
+        "gas_speed_m_s": 0.21800470401571329,
+        "centroid_minus_gas_m_s": 0.00015343491803254672
+      },
+      "groups": {
+        "TP2D": {
+          "reference": {
+            "start_s": 2.25,
+            "end_s": 3.0,
+            "centroid_speed_m_s": 0.21668400000000018,
+            "gas_speed_m_s": 0.21993724082,
+            "centroid_minus_gas_m_s": -0.0032532408199998086
+          },
+          "centroid_error_m_s": 0.00147413893374565,
+          "gas_speed_error_m_s": -0.0019325368042867053
+        },
+        "FreeLIFE": {
+          "reference": {
+            "start_s": 2.25,
+            "end_s": 3.0,
+            "centroid_speed_m_s": 0.20717828000000008,
+            "gas_speed_m_s": 0.21113518714583332,
+            "centroid_minus_gas_m_s": -0.003956907145833244
+          },
+          "centroid_error_m_s": 0.010979858933745756,
+          "gas_speed_error_m_s": 0.006869516869879966
+        },
+        "MooNMD": {
+          "reference": {
+            "start_s": 2.25,
+            "end_s": 3.0,
+            "centroid_speed_m_s": 0.2176660891968587,
+            "gas_speed_m_s": 0.21725920681581068,
+            "centroid_minus_gas_m_s": 0.00040688238104802377
+          },
+          "centroid_error_m_s": 0.000492049736887129,
+          "gas_speed_error_m_s": 0.0007454971999026061
+        }
+      },
+      "transport_reconstruction": "elvira",
+      "sample_quarter_start_s": 2.254952267289548,
+      "sample_quarter_centroid_speed_m_s": 0.21808297038281513,
+      "files_sha256": {
+        "TP2D": {
+          "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+          "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+        },
+        "FreeLIFE": {
+          "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+          "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+        },
+        "MooNMD": {
+          "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+          "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+        }
+      }
+    },
+    {
+      "case": 2,
+      "cpd": 48,
+      "width": null,
+      "curvature": "height_circular_resolved_extension",
+      "mirrored_half": false,
+      "accepted_steps": 26748,
+      "duration_s": 0.375,
+      "solver": {
+        "start_s": 2.625,
+        "end_s": 3.0,
+        "centroid_speed_m_s": 0.21526950827247937,
+        "gas_speed_m_s": 0.21522274674017983,
+        "centroid_minus_gas_m_s": 4.676153229954405e-05
+      },
+      "groups": {
+        "TP2D": {
+          "reference": {
+            "start_s": 2.625,
+            "end_s": 3.0,
+            "centroid_speed_m_s": 0.2145866666666668,
+            "gas_speed_m_s": 0.21670705362666665,
+            "centroid_minus_gas_m_s": -0.0021203869599998593
+          },
+          "centroid_error_m_s": 0.0006828416058125841,
+          "gas_speed_error_m_s": -0.0014843068864868192
+        },
+        "FreeLIFE": {
+          "reference": {
+            "start_s": 2.625,
+            "end_s": 3.0,
+            "centroid_speed_m_s": 0.20334410666666672,
+            "gas_speed_m_s": 0.2071257027083333,
+            "centroid_minus_gas_m_s": -0.003781596041666585
+          },
+          "centroid_error_m_s": 0.011925401605812652,
+          "gas_speed_error_m_s": 0.008097044031846523
+        },
+        "MooNMD": {
+          "reference": {
+            "start_s": 2.625,
+            "end_s": 3.0,
+            "centroid_speed_m_s": 0.21459174303932174,
+            "gas_speed_m_s": 0.2141398774140454,
+            "centroid_minus_gas_m_s": 0.0004518656252763542
+          },
+          "centroid_error_m_s": 0.0006777652331576289,
+          "gas_speed_error_m_s": 0.001082869326134439
+        }
+      },
+      "transport_reconstruction": "elvira",
+      "sample_quarter_start_s": 2.254952267289548,
+      "sample_quarter_centroid_speed_m_s": 0.21808297038281513,
+      "files_sha256": {
+        "TP2D": {
+          "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+          "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+        },
+        "FreeLIFE": {
+          "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+          "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+        },
+        "MooNMD": {
+          "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+          "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+        }
+      }
+    }
+  ]
+}

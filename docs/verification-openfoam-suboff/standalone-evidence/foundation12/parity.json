@@ -1,0 +1,186 @@
+{
+  "reference": {
+    "last_iteration": 800.0,
+    "window": 200,
+    "residual_window": 20,
+    "criteria": {
+      "force_relative_range_max": 0.002,
+      "force_half_window_drift_max": 0.001,
+      "initial_residual_max": 1e-05,
+      "continuity_local_max": 1e-07,
+      "continuity_global_max": 1e-09
+    },
+    "physical_benchmark_passed": false,
+    "numerically_converged": true,
+    "sufficient_history": true,
+    "force_windows": {
+      "cd": {
+        "mean": 0.09324035233322543,
+        "relative_range": 1.6421588632803373e-05,
+        "half_window_relative_drift": 5.617259497801265e-06
+      },
+      "pressure_drag": {
+        "mean": 7.730594041372934e-05,
+        "relative_range": 2.4071063233147143e-05,
+        "half_window_relative_drift": 5.1127108830362225e-06
+      },
+      "viscous_drag": {
+        "mean": 0.0004206781567661355,
+        "relative_range": 1.5145084662779378e-05,
+        "half_window_relative_drift": 5.709977911492431e-06
+      }
+    },
+    "last_window_residual_max": {
+      "Ux": 1.10588594822e-09,
+      "Uy": 4.78795119564e-08,
+      "Uz": 5.76630651921e-08,
+      "p": 6.48084866688e-08,
+      "k": 9.94838867469e-10,
+      "omega": 9.58646391668e-10,
+      "continuity_local": 1.25263929437e-11,
+      "continuity_global": 1.33674030431e-12
+    },
+    "force_stable": true,
+    "residuals_passed": true,
+    "build": "12-86e126a7bc4d",
+    "ranks": [
+      1
+    ],
+    "drag": {
+      "cd": 0.09324070999197,
+      "pressure": 0.014474491408350365,
+      "viscous": 0.07876621858362517
+    },
+    "pressure_force_reintegration_max_abs_error": 1.2576659174048146e-16
+  },
+  "tensorfvm": {
+    "last_iteration": 800.0,
+    "window": 200,
+    "residual_window": 20,
+    "criteria": {
+      "force_relative_range_max": 0.002,
+      "force_half_window_drift_max": 0.001,
+      "initial_residual_max": 1e-05,
+      "continuity_local_max": 1e-07,
+      "continuity_global_max": 1e-09
+    },
+    "physical_benchmark_passed": false,
+    "numerically_converged": true,
+    "sufficient_history": true,
+    "force_windows": {
+      "cd": {
+        "mean": 0.09324031918437395,
+        "relative_range": 1.711544730817416e-05,
+        "half_window_relative_drift": 6.3825470022955555e-06
+      },
+      "pressure_drag": {
+        "mean": 7.73058701926885e-05,
+        "relative_range": 3.128315125337706e-05,
+        "half_window_relative_drift": 7.177827914077279e-06
+      },
+      "viscous_drag": {
+        "mean": 0.000420678049943647,
+        "relative_range": 1.6308810029189575e-05,
+        "half_window_relative_drift": 6.2364022516095486e-06
+      }
+    },
+    "last_window_residual_max": {
+      "Ux": 1.1098110896e-09,
+      "Uy": 4.68961167878e-08,
+      "Uz": 5.75963155109e-08,
+      "p": 5.99712794645e-08,
+      "k": 9.55018706121e-10,
+      "omega": 9.20121798889e-10,
+      "continuity_local": 1.24537385868e-11,
+      "continuity_global": 1.30793972817e-12
+    },
+    "force_stable": true,
+    "residuals_passed": true,
+    "build": "12-86e126a7bc4d",
+    "ranks": [
+      8
+    ],
+    "wall_yplus_range": [
+      13.4410784675,
+      999.356377333
+    ],
+    "drag": {
+      "cd": 0.09324070045717,
+      "pressure": 0.014474495100634567,
+      "viscous": 0.07876620535653456
+    },
+    "pressure_force_reintegration_max_abs_error": 8.769840322692124e-17
+  },
+  "input_sha256": {
+    "system/controlDict": "0cf0ad12200d0e7bc401eb7be02d0ec66b5d95fb9e697fa8afe12bc51c200a87",
+    "system/fvSchemes": "05ab077533fe66994f62d02991994c7781124a638b3ee633aa8172f4b12cf3e4",
+    "system/fvSolution": "17ec05f317d402d29520bd1be79e3aab2f7953dc5e8dfb1ce0508425846e9d1e",
+    "constant/physicalProperties": "68d1e2fee0c18859ba65dc6d9e50af9cef99c070062ec15e4cca2d49e5732b28",
+    "constant/momentumTransport": "aca3cecdec71eaac515e7aaae1b9ed1233964d1e8f4e33272b77c8a7e41cead9",
+    "0/U": "b4202a522eb97b15eb51995ef933b29dafddbb36e4cdc4e57021aefc89a569a5",
+    "0/p": "7a5a7917e860beaa20bfbfc59d028ba16853dc279433bdcb855af1ef36c3dd75",
+    "0/k": "8f2472dc0b6b3079f621ecbf84c8690074dfaac836737a48d04a5cbb62c23a76",
+    "0/omega": "e509a427517d7a234932602ea49e298e0e5c1b3b8ea8837ad4ade2e9608eae9e",
+    "0/nut": "11262e7cfe19e184a1414a428986e292db13e6418813d5e10114af9a9f15dcd9",
+    "constant/polyMesh/points": "35cd5f8210aeb2dfefff39d251037243209ded598cf2854811443e47dc5f7615",
+    "constant/polyMesh/faces": "2c69d40a4c1d970643abe3cebc0fd7b5fbf0c3e5162ef3c82674d45ee17aee56",
+    "constant/polyMesh/owner": "910875c2ca1ed130c2032c3908cb6ab8165297c21d7894b9ca1f09cd764a9624",
+    "constant/polyMesh/neighbour": "081c41081b052f7f810ff23dda0c221cfab44a0d83ea9c27ac7ea2c31b45df45",
+    "constant/polyMesh/boundary": "484ff8e33447a9d1a3adec161558065c9ccc079d0f99d3af158f1af600479cb3"
+  },
+  "cells": 253335,
+  "internal_faces": 774795,
+  "wall_faces": 19196,
+  "drag_error_percent": {
+    "cd": 1.0226005348992725e-05,
+    "pressure": 2.550890458376806e-05,
+    "viscous": 1.6792847054346567e-05
+  },
+  "fields": {
+    "U": {
+      "relative_l2_percent": 1.0125006189093661e-05,
+      "max_abs": 1.7256969999657201e-06,
+      "rms": 5.1411462444478075e-08
+    },
+    "p": {
+      "relative_l2_percent": 1.0937966986412618e-05,
+      "max_abs": 1.3955980000812662e-07,
+      "rms": 5.036122403186972e-09
+    },
+    "wall_Cp": {
+      "relative_l2_percent": 1.3841036059322407e-05,
+      "max_abs": 2.3073239999171768e-07,
+      "rms": 1.4935916555273175e-08
+    },
+    "k": {
+      "relative_l2_percent": 0.0002641618804943041,
+      "max_abs": 1.3283263000001336e-07,
+      "rms": 7.432004710035855e-09
+    },
+    "omega": {
+      "relative_l2_percent": 6.411536298747765e-05,
+      "max_abs": 0.01124392600002011,
+      "rms": 0.0006350790801437754
+    },
+    "nut": {
+      "relative_l2_percent": 0.0010210427986108062,
+      "max_abs": 1.2227085652000012e-07,
+      "rms": 4.553384568852859e-10
+    },
+    "phi": {
+      "relative_l2_percent": 2.0573018394923092e-07,
+      "max_abs": 3.4336999979456273e-09,
+      "rms": 1.1565660894175094e-11
+    },
+    "yPlus": {
+      "relative_l2_percent": 7.176319633810621e-05,
+      "max_abs": 0.0013425900000356705,
+      "rms": 7.803012462742518e-05
+    }
+  },
+  "failed": [],
+  "shared_library_parity_passed": true,
+  "tolerance_percent_exclusive": 3,
+  "native_python_verified": false,
+  "physical_benchmark_passed": false
+}

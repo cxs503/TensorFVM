@@ -1,0 +1,751 @@
+{
+  "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "cases": [
+    {
+      "case": 1,
+      "cells_per_diameter": 48,
+      "history": "case1_height_circular_resolved_extension_elvira_history_48.json",
+      "sha256": "32b78ea9752dd6bbf4995809fbedc9374f69bf3c88d4a57d0b898ec2c8061b9f",
+      "groups": {
+        "TP2D": {
+          "files_sha256": {
+            "c1g1l4.txt": "90660ecb2f109c79d9ad6257e52f68c83dff324147819e32bc3beb5b19544a36",
+            "c1g1l5.txt": "f75cc1261cbab4ddbe32391fbb37792d12608a981496e877edfd8326bd78e562",
+            "c1g1l6.txt": "0d258482aee2032df31b1b257623f92d8197f1f6d86a6777835e926c8edc97c6",
+            "c1g1l7.txt": "4eef7d53ba2766c6250e31ec28c82ce3c16b33f1cc7d6d596fce7efa6c63f6ca"
+          },
+          "pairs": [
+            {
+              "levels": [
+                4,
+                5
+              ],
+              "interval_s": [
+                0.0125,
+                1.5
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 1.5765628999888577,
+                "height_mm": 1.8392650454728823,
+                "circularity": 0.001149342632802409
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 0.773836851974182,
+                "height_mm": 1.2226052973718118,
+                "circularity": 0.0009849203256493096
+              }
+            },
+            {
+              "levels": [
+                4,
+                5
+              ],
+              "interval_s": [
+                1.5,
+                3.0
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 2.316296697266828,
+                "height_mm": 1.3612284147863414,
+                "circularity": 0.0005556497139596367
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 0.5991164102939428,
+                "height_mm": 1.6537504224323176,
+                "circularity": 0.0010890014494509056
+              }
+            },
+            {
+              "levels": [
+                5,
+                6
+              ],
+              "interval_s": [
+                0.0125,
+                1.5
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 0.4198388960516046,
+                "height_mm": 0.629532151143802,
+                "circularity": 0.0003194917230471454
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 0.4171216318676964,
+                "height_mm": 0.5988560288727389,
+                "circularity": 0.0008817986957739199
+              }
+            },
+            {
+              "levels": [
+                5,
+                6
+              ],
+              "interval_s": [
+                1.5,
+                3.0
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 0.5133811242098317,
+                "height_mm": 0.5816543972232023,
+                "circularity": 0.00024586223106348796
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 0.15060390295537435,
+                "height_mm": 1.115224953765447,
+                "circularity": 0.0013003385145893963
+              }
+            },
+            {
+              "levels": [
+                6,
+                7
+              ],
+              "interval_s": [
+                0.0125,
+                1.5
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 0.14443661102554906,
+                "height_mm": 0.2068204961834955,
+                "circularity": 0.00011576576192442935
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 0.40482515184396317,
+                "height_mm": 0.39820998332693075,
+                "circularity": 0.0008975991951420541
+              }
+            },
+            {
+              "levels": [
+                6,
+                7
+              ],
+              "interval_s": [
+                1.5,
+                3.0
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 0.1675344390539355,
+                "height_mm": 0.22569136223027209,
+                "circularity": 9.169540411639181e-05
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 0.15542581064535474,
+                "height_mm": 0.89605035101608,
+                "circularity": 0.001299278913993103
+              }
+            }
+          ]
+        },
+        "FreeLIFE": {
+          "files_sha256": {
+            "c1g2l1.txt": "fd2e8117745a4c0ed9f653d5983794855e76ae5727948b2c36f2b2b3951ca775",
+            "c1g2l2.txt": "cd6694edd7239b72650ead70141dbc0b450f2ce55bb4316a28412cba6f5d961f",
+            "c1g2l3.txt": "d7a5cd18a2d3ce329c2906bf2cfa9762b3cb13d61370ed0d0cf1af9a9b7be4d8"
+          },
+          "pairs": [
+            {
+              "levels": [
+                1,
+                2
+              ],
+              "interval_s": [
+                0.0125,
+                1.5
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 2.5803557940618176,
+                "height_mm": 5.459065910862214,
+                "circularity": 0.0012452494275281708
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 1.9773811485248511,
+                "height_mm": 0.7267589025427147,
+                "circularity": 0.0006502981197115476
+              }
+            },
+            {
+              "levels": [
+                1,
+                2
+              ],
+              "interval_s": [
+                1.5,
+                3.0
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 4.5604722197418415,
+                "height_mm": 8.829656668780766,
+                "circularity": 0.003766369549277668
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 0.42237744298740915,
+                "height_mm": 0.6432819954088028,
+                "circularity": 0.001494499272654672
+              }
+            },
+            {
+              "levels": [
+                2,
+                3
+              ],
+              "interval_s": [
+                0.0125,
+                1.5
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 1.555729892509015,
+                "height_mm": 0.17501771417388307,
+                "circularity": 0.0012785933896654075
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 0.5116594601053538,
+                "height_mm": 0.8414505509818458,
+                "circularity": 0.001299478541752511
+              }
+            },
+            {
+              "levels": [
+                2,
+                3
+              ],
+              "interval_s": [
+                1.5,
+                3.0
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 0.23647139338845236,
+                "height_mm": 1.402684702594583,
+                "circularity": 0.0012967819741114704
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 0.3421929486215586,
+                "height_mm": 2.0082920985567387,
+                "circularity": 0.0013699287200840578
+              }
+            }
+          ]
+        },
+        "MooNMD": {
+          "files_sha256": {
+            "c1g3l1.txt": "51a8b9b05afedd65fe72a73872933d44ceb51163747b0f8a6a61d19fa198f574",
+            "c1g3l2.txt": "d2c6d9422ca054959b49cc91b23f8173ffeae1a351bf36a6c24b4db79cb7166d",
+            "c1g3l3.txt": "f88c7cca3832b71e57eaf79fa27acfcdc446197e05ab13797792acb9474103b4",
+            "c1g3l4.txt": "b738b47f3f426bf05f75c7af55125e0bf9074e8bd05f9865d0231ec6fe349c12"
+          },
+          "pairs": [
+            {
+              "levels": [
+                1,
+                2
+              ],
+              "interval_s": [
+                0.0125,
+                1.5
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 0.13603728706842794,
+                "height_mm": 0.03545330037888109,
+                "circularity": 7.303580387021088e-05
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 0.3574931617149263,
+                "height_mm": 0.2434147761790371,
+                "circularity": 0.0008155620181414869
+              }
+            },
+            {
+              "levels": [
+                1,
+                2
+              ],
+              "interval_s": [
+                1.5,
+                3.0
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 0.6004331441882103,
+                "height_mm": 0.5697576171402724,
+                "circularity": 0.00035041935903547754
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 0.387275476799001,
+                "height_mm": 0.2990771297431144,
+                "circularity": 0.0008136364384217884
+              }
+            },
+            {
+              "levels": [
+                2,
+                3
+              ],
+              "interval_s": [
+                0.0125,
+                1.5
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 0.07857645910576647,
+                "height_mm": 0.021880746461318743,
+                "circularity": 0.00011294789949704983
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 0.3696457761252845,
+                "height_mm": 0.23071222032105906,
+                "circularity": 0.0008880569235765008
+              }
+            },
+            {
+              "levels": [
+                2,
+                3
+              ],
+              "interval_s": [
+                1.5,
+                3.0
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 0.3776164371593503,
+                "height_mm": 0.3150349508445241,
+                "circularity": 0.0003275588038952283
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 0.16318320026482827,
+                "height_mm": 0.5393795461322057,
+                "circularity": 0.0011374847458419646
+              }
+            },
+            {
+              "levels": [
+                3,
+                4
+              ],
+              "interval_s": [
+                0.0125,
+                1.5
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 0.06672884798360605,
+                "height_mm": 0.008313458264893865,
+                "circularity": 0.00014767887042608255
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 0.38704436781483537,
+                "height_mm": 0.23120184875351096,
+                "circularity": 0.0008031039951463589
+              }
+            },
+            {
+              "levels": [
+                3,
+                4
+              ],
+              "interval_s": [
+                1.5,
+                3.0
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 0.05706702548415578,
+                "height_mm": 0.02234146079126442,
+                "circularity": 0.00011750094473790075
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 0.16109582366203462,
+                "height_mm": 0.5362180071151987,
+                "circularity": 0.0012495826957527334
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "case": 2,
+      "cells_per_diameter": 48,
+      "history": "case2_transport_youngs_history_48.json",
+      "sha256": "f4902b3c23cf1b94e58a176fd803341884d69850d3b63423febae183f21eadf2",
+      "groups": {
+        "TP2D": {
+          "files_sha256": {
+            "c2g1l4.txt": "53b010e41a38686cfdad7f861090c84bc714dc4a90e8d17a0bbf3ae5a8f0148f",
+            "c2g1l5.txt": "1e6c3c2a4e63f686badf9c4568c651ec3fa327402602067b84d003f6e1c54daf",
+            "c2g1l6.txt": "a5320b5c795b7f3ac866d8ac1850c2758b2e78b933e4dbebbb34ebe187fe53b3",
+            "c2g1l7.txt": "e5edacb12891e92af9521b9e24fd6dfd40afe3bcfafefcbe199ee3c93d0ed5df",
+            "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b"
+          },
+          "pairs": [
+            {
+              "levels": [
+                4,
+                5
+              ],
+              "interval_s": [
+                0.0125,
+                1.5
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 12.92332628812534,
+                "height_mm": 3.070837294816332,
+                "circularity": 0.0014347655990612097
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 13.568041754682785,
+                "height_mm": 2.2436703532577806,
+                "circularity": 0.0012990777084338162
+              }
+            },
+            {
+              "levels": [
+                4,
+                5
+              ],
+              "interval_s": [
+                1.5,
+                3.0
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 13.566536402316869,
+                "height_mm": 5.285688501706259,
+                "circularity": 0.045886717575311244
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 16.814117909563958,
+                "height_mm": 0.7101380989754617,
+                "circularity": 0.17237041005562154
+              }
+            },
+            {
+              "levels": [
+                5,
+                6
+              ],
+              "interval_s": [
+                0.0125,
+                1.5
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 6.252944158567807,
+                "height_mm": 1.2419819427853958,
+                "circularity": 0.0003040137352713832
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 7.368898926146337,
+                "height_mm": 1.0508223418749543,
+                "circularity": 0.001242785021895215
+              }
+            },
+            {
+              "levels": [
+                5,
+                6
+              ],
+              "interval_s": [
+                1.5,
+                3.0
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 6.564947600451478,
+                "height_mm": 1.236531358769571,
+                "circularity": 0.04024226230085965
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 10.466421387268547,
+                "height_mm": 1.0073908926507993,
+                "circularity": 0.1373081187185738
+              }
+            },
+            {
+              "levels": [
+                6,
+                7
+              ],
+              "interval_s": [
+                0.0125,
+                1.5
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 3.068475373380198,
+                "height_mm": 0.555335603201396,
+                "circularity": 0.0001358378514359616
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 4.37403284235121,
+                "height_mm": 0.5946730514955696,
+                "circularity": 0.0011337824910206934
+              }
+            },
+            {
+              "levels": [
+                6,
+                7
+              ],
+              "interval_s": [
+                1.5,
+                3.0
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 3.760704686697705,
+                "height_mm": 1.06211960510952,
+                "circularity": 0.01185553208311742
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 6.806905583893435,
+                "height_mm": 1.924469490641672,
+                "circularity": 0.1275529252585089
+              }
+            },
+            {
+              "levels": [
+                7,
+                8
+              ],
+              "interval_s": [
+                0.0125,
+                1.5
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 1.4931780245741377,
+                "height_mm": 0.32207784447079435,
+                "circularity": 0.00018011013743684056
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 2.9479848248597262,
+                "height_mm": 0.46251718900486144,
+                "circularity": 0.0010772546104540425
+              }
+            },
+            {
+              "levels": [
+                7,
+                8
+              ],
+              "interval_s": [
+                1.5,
+                3.0
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 2.7953304656000535,
+                "height_mm": 0.3174695227720646,
+                "circularity": 0.015255048720282266
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 4.161470570399542,
+                "height_mm": 1.9309256059728643,
+                "circularity": 0.13578956287137775
+              }
+            }
+          ]
+        },
+        "FreeLIFE": {
+          "files_sha256": {
+            "c2g2l1.txt": "2dd7ff7b423b195c36b7042ecd0254c9020a9876648d74c77c963a445ce09ead",
+            "c2g2l2.txt": "541a078e27c2c784b3c295b97fdb2be1e263e445f3f0656ad15430e5cdd181e7",
+            "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b"
+          },
+          "pairs": [
+            {
+              "levels": [
+                1,
+                2
+              ],
+              "interval_s": [
+                0.0125,
+                1.5
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 3.3742624285802405,
+                "height_mm": 5.926722486737757,
+                "circularity": 0.0015526555143706498
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 1.704640950797954,
+                "height_mm": 3.989122454981403,
+                "circularity": 0.007098101093249558
+              }
+            },
+            {
+              "levels": [
+                1,
+                2
+              ],
+              "interval_s": [
+                1.5,
+                3.0
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 6.6716049743984165,
+                "height_mm": 17.154823486971097,
+                "circularity": 0.015227186084357427
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 10.518855633703911,
+                "height_mm": 15.31494633346871,
+                "circularity": 0.22158687758664705
+              }
+            },
+            {
+              "levels": [
+                2,
+                3
+              ],
+              "interval_s": [
+                0.0125,
+                1.5
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 0.6710176709036967,
+                "height_mm": 2.067684723049444,
+                "circularity": 0.0027723738691974482
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 1.7309022028675731,
+                "height_mm": 1.9486185294436122,
+                "circularity": 0.0043471857567014905
+              }
+            },
+            {
+              "levels": [
+                2,
+                3
+              ],
+              "interval_s": [
+                1.5,
+                3.0
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 6.081197587745166,
+                "height_mm": 9.694282841450137,
+                "circularity": 0.018630787900722943
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 6.021662128491165,
+                "height_mm": 5.678599789080183,
+                "circularity": 0.2276729525155426
+              }
+            }
+          ]
+        },
+        "MooNMD": {
+          "files_sha256": {
+            "c2g3l2.txt": "92eda5f341407823edc0d16ca852d35655a931c85c6e22967d1973ae8ba973af",
+            "c2g3l3.txt": "8d1f6bd27c652436a27bb3ec75d5d9d0a16c34b089462d2cf9a14d9632500dde",
+            "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f"
+          },
+          "pairs": [
+            {
+              "levels": [
+                2,
+                3
+              ],
+              "interval_s": [
+                0.0125,
+                1.5
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 0.059513135626671536,
+                "height_mm": 0.03309641601303904,
+                "circularity": 0.00011762933629514471
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 1.1674890793936208,
+                "height_mm": 0.3423136206177923,
+                "circularity": 0.0013228817348313196
+              }
+            },
+            {
+              "levels": [
+                2,
+                3
+              ],
+              "interval_s": [
+                1.5,
+                2.105454
+              ],
+              "complete_window": false,
+              "reference_step_rms": {
+                "speed_mm_s": 0.22044748069954537,
+                "height_mm": 0.13527623912253273,
+                "circularity": 0.000574028642565162
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 1.8357462744848823,
+                "height_mm": 0.8477703210038788,
+                "circularity": 0.025414612903087313
+              }
+            },
+            {
+              "levels": [
+                3,
+                4
+              ],
+              "interval_s": [
+                0.0125,
+                1.5
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 0.00814206485717309,
+                "height_mm": 0.004575808211200508,
+                "circularity": 1.4217732033273692e-05
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 1.162811286034219,
+                "height_mm": 0.34220739147994517,
+                "circularity": 0.0013343600209636596
+              }
+            },
+            {
+              "levels": [
+                3,
+                4
+              ],
+              "interval_s": [
+                1.5,
+                3.0
+              ],
+              "complete_window": true,
+              "reference_step_rms": {
+                "speed_mm_s": 0.1177247844177732,
+                "height_mm": 0.137409624059175,
+                "circularity": 0.0021987290350645445
+              },
+              "solver_to_fine_rms": {
+                "speed_mm_s": 1.4216281890496536,
+                "height_mm": 1.1914607994703594,
+                "circularity": 0.19257996219900886
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

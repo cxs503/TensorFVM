@@ -1,0 +1,67 @@
+{
+  "rows": [
+    {
+      "initial": "elvira",
+      "final": "elvira",
+      "steps": 3006,
+      "switch_s": null,
+      "verified_prefix_steps": null,
+      "speed_rms_mm_s": 4.095238055918461,
+      "skirt_difference_cm2": 58.8596890937304,
+      "placement_cm2": 22.802105564126048
+    },
+    {
+      "initial": "elvira_l1",
+      "final": "elvira_l1",
+      "steps": 3016,
+      "switch_s": null,
+      "verified_prefix_steps": null,
+      "speed_rms_mm_s": 4.469928520156531,
+      "skirt_difference_cm2": 70.03673867081635,
+      "placement_cm2": 31.523594946614203
+    },
+    {
+      "initial": "elvira",
+      "final": "elvira_l1",
+      "steps": 3009,
+      "switch_s": 1.0004926696116159,
+      "verified_prefix_steps": 988,
+      "speed_rms_mm_s": 4.475386631617174,
+      "skirt_difference_cm2": 69.31408936617363,
+      "placement_cm2": 30.81657854940692
+    },
+    {
+      "initial": "elvira_l1",
+      "final": "elvira",
+      "steps": 3013,
+      "switch_s": 1.0006051721864306,
+      "verified_prefix_steps": 995,
+      "speed_rms_mm_s": 4.097772671130821,
+      "skirt_difference_cm2": 58.69240748832789,
+      "placement_cm2": 22.51419561401053
+    }
+  ],
+  "effects": {
+    "speed_rms_mm_s": {
+      "change_late_given_squared_start": 0.38014857569871285,
+      "change_late_given_absolute_start": 0.37215584902570953,
+      "change_early_given_squared_end": 0.0025346152123599808,
+      "change_early_given_absolute_end": -0.0054581114606433445,
+      "interaction": -0.007992726673003325
+    },
+    "skirt_difference_cm2": {
+      "change_late_given_squared_start": 10.45440027244323,
+      "change_late_given_absolute_start": 11.34433118248846,
+      "change_early_given_squared_end": -0.1672816054025148,
+      "change_early_given_absolute_end": 0.7226493046427152,
+      "interaction": 0.88993091004523
+    },
+    "placement_cm2": {
+      "change_late_given_squared_start": 8.014472985280872,
+      "change_late_given_absolute_start": 9.009399332603675,
+      "change_early_given_squared_end": -0.28790995011551956,
+      "change_early_given_absolute_end": 0.7070163972072834,
+      "interaction": 0.9949263473228029
+    }
+  }
+}

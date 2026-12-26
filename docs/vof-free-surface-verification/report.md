@@ -466,3 +466,5 @@ Random seeds: None (all tests deterministic)
 **Mission ID**: m7107  
 **Branch**: agent/m7107  
 **Verification status**: Framework complete, solver verification incomplete (honest FAIL documented)
+
+The corrected signed-mode benchmarks include an atmospheric gravity wave and a separate capillary frequency and damping audit with measured zero crossings. [Gravity wave](../GAP-FVM-TWOPHASE/VOF-BENCHMARK-OBSERVABLES.md) · [Capillary-wave signal](../GAP-FVM-TWOPHASE/CAPILLARY-WAVE-SIGNAL.md)

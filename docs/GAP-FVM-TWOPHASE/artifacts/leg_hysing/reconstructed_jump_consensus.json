@@ -1,0 +1,70 @@
+[
+  {
+    "cells": 8,
+    "model": "rt0_stokes",
+    "speed_mm_s": {
+      "pooled_rms": 14.506016868218131,
+      "reference_rms_floor": 2.2408506571284508,
+      "solver_to_mean_rms": 14.331891491128307
+    },
+    "skirt_cm2": {
+      "simulated": 168.8792321954614,
+      "mean_difference": 172.96428783864073,
+      "unconstrained_floor": 27.861582630573853,
+      "fixed_area_floor": 136.8826619653773,
+      "extra_due_to_area": 109.02107933480345,
+      "excess_at_fixed_area": 36.081625873263434
+    }
+  },
+  {
+    "cells": 8,
+    "model": "rt0_stokes_interface_jump",
+    "speed_mm_s": {
+      "pooled_rms": 18.318115310144307,
+      "reference_rms_floor": 2.2408506571284508,
+      "solver_to_mean_rms": 18.18053730911687
+    },
+    "skirt_cm2": {
+      "simulated": 174.18946055648823,
+      "mean_difference": 175.0863962646389,
+      "unconstrained_floor": 27.861582630573853,
+      "fixed_area_floor": 142.19289032640415,
+      "extra_due_to_area": 114.33130769583029,
+      "excess_at_fixed_area": 32.89350593823477
+    }
+  },
+  {
+    "cells": 16,
+    "model": "rt0_stokes",
+    "speed_mm_s": {
+      "pooled_rms": 5.294079218819365,
+      "reference_rms_floor": 2.2408506571284508,
+      "solver_to_mean_rms": 4.7964427555827305
+    },
+    "skirt_cm2": {
+      "simulated": 41.24990682664593,
+      "mean_difference": 59.16381073013295,
+      "unconstrained_floor": 27.861582630573853,
+      "fixed_area_floor": 37.47656397327893,
+      "extra_due_to_area": 9.614981342705073,
+      "excess_at_fixed_area": 21.687246756854027
+    }
+  },
+  {
+    "cells": 16,
+    "model": "rt0_stokes_interface_jump",
+    "speed_mm_s": {
+      "pooled_rms": 5.200931892406106,
+      "reference_rms_floor": 2.2408506571284508,
+      "solver_to_mean_rms": 4.69342954372322
+    },
+    "skirt_cm2": {
+      "simulated": 40.71498603152083,
+      "mean_difference": 63.030841203048396,
+      "unconstrained_floor": 27.861582630573853,
+      "fixed_area_floor": 37.29825704157055,
+      "extra_due_to_area": 9.436674410996698,
+      "excess_at_fixed_area": 25.732584161477842
+    }
+  }
+]

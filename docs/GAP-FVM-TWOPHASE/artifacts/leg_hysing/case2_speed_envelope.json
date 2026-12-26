@@ -1,0 +1,244 @@
+{
+  "reference_source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "reference_sha256": {
+    "TP2D": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "FreeLIFE": {
+      "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+      "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+    },
+    "MooNMD": {
+      "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+      "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+    }
+  },
+  "runs": [
+    {
+      "history": "case2_transport_youngs_history_32.json",
+      "history_sha256": "73ebd6bcae940998d7064080623f6ad54cdb15e1d1c7c05366e664463bac5da4",
+      "cells_per_diameter": 32,
+      "windows": [
+        {
+          "window_s": [
+            0.0,
+            1.5
+          ],
+          "below_all_s": 0.6889534397271093,
+          "above_all_s": 0.44263162679881074,
+          "inside_including_ties_s": 0.36841493347407994,
+          "outside_envelope_rms_mm_s": 0.5321452046900372,
+          "max_below_mm_s": 0.946321046646853,
+          "max_above_mm_s": 0.9347102749749647,
+          "consensus_rms_mm_s": 1.4307250679117842,
+          "reference_spread_rms_mm_s": 0.927268290062587,
+          "reference_rms_mm_s": {
+            "TP2D": 2.3041084711464865,
+            "FreeLIFE": 1.4080810429115411,
+            "MooNMD": 1.1953217286172242
+          }
+        },
+        {
+          "window_s": [
+            1.5,
+            3.0
+          ],
+          "below_all_s": 0.315360064255058,
+          "above_all_s": 0.0,
+          "inside_including_ties_s": 1.184639935744942,
+          "outside_envelope_rms_mm_s": 0.9122148240345384,
+          "max_below_mm_s": 3.843139752290364,
+          "max_above_mm_s": 0.0,
+          "consensus_rms_mm_s": 2.9259022155465875,
+          "reference_spread_rms_mm_s": 3.0250125444928626,
+          "reference_rms_mm_s": {
+            "TP2D": 3.4850999896402812,
+            "FreeLIFE": 6.184818746038946,
+            "MooNMD": 1.6543606465016596
+          }
+        }
+      ]
+    },
+    {
+      "history": "case2_transport_youngs_history_48.json",
+      "history_sha256": "f4902b3c23cf1b94e58a176fd803341884d69850d3b63423febae183f21eadf2",
+      "cells_per_diameter": 48,
+      "windows": [
+        {
+          "window_s": [
+            0.0,
+            1.5
+          ],
+          "below_all_s": 0.7797784458282453,
+          "above_all_s": 0.007141053372467729,
+          "inside_including_ties_s": 0.713080500799287,
+          "outside_envelope_rms_mm_s": 0.9830832095009449,
+          "max_below_mm_s": 1.734514366584755,
+          "max_above_mm_s": 0.003372404211021175,
+          "consensus_rms_mm_s": 1.8581293741200742,
+          "reference_spread_rms_mm_s": 0.9272682900625869,
+          "reference_rms_mm_s": {
+            "TP2D": 2.9356766816283324,
+            "FreeLIFE": 1.725790768879622,
+            "MooNMD": 1.1579561309323883
+          }
+        },
+        {
+          "window_s": [
+            1.5,
+            3.0
+          ],
+          "below_all_s": 0.6208936158214668,
+          "above_all_s": 0.0,
+          "inside_including_ties_s": 0.8791063841785332,
+          "outside_envelope_rms_mm_s": 1.1852173503101038,
+          "max_below_mm_s": 3.3899026042801816,
+          "max_above_mm_s": 0.0,
+          "consensus_rms_mm_s": 3.06306905585935,
+          "reference_spread_rms_mm_s": 3.0250125444928626,
+          "reference_rms_mm_s": {
+            "TP2D": 4.161470570399541,
+            "FreeLIFE": 6.0216621284911644,
+            "MooNMD": 1.4216281890496536
+          }
+        }
+      ]
+    },
+    {
+      "history": "case2_transport_elvira_history_32.json",
+      "history_sha256": "dcbab287b7e657b5fa0a529183aba10302b86b8de2095ad3f6cea63a05ceb9b7",
+      "cells_per_diameter": 32,
+      "windows": [
+        {
+          "window_s": [
+            0.0,
+            1.5
+          ],
+          "below_all_s": 0.5470052288685335,
+          "above_all_s": 0.44349560761783335,
+          "inside_including_ties_s": 0.5094991635136331,
+          "outside_envelope_rms_mm_s": 0.4405083688152627,
+          "max_below_mm_s": 0.7248824052058511,
+          "max_above_mm_s": 0.938442313593385,
+          "consensus_rms_mm_s": 1.2907099764444803,
+          "reference_spread_rms_mm_s": 0.927268290062587,
+          "reference_rms_mm_s": {
+            "TP2D": 2.1266052831455173,
+            "FreeLIFE": 1.2989436307960711,
+            "MooNMD": 1.1694321651376836
+          }
+        },
+        {
+          "window_s": [
+            1.5,
+            3.0
+          ],
+          "below_all_s": 0.2724203041341271,
+          "above_all_s": 0.17421097035683397,
+          "inside_including_ties_s": 1.053368725509039,
+          "outside_envelope_rms_mm_s": 0.8552422243526854,
+          "max_below_mm_s": 3.369866965245105,
+          "max_above_mm_s": 0.3277741641730947,
+          "consensus_rms_mm_s": 3.0969292154191406,
+          "reference_spread_rms_mm_s": 3.025012544492862,
+          "reference_rms_mm_s": {
+            "TP2D": 3.2234106222012655,
+            "FreeLIFE": 6.493347937318081,
+            "MooNMD": 1.9160038894987812
+          }
+        }
+      ]
+    },
+    {
+      "history": "case2_resolved_lvira_history_32.json",
+      "history_sha256": "b73f33d3a98b5395cb46c6dca9200781c31ab1ce0b30078daf6ff2b3c13eb5fe",
+      "cells_per_diameter": 32,
+      "windows": [
+        {
+          "window_s": [
+            0.0,
+            1.5
+          ],
+          "below_all_s": 0.5618850394354148,
+          "above_all_s": 0.44298738466612303,
+          "inside_including_ties_s": 0.4951275758984622,
+          "outside_envelope_rms_mm_s": 0.4453829394291981,
+          "max_below_mm_s": 0.7506856905511727,
+          "max_above_mm_s": 0.931230298250707,
+          "consensus_rms_mm_s": 1.3001190634877955,
+          "reference_spread_rms_mm_s": 0.927268290062587,
+          "reference_rms_mm_s": {
+            "TP2D": 2.140465468127492,
+            "FreeLIFE": 1.3056557189211941,
+            "MooNMD": 1.167937886362997
+          }
+        },
+        {
+          "window_s": [
+            1.5,
+            3.0
+          ],
+          "below_all_s": 0.2812416904102193,
+          "above_all_s": 0.15959678324023496,
+          "inside_including_ties_s": 1.0591615263495457,
+          "outside_envelope_rms_mm_s": 0.8711578154157764,
+          "max_below_mm_s": 3.468566532491252,
+          "max_above_mm_s": 0.3733404937293072,
+          "consensus_rms_mm_s": 3.088689556721068,
+          "reference_spread_rms_mm_s": 3.025012544492862,
+          "reference_rms_mm_s": {
+            "TP2D": 3.2503283052139,
+            "FreeLIFE": 6.469312220382025,
+            "MooNMD": 1.9119303125250307
+          }
+        }
+      ]
+    },
+    {
+      "history": "case2_lvira_late_half_history_32.json",
+      "history_sha256": "c5dc88c4a16d6d1ca54e4b37be60a8518bfccdbc851c548cf268c448c40afa2a",
+      "cells_per_diameter": 32,
+      "windows": [
+        {
+          "window_s": [
+            0.0,
+            1.5
+          ],
+          "below_all_s": 0.5618850394354148,
+          "above_all_s": 0.44298738466612303,
+          "inside_including_ties_s": 0.4951275758984622,
+          "outside_envelope_rms_mm_s": 0.4453829394291981,
+          "max_below_mm_s": 0.7506856905511727,
+          "max_above_mm_s": 0.931230298250707,
+          "consensus_rms_mm_s": 1.3001190634877955,
+          "reference_spread_rms_mm_s": 0.927268290062587,
+          "reference_rms_mm_s": {
+            "TP2D": 2.140465468127492,
+            "FreeLIFE": 1.3056557189211941,
+            "MooNMD": 1.167937886362997
+          }
+        },
+        {
+          "window_s": [
+            1.5,
+            3.0
+          ],
+          "below_all_s": 0.2813779905518996,
+          "above_all_s": 0.1444241081871711,
+          "inside_including_ties_s": 1.0741979012609293,
+          "outside_envelope_rms_mm_s": 0.8700127058857262,
+          "max_below_mm_s": 3.4692819226340155,
+          "max_above_mm_s": 0.2613637081118336,
+          "consensus_rms_mm_s": 3.0748741651786724,
+          "reference_spread_rms_mm_s": 3.025012544492862,
+          "reference_rms_mm_s": {
+            "TP2D": 3.251413179006945,
+            "FreeLIFE": 6.45309898787186,
+            "MooNMD": 1.8980205136337158
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2035 @@
+{
+  "split": {
+    "source_commit": "64c7b50c02772aabb52e69d32b3b1f5e7d756979",
+    "command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_hysing_fragment_translation.py /path/to/lethe",
+    "result": {
+      "TP2D": {
+        "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_TP2D.csv",
+        "runs": [
+          {
+            "cells_per_diameter": 16,
+            "unsplit": false,
+            "courant": 0.25,
+            "steps_per_leg": 16,
+            "reconstruction": "youngs",
+            "outbound": {
+              "global_relative_l1": 0.0270526334781923,
+              "skirt_relative_l1": 1.187473081718831,
+              "total_gas_error_m2": 5.551115123125783e-17,
+              "skirt_gas_error_m2": 0.0,
+              "peak_gas_fraction_below_cut": 0.46442025341781723,
+              "gas_loop_areas_m2": [
+                0.19348883048309817
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.02363464160198251,
+              "skirt_relative_l1": 0.41236177143795105,
+              "total_gas_error_m2": -2.7755575615628914e-17,
+              "skirt_gas_error_m2": 4.336808689942018e-19,
+              "peak_gas_fraction_below_cut": 0.6686288156117721,
+              "gas_loop_areas_m2": [
+                0.19347606212769053,
+                0.0001779244123789746,
+                0.00013845316802356872
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 16,
+            "unsplit": false,
+            "courant": 0.25,
+            "steps_per_leg": 16,
+            "reconstruction": "elvira",
+            "outbound": {
+              "global_relative_l1": 0.02922280364016989,
+              "skirt_relative_l1": 1.389724517089155,
+              "total_gas_error_m2": 5.551115123125783e-17,
+              "skirt_gas_error_m2": 1.734723475976807e-18,
+              "peak_gas_fraction_below_cut": 0.5551162497519693,
+              "gas_loop_areas_m2": [
+                0.19348465700610995,
+                3.1545033287958995e-05
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.02199016218959393,
+              "skirt_relative_l1": 0.3294804594913071,
+              "total_gas_error_m2": -2.7755575615628914e-17,
+              "skirt_gas_error_m2": 1.734723475976807e-18,
+              "peak_gas_fraction_below_cut": 0.6830119940517813,
+              "gas_loop_areas_m2": [
+                0.19348849703040072,
+                0.00020197884528231749,
+                0.00010580596002170933
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 32,
+            "unsplit": false,
+            "courant": 0.25,
+            "steps_per_leg": 32,
+            "reconstruction": "youngs",
+            "outbound": {
+              "global_relative_l1": 0.01079289769281929,
+              "skirt_relative_l1": 0.39303645397545683,
+              "total_gas_error_m2": 2.7755575615628914e-17,
+              "skirt_gas_error_m2": -4.336808689942018e-19,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19442853786170655,
+                0.0007855394063011515,
+                0.0007815343951746647
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.012017151233340632,
+              "skirt_relative_l1": 0.2803044771303014,
+              "total_gas_error_m2": 2.7755575615628914e-17,
+              "skirt_gas_error_m2": 0.0,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19449954719610485,
+                0.0007977118037146876,
+                0.0007873901596165947
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 32,
+            "unsplit": false,
+            "courant": 0.25,
+            "steps_per_leg": 32,
+            "reconstruction": "elvira",
+            "outbound": {
+              "global_relative_l1": 0.01061962119950861,
+              "skirt_relative_l1": 0.4016549811266735,
+              "total_gas_error_m2": 5.551115123125783e-17,
+              "skirt_gas_error_m2": -8.673617379884035e-19,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.1944431281788246,
+                0.0008200185559862479,
+                0.0008128040273379409
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.010896794440826037,
+              "skirt_relative_l1": 0.2545936685609899,
+              "total_gas_error_m2": 2.7755575615628914e-17,
+              "skirt_gas_error_m2": -4.336808689942018e-19,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19444375356087118,
+                0.000802997976867734,
+                0.0007985133426059105
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 64,
+            "unsplit": false,
+            "courant": 0.25,
+            "steps_per_leg": 64,
+            "reconstruction": "youngs",
+            "outbound": {
+              "global_relative_l1": 0.004527397516513239,
+              "skirt_relative_l1": 0.14773716398258097,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -4.336808689942018e-19,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19468612577008493,
+                0.0009887451305635175,
+                0.0009846112844512232
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.006064952224584786,
+              "skirt_relative_l1": 0.21395962451129147,
+              "total_gas_error_m2": 2.7755575615628914e-17,
+              "skirt_gas_error_m2": 0.0,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.1946724227083969,
+                0.0009937288283571595,
+                0.0009916093547377343
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 64,
+            "unsplit": false,
+            "courant": 0.25,
+            "steps_per_leg": 64,
+            "reconstruction": "elvira",
+            "outbound": {
+              "global_relative_l1": 0.004487191324481845,
+              "skirt_relative_l1": 0.15289147024503183,
+              "total_gas_error_m2": 2.7755575615628914e-17,
+              "skirt_gas_error_m2": -4.336808689942018e-19,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19468462407973597,
+                0.0009967832453944313,
+                0.0009845598090590163
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.005885037671246843,
+              "skirt_relative_l1": 0.22370331014926664,
+              "total_gas_error_m2": 5.551115123125783e-17,
+              "skirt_gas_error_m2": 0.0,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19466818590711554,
+                0.0009924975797283074,
+                0.0009882368098354981
+              ]
+            }
+          }
+        ]
+      },
+      "FreeLIFE": {
+        "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_FreeLIFE.csv",
+        "runs": [
+          {
+            "cells_per_diameter": 16,
+            "unsplit": false,
+            "courant": 0.25,
+            "steps_per_leg": 16,
+            "reconstruction": "youngs",
+            "outbound": {
+              "global_relative_l1": 0.058306671113008655,
+              "skirt_relative_l1": 1.0076830664520569,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -0.0004632941997322927,
+              "peak_gas_fraction_below_cut": 0.9974853606788523,
+              "gas_loop_areas_m2": [
+                0.18760316299993662,
+                0.001257238359179698,
+                0.0010584703505595494,
+                2.755039795034161e-07
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.0511192483400259,
+              "skirt_relative_l1": 0.7594459450726654,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -0.00046329419973229185,
+              "peak_gas_fraction_below_cut": 0.7482033914736466,
+              "gas_loop_areas_m2": [
+                0.18768700280099915,
+                0.0015835519973452935,
+                0.0011834441419287163,
+                0.00016017975087772137,
+                0.00014424278128578682
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 16,
+            "unsplit": false,
+            "courant": 0.25,
+            "steps_per_leg": 16,
+            "reconstruction": "elvira",
+            "outbound": {
+              "global_relative_l1": 0.055947750368787554,
+              "skirt_relative_l1": 0.9959697319587179,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -0.0004632941997322936,
+              "peak_gas_fraction_below_cut": 0.9929302914940845,
+              "gas_loop_areas_m2": [
+                0.1876594737456081,
+                0.0012817241849139962,
+                0.0009858016484810674
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.05203516365709059,
+              "skirt_relative_l1": 0.8154346558653123,
+              "total_gas_error_m2": -2.7755575615628914e-17,
+              "skirt_gas_error_m2": -0.0008394911532676689,
+              "peak_gas_fraction_below_cut": 0.8623926943150587,
+              "gas_loop_areas_m2": [
+                0.18773270507798134,
+                0.0014068691172687091,
+                0.0011345809092938414,
+                0.00021512694090435394
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 32,
+            "unsplit": false,
+            "courant": 0.25,
+            "steps_per_leg": 32,
+            "reconstruction": "youngs",
+            "outbound": {
+              "global_relative_l1": 0.04079469936069112,
+              "skirt_relative_l1": 0.6902057414514458,
+              "total_gas_error_m2": 2.7755575615628914e-17,
+              "skirt_gas_error_m2": -0.00042763442936772245,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.18789463537526485,
+                0.001793415288387939,
+                0.0017207213563047185,
+                0.0007824569285525575,
+                0.0004910776061765926,
+                0.0004352785368497771,
+                0.00024502252854958476,
+                0.00017712400329835906
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.042813422615508086,
+              "skirt_relative_l1": 0.7481433142959865,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -0.000383043187687105,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.18783511306095946,
+                0.0018298809754289734,
+                0.0017257481762711678,
+                0.0007081725239041225,
+                0.00041235983942295996,
+                0.0003438804344937436,
+                0.00028077722927316996,
+                0.0002090852048794764,
+                0.00011144714253110033
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 32,
+            "unsplit": false,
+            "courant": 0.25,
+            "steps_per_leg": 32,
+            "reconstruction": "elvira",
+            "outbound": {
+              "global_relative_l1": 0.040681369976271725,
+              "skirt_relative_l1": 0.6779000382063456,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -0.00044893807924159534,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.18803084269690462,
+                0.0017753827112149414,
+                0.0017205628920715873,
+                0.0006638977566521393,
+                0.000554343022023906,
+                0.0002764997539591602,
+                0.000171757989519361,
+                0.0001716407397302332
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.04287867972616036,
+              "skirt_relative_l1": 0.7379580695928238,
+              "total_gas_error_m2": -2.7755575615628914e-17,
+              "skirt_gas_error_m2": -0.0003938559933848885,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.18802840422849965,
+                0.0018488124549629736,
+                0.0017179130448684706,
+                0.0006454115558701302,
+                0.000631295400934124,
+                0.00027352386408519697,
+                0.00015602573818446005,
+                0.0001333556251734548,
+                0.00012300792250650376
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 64,
+            "unsplit": false,
+            "courant": 0.25,
+            "steps_per_leg": 64,
+            "reconstruction": "youngs",
+            "outbound": {
+              "global_relative_l1": 0.020875752608258514,
+              "skirt_relative_l1": 0.40298049976365624,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -0.00012721739725603948,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.18848961953159638,
+                0.0019674306725974053,
+                0.0019348233597203295,
+                0.0008185541302812182,
+                0.0005609924846305321,
+                0.0005057836827113206,
+                0.0004857373493842088,
+                0.000256190490789932,
+                0.0002322308400757861,
+                7.247540486786454e-05
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.02488691371077879,
+              "skirt_relative_l1": 0.3875228439819032,
+              "total_gas_error_m2": -5.551115123125783e-17,
+              "skirt_gas_error_m2": -0.00017128696375289746,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.1885219531240132,
+                0.001974470062868331,
+                0.001934140224704728,
+                0.0008012543916685098,
+                0.0005662017454864954,
+                0.0005372910260965506,
+                0.0005104930415532366,
+                0.0003681449749181385,
+                0.00027216895002555165
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 64,
+            "unsplit": false,
+            "courant": 0.25,
+            "steps_per_leg": 64,
+            "reconstruction": "elvira",
+            "outbound": {
+              "global_relative_l1": 0.014610679183864305,
+              "skirt_relative_l1": 0.3808134709866813,
+              "total_gas_error_m2": -2.7755575615628914e-17,
+              "skirt_gas_error_m2": -0.00011765566136382431,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.1895518029452976,
+                0.0019591994703437293,
+                0.0019166898366208803,
+                0.0013794392399791022,
+                0.0003940259554459639,
+                0.0002999946559228699
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.02003781286433389,
+              "skirt_relative_l1": 0.44231068985343913,
+              "total_gas_error_m2": -2.7755575615628914e-17,
+              "skirt_gas_error_m2": -0.00014685284766551704,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.1895678211103231,
+                0.0019737039165932824,
+                0.0019093570468312,
+                0.0008615594407909757,
+                0.00049769864432071,
+                0.00039629644527015167,
+                0.00030607423283526326
+              ]
+            }
+          }
+        ]
+      },
+      "MooNMD": {
+        "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_MooNMD.csv",
+        "runs": [
+          {
+            "cells_per_diameter": 16,
+            "unsplit": false,
+            "courant": 0.25,
+            "steps_per_leg": 16,
+            "reconstruction": "youngs",
+            "outbound": {
+              "global_relative_l1": 0.046618884197668985,
+              "skirt_relative_l1": 1.2410807736945408,
+              "total_gas_error_m2": -2.7755575615628914e-17,
+              "skirt_gas_error_m2": -0.0002665859370688476,
+              "peak_gas_fraction_below_cut": 0.6307919453640052,
+              "gas_loop_areas_m2": [
+                0.19217594538436966,
+                0.00014941250904884135,
+                0.0001431681439340331
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.04401870192706576,
+              "skirt_relative_l1": 1.0105347716279613,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -0.00026658593706884804,
+              "peak_gas_fraction_below_cut": 0.6429564730635666,
+              "gas_loop_areas_m2": [
+                0.192571404075343,
+                0.000174191367827363,
+                0.0001672328431601718
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 16,
+            "unsplit": false,
+            "courant": 0.25,
+            "steps_per_leg": 16,
+            "reconstruction": "elvira",
+            "outbound": {
+              "global_relative_l1": 0.046670457894760785,
+              "skirt_relative_l1": 1.3300072785708257,
+              "total_gas_error_m2": -3.0531133177191805e-16,
+              "skirt_gas_error_m2": 4.779989997624008e-05,
+              "peak_gas_fraction_below_cut": 0.6932241910610997,
+              "gas_loop_areas_m2": [
+                0.1923110116332123,
+                0.0005486867688985887,
+                0.0001454435401042553
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.044411803180749145,
+              "skirt_relative_l1": 1.1380932135128008,
+              "total_gas_error_m2": -3.3306690738754696e-16,
+              "skirt_gas_error_m2": 0.00047059747647126317,
+              "peak_gas_fraction_below_cut": 0.7040986223313732,
+              "gas_loop_areas_m2": [
+                0.1924321533953497,
+                0.00042381984262129845,
+                0.00026114952454102337
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 32,
+            "unsplit": false,
+            "courant": 0.25,
+            "steps_per_leg": 32,
+            "reconstruction": "youngs",
+            "outbound": {
+              "global_relative_l1": 0.033814842442313746,
+              "skirt_relative_l1": 1.1921256101619158,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -8.548132603904612e-05,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19298210597762555,
+                0.0007652819198763002,
+                0.0007445311559191263,
+                0.00014152302104989442,
+                0.00012718451147599786,
+                0.000121162417600986,
+                8.877499858820842e-05,
+                2.0832863506791637e-05
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.032206258058475865,
+              "skirt_relative_l1": 1.0193984081142473,
+              "total_gas_error_m2": 2.7755575615628914e-17,
+              "skirt_gas_error_m2": -0.00014706419451990856,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19296927204365133,
+                0.0008171756472851935,
+                0.0007013806701532119,
+                0.0003613409911533309,
+                0.00013071670635753771,
+                0.00011944891276542546,
+                5.038698526637179e-05
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 32,
+            "unsplit": false,
+            "courant": 0.25,
+            "steps_per_leg": 32,
+            "reconstruction": "elvira",
+            "outbound": {
+              "global_relative_l1": 0.03252870241906644,
+              "skirt_relative_l1": 1.0923879805245253,
+              "total_gas_error_m2": -2.7755575615628914e-17,
+              "skirt_gas_error_m2": -0.00022916698664526966,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19301700921319664,
+                0.0008957293341182825,
+                0.0008299615206197441,
+                0.000370391705743341,
+                7.588437865865296e-05
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.03350212566471965,
+              "skirt_relative_l1": 1.166499106748022,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": 0.00010069470707617335,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19298076308833156,
+                0.0009118358075569203,
+                0.0008453342931794474,
+                0.0004854973482099718,
+                0.00016412410971953134,
+                2.106760902877478e-05
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 64,
+            "unsplit": false,
+            "courant": 0.25,
+            "steps_per_leg": 64,
+            "reconstruction": "youngs",
+            "outbound": {
+              "global_relative_l1": 0.022045142127955795,
+              "skirt_relative_l1": 0.6853371838267969,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -3.580597730718296e-05,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19288272391459138,
+                0.0009085394817611057,
+                0.0008912063785284762,
+                0.000291437477242798,
+                0.00025405634134476247,
+                0.00018483492950857234,
+                0.000147983971930321,
+                0.0001426167145806247,
+                0.00014246860664816639,
+                0.00010577405358820991,
+                7.320515420287835e-05,
+                6.165922644818042e-05
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.021715420370112336,
+              "skirt_relative_l1": 0.7433791127743303,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -3.580597730718296e-05,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.1928860891075601,
+                0.0009648675374431654,
+                0.0009211426478883103,
+                0.0003247603408317185,
+                0.00024214792565849824,
+                0.00015314467737795548,
+                0.0001518803711995236,
+                0.00013288847752388806,
+                0.0001278237486705231,
+                0.00010502679442537162,
+                7.810238797670592e-05,
+                6.115177390780535e-05
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 64,
+            "unsplit": false,
+            "courant": 0.25,
+            "steps_per_leg": 64,
+            "reconstruction": "elvira",
+            "outbound": {
+              "global_relative_l1": 0.018914678032127638,
+              "skirt_relative_l1": 0.633691145206522,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -8.67420897101537e-05,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19285104236108275,
+                0.0009116063342241147,
+                0.0009033210781746793,
+                0.0002903197246302394,
+                0.0001889117901042911,
+                0.00016093021103112063,
+                0.00015369093156892305,
+                0.00014075481956027174,
+                0.00013751597100162177,
+                0.00013253677639274767,
+                6.846123895099134e-05,
+                5.950319838093561e-05,
+                5.0149084589486e-05
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.02198047430324091,
+              "skirt_relative_l1": 0.7321382209125459,
+              "total_gas_error_m2": 2.7755575615628914e-17,
+              "skirt_gas_error_m2": -9.992717306899455e-05,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19284667152680868,
+                0.0009665330369193433,
+                0.0009228251249604282,
+                0.0003032342247960538,
+                0.00029657212483117105,
+                0.00017415774035161157,
+                0.00014646854283656923,
+                0.00013920972988305872,
+                0.00012426687672533615,
+                0.00012278213415855313,
+                6.0540180663424365e-05,
+                5.618655507320495e-05
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "unsplit": {
+    "source_commit": "64c7b50c02772aabb52e69d32b3b1f5e7d756979",
+    "command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_hysing_fragment_translation.py /path/to/lethe --unsplit",
+    "result": {
+      "TP2D": {
+        "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_TP2D.csv",
+        "runs": [
+          {
+            "cells_per_diameter": 16,
+            "unsplit": true,
+            "courant": 0.25,
+            "steps_per_leg": 16,
+            "reconstruction": "youngs",
+            "outbound": {
+              "global_relative_l1": 0.026245296128741276,
+              "skirt_relative_l1": 1.2171723828326113,
+              "total_gas_error_m2": 2.7755575615628914e-17,
+              "skirt_gas_error_m2": 4.336808689942018e-19,
+              "peak_gas_fraction_below_cut": 0.5338262004676491,
+              "gas_loop_areas_m2": [
+                0.19348947118116655,
+                1.4869540316822916e-05,
+                3.441758789484574e-06
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.023171612997499407,
+              "skirt_relative_l1": 0.47441575940693537,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": 0.0,
+              "peak_gas_fraction_below_cut": 0.5835455142713076,
+              "gas_loop_areas_m2": [
+                0.19344840742137426,
+                6.645448725938621e-05,
+                5.6996976331849814e-05
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 16,
+            "unsplit": true,
+            "courant": 0.25,
+            "steps_per_leg": 16,
+            "reconstruction": "elvira",
+            "outbound": {
+              "global_relative_l1": 0.025823821195116097,
+              "skirt_relative_l1": 1.216758853471446,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": 0.0,
+              "peak_gas_fraction_below_cut": 0.5693874053106843,
+              "gas_loop_areas_m2": [
+                0.19349153705064803,
+                4.972505145152261e-05
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.021420166252745263,
+              "skirt_relative_l1": 0.3705444314530008,
+              "total_gas_error_m2": -2.7755575615628914e-17,
+              "skirt_gas_error_m2": 2.6020852139652106e-18,
+              "peak_gas_fraction_below_cut": 0.6757117701327225,
+              "gas_loop_areas_m2": [
+                0.19346253527214308,
+                0.00018061070738632488,
+                2.952865424206652e-05
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 32,
+            "unsplit": true,
+            "courant": 0.25,
+            "steps_per_leg": 32,
+            "reconstruction": "youngs",
+            "outbound": {
+              "global_relative_l1": 0.009873010242776481,
+              "skirt_relative_l1": 0.34323335205649796,
+              "total_gas_error_m2": 2.7755575615628914e-17,
+              "skirt_gas_error_m2": -8.673617379884035e-19,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19443332990914985,
+                0.0007914321905834779,
+                0.000786040785505433
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.011430490378993565,
+              "skirt_relative_l1": 0.2688003560368677,
+              "total_gas_error_m2": 2.7755575615628914e-17,
+              "skirt_gas_error_m2": -1.3010426069826053e-18,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19448515415174406,
+                0.0008029809680762978,
+                0.0007998198567074591
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 32,
+            "unsplit": true,
+            "courant": 0.25,
+            "steps_per_leg": 32,
+            "reconstruction": "elvira",
+            "outbound": {
+              "global_relative_l1": 0.00997176741361537,
+              "skirt_relative_l1": 0.3697286289993563,
+              "total_gas_error_m2": 2.7755575615628914e-17,
+              "skirt_gas_error_m2": 0.0,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19443926223541208,
+                0.0008088907638429536,
+                0.0007955247404459497
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.010668780570286616,
+              "skirt_relative_l1": 0.2692867559479291,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": 0.0,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19443299349024734,
+                0.0008051249206653476,
+                0.0007800157922147165
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 64,
+            "unsplit": true,
+            "courant": 0.25,
+            "steps_per_leg": 64,
+            "reconstruction": "youngs",
+            "outbound": {
+              "global_relative_l1": 0.004135921107903198,
+              "skirt_relative_l1": 0.13116103284411135,
+              "total_gas_error_m2": -2.7755575615628914e-17,
+              "skirt_gas_error_m2": -4.336808689942018e-19,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19469075430613714,
+                0.0009946073204474663,
+                0.0009863569883516866
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.005763969287778011,
+              "skirt_relative_l1": 0.20497625831012464,
+              "total_gas_error_m2": 5.551115123125783e-17,
+              "skirt_gas_error_m2": -4.336808689942018e-19,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19468168391922802,
+                0.000991723797826147,
+                0.0009891190940032547
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 64,
+            "unsplit": true,
+            "courant": 0.25,
+            "steps_per_leg": 64,
+            "reconstruction": "elvira",
+            "outbound": {
+              "global_relative_l1": 0.0041687039798860666,
+              "skirt_relative_l1": 0.1431210614570204,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": 0.0,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19468239369903628,
+                0.000996359899035517,
+                0.0009913059451148924
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.005414770678871243,
+              "skirt_relative_l1": 0.19799351871205378,
+              "total_gas_error_m2": 2.7755575615628914e-17,
+              "skirt_gas_error_m2": 0.0,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.1946751387626211,
+                0.0009923795468554496,
+                0.0009874867981333655
+              ]
+            }
+          }
+        ]
+      },
+      "FreeLIFE": {
+        "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_FreeLIFE.csv",
+        "runs": [
+          {
+            "cells_per_diameter": 16,
+            "unsplit": true,
+            "courant": 0.25,
+            "steps_per_leg": 16,
+            "reconstruction": "youngs",
+            "outbound": {
+              "global_relative_l1": 0.056176372078151085,
+              "skirt_relative_l1": 0.8971148237252874,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -0.0008394911532676698,
+              "peak_gas_fraction_below_cut": 0.9168747855498162,
+              "gas_loop_areas_m2": [
+                0.1874481086817812,
+                0.001309955448984572,
+                0.0010267999543259565,
+                0.0005647330079496982,
+                0.00017342427623328477
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.05362038383699523,
+              "skirt_relative_l1": 0.7787112203648539,
+              "total_gas_error_m2": -2.7755575615628914e-17,
+              "skirt_gas_error_m2": -0.0008394911532676706,
+              "peak_gas_fraction_below_cut": 0.7437670775994975,
+              "gas_loop_areas_m2": [
+                0.18753208205936778,
+                0.0015582078085246752,
+                0.0011295652463078057,
+                0.0004807982600765781,
+                0.00013937851181951836
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 16,
+            "unsplit": true,
+            "courant": 0.25,
+            "steps_per_leg": 16,
+            "reconstruction": "elvira",
+            "outbound": {
+              "global_relative_l1": 0.05945788925022043,
+              "skirt_relative_l1": 0.9221591012723228,
+              "total_gas_error_m2": -2.7755575615628914e-17,
+              "skirt_gas_error_m2": -0.0008394911532676698,
+              "peak_gas_fraction_below_cut": 0.9407579892962005,
+              "gas_loop_areas_m2": [
+                0.18754340747775267,
+                0.0013671171764163016,
+                0.0009472004743786269,
+                0.000506998206815538,
+                0.00040451490906691845
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.051065650554829416,
+              "skirt_relative_l1": 0.7317268772506801,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -0.0008318376763619389,
+              "peak_gas_fraction_below_cut": 0.7550311701934072,
+              "gas_loop_areas_m2": [
+                0.18765372372996847,
+                0.0014919019422523789,
+                0.0011891958121774957,
+                0.00024697792847460753
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 32,
+            "unsplit": true,
+            "courant": 0.25,
+            "steps_per_leg": 32,
+            "reconstruction": "youngs",
+            "outbound": {
+              "global_relative_l1": 0.03879570249854396,
+              "skirt_relative_l1": 0.6613816387696434,
+              "total_gas_error_m2": 2.7755575615628914e-17,
+              "skirt_gas_error_m2": -0.0004234347556587494,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.18792868586456368,
+                0.0017943090865671348,
+                0.001739477725503913,
+                0.0006526661992561965,
+                0.0003981977121313144,
+                0.00037345926215994374,
+                0.00037022977968310163,
+                0.0001782239538011739,
+                2.033510284311798e-05
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.04169759521897595,
+              "skirt_relative_l1": 0.7370170551241533,
+              "total_gas_error_m2": -5.551115123125783e-17,
+              "skirt_gas_error_m2": -0.00037399096311758074,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.1878899761510704,
+                0.00184320356543934,
+                0.001738773024713348,
+                0.0006024218271886834,
+                0.00036065971951197674,
+                0.0003450236660364869,
+                0.00030768475889854233,
+                0.000217136044525965,
+                8.252313943888333e-05
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 32,
+            "unsplit": true,
+            "courant": 0.25,
+            "steps_per_leg": 32,
+            "reconstruction": "elvira",
+            "outbound": {
+              "global_relative_l1": 0.03810106171058593,
+              "skirt_relative_l1": 0.6432491288503845,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -0.0004632941997322927,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.18797122555616363,
+                0.0017827534478768532,
+                0.0017106069326538118,
+                0.0007470854598432258,
+                0.0005813111859138272,
+                0.00023643115372584358,
+                0.00023073764442433132,
+                0.00016896358804405957,
+                2.560164879484109e-07
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.04047291608119657,
+              "skirt_relative_l1": 0.7059938289019745,
+              "total_gas_error_m2": -2.7755575615628914e-17,
+              "skirt_gas_error_m2": -0.0004187864574298813,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.18797073776930606,
+                0.0018278617452432318,
+                0.00172794155196074,
+                0.0006750231921724399,
+                0.0005026705512888518,
+                0.00024662868466020243,
+                0.00024492386147849225,
+                0.00016914016602005726,
+                0.0001309162395126737
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 64,
+            "unsplit": true,
+            "courant": 0.25,
+            "steps_per_leg": 64,
+            "reconstruction": "youngs",
+            "outbound": {
+              "global_relative_l1": 0.020242122617966082,
+              "skirt_relative_l1": 0.38130643803827674,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -0.00011400716591775627,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.18848912086162528,
+                0.001968368983627895,
+                0.0019209700453746733,
+                0.0008146774348944346,
+                0.0005013454869075539,
+                0.000500524577822517,
+                0.00029574171290844915,
+                0.00027313998684201846,
+                0.00024589630745773343,
+                0.00022826801268680956,
+                0.00010259189773293849
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.024377039387777695,
+              "skirt_relative_l1": 0.3913998851124891,
+              "total_gas_error_m2": -5.551115123125783e-17,
+              "skirt_gas_error_m2": -0.00015879161930245408,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.1885262940265644,
+                0.001975311184302475,
+                0.00191203365809326,
+                0.0007846326957385459,
+                0.0005190989706285583,
+                0.0005101807280576147,
+                0.00029655924090906505,
+                0.00029512017402940174,
+                0.00022843143120498437,
+                0.0002263091172202037,
+                0.00011022827619135496
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 64,
+            "unsplit": true,
+            "courant": 0.25,
+            "steps_per_leg": 64,
+            "reconstruction": "elvira",
+            "outbound": {
+              "global_relative_l1": 0.01383142275126318,
+              "skirt_relative_l1": 0.3642931098332135,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -9.990521861056277e-05,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19096416395345273,
+                0.001980932152218828,
+                0.001915819367371347,
+                0.0003982095574625365,
+                0.00030523651323967707
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.018909773748582,
+              "skirt_relative_l1": 0.424612386491546,
+              "total_gas_error_m2": -2.7755575615628914e-17,
+              "skirt_gas_error_m2": -0.00013096199532153067,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.18956843182708383,
+                0.0019775833668990188,
+                0.0019078168037975612,
+                0.0008511441801627365,
+                0.0004960447081765774,
+                0.00039708539889152976,
+                0.00031621219640582044
+              ]
+            }
+          }
+        ]
+      },
+      "MooNMD": {
+        "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_MooNMD.csv",
+        "runs": [
+          {
+            "cells_per_diameter": 16,
+            "unsplit": true,
+            "courant": 0.25,
+            "steps_per_leg": 16,
+            "reconstruction": "youngs",
+            "outbound": {
+              "global_relative_l1": 0.04677644322787488,
+              "skirt_relative_l1": 1.3015517837852975,
+              "total_gas_error_m2": -2.7755575615628914e-17,
+              "skirt_gas_error_m2": -0.00023370853689113702,
+              "peak_gas_fraction_below_cut": 0.6338011579753391,
+              "gas_loop_areas_m2": [
+                0.19226524658305166,
+                0.00017010814485430686,
+                0.00016275140659358117
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.04260362085777044,
+              "skirt_relative_l1": 1.0428944105623144,
+              "total_gas_error_m2": -2.7755575615628914e-17,
+              "skirt_gas_error_m2": 7.816565474256512e-05,
+              "peak_gas_fraction_below_cut": 0.6398916746852248,
+              "gas_loop_areas_m2": [
+                0.19265893140514523,
+                0.00021473956095265166,
+                0.0001771944261903716
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 16,
+            "unsplit": true,
+            "courant": 0.25,
+            "steps_per_leg": 16,
+            "reconstruction": "elvira",
+            "outbound": {
+              "global_relative_l1": 0.045640718430043074,
+              "skirt_relative_l1": 1.2123634978320932,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -0.0002692199788515738,
+              "peak_gas_fraction_below_cut": 0.5838022665510221,
+              "gas_loop_areas_m2": [
+                0.19225774517695915,
+                0.0001542531673354371,
+                4.2083116208156914e-07
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.04284496525434502,
+              "skirt_relative_l1": 1.0623660758933542,
+              "total_gas_error_m2": -2.7755575615628914e-17,
+              "skirt_gas_error_m2": 0.00021075283743318685,
+              "peak_gas_fraction_below_cut": 0.587756445474176,
+              "gas_loop_areas_m2": [
+                0.19242351562591264,
+                0.00013155996637115056,
+                2.0698769137898744e-05
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 32,
+            "unsplit": true,
+            "courant": 0.25,
+            "steps_per_leg": 32,
+            "reconstruction": "youngs",
+            "outbound": {
+              "global_relative_l1": 0.03218917840412864,
+              "skirt_relative_l1": 1.1196499787536727,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -2.1861360448776485e-05,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19304505309843023,
+                0.0007649285992272387,
+                0.0007453486181295379,
+                9.329871717108595e-05,
+                9.302838009387242e-05,
+                8.421247326610548e-05,
+                6.108421616894788e-06
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.030250075415183472,
+              "skirt_relative_l1": 0.9874150420351737,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -2.1354014384387682e-05,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19300770122227195,
+                0.0008032005414208183,
+                0.0007271247175458182,
+                0.00013265263431565082,
+                0.00010783324924023759,
+                9.432370967261223e-05,
+                7.736852757098058e-05,
+                2.0543678856508543e-05
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 32,
+            "unsplit": true,
+            "courant": 0.25,
+            "steps_per_leg": 32,
+            "reconstruction": "elvira",
+            "outbound": {
+              "global_relative_l1": 0.03189216702131515,
+              "skirt_relative_l1": 1.115358610523562,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -0.0001892195292485955,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19303891796054273,
+                0.0008001303987119314,
+                0.0007998608975760613,
+                0.0001745302816668843,
+                0.00011063507353652129,
+                4.0495742912696675e-06
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.0312225515574131,
+              "skirt_relative_l1": 1.0254740447816653,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -0.00018405685112972804,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19297235057089424,
+                0.0008402445796195448,
+                0.0007663375528062578,
+                0.00012949081121295283,
+                0.0001073090243071574,
+                6.324613017742983e-05,
+                2.677003763695724e-05,
+                2.6832078332066328e-06
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 64,
+            "unsplit": true,
+            "courant": 0.25,
+            "steps_per_leg": 64,
+            "reconstruction": "youngs",
+            "outbound": {
+              "global_relative_l1": 0.020218454859158776,
+              "skirt_relative_l1": 0.6399558094907732,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -4.926176341119807e-05,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.1929416852210366,
+                0.0009465123850625244,
+                0.0009122847775461244,
+                0.00026628825486030863,
+                0.00025231972709168307,
+                0.0001552015883032716,
+                0.0001479944659859738,
+                0.00012146347921923898,
+                0.00011649041102123109,
+                9.774175861732568e-05,
+                7.66844710149478e-05,
+                5.0744222425714403e-05
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.02054680497511329,
+              "skirt_relative_l1": 0.7049375500574063,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -4.926176341119807e-05,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19294192576273517,
+                0.000983945278946649,
+                0.0009293882118292644,
+                0.0002656722786354861,
+                0.0002524335904734217,
+                0.00014790136984794706,
+                0.0001473395508055084,
+                0.0001317404846877086,
+                0.00010386982848541417,
+                9.999266246845858e-05,
+                7.484481132982521e-05,
+                5.062205011815529e-05
+              ]
+            }
+          },
+          {
+            "cells_per_diameter": 64,
+            "unsplit": true,
+            "courant": 0.25,
+            "steps_per_leg": 64,
+            "reconstruction": "elvira",
+            "outbound": {
+              "global_relative_l1": 0.018673370120224575,
+              "skirt_relative_l1": 0.6109346500114703,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -4.597843847005791e-05,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19285799403379222,
+                0.0009301468215878019,
+                0.0009037727212861904,
+                0.0002727545799758765,
+                0.00025365696223360323,
+                0.00016365683415726752,
+                0.0001631453950060093,
+                0.00012987310145146333,
+                0.00011680983443970338,
+                0.00010200873879625707,
+                7.999376547986395e-05,
+                5.868958899820556e-05
+              ]
+            },
+            "returned": {
+              "global_relative_l1": 0.021074905191707845,
+              "skirt_relative_l1": 0.7073668248948053,
+              "total_gas_error_m2": 2.7755575615628914e-17,
+              "skirt_gas_error_m2": -5.690400634901071e-05,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19285593223122355,
+                0.0009639995246377366,
+                0.0009251923990662226,
+                0.00029345468371427596,
+                0.00028219577083977087,
+                0.0001756702823421867,
+                0.00016433092197742452,
+                0.00011969312747916123,
+                0.00011535110105210646,
+                0.00011114771950873457,
+                6.95059621285501e-05,
+                5.237213319301534e-05
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "shear": {
+    "source_commit": "64c7b50c02772aabb52e69d32b3b1f5e7d756979",
+    "command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_hysing_fragment_shear.py /path/to/lethe",
+    "result": {
+      "TP2D": {
+        "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_TP2D.csv",
+        "runs": [
+          {
+            "cells_per_diameter": 16,
+            "strain": 1.5,
+            "steps_per_leg": 59,
+            "reconstruction": "youngs",
+            "stretched": {
+              "global_relative_l1": 0.028237602558267263,
+              "skirt_relative_l1": 0.09534596096300463,
+              "total_gas_error_m2": 5.551115123125783e-17,
+              "skirt_gas_error_m2": 3.386334971615043e-05,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19382708387305314,
+                0.0003662746363771222,
+                0.00028520694780366154
+              ],
+              "exact_skirt_m2": 0.029684819510772807
+            },
+            "returned": {
+              "global_relative_l1": 0.014954684450834876,
+              "skirt_relative_l1": 0.06510696645073719,
+              "total_gas_error_m2": -2.7755575615628914e-17,
+              "skirt_gas_error_m2": 1.3010426069826053e-18,
+              "peak_gas_fraction_below_cut": 0.8034521135322222,
+              "gas_loop_areas_m2": [
+                0.19380677737027519,
+                0.0003359270691887575,
+                0.0002881660479667969
+              ],
+              "exact_skirt_m2": 0.002086372099999999
+            }
+          },
+          {
+            "cells_per_diameter": 16,
+            "strain": 1.5,
+            "steps_per_leg": 59,
+            "reconstruction": "elvira",
+            "stretched": {
+              "global_relative_l1": 0.03434799292545631,
+              "skirt_relative_l1": 0.1150382930237116,
+              "total_gas_error_m2": 2.7755575615628914e-17,
+              "skirt_gas_error_m2": 4.460252687579422e-05,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19379771846254812,
+                0.0002743805342029107,
+                4.707398317710221e-06
+              ],
+              "exact_skirt_m2": 0.029684819510772807
+            },
+            "returned": {
+              "global_relative_l1": 0.016247104270569638,
+              "skirt_relative_l1": 0.1527279109356094,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": 0.0,
+              "peak_gas_fraction_below_cut": 0.7717202646321536,
+              "gas_loop_areas_m2": [
+                0.19385882946880084,
+                0.0002997802038890087,
+                0.0002462886841319238
+              ],
+              "exact_skirt_m2": 0.002086372099999999
+            }
+          },
+          {
+            "cells_per_diameter": 32,
+            "strain": 1.5,
+            "steps_per_leg": 119,
+            "reconstruction": "youngs",
+            "stretched": {
+              "global_relative_l1": 0.008250812315903798,
+              "skirt_relative_l1": 0.031229527416640833,
+              "total_gas_error_m2": 2.7755575615628914e-17,
+              "skirt_gas_error_m2": 2.936173891521232e-07,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19454476170207613,
+                0.0008475515735789729,
+                0.0007830330448627074
+              ],
+              "exact_skirt_m2": 0.029684819510772804
+            },
+            "returned": {
+              "global_relative_l1": 0.006120891317556057,
+              "skirt_relative_l1": 0.33333163770312185,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": 0.0,
+              "peak_gas_fraction_below_cut": 0.9919894220787163,
+              "gas_loop_areas_m2": [
+                0.19454917819562212,
+                0.0008503279463176901,
+                0.0008449768635171509
+              ],
+              "exact_skirt_m2": 0.0020863721
+            }
+          },
+          {
+            "cells_per_diameter": 32,
+            "strain": 1.5,
+            "steps_per_leg": 119,
+            "reconstruction": "elvira",
+            "stretched": {
+              "global_relative_l1": 0.008122792500702806,
+              "skirt_relative_l1": 0.024987320728119974,
+              "total_gas_error_m2": 2.7755575615628914e-17,
+              "skirt_gas_error_m2": -3.3144384005770466e-07,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.1945471999952204,
+                0.0008191482489403315,
+                0.000815802305204362
+              ],
+              "exact_skirt_m2": 0.029684819510772804
+            },
+            "returned": {
+              "global_relative_l1": 0.006097825913899068,
+              "skirt_relative_l1": 0.3748671259879225,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": 0.0,
+              "peak_gas_fraction_below_cut": 0.9723523313674249,
+              "gas_loop_areas_m2": [
+                0.19453433360950712,
+                0.0008262563176523992,
+                0.0008165600317129641
+              ],
+              "exact_skirt_m2": 0.0020863721
+            }
+          },
+          {
+            "cells_per_diameter": 64,
+            "strain": 1.5,
+            "steps_per_leg": 239,
+            "reconstruction": "youngs",
+            "stretched": {
+              "global_relative_l1": 0.0025020385880474305,
+              "skirt_relative_l1": 0.009660113173244604,
+              "total_gas_error_m2": 2.7755575615628914e-17,
+              "skirt_gas_error_m2": 1.4572951115288113e-07,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.1945640628342673,
+                0.0009857191214221266,
+                0.0009700972004348524
+              ],
+              "exact_skirt_m2": 0.0296848195107728
+            },
+            "returned": {
+              "global_relative_l1": 0.001971897421163531,
+              "skirt_relative_l1": 0.07719982054568088,
+              "total_gas_error_m2": 2.7755575615628914e-17,
+              "skirt_gas_error_m2": 0.0,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19471401369851193,
+                0.0009861009094738324,
+                0.0009771737305197216
+              ],
+              "exact_skirt_m2": 0.002086372100000001
+            }
+          },
+          {
+            "cells_per_diameter": 64,
+            "strain": 1.5,
+            "steps_per_leg": 239,
+            "reconstruction": "elvira",
+            "stretched": {
+              "global_relative_l1": 0.0023874268343031233,
+              "skirt_relative_l1": 0.008185421160522113,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -5.373871540814701e-08,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19456583813141748,
+                0.0009877002543675025,
+                0.0009767006337943196
+              ],
+              "exact_skirt_m2": 0.0296848195107728
+            },
+            "returned": {
+              "global_relative_l1": 0.0017302581800340063,
+              "skirt_relative_l1": 0.06514472779417482,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": 0.0,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19471276458651765,
+                0.0009871230547697629,
+                0.0009774614220862724
+              ],
+              "exact_skirt_m2": 0.002086372100000001
+            }
+          }
+        ]
+      },
+      "FreeLIFE": {
+        "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_FreeLIFE.csv",
+        "runs": [
+          {
+            "cells_per_diameter": 16,
+            "strain": 1.5,
+            "steps_per_leg": 59,
+            "reconstruction": "youngs",
+            "stretched": {
+              "global_relative_l1": 0.07108505700932387,
+              "skirt_relative_l1": 0.23512537146557305,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": 3.121752600886846e-05,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.18840077463392468,
+                0.0013871248653834014,
+                0.0011649995590735408,
+                0.0005744090330334302,
+                0.0005643370265816819
+              ],
+              "exact_skirt_m2": 0.0310419567804839
+            },
+            "returned": {
+              "global_relative_l1": 0.051638715529689246,
+              "skirt_relative_l1": 0.8523987373818818,
+              "total_gas_error_m2": -2.7755575615628914e-17,
+              "skirt_gas_error_m2": -0.00034896807516728717,
+              "peak_gas_fraction_below_cut": 0.7439009933848201,
+              "gas_loop_areas_m2": [
+                0.18788754088357296,
+                0.0015457380437539216,
+                0.0012797488560723456,
+                0.0004447054473252643,
+                0.00042664180580054213
+              ],
+              "exact_skirt_m2": 0.0053107164019604155
+            }
+          },
+          {
+            "cells_per_diameter": 16,
+            "strain": 1.5,
+            "steps_per_leg": 59,
+            "reconstruction": "elvira",
+            "stretched": {
+              "global_relative_l1": 0.06331567973444475,
+              "skirt_relative_l1": 0.18814735807822477,
+              "total_gas_error_m2": 2.7755575615628914e-17,
+              "skirt_gas_error_m2": 4.148783949336696e-05,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.18982175794853617,
+                0.001699976521113893,
+                0.001336257927642647,
+                0.00013472797719252613
+              ],
+              "exact_skirt_m2": 0.0310419567804839
+            },
+            "returned": {
+              "global_relative_l1": 0.05278581988938766,
+              "skirt_relative_l1": 0.8779599873533064,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -0.00044072482520025186,
+              "peak_gas_fraction_below_cut": 0.8763682284943526,
+              "gas_loop_areas_m2": [
+                0.18918831035887784,
+                0.0014697241189817927,
+                0.0014407339796510825,
+                0.00024896017068619077
+              ],
+              "exact_skirt_m2": 0.0053107164019604155
+            }
+          },
+          {
+            "cells_per_diameter": 32,
+            "strain": 1.5,
+            "steps_per_leg": 119,
+            "reconstruction": "youngs",
+            "stretched": {
+              "global_relative_l1": 0.026816715599133144,
+              "skirt_relative_l1": 0.08128319656044924,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": 4.195732429306681e-06,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.18833564729177965,
+                0.001822545119110318,
+                0.001687366069922652,
+                0.00064840705672407,
+                0.00047295223602329824,
+                0.00041619655018542334,
+                0.0003725836979262272,
+                0.0002854069668235066,
+                0.0001520850662387922
+              ],
+              "exact_skirt_m2": 0.0310419567804839
+            },
+            "returned": {
+              "global_relative_l1": 0.02490026551323446,
+              "skirt_relative_l1": 0.527351627773219,
+              "total_gas_error_m2": -2.7755575615628914e-17,
+              "skirt_gas_error_m2": -0.00015506550517033375,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.1881911016039819,
+                0.0017870654033265564,
+                0.0016642402904738698,
+                0.0006458629201802524,
+                0.0004609864017713311,
+                0.0003684955574825347,
+                0.0003620188745464286,
+                0.0002661867737943573,
+                0.00013814598301215914
+              ],
+              "exact_skirt_m2": 0.005310716401960415
+            }
+          },
+          {
+            "cells_per_diameter": 32,
+            "strain": 1.5,
+            "steps_per_leg": 119,
+            "reconstruction": "elvira",
+            "stretched": {
+              "global_relative_l1": 0.02899503470992092,
+              "skirt_relative_l1": 0.08439311270182415,
+              "total_gas_error_m2": 5.551115123125783e-17,
+              "skirt_gas_error_m2": 5.371980754294292e-06,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.1881703207610066,
+                0.0018604831944160816,
+                0.0016836474331721717,
+                0.0012433606235241006,
+                0.0011397815637021348,
+                0.00015472019711268382,
+                0.0001135534276296775
+              ],
+              "exact_skirt_m2": 0.0310419567804839
+            },
+            "returned": {
+              "global_relative_l1": 0.02412512523201913,
+              "skirt_relative_l1": 0.4612846519557489,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -0.0003665139512920657,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.18800548367033088,
+                0.0018629267065643062,
+                0.0017261138737430994,
+                0.001198958685167456,
+                0.001124502069935535,
+                0.0001196172898234604,
+                0.00011103834146787965
+              ],
+              "exact_skirt_m2": 0.005310716401960415
+            }
+          },
+          {
+            "cells_per_diameter": 64,
+            "strain": 1.5,
+            "steps_per_leg": 239,
+            "reconstruction": "youngs",
+            "stretched": {
+              "global_relative_l1": 0.012603269621074213,
+              "skirt_relative_l1": 0.03891927805412791,
+              "total_gas_error_m2": 5.551115123125783e-17,
+              "skirt_gas_error_m2": 6.247878807964791e-07,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.1897201097563368,
+                0.001981092770854659,
+                0.0019158609020804296,
+                0.0009098275073751172,
+                0.00039441742073620465,
+                0.00032374115980896576,
+                0.00028709908903233237
+              ],
+              "exact_skirt_m2": 0.031041956780483902
+            },
+            "returned": {
+              "global_relative_l1": 0.012267774507213827,
+              "skirt_relative_l1": 0.27384447726109945,
+              "total_gas_error_m2": -2.7755575615628914e-17,
+              "skirt_gas_error_m2": -3.845406219769344e-06,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.18922991858664595,
+                0.0019790363941250954,
+                0.0019262476951213778,
+                0.0009177127426845642,
+                0.00041810961584369256,
+                0.0003957190098632209,
+                0.00034822697331715174,
+                0.0003019350822841059
+              ],
+              "exact_skirt_m2": 0.005310716401960415
+            }
+          },
+          {
+            "cells_per_diameter": 64,
+            "strain": 1.5,
+            "steps_per_leg": 239,
+            "reconstruction": "elvira",
+            "stretched": {
+              "global_relative_l1": 0.012339161658823187,
+              "skirt_relative_l1": 0.039911159899889206,
+              "total_gas_error_m2": 5.551115123125783e-17,
+              "skirt_gas_error_m2": 1.214654535126869e-06,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.1906441951293658,
+                0.0019780388429879144,
+                0.001878967134143341,
+                0.0003984216591864992,
+                0.00035851977420375825,
+                0.0003243478950775782
+              ],
+              "exact_skirt_m2": 0.031041956780483902
+            },
+            "returned": {
+              "global_relative_l1": 0.011427751504744472,
+              "skirt_relative_l1": 0.2579483110495825,
+              "total_gas_error_m2": -5.551115123125783e-17,
+              "skirt_gas_error_m2": 3.2283465649790566e-06,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19059091430979436,
+                0.001985596540076715,
+                0.0018967129313661162,
+                0.00040415300488519157,
+                0.00036498711446855,
+                0.0003268240594716601
+              ],
+              "exact_skirt_m2": 0.005310716401960415
+            }
+          }
+        ]
+      },
+      "MooNMD": {
+        "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_MooNMD.csv",
+        "runs": [
+          {
+            "cells_per_diameter": 16,
+            "strain": 1.5,
+            "steps_per_leg": 59,
+            "reconstruction": "youngs",
+            "stretched": {
+              "global_relative_l1": 0.04267490361179171,
+              "skirt_relative_l1": 0.11128717973463685,
+              "total_gas_error_m2": -2.7755575615628914e-17,
+              "skirt_gas_error_m2": 2.5406387956238702e-05,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19294198022161524,
+                0.0009310146387345514,
+                0.0007518443429882209
+              ],
+              "exact_skirt_m2": 0.030208429093978983
+            },
+            "returned": {
+              "global_relative_l1": 0.037497676890740045,
+              "skirt_relative_l1": 1.1060558466100527,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": 0.0006903770551497006,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19240108963978297,
+                0.0007923312678971849,
+                0.0007006028693213934
+              ],
+              "exact_skirt_m2": 0.002734874801781507
+            }
+          },
+          {
+            "cells_per_diameter": 16,
+            "strain": 1.5,
+            "steps_per_leg": 59,
+            "reconstruction": "elvira",
+            "stretched": {
+              "global_relative_l1": 0.03998215322093916,
+              "skirt_relative_l1": 0.09830072276754502,
+              "total_gas_error_m2": -2.7755575615628914e-17,
+              "skirt_gas_error_m2": 3.665939949373115e-05,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19275238212403245,
+                0.0008907433627676413,
+                0.0006582568936194424
+              ],
+              "exact_skirt_m2": 0.030208429093978983
+            },
+            "returned": {
+              "global_relative_l1": 0.03386389647892542,
+              "skirt_relative_l1": 1.190104348566442,
+              "total_gas_error_m2": 2.7755575615628914e-17,
+              "skirt_gas_error_m2": 0.0006903770551497002,
+              "peak_gas_fraction_below_cut": 0.9574349511697675,
+              "gas_loop_areas_m2": [
+                0.19232455728507736,
+                0.0007873749507199008,
+                0.0007079474941529269
+              ],
+              "exact_skirt_m2": 0.002734874801781507
+            }
+          },
+          {
+            "cells_per_diameter": 32,
+            "strain": 1.5,
+            "steps_per_leg": 119,
+            "reconstruction": "youngs",
+            "stretched": {
+              "global_relative_l1": 0.025689922072050925,
+              "skirt_relative_l1": 0.06769391371592741,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": 2.7852379553411355e-07,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.1933642951474539,
+                0.0010357237648086202,
+                0.0008309382088635256,
+                0.00015295851801435642,
+                0.00011922632804142361,
+                3.413064724091387e-05
+              ],
+              "exact_skirt_m2": 0.030208429093978983
+            },
+            "returned": {
+              "global_relative_l1": 0.024973238427564198,
+              "skirt_relative_l1": 0.8635001567218813,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -3.5073170794936836e-05,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19323899780112708,
+                0.000984545397659365,
+                0.0008321091916007638,
+                0.00015899410572006706,
+                0.00014345374577261517,
+                0.00011458094127716329
+              ],
+              "exact_skirt_m2": 0.002734874801781506
+            }
+          },
+          {
+            "cells_per_diameter": 32,
+            "strain": 1.5,
+            "steps_per_leg": 119,
+            "reconstruction": "elvira",
+            "stretched": {
+              "global_relative_l1": 0.025443000163306917,
+              "skirt_relative_l1": 0.06139556233237976,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": 9.456668447274663e-08,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.1933837748097602,
+                0.0009122363841347144,
+                0.0008647405766356857,
+                0.0002738381212209996,
+                8.339097947457415e-05,
+                7.645428954153851e-05
+              ],
+              "exact_skirt_m2": 0.030208429093978983
+            },
+            "returned": {
+              "global_relative_l1": 0.02282460277264826,
+              "skirt_relative_l1": 0.7679175825597029,
+              "total_gas_error_m2": -2.7755575615628914e-17,
+              "skirt_gas_error_m2": -0.00021586105685140978,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19328208896228105,
+                0.0008954727078111386,
+                0.000838255006087087,
+                0.00024318025192409726,
+                8.320066708093852e-05
+              ],
+              "exact_skirt_m2": 0.002734874801781506
+            }
+          },
+          {
+            "cells_per_diameter": 64,
+            "strain": 1.5,
+            "steps_per_leg": 239,
+            "reconstruction": "youngs",
+            "stretched": {
+              "global_relative_l1": 0.01165193212827124,
+              "skirt_relative_l1": 0.029312804590514788,
+              "total_gas_error_m2": -2.7755575615628914e-17,
+              "skirt_gas_error_m2": 2.8127946430367423e-08,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19282021731071097,
+                0.0009103797119805214,
+                0.0008763093440908379,
+                0.00028883238048730214,
+                0.00025703713605886155,
+                0.00022013094180638458,
+                0.00013481211398468508,
+                0.00013063084344342905,
+                0.00012699702705532183,
+                8.891372098506072e-05,
+                7.950779194581154e-05,
+                7.623649338629916e-05,
+                6.954151841511099e-05
+              ],
+              "exact_skirt_m2": 0.030208429093978983
+            },
+            "returned": {
+              "global_relative_l1": 0.011684529258861435,
+              "skirt_relative_l1": 0.491281429289102,
+              "total_gas_error_m2": 0.0,
+              "skirt_gas_error_m2": -8.873077541084792e-05,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.1929301948810025,
+                0.0009026508456388077,
+                0.0008912211715399684,
+                0.0002885357719545999,
+                0.0002375745918097258,
+                0.00022273647784143845,
+                0.00013674445007477392,
+                0.00012273817332262177,
+                0.00011365115344294573,
+                9.568053727691524e-05,
+                8.818398691084521e-05,
+                8.382584138135858e-05,
+                7.547551155359308e-05
+              ],
+              "exact_skirt_m2": 0.0027348748017815058
+            }
+          },
+          {
+            "cells_per_diameter": 64,
+            "strain": 1.5,
+            "steps_per_leg": 239,
+            "reconstruction": "elvira",
+            "stretched": {
+              "global_relative_l1": 0.010980245472593807,
+              "skirt_relative_l1": 0.02869888895420713,
+              "total_gas_error_m2": -5.551115123125783e-17,
+              "skirt_gas_error_m2": 2.7669788262713046e-08,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19353973012420056,
+                0.0008671667586655808,
+                0.0008568387422375547,
+                0.00040359468572059734,
+                0.00023522867008295308,
+                0.0001564560867790859,
+                0.0001332462967986013
+              ],
+              "exact_skirt_m2": 0.030208429093978983
+            },
+            "returned": {
+              "global_relative_l1": 0.011029092133231217,
+              "skirt_relative_l1": 0.5111406087771079,
+              "total_gas_error_m2": 2.7755575615628914e-17,
+              "skirt_gas_error_m2": -6.576526290823399e-05,
+              "peak_gas_fraction_below_cut": 1.0,
+              "gas_loop_areas_m2": [
+                0.19367348375070748,
+                0.000879878018702704,
+                0.0008564404304304164,
+                0.0004181131707430847,
+                0.00033599840410358567,
+                0.00024347835185443712
+              ],
+              "exact_skirt_m2": 0.0027348748017815058
+            }
+          }
+        ]
+      }
+    }
+  }
+}

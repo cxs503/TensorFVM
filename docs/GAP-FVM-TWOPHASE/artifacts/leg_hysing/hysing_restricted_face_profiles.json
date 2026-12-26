@@ -1,0 +1,212 @@
+{
+  "time_s": 3.0,
+  "cells_per_diameter": 64,
+  "report_sha256": "044d0092408b70e9509671e8740b469d15a4609fed5bfaa4f25d45c84ef8f6d5",
+  "trajectory_steps": 322,
+  "profiles_by_transport": {
+    "plic_donor": [
+      {
+        "stride": 2,
+        "fine_divisions_per_diameter": 64.0,
+        "coarse_divisions_per_diameter": 32.0,
+        "mixed_face_count": 533,
+        "max_input_divergence_s_inv": 3.1540992040390847e-10,
+        "max_speed_correction_m_s": 1.7223444892522366e-12,
+        "profiles": {
+          "mean": {
+            "all_rms_m_s": 0.00621458196168524,
+            "interface_rms_m_s": 0.024051089393584357
+          },
+          "limited": {
+            "all_rms_m_s": 0.00311197895036558,
+            "interface_rms_m_s": 0.016865295773283395
+          },
+          "bicubic": {
+            "all_rms_m_s": 0.002869687810132244,
+            "interface_rms_m_s": 0.015658943906378557
+          }
+        }
+      },
+      {
+        "stride": 4,
+        "fine_divisions_per_diameter": 64.0,
+        "coarse_divisions_per_diameter": 16.0,
+        "mixed_face_count": 273,
+        "max_input_divergence_s_inv": 7.792078093871169e-11,
+        "max_speed_correction_m_s": 9.064970996064403e-13,
+        "profiles": {
+          "mean": {
+            "all_rms_m_s": 0.011168718891877545,
+            "interface_rms_m_s": 0.03453146958534372
+          },
+          "limited": {
+            "all_rms_m_s": 0.004918766622441564,
+            "interface_rms_m_s": 0.01875809796342269
+          },
+          "bicubic": {
+            "all_rms_m_s": 0.004346207943626007,
+            "interface_rms_m_s": 0.016605910109524443
+          }
+        }
+      },
+      {
+        "stride": 8,
+        "fine_divisions_per_diameter": 64.0,
+        "coarse_divisions_per_diameter": 8.0,
+        "mixed_face_count": 139,
+        "max_input_divergence_s_inv": 1.3457679415296298e-11,
+        "max_speed_correction_m_s": 3.6158576133260567e-13,
+        "profiles": {
+          "mean": {
+            "all_rms_m_s": 0.016598251125312928,
+            "interface_rms_m_s": 0.03661451034082939
+          },
+          "limited": {
+            "all_rms_m_s": 0.005427916957965888,
+            "interface_rms_m_s": 0.013302140322279063
+          },
+          "bicubic": {
+            "all_rms_m_s": 0.005659425554785529,
+            "interface_rms_m_s": 0.014511351288025914
+          }
+        }
+      }
+    ],
+    "moments": [
+      {
+        "stride": 2,
+        "fine_divisions_per_diameter": 64.0,
+        "coarse_divisions_per_diameter": 32.0,
+        "mixed_face_count": 2225,
+        "max_input_divergence_s_inv": 5.0677684271249746e-11,
+        "max_speed_correction_m_s": 2.7258750812109156e-13,
+        "profiles": {
+          "mean": {
+            "all_rms_m_s": 0.006406058963128186,
+            "interface_rms_m_s": 0.015815211945573403
+          },
+          "limited": {
+            "all_rms_m_s": 0.0024363831377603607,
+            "interface_rms_m_s": 0.00662342878518455
+          },
+          "bicubic": {
+            "all_rms_m_s": 0.0023310585191749665,
+            "interface_rms_m_s": 0.006318991117913151
+          }
+        }
+      },
+      {
+        "stride": 4,
+        "fine_divisions_per_diameter": 64.0,
+        "coarse_divisions_per_diameter": 16.0,
+        "mixed_face_count": 683,
+        "max_input_divergence_s_inv": 1.2639223001542632e-11,
+        "max_speed_correction_m_s": 1.5987211554602254e-13,
+        "profiles": {
+          "mean": {
+            "all_rms_m_s": 0.013233810774661538,
+            "interface_rms_m_s": 0.031096594017368546
+          },
+          "limited": {
+            "all_rms_m_s": 0.006691427356264439,
+            "interface_rms_m_s": 0.016541091654744353
+          },
+          "bicubic": {
+            "all_rms_m_s": 0.006041758118481903,
+            "interface_rms_m_s": 0.014879459367022183
+          }
+        }
+      },
+      {
+        "stride": 8,
+        "fine_divisions_per_diameter": 64.0,
+        "coarse_divisions_per_diameter": 8.0,
+        "mixed_face_count": 234,
+        "max_input_divergence_s_inv": 3.764544231898981e-12,
+        "max_speed_correction_m_s": 1.0026701691145945e-13,
+        "profiles": {
+          "mean": {
+            "all_rms_m_s": 0.01903931059919164,
+            "interface_rms_m_s": 0.03833910071362008
+          },
+          "limited": {
+            "all_rms_m_s": 0.007865392789354813,
+            "interface_rms_m_s": 0.016592846902642094
+          },
+          "bicubic": {
+            "all_rms_m_s": 0.007763419508071054,
+            "interface_rms_m_s": 0.015996768454625946
+          }
+        }
+      }
+    ],
+    "reconstructed_moments": [
+      {
+        "stride": 2,
+        "fine_divisions_per_diameter": 64.0,
+        "coarse_divisions_per_diameter": 32.0,
+        "mixed_face_count": 524,
+        "max_input_divergence_s_inv": 1.3393020026342128e-10,
+        "max_speed_correction_m_s": 6.75626221635639e-13,
+        "profiles": {
+          "mean": {
+            "all_rms_m_s": 0.006122020270722499,
+            "interface_rms_m_s": 0.02340957023763681
+          },
+          "limited": {
+            "all_rms_m_s": 0.0028979725654079778,
+            "interface_rms_m_s": 0.015733399442705073
+          },
+          "bicubic": {
+            "all_rms_m_s": 0.0026521798809852077,
+            "interface_rms_m_s": 0.014530237129374688
+          }
+        }
+      },
+      {
+        "stride": 4,
+        "fine_divisions_per_diameter": 64.0,
+        "coarse_divisions_per_diameter": 16.0,
+        "mixed_face_count": 279,
+        "max_input_divergence_s_inv": 2.7048585593547614e-11,
+        "max_speed_correction_m_s": 2.7122748491592574e-13,
+        "profiles": {
+          "mean": {
+            "all_rms_m_s": 0.011101042554774046,
+            "interface_rms_m_s": 0.03387649807839107
+          },
+          "limited": {
+            "all_rms_m_s": 0.004803384165297858,
+            "interface_rms_m_s": 0.01807975252178896
+          },
+          "bicubic": {
+            "all_rms_m_s": 0.004237020816516199,
+            "interface_rms_m_s": 0.015985006412582353
+          }
+        }
+      },
+      {
+        "stride": 8,
+        "fine_divisions_per_diameter": 64.0,
+        "coarse_divisions_per_diameter": 8.0,
+        "mixed_face_count": 145,
+        "max_input_divergence_s_inv": 6.713740674513247e-12,
+        "max_speed_correction_m_s": 1.711686348215835e-13,
+        "profiles": {
+          "mean": {
+            "all_rms_m_s": 0.016566609219709073,
+            "interface_rms_m_s": 0.03626705686977588
+          },
+          "limited": {
+            "all_rms_m_s": 0.0053358049471428646,
+            "interface_rms_m_s": 0.012726050789294317
+          },
+          "bicubic": {
+            "all_rms_m_s": 0.005580382813345065,
+            "interface_rms_m_s": 0.013990953664120304
+          }
+        }
+      }
+    ]
+  }
+}

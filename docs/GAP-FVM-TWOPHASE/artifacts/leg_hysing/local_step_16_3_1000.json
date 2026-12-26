@@ -1,0 +1,43 @@
+{
+  "cells_per_diameter": 16,
+  "density_unit_kg_m3": 1000.0,
+  "time_s": 3.0,
+  "steps": 3118,
+  "maximum_local_defect": {
+    "momentum_increment_m_s": {
+      "abs_error": 1.8721135752741702e-13,
+      "time_s": 2.6421442822959267,
+      "step": 2743
+    },
+    "predictor_m_s": {
+      "abs_error": 1.8721135752741702e-13,
+      "time_s": 2.6421442822959267,
+      "step": 2743
+    },
+    "pressure_correction_Pa": {
+      "abs_error": 1.1303389224615046e-08,
+      "time_s": 1.466426712589804,
+      "step": 1475
+    },
+    "alpha": {
+      "abs_error": 0.0,
+      "time_s": 0.0011740510652407676,
+      "step": 1
+    },
+    "velocity_m_s": {
+      "abs_error": 4.690942079221827e-12,
+      "time_s": 1.466426712589804,
+      "step": 1475
+    },
+    "pressure_Pa": {
+      "abs_error": 1.1303313840471674e-08,
+      "time_s": 1.466426712589804,
+      "step": 1475
+    },
+    "face_density_kg_m3": {
+      "abs_error": 5.684341886080801e-13,
+      "time_s": 0.42161115267463173,
+      "step": 408
+    }
+  }
+}

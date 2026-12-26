@@ -1,0 +1,18 @@
+{
+  "source_commit": "b1d5957a9395c12ff479e411ec9cd5fe915a3521",
+  "command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q -rs tests/test_robin_conduction.py tests/test_harmonic_conduction.py tests/test_transient_conduction.py tests/test_cht_conjugate_anchors.py -o junit_family=legacy --junitxml=/tmp/fvm-lowfreq-traces.xml",
+  "passed": 187,
+  "skipped": [
+    "test_cylinder_conduction_limit_is_exact",
+    "test_cylinder_drag_and_nusselt_re40"
+  ],
+  "reference": "Steady and first-order coefficients from the continuum two-layer transfer matrix and its Frechet derivative at s=i*omega=0. Equal layer lengths 0.5 m, conductivities 2 and 0.5 W/(m K), capacities 3 and 1.5 J/(m\u00b3 K), areal contact resistance 0.375 m\u00b2 K/W. Errors are maxima over both contact sides in K and K s respectively.",
+  "measurements": {
+    "steady_max_abs_error_n16": 1.831026719408895e-15,
+    "first_max_abs_error_n16": 0.0003983110064446355,
+    "steady_max_abs_error_n32": 1.8452761694870047e-15,
+    "first_max_abs_error_n32": 9.957775161070275e-05,
+    "steady_max_abs_error_n64": 2.2266061809759457e-14,
+    "first_max_abs_error_n64": 2.489443789548188e-05
+  }
+}

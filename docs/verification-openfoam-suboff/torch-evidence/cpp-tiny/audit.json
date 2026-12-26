@@ -1,0 +1,54 @@
+{
+  "numerically_converged": true,
+  "last_20_max": {
+    "U": 7.58817046437973e-12,
+    "p": 1.54478077099542e-09,
+    "k": 1.07144555016918e-12,
+    "omega": 9.98595955308123e-12,
+    "local": 5.12878243901679e-13,
+    "global": 6.7484094883945e-15
+  },
+  "last_200": {
+    "Cd": {
+      "mean": 0.13970032828628337,
+      "relative_range": 0.0003041581415394252,
+      "drift": 3.08876068663024e-05
+    },
+    "Cp_drag": {
+      "mean": 0.06175297990518765,
+      "relative_range": 0.00045831253344459123,
+      "drift": 5.855412233777037e-05
+    },
+    "Cv_drag": {
+      "mean": 0.07794734838109572,
+      "relative_range": 0.00018476606000614198,
+      "drift": 8.969096365894465e-06
+    }
+  },
+  "step": 300,
+  "cells": 3456,
+  "wall_faces": 192,
+  "grid_sha256": "8139579506950cd8aedefda3f6e735a30e416e95262bab60dc01743dc571f9ab",
+  "reintegrated": {
+    "Cp_drag": 0.06175478881854671,
+    "Cv_drag": 0.07794769520251285,
+    "Cd": 0.13970248402105956
+  },
+  "Re_L": 13218056.809580836,
+  "drag": {
+    "Cd": 0.139702484021059,
+    "Cp_drag": 0.0617547888185467,
+    "Cv_drag": 0.0779476952025128
+  },
+  "volume_weighted_continuity": 5.063161705634384e-13,
+  "max_abs_divergence": 4.608082645507995e-07,
+  "yPlus_range": [
+    19.841630686272865,
+    53.58338178168695
+  ],
+  "physical_validation_passed": false,
+  "passed": true,
+  "status": "complete",
+  "state_sha256": "4e500973fec1ea7c3215be995f783e0e775c793a005dcc2681e04993a8cab158",
+  "history_sha256": "8cc5d35db9cb66ac8c01f80c28632d3e00ee5c08bc1334abe1069187ab5e4339"
+}

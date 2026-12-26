@@ -174,3 +174,13 @@ python -m pytest tests/test_twophase_gap.py -q
 工件：`docs/GAP-FVM-TWOPHASE/artifacts/` = `gap_twophase.json`（判据+数字）+
 `leg_*.json`（逐 leg 记录含 reference 块）+ `fields_*.npz`（场/历史）+
 `GAP-FVM-TWOPHASE.md`（自动渲染）+ `figures/*.png`。
+
+## Hysing 工况二的参考解、单位与复现
+
+从静止圆泡推进至 3 s。以 TP2D、FreeLIFE、MooNMD 的上升速度和轮廓评价物理解，以相同物理工况改用另一套单位检验数值一致性。下列案例各自提供数据、参考量和复现命令。
+
+- [独立参考的速度与裙部轮廓](HYSING-CASE2-CURVATURE-SKIRT-24.md)
+- [8、16、24 格的 SI 与气泡单位对照](HYSING-CASE2-UNITS-24.md)
+- [32 格的单位差与曲率加权](HYSING-CASE2-CURVATURE-WEIGHTS-32.md)
+- [16 格界面重构的分时段试验](HYSING-EARLY-LATE-ELVIRA-RESIDUAL.md)
+- [同一 SI 单位制内的守恒初值扰动](HYSING-BALANCED-PHASE-ULP-8-16.md)

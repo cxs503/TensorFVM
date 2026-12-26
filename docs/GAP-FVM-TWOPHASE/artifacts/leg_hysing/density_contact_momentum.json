@@ -1,0 +1,115 @@
+{
+  "runs": [
+    {
+      "density_ratio": 1.0,
+      "signed_courant": -0.25,
+      "advection_order": 1,
+      "max_volume_fraction_error": 0.0,
+      "native_relative_total_momentum_error": 0.0,
+      "native_max_local_error_over_liquid_momentum": 0.0,
+      "flux_control_max_local_error_over_liquid_momentum": 0.0
+    },
+    {
+      "density_ratio": 1.0,
+      "signed_courant": -0.25,
+      "advection_order": 2,
+      "max_volume_fraction_error": 0.0,
+      "native_relative_total_momentum_error": 0.0,
+      "native_max_local_error_over_liquid_momentum": 0.0,
+      "flux_control_max_local_error_over_liquid_momentum": 0.0
+    },
+    {
+      "density_ratio": 1.0,
+      "signed_courant": 0.25,
+      "advection_order": 1,
+      "max_volume_fraction_error": 0.0,
+      "native_relative_total_momentum_error": 0.0,
+      "native_max_local_error_over_liquid_momentum": 0.0,
+      "flux_control_max_local_error_over_liquid_momentum": 0.0
+    },
+    {
+      "density_ratio": 1.0,
+      "signed_courant": 0.25,
+      "advection_order": 2,
+      "max_volume_fraction_error": 0.0,
+      "native_relative_total_momentum_error": 0.0,
+      "native_max_local_error_over_liquid_momentum": 0.0,
+      "flux_control_max_local_error_over_liquid_momentum": 0.0
+    },
+    {
+      "density_ratio": 10.0,
+      "signed_courant": -0.25,
+      "advection_order": 1,
+      "max_volume_fraction_error": 0.0,
+      "native_relative_total_momentum_error": -0.0421875,
+      "native_max_local_error_over_liquid_momentum": 0.16875,
+      "flux_control_max_local_error_over_liquid_momentum": 0.0
+    },
+    {
+      "density_ratio": 10.0,
+      "signed_courant": -0.25,
+      "advection_order": 2,
+      "max_volume_fraction_error": 0.0,
+      "native_relative_total_momentum_error": -0.0421875,
+      "native_max_local_error_over_liquid_momentum": 0.16875,
+      "flux_control_max_local_error_over_liquid_momentum": 0.0
+    },
+    {
+      "density_ratio": 10.0,
+      "signed_courant": 0.25,
+      "advection_order": 1,
+      "max_volume_fraction_error": 0.0,
+      "native_relative_total_momentum_error": -0.0421875,
+      "native_max_local_error_over_liquid_momentum": 0.16875,
+      "flux_control_max_local_error_over_liquid_momentum": 0.0
+    },
+    {
+      "density_ratio": 10.0,
+      "signed_courant": 0.25,
+      "advection_order": 2,
+      "max_volume_fraction_error": 0.0,
+      "native_relative_total_momentum_error": -0.0421875,
+      "native_max_local_error_over_liquid_momentum": 0.16875,
+      "flux_control_max_local_error_over_liquid_momentum": 0.0
+    },
+    {
+      "density_ratio": 1000.0,
+      "signed_courant": -0.25,
+      "advection_order": 1,
+      "max_volume_fraction_error": 0.0,
+      "native_relative_total_momentum_error": -0.046828125,
+      "native_max_local_error_over_liquid_momentum": 0.1873125,
+      "flux_control_max_local_error_over_liquid_momentum": 0.0
+    },
+    {
+      "density_ratio": 1000.0,
+      "signed_courant": -0.25,
+      "advection_order": 2,
+      "max_volume_fraction_error": 0.0,
+      "native_relative_total_momentum_error": -0.046828125,
+      "native_max_local_error_over_liquid_momentum": 0.1873125,
+      "flux_control_max_local_error_over_liquid_momentum": 0.0
+    },
+    {
+      "density_ratio": 1000.0,
+      "signed_courant": 0.25,
+      "advection_order": 1,
+      "max_volume_fraction_error": 0.0,
+      "native_relative_total_momentum_error": -0.046828125,
+      "native_max_local_error_over_liquid_momentum": 0.1873125,
+      "flux_control_max_local_error_over_liquid_momentum": 0.0
+    },
+    {
+      "density_ratio": 1000.0,
+      "signed_courant": 0.25,
+      "advection_order": 2,
+      "max_volume_fraction_error": 0.0,
+      "native_relative_total_momentum_error": -0.046828125,
+      "native_max_local_error_over_liquid_momentum": 0.1873125,
+      "flux_control_max_local_error_over_liquid_momentum": 0.0
+    }
+  ],
+  "source_commit": "658cc236",
+  "command": "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_density_contact.py",
+  "scope": "One isolated inviscid transverse advection step with a prescribed uniform normal speed. The independent flux control uses donor velocity times geometric phase mass flux. Results sample the advective operator without pressure projection, capillarity, viscosity or walls."
+}

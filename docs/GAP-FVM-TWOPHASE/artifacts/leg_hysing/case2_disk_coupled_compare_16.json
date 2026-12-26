@@ -1,0 +1,70 @@
+{
+  "reference_sha256": {
+    "TP2D": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "FreeLIFE": {
+      "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+      "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+    },
+    "MooNMD": {
+      "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+      "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+    }
+  },
+  "runs": {
+    "planar": {
+      "steps": 3021,
+      "score": {
+        "cells": 16,
+        "model": "rt0_capillary",
+        "speed_mm_s": {
+          "pooled_rms": 5.026833225449267,
+          "reference_rms_floor": 2.2408506571284508,
+          "solver_to_mean_rms": 4.4997378377998505
+        },
+        "skirt_cm2": {
+          "simulated": 46.062822171050705,
+          "mean_difference": 71.12126696392617,
+          "unconstrained_floor": 27.861582630573853,
+          "fixed_area_floor": 39.08086908808052,
+          "extra_due_to_area": 11.219286457506668,
+          "excess_at_fixed_area": 32.040397875845656
+        }
+      },
+      "terminal": {
+        "area_m2": 0.19634954084936973,
+        "centroid_y_m": 1.1425650117805435,
+        "circularity": 0.8950144495252591,
+        "rise_velocity_m_s": 0.21620349792938864
+      }
+    },
+    "disk": {
+      "steps": 3021,
+      "score": {
+        "cells": 16,
+        "model": "rt0_capillary",
+        "speed_mm_s": {
+          "pooled_rms": 5.027503186904627,
+          "reference_rms_floor": 2.240850657128451,
+          "solver_to_mean_rms": 4.500486265592106
+        },
+        "skirt_cm2": {
+          "simulated": 46.036967429819015,
+          "mean_difference": 71.09941251588351,
+          "unconstrained_floor": 27.861582630573853,
+          "fixed_area_floor": 39.07225084100329,
+          "extra_due_to_area": 11.210668210429432,
+          "excess_at_fixed_area": 32.02716167488023
+        }
+      },
+      "terminal": {
+        "area_m2": 0.1963495408493694,
+        "centroid_y_m": 1.1425760024554734,
+        "circularity": 0.8949737013840217,
+        "rise_velocity_m_s": 0.21620665237077044
+      }
+    }
+  }
+}

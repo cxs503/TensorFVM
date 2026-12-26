@@ -1,0 +1,51 @@
+{
+  "code": "FVM-NACA0012-VISC",
+  "title": "NACA0012 viscous airfoil at Re=6e6, alpha=10 deg: lift and drag coefficients (A2FD benchmark)",
+  "physics": "Two-dimensional viscous incompressible flow past a NACA0012 airfoil at Re = 6e6 and angle of attack alpha = 10 deg. Tests the solver's high-Re boundary-layer resolution (with the experimental RANS Spalart-Allmaras closure) and force extraction.",
+  "params": {
+    "Re": 6000000,
+    "nu": 2.0417e-07,
+    "rho": 1.225,
+    "U_inf": 1.0,
+    "chord": 1.0,
+    "alpha_deg": 10.0,
+    "turbulence_model": "spalart-allmaras",
+    "sa_freestream_ratio": 3.0,
+    "mesh_type": "c-grid",
+    "airfoil_code": "0012",
+    "domain_length": 20.0,
+    "domain_height": 16.0,
+    "airfoil_x": 6.0,
+    "airfoil_y": 8.0,
+    "nx": 128,
+    "ny": 64,
+    "max_iterations": 2000,
+    "tolerance": 1e-6,
+    "velocity_relaxation": 0.5,
+    "pressure_relaxation": 0.3,
+    "turbulence_relaxation": 0.5,
+    "pseudo_time_step": 0.1,
+    "outer_boundary": "far-field"
+  },
+  "ref": [
+    {
+      "quantity": "Cl",
+      "value": 1.08,
+      "unit": "dimensionless",
+      "source": "Adams, N.A., Aggarwal, A., et al. (2007), A2FD benchmark, NACA0012 at Re=6e6, alpha=10 deg (2D RANS reference)",
+      "locator": "A2FD (Adams et al. 2007) reference value; cross-check: thin-airfoil + viscosity correction gives Cl ~ 1.0-1.1 at alpha=10 deg, Re=6e6"
+    },
+    {
+      "quantity": "Cd",
+      "value": 0.0065,
+      "unit": "dimensionless",
+      "source": "Adams, N.A., Aggarwal, A., et al. (2007), A2FD benchmark, NACA0012 at Re=6e6, alpha=10 deg (2D RANS reference)",
+      "locator": "A2FD (Adams et al. 2007) reference value"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.05,
+    "quantity": "Cl and Cd (time-averaged over the last 50% of the run, after the RANS field has converged)"
+  },
+  "compute_estimate": "~30 min CPU (2D RANS, ~1e5-5e5 cells, ~2e3-1e4 iterations); likely needs cluster_queue for the fine near-wall mesh"
+}

@@ -1,0 +1,25 @@
+{
+  "schema": "tensorfvm.torch-probe/v1",
+  "requested_device": "cpu",
+  "requested_dtype": "float32",
+  "passed": true,
+  "scope": "operators and one cold sweep only",
+  "device": "cpu",
+  "dtype": "torch.float32",
+  "torch_version": "2.15.0+cpu",
+  "extension": null,
+  "extension_version": null,
+  "device_name": "cpu",
+  "grid_sha256": "8139579506950cd8aedefda3f6e735a30e416e95262bab60dc01743dc571f9ab",
+  "pressure_relative_l2": [
+    8.678324775246438e-06,
+    5.491155206982512e-06
+  ],
+  "pressure_limit": 0.001,
+  "first_drag": 2.540433645248413,
+  "first_drag_component_relative_errors": [
+    2.4204417577777804e-05,
+    1.7923498182303987e-06
+  ],
+  "component_limit": 0.001
+}

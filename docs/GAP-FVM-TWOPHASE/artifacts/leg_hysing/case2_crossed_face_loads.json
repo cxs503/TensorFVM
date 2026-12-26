@@ -1,0 +1,37 @@
+{
+  "duration_s": 3.0,
+  "step_s": 0.0001,
+  "pressure": {
+    "face_load": {
+      "offset_Pa": 8.698597397938101e-14,
+      "rms_Pa": 0.6079776944548394,
+      "mean_free_rms_Pa": 0.6079776944548394,
+      "mean_free_max_Pa": 18.24937856056934,
+      "x_jump_max_Pa": 27.584659668099277,
+      "y_jump_max_Pa": 14.16843033780458,
+      "gradient_component_max_Pa_m": 1324.0636640687653
+    },
+    "receiving_phase": {
+      "offset_Pa": -1.9229679577076949e-13,
+      "rms_Pa": 0.0786561638387685,
+      "mean_free_rms_Pa": 0.0786561638387685,
+      "mean_free_max_Pa": 1.4368579549778597,
+      "x_jump_max_Pa": 0.8997486734257905,
+      "y_jump_max_Pa": 1.2861542881367427,
+      "gradient_component_max_Pa_m": 61.73540583056365
+    },
+    "total": {
+      "offset_Pa": -1.0531082179138846e-13,
+      "rms_Pa": 0.5997612545201785,
+      "mean_free_rms_Pa": 0.5997612545201785,
+      "mean_free_max_Pa": 18.146110702186895,
+      "x_jump_max_Pa": 27.414169228678702,
+      "y_jump_max_Pa": 14.11931263662268,
+      "gradient_component_max_Pa_m": 1315.8801229765777
+    }
+  },
+  "centered_covariance_share": {
+    "face_load": 1.0051937469301926,
+    "receiving_phase": -0.005193746930192479
+  }
+}

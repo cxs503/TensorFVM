@@ -1,0 +1,265 @@
+{
+  "source": "https://github.com/rmuenste/ff-angular/tree/903fd64b8de00a7562dc1d133909eae82ab6fbbb/src/assets/files/bubble2",
+  "files_sha256": {
+    "TP2D": {
+      "c2g1l8.txt": "7d16fe0a1ac91e90bf564f6a709f40bb80c9ee7550df85453551216a7363db6b",
+      "c2g1l8s.txt": "c736a3d6f16b5fbcab8edcf0d95d3c43f512fe920a9dda09787cbbfde8e6a4f4"
+    },
+    "FreeLIFE": {
+      "c2g2l3.txt": "e24fe39ce44f4eeb709f1c0b84481604fa97f24030a256ad653b5dd6f5a7283b",
+      "c2g2l3s.txt": "75aaf5c5929cc479a30b4b0b15a9105561a60e0900d5eff26577ddbca91041ba"
+    },
+    "MooNMD": {
+      "c2g3l4.txt": "3d840a5406bd3362bff608812adb775a2c33fba0e721a490e1d9d5cb97c56d1f",
+      "c2g3l4s.txt": "41bcd7edeb82a1e6427523a28ec42e642880ebe497a3f81512cc3bd38aba5cd1"
+    }
+  },
+  "grids": [
+    {
+      "cells_per_diameter": 8,
+      "accepted_steps": 23,
+      "start_s": 2.0,
+      "end_s": 3.0,
+      "methods": {
+        "moments": {
+          "area_m2": 0.1963495408492327,
+          "rise_m_s": 0.14875872976439597,
+          "gas_area_drift_m2": -1.0597252242394717e-13,
+          "groups": {
+            "TP2D": {
+              "reference_area_m2": 0.1963482573126744,
+              "reference_speed_m_s": 0.216815,
+              "area_l1_m2": 0.07473104310372407,
+              "relative_area_l1": 0.3806045652074149,
+              "common_m2": 0.1589833775290915,
+              "union_m2": 0.23371442063281556,
+              "grid_jaccard": 0.6802463326765248,
+              "relative_speed_error": -0.31389096804005273
+            },
+            "FreeLIFE": {
+              "reference_area_m2": 0.19635390834001087,
+              "reference_speed_m_s": 0.20535565,
+              "area_l1_m2": 0.06772868308521772,
+              "relative_area_l1": 0.34493167799816443,
+              "common_m2": 0.16248738305201293,
+              "union_m2": 0.23021606613723067,
+              "grid_jaccard": 0.7058038380134383,
+              "relative_speed_error": -0.27560439771491085
+            },
+            "MooNMD": {
+              "reference_area_m2": 0.19618245577049997,
+              "reference_speed_m_s": 0.21317245656305683,
+              "area_l1_m2": 0.0687926163226962,
+              "relative_area_l1": 0.3506563115061208,
+              "common_m2": 0.16186969014851826,
+              "union_m2": 0.23066230647121447,
+              "grid_jaccard": 0.7017604767110868,
+              "relative_speed_error": -0.30216721164259397
+            }
+          }
+        },
+        "centroid_bands": {
+          "area_m2": 0.19634954084923145,
+          "rise_m_s": 0.15279892414939075,
+          "gas_area_drift_m2": -1.0714519549370749e-13,
+          "groups": {
+            "TP2D": {
+              "reference_area_m2": 0.1963482573126744,
+              "reference_speed_m_s": 0.216815,
+              "area_l1_m2": 0.07359406923522725,
+              "relative_area_l1": 0.3748139669914794,
+              "common_m2": 0.1595518644633393,
+              "union_m2": 0.23314593369856657,
+              "grid_jaccard": 0.6843433292283934,
+              "relative_speed_error": -0.2952566743565217
+            },
+            "FreeLIFE": {
+              "reference_area_m2": 0.19635390834001087,
+              "reference_speed_m_s": 0.20535565,
+              "area_l1_m2": 0.06627097513730487,
+              "relative_area_l1": 0.3375077975150286,
+              "common_m2": 0.1632162370259687,
+              "union_m2": 0.22948721216327359,
+              "grid_jaccard": 0.7112214902407941,
+              "relative_speed_error": -0.25593026464384716
+            },
+            "MooNMD": {
+              "reference_area_m2": 0.19618245577049997,
+              "reference_speed_m_s": 0.21317245656305683,
+              "area_l1_m2": 0.06756553986179224,
+              "relative_area_l1": 0.34440153986466765,
+              "common_m2": 0.16248322837896959,
+              "union_m2": 0.23004876824076181,
+              "grid_jaccard": 0.7062990583323608,
+              "relative_speed_error": -0.28321450804225956
+            }
+          }
+        }
+      }
+    },
+    {
+      "cells_per_diameter": 16,
+      "accepted_steps": 56,
+      "start_s": 2.0,
+      "end_s": 3.0,
+      "methods": {
+        "moments": {
+          "area_m2": 0.19634954084928297,
+          "rise_m_s": 0.20810494732226434,
+          "gas_area_drift_m2": -7.88307136581623e-14,
+          "groups": {
+            "TP2D": {
+              "reference_area_m2": 0.1963482573126744,
+              "reference_speed_m_s": 0.216815,
+              "area_l1_m2": 0.024190778104183585,
+              "relative_area_l1": 0.12320342658127607,
+              "common_m2": 0.1842535100288869,
+              "union_m2": 0.20844428813307048,
+              "grid_jaccard": 0.8839460734527769,
+              "relative_speed_error": -0.040172740251992106
+            },
+            "FreeLIFE": {
+              "reference_area_m2": 0.19635390834001087,
+              "reference_speed_m_s": 0.20535565,
+              "area_l1_m2": 0.027028396141538687,
+              "relative_area_l1": 0.1376514293503937,
+              "common_m2": 0.18283752652387758,
+              "union_m2": 0.20986592266541626,
+              "grid_jaccard": 0.8712111247111359,
+              "relative_speed_error": 0.013387979937558758
+            },
+            "MooNMD": {
+              "reference_area_m2": 0.19618245577049997,
+              "reference_speed_m_s": 0.21317245656305683,
+              "area_l1_m2": 0.018218666622573265,
+              "relative_area_l1": 0.09286593212945606,
+              "common_m2": 0.18715666499860484,
+              "union_m2": 0.2053753316211781,
+              "grid_jaccard": 0.9112908717967247,
+              "relative_speed_error": -0.023771876172443113
+            }
+          }
+        },
+        "centroid_bands": {
+          "area_m2": 0.1963495408492954,
+          "rise_m_s": 0.21012443818787363,
+          "gas_area_drift_m2": -6.644186069382219e-14,
+          "groups": {
+            "TP2D": {
+              "reference_area_m2": 0.1963482573126744,
+              "reference_speed_m_s": 0.216815,
+              "area_l1_m2": 0.01986921296923214,
+              "relative_area_l1": 0.10119373220405745,
+              "common_m2": 0.18641429259636882,
+              "union_m2": 0.20628350556560096,
+              "grid_jaccard": 0.9036800692583079,
+              "relative_speed_error": -0.030858389927479083
+            },
+            "FreeLIFE": {
+              "reference_area_m2": 0.19635390834001087,
+              "reference_speed_m_s": 0.20535565,
+              "area_l1_m2": 0.02422615666858554,
+              "relative_area_l1": 0.12338005835175421,
+              "common_m2": 0.18423864626036038,
+              "union_m2": 0.20846480292894592,
+              "grid_jaccard": 0.8837877841812802,
+              "relative_speed_error": 0.023222093903302047
+            },
+            "MooNMD": {
+              "reference_area_m2": 0.19618245577049997,
+              "reference_speed_m_s": 0.21317245656305683,
+              "area_l1_m2": 0.01543260205705117,
+              "relative_area_l1": 0.07866453703232608,
+              "common_m2": 0.1885496972813721,
+              "union_m2": 0.20398229933842327,
+              "grid_jaccard": 0.9243434253506123,
+              "relative_speed_error": -0.014298368674480203
+            }
+          }
+        }
+      }
+    },
+    {
+      "cells_per_diameter": 32,
+      "accepted_steps": 120,
+      "start_s": 2.0,
+      "end_s": 3.0,
+      "methods": {
+        "moments": {
+          "area_m2": 0.1963495408493252,
+          "rise_m_s": 0.21590169647567314,
+          "gas_area_drift_m2": -3.731910613868905e-14,
+          "groups": {
+            "TP2D": {
+              "reference_area_m2": 0.1963482573126744,
+              "reference_speed_m_s": 0.216815,
+              "area_l1_m2": 0.01320695423270283,
+              "relative_area_l1": 0.06726290527586114,
+              "common_m2": 0.1897454219646484,
+              "union_m2": 0.2029523761973512,
+              "grid_jaccard": 0.9349258457567388,
+              "relative_speed_error": -0.004212363186711546
+            },
+            "FreeLIFE": {
+              "reference_area_m2": 0.19635390834001087,
+              "reference_speed_m_s": 0.20535565,
+              "area_l1_m2": 0.02078344764689098,
+              "relative_area_l1": 0.10584687528043439,
+              "common_m2": 0.18596000077122254,
+              "union_m2": 0.2067434484181135,
+              "grid_jaccard": 0.8994722792624655,
+              "relative_speed_error": 0.051355034427702104
+            },
+            "MooNMD": {
+              "reference_area_m2": 0.19618245577049997,
+              "reference_speed_m_s": 0.21317245656305683,
+              "area_l1_m2": 0.009950226369894809,
+              "relative_area_l1": 0.05071924668704768,
+              "common_m2": 0.1912908851249652,
+              "union_m2": 0.20124111149486001,
+              "grid_jaccard": 0.950555697610779,
+              "relative_speed_error": 0.012802966933999729
+            }
+          }
+        },
+        "centroid_bands": {
+          "area_m2": 0.19634954084931716,
+          "rise_m_s": 0.2147442558778095,
+          "gas_area_drift_m2": -4.5357814726365575e-14,
+          "groups": {
+            "TP2D": {
+              "reference_area_m2": 0.1963482573126744,
+              "reference_speed_m_s": 0.216815,
+              "area_l1_m2": 0.011219305617975708,
+              "relative_area_l1": 0.057139827832082796,
+              "common_m2": 0.19073924627200795,
+              "union_m2": 0.20195855188998366,
+              "grid_jaccard": 0.9444474843328873,
+              "relative_speed_error": -0.009550741979062891
+            },
+            "FreeLIFE": {
+              "reference_area_m2": 0.19635390834001087,
+              "reference_speed_m_s": 0.20535565,
+              "area_l1_m2": 0.019473139771724303,
+              "relative_area_l1": 0.0991736805055297,
+              "common_m2": 0.18661515470880186,
+              "union_m2": 0.20608829448052615,
+              "grid_jaccard": 0.9055106947203915,
+              "relative_speed_error": 0.04571876097789122
+            },
+            "MooNMD": {
+              "reference_area_m2": 0.19618245577049997,
+              "reference_speed_m_s": 0.21317245656305683,
+              "area_l1_m2": 0.00995557104178134,
+              "relative_area_l1": 0.05074649006039389,
+              "common_m2": 0.1912882127890179,
+              "union_m2": 0.20124378383079924,
+              "grid_jaccard": 0.9505297959903609,
+              "relative_speed_error": 0.0073733696186388505
+            }
+          }
+        }
+      }
+    }
+  ]
+}

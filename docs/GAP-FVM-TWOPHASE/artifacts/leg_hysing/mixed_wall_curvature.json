@@ -1,0 +1,787 @@
+{
+  "source_before": "4c6754bf",
+  "source_after": "06d6c9bd1aa9df2b3567067067da79737531323a",
+  "commands": [
+    "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python -m pytest -q tests/test_height_function_curvature.py tests/test_two_phase_curvature.py",
+    "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/verify_hysing_units.py --duration 3 --curvature height_function --vof-scheme plic",
+    "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/compare_hysing_trajectory.py --cases 2 --cpd 8 16 --shape --curvature height_function",
+    "PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python scripts/compare_hysing_trajectory.py --cases 2 --cpd 8 16 --shape"
+  ],
+  "planar_control": {
+    "description": "Linear graph slope 0.7 at cell (15,15) with no normal smoothing, analytic curvature zero",
+    "before_abs_per_m": 14.955106200079127,
+    "after_abs_per_m": 7.813413288961071e-15
+  },
+  "unit_pairs_before": {
+    "vof_scheme": "plic",
+    "curvature": "height_function",
+    "conservative_stress": false,
+    "runs": [
+      {
+        "passed": false,
+        "case": 1,
+        "cells_per_diameter": 8,
+        "time_s": 3.0,
+        "time_bubble_units": 4.200000000000001,
+        "requested_duration_s": 3.0,
+        "first_stable_step_mismatch": null,
+        "steps": 151,
+        "max_relative_gas_volume_drift": 5.515587986337778e-13,
+        "first_alpha_mismatch": {
+          "step": 70,
+          "time_s": 1.3938469657443548,
+          "row": 9,
+          "column": 4,
+          "si_liquid_fraction": 0.34160950045110694,
+          "scaled_liquid_fraction": 0.3416079758294061
+        },
+        "reynolds": 35.0,
+        "eotvos": 10.0,
+        "max_conversion_errors": {
+          "alpha": 0.011200944327137363,
+          "velocity_m_s": 0.008495875853598941,
+          "pressure_Pa": 6.722791690120431
+        },
+        "final_gas_rise_velocity_m_s": 0.22570871668023137,
+        "final_centroid_y_m": 1.1198927997773245
+      },
+      {
+        "passed": false,
+        "case": 1,
+        "cells_per_diameter": 16,
+        "time_s": 3.0,
+        "time_bubble_units": 4.200000000000004,
+        "requested_duration_s": 3.0,
+        "first_stable_step_mismatch": null,
+        "steps": 427,
+        "max_relative_gas_volume_drift": 1.0702549957386509e-13,
+        "first_alpha_mismatch": {
+          "step": 292,
+          "time_s": 2.0556771663780276,
+          "row": 24,
+          "column": 5,
+          "si_liquid_fraction": 0.7411962757939273,
+          "scaled_liquid_fraction": 0.7412031634796578
+        },
+        "reynolds": 35.0,
+        "eotvos": 10.0,
+        "max_conversion_errors": {
+          "alpha": 0.02016573068984584,
+          "velocity_m_s": 0.010230073367864231,
+          "pressure_Pa": 5.929156460270455
+        },
+        "final_gas_rise_velocity_m_s": 0.19794541719292572,
+        "final_centroid_y_m": 1.0863361620499754
+      },
+      {
+        "passed": false,
+        "case": 2,
+        "cells_per_diameter": 8,
+        "time_s": 1.5130423990848465,
+        "time_bubble_units": 2.1182593587187855,
+        "requested_duration_s": 3.0,
+        "first_stable_step_mismatch": {
+          "next_step": 185,
+          "time_s": 1.5130423990848465,
+          "si_step_s": 0.007869376526433795,
+          "converted_step_s": 0.007869357046638593
+        },
+        "steps": 184,
+        "max_relative_gas_volume_drift": 1.0658141036401503e-14,
+        "first_alpha_mismatch": {
+          "step": 147,
+          "time_s": 1.2170749733792363,
+          "row": 8,
+          "column": 11,
+          "si_liquid_fraction": 0.050649964854389065,
+          "scaled_liquid_fraction": 0.050649975750898184
+        },
+        "reynolds": 35.0,
+        "eotvos": 125.0,
+        "max_conversion_errors": {
+          "alpha": 3.4483842249466434e-06,
+          "velocity_m_s": 8.837592938171213e-05,
+          "pressure_Pa": 0.39587483880842456
+        },
+        "final_gas_rise_velocity_m_s": 0.23880385239441373,
+        "final_centroid_y_m": 0.821479013415141
+      },
+      {
+        "passed": false,
+        "case": 2,
+        "cells_per_diameter": 16,
+        "time_s": 1.8391158298588215,
+        "time_bubble_units": 2.5747621618023535,
+        "requested_duration_s": 3.0,
+        "first_stable_step_mismatch": {
+          "next_step": 824,
+          "time_s": 1.8391158298588215,
+          "si_step_s": 0.002118582285455162,
+          "converted_step_s": 0.0021185851188397415
+        },
+        "steps": 823,
+        "max_relative_gas_volume_drift": 1.7763568394002505e-14,
+        "first_alpha_mismatch": {
+          "step": 823,
+          "time_s": 1.8391158298588215,
+          "row": 18,
+          "column": 26,
+          "si_liquid_fraction": 0.860232811906645,
+          "scaled_liquid_fraction": 0.8602319142239324
+        },
+        "reynolds": 35.0,
+        "eotvos": 125.0,
+        "max_conversion_errors": {
+          "alpha": 8.97682712608372e-07,
+          "velocity_m_s": 7.104619475575835e-05,
+          "pressure_Pa": 0.5702002571370883
+        },
+        "final_gas_rise_velocity_m_s": 0.2475976916784756,
+        "final_centroid_y_m": 0.8951414561135825
+      }
+    ],
+    "passed": false
+  },
+  "unit_pairs_after": {
+    "vof_scheme": "plic",
+    "curvature": "height_function",
+    "conservative_stress": false,
+    "runs": [
+      {
+        "passed": true,
+        "case": 1,
+        "cells_per_diameter": 8,
+        "time_s": 3.0,
+        "time_bubble_units": 4.200000000000001,
+        "requested_duration_s": 3.0,
+        "first_stable_step_mismatch": null,
+        "steps": 151,
+        "max_relative_gas_volume_drift": 5.295763827461997e-13,
+        "first_alpha_mismatch": null,
+        "reynolds": 35.0,
+        "eotvos": 10.0,
+        "max_conversion_errors": {
+          "alpha": 8.811562590693711e-13,
+          "velocity_m_s": 2.6281407605743823e-12,
+          "pressure_Pa": 3.1972717806638684e-09
+        },
+        "final_gas_rise_velocity_m_s": 0.22547556885641531,
+        "final_centroid_y_m": 1.1197774650084475
+      },
+      {
+        "passed": true,
+        "case": 1,
+        "cells_per_diameter": 16,
+        "time_s": 3.0,
+        "time_bubble_units": 4.200000000000004,
+        "requested_duration_s": 3.0,
+        "first_stable_step_mismatch": null,
+        "steps": 427,
+        "max_relative_gas_volume_drift": 1.949551631241775e-13,
+        "first_alpha_mismatch": null,
+        "reynolds": 35.0,
+        "eotvos": 10.0,
+        "max_conversion_errors": {
+          "alpha": 1.8773871346411397e-13,
+          "velocity_m_s": 7.508924038113207e-13,
+          "pressure_Pa": 2.2533086507792177e-09
+        },
+        "final_gas_rise_velocity_m_s": 0.19771037955429457,
+        "final_centroid_y_m": 1.0863224370692917
+      },
+      {
+        "passed": true,
+        "case": 2,
+        "cells_per_diameter": 8,
+        "time_s": 3.0,
+        "time_bubble_units": 4.200000000000001,
+        "requested_duration_s": 3.0,
+        "first_stable_step_mismatch": null,
+        "steps": 369,
+        "max_relative_gas_volume_drift": 1.3322676295501878e-14,
+        "first_alpha_mismatch": null,
+        "reynolds": 35.0,
+        "eotvos": 125.0,
+        "max_conversion_errors": {
+          "alpha": 2.639000129533997e-13,
+          "velocity_m_s": 2.0777823905859805e-12,
+          "pressure_Pa": 1.5631940186722204e-08
+        },
+        "final_gas_rise_velocity_m_s": 0.23239595484883557,
+        "final_centroid_y_m": 1.195848074480639
+      },
+      {
+        "passed": true,
+        "case": 2,
+        "cells_per_diameter": 16,
+        "time_s": 3.0,
+        "time_bubble_units": 4.200000000000005,
+        "requested_duration_s": 3.0,
+        "first_stable_step_mismatch": null,
+        "steps": 1354,
+        "max_relative_gas_volume_drift": 2.4202861936828413e-14,
+        "first_alpha_mismatch": null,
+        "reynolds": 35.0,
+        "eotvos": 125.0,
+        "max_conversion_errors": {
+          "alpha": 6.551426068313049e-13,
+          "velocity_m_s": 1.0527689831008047e-12,
+          "pressure_Pa": 1.1373117558832746e-08
+        },
+        "final_gas_rise_velocity_m_s": 0.2248180535528908,
+        "final_centroid_y_m": 1.1674227017737142
+      }
+    ],
+    "passed": true
+  },
+  "case_2_height_function_before": {
+    "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/rising-bubble.py#L102-L128",
+    "curvature": "height_function",
+    "conservative_stress": false,
+    "runs": [
+      {
+        "case": 2,
+        "cells_per_diameter": 8,
+        "steps": 369,
+        "errors": {
+          "TP2D": {
+            "centroid_y_m": {
+              "samples": 13,
+              "max_abs": 0.057985389234169515,
+              "worst_time_s": 3.0,
+              "worst_signed": 0.057985389234169515,
+              "rms": 0.029465800494530344
+            },
+            "rise_velocity_m_s": {
+              "samples": 13,
+              "max_abs": 0.022037363493494028,
+              "worst_time_s": 2.746,
+              "worst_signed": 0.022037363493494028,
+              "rms": 0.012404610375255991
+            }
+          },
+          "FreeLIFE": {
+            "centroid_y_m": {
+              "samples": 13,
+              "max_abs": 0.07098538923416942,
+              "worst_time_s": 3.0,
+              "worst_signed": 0.07098538923416942,
+              "rms": 0.03514089942868142
+            },
+            "rise_velocity_m_s": {
+              "samples": 13,
+              "max_abs": 0.031041207942136217,
+              "worst_time_s": 2.747,
+              "worst_signed": 0.031041207942136217,
+              "rms": 0.01671917230444092
+            }
+          },
+          "MooNMD": {
+            "centroid_y_m": {
+              "samples": 13,
+              "max_abs": 0.057985389234169515,
+              "worst_time_s": 3.0,
+              "worst_signed": 0.057985389234169515,
+              "rms": 0.029465800494530344
+            },
+            "rise_velocity_m_s": {
+              "samples": 13,
+              "max_abs": 0.0240351903804277,
+              "worst_time_s": 2.715,
+              "worst_signed": 0.0240351903804277,
+              "rms": 0.014581900707853188
+            }
+          }
+        },
+        "final_contour": {
+          "bounds_m": {
+            "x_min": 0.17818677293967278,
+            "x_max": 0.8217599959043317,
+            "y_min": 0.993173599929414,
+            "y_max": 1.4299630451419718
+          },
+          "closed_loop_areas_m2": [
+            0.191555100995771
+          ],
+          "open_traces": 0,
+          "signed_error_m": {
+            "TP2D": {
+              "x_min": 0.008586772939672777,
+              "x_max": -0.008910004095668334,
+              "y_min": 0.39938359992941397,
+              "y_max": 0.0698230451419719
+            },
+            "FreeLIFE": {
+              "x_min": 0.012563929719960787,
+              "x_max": -0.013237475336269289,
+              "y_min": 0.430954662455435,
+              "y_max": 0.07719747650641184
+            },
+            "MooNMD": {
+              "x_min": 0.017055094939672777,
+              "x_max": -0.01638082309566835,
+              "y_min": 0.34016195792941406,
+              "y_max": 0.07021922814197179
+            }
+          }
+        }
+      },
+      {
+        "case": 2,
+        "cells_per_diameter": 16,
+        "steps": 1352,
+        "errors": {
+          "TP2D": {
+            "centroid_y_m": {
+              "samples": 13,
+              "max_abs": 0.02956918295193489,
+              "worst_time_s": 3.0,
+              "worst_signed": 0.02956918295193489,
+              "rms": 0.016617466603935347
+            },
+            "rise_velocity_m_s": {
+              "samples": 13,
+              "max_abs": 0.017009277623037555,
+              "worst_time_s": 0.498,
+              "worst_signed": 0.017009277623037555,
+              "rms": 0.007958123476770636
+            }
+          },
+          "FreeLIFE": {
+            "centroid_y_m": {
+              "samples": 13,
+              "max_abs": 0.04256918295193479,
+              "worst_time_s": 3.0,
+              "worst_signed": 0.04256918295193479,
+              "rms": 0.02199016844135999
+            },
+            "rise_velocity_m_s": {
+              "samples": 13,
+              "max_abs": 0.01928999342582835,
+              "worst_time_s": 2.747,
+              "worst_signed": 0.01928999342582835,
+              "rms": 0.011488192635995492
+            }
+          },
+          "MooNMD": {
+            "centroid_y_m": {
+              "samples": 13,
+              "max_abs": 0.02956918295193489,
+              "worst_time_s": 3.0,
+              "worst_signed": 0.02956918295193489,
+              "rms": 0.016617466603935347
+            },
+            "rise_velocity_m_s": {
+              "samples": 13,
+              "max_abs": 0.018812524544281506,
+              "worst_time_s": 0.487,
+              "worst_signed": 0.018812524544281506,
+              "rms": 0.009901171227448331
+            }
+          }
+        },
+        "final_contour": {
+          "bounds_m": {
+            "x_min": 0.16783104404763216,
+            "x_max": 0.8321615096375559,
+            "y_min": 0.7712813257120009,
+            "y_max": 1.398188729497554
+          },
+          "closed_loop_areas_m2": [
+            0.1904934645477674,
+            0.0006944915732474936,
+            0.000692430958017934
+          ],
+          "open_traces": 0,
+          "signed_error_m": {
+            "TP2D": {
+              "x_min": -0.00176895595236784,
+              "x_max": 0.0014915096375558434,
+              "y_min": 0.17749132571200088,
+              "y_max": 0.038048729497554
+            },
+            "FreeLIFE": {
+              "x_min": 0.0022082008279201704,
+              "x_max": -0.002835961603045112,
+              "y_min": 0.20906238823802192,
+              "y_max": 0.04542316086199394
+            },
+            "MooNMD": {
+              "x_min": 0.00669936604763216,
+              "x_max": -0.005979309362444174,
+              "y_min": 0.11826968371200097,
+              "y_max": 0.038444912497553885
+            }
+          }
+        }
+      }
+    ]
+  },
+  "case_2_height_function_after": {
+    "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/rising-bubble.py#L102-L128",
+    "curvature": "height_function",
+    "conservative_stress": false,
+    "runs": [
+      {
+        "case": 2,
+        "cells_per_diameter": 8,
+        "steps": 369,
+        "errors": {
+          "TP2D": {
+            "centroid_y_m": {
+              "samples": 13,
+              "max_abs": 0.05784807448063911,
+              "worst_time_s": 3.0,
+              "worst_signed": 0.05784807448063911,
+              "rms": 0.02937907451293121
+            },
+            "rise_velocity_m_s": {
+              "samples": 13,
+              "max_abs": 0.021847209320406402,
+              "worst_time_s": 2.746,
+              "worst_signed": 0.021847209320406402,
+              "rms": 0.01222493605225509
+            }
+          },
+          "FreeLIFE": {
+            "centroid_y_m": {
+              "samples": 13,
+              "max_abs": 0.07084807448063901,
+              "worst_time_s": 3.0,
+              "worst_signed": 0.07084807448063901,
+              "rms": 0.03505111993091292
+            },
+            "rise_velocity_m_s": {
+              "samples": 13,
+              "max_abs": 0.03084638446912183,
+              "worst_time_s": 2.747,
+              "worst_signed": 0.03084638446912183,
+              "rms": 0.016550735758544897
+            }
+          },
+          "MooNMD": {
+            "centroid_y_m": {
+              "samples": 13,
+              "max_abs": 0.05784807448063911,
+              "worst_time_s": 3.0,
+              "worst_signed": 0.05784807448063911,
+              "rms": 0.02937907451293121
+            },
+            "rise_velocity_m_s": {
+              "samples": 13,
+              "max_abs": 0.023976007429730467,
+              "worst_time_s": 2.715,
+              "worst_signed": 0.023976007429730467,
+              "rms": 0.014427515930082397
+            }
+          }
+        },
+        "final_contour": {
+          "bounds_m": {
+            "x_min": 0.17880494417044973,
+            "x_max": 0.8211950558295511,
+            "y_min": 0.9916739914680579,
+            "y_max": 1.4300770766776534
+          },
+          "closed_loop_areas_m2": [
+            0.19187248860997252
+          ],
+          "open_traces": 0,
+          "signed_error_m": {
+            "TP2D": {
+              "x_min": 0.00920494417044973,
+              "x_max": -0.009474944170448918,
+              "y_min": 0.39788399146805786,
+              "y_max": 0.06993707667765348
+            },
+            "FreeLIFE": {
+              "x_min": 0.01318210095073774,
+              "x_max": -0.013802415411049873,
+              "y_min": 0.4294550539940789,
+              "y_max": 0.07731150804209341
+            },
+            "MooNMD": {
+              "x_min": 0.01767326617044973,
+              "x_max": -0.016945763170448935,
+              "y_min": 0.33866234946805795,
+              "y_max": 0.07033325967765336
+            }
+          }
+        }
+      },
+      {
+        "case": 2,
+        "cells_per_diameter": 16,
+        "steps": 1354,
+        "errors": {
+          "TP2D": {
+            "centroid_y_m": {
+              "samples": 13,
+              "max_abs": 0.02942270177371431,
+              "worst_time_s": 3.0,
+              "worst_signed": 0.02942270177371431,
+              "rms": 0.016561284350623054
+            },
+            "rise_velocity_m_s": {
+              "samples": 13,
+              "max_abs": 0.017009277623038,
+              "worst_time_s": 0.498,
+              "worst_signed": 0.017009277623038,
+              "rms": 0.007867856772704754
+            }
+          },
+          "FreeLIFE": {
+            "centroid_y_m": {
+              "samples": 13,
+              "max_abs": 0.04242270177371421,
+              "worst_time_s": 3.0,
+              "worst_signed": 0.04242270177371421,
+              "rms": 0.021937082009192584
+            },
+            "rise_velocity_m_s": {
+              "samples": 13,
+              "max_abs": 0.01980948506854202,
+              "worst_time_s": 2.999,
+              "worst_signed": 0.01980948506854202,
+              "rms": 0.01130360379672085
+            }
+          },
+          "MooNMD": {
+            "centroid_y_m": {
+              "samples": 13,
+              "max_abs": 0.02942270177371431,
+              "worst_time_s": 3.0,
+              "worst_signed": 0.02942270177371431,
+              "rms": 0.016561284350623054
+            },
+            "rise_velocity_m_s": {
+              "samples": 13,
+              "max_abs": 0.01881252454428156,
+              "worst_time_s": 0.487,
+              "worst_signed": 0.01881252454428156,
+              "rms": 0.009854222215481405
+            }
+          }
+        },
+        "final_contour": {
+          "bounds_m": {
+            "x_min": 0.16903510892090878,
+            "x_max": 0.8309648910790937,
+            "y_min": 0.7555321755732644,
+            "y_max": 1.398175252769158
+          },
+          "closed_loop_areas_m2": [
+            0.1908359610913557,
+            0.00048679735432774767,
+            0.0004867973543271855
+          ],
+          "open_traces": 0,
+          "signed_error_m": {
+            "TP2D": {
+              "x_min": -0.0005648910790912176,
+              "x_max": 0.0002948910790936399,
+              "y_min": 0.1617421755732643,
+              "y_max": 0.03803525276915809
+            },
+            "FreeLIFE": {
+              "x_min": 0.0034122657011967927,
+              "x_max": -0.004032580161507315,
+              "y_min": 0.19331323809928536,
+              "y_max": 0.04540968413359803
+            },
+            "MooNMD": {
+              "x_min": 0.007903430920908783,
+              "x_max": -0.0071759279209063775,
+              "y_min": 0.1025205335732644,
+              "y_max": 0.03843143576915797
+            }
+          }
+        }
+      }
+    ]
+  },
+  "case_2_divergence_reference": {
+    "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/rising-bubble.py#L102-L128",
+    "conservative_stress": false,
+    "runs": [
+      {
+        "case": 2,
+        "cells_per_diameter": 8,
+        "steps": 370,
+        "errors": {
+          "TP2D": {
+            "centroid_y_m": {
+              "samples": 13,
+              "max_abs": 0.07248977291597236,
+              "worst_time_s": 3.0,
+              "worst_signed": 0.07248977291597236,
+              "rms": 0.03495741595697528
+            },
+            "rise_velocity_m_s": {
+              "samples": 13,
+              "max_abs": 0.03009268504030771,
+              "worst_time_s": 2.746,
+              "worst_signed": 0.03009268504030771,
+              "rms": 0.017774275138178173
+            }
+          },
+          "FreeLIFE": {
+            "centroid_y_m": {
+              "samples": 13,
+              "max_abs": 0.08548977291597226,
+              "worst_time_s": 3.0,
+              "worst_signed": 0.08548977291597226,
+              "rms": 0.04075773330186501
+            },
+            "rise_velocity_m_s": {
+              "samples": 13,
+              "max_abs": 0.040806483415052885,
+              "worst_time_s": 2.999,
+              "worst_signed": 0.040806483415052885,
+              "rms": 0.02227464881308272
+            }
+          },
+          "MooNMD": {
+            "centroid_y_m": {
+              "samples": 13,
+              "max_abs": 0.07248977291597236,
+              "worst_time_s": 3.0,
+              "worst_signed": 0.07248977291597236,
+              "rms": 0.03495741595697528
+            },
+            "rise_velocity_m_s": {
+              "samples": 13,
+              "max_abs": 0.03280648341505288,
+              "worst_time_s": 2.999,
+              "worst_signed": 0.03280648341505288,
+              "rms": 0.02003604356529763
+            }
+          }
+        },
+        "final_contour": {
+          "bounds_m": {
+            "x_min": 0.18385259506897222,
+            "x_max": 0.8161474049310294,
+            "y_min": 0.9947092830548327,
+            "y_max": 1.4397118175994517
+          },
+          "closed_loop_areas_m2": [
+            0.1952038635185247
+          ],
+          "open_traces": 0,
+          "signed_error_m": {
+            "TP2D": {
+              "x_min": 0.014252595068972224,
+              "x_max": -0.014522595068970579,
+              "y_min": 0.4009192830548327,
+              "y_max": 0.07957181759945176
+            },
+            "FreeLIFE": {
+              "x_min": 0.018229751849260234,
+              "x_max": -0.018850066309571534,
+              "y_min": 0.43249034558085375,
+              "y_max": 0.08694624896389169
+            },
+            "MooNMD": {
+              "x_min": 0.022720917068972224,
+              "x_max": -0.021993414068970596,
+              "y_min": 0.3416976410548328,
+              "y_max": 0.07996800059945164
+            }
+          }
+        }
+      },
+      {
+        "case": 2,
+        "cells_per_diameter": 16,
+        "steps": 1353,
+        "errors": {
+          "TP2D": {
+            "centroid_y_m": {
+              "samples": 13,
+              "max_abs": 0.02838729955887387,
+              "worst_time_s": 3.0,
+              "worst_signed": 0.02838729955887387,
+              "rms": 0.015455195788069597
+            },
+            "rise_velocity_m_s": {
+              "samples": 13,
+              "max_abs": 0.016795787073473095,
+              "worst_time_s": 0.498,
+              "worst_signed": 0.016795787073473095,
+              "rms": 0.007761181829332075
+            }
+          },
+          "FreeLIFE": {
+            "centroid_y_m": {
+              "samples": 13,
+              "max_abs": 0.04138729955887377,
+              "worst_time_s": 3.0,
+              "worst_signed": 0.04138729955887377,
+              "rms": 0.020840591184337186
+            },
+            "rise_velocity_m_s": {
+              "samples": 13,
+              "max_abs": 0.02171503989260526,
+              "worst_time_s": 2.747,
+              "worst_signed": 0.02171503989260526,
+              "rms": 0.011369741378317538
+            }
+          },
+          "MooNMD": {
+            "centroid_y_m": {
+              "samples": 13,
+              "max_abs": 0.02838729955887387,
+              "worst_time_s": 3.0,
+              "worst_signed": 0.02838729955887387,
+              "rms": 0.015455195788069597
+            },
+            "rise_velocity_m_s": {
+              "samples": 13,
+              "max_abs": 0.018613059666807763,
+              "worst_time_s": 0.487,
+              "worst_signed": 0.018613059666807763,
+              "rms": 0.009539131299004331
+            }
+          }
+        },
+        "final_contour": {
+          "bounds_m": {
+            "x_min": 0.17154628651856393,
+            "x_max": 0.8284537134814414,
+            "y_min": 0.760544545105838,
+            "y_max": 1.3960382912169973
+          },
+          "closed_loop_areas_m2": [
+            0.18859373889491238,
+            0.0008570917134441184,
+            0.0008570917134439957,
+            2.264067395584745e-05,
+            2.2640673955481206e-05
+          ],
+          "open_traces": 0,
+          "signed_error_m": {
+            "TP2D": {
+              "x_min": 0.0019462865185639333,
+              "x_max": -0.0022162865185586522,
+              "y_min": 0.16675454510583798,
+              "y_max": 0.03589829121699739
+            },
+            "FreeLIFE": {
+              "x_min": 0.005923443298851944,
+              "x_max": -0.0065437577591596074,
+              "y_min": 0.19832560763185902,
+              "y_max": 0.04327272258143733
+            },
+            "MooNMD": {
+              "x_min": 0.010414608518563934,
+              "x_max": -0.00968710551855867,
+              "y_min": 0.10753290310583807,
+              "y_max": 0.036294474216997274
+            }
+          }
+        }
+      }
+    ]
+  }
+}

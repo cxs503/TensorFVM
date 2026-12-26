@@ -1,0 +1,70 @@
+{
+  "dt_s": 0.000125,
+  "offset_cells": [
+    0.25,
+    0.375
+  ],
+  "reference_jump_pa": 7.84,
+  "rows": [
+    {
+      "cells": 8,
+      "method": "height_parabola",
+      "weighted_error_rms_m_s2": 0.0010649469188145511,
+      "weighted_gradient_rms_m_s2": 0.0010356410211236776,
+      "weighted_solenoidal_rms_m_s2": 0.0002481121022007062,
+      "predicted_peak_m_s": 3.9479842450511403e-07,
+      "measured_peak_m_s": 3.9479842452753573e-07,
+      "max_component_difference_m_s": 5.039635374767766e-15
+    },
+    {
+      "cells": 8,
+      "method": "height_circular",
+      "weighted_error_rms_m_s2": 0.0005956239525890057,
+      "weighted_gradient_rms_m_s2": 0.00045353386173582327,
+      "weighted_solenoidal_rms_m_s2": 0.00038610222630377795,
+      "predicted_peak_m_s": 6.677347614048848e-07,
+      "measured_peak_m_s": 6.677347614259193e-07,
+      "max_component_difference_m_s": 4.9122372801112255e-15
+    },
+    {
+      "cells": 16,
+      "method": "height_parabola",
+      "weighted_error_rms_m_s2": 0.00035170288564844425,
+      "weighted_gradient_rms_m_s2": 0.00034285236351343814,
+      "weighted_solenoidal_rms_m_s2": 7.840393234190106e-05,
+      "predicted_peak_m_s": 2.381040363763085e-07,
+      "measured_peak_m_s": 2.381040363517043e-07,
+      "max_component_difference_m_s": 1.4194090347470607e-14
+    },
+    {
+      "cells": 16,
+      "method": "height_circular",
+      "weighted_error_rms_m_s2": 9.675803815879611e-05,
+      "weighted_gradient_rms_m_s2": 7.33073675096858e-05,
+      "weighted_solenoidal_rms_m_s2": 6.315178395848291e-05,
+      "predicted_peak_m_s": 2.803165286472871e-07,
+      "measured_peak_m_s": 2.803165286232963e-07,
+      "max_component_difference_m_s": 1.4216254909650726e-14
+    },
+    {
+      "cells": 32,
+      "method": "height_parabola",
+      "weighted_error_rms_m_s2": 0.00011310219337855654,
+      "weighted_gradient_rms_m_s2": 0.00011231462151599318,
+      "weighted_solenoidal_rms_m_s2": 1.3324111255707912e-05,
+      "predicted_peak_m_s": 4.9460835515345525e-08,
+      "measured_peak_m_s": 4.9460835765922375e-08,
+      "max_component_difference_m_s": 3.0157557007196556e-14
+    },
+    {
+      "cells": 32,
+      "method": "height_circular",
+      "weighted_error_rms_m_s2": 5.432573759503599e-10,
+      "weighted_gradient_rms_m_s2": 3.574993795791955e-10,
+      "weighted_solenoidal_rms_m_s2": 4.0905106053513526e-10,
+      "predicted_peak_m_s": 2.7583314253418126e-12,
+      "measured_peak_m_s": 2.758632853942268e-12,
+      "max_component_difference_m_s": 3.013669493081536e-14
+    }
+  ]
+}

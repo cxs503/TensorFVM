@@ -1,0 +1,70 @@
+[
+  {
+    "cells": 8,
+    "model": "rt0_retained_subcell_transport",
+    "speed_mm_s": {
+      "pooled_rms": 7.324173328546135,
+      "reference_rms_floor": 2.2408506571284508,
+      "solver_to_mean_rms": 6.972955132440876
+    },
+    "skirt_cm2": {
+      "simulated": 8.795099847661746,
+      "mean_difference": 40.7507990870513,
+      "unconstrained_floor": 27.861582630573853,
+      "fixed_area_floor": 29.064870280863502,
+      "extra_due_to_area": 1.2032876502896492,
+      "excess_at_fixed_area": 11.685928806187796
+    }
+  },
+  {
+    "cells": 8,
+    "model": "rt0_retained_subcell_transport_directional_momentum",
+    "speed_mm_s": {
+      "pooled_rms": 7.159643464930221,
+      "reference_rms_floor": 2.2408506571284508,
+      "solver_to_mean_rms": 6.799932564177752
+    },
+    "skirt_cm2": {
+      "simulated": 8.85390647055801,
+      "mean_difference": 40.85047670064206,
+      "unconstrained_floor": 27.861582630573853,
+      "fixed_area_floor": 29.045268073231416,
+      "extra_due_to_area": 1.1836854426575636,
+      "excess_at_fixed_area": 11.805208627410643
+    }
+  },
+  {
+    "cells": 16,
+    "model": "rt0_retained_subcell_transport",
+    "speed_mm_s": {
+      "pooled_rms": 4.919623692969437,
+      "reference_rms_floor": 2.2408506571284508,
+      "solver_to_mean_rms": 4.379644461925332
+    },
+    "skirt_cm2": {
+      "simulated": 3.46106245515306e-11,
+      "mean_difference": 31.996570230118614,
+      "unconstrained_floor": 27.861582630573853,
+      "fixed_area_floor": 31.996570230072553,
+      "extra_due_to_area": 4.134987599498699,
+      "excess_at_fixed_area": 4.606124509587417e-11
+    }
+  },
+  {
+    "cells": 16,
+    "model": "rt0_retained_subcell_transport_directional_momentum",
+    "speed_mm_s": {
+      "pooled_rms": 4.92101566788547,
+      "reference_rms_floor": 2.240850657128451,
+      "solver_to_mean_rms": 4.381207999629927
+    },
+    "skirt_cm2": {
+      "simulated": 3.451376915745522e-11,
+      "mean_difference": 31.99657023011846,
+      "unconstrained_floor": 27.861582630573853,
+      "fixed_area_floor": 31.99657023007259,
+      "extra_due_to_area": 4.134987599498734,
+      "excess_at_fixed_area": 4.5874762322206664e-11
+    }
+  }
+]

@@ -1,0 +1,182 @@
+{
+  "source": "https://github.com/chaos-polymtl/lethe/blob/156cc051038a296fb16897f1a942c54d6b3b44ba/examples/multiphysics/rising-bubble/reference_contour/case2_contour_TP2D.csv",
+  "cells_per_diameter": 64,
+  "reference_reconstructed_on_same_grid": [
+    {
+      "footprint_m2": 0.0010419181500000002,
+      "gas_m2": 0.001026534900325153,
+      "occupied_fraction": 0.9852356447818408
+    },
+    {
+      "footprint_m2": 0.0010444539499999995,
+      "gas_m2": 0.0010316994943371212,
+      "occupied_fraction": 0.9877883982698535
+    }
+  ],
+  "samples": {
+    "sampled": [
+      {
+        "nominal_time_s": 2.0,
+        "time_s": 2.0,
+        "footprints": [
+          {
+            "footprint_m2": 0.0010419181500000002,
+            "gas_m2": 1.5361455783777942e-10,
+            "occupied_fraction": 1.474343813261909e-07
+          },
+          {
+            "footprint_m2": 0.0010444539499999995,
+            "gas_m2": 1.5361455847596175e-10,
+            "occupied_fraction": 1.4707643020160134e-07
+          }
+        ]
+      },
+      {
+        "nominal_time_s": 2.25,
+        "time_s": 2.250049565756127,
+        "footprints": [
+          {
+            "footprint_m2": 0.0010419181500000002,
+            "gas_m2": 1.0726302610871217e-05,
+            "occupied_fraction": 0.010294765103066122
+          },
+          {
+            "footprint_m2": 0.0010444539499999995,
+            "gas_m2": 1.0726302610811813e-05,
+            "occupied_fraction": 0.010269770736002116
+          }
+        ]
+      },
+      {
+        "nominal_time_s": 2.4,
+        "time_s": 2.400007992721553,
+        "footprints": [
+          {
+            "footprint_m2": 0.0010419181500000002,
+            "gas_m2": 3.6702352001175124e-18,
+            "occupied_fraction": 3.5225753578796103e-15
+          },
+          {
+            "footprint_m2": 0.0010444539499999995,
+            "gas_m2": 2.2210064582498993e-18,
+            "occupied_fraction": 2.126476191937328e-15
+          }
+        ]
+      },
+      {
+        "nominal_time_s": 2.5,
+        "time_s": 2.5,
+        "footprints": [
+          {
+            "footprint_m2": 0.0010419181500000002,
+            "gas_m2": 3.0399454284180364e-05,
+            "occupied_fraction": 0.029176432221840416
+          },
+          {
+            "footprint_m2": 0.0010444539499999995,
+            "gas_m2": 2.938027092348055e-05,
+            "occupied_fraction": 0.028129790617844437
+          }
+        ]
+      },
+      {
+        "nominal_time_s": 3.0,
+        "time_s": 3.0,
+        "footprints": [
+          {
+            "footprint_m2": 0.0010419181500000002,
+            "gas_m2": 6.759584006469449e-18,
+            "occupied_fraction": 6.487634375569182e-15
+          },
+          {
+            "footprint_m2": 0.0010444539499999995,
+            "gas_m2": 4.704740645954145e-18,
+            "occupied_fraction": 4.5044979206159806e-15
+          }
+        ]
+      }
+    ],
+    "integrated": [
+      {
+        "nominal_time_s": 2.0,
+        "time_s": 2.0,
+        "footprints": [
+          {
+            "footprint_m2": 0.0010419181500000002,
+            "gas_m2": 1.841345631914137e-18,
+            "occupied_fraction": 1.7672651464168625e-15
+          },
+          {
+            "footprint_m2": 0.0010444539499999995,
+            "gas_m2": 2.8687567667396696e-18,
+            "occupied_fraction": 2.7466570132073997e-15
+          }
+        ]
+      },
+      {
+        "nominal_time_s": 2.25,
+        "time_s": 2.250051680528457,
+        "footprints": [
+          {
+            "footprint_m2": 0.0010419181500000002,
+            "gas_m2": 6.7687272829290865e-06,
+            "occupied_fraction": 0.006496409802371794
+          },
+          {
+            "footprint_m2": 0.0010444539499999995,
+            "gas_m2": 7.380739554508749e-06,
+            "occupied_fraction": 0.007066601217323896
+          }
+        ]
+      },
+      {
+        "nominal_time_s": 2.4,
+        "time_s": 2.4000276023134584,
+        "footprints": [
+          {
+            "footprint_m2": 0.0010419181500000002,
+            "gas_m2": 3.695100128916747e-18,
+            "occupied_fraction": 3.5464399280468878e-15
+          },
+          {
+            "footprint_m2": 0.0010444539499999995,
+            "gas_m2": 2.4771050828930313e-18,
+            "occupied_fraction": 2.371674771197938e-15
+          }
+        ]
+      },
+      {
+        "nominal_time_s": 2.5,
+        "time_s": 2.5,
+        "footprints": [
+          {
+            "footprint_m2": 0.0010419181500000002,
+            "gas_m2": 3.131927240550412e-05,
+            "occupied_fraction": 0.030059244486243104
+          },
+          {
+            "footprint_m2": 0.0010444539499999995,
+            "gas_m2": 3.0225979119639725e-05,
+            "occupied_fraction": 0.02893950386193641
+          }
+        ]
+      },
+      {
+        "nominal_time_s": 3.0,
+        "time_s": 3.0,
+        "footprints": [
+          {
+            "footprint_m2": 0.0010419181500000002,
+            "gas_m2": 7.690135969576813e-18,
+            "occupied_fraction": 7.38074864093385e-15
+          },
+          {
+            "footprint_m2": 0.0010444539499999995,
+            "gas_m2": 7.069299072971776e-18,
+            "occupied_fraction": 6.768416236035853e-15
+          }
+        ]
+      }
+    ]
+  }
+}
