@@ -45,3 +45,20 @@ package bootstrap. They check linear advection across the seam, analytic
 heat decay on three meshes, conservation on unequal volumes, limiting
 and failure handling. They make no statement about other equations or
 production readiness.
+
+## Two-dimensional extension
+
+The opt-in `tensorfvm.periodic_scalar2d.solve_periodic_2d` uses the same
+time and observer convention for the unsplit two-dimensional divergence.
+Set positive scalar dx and dy. On a uniform (ny, nx) rectangular mesh pass
+a family with `flux(state)` returning two arrays of the same shape. The
+first stores right-face flux densities along axis 1, the second upper-face
+densities along axis 0. Each periodic seam occurs once. Set max_dt using
+both directions. The optional audit receives (fx, fy, rate) at every
+accepted stage. A bound violation rejects the solve. This version has no
+built-in limiter and assumes a periodic domain without solid cells.
+
+Run `python -m unittest discover -s tests -p 'test_periodic_scalar*.py' -v`.
+On 24×16, 48×32 and 96×64 cells the oblique donor-cell test produced
+orders 0.956 and 0.982. Anisotropic centered diffusion gave 1.996 and
+1.999. The tests use analytic cell averages and check both stage balances.
