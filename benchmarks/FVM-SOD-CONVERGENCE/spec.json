@@ -1,0 +1,243 @@
+{
+  "benchmark": {
+    "benchmark_id": "tensorfvm.verification.sod_convergence",
+    "name": "Sod shock tube convergence study",
+    "domain": "computational_fluid_dynamics",
+    "version": "1.0.0",
+    "owner": "TensorFVM",
+    "description": "1-D Sod shock tube problem (Sod 1978): left (rho=1, u=0, p=1), right (rho=0.125, u=0, p=0.1), gamma=1.4, diaphragm at x=0.5, output time t=0.14. Measures four wave positions, star-region state (rho*_L, rho*_R, u*, p*), and L1 convergence order across grids 100/200/400/800 with orders 1 and 2. Grading grid: nx=400, order=2.",
+    "status": "verified"
+  },
+  "workload": {
+    "workload_id": "sod1978_convergence",
+    "version": "1.0.0",
+    "command": [
+      "PYTHONPATH=src",
+      "python3",
+      "-m",
+      "tensorfvm.verification.sod1978",
+      "--out",
+      "benchmarks/FVM-SOD-CONVERGENCE",
+      "--grids",
+      "100,200,400,800",
+      "--orders",
+      "1,2"
+    ],
+    "cwd": ".",
+    "output": {
+      "metrics_file": "results.json"
+    },
+    "configuration": {
+      "case": "Sod (1978) shock tube",
+      "lx": 1.0,
+      "ly": 1.0,
+      "nx": [100, 200, 400, 800],
+      "ny": 1,
+      "x0": 0.5,
+      "cfl": 0.4,
+      "gamma": 1.4,
+      "t_end": 0.14,
+      "p_left": 1.0,
+      "u_left": 0.0,
+      "limiter": "mc",
+      "p_right": 0.1,
+      "u_right": 0.0,
+      "rho_left": 1.0,
+      "flux_mode": "hllc",
+      "rho_right": 0.125,
+      "boundaries": ["outflow", "outflow"]
+    },
+    "primary_metric": "l1_rho"
+  },
+  "metrics": [
+    {
+      "name": "l1_rho",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "per_grid",
+      "better": "lower",
+      "description": "L1 error in density at cell centres vs exact solution"
+    },
+    {
+      "name": "l1_u",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "per_grid",
+      "better": "lower",
+      "description": "L1 error in velocity at cell centres vs exact solution"
+    },
+    {
+      "name": "l1_p",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "per_grid",
+      "better": "lower",
+      "description": "L1 error in pressure at cell centres vs exact solution"
+    },
+    {
+      "name": "shock_position",
+      "unit": "dimensionless (x/L)",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Shock wave position at t=0.14"
+    },
+    {
+      "name": "contact_position",
+      "unit": "dimensionless (x/L)",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Contact discontinuity position at t=0.14"
+    },
+    {
+      "name": "rarefaction_head",
+      "unit": "dimensionless (x/L)",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Rarefaction wave head position at t=0.14"
+    },
+    {
+      "name": "rarefaction_tail",
+      "unit": "dimensionless (x/L)",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Rarefaction wave tail position at t=0.14"
+    },
+    {
+      "name": "p_star",
+      "unit": "dimensionless (p/p_left)",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Star-region pressure"
+    },
+    {
+      "name": "u_star",
+      "unit": "dimensionless (u/c1_left)",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Star-region velocity"
+    },
+    {
+      "name": "rho_star_left",
+      "unit": "dimensionless (rho/rho_left)",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Star-region density (left plateau)"
+    },
+    {
+      "name": "rho_star_right",
+      "unit": "dimensionless (rho/rho_left)",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Star-region density (right plateau)"
+    },
+    {
+      "name": "l1_order_rho",
+      "unit": "order",
+      "kind": "derived",
+      "aggregation": "per_grid_pair",
+      "better": "informational",
+      "description": "Observed L1 convergence order for density"
+    }
+  ],
+  "acceptance": {
+    "criteria": [
+      {
+        "criterion_id": "shock_position",
+        "metric": "shock_position",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "relative error",
+        "rationale": "Shock position must be within 2% of exact value x0 + S_shock * t = 0.5 + 1.75216 * 0.14 = 0.745302 (Sod 1978; Toro 2009 Ch.4 Table 4.1)."
+      },
+      {
+        "criterion_id": "contact_position",
+        "metric": "contact_position",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "relative error",
+        "rationale": "Contact position must be within 2% of exact value x0 + S_contact * t = 0.5 + 0.92745 * 0.14 = 0.629843 (Toro 2009 Ch.4)."
+      },
+      {
+        "criterion_id": "rarefaction_head",
+        "metric": "rarefaction_head",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "relative error",
+        "rationale": "Rarefaction head must be within 2% of exact value x0 + S_rh * t = 0.5 + (-1.18322) * 0.14 = 0.334350 (Toro 2009 Ch.4)."
+      },
+      {
+        "criterion_id": "rarefaction_tail",
+        "metric": "rarefaction_tail",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "relative error",
+        "rationale": "Rarefaction tail must be within 2% of exact value x0 + S_rt * t = 0.5 + (-0.07027) * 0.14 = 0.490162 (Toro 2009 Ch.4)."
+      },
+      {
+        "criterion_id": "p_star",
+        "metric": "p_star",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "relative error",
+        "rationale": "Star pressure must be within 2% of exact value p* = 0.30313 (Sod 1978; Toro 2009 Ch.4)."
+      },
+      {
+        "criterion_id": "u_star",
+        "metric": "u_star",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "relative error",
+        "rationale": "Star velocity must be within 2% of exact value u* = 0.92745 (Sod 1978; Toro 2009 Ch.4)."
+      },
+      {
+        "criterion_id": "rho_star_left",
+        "metric": "rho_star_left",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "relative error",
+        "rationale": "Left plateau density must be within 2% of exact value rho*_L = 0.42632 (Sod 1978; Toro 2009 Ch.4)."
+      },
+      {
+        "criterion_id": "rho_star_right",
+        "metric": "rho_star_right",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "relative error",
+        "rationale": "Right plateau density must be within 2% of exact value rho*_R = 0.26557 (Sod 1978; Toro 2009 Ch.4)."
+      }
+    ],
+    "reference": {
+      "source": "G. A. Sod (1978), 'A survey of several finite difference methods for systems of nonlinear hyperbolic conservation laws', J. Comput. Phys. 27, 1-31; star-state and wave-speed values as tabulated for the standard Sod test in Toro (2009), 'Riemann Solvers and Numerical Methods for Fluid Dynamics', 3rd ed., Ch. 4.",
+      "independent_exact": {
+        "shock_position": 0.745302,
+        "contact_position": 0.629843,
+        "rarefaction_head": 0.334350,
+        "rarefaction_tail": 0.490162,
+        "p_star": 0.303130,
+        "u_star": 0.927453,
+        "rho_star_left": 0.426319,
+        "rho_star_right": 0.265574
+      },
+      "tolerance_pct": 2.0
+    },
+    "method": "All 8 quantities measured on grading grid (nx=400, order=2) must be within 2% relative error of independent reference values derived from Toro (2009) Ch.4 exact wave speeds."
+  },
+  "execution": {
+    "timeout_seconds": 600,
+    "env": {
+      "PYTHONPATH": "src"
+    }
+  },
+  "protocol": {
+    "repetitions": 1,
+    "warmup": 0
+  }
+}

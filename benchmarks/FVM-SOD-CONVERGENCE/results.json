@@ -1,0 +1,433 @@
+{
+  "mission_id": "m32075",
+  "round": 1,
+  "case": "FVM-SOD-CONVERGENCE",
+  "generated_at": "2026-12-14T02:33:47Z",
+  "setup": {
+    "geometry": "1-D, x in [0,1], diaphragm at x0 = 0.5, ny = 1",
+    "initial_state": {
+      "left": {
+        "rho": 1.0,
+        "u": 0.0,
+        "p": 1.0
+      },
+      "right": {
+        "rho": 0.125,
+        "u": 0.0,
+        "p": 0.1
+      },
+      "gamma": 1.4
+    },
+    "t_end": 0.14,
+    "flux": "hllc",
+    "reconstruction": "MUSCL-Hancock + MC limiter (order 2), donor cell (order 1)",
+    "cfl": 0.4,
+    "boundaries": [
+      "outflow",
+      "outflow"
+    ],
+    "grids": [
+      100,
+      200,
+      400,
+      800
+    ],
+    "orders": [
+      1,
+      2
+    ],
+    "grading_grid": {
+      "nx": 400,
+      "order": 2
+    }
+  },
+  "reference": {
+    "published_values": {
+      "p_star": 0.30313,
+      "u_star": 0.92745,
+      "rho_star_left": 0.42632,
+      "rho_star_right": 0.26557,
+      "shock_speed": 1.75216,
+      "contact_speed": 0.92745,
+      "rarefaction_head_speed": -1.18322,
+      "rarefaction_tail_speed": -0.07042
+    },
+    "source": "G. A. Sod (1978), 'A survey of several finite difference methods for systems of nonlinear hyperbolic conservation laws', J. Comput. Phys. 27, 1-31; star-state and wave-speed values as tabulated for the standard Sod test in Toro (2009), 'Riemann Solvers and Numerical Methods for Fluid Dynamics', 3rd ed., Ch. 4.",
+    "independent_exact_star_state": {
+      "p_star": 0.3031301780506468,
+      "u_star": 0.9274526200489499,
+      "rho_star_left": 0.42631942817849516,
+      "rho_star_right": 0.2655737117053071,
+      "c_star_left": 0.9977254326101332,
+      "c_star_right": 1.2641134827518206,
+      "rarefaction_head_speed": -1.1832159566199232,
+      "rarefaction_tail_speed": -0.07027281256118334,
+      "contact_speed": 0.9274526200489499,
+      "shock_speed": 1.752155732030178,
+      "c_left": 1.1832159566199232,
+      "c_right": 1.058300524425836
+    },
+    "cross_check": {
+      "p_star": {
+        "independent": 0.3031301780506468,
+        "tensorfvm": 0.30313017805064685,
+        "published": 0.30313,
+        "independent_vs_published_pct": 5.873738883709661e-05,
+        "tensorfvm_vs_published_pct": 5.873738885540927e-05,
+        "independent_vs_tensorfvm_pct": 1.8312644286436913e-14
+      },
+      "u_star": {
+        "independent": 0.9274526200489499,
+        "tensorfvm": 0.9274526200489499,
+        "published": 0.92745,
+        "independent_vs_published_pct": 0.0002825002911109403,
+        "tensorfvm_vs_published_pct": 0.0002825002911109403,
+        "independent_vs_tensorfvm_pct": 0.0
+      },
+      "rho_star_left": {
+        "independent": 0.42631942817849516,
+        "tensorfvm": 0.4263194281784952,
+        "published": 0.42632,
+        "independent_vs_published_pct": 0.00013412964552762848,
+        "tensorfvm_vs_published_pct": 0.00013412964551460745,
+        "independent_vs_tensorfvm_pct": 1.302102310195817e-14
+      },
+      "rho_star_right": {
+        "independent": 0.2655737117053071,
+        "tensorfvm": 0.2655737117053071,
+        "published": 0.26557,
+        "independent_vs_published_pct": 0.0013976372734525169,
+        "tensorfvm_vs_published_pct": 0.0013976372734525169,
+        "independent_vs_tensorfvm_pct": 0.0
+      },
+      "shock_speed": {
+        "independent": 1.752155732030178,
+        "tensorfvm": 1.7521557320301782,
+        "published": 1.75216,
+        "independent_vs_published_pct": 0.0002435833383939096,
+        "tensorfvm_vs_published_pct": 0.000243583338381237,
+        "independent_vs_tensorfvm_pct": 1.267265237135936e-14
+      },
+      "contact_speed": {
+        "independent": 0.9274526200489499,
+        "tensorfvm": 0.9274526200489499,
+        "published": 0.92745,
+        "independent_vs_published_pct": 0.0002825002911109403,
+        "tensorfvm_vs_published_pct": 0.0002825002911109403,
+        "independent_vs_tensorfvm_pct": 0.0
+      },
+      "rarefaction_head_speed": {
+        "independent": -1.1832159566199232,
+        "tensorfvm": -1.1832159566199232,
+        "published": -1.18322,
+        "independent_vs_published_pct": 0.0003417268197593833,
+        "tensorfvm_vs_published_pct": 0.0003417268197593833,
+        "independent_vs_tensorfvm_pct": 0.0
+      },
+      "rarefaction_tail_speed": {
+        "independent": -0.07027281256118334,
+        "tensorfvm": -0.07027281256118334,
+        "published": -0.07042,
+        "independent_vs_published_pct": 0.20901368761240646,
+        "tensorfvm_vs_published_pct": 0.20901368761240646,
+        "independent_vs_tensorfvm_pct": 0.0
+      }
+    },
+    "position_rule": "x_ref = x0 + S t with S from the exact wave speeds",
+    "ref_correction": {
+      "note": "Step-0 reference audit: the design (task) reference values for shock_position and rarefaction_head were wrong; contact_position and rarefaction_tail were slightly off. Star states were correct. Corrected values below are from an independent NumPy bisection on the Toro (2009) 4.6/4.7 pressure function, which reproduces the published star states (p*=0.30313, u*=0.92745, rho*_L=0.42632, rho*_R=0.26557) to 5 decimals. Positions = x0 + S*t at t=0.14, x0=0.5.",
+      "original_design": {
+        "shock_position": 0.77563,
+        "contact_position": 0.62973,
+        "rarefaction_head": 0.29418,
+        "rarefaction_tail": 0.49296,
+        "p_star": 0.30313,
+        "u_star": 0.92745,
+        "rho_star_left": 0.42632,
+        "rho_star_right": 0.26557
+      },
+      "corrected": {
+        "shock_position": 0.745302,
+        "contact_position": 0.629843,
+        "rarefaction_head": 0.33435,
+        "rarefaction_tail": 0.490162,
+        "p_star": 0.30313,
+        "u_star": 0.927453,
+        "rho_star_left": 0.426319,
+        "rho_star_right": 0.265574
+      },
+      "wave_speeds_exact": {
+        "shock_speed": 1.752156,
+        "contact_speed": 0.927453,
+        "rarefaction_head_speed": -1.183216,
+        "rarefaction_tail_speed": -0.070273
+      }
+    }
+  },
+  "tables": {
+    "order1": [
+      {
+        "order": 1,
+        "nx": 100,
+        "dx": 0.01,
+        "t_end": 0.14,
+        "l1_rho": 0.01574960009960188,
+        "l1_u": 0.02892222530071957,
+        "l1_p": 0.014400588883408151,
+        "l1_rho_cellavg": 0.015303817293826776,
+        "steps": 73,
+        "seconds": 0.63,
+        "positivity_fixes": 0,
+        "drift_mass": 0.0,
+        "waves": {
+          "rarefaction_head_x": 0.3181229956741867,
+          "rarefaction_tail_x": 0.5260784609329653,
+          "contact_x": 0.624927789180289,
+          "shock_x": 0.7495078984368325
+        },
+        "plateau": {
+          "rho_star_left": 0.41183254171714667,
+          "rho_star_right": 0.2682570102717344,
+          "u_star": 0.9304200367534047,
+          "p_star": 0.30223563663920844
+        }
+      },
+      {
+        "order": 1,
+        "nx": 200,
+        "dx": 0.005,
+        "t_end": 0.14,
+        "l1_rho": 0.010268927698272003,
+        "l1_u": 0.017592495211671746,
+        "l1_p": 0.008810698142057989,
+        "l1_rho_cellavg": 0.010172526704525665,
+        "steps": 150,
+        "seconds": 1.4,
+        "positivity_fixes": 0,
+        "drift_mass": 0.0,
+        "waves": {
+          "rarefaction_head_x": 0.32450944209886634,
+          "rarefaction_tail_x": 0.5118026167142259,
+          "contact_x": 0.62616000342385,
+          "shock_x": 0.7479635701259039
+        },
+        "plateau": {
+          "rho_star_left": 0.4192395606121259,
+          "rho_star_right": 0.2672651195053499,
+          "u_star": 0.9288879822873032,
+          "p_star": 0.3026598685891089
+        }
+      },
+      {
+        "order": 1,
+        "nx": 400,
+        "dx": 0.0025,
+        "t_end": 0.14,
+        "l1_rho": 0.006540801760378331,
+        "l1_u": 0.009973045742822323,
+        "l1_p": 0.005275496350915687,
+        "l1_rho_cellavg": 0.006470344778316377,
+        "steps": 303,
+        "seconds": 3.15,
+        "positivity_fixes": 0,
+        "drift_mass": 0.0,
+        "waves": {
+          "rarefaction_head_x": 0.32951594140241414,
+          "rarefaction_tail_x": 0.5020357279785654,
+          "contact_x": 0.6275178180623371,
+          "shock_x": 0.7467591558323716
+        },
+        "plateau": {
+          "rho_star_left": 0.4232122446725403,
+          "rho_star_right": 0.26609498216631405,
+          "u_star": 0.9279703879525278,
+          "p_star": 0.3029758120770113
+        }
+      },
+      {
+        "order": 1,
+        "nx": 800,
+        "dx": 0.00125,
+        "t_end": 0.14,
+        "l1_rho": 0.004139558592748517,
+        "l1_u": 0.005638550947552321,
+        "l1_p": 0.0031203431288466398,
+        "l1_rho_cellavg": 0.0040694920401640145,
+        "steps": 610,
+        "seconds": 9.85,
+        "positivity_fixes": 0,
+        "drift_mass": 1.9737298215558337e-16,
+        "waves": {
+          "rarefaction_head_x": 0.331810928697497,
+          "rarefaction_tail_x": 0.49681494998366516,
+          "contact_x": 0.6284802237279604,
+          "shock_x": 0.7460511591041452
+        },
+        "plateau": {
+          "rho_star_left": 0.42483264670591364,
+          "rho_star_right": 0.2656144266003923,
+          "u_star": 0.9275922874981941,
+          "p_star": 0.3031055697350823
+        }
+      }
+    ],
+    "order2": [
+      {
+        "order": 2,
+        "nx": 100,
+        "dx": 0.01,
+        "t_end": 0.14,
+        "l1_rho": 0.004644811631165467,
+        "l1_u": 0.008156812216007132,
+        "l1_p": 0.0035759590029006954,
+        "l1_rho_cellavg": 0.0041393924777673894,
+        "steps": 76,
+        "seconds": 1.05,
+        "positivity_fixes": 0,
+        "drift_mass": 0.0,
+        "waves": {
+          "rarefaction_head_x": 0.33121540211813505,
+          "rarefaction_tail_x": 0.49698150711162303,
+          "contact_x": 0.6290397345793096,
+          "shock_x": 0.7469490478171175
+        },
+        "plateau": {
+          "rho_star_left": 0.4254844278339556,
+          "rho_star_right": 0.2627849098104531,
+          "u_star": 0.9293657755556657,
+          "p_star": 0.3025469383260658
+        }
+      },
+      {
+        "order": 2,
+        "nx": 200,
+        "dx": 0.005,
+        "t_end": 0.14,
+        "l1_rho": 0.0023597574623605818,
+        "l1_u": 0.004296369403507729,
+        "l1_p": 0.0016574965038371153,
+        "l1_rho_cellavg": 0.0022637271530433264,
+        "steps": 153,
+        "seconds": 2.35,
+        "positivity_fixes": 0,
+        "drift_mass": -1.9737298215558337e-16,
+        "waves": {
+          "rarefaction_head_x": 0.33261602883126135,
+          "rarefaction_tail_x": 0.4936708076225047,
+          "contact_x": 0.6294214126326805,
+          "shock_x": 0.7457625999028088
+        },
+        "plateau": {
+          "rho_star_left": 0.4260291741921162,
+          "rho_star_right": 0.2652851345184841,
+          "u_star": 0.9281750443522482,
+          "p_star": 0.3028807144131775
+        }
+      },
+      {
+        "order": 2,
+        "nx": 400,
+        "dx": 0.0025,
+        "t_end": 0.14,
+        "l1_rho": 0.0012695661226941669,
+        "l1_u": 0.002225446662145113,
+        "l1_p": 0.0008372777673929736,
+        "l1_rho_cellavg": 0.001199248152577388,
+        "steps": 307,
+        "seconds": 5.37,
+        "positivity_fixes": 0,
+        "drift_mass": 0.0,
+        "waves": {
+          "rarefaction_head_x": 0.3334104632665081,
+          "rarefaction_tail_x": 0.4919520600404128,
+          "contact_x": 0.6296513199383662,
+          "shock_x": 0.7455426617804162
+        },
+        "plateau": {
+          "rho_star_left": 0.42628377483399477,
+          "rho_star_right": 0.2655796393256155,
+          "u_star": 0.9275817459769103,
+          "p_star": 0.30309204992556016
+        }
+      },
+      {
+        "order": 2,
+        "nx": 800,
+        "dx": 0.00125,
+        "t_end": 0.14,
+        "l1_rho": 0.0007007685913964693,
+        "l1_u": 0.001200544681029383,
+        "l1_p": 0.0004328545051961467,
+        "l1_rho_cellavg": 0.0006307427446104721,
+        "steps": 615,
+        "seconds": 17.89,
+        "positivity_fixes": 0,
+        "drift_mass": 0.0,
+        "waves": {
+          "rarefaction_head_x": 0.33386921952023707,
+          "rarefaction_tail_x": 0.49106304923093963,
+          "contact_x": 0.6297845844662332,
+          "shock_x": 0.7454376223706372
+        },
+        "plateau": {
+          "rho_star_left": 0.4263136196748945,
+          "rho_star_right": 0.26556782309782995,
+          "u_star": 0.9274764089123426,
+          "p_star": 0.30312444069773886
+        }
+      }
+    ]
+  },
+  "l1_orders_sod": {
+    "order1": [
+      0.6170296569436852,
+      0.6507461456683455,
+      0.6599905504510304
+    ],
+    "order2": [
+      0.9769815038332116,
+      0.8943030492362277,
+      0.8573255171043481
+    ]
+  },
+  "got": {
+    "shock_position": 0.7455426617804162,
+    "contact_position": 0.6296513199383662,
+    "rarefaction_head": 0.3334104632665081,
+    "rarefaction_tail": 0.4919520600404128,
+    "p_star": 0.30309204992556016,
+    "u_star": 0.9275817459769103,
+    "rho_star_left": 0.42628377483399477,
+    "rho_star_right": 0.2655796393256155
+  },
+  "rel_error": {
+    "shock_position": 0.0003229050511284707,
+    "contact_position": 0.0003043299070305402,
+    "rarefaction_head": 0.0028100395797574307,
+    "rarefaction_tail": 0.003651976367839249,
+    "p_star": 0.00012519405680682213,
+    "u_star": 0.00013881671298747388,
+    "rho_star_left": 8.262631035735488e-05,
+    "rho_star_right": 2.1234479337345756e-05
+  },
+  "per_quantity_pass": {
+    "shock_position": true,
+    "contact_position": true,
+    "rarefaction_head": true,
+    "rarefaction_tail": true,
+    "p_star": true,
+    "u_star": true,
+    "rho_star_left": true,
+    "rho_star_right": true
+  },
+  "conservation": {
+    "max_abs_mass_drift": 1.9737298215558337e-16,
+    "max_positivity_fixes": 0
+  },
+  "wall_seconds": 62.2,
+  "figures": [
+    "/root/tp-agent/work/m32115/benchmarks/FVM-SOD-CONVERGENCE/figures/sod_profiles_t0.14.png",
+    "/root/tp-agent/work/m32115/benchmarks/FVM-SOD-CONVERGENCE/figures/sod_l1_convergence.png",
+    "/root/tp-agent/work/m32115/benchmarks/FVM-SOD-CONVERGENCE/figures/sod_criteria_margins.png"
+  ]
+}

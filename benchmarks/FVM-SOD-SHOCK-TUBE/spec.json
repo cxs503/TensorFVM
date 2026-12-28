@@ -1,0 +1,157 @@
+{
+  "benchmark": {
+    "benchmark_id": "tensorfvm.compressible.sod_shock_tube",
+    "name": "Sod shock tube (Sod 1978)",
+    "domain": "computational_fluid_dynamics",
+    "version": "1.0.0",
+    "owner": "TensorFVM",
+    "description": "1D Riemann problem: discontinuity at x=0.5 in a perfect gas (gamma=1.4), evolving to t=0.2. Canonical verification case for shock-capturing schemes.",
+    "status": "verified"
+  },
+  "workload": {
+    "workload_id": "sod_shock_tube",
+    "version": "1.0.0",
+    "command": [
+      "python3",
+      "benchmarks/FVM-SOD-SHOCK-TUBE/run.py",
+      "--nx", "400",
+      "--t-end", "0.2"
+    ],
+    "cwd": ".",
+    "output": {
+      "metrics_file": "results.json"
+    },
+    "configuration": {
+      "case": "Sod shock tube",
+      "lx": 1.0,
+      "nx": 400,
+      "p_L": 1.0,
+      "p_R": 0.1,
+      "gamma": 1.4,
+      "rho_L": 1.0,
+      "rho_R": 0.125,
+      "t_end": 0.2,
+      "flux_mode": "hllc",
+      "order": 2
+    },
+    "primary_metric": "shock_position"
+  },
+  "metrics": [
+    {
+      "name": "shock_position",
+      "unit": "x (domain fraction)",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Position of the right-going shock front at t=0.2"
+    },
+    {
+      "name": "contact_position",
+      "unit": "x (domain fraction)",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Position of the material contact (star region boundary) at t=0.2"
+    },
+    {
+      "name": "rarefaction_tail",
+      "unit": "x (domain fraction)",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Position of the left edge of the rarefaction fan (tail) at t=0.2"
+    },
+    {
+      "name": "rarefaction_head",
+      "unit": "x (domain fraction)",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Position of the right edge of the rarefaction fan (head) at t=0.2"
+    },
+    {
+      "name": "mass_drift",
+      "unit": "absolute",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "lower",
+      "description": "Absolute mass conservation drift over the simulation"
+    },
+    {
+      "name": "energy_drift",
+      "unit": "absolute",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "lower",
+      "description": "Absolute energy conservation drift over the simulation"
+    }
+  ],
+  "acceptance": {
+    "criteria": [
+      {
+        "criterion_id": "shock_position",
+        "metric": "shock_position",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "relative error",
+        "rationale": "Sod (1978) exact shock position at x=0.5, t=0.2 is 0.8504. 2% relative tolerance allows for numerical diffusion at the shock."
+      },
+      {
+        "criterion_id": "contact_position",
+        "metric": "contact_position",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "relative error",
+        "rationale": "Exact contact position is 0.6855. 2% relative tolerance accounts for contact diffusion in HLLC."
+      },
+      {
+        "criterion_id": "rarefaction_tail",
+        "metric": "rarefaction_tail",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "relative error",
+        "rationale": "Exact rarefaction tail (left edge) is 0.2634. 2% relative tolerance for the fan boundary."
+      },
+      {
+        "criterion_id": "rarefaction_head",
+        "metric": "rarefaction_head",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "relative error",
+        "rationale": "Exact rarefaction head (right edge) is 0.4859. 2% relative tolerance."
+      },
+      {
+        "criterion_id": "mass_conservation",
+        "metric": "mass_drift",
+        "comparator": "<=",
+        "threshold": 1e-10,
+        "unit": "absolute",
+        "rationale": "Mass must be conserved to machine precision in a closed 1D domain with outflow boundaries."
+      },
+      {
+        "criterion_id": "energy_conservation",
+        "metric": "energy_drift",
+        "comparator": "<=",
+        "threshold": 1e-8,
+        "unit": "absolute",
+        "rationale": "Energy conservation drift must be negligible for the Sod problem."
+      }
+    ],
+    "reference": {
+      "source": "Sod, G. A., 'A Survey of Several Finite Difference Methods for Systems of Nonlinear Hyperbolic Conservation Laws', J. Comput. Phys., 1978, 27(1), 1-31; also Toro (2009) ch.4 Test 2",
+      "shock_position": 0.8504,
+      "contact_position": 0.6855,
+      "rarefaction_tail": 0.2634,
+      "rarefaction_head": 0.4859,
+      "tolerance_pct": 2
+    }
+  },
+  "execution": {
+    "timeout_seconds": 120,
+    "env": {}
+  },
+  "protocol": {
+    "repetitions": 1,
+    "warmup": 0
+  }
+}

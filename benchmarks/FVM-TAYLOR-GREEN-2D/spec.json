@@ -1,0 +1,166 @@
+{
+  "benchmark": {
+    "benchmark_id": "tensorbench.cfd.fvm_taylor_green_2d",
+    "name": "Taylor-Green vortex decay (2D periodic) in TensorFVM",
+    "domain": "computational_fluid_dynamics",
+    "version": "1.0.0",
+    "owner": "TensorFVM",
+    "description": "Single-mode Taylor-Green vortex in a doubly-periodic box [0,2pi]^2 (extended uniformly over nz=4 layers in z). This is an exact unforced incompressible nonlinear Navier-Stokes solution, so the kinetic-energy decay rate is set by viscosity alone (4 nu) and nothing is fitted. The case tests spatial and temporal accuracy of the periodic MAC dual-control-volume kernel and its FFT pressure projection, the discrete-divergence-free property of the staggered sampling, and the velocity L2 error against the analytic field. Reference: Taylor & Green (1937).",
+    "status": "experimental"
+  },
+  "workload": {
+    "workload_id": "fvm_taylor_green_2d",
+    "version": "1.0.0",
+    "command": [
+      "python3",
+      "benchmarks/FVM-TAYLOR-GREEN-2D/run.py",
+      "--output",
+      "benchmarks/FVM-TAYLOR-GREEN-2D"
+    ],
+    "cwd": ".",
+    "output": {
+      "metrics_file": "result.json"
+    },
+    "configuration": {
+      "case": "FVM-TAYLOR-GREEN-2D",
+      "amplitude_A": 1.0,
+      "viscosity_nu": 0.05,
+      "density_rho": 1.0,
+      "domain": "[0,2pi]x[0,2pi] periodic",
+      "grid_primary": "64x64x4",
+      "grid_ladder": [
+        32,
+        64,
+        128
+      ],
+      "time_step_s": 0.01,
+      "t_end_s": 1.0,
+      "solver": "tensorfvm.periodic_mac.PeriodicMACSolver",
+      "sensitivity_grid": 32,
+      "sensitivity_dt_sweep_s": [
+        0.02,
+        0.01,
+        0.005
+      ],
+      "sensitivity_nu_sweep": [
+        0.025,
+        0.05,
+        0.1
+      ],
+      "sensitivity_note": "the dt / nu sweeps are informational (not gated); they run on the coarse grid because they answer trend questions, while the acceptance-gated measurement stays on the primary 64x64x4 grid"
+    },
+    "primary_metric": "kinetic_energy_ratio_E1_E0"
+  },
+  "metrics": [
+    {
+      "name": "kinetic_energy_ratio_E1_E0",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Kinetic energy ratio E(t_end)/E(0) of the periodic MAC state; exact value exp(-4 nu t_end)"
+    },
+    {
+      "name": "logarithmic_energy_decay_rate_1_s",
+      "unit": "1/s",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Logarithmic kinetic-energy decay rate -d ln E/dt = -ln(E(t_end)/E(0))/t_end; exact value 4 nu"
+    },
+    {
+      "name": "kinetic_energy_ratio_relative_error",
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "lower",
+      "description": "Relative error of the measured energy ratio against the case reference 0.818731 (Taylor & Green (1937) exact solution, rounded to 6 dp)"
+    },
+    {
+      "name": "logarithmic_energy_decay_rate_relative_error",
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "lower",
+      "description": "Relative error of the measured decay rate against the exact 4 nu = 0.2 1/s (Taylor & Green (1937) exact solution)"
+    },
+    {
+      "name": "velocity_relative_l2",
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "lower",
+      "description": "Relative L2 error of the numerical velocity field against the exact Taylor-Green field at t_end (all three components, exact field as the norm denominator)"
+    },
+    {
+      "name": "pressure_relative_l2",
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "lower",
+      "description": "Relative L2 error of the numerical pressure field (mean-removed) against the exact Taylor-Green pressure at t_end"
+    },
+    {
+      "name": "max_divergence_1_s",
+      "unit": "1/s",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "lower",
+      "description": "Maximum absolute discrete divergence of the numerical velocity field at t_end"
+    }
+  ],
+  "acceptance": {
+    "criteria": [
+      {
+        "criterion_id": "energy_ratio_relative_error",
+        "metric": "kinetic_energy_ratio_relative_error",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "dimensionless",
+        "rationale": "Case tolerance rel_tol = 0.02 on the kinetic-energy ratio E(t)/E(0) at t = 1 (case.json tolerance block). Reference value 0.818731 is the exact Taylor & Green (1937) single-mode decay exp(-4 nu t) = exp(-0.2) = 0.8187307530779818 rounded to 6 decimal places; the rounding offset (3.0e-7) is five orders of magnitude below the tolerance. The threshold is the case-declared tolerance, not a value tuned after seeing results."
+      },
+      {
+        "criterion_id": "decay_rate_relative_error",
+        "metric": "logarithmic_energy_decay_rate_relative_error",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "dimensionless",
+        "rationale": "The logarithmic decay rate -d ln E/dt of the exact solution is 4 nu = 4 x 0.05 = 0.2 1/s (Taylor & Green (1937)); the same 2% relative tolerance as the energy-ratio gate is applied. The rate is the physically meaningful quantity: the energy ratio alone can be met by a scheme that decays for the wrong reason."
+      },
+      {
+        "criterion_id": "velocity_relative_l2",
+        "metric": "velocity_relative_l2",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "dimensionless",
+        "rationale": "The same 2% relative tolerance is applied to the velocity field error against the exact Taylor-Green field at t = 1 on the primary 64x64x4 grid. This criterion is reported (not gated) in case.json, so it is declared here as an additional, stricter-than-observed check: the 2nd-order scheme is expected to be far inside 2% at n = 64."
+      },
+      {
+        "criterion_id": "max_divergence_1_s",
+        "metric": "max_divergence_1_s",
+        "comparator": "<=",
+        "threshold": 1e-10,
+        "unit": "1/s",
+        "rationale": "The staggered sampling of the single mode is discretely divergence free to machine precision when dx = dy, so the discrete divergence must stay at round-off level (1e-15 1/s scale); a value above 1e-10 1/s would indicate that the projection or the sampling has broken incompressibility."
+      }
+    ],
+    "reference": {
+      "source": "Taylor & Green (1937), Production of small amplitude waves in a non-uniform current; single-mode exact solution of the unforced incompressible nonlinear Navier-Stokes equations",
+      "energy_ratio_E1_E0": 0.818731,
+      "energy_ratio_exact_expression": "exp(-4 nu t) = exp(-4 x 0.05 x 1) = 0.8187307530779818",
+      "decay_rate_1_s": 0.2,
+      "decay_rate_exact_expression": "4 nu = 4 x 0.05",
+      "tolerance_pct": 2
+    }
+  },
+  "execution": {
+    "timeout_seconds": 900,
+    "env": {
+      "PYTHONPATH": "src"
+    }
+  },
+  "protocol": {
+    "repetitions": 1,
+    "warmup": 0
+  }
+}

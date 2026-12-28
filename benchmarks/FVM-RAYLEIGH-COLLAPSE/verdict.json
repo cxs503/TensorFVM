@@ -1,0 +1,30 @@
+{
+  "mission_id": 30584,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "T_c": 0.9146813565019624,
+    "t_half_fraction_of_Tc": 0.90245272195092
+  },
+  "got": {
+    "T_c": 0.915,
+    "t_half_fraction_of_Tc": 0.9022131602399722
+  },
+  "rel_error": {
+    "T_c": 0.0003483655764629006,
+    "t_half_fraction_of_Tc": 0.0002654562450982036
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "Rayleigh collapse time T_c (and, by same policy, t(0.5 R_max)/T_c)"
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m30611 && PYTHONPATH=src python benchmarks/FVM-RAYLEIGH-COLLAPSE/run.py",
+  "artifacts": [
+    "benchmarks/FVM-RAYLEIGH-COLLAPSE/case.json",
+    "benchmarks/FVM-RAYLEIGH-COLLAPSE/run.py",
+    "benchmarks/FVM-RAYLEIGH-COLLAPSE/results.json",
+    "benchmarks/FVM-RAYLEIGH-COLLAPSE/fig_trajectory.png",
+    "benchmarks/FVM-RAYLEIGH-COLLAPSE/fig_time_vs_radius.png"
+  ],
+  "notes": "REF CORRECTION (design value wrong, verified value used per mission rule): design ref 'time to collapse to 0.5 R_max (fraction of T_c)' = 0.5 is incorrect; independent verification (mpmath betainc 50 dps + scipy quad, paths agree <1e-10) gives 1 - J(0.5)/J(1) = 0.9024527220 (rel err of design value 44.6%). Source: Rayleigh 1917 energy integral, t(R) = sqrt(3 rho/(2 dp)) R_max [J(1)-J(x)], J(x) = (1/3) B_{x^3}(5/6,1/2); T_c exact = sqrt(3/2) J(1) = 0.9146813565 (literature constant 0.915, rel err 3.5e-4). RK4 (n_steps=20000, r_end=0.02 R_max), interpolated at r_end: t(0.5)/T_c rel err 1.611e-08, t(r_end)/T_c rel err 1.345e-05, |R_dot| at last interior point (r=0.0252) rel err 6.536e-03, energy-invariant max rel residual (r>=r_end) 1.312e-02. Endpoint artifact (not a solver defect, out of scope to fix): the RK4 loop records the first point with r <= r_end, a full step past r_end (last recorded r = -0.0718, can be negative); interpolated values at r_end are accurate. Doc bug noted (not fixed, out of scope): erosion.py::rayleigh_time_to_radius docstring states t(R) = T_c J(x)/J(1) but the code correctly computes T_c (1 - J(x)/J(1))."
+}

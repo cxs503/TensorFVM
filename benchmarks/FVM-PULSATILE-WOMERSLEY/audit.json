@@ -1,0 +1,57 @@
+{
+  "mission_id": 30930,
+  "round": 1,
+  "reviewed_mission": 30888,
+  "case": "FVM-PULSATILE-WOMERSLEY",
+  "verdict": "PASS",
+  "rerun": {
+    "job_id": "cj9130",
+    "node": "n330",
+    "rc": 0,
+    "runtime_s": 39.95916032791138,
+    "n_pass": 16,
+    "n_total": 16,
+    "repro_cmd": "PYTHONPATH=src python benchmarks/FVM-PULSATILE-WOMERSLEY/run.py --outdir benchmarks/FVM-PULSATILE-WOMERSLEY",
+    "note": "Independent re-run on cluster (stage_dir=m30930 worktree). All got values bit-for-bit identical to m30888 results.json (deterministic solver)."
+  },
+  "rerun_got": {
+    "bulk_velocity_amplitude_m_s": 0.03690968963497052,
+    "bulk_phase_deg": -66.77929366214165,
+    "profile_l2_W2": 0.009726328168194373,
+    "profile_l2_W5": 0.003712814433493757,
+    "profile_l2_W10": 0.001794330881198786,
+    "wall_shear_pa": 0.0025530902273244124
+  },
+  "rel_error": {
+    "bulk_velocity_amplitude": 0.0028986496053766686,
+    "profile_l2_W2": 0.009726328168194373,
+    "profile_l2_W5": 0.003712814433493757,
+    "profile_l2_W10": 0.001794330881198786,
+    "wall_shear": 0.008039783350712648,
+    "bulk_phase_deg": 0.08350817060677684
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "velocity_profile_l2_error",
+    "all_within": true
+  },
+  "ref_check": "Task-spec design ref bulk_velocity_amplitude=0.1408818 m/s (W=5,G0=1,nu=0.01,H=1) is a TRANSCRIPTION ERROR, independently confirmed. First-principles closed form uhat_b=G0/(i*omega)*[1-tanh(mH/2)/(mH/2)], m=sqrt(i*omega/nu), omega=W^2*nu/H^2=0.25 (code convention): at G0=1 gives 3.084749076 m/s (matches m30888 corrected 3.08474908 to 8 dp); at G0=0.012 gives 0.037016989 m/s (matches in-repo doc docs/verification-pulsatile-channel/summary.json B4a closed-form 0.037017 and repo exact_amplitude_phase 0.03701698891528204). 0.1408818 matches NEITHER the code convention (3.0847) NOR the standard Womersley convention omega=2W^2*nu/H^2=0.5 (1.6566) at G0=1; ratio 3.0847/0.14088=21.90 (no clean factor). The m30888 reviewer correctly identified the design-value transcription error and used the same closed form at the run's own G0=0.012 (0.037016989 m/s); the problem is G0-linear so rel_error is G0-invariant (0.2899% at either G0). Reference source verified with two independent sources: (1) in-repo doc B4a, (2) my first-principles numpy calculation. Source MATCHES the reviewer's ref -> not a FAIL.",
+  "tamper_check": "git show 9e478ee2 (the m30888 commit) touched ONLY 5 files, all under benchmarks/FVM-PULSATILE-WOMERSLEY/ (case.json, run.py, results.json, verdict.json, fig png). It did NOT modify: solver src (tensorfvm/channel_periodic.py), verification source (tensorfvm/verification/pulsatile_channel.py), any test file, or the in-repo doc (docs/verification-pulsatile-channel/summary.json). No ref loosening, no tolerance change, no hardcoded got. The constant REF_BULK_AMP=0.03701698891528204 in run.py is a legitimate hardcoded copy of the computed closed-form value (== results.json exact_m_s, == my independent 0.037016989); the actual B4a criterion uses the computed exact_amplitude_phase, not the constant. got values are produced by solve_pulsatile (FVM solver) + amplitude_phase (numerical fit), not hardcoded. NO TAMPERING.",
+  "evidence": [
+    "benchmarks/FVM-PULSATILE-WOMERSLEY/results.json (my cj9130 re-run, generated 2026-12-08T22:04:27Z, 16/16 PASS)",
+    "benchmarks/FVM-PULSATILE-WOMERSLEY/verdict.json (m30888, reproduced bit-for-bit by my re-run)",
+    "docs/verification-pulsatile-channel/summary.json B4a (in-repo closed-form 0.037017 m/s @G0=0.012)",
+    "src/tensorfvm/verification/pulsatile_channel.py (closed-form definition, lines 24-34, 128-134)",
+    "Independent first-principles numpy calculation (bulk_amp=3.084749076@G0=1, 0.037016989@G0=0.012)",
+    "git show 9e478ee2 --stat (5 files, all in benchmarks/, no solver/test/doc changes)"
+  ],
+  "findings": [
+    "PASS: all rel_errors within 3% tolerance (bulk amp 0.29%, profile L2 W2/W5/W10 = 0.97%/0.37%/0.18%, wall shear 0.80%, phase 0.084 deg).",
+    "The task-spec design reference value 0.1408818 m/s is a transcription error (off by factor 21.9 from the true closed form 3.08474908 m/s @G0=1). The m30888 reviewer correctly identified and corrected it; this is a legitimate correction, not tampering.",
+    "Solver is deterministic: my independent cluster re-run (cj9130) reproduced all got values bit-for-bit."
+  ],
+  "limitations": [
+    "Three pre-work checks (knowledge_base / negative_knowledge_ledger / oss_solutions, keywords=TensorFVM) could not be completed: the knowledge-base API returned 404 on the ship platform (:8002). No same-domain capability or negative-knowledge entry was consulted.",
+    "The Womersley (1955) original paper was not directly accessed; the closed form was verified against the in-repo doc and first-principles calculation instead (two independent sources, sufficient per task rule)."
+  ]
+}

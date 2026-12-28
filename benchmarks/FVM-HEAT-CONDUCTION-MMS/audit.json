@@ -1,0 +1,17 @@
+{
+  "mission_id": 33204,
+  "verdict": "PASS",
+  "rerun_got": {
+    "convergence_order": 2.000325949975529
+  },
+  "rel_error": {
+    "convergence_order": 0.00016297498776451924
+  },
+  "ref_check": "Reference value 2.0 is theoretically sound for 2nd-order central differences on the sine mode. Verified via eigenvalue analysis: lambda_h = 4(1-cos(pi*h)) vs continuous 2*pi^2 gives relative truncation (pi^2/12)h^2+O(h^4), yielding exact L2 convergence order 2.0.",
+  "tamper_check": "No tampering detected. case.json and verdict.json were newly created by the previous agent. Tolerances (rel_tol=0.1) and reference values (2.0) match the spec. Results are dynamically computed via log-log least-squares fit, not hardcoded.",
+  "evidence": [
+    "Independent rerun on agent/m33204 branch produced identical convergence_order=2.000326 and rel_error=1.630e-04.",
+    "git diff main...HEAD confirms no modification of tolerances or reference values.",
+    "run.py uses tensorfvm.cht.energy._assemble_energy with SciPy CG, matching the spec."
+  ]
+}

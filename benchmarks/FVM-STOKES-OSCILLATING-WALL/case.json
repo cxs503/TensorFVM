@@ -1,0 +1,40 @@
+{
+  "schema": "tensorfvm.benchmark.case.v1",
+  "code": "FVM-STOKES-OSCILLATING-WALL",
+  "title": "Stokes' second problem (1851): oscillating-wall Stokes layer — closed-form profile vs solver, wall-shear amplitude/phase",
+  "physics": "1D unsteady Stokes layer driven by an oscillating wall (Stokes' second problem): u(y,t)=Re{U0 sinh(k(H-y))/sinh(kH) e^{i omega t}}, k=(1+i)/delta, delta=sqrt(2 nu/omega). The wall-driven shear wave (motion enters through the wall flux, not a body force) tests the periodic channel solver's unsteady accuracy: profile L2 error, bulk-velocity amplitude/phase, wall-shear amplitude and the 45-deg lead.",
+  "params": {
+    "nu": 0.01,
+    "rho": 1.0,
+    "height": 1.0,
+    "solver": "tensorfvm.channel_periodic.PeriodicChannelSolver (moving-wall step)",
+    "ny_main": 64,
+    "n_phases": 10,
+    "amplitude": 1.0,
+    "dt_fraction": 0.005,
+    "known_state": "docs/verification-stokes-second/criteria.md: 19/19 PASS (B1-B3 profile 0.74%/0.68%/0.76%, B5 wall shear 2.64%)",
+    "womersley_study": 5.0
+  },
+  "ref": [
+    {
+      "unit": "Pa",
+      "value": 0.07070529,
+      "source": "Stokes 1851; Lamb, Hydrodynamics §345; Batchelor 1967 §4.6 (closed-form wall shear, W=5, nu=0.01, U0=1, H=1)",
+      "locator": "docs/verification-stokes-second/criteria.md B5 (closed-form value; measured 0.07257 Pa)",
+      "quantity": "wall_shear_amplitude"
+    },
+    {
+      "unit": "deg",
+      "value": 45.0,
+      "source": "Stokes 1851 (semi-infinite Stokes layer: wall shear leads the wall velocity by 45 deg)",
+      "locator": "docs/verification-stokes-second/criteria.md A5b (plate-convention phase lead)",
+      "quantity": "wall_shear_phase_lead"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "velocity_profile_l2_error"
+  },
+  "suggested_command": "PYTHONPATH=src python -m tensorfvm.verification.stokes_second_problem --outdir runs/stokes",
+  "compute_estimate": "~2 min CPU (ny=64, 10 phases, 3-7 periods)"
+}

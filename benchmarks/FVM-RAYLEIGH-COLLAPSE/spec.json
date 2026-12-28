@@ -1,0 +1,85 @@
+{
+  "benchmark": {
+    "benchmark_id": "tensorfvm.cavitation.rayleigh_collapse",
+    "name": "Single-bubble Rayleigh collapse",
+    "domain": "naval_architecture",
+    "version": "1.0.0",
+    "owner": "TensorFVM",
+    "description": "Exact collapse time T_c = 0.915 R_max sqrt(rho/Delta p) and radius-vs-time trajectory for a gas-free spherical vapour bubble collapsing under constant pressure difference.",
+    "status": "experimental"
+  },
+  "workload": {
+    "workload_id": "rayleigh_collapse",
+    "version": "1.0.0",
+    "command": [
+      "python3",
+      "benchmarks/FVM-RAYLEIGH-COLLAPSE/run.py"
+    ],
+    "cwd": ".",
+    "output": {
+      "metrics_file": "results.json"
+    },
+    "configuration": {
+      "case": "Rayleigh 1917 gas-free collapse",
+      "R_max": 1.0,
+      "delta_p": 1.0,
+      "rho": 1.0,
+      "r_end": 0.02,
+      "n_steps": 20000,
+      "p_gas0": 0.0
+    },
+    "primary_metric": "T_c"
+  },
+  "metrics": [
+    {
+      "name": "T_c",
+      "unit": "dimensionless (time)",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Collapse time"
+    },
+    {
+      "name": "t_half_fraction_of_Tc",
+      "unit": "dimensionless (fraction of T_c)",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Time to collapse to 0.5 R_max as fraction of T_c"
+    }
+  ],
+  "acceptance": {
+    "criteria": [
+      {
+        "criterion_id": "T_c_error",
+        "metric": "T_c",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "rel_error",
+        "rationale": "Rayleigh 1917 exact T_c = 0.915. Tolerance 2%."
+      },
+      {
+        "criterion_id": "t_half_error",
+        "metric": "t_half_fraction_of_Tc",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "rel_error",
+        "rationale": "Energy integral closed form for t(0.5 R_max)/T_c. Tolerance 2%."
+      }
+    ],
+    "reference": {
+      "source": "Rayleigh 1917, Phil. Mag. 34:94-98",
+      "T_c": 0.915,
+      "t_half_fraction": 0.90245,
+      "tolerance_pct": 2
+    }
+  },
+  "execution": {
+    "timeout_seconds": 60,
+    "env": {}
+  },
+  "protocol": {
+    "repetitions": 1,
+    "warmup": 0
+  }
+}

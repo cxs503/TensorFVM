@@ -1,0 +1,99 @@
+{
+  "mission_id": 33393,
+  "case": "FVM-WOODWARD-COLELLA-DOUBLE-BLAST",
+  "anchor": "BENCH-FVM-WOODWARD-COLELLA-DOUBLE-BLAST",
+  "audited_mission": 33389,
+  "audited_commit": "36778058f2d9a4361f658a85c69b39e8dd8bc881",
+  "verdict": "PASS",
+  "rerun": {
+    "job": "cj13541",
+    "node": "n315",
+    "cmd": "PYTHONPATH=src python benchmarks/FVM-WOODWARD-COLELLA-DOUBLE-BLAST/run.py",
+    "config_changed": false,
+    "bit_identical_to_committed_results": true
+  },
+  "rerun_got": {
+    "peak_density": 6.189783163404389,
+    "peak_position": 0.780625,
+    "l1_relative_percent": 2.008635789299834,
+    "window_mass": 0.9351565123446093,
+    "low_plateau": 0.1794491134266039,
+    "faces": [
+      0.646875,
+      0.763125,
+      0.799375,
+      0.865625
+    ],
+    "faces_abs_error": [
+      4.199999999998649e-05,
+      0.0011780000000000124,
+      0.00041799999999991844,
+      0.0003490000000000437
+    ]
+  },
+  "rel_error": {
+    "peak_density_percent": 2.030839470729752,
+    "peak_position_abs": 0.002674000000000065,
+    "l1_relative_percent": 2.008635789299834,
+    "window_mass_percent": 0.0198971874922218,
+    "low_plateau_percent": 0.1787055287551998,
+    "faces_max_abs": 0.0011780000000000124
+  },
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "peak_density",
+    "position_tol": 0.02
+  },
+  "independent_recomputation": {
+    "job": "cj13547",
+    "note": "separate metrics implementation (audit_independent_metrics.py): reference read straight from the calibrated CSV, solver via low-level _run, all metrics re-implemented; agrees with the rerun bit-for-bit on every metric",
+    "peak_density": {
+      "ref": 6.3180935,
+      "got": 6.189783163404389,
+      "rel_error_percent": 2.030839470729752
+    },
+    "l1_relative_percent": 2.008635789299834,
+    "window_mass": {
+      "ref": 0.93534261921925,
+      "got": 0.9351565123446093,
+      "rel_error_percent": 0.0198971874922218
+    },
+    "low_plateau": {
+      "ref": 0.179129,
+      "got": 0.1794491134266039,
+      "rel_error_percent": 0.1787055287551998
+    }
+  },
+  "ref_check": "PASS. Reference peak 6.3181 (spec) == 6.3180935 recomputed independently from docs/woodward-colella-double-blast/reference/reference_density_calibrated.csv (mean of the two digitised panels, panel spread 3.1e-5). Source chain verified against two independent open-access restatements stored in-repo: (1) Dumbser et al. 2019 (arXiv:1902.07773) Sec. 5.1.4 + Fig. 21 'Reference' = pure RPJ on 3200 cells at T=0.038, initial datum (1,0,1000|1,0,0.01|1,0,100) confirmed verbatim in reference/source_1902.07773_ar5iv.html; (2) Fu et al. (arXiv:2109.14340) Eq. (37) same datum + reflective walls + t=0.038 confirmed in reference/source_2109.14340_ar5iv.html. Calibration verified numerically: calibrated CSV = original CSV + constant 0.022017 (both panels), matching axis_calibration.json (bias 0.337 pt / 15.307 pt per unit, panel spread 0.0, PDF sha256 509e2350...). Cross-check: independent WENO5@12800 certified reference (xcode/wc_crosscode.py, no shared discretisation) peaks at ~6.457, i.e. the scheme-dependent peak spread is documented in-repo (test_wc_peak_anomaly.py); the 2.03 % peak error vs the Dumbser reference is therefore a well-understood, tolerance-compliant number, not a solver defect. Knowledge base (127.0.0.1:8021) was offline (engine_offline) during this audit - recorded as ecosystem friction, not relied upon.",
+  "tamper_check": "PASS. (1) The m33389 deliverable commit 36778058 adds exactly 5 files under benchmarks/FVM-WOODWARD-COLELLA-DOUBLE-BLAST/ (case.json, run.py, results.json, verdict.json, density_profile.png) and touches nothing else: no reference CSV, no solver, no wc_reference.py, no tests. (2) The reference CSVs were added by earlier missions (m17116/m18040) and are unchanged since. (3) TOLERANCE_PERCENT=10.0 in wc_reference.py is unchanged since its introducing commit (git log -L). (4) run.py computes 'got' from the live solver (profile() -> _run); no hard-coded got values anywhere in the benchmark directory. (5) The m33389 worktree benchmark directory is byte-identical to the merged copy in this worktree. (6) The rerun (cj13541) reproduces the committed results.json bit-for-bit on an independent node (n315, LoongArch), and the independent metrics recomputation (cj13547) agrees bit-for-bit as well - no drift, no hand-tuned numbers.",
+  "cross_checks": {
+    "rerun_vs_independent_peak_got": true,
+    "rerun_vs_independent_peak_ref": true,
+    "rerun_vs_independent_l1": true,
+    "rerun_vs_independent_mass": true,
+    "rerun_vs_independent_low_plateau": true,
+    "ref_peak_csv_vs_spec_6p3181": true,
+    "ref_peak_csv_vs_rerun_ref": true,
+    "solver_config_as_spec": true
+  },
+  "evidence": [
+    "benchmarks/FVM-WOODWARD-COLELLA-DOUBLE-BLAST/audit_independent_metrics.py",
+    "benchmarks/FVM-WOODWARD-COLELLA-DOUBLE-BLAST/audit_figure.py",
+    "benchmarks/FVM-WOODWARD-COLELLA-DOUBLE-BLAST/audit_density_profile.png",
+    "cluster job cj13541 (rerun, node n315, rc=0) - results.json + density_profile.png",
+    "cluster job cj13547 (independent metrics, node n315, rc=0) - /root/tp-agent/cluster/jobs/cj13547.log",
+    "docs/woodward-colella-double-blast/provenance.md",
+    "docs/woodward-colella-double-blast/reference/source_1902.07773_ar5iv.html",
+    "docs/woodward-colella-double-blast/reference/source_2109.14340_ar5iv.html",
+    "docs/woodward-colella-double-blast/reference/axis_calibration.json",
+    "docs/CASE-WOODWARD-COLELLA-calibration-bias.md",
+    "docs/woodward-colella-double-blast/xcode/crosscode.json",
+    "docs/woodward-colella-double-blast/xval/graded_refinement.json",
+    "tests/test_wc_peak_anomaly.py"
+  ],
+  "limitations": [
+    "The reference is a published numerical solution (pure RPJ @3200), not an exact solution; the double-blast peak is scheme-dependent (documented peak anomaly), so the 2.03 % peak error mixes solver error with reference-scheme dissipation. Within the declared 10 % tolerance either way.",
+    "The PDF itself is not in-repo (sha256 only); the digitisation fidelity rests on the two-pass agreement (3.1e-5) plus the geometric axis calibration, both verified in-repo.",
+    "Knowledge base engine offline during the audit; the two in-repo open-access sources were used instead."
+  ]
+}

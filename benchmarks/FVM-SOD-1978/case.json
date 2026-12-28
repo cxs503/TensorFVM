@@ -1,0 +1,36 @@
+{
+  "benchmark_id": "FVM-SOD-1978",
+  "code": "FVM-SOD-1978",
+  "anchor": "BENCH-FVM-SOD-1978",
+  "title": "Sod shock tube: star state and four-wave positions at t=0.14",
+  "physics": "1D ideal gas shock tube (Riemann problem) with membrane at x=0.5; tests shock capturing, contact discontinuity resolution, and rarefaction wave propagation.",
+  "params": {
+    "dt": "CFL-limited (solver cfl=0.4; base dt=0.0001 in design spec, actual CFL dt ~0.0023 at nx=100)",
+    "x0": 0.5,
+    "p_L": 1.0,
+    "p_R": 0.1,
+    "u_L": 0.0,
+    "u_R": 0.0,
+    "gamma": 1.4,
+    "rho_L": 1.0,
+    "rho_R": 0.125,
+    "t_end": 0.14,
+    "domain": "[0,1], 1D",
+    "n_grid": [100, 200, 400],
+    "solver": "tensorfvm.compressible.EulerSolver (HLLC, MUSCL-Hancock, SSP-RK3)",
+    "reference": "Sod, G. A. (1978), J. Comput. Phys. 27:1-31"
+  },
+  "ref": [
+    {"unit": "dimensionless", "value": 0.303130, "source": "Exact Riemann (Toro 2009 ch.4, via ExactRiemann)", "locator": "Exact solution", "quantity": "Star pressure p*"},
+    {"unit": "dimensionless", "value": 0.927453, "source": "Exact Riemann (Toro 2009 ch.4, via ExactRiemann)", "locator": "Exact solution", "quantity": "Star velocity u*"},
+    {"unit": "dimensionless", "value": 0.426319, "source": "Exact Riemann (Toro 2009 ch.4, via ExactRiemann)", "locator": "Exact solution", "quantity": "Star density (left) rho*_L"},
+    {"unit": "dimensionless", "value": 0.265574, "source": "Exact Riemann (Toro 2009 ch.4, via ExactRiemann)", "locator": "Exact solution", "quantity": "Star density (right) rho*_R"},
+    {"unit": "dimensionless", "value": 0.334350, "source": "Exact Riemann (Toro 2009 ch.4, via ExactRiemann)", "locator": "Exact solution", "quantity": "Rarefaction head position x_head(t=0.14)"},
+    {"unit": "dimensionless", "value": 0.490162, "source": "Exact Riemann (Toro 2009 ch.4, via ExactRiemann)", "locator": "Exact solution", "quantity": "Rarefaction tail position x_tail(t=0.14)"},
+    {"unit": "dimensionless", "value": 0.629843, "source": "Exact Riemann (Toro 2009 ch.4, via ExactRiemann)", "locator": "Exact solution", "quantity": "Contact position x_contact(t=0.14)"},
+    {"unit": "dimensionless", "value": 0.745302, "source": "Exact Riemann (Toro 2009 ch.4, via ExactRiemann)", "locator": "Exact solution", "quantity": "Shock position x_shock(t=0.14)"}
+  ],
+  "tolerance": {"rel_tol": 0.02, "quantity": "star_state_and_wave_positions"},
+  "suggested_command": "PYTHONPATH=src python benchmarks/FVM-SOD-1978/run.py",
+  "reference_verification_note": "Design-spec reference values for rho*_L (0.532329), rho*_R (1.333333) and the four wave positions (x_s=0.5396, x_c=0.5244, x_h=0.4286, x_t=0.3571) do not match the exact Riemann solution of the declared Sod data (p_L=1, rho_L=1, p_R=0.1, rho_R=0.125, gamma=1.4, x0=0.5, t=0.14). Corrected to the exact solution (Toro 2009 ch.4, via tensorfvm.compressible.riemann.ExactRiemann, which reproduces the published p*=0.30313, u*=0.92745): p*=0.303130, u*=0.927453, rho*_L=0.426319, rho*_R=0.265574, x_head=0.334350, x_tail=0.490162, x_contact=0.629843, x_shock=0.745302."
+}

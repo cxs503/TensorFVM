@@ -1,0 +1,203 @@
+{
+  "schema": "tensorfvm.benchmark.verdict/1",
+  "mission_id": 33195,
+  "round": 1,
+  "code": "FVM-HEAT-CONDUCTION-MMS",
+  "title": "2D heat conduction (manufactured solution): L2 convergence order",
+  "verdict": "PASS",
+  "ref": {
+    "convergence_order": 2.0
+  },
+  "got": {
+    "convergence_order": 2.000325949975529,
+    "convergence_order_cell_average": 2.0000544006170005
+  },
+  "rel_error": {
+    "convergence_order": 0.00016297498776451924,
+    "convergence_order_cell_average": 2.7200308500230364e-05
+  },
+  "tolerance": {
+    "rel_tol": 0.1
+  },
+  "grid_ladder": [
+    32,
+    64,
+    128
+  ],
+  "solver": {
+    "name": "conjugate gradients (scipy.sparse.linalg.cg)",
+    "rtol": 1e-13,
+    "operator": "tensorfvm.cht.energy._assemble_energy"
+  },
+  "rows": [
+    {
+      "nx": 32,
+      "ny": 32,
+      "cells": 1024,
+      "h": 0.03125,
+      "l2_error_centroid": 0.0004017888396863025,
+      "l1_error_centroid": 0.0003259394738742022,
+      "linf_error_centroid": 0.0008016429562894833,
+      "l2_error_cell_average": 0.0008032550700707335,
+      "l1_error_cell_average": 0.0006516172403644863,
+      "linf_error_cell_average": 0.0016026422474251234,
+      "exact_l2_norm": 0.5,
+      "predicted_l2_error_centroid": 0.00040178883969055335,
+      "prediction_rel_deviation": 1.0579764885798696e-11,
+      "discrete_ratio_to_exact_mode": 1.000803577679381,
+      "cg_iterations": 1,
+      "cg_true_relative_residual": 2.607553739562639e-14,
+      "operator_symmetry_error": 0.0,
+      "operator_diagonal_min": 4.0,
+      "elapsed_s": 0.005000809207558632,
+      "superlu_crosscheck": {
+        "backend": "tensorfvm.cht.energy.solve_steady_energy (scipy SuperLU)",
+        "max_abs_difference_vs_cg": 4.551914400963142e-15
+      }
+    },
+    {
+      "nx": 64,
+      "ny": 64,
+      "cells": 4096,
+      "h": 0.015625,
+      "l2_error_centroid": 0.00010041090485019526,
+      "l1_error_centroid": 8.140635873003006e-05,
+      "linf_error_centroid": 0.0002007008603681637,
+      "l2_error_cell_average": 0.0002008016490516928,
+      "l1_error_cell_average": 0.0001627963725720043,
+      "linf_error_cell_average": 0.0004013614237210472,
+      "exact_l2_norm": 0.5,
+      "predicted_l2_error_centroid": 0.00010041090485746196,
+      "prediction_rel_deviation": 7.236965388444262e-11,
+      "discrete_ratio_to_exact_mode": 1.000200821809715,
+      "cg_iterations": 2,
+      "cg_true_relative_residual": 8.062752934674853e-14,
+      "operator_symmetry_error": 0.0,
+      "operator_diagonal_min": 4.0,
+      "elapsed_s": 0.004148319363594055,
+      "superlu_crosscheck": {
+        "backend": "tensorfvm.cht.energy.solve_steady_energy (scipy SuperLU)",
+        "max_abs_difference_vs_cg": 8.770761894538737e-15
+      }
+    },
+    {
+      "nx": 128,
+      "ny": 128,
+      "cells": 16384,
+      "h": 0.0078125,
+      "l2_error_centroid": 2.510045795898148e-05,
+      "l1_error_centroid": 2.0346686253961414e-05,
+      "linf_error_centroid": 5.019335612932441e-05,
+      "l2_error_cell_average": 5.019965591612889e-05,
+      "l1_error_cell_average": 4.0692351137639536e-05,
+      "linf_error_cell_average": 0.00010038419264135623,
+      "exact_l2_norm": 0.5,
+      "predicted_l2_error_centroid": 2.51004580094083e-05,
+      "prediction_rel_deviation": 2.008999955530838e-09,
+      "discrete_ratio_to_exact_mode": 1.0000502009160188,
+      "cg_iterations": 3,
+      "cg_true_relative_residual": 2.9148633919363025e-13,
+      "operator_symmetry_error": 0.0,
+      "operator_diagonal_min": 4.0,
+      "elapsed_s": 0.008986210450530052,
+      "superlu_crosscheck": {
+        "backend": "tensorfvm.cht.energy.solve_steady_energy (scipy SuperLU)",
+        "max_abs_difference_vs_cg": 4.551914400963142e-14
+      }
+    }
+  ],
+  "pair_slopes": {
+    "centroid": [
+      2.0005215337908506,
+      2.0001303661602066
+    ],
+    "cell_average": [
+      2.000087064639811,
+      2.000021736594191
+    ]
+  },
+  "corroboration": {
+    "three_grid_readout": {
+      "nx": [
+        32,
+        64,
+        128
+      ],
+      "h": [
+        0.03125,
+        0.015625,
+        0.0078125
+      ],
+      "errors": [
+        0.0004017888396863025,
+        0.00010041090485019526,
+        2.510045795898148e-05
+      ],
+      "refinement_ratios": [
+        2.0,
+        2.0
+      ],
+      "p_adjacent": [
+        2.0005215337908506,
+        2.0001303661602066
+      ],
+      "p_loglog": 2.000325949975529,
+      "p_richardson": 2.000651883730673,
+      "p_theory": 2.0,
+      "loglog_rel_dev": 0.00016297498776451924,
+      "richardson_rel_dev": 0.0003259418653365209,
+      "loglog_pass_15": true,
+      "loglog_pass_3": true,
+      "richardson_pass_15": true
+    },
+    "multi_grid_order": {
+      "spacings": [
+        0.0078125,
+        0.015625,
+        0.03125
+      ],
+      "values": [
+        2.510045795898148e-05,
+        0.00010041090485019526,
+        0.0004017888396863025
+      ],
+      "order": 2.0006518837306717,
+      "order_stderr": NaN,
+      "order_dof": 0,
+      "order_used": 2.0006518837306717,
+      "order_ratio": 1.0003259418653359,
+      "convergence": "monotone",
+      "monotone": true,
+      "asymptotic": true,
+      "extrapolated": 1.2094026097510933e-08,
+      "extrapolated_triple": 1.209402609755574e-08,
+      "coefficient": 0.41234994040868234,
+      "gci": 1.2493977188525147,
+      "safety_factor": 1.25,
+      "band": [
+        -3.0162225204620083e-09,
+        2.7204274715483875e-08
+      ],
+      "rms_residual": 4.032683446289531e-20,
+      "residual_relative": 3.3344424873694427e-12,
+      "theory_order": 2.0,
+      "refinement_ratio": 2.0,
+      "levels": 3,
+      "fallback_reason": "none"
+    }
+  },
+  "repro_cmd": "python benchmarks/FVM-HEAT-CONDUCTION-MMS/run.py",
+  "artifacts": [
+    "benchmarks/FVM-HEAT-CONDUCTION-MMS/spec.json",
+    "benchmarks/FVM-HEAT-CONDUCTION-MMS/case.json",
+    "benchmarks/FVM-HEAT-CONDUCTION-MMS/result.json",
+    "benchmarks/FVM-HEAT-CONDUCTION-MMS/results.json",
+    "benchmarks/FVM-HEAT-CONDUCTION-MMS/verdict.json",
+    "benchmarks/FVM-HEAT-CONDUCTION-MMS/README.md",
+    "benchmarks/FVM-HEAT-CONDUCTION-MMS/fields_n128.npz",
+    "benchmarks/FVM-HEAT-CONDUCTION-MMS/figures/field_n128.png",
+    "benchmarks/FVM-HEAT-CONDUCTION-MMS/figures/convergence.png",
+    "benchmarks/FVM-HEAT-CONDUCTION-MMS/audit.json"
+  ],
+  "notes": "Reference checked and retained at 2.0 (unchanged): for the 5-point central difference of -div(grad u)=q on the sine mode, lambda_h=4(1-cos(pi*h)) vs continuous 2*pi^2 gives relative truncation (pi^2/12)h^2+O(h^4), hence L2 order 2.0. Primary metric is the log-log least-squares slope of the centroid-sampled discrete L2 error vs h over 32/64/128, as specified. Measured order 2.000326 (rel_error 1.630e-04 <= 0.1); cell-average L2 order 2.000054; adjacent slopes 2.000522, 2.000130. Sign convention: case source_term=-2*pi^2*sin*sin is Laplacian(u); tensorfvm.cht.energy assembles -div(grad T)=q with q=+2*pi^2*sin*sin. TensorFVM's public steady conduction path hard-wires SuperLU, so run.py reuses the shared FVM assembly (cht.energy._assemble_energy) with SciPy CG and cross-checks the solution against solve_steady_energy (SuperLU) on every grid. The sine mode is an exact discrete eigenvector, so CG converges in a few iterations; the linear solve is not the bottleneck. Knowledge checks: related TensorFVM convergence-verification capability cards and oss_solutions #414 were found, but no duplicate formal heat-conduction MMS case. negative_knowledge_ledger #4495 flags missing checks.reason and #4426 flags reference/locator transcription; neither blocks this case after the independent R1 audit."
+}

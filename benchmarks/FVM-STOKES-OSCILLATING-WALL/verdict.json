@@ -1,0 +1,35 @@
+{
+  "mission_id": 30885,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "wall_shear_amplitude": 0.07070529,
+    "wall_shear_phase_lead": 45.0
+  },
+  "got": {
+    "velocity_profile_l2_error": 0.00682145166089668,
+    "wall_shear_amplitude": 0.07257243099327189,
+    "wall_shear_phase_lead": 45.795827629530834
+  },
+  "rel_error": {
+    "velocity_profile_l2_error": 0.00682145166089668,
+    "wall_shear_amplitude": 0.026407373384252926,
+    "wall_shear_phase_lead": 0.017685058434018526
+  },
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "velocity_profile_l2_error",
+    "note": "all rel_error <= rel_tol required for PASS"
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/FVM-STOKES-OSCILLATING-WALL/run.py",
+  "artifacts": [
+    "case.json",
+    "spec.json",
+    "run.py",
+    "results.json",
+    "result.json",
+    "verdict.json",
+    "fig_stokes_second.png"
+  ],
+  "notes": "Full 19-criterion sweep at W=5, ny=64, dt/T=5e-03: 19/19 PASS. velocity_profile_l2_error=6.8215e-03 (<= 0.03); wall_shear_amplitude=7.257243e-02 Pa vs closed-form 7.070529e-02 Pa (rel 2.64%); wall_shear_phase_lead=45.796 deg vs 45.0 deg (rel 1.769%). Reference values independently re-derived from the finite-channel closed form (|mu U0 k coth(kH)| and plate-convention phase); both match the case.json refs."
+}

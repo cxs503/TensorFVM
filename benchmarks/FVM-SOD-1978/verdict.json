@@ -1,0 +1,62 @@
+{
+  "mission_id": "m31239",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "p_star": 0.30313017805064685,
+    "u_star": 0.9274526200489499,
+    "rho_star_L": 0.4263194281784952,
+    "rho_star_R": 0.2655737117053071,
+    "x_head": 0.33434976607321076,
+    "x_tail": 0.49016180624143435,
+    "x_contact": 0.629843366806853,
+    "x_shock": 0.745301802484225
+  },
+  "got": {
+    "nx400": {
+      "p_star": 0.30303067722178034,
+      "u_star": 0.9277260204980317,
+      "rho_star_L": 0.4262115270862607,
+      "rho_star_R": 0.26555574814609134,
+      "x_head": 0.33375,
+      "x_tail": 0.48625,
+      "x_contact": 0.6296502303968607,
+      "x_shock": 0.7455427620787598
+    }
+  },
+  "rel_error": {
+    "nx400": {
+      "p_star": 0.0003282445499368295,
+      "u_star": 0.00029478643239729186,
+      "rho_star_L": 0.00025309916720319433,
+      "rho_star_R": 6.764057745170274e-05,
+      "x_head": 0.001793828302184141,
+      "x_tail": 0.007980642701295117,
+      "x_contact": 0.0003066419687349466,
+      "x_shock": 0.0003233047253229352
+    }
+  },
+  "worst_rel_error": {
+    "p_star": 0.0029345658732581902,
+    "u_star": 0.0028078189294038483,
+    "rho_star_L": 0.004044372254212554,
+    "rho_star_R": 0.010401097068551688,
+    "x_head": 0.0055324281961833715,
+    "x_tail": 0.010530820997692876,
+    "x_contact": 0.0019091174974180804,
+    "x_shock": 0.0019459243931994367
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "star_state_and_wave_positions"
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/FVM-SOD-1978/run.py",
+  "artifacts": [
+    "case.json",
+    "run.py",
+    "results.json",
+    "sod_profile.png",
+    "verdict.json"
+  ],
+  "notes": "Design-spec reference values for rho*_L (0.532329), rho*_R (1.333333) and the four wave positions (x_s=0.5396, x_c=0.5244, x_h=0.4286, x_t=0.3571) do not match the exact Riemann solution of the declared Sod data (p_L=1, rho_L=1, p_R=0.1, rho_R=0.125, gamma=1.4, x0=0.5, t=0.14). Corrected to the exact solution (Toro 2009 ch.4, via tensorfvm.compressible.riemann.ExactRiemann, which reproduces the published p*=0.30313, u*=0.92745): p*=0.303130, u*=0.927453, rho*_L=0.426319, rho*_R=0.265574, x_head=0.334350, x_tail=0.490162, x_contact=0.629843, x_shock=0.745302. All 8 quantities within rel_tol=2% at all 3 resolutions -> PASS."
+}

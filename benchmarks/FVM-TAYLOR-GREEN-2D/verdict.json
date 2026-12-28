@@ -1,0 +1,51 @@
+{
+  "schema": "tensorfvm.benchmark-verdict/1",
+  "mission_id": 31517,
+  "round": 1,
+  "verdict": "PASS",
+  "headline": "PASS Taylor-Green 2D vortex decay: n=64 kinetic-energy ratio E(1)/E(0)=0.818862 vs exact 0.818731 (rel err 0.016% < 2%), decay rate 0.19984 vs 0.2 (0.080%), velocity L2 0.008%",
+  "ref": {
+    "kinetic_energy_ratio_E1_E0": {
+      "value": 0.818731,
+      "unit": "dimensionless",
+      "source": "Taylor & Green (1937); exact solution",
+      "locator": "E(t)=rho*Lz*A^2*pi^2*exp(-4 nu t); E(1)/E(0)=exp(-4*0.05*1)"
+    },
+    "logarithmic_energy_decay_rate": {
+      "value": 0.2,
+      "unit": "1/s",
+      "source": "Taylor & Green (1937); exact solution",
+      "locator": "rate = 4 nu = 4*0.05"
+    }
+  },
+  "got": {
+    "kinetic_energy_ratio_E1_E0": 0.8188622271200778,
+    "logarithmic_energy_decay_rate": 0.19983943013438826,
+    "velocity_relative_l2": 8.0288155727251e-05,
+    "pressure_relative_l2": 0.0012497414884460748,
+    "max_divergence_s_inv": 1.4432899320127035e-15,
+    "grid": "64x64x4",
+    "time_step_s": 0.01,
+    "t_end_s": 1.0
+  },
+  "rel_error": {
+    "kinetic_energy_ratio_E1_E0": 0.00016028111806911928,
+    "logarithmic_energy_decay_rate": 0.0008028493280587412,
+    "velocity_relative_l2": 8.0288155727251e-05
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "kinetic energy ratio E(t)/E(0) at t=1",
+    "all_quantities_within_tol": true
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m31517 && PYTHONPATH=src python3 benchmarks/FVM-TAYLOR-GREEN-2D/run.py",
+  "artifacts": [
+    "benchmarks/FVM-TAYLOR-GREEN-2D/case.json",
+    "benchmarks/FVM-TAYLOR-GREEN-2D/run.py",
+    "benchmarks/FVM-TAYLOR-GREEN-2D/metrics.json",
+    "benchmarks/FVM-TAYLOR-GREEN-2D/tgv-field.png",
+    "benchmarks/FVM-TAYLOR-GREEN-2D/tgv-energy-decay.png"
+  ],
+  "notes": "Reference verified: E(1)/E(0)=exp(-4*0.05*1)=exp(-0.2)=0.8187307530779818; the case value 0.818731 is the exact value rounded to 6 dp (rounding offset 3.0e-7, negligible). Decay rate 4*nu=0.2 confirmed. Both gates pass with margin ~125x below the 2% tolerance. Grid ladder 32/64/128 shows clean 2nd-order convergence: velocity L2 3.21e-4 -> 8.03e-5 -> 2.01e-5 (ratio 4.0 per doubling), energy-ratio error 6.42e-4 -> 1.61e-4 -> 4.01e-5. Discrete divergence stays at machine round-off (1.4e-15) and w=0 exactly, confirming the periodic MAC kernel reproduces the exact unforced nonlinear NS decay. Solver reused as-is (tensorfvm.periodic_mac + tensorfvm.verification.taylor_green_mac); no solver modification. Wall time for full ladder ~78 s on 1 CPU thread (well under the 10-min local-run limit).",
+  "friction": "The suggested command 'python -m tensorfvm.verification.taylor_green_mac --nx ...' does not exist as a CLI (the module has no __main__); the benchmark provides run.py as the one-click entry instead. Also the tensorfvm package is not importable from this worktree without PYTHONPATH=src (editable install points at another worktree)."
+}

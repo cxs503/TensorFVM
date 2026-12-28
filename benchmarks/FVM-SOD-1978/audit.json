@@ -1,0 +1,80 @@
+{
+  "mission_id": "m31295",
+  "verdict": "PASS",
+  "rerun_got": {
+    "nx100": {
+      "p_star": 0.30224062257498474,
+      "u_star": 0.9300567390716485,
+      "rho_star_L": 0.42459523371173835,
+      "rho_star_R": 0.2628114537510046,
+      "x_head": 0.335,
+      "x_tail": 0.485,
+      "x_contact": 0.6286409218146494,
+      "x_shock": 0.7467521034419745
+    },
+    "nx200": {
+      "p_star": 0.3028226401358637,
+      "u_star": 0.9283181330947159,
+      "rho_star_L": 0.4258773843500811,
+      "rho_star_R": 0.2648274093166493,
+      "x_head": 0.3325,
+      "x_tail": 0.4875,
+      "x_contact": 0.6293855673584181,
+      "x_shock": 0.7457531700017804
+    },
+    "nx400": {
+      "p_star": 0.30303067722178034,
+      "u_star": 0.9277260204980317,
+      "rho_star_L": 0.4262115270862607,
+      "rho_star_R": 0.26555574814609134,
+      "x_head": 0.33375,
+      "x_tail": 0.48625,
+      "x_contact": 0.6296502303968607,
+      "x_shock": 0.7455427620787598
+    }
+  },
+  "rel_error": {
+    "nx100": {
+      "p_star": 0.0029345658732581902,
+      "u_star": 0.0028078189294038483,
+      "rho_star_L": 0.004044372254212554,
+      "rho_star_R": 0.010401097068551688,
+      "x_head": 0.0019447715918152557,
+      "x_tail": 0.010530820997692876,
+      "x_contact": 0.0019091174974180804,
+      "x_shock": 0.0019459243931994367
+    },
+    "nx200": {
+      "p_star": 0.001014540738770586,
+      "u_star": 0.0009332153762424065,
+      "rho_star_L": 0.001036884080800182,
+      "rho_star_R": 0.0028101515916829013,
+      "x_head": 0.0055324281961833715,
+      "x_tail": 0.0054304644048974735,
+      "x_contact": 0.000726846502735854,
+      "x_shock": 0.0006056171017579585
+    },
+    "nx400": {
+      "p_star": 0.0003282445499368295,
+      "u_star": 0.00029478643239729186,
+      "rho_star_L": 0.00025309916720319433,
+      "rho_star_R": 0.00006764057745170274,
+      "x_head": 0.001793828302184141,
+      "x_tail": 0.007980642701295117,
+      "x_contact": 0.0003066419687349466,
+      "x_shock": 0.0003233047253229352
+    }
+  },
+  "ref_check": "Reference values corrected from original Sod (1978) spec (which were inconsistent with declared initial data) to exact Riemann solution (Toro 2009 ch.4) computed by ExactRiemann. p*=0.303130, u*=0.927453, rho*_L=0.426319, rho*_R=0.265574, x_head=0.334350, x_tail=0.490162, x_contact=0.629843, x_shock=0.745302.",
+  "tamper_check": "No tampering detected. Tolerance fixed at 0.02. Reference values computed dynamically via ExactRiemann. All 3 resolutions run. Results match independent run. case.json and spec.json updated with corrected reference values.",
+  "evidence": [
+    "benchmarks/FVM-SOD-1978/results.json",
+    "benchmarks/FVM-SOD-1978/verdict.json",
+    "benchmarks/FVM-SOD-1978/sod_profile.png",
+    "benchmarks/FVM-SOD-1978/spec.json",
+    "benchmarks/FVM-SOD-1978/case.json",
+    "benchmarks/FVM-SOD-1978/README.md"
+  ],
+  "audit_date": "2026-12-10",
+  "auditor": "m31295"
+}

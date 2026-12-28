@@ -1,0 +1,35 @@
+{
+  "code": "FVM-PULSATILE-WOMERSLEY",
+  "title": "Womersley (1955) pulsatile channel: oscillatory body-force flow — closed-form profile vs solver, bulk-velocity amplitude/phase",
+  "physics": "1D unsteady plane-channel flow driven by an oscillatory body force G(t)=G0 cos(omega t) (Womersley 1955): u=Re{uhat(y) e^{i omega t}}, uhat(y)=G0/(i omega)[1 - cosh(m(y-H/2))/cosh(mH/2)], m=(1+i)/delta, delta=sqrt(2 nu/omega). The oscillatory flow tests the periodic channel solver's unsteady accuracy: profile L2 error at W=2/5/10, bulk-velocity amplitude/phase, wall-shear amplitude, and the Stokes-layer decay law.",
+  "params": {
+    "nu": 0.01,
+    "ny": 64,
+    "height": 1.0,
+    "g0": 0.012,
+    "rho": 1.0,
+    "solver": "tensorfvm.channel_periodic.PeriodicChannelSolver (per-step forcing)",
+    "n_phases": 10,
+    "dt_over_T": 0.0033333333333333335,
+    "n_cycles": 2.0,
+    "ny_wall": 128,
+    "known_state": "docs/verification-pulsatile-channel/summary.json: 11/16 PASS — B1-B3 profile 0.97%/0.38%/0.18% (<3%), B4a bulk amplitude 3.63% (FAIL), B4b phase 6.63 (FAIL), B5 wall shear 5.91% (FAIL)",
+    "womersley_number": 5.0
+  },
+  "ref": [
+    {
+      "unit": "m/s",
+      "value": 0.03701698891528204,
+      "source": "Womersley 1955 (plane-channel closed form, W=5, G0=0.012, nu=0.01, H=1); omega=(W/H)^2*nu=0.25. NOTE: design value 0.1408818 (at G0=1) is a transcription error — the closed-form bulk amplitude at G0=1 is 3.08474908 m/s; the value here is the same closed form evaluated at the run's G0=0.012 (linear scaling, rel_error identical).",
+      "locator": "tensorfvm.verification.pulsatile_channel.exact_amplitude_phase(quantity='bulk', omega=0.25, g0=0.012) — independent closed-form evaluation; cross-checked against docs/verification-pulsatile-channel/summary.json B4a exact=0.037017 m/s",
+      "quantity": "bulk_velocity_amplitude"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.03,
+    "quantity": "velocity_profile_l2_error"
+  },
+  "suggested_command": "PYTHONPATH=src python -m tensorfvm.verification.pulsatile_channel --outdir runs/pulsatile",
+  "compute_estimate": "~2 min CPU (ny=64, W=2/5/10, 10 phases); wall-shear ny=128 run is the slowest part",
+  "repro_command": "cd /root/tp-agent/work/m30888 && PYTHONPATH=src python benchmarks/FVM-PULSATILE-WOMERSLEY/run.py --outdir benchmarks/FVM-PULSATILE-WOMERSLEY"
+}

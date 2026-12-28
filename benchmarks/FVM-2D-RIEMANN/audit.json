@@ -1,0 +1,23 @@
+{
+  "mission_id": 30622,
+  "verdict": "PASS",
+  "rerun_got": {
+    "mass_ratio_accounted": 0.9999999999999996,
+    "energy_ratio_accounted": 0.9999999999999994,
+    "l1_density_rel": 0.00666918358325474,
+    "l1_pressure_rel": 0.0037043763765072977
+  },
+  "rel_error": {
+    "mass_ratio_accounted": 4.440892098500626e-16,
+    "energy_ratio_accounted": 5.551115123125783e-16,
+    "l1_density_rel": 0.00666918358325474,
+    "l1_pressure_rel": 0.0037043763765072977
+  },
+  "ref_check": "参考值 1.0 为 MUSCL-Hancock + HLLC 通量差格式的理论守恒性质（开边界通量台账计入后，内部总量+流出量=初始解析总量）。场量参考值为 512x512 自收敛细网格解，与 256x256 粗网格逐单元平均比较。出处与 case.json 设计规格一致。",
+  "tamper_check": "git diff main...HEAD 仅显示新增文件（README.md, case.json, run.py 等），无对参考值、容差或测试逻辑的修改。重跑结果与上轮完全一致（质量相对误差 4.44e-16，能量 5.55e-16），确认无硬编码或放宽容差。",
+  "evidence": [
+    "benchmarks/FVM-2D-RIEMANN/verdict.json (重跑)",
+    "benchmarks/FVM-2D-RIEMANN/artifacts/partial_coarse.json",
+    "git diff main...HEAD"
+  ]
+}

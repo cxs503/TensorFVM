@@ -1,0 +1,44 @@
+{
+  "code": "FVM-RAYLEIGH-COLLAPSE",
+  "title": "Single-bubble Rayleigh collapse (cavitation): exact collapse time T_c = 0.915 R_max sqrt(rho/Delta p)",
+  "physics": "A gas-free spherical vapour bubble in a liquid collapses under a constant pressure difference Delta p = p_inf - p_v (Rayleigh 1917): the collapse time is exactly T_c = 0.915 R_max sqrt(rho/Delta p), and the radius-vs-time trajectory follows the energy-integral closed form t(R) = T_c J(x)/J(1).",
+  "params": {
+    "r_end": "0.02 R_max",
+    "metric": "collapse time T_c; radius-vs-time trajectory vs energy-integral closed form",
+    "module": "src/tensorfvm/cavitation/erosion.py (rayleigh_collapse_time, rayleigh_time_to_radius, integrate_rayleigh_plesset)",
+    "p_gas0": 0.0,
+    "delta_p": 1.0,
+    "n_steps": 20000,
+    "rho_liquid": 1.0,
+    "bubble_radius_r_max": 1.0
+  },
+  "ref": [
+    {
+      "unit": "dimensionless (time)",
+      "value": 0.915,
+      "source": "Rayleigh 1917, Phil. Mag. 34:94-98; T_c = 0.915 R_max sqrt(rho/Delta p) (gas-free collapse, exact)",
+      "locator": "verified in repo src/tensorfvm/cavitation/erosion.py::rayleigh_collapse_time (0.915000 for R=1, dp=1, rho=1)",
+      "quantity": "Rayleigh collapse time T_c (for R_max=1, Delta p=1, rho=1)"
+    },
+    {
+      "unit": "dimensionless (fraction of T_c)",
+      "value": 0.5,
+      "source": "Rayleigh 1917 energy integral: t(R) = T_c J(x)/J(1), x = R/r_max, J(x) = int_0^x u^(3/2)/sqrt(1-u^3) du",
+      "locator": "repo src/tensorfvm/cavitation/erosion.py::rayleigh_time_to_radius (exact reference the RK4 integration is checked against)",
+      "quantity": "time to collapse to r_target = 0.5 R_max (energy-integral closed form)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "Rayleigh collapse time T_c"
+  },
+  "suggested_command": "PYTHONPATH=src python -c \"from tensorfvm.cavitation.erosion import rayleigh_collapse_time, rayleigh_time_to_radius; print(rayleigh_collapse_time(1.0,1.0,1.0)); print(rayleigh_time_to_radius(0.5,1.0,1.0,1.0))\"",
+  "compute_estimate": "~1 min CPU (scalar ODE / closed-form evaluation)",
+  "ref_check": {
+    "date": "2026-12-07",
+    "method": "independent recomputation, two paths: mpmath betainc (50 dps) via J(x)=(1/3)B_{x^3}(5/6,1/2); scipy.integrate.quad on the raw J integral; paths agree to <1e-10",
+    "T_c_exact": 0.9146813565,
+    "t_half_fraction_of_Tc_exact": 0.9024527220,
+    "correction": "design ref value 0.5 for 'time to collapse to 0.5 R_max (fraction of T_c)' is WRONG (rel err 44.6%); verified value = 1 - J(0.5)/J(1) = 0.9024527220. Per mission rule the verified value is used in verdict.json; see verdict.notes."
+  }
+}
