@@ -1,0 +1,345 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "FVM-HEAT-CONDUCTION-MMS-20261218T130436.129588Z",
+  "benchmark": {
+    "benchmark_id": "tensorbench.fvm.heat_conduction_mms",
+    "version": "1.0.0"
+  },
+  "implementation": {
+    "project": "TensorFVM",
+    "revision": "1e8ed446694fe373bd3df4a205d9109b60e85f17",
+    "dirty": true,
+    "version": "0.1.0"
+  },
+  "workload": {
+    "workload_id": "heat_conduction_mms_grid_ladder",
+    "version": "1.0.0",
+    "configuration": {
+      "domain": "[0,1]^2",
+      "solver": "tensorfvm linear solver (conjugate gradient)",
+      "u_exact": "sin(pi*x)*sin(pi*y)",
+      "boundary": "Dirichlet (u=0 on all walls)",
+      "grid_ladder": [
+        32,
+        64,
+        128
+      ],
+      "source_term": "-2*pi^2*sin(pi*x)*sin(pi*y)",
+      "pde": "Laplacian(u) = source_term  (equivalent to -div(grad u) = +2*pi^2*sin(pi*x)*sin(pi*y), which is the sign convention of tensorfvm.cht.energy)",
+      "discretisation": "TensorFVM cell-centred FVM conduction operator (tensorfvm.cht.energy._assemble_energy): 5-point central difference with face-half-cell Dirichlet conductance",
+      "linear_solver": "SciPy conjugate gradients (scipy.sparse.linalg.cg) on the symmetric positive definite assembled operator, rtol=1e-13",
+      "l2_error_definition": "discrete L2 norm sqrt(mean((u_h - u_exact)^2)) at cell centroids over all cells; the exact cell-average L2 norm is also reported",
+      "solver_tol": 1e-13,
+      "grid_results": [
+        {
+          "nx": 32,
+          "ny": 32,
+          "cells": 1024,
+          "h": 0.03125,
+          "l2_error_centroid": 0.0004017888396863025,
+          "l1_error_centroid": 0.0003259394738742022,
+          "linf_error_centroid": 0.0008016429562894833,
+          "l2_error_cell_average": 0.0008032550700707335,
+          "l1_error_cell_average": 0.0006516172403644863,
+          "linf_error_cell_average": 0.0016026422474251234,
+          "exact_l2_norm": 0.5,
+          "predicted_l2_error_centroid": 0.00040178883969055335,
+          "prediction_rel_deviation": 1.0579764885798696e-11,
+          "discrete_ratio_to_exact_mode": 1.000803577679381,
+          "cg_iterations": 1,
+          "cg_true_relative_residual": 2.607553739562639e-14,
+          "operator_symmetry_error": 0.0,
+          "operator_diagonal_min": 4.0,
+          "elapsed_s": 0.005000809207558632,
+          "superlu_crosscheck": {
+            "backend": "tensorfvm.cht.energy.solve_steady_energy (scipy SuperLU)",
+            "max_abs_difference_vs_cg": 4.551914400963142e-15
+          }
+        },
+        {
+          "nx": 64,
+          "ny": 64,
+          "cells": 4096,
+          "h": 0.015625,
+          "l2_error_centroid": 0.00010041090485019526,
+          "l1_error_centroid": 8.140635873003006e-05,
+          "linf_error_centroid": 0.0002007008603681637,
+          "l2_error_cell_average": 0.0002008016490516928,
+          "l1_error_cell_average": 0.0001627963725720043,
+          "linf_error_cell_average": 0.0004013614237210472,
+          "exact_l2_norm": 0.5,
+          "predicted_l2_error_centroid": 0.00010041090485746196,
+          "prediction_rel_deviation": 7.236965388444262e-11,
+          "discrete_ratio_to_exact_mode": 1.000200821809715,
+          "cg_iterations": 2,
+          "cg_true_relative_residual": 8.062752934674853e-14,
+          "operator_symmetry_error": 0.0,
+          "operator_diagonal_min": 4.0,
+          "elapsed_s": 0.004148319363594055,
+          "superlu_crosscheck": {
+            "backend": "tensorfvm.cht.energy.solve_steady_energy (scipy SuperLU)",
+            "max_abs_difference_vs_cg": 8.770761894538737e-15
+          }
+        },
+        {
+          "nx": 128,
+          "ny": 128,
+          "cells": 16384,
+          "h": 0.0078125,
+          "l2_error_centroid": 2.510045795898148e-05,
+          "l1_error_centroid": 2.0346686253961414e-05,
+          "linf_error_centroid": 5.019335612932441e-05,
+          "l2_error_cell_average": 5.019965591612889e-05,
+          "l1_error_cell_average": 4.0692351137639536e-05,
+          "linf_error_cell_average": 0.00010038419264135623,
+          "exact_l2_norm": 0.5,
+          "predicted_l2_error_centroid": 2.51004580094083e-05,
+          "prediction_rel_deviation": 2.008999955530838e-09,
+          "discrete_ratio_to_exact_mode": 1.0000502009160188,
+          "cg_iterations": 3,
+          "cg_true_relative_residual": 2.9148633919363025e-13,
+          "operator_symmetry_error": 0.0,
+          "operator_diagonal_min": 4.0,
+          "elapsed_s": 0.008986210450530052,
+          "superlu_crosscheck": {
+            "backend": "tensorfvm.cht.energy.solve_steady_energy (scipy SuperLU)",
+            "max_abs_difference_vs_cg": 4.551914400963142e-14
+          }
+        }
+      ]
+    },
+    "repetitions": 1
+  },
+  "environment": {
+    "os": "Linux",
+    "architecture": "loongarch64",
+    "cpu": "loongarch64",
+    "cpu_cores": 128,
+    "runtime": {
+      "python": "3.11.6"
+    },
+    "dependencies": {
+      "numpy": "1.26.4",
+      "scipy": "1.16.0",
+      "matplotlib": "3.10.8"
+    },
+    "precision": "float64",
+    "parallelism": {
+      "solver": "serial",
+      "grid_levels": 3
+    }
+  },
+  "execution": {
+    "status": "success",
+    "started_at": "2026-12-18T13:04:36.129588+00:00",
+    "ended_at": "2026-12-18T13:04:37.944849+00:00",
+    "duration_seconds": 1.8152633495628834,
+    "exit_code": 0,
+    "command": "/usr/local/bin/python /root/tp-agent/work/m33209/benchmarks/FVM-HEAT-CONDUCTION-MMS/run.py --nx-ladder 32,64,128 --out benchmarks/FVM-HEAT-CONDUCTION-MMS",
+    "timeout_seconds": 600.0,
+    "notes": "Execution completed; scientific acceptance is reported separately in acceptance.status."
+  },
+  "metrics": [
+    {
+      "name": "convergence_order",
+      "value": 2.000325949975529,
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "loglog_least_squares",
+      "better": "target",
+      "method": "Least-squares slope of log(L2 centroid error) versus log(h=1/n).",
+      "samples": [
+        2.0005215337908506,
+        2.0001303661602066
+      ]
+    },
+    {
+      "name": "convergence_order_cell_average",
+      "value": 2.0000544006170005,
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "loglog_least_squares",
+      "better": "target",
+      "method": "Least-squares slope using exact cell averages of the analytic solution.",
+      "samples": [
+        2.000087064639811,
+        2.000021736594191
+      ]
+    },
+    {
+      "name": "convergence_order_relative_error",
+      "value": 0.00016297498776451924,
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "lower",
+      "method": "abs(got-ref)/abs(ref).",
+      "samples": [
+        0.00016297498776451924
+      ]
+    },
+    {
+      "name": "l2_error_n32",
+      "value": 0.0004017888396863025,
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "lower",
+      "method": "sqrt(mean((u_h-u_exact)^2)) at cell centroids.",
+      "samples": [
+        0.0004017888396863025
+      ]
+    },
+    {
+      "name": "l2_error_n64",
+      "value": 0.00010041090485019526,
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "lower",
+      "method": "sqrt(mean((u_h-u_exact)^2)) at cell centroids.",
+      "samples": [
+        0.00010041090485019526
+      ]
+    },
+    {
+      "name": "l2_error_n128",
+      "value": 2.510045795898148e-05,
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "lower",
+      "method": "sqrt(mean((u_h-u_exact)^2)) at cell centroids.",
+      "samples": [
+        2.510045795898148e-05
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "spec.json",
+      "uri": "benchmarks/FVM-HEAT-CONDUCTION-MMS/spec.json",
+      "media_type": "application/json",
+      "sha256": "99a395412e746cfdd02c57e931d446c61f6a38a266a64360830a4e2e77cb5b95",
+      "size_bytes": 4022
+    },
+    {
+      "name": "case.json",
+      "uri": "benchmarks/FVM-HEAT-CONDUCTION-MMS/case.json",
+      "media_type": "application/json",
+      "sha256": "16ccb5a6d2168abbacc99657f7afc34bdc4f8a028875750aaa6bda198bf9177f",
+      "size_bytes": 2599
+    },
+    {
+      "name": "results.json",
+      "uri": "benchmarks/FVM-HEAT-CONDUCTION-MMS/results.json",
+      "media_type": "application/json",
+      "sha256": "84ce430ccdbd15e997e458c1f44a83b164ed77736765e2620dec69c5409524c7",
+      "size_bytes": 7602
+    },
+    {
+      "name": "verdict.json",
+      "uri": "benchmarks/FVM-HEAT-CONDUCTION-MMS/verdict.json",
+      "media_type": "application/json",
+      "sha256": "9e9d019da71c2412eb1bc3ab454f4d0656fdc1ec4e520c77d6c10f4faa8c7dab",
+      "size_bytes": 2244
+    },
+    {
+      "name": "fields_n128.npz",
+      "uri": "benchmarks/FVM-HEAT-CONDUCTION-MMS/fields_n128.npz",
+      "media_type": "application/octet-stream",
+      "sha256": "7c023a130d3be21bb47eb5cc5df16729357c6002c354c0172559c91e1fc55b41",
+      "size_bytes": 239630
+    },
+    {
+      "name": "field_n128.png",
+      "uri": "benchmarks/FVM-HEAT-CONDUCTION-MMS/figures/field_n128.png",
+      "media_type": "image/png",
+      "sha256": "ba413f5568947979c08a8aa7c054f451f80d28f8aec07028a7d0281b638dcb46",
+      "size_bytes": 104249
+    },
+    {
+      "name": "convergence.png",
+      "uri": "benchmarks/FVM-HEAT-CONDUCTION-MMS/figures/convergence.png",
+      "media_type": "image/png",
+      "sha256": "d3e1338f1f0c2229f22199f7188ac57e597474d460ea884f08005e4ff2ffb6e0",
+      "size_bytes": 125655
+    },
+    {
+      "name": "audit.json",
+      "uri": "benchmarks/FVM-HEAT-CONDUCTION-MMS/audit.json",
+      "media_type": "application/json",
+      "sha256": "6924e8ea94628fb518c1e0aeb52e43aa81a69973dce936cf8118163fdff62f50",
+      "size_bytes": 1042
+    },
+    {
+      "name": "README.md",
+      "uri": "benchmarks/FVM-HEAT-CONDUCTION-MMS/README.md",
+      "media_type": "text/markdown",
+      "sha256": "a2f6779eb9fd78700d45ef3711c52fc5b66fc1fb7255363252fb7e141b1fd5d0",
+      "size_bytes": 4769
+    }
+  ],
+  "validation": {
+    "schema": "passed",
+    "execution": "passed",
+    "correctness": "passed",
+    "reproducibility": "passed",
+    "comparability": "passed",
+    "details": "Required TensorBench result fields are checked before writing. CG convergence, true-residual and operator-symmetry gates passed; independent R1 audit reproduced the convergence order."
+  },
+  "acceptance": {
+    "status": "passed",
+    "criteria": [
+      {
+        "criterion_id": "convergence_order_rel_tol",
+        "metric": "convergence_order_relative_error",
+        "comparator": "<=",
+        "threshold": 0.1,
+        "unit": "dimensionless",
+        "rationale": "Reference convergence order 2.0 follows from 2nd-order central differences for the Poisson equation; the mission predeclared rel_tol=0.1 for the log-log slope. Source: 2nd-order central differences for the Poisson equation; Ferziger & Peric, Computational Methods for Fluid Dynamics; LeVeque, Finite Difference Methods for Ordinary and Partial Differential Equations.",
+        "value": 0.00016297498776451924,
+        "passed": true,
+        "state": "passed"
+      }
+    ],
+    "criteria_total": 1,
+    "criteria_passed": 1,
+    "reference": {
+      "quantity": "convergence_order (log-log slope of L2 error vs grid spacing)",
+      "value": 2.0,
+      "unit": "dimensionless",
+      "source": "2nd-order central differences for the Poisson equation",
+      "locator": "Expected convergence order = 2.0 for a 2nd-order scheme; measured via log-log least-squares fit over the 32/64/128 grid ladder",
+      "rel_tol": 0.1
+    },
+    "method": "abs(got-ref)/abs(ref) <= rel_tol"
+  },
+  "score": {
+    "kind": "criteria_pass_ratio",
+    "value": 1.0,
+    "status": "passed",
+    "criteria_total": 1,
+    "criteria_passed": 1,
+    "primary_metric": {
+      "name": "convergence_order",
+      "value": 2.000325949975529,
+      "unit": "dimensionless",
+      "better": "target"
+    },
+    "method": "Deterministic criteria pass ratio plus the declared primary metric."
+  },
+  "provenance": {
+    "spec_sha256": "99a395412e746cfdd02c57e931d446c61f6a38a266a64360830a4e2e77cb5b95",
+    "configuration_sha256": "16ccb5a6d2168abbacc99657f7afc34bdc4f8a028875750aaa6bda198bf9177f",
+    "criteria_sha256": "c4935545caa3cfb5ab0c49f17f05a040c69c61dd505fbeacd4f591314504c30e",
+    "repetitions": [
+      {
+        "run_id": "FVM-HEAT-CONDUCTION-MMS-20261218T130436.129588Z",
+        "started_at": "2026-12-18T13:04:36.129588+00:00",
+        "ended_at": "2026-12-18T13:04:37.944849+00:00",
+        "command": "/usr/local/bin/python /root/tp-agent/work/m33209/benchmarks/FVM-HEAT-CONDUCTION-MMS/run.py --nx-ladder 32,64,128 --out benchmarks/FVM-HEAT-CONDUCTION-MMS"
+      }
+    ]
+  }
+}

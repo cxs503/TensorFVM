@@ -1,0 +1,197 @@
+{
+  "benchmark": {
+    "benchmark_id": "FVM-SOD-1978",
+    "name": "Sod shock tube: star state and four-wave positions at t=0.14",
+    "domain": "compressible_flow",
+    "version": "1.0.0",
+    "owner": "TensorFVM",
+    "description": "1D ideal-gas shock tube (Riemann problem) with membrane at x=0.5. Tests shock capturing, contact discontinuity resolution, and rarefaction wave propagation. Reference: Sod, G. A. (1978), J. Comput. Phys. 27:1-31.",
+    "status": "verified"
+  },
+  "workload": {
+    "workload_id": "sod_shock_tube",
+    "version": "1.0.0",
+    "command": [
+      "python",
+      "benchmarks/FVM-SOD-1978/run.py",
+      "--n", "100", "200", "400",
+      "--t-end", "0.14",
+      "--output", "benchmarks/FVM-SOD-1978"
+    ],
+    "cwd": ".",
+    "output": {
+      "results_file": "benchmarks/FVM-SOD-1978/results.json",
+      "verdict_file": "benchmarks/FVM-SOD-1978/verdict.json",
+      "figure_file": "benchmarks/FVM-SOD-1978/sod_profile.png"
+    },
+    "configuration": {
+      "case": "Sod shock tube",
+      "domain": "[0,1], 1D",
+      "x0": 0.5,
+      "rho_L": 1.0,
+      "p_L": 1.0,
+      "u_L": 0.0,
+      "rho_R": 0.125,
+      "p_R": 0.1,
+      "u_R": 0.0,
+      "gamma": 1.4,
+      "t_end": 0.14,
+      "n_grid": [100, 200, 400],
+      "solver": "tensorfvm.compressible.EulerSolver (HLLC, MUSCL-Hancock, SSP-RK3)",
+      "cfl": 0.4,
+      "order": 2,
+      "limiter": "MC"
+    },
+    "primary_metric": "worst_rel_error"
+  },
+  "metrics": [
+    {
+      "name": "p_star",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "plateau_average",
+      "better": "target",
+      "description": "Star pressure (plateau between rarefaction tail and contact)"
+    },
+    {
+      "name": "u_star",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "plateau_average",
+      "better": "target",
+      "description": "Star velocity (plateau between rarefaction tail and contact)"
+    },
+    {
+      "name": "rho_star_L",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "plateau_average",
+      "better": "target",
+      "description": "Star density left of contact discontinuity"
+    },
+    {
+      "name": "rho_star_R",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "plateau_average",
+      "better": "target",
+      "description": "Star density right of contact discontinuity"
+    },
+    {
+      "name": "x_head",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "wave_position",
+      "better": "target",
+      "description": "Rarefaction head position at t=0.14"
+    },
+    {
+      "name": "x_tail",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "wave_position",
+      "better": "target",
+      "description": "Rarefaction tail position at t=0.14"
+    },
+    {
+      "name": "x_contact",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "wave_position",
+      "better": "target",
+      "description": "Contact discontinuity position at t=0.14"
+    },
+    {
+      "name": "x_shock",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "wave_position",
+      "better": "target",
+      "description": "Shock wave position at t=0.14"
+    }
+  ],
+  "acceptance": {
+    "criteria": [
+      {
+        "criterion_id": "p_star_rel_tol",
+        "metric": "p_star",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "relative_error",
+        "rationale": "Star pressure p*=0.303130 (exact Riemann, Toro 2009 ch.4). 2% tolerance accounts for 2nd-order FVM discretization on coarse grids."
+      },
+      {
+        "criterion_id": "u_star_rel_tol",
+        "metric": "u_star",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "relative_error",
+        "rationale": "Star velocity u*=0.927453 (exact Riemann, Toro 2009 ch.4). 2% tolerance for 2nd-order FVM."
+      },
+      {
+        "criterion_id": "rho_star_L_rel_tol",
+        "metric": "rho_star_L",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "relative_error",
+        "rationale": "Star density left rho*_L=0.426319 (exact Riemann, Toro 2009 ch.4). 2% tolerance."
+      },
+      {
+        "criterion_id": "rho_star_R_rel_tol",
+        "metric": "rho_star_R",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "relative_error",
+        "rationale": "Star density right rho*_R=0.265574 (exact Riemann, Toro 2009 ch.4). 2% tolerance."
+      },
+      {
+        "criterion_id": "x_head_rel_tol",
+        "metric": "x_head",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "relative_error",
+        "rationale": "Rarefaction head x_head=0.334350 (exact Riemann, Toro 2009 ch.4). 2% tolerance."
+      },
+      {
+        "criterion_id": "x_tail_rel_tol",
+        "metric": "x_tail",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "relative_error",
+        "rationale": "Rarefaction tail x_tail=0.490162 (exact Riemann, Toro 2009 ch.4). 2% tolerance."
+      },
+      {
+        "criterion_id": "x_contact_rel_tol",
+        "metric": "x_contact",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "relative_error",
+        "rationale": "Contact discontinuity x_contact=0.629843 (exact Riemann, Toro 2009 ch.4). 2% tolerance."
+      },
+      {
+        "criterion_id": "x_shock_rel_tol",
+        "metric": "x_shock",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "relative_error",
+        "rationale": "Shock wave x_shock=0.745302 (exact Riemann, Toro 2009 ch.4). 2% tolerance."
+      }
+    ],
+    "reference": {
+      "source": "Sod, G. A. (1978). 'A Survey of Several Finite Difference Methods for Systems of Nonlinear Hyperbolic Conservation Laws.' J. Comput. Phys. 27:1-31. doi:10.1016/0021-9991(78)90023-2",
+      "exact_solver": "tensorfvm.compressible.riemann.ExactRiemann (Toro 2009 ch.4 algorithm)",
+      "tolerance_pct": 2,
+      "note": "Design-spec reference values for rho*_L (0.532329), rho*_R (1.333333) and the four wave positions (x_s=0.5396, x_c=0.5244, x_h=0.4286, x_t=0.3571) were inconsistent with the declared initial data. Corrected to exact Riemann solution."
+    }
+  },
+  "execution": {
+    "timeout_seconds": 600,
+    "env": {
+      "PYTHONPATH": "src"
+    }
+  },
+  "protocol": {
+    "repetitions": 1,
+    "warmup": 0
+  }
+}

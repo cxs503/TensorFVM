@@ -1,0 +1,48 @@
+{
+  "mission_id": "m32075",
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "shock_position": 0.745302,
+    "contact_position": 0.629843,
+    "rarefaction_head": 0.33435,
+    "rarefaction_tail": 0.490162,
+    "p_star": 0.30313,
+    "u_star": 0.927453,
+    "rho_star_left": 0.426319,
+    "rho_star_right": 0.265574
+  },
+  "got": {
+    "shock_position": 0.7455426617804162,
+    "contact_position": 0.6296513199383662,
+    "rarefaction_head": 0.3334104632665081,
+    "rarefaction_tail": 0.4919520600404128,
+    "p_star": 0.30309204992556016,
+    "u_star": 0.9275817459769103,
+    "rho_star_left": 0.42628377483399477,
+    "rho_star_right": 0.2655796393256155
+  },
+  "rel_error": {
+    "shock_position": 0.0003229050511284707,
+    "contact_position": 0.0003043299070305402,
+    "rarefaction_head": 0.0028100395797574307,
+    "rarefaction_tail": 0.003651976367839249,
+    "p_star": 0.00012519405680682213,
+    "u_star": 0.00013881671298747388,
+    "rho_star_left": 8.262631035735488e-05,
+    "rho_star_right": 2.1234479337345756e-05
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "wave_positions_and_star_state"
+  },
+  "repro_cmd": "cd /root/tp-agent/work/m32115/benchmarks/FVM-SOD-CONVERGENCE && python3 run.py",
+  "artifacts": [
+    "results.json",
+    "verdict.json",
+    "figures/sod_profiles_t0.14.png",
+    "figures/sod_l1_convergence.png",
+    "figures/sod_criteria_margins.png"
+  ],
+  "notes": "Step-0 reference audit: design ref shock_position 0.77563 -> 0.745302 and rarefaction_head 0.29418 -> 0.334350 (x0 + S*t, t=0.14, exact wave speeds 1.75216 / -1.18322, Sod 1978; Toro 2009 Ch.4); contact 0.62973 -> 0.629843, tail 0.49296 -> 0.490162 (minor); star states unchanged (correct in design). Corrected values from an independent NumPy bisection (Toro 4.6/4.7) that reproduces the published star state to 5 decimals. Grading grid nx=400 order=2 (HLLC, MC, CFL 0.4). L1 observed orders (Sod, point): order1: 0.617, 0.651, 0.660, order2: 0.977, 0.894, 0.857. PASS gate = all 8 quantities within rel_tol=0.02."
+}

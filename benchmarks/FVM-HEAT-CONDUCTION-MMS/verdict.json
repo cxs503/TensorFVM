@@ -1,0 +1,31 @@
+{
+  "mission_id": 33195,
+  "round": 1,
+  "verdict": "PASS",
+  "ref": {
+    "convergence_order": 2.0
+  },
+  "got": {
+    "convergence_order": 2.000325949975529
+  },
+  "rel_error": {
+    "convergence_order": 0.00016297498776451924
+  },
+  "tolerance": {
+    "rel_tol": 0.1
+  },
+  "repro_cmd": "python benchmarks/FVM-HEAT-CONDUCTION-MMS/run.py",
+  "artifacts": [
+    "benchmarks/FVM-HEAT-CONDUCTION-MMS/spec.json",
+    "benchmarks/FVM-HEAT-CONDUCTION-MMS/case.json",
+    "benchmarks/FVM-HEAT-CONDUCTION-MMS/result.json",
+    "benchmarks/FVM-HEAT-CONDUCTION-MMS/results.json",
+    "benchmarks/FVM-HEAT-CONDUCTION-MMS/verdict.json",
+    "benchmarks/FVM-HEAT-CONDUCTION-MMS/README.md",
+    "benchmarks/FVM-HEAT-CONDUCTION-MMS/fields_n128.npz",
+    "benchmarks/FVM-HEAT-CONDUCTION-MMS/figures/field_n128.png",
+    "benchmarks/FVM-HEAT-CONDUCTION-MMS/figures/convergence.png",
+    "benchmarks/FVM-HEAT-CONDUCTION-MMS/audit.json"
+  ],
+  "notes": "Reference checked and retained at 2.0 (unchanged): for the 5-point central difference of -div(grad u)=q on the sine mode, lambda_h=4(1-cos(pi*h)) vs continuous 2*pi^2 gives relative truncation (pi^2/12)h^2+O(h^4), hence L2 order 2.0. Primary metric is the log-log least-squares slope of the centroid-sampled discrete L2 error vs h over 32/64/128, as specified. Measured order 2.000326 (rel_error 1.630e-04 <= 0.1); cell-average L2 order 2.000054; adjacent slopes 2.000522, 2.000130. Sign convention: case source_term=-2*pi^2*sin*sin is Laplacian(u); tensorfvm.cht.energy assembles -div(grad T)=q with q=+2*pi^2*sin*sin. TensorFVM's public steady conduction path hard-wires SuperLU, so run.py reuses the shared FVM assembly (cht.energy._assemble_energy) with SciPy CG and cross-checks the solution against solve_steady_energy (SuperLU) on every grid. The sine mode is an exact discrete eigenvector, so CG converges in a few iterations; the linear solve is not the bottleneck. Knowledge checks: related TensorFVM convergence-verification capability cards and oss_solutions #414 were found, but no duplicate formal heat-conduction MMS case. negative_knowledge_ledger #4495 flags missing checks.reason and #4426 flags reference/locator transcription; neither blocks this case after the independent R1 audit."
+}

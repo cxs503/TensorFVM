@@ -1,0 +1,34 @@
+{
+  "terminal_velocity": {
+    "got": 0.22170768625061282,
+    "ref": 0.23,
+    "unit": "m/s",
+    "rel_error": 0.036053538040813855,
+    "tol": 0.1,
+    "pass": true
+  },
+  "circularity": {
+    "got": 0.778375556223653,
+    "ref": 0.85,
+    "unit": "dimensionless",
+    "rel_error": 0.08426405150158474,
+    "tol": 0.1,
+    "pass": true
+  },
+  "volume_drift": {
+    "got": 4.0008750821485686e-12,
+    "ref": 0.01,
+    "unit": "%",
+    "abs_error": 0.009999999995999126,
+    "tol": 1.0,
+    "pass": true
+  },
+  "verdict": "PASS",
+  "record": {
+    "cells_per_diameter": 16,
+    "grid": "32x64",
+    "steps": 3075,
+    "wall_time_s": 644.0155744552612,
+    "diverged": false
+  }
+}

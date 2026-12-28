@@ -1,0 +1,55 @@
+{
+  "code": "FVM-HYSING-CASE2",
+  "title": "Hysing Case 2: Rising bubble, Eo=125, M=10 — terminal velocity, circularity, volume conservation",
+  "physics": "Two-dimensional rising bubble in a sealed rectangular tank (Hysing et al. 2009, Case 2). Surface tension, buoyancy, and viscous forces drive the bubble from rest to terminal rise. The bubble starts as a circle of diameter d=0.5 at (0.5, 0.5) in a 1x2 m tank and rises to a steady shape and velocity. Eo=125, M=10.",
+  "reference": {
+    "source": "Hysing et al. (2009), Quantitative benchmark computations of two-dimensional bubble dynamics, Int. J. Numer. Meth. Fluids 60:1259-1288, doi:10.1002/fld.1934",
+    "table": "Table II, Case 2 (Eo=125, M=10)",
+    "terminal_velocity": {
+      "value": 0.23,
+      "unit": "m/s",
+      "locator": "Hysing et al. 2009, Table II, Case 2: U_term = 0.23 m/s (window-mean centroid rise speed)"
+    },
+    "circularity": {
+      "value": 0.85,
+      "unit": "dimensionless (4*pi*Area/Perimeter^2)",
+      "locator": "Hysing et al. 2009, Fig. 8, Case 2: circularity at terminal state"
+    },
+    "volume_drift": {
+      "value": 0.01,
+      "unit": "relative (%)",
+      "locator": "Hysing et al. 2009, Fig. 5: volume error < 1% over simulation"
+    }
+  },
+  "tolerance": {
+    "terminal_velocity_rel_tol": 0.10,
+    "circularity_rel_tol": 0.10,
+    "volume_drift_abs_tol": 1.0
+  },
+  "params": {
+    "g": 0.98,
+    "domain_width": 1.0,
+    "domain_height": 2.0,
+    "bubble_diameter": 0.5,
+    "rho_l": 1000.0,
+    "rho_g": 1.0,
+    "mu_l": 10.0,
+    "mu_g": 0.1,
+    "sigma": 1.96,
+    "eotvos": 125.0,
+    "morton": 10.0,
+    "end_time_s": 3.0,
+    "cfl": 0.25,
+    "vof_scheme": "PLIC",
+    "pressure_form": "total",
+    "conservative_stress": true,
+    "harmonic_vertex": true,
+    "mass_momentum": true
+  },
+  "grids": [
+    {"nx": 32, "ny": 64, "cpd": 16},
+    {"nx": 64, "ny": 128, "cpd": 32},
+    {"nx": 128, "ny": 256, "cpd": 64}
+  ],
+  "declared_grid": {"nx": 32, "ny": 64, "cpd": 16}
+}

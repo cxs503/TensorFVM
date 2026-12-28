@@ -1,0 +1,75 @@
+{
+  "code": "FVM-2D-RIEMANN",
+  "anchor": "BENCH-FVM-2D-RIEMANN",
+  "mission_id": 30586,
+  "round": 1,
+  "repo": "TensorFVM",
+  "title": "2D Riemann problem (four-quadrant shock interaction): conservation + fine-grid reference",
+  "physics": "A two-dimensional Riemann problem with four quadrant states (two shocks + two contact discontinuities interacting): the compressible Euler solver must conserve total mass and energy to round-off, and the density/pressure field at a fixed time must match a fine-grid (self-converged) reference within a few percent.",
+  "scheme": "MUSCL-Hancock + HLLC (compressible Euler), order 2, minmod-family (MC) limiter",
+  "solver": "tensorfvm.compressible.EulerSolver (flux_mode='hllc', order=2, limiter='mc')",
+  "params": {
+    "bc": "outflow (zero-gradient) on all sides",
+    "grid": "256x256 (coarse) / 512x512 (fine-grid reference)",
+    "gamma": 1.4,
+    "t_end": 0.3,
+    "domain": "[0,1]^2, uniform Cartesian grid",
+    "cfl": 0.4,
+    "eos": "ideal gas (single material, gamma = 1.4); the two-material stiffened-gas closure degenerates to the ideal gas for p_inf = 0",
+    "metric": "total mass M(t)/M(0), total energy E(t)/E(0); density field L1 vs fine-grid reference",
+    "initial": "Lax & Liu (1998) configuration 3 four-quadrant table (see initial_data); the mission's machine-inserted `initial` string ('rho=1, p=1, u=0, v=0 in all quadrants with quadrant-wise velocity/pressure jumps') is self-contradictory and is replaced by the published configuration-3 table"
+  },
+  "initial_data": {
+    "convention": "quadrants are split by the lines x = 0.5 and y = 0.5; state order is (rho, u, v, p)",
+    "lower_left": {"region": "x < 0.5, y < 0.5", "rho": 0.138, "u": 1.206, "v": 1.206, "p": 0.3},
+    "lower_right": {"region": "x > 0.5, y < 0.5", "rho": 0.5323, "u": 0.0, "v": 1.206, "p": 0.3},
+    "upper_left": {"region": "x < 0.5, y > 0.5", "rho": 0.5323, "u": 1.206, "v": 0.0, "p": 0.3},
+    "upper_right": {"region": "x > 0.5, y > 0.5", "rho": 1.5, "u": 0.0, "v": 0.0, "p": 1.5},
+    "source": "Lax, P. D. & Liu, X.-D. (1998), Instability of finite difference schemes for the multi-D Euler equations, SIAM J. Sci. Comput. 19(2) 199-218, configuration 3; the same table is tabulated in Cockburn & Shu (1998), J. Comput. Phys. 141, 199-224, Part V, and is bound to the solver constant LAX_LIU_CONFIG_3 of tensordg (TensorDG/docs/CASE-DG-CKS1998-2D-RIEMANN.md)",
+    "self_check": "the two interfaces bordering the (1.5, 0, 0, 1.5) quadrant are shocks (p = 0.3 vs 1.5) and the two interfaces bordering the (0.138, 1.206, 1.206, 0.3) quadrant are contacts (equal p, different velocity) => two shocks + two contact discontinuities, as the case physics requires; the initial mass is the mean of the four densities, M0 = (0.138 + 0.5323 + 0.5323 + 1.5)/4 = 0.67565, because each quadrant covers a quarter of the unit square",
+    "no_closed_form": "the 2-D Riemann problem has no analytic solution; the field reference is a self-converged fine-grid run, not an analytic anchor"
+  },
+  "metric_definitions": {
+    "mass_ratio_accounted": "(M(t) + boundary_outflow_mass) / M0_analytic -- the mass budget of the flux-difference update with the open-boundary ledger accounted (the locator of the design ref); M0_analytic = 0.67565 from the quadrant table",
+    "energy_ratio_accounted": "(E(t) + boundary_outflow_energy) / E0_analytic -- same construction for total energy; E0_analytic = mean over the quadrants of p/(gamma-1) + 0.5*rho*(u^2+v^2)",
+    "mass_ratio_interior": "M(t) / M0_analytic -- reported for information only (the flow leaves the domain through the open boundary, so this number is a physical quantity, not a conservation error)",
+    "energy_ratio_interior": "E(t) / E0_analytic -- reported for information only",
+    "l1_density": "mean over the 256x256 coarse cells of |rho_coarse - rho_fine_blockmean|, where rho_fine_blockmean is the mean of the 2x2 fine cells inside the same coarse cell (cell-average to cell-average, no interpolation)",
+    "l1_density_rel": "l1_density / mean(rho_fine_blockmean)",
+    "l1_pressure": "same construction for pressure",
+    "l1_pressure_rel": "l1_pressure / mean(p_fine_blockmean)"
+  },
+  "ref": [
+    {
+      "quantity": "total mass conservation M(t)/M(0) (accounted for boundary outflow)",
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "conservation property of the Euler equations (flux-difference update conserves interior mass to round-off)",
+      "locator": "property of the MUSCL-Hancock + HLLC flux-difference update; boundary_outflow accounted"
+    },
+    {
+      "quantity": "total energy conservation E(t)/E(0) (accounted for boundary outflow)",
+      "unit": "dimensionless",
+      "value": 1.0,
+      "source": "conservation property of the Euler equations (flux-difference update conserves interior energy to round-off)",
+      "locator": "property of the MUSCL-Hancock + HLLC flux-difference update; boundary_outflow accounted"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 1e-10,
+    "quantity": "total mass conservation M(t)/M(0)",
+    "rel_tol_energy": 1e-10,
+    "l1_density_rel_tol": 0.05,
+    "l1_pressure_rel_tol": 0.05,
+    "note": "the design ref/tolerance block names rel_tol = 1e-10 for the mass conservation ratio; the same rel_tol is applied to the energy conservation ratio (the same ref block lists it, the tolerance block names only one quantity). The field metrics carry the case's own 'within a few percent' requirement, predeclared here as 5 % of the fine-grid mean before any run was inspected."
+  },
+  "pass_rule": "PASS requires all of: rel_error(mass_ratio_accounted) <= 1e-10, rel_error(energy_ratio_accounted) <= 1e-10, l1_density_rel <= 0.05, l1_pressure_rel <= 0.05. Any violation is an honest FAIL.",
+  "sensitivity_plan": [
+    "grid self-convergence: L1(coarse vs fine) for 128 vs 256 and 256 vs 512, plus the density L1 of the 256 grid against the 512 grid",
+    "CFL sensitivity: the coarse run repeated at CFL 0.2 (the conservation drift must stay at round-off and the field change must be small)",
+    "boundary bookkeeping: interior totals versus the accounted budget, to separate the physical boundary flux from the scheme error"
+  ],
+  "suggested_command": "PYTHONPATH=src python -m tensorfvm.compressible --case riemann2d --nx 256 --ny 256 --t 0.3 --output runs/riemann-2d",
+  "repro_cmd": "PYTHONPATH=src python benchmarks/FVM-2D-RIEMANN/run.py --nx 256 --ny 256 --fine-nx 512 --fine-ny 512 --t 0.3 --out benchmarks/FVM-2D-RIEMANN/artifacts",
+  "compute_estimate": "~8 min CPU (256x256, single core); the 512x512 fine reference costs about four times that"
+}

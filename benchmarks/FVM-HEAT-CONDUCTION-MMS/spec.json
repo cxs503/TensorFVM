@@ -1,0 +1,116 @@
+{
+  "benchmark": {
+    "benchmark_id": "tensorbench.fvm.heat_conduction_mms",
+    "name": "TensorFVM 2D heat conduction manufactured solution",
+    "domain": "computational_mechanics",
+    "version": "1.0.0",
+    "owner": "TensorFVM",
+    "description": "2D steady heat conduction (Poisson) with u(x,y)=sin(pi*x)*sin(pi*y) on [0,1]^2 and homogeneous Dirichlet walls; grades the L2 error convergence order on a 32/64/128 grid ladder.",
+    "status": "verified"
+  },
+  "workload": {
+    "workload_id": "heat_conduction_mms_grid_ladder",
+    "version": "1.0.0",
+    "command": [
+      "python",
+      "benchmarks/FVM-HEAT-CONDUCTION-MMS/run.py",
+      "--nx-ladder",
+      "32,64,128",
+      "--out",
+      "runs/heat-conduction-mms"
+    ],
+    "cwd": ".",
+    "output": {
+      "result_file": "result.json",
+      "metrics_file": "result.json",
+      "verdict_file": "verdict.json"
+    },
+    "configuration": {
+      "domain": "[0,1]^2",
+      "solver": "tensorfvm linear solver (conjugate gradient)",
+      "u_exact": "sin(pi*x)*sin(pi*y)",
+      "boundary": "Dirichlet (u=0 on all walls)",
+      "grid_ladder": "32x32, 64x64, 128x128",
+      "source_term": "-2*pi^2*sin(pi*x)*sin(pi*y)"
+    },
+    "primary_metric": "convergence_order"
+  },
+  "metrics": [
+    {
+      "name": "convergence_order",
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "loglog_least_squares",
+      "better": "target",
+      "description": "Log-log least-squares slope of centroid-sampled L2 error versus h=1/n over the 32/64/128 ladder."
+    },
+    {
+      "name": "convergence_order_relative_error",
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "lower",
+      "description": "Absolute relative difference between the measured convergence order and the reference order 2.0."
+    },
+    {
+      "name": "convergence_order_cell_average",
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "loglog_least_squares",
+      "better": "target",
+      "description": "Companion slope using exact cell averages of the analytic solution."
+    },
+    {
+      "name": "l2_error_n32",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "lower",
+      "description": "Centroid-sampled discrete L2 error on the 32x32 grid."
+    },
+    {
+      "name": "l2_error_n64",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "lower",
+      "description": "Centroid-sampled discrete L2 error on the 64x64 grid."
+    },
+    {
+      "name": "l2_error_n128",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "lower",
+      "description": "Centroid-sampled discrete L2 error on the 128x128 grid."
+    }
+  ],
+  "acceptance": {
+    "criteria": [
+      {
+        "criterion_id": "convergence_order_rel_tol",
+        "metric": "convergence_order_relative_error",
+        "comparator": "<=",
+        "threshold": 0.1,
+        "unit": "dimensionless",
+        "rationale": "Reference convergence order 2.0 follows from 2nd-order central differences for the Poisson equation; the mission predeclared rel_tol=0.1 for the log-log slope. Source: 2nd-order central differences for the Poisson equation; Ferziger & Peric, Computational Methods for Fluid Dynamics; LeVeque, Finite Difference Methods for Ordinary and Partial Differential Equations."
+      }
+    ],
+    "reference": {
+      "quantity": "convergence_order (log-log slope of L2 error vs grid spacing)",
+      "value": 2.0,
+      "unit": "dimensionless",
+      "source": "2nd-order central differences for the Poisson equation",
+      "locator": "Expected convergence order = 2.0 for a 2nd-order scheme; measured via log-log least-squares fit over the 32/64/128 grid ladder",
+      "rel_tol": 0.1
+    }
+  },
+  "execution": {
+    "timeout_seconds": 600,
+    "env": {}
+  },
+  "protocol": {
+    "repetitions": 1,
+    "warmup": 0
+  }
+}

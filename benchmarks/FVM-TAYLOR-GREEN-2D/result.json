@@ -1,0 +1,266 @@
+{
+  "schema_version": "1.0.0",
+  "run_id": "fvm-taylor-green-2d-20261211T174233Z-656e607d",
+  "benchmark": {
+    "benchmark_id": "tensorbench.cfd.fvm_taylor_green_2d",
+    "version": "1.0.0"
+  },
+  "implementation": {
+    "project": "TensorFVM",
+    "revision": "a2c93618167915f5a574d977c77e4cd5fa2e5c9b",
+    "dirty": false,
+    "version": "1.0.0"
+  },
+  "workload": {
+    "workload_id": "fvm_taylor_green_2d",
+    "version": "1.0.0",
+    "configuration": {
+      "case": "FVM-TAYLOR-GREEN-2D",
+      "amplitude_A": 1.0,
+      "viscosity_nu": 0.05,
+      "density_rho": 1.0,
+      "domain": "[0,2pi]x[0,2pi] periodic",
+      "grid_primary": "64x64x4",
+      "grid_ladder": [
+        32,
+        64,
+        128
+      ],
+      "time_step_s": 0.01,
+      "t_end_s": 1.0,
+      "solver": "tensorfvm.periodic_mac.PeriodicMACSolver",
+      "sensitivity_grid": 32,
+      "sensitivity_dt_sweep_s": [
+        0.02,
+        0.01,
+        0.005
+      ],
+      "sensitivity_nu_sweep": [
+        0.025,
+        0.05,
+        0.1
+      ],
+      "sensitivity_note": "the dt / nu sweeps are informational (not gated); they run on the coarse grid because they answer trend questions, while the acceptance-gated measurement stays on the primary 64x64x4 grid",
+      "measured_grid_primary": 64,
+      "measured_dt_s": 0.01,
+      "measured_t_end_s": 1.0
+    },
+    "repetitions": 1
+  },
+  "environment": {
+    "os": "Linux-6.6.52-1.7.lns23.loongarch64-loongarch64-with-glibc2.38",
+    "architecture": "loongarch64",
+    "cpu": "loongarch64",
+    "cpu_cores": 128,
+    "precision": "float64",
+    "parallelism": {
+      "torch_num_threads": 1
+    },
+    "dependencies": {
+      "python": "3.11.6",
+      "torch": "2.7.1",
+      "numpy": "2.4.6"
+    },
+    "runtime": {
+      "device": "cpu",
+      "wall_time_primary_s": null
+    }
+  },
+  "execution": {
+    "status": "success",
+    "started_at": "2026-12-11T17:42:33Z",
+    "ended_at": "2026-12-11T17:44:02Z",
+    "duration_seconds": 88.062,
+    "exit_code": 0,
+    "command": "python3 benchmarks/FVM-TAYLOR-GREEN-2D/run.py --output benchmarks/FVM-TAYLOR-GREEN-2D",
+    "timeout_seconds": 900,
+    "notes": "run.py executed the grid ladder [32, 64, 128] and wrote metrics.json + result.json + two PNG figures into benchmarks/FVM-TAYLOR-GREEN-2D; the acceptance gate is evaluated from spec.json against the measured values. execution.status = success means the workload ran to completion; the benchmark verdict is acceptance.status, and exit_code = 1 signals a failed acceptance gate (the run.py convention for a benchmark that must fail loudly)."
+  },
+  "metrics": [
+    {
+      "name": "kinetic_energy_ratio_E1_E0",
+      "value": 0.8188622271200778,
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "method": "Kinetic energy ratio E(t_end)/E(0) of the periodic MAC state; exact value exp(-4 nu t_end)"
+    },
+    {
+      "name": "logarithmic_energy_decay_rate_1_s",
+      "value": 0.19983943013438826,
+      "unit": "1/s",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "method": "Logarithmic kinetic-energy decay rate -d ln E/dt = -ln(E(t_end)/E(0))/t_end; exact value 4 nu"
+    },
+    {
+      "name": "kinetic_energy_ratio_relative_error",
+      "value": 0.00016028111806911928,
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "lower",
+      "method": "Relative error of the measured energy ratio against the case reference 0.818731 (Taylor & Green (1937) exact solution, rounded to 6 dp)"
+    },
+    {
+      "name": "logarithmic_energy_decay_rate_relative_error",
+      "value": 0.0008028493280587412,
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "lower",
+      "method": "Relative error of the measured decay rate against the exact 4 nu = 0.2 1/s (Taylor & Green (1937) exact solution)"
+    },
+    {
+      "name": "velocity_relative_l2",
+      "value": 8.0288155727251e-05,
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "lower",
+      "method": "Relative L2 error of the numerical velocity field against the exact Taylor-Green field at t_end (all three components, exact field as the norm denominator)"
+    },
+    {
+      "name": "pressure_relative_l2",
+      "value": 0.0012497414884460748,
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "lower",
+      "method": "Relative L2 error of the numerical pressure field (mean-removed) against the exact Taylor-Green pressure at t_end"
+    },
+    {
+      "name": "max_divergence_1_s",
+      "value": 1.4432899320127035e-15,
+      "unit": "1/s",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "lower",
+      "method": "Maximum absolute discrete divergence of the numerical velocity field at t_end"
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "metrics.json",
+      "uri": "benchmarks/FVM-TAYLOR-GREEN-2D/metrics.json",
+      "media_type": "application/json",
+      "sha256": "4058498fd9fdda4d755d4e089a239e8bac8410c8b533f177ce3509de7f9b9da0",
+      "size_bytes": 13889
+    },
+    {
+      "name": "tgv-field.png",
+      "uri": "benchmarks/FVM-TAYLOR-GREEN-2D/tgv-field.png",
+      "media_type": "image/png",
+      "sha256": "34de69c186220a22072614f1e743d7ee7d2bbb7e8bd63ce6e2407dcf5fe5b407",
+      "size_bytes": 56994
+    },
+    {
+      "name": "tgv-energy-decay.png",
+      "uri": "benchmarks/FVM-TAYLOR-GREEN-2D/tgv-energy-decay.png",
+      "media_type": "image/png",
+      "sha256": "d3229709f8693aba65ba3d2c640f0fa67e80664e7edaac9ebdb187aee011ad62",
+      "size_bytes": 61305
+    }
+  ],
+  "validation": {
+    "schema": "passed",
+    "execution": "passed",
+    "correctness": "passed",
+    "reproducibility": "passed",
+    "comparability": "not_applicable",
+    "details": "correctness: the primary 64x64x4 run is compared against the exact Taylor-Green solution (Taylor & Green 1937); all declared acceptance criteria are evaluated in the acceptance block. comparability: not applicable - single-implementation case with an exact analytic reference, no peer implementation is compared. reproducibility: the re-run reproduces the stored metrics.json bit-exactly for the acceptance-bearing blocks ['case', 'ladder', 'primary', 'energy_curve'] (wall-clock timings excluded)"
+  },
+  "acceptance": {
+    "status": "passed",
+    "criteria": [
+      {
+        "criterion_id": "energy_ratio_relative_error",
+        "metric": "kinetic_energy_ratio_relative_error",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "state": "passed",
+        "unit": "dimensionless",
+        "rationale": "Case tolerance rel_tol = 0.02 on the kinetic-energy ratio E(t)/E(0) at t = 1 (case.json tolerance block). Reference value 0.818731 is the exact Taylor & Green (1937) single-mode decay exp(-4 nu t) = exp(-0.2) = 0.8187307530779818 rounded to 6 decimal places; the rounding offset (3.0e-7) is five orders of magnitude below the tolerance. The threshold is the case-declared tolerance, not a value tuned after seeing results.",
+        "value": 0.00016028111806911928,
+        "passed": true
+      },
+      {
+        "criterion_id": "decay_rate_relative_error",
+        "metric": "logarithmic_energy_decay_rate_relative_error",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "state": "passed",
+        "unit": "dimensionless",
+        "rationale": "The logarithmic decay rate -d ln E/dt of the exact solution is 4 nu = 4 x 0.05 = 0.2 1/s (Taylor & Green (1937)); the same 2% relative tolerance as the energy-ratio gate is applied. The rate is the physically meaningful quantity: the energy ratio alone can be met by a scheme that decays for the wrong reason.",
+        "value": 0.0008028493280587412,
+        "passed": true
+      },
+      {
+        "criterion_id": "velocity_relative_l2",
+        "metric": "velocity_relative_l2",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "state": "passed",
+        "unit": "dimensionless",
+        "rationale": "The same 2% relative tolerance is applied to the velocity field error against the exact Taylor-Green field at t = 1 on the primary 64x64x4 grid. This criterion is reported (not gated) in case.json, so it is declared here as an additional, stricter-than-observed check: the 2nd-order scheme is expected to be far inside 2% at n = 64.",
+        "value": 8.0288155727251e-05,
+        "passed": true
+      },
+      {
+        "criterion_id": "max_divergence_1_s",
+        "metric": "max_divergence_1_s",
+        "comparator": "<=",
+        "threshold": 1e-10,
+        "state": "passed",
+        "unit": "1/s",
+        "rationale": "The staggered sampling of the single mode is discretely divergence free to machine precision when dx = dy, so the discrete divergence must stay at round-off level (1e-15 1/s scale); a value above 1e-10 1/s would indicate that the projection or the sampling has broken incompressibility.",
+        "value": 1.4432899320127035e-15,
+        "passed": true
+      }
+    ],
+    "criteria_total": 4,
+    "criteria_passed": 4,
+    "reference": {
+      "source": "Taylor & Green (1937), Production of small amplitude waves in a non-uniform current; single-mode exact solution of the unforced incompressible nonlinear Navier-Stokes equations",
+      "energy_ratio_E1_E0": 0.818731,
+      "energy_ratio_exact_expression": "exp(-4 nu t) = exp(-4 x 0.05 x 1) = 0.8187307530779818",
+      "decay_rate_1_s": 0.2,
+      "decay_rate_exact_expression": "4 nu = 4 x 0.05",
+      "tolerance_pct": 2
+    },
+    "method": "case.json / spec.json tolerance rel_tol = 0.02 applied to the kinetic-energy ratio against the case reference 0.818731 (= exp(-4 nu t) rounded to 6 dp) and to the logarithmic decay rate against 4 nu = 0.2 1/s."
+  },
+  "score": {
+    "kind": "criteria_pass_ratio",
+    "value": 1.0,
+    "status": "passed",
+    "criteria_total": 4,
+    "criteria_passed": 4,
+    "primary_metric": {
+      "name": "kinetic_energy_ratio_E1_E0",
+      "value": 0.8188622271200778,
+      "unit": "dimensionless",
+      "better": "target"
+    },
+    "method": "fraction of declared acceptance criteria whose measured value satisfies the declared comparator"
+  },
+  "provenance": {
+    "spec_sha256": "a8aff8a0245bde6aec0bc3bcfd0e6485f4185886e2890062eb4185840e207a56",
+    "configuration_sha256": "fe9600e076b42dd8320668a93c0aba8663bfb4c87d9454154ff4094ad2a2a774",
+    "criteria_sha256": "24d5803c606ad2b6f7b5a64db91d268e1d223c9b813f2acc18dabf8b3f71109e",
+    "repetitions": [
+      {
+        "run_id": "fvm-taylor-green-2d-20261211T174233Z-656e607d",
+        "started_at": "2026-12-11T17:42:33Z",
+        "ended_at": "2026-12-11T17:44:02Z",
+        "grid_ladder": [
+          32,
+          64,
+          128
+        ]
+      }
+    ]
+  }
+}

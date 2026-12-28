@@ -1,0 +1,84 @@
+{
+  "code": "FVM-SOD-CONVERGENCE",
+  "title": "Sod shock tube t=0.14: four wave positions, star-region state and L1 convergence order",
+  "mission_id": "m32075",
+  "round": 1,
+  "physics": "1-D shock tube: left (rho=1, u=0, p=1), right (rho=0.125, u=0, p=0.1), gamma=1.4, diaphragm at x=0.5, output time t=0.14. Measure the four wave positions, the star-region state (rho*_L, rho*_R, u*, p*) and the whole-field L1 convergence order.",
+  "params": {
+    "lx": 1.0,
+    "ly": 1.0,
+    "nx": [100, 200, 400, 800],
+    "ny": 1,
+    "x0": 0.5,
+    "cfl": 0.4,
+    "gamma": 1.4,
+    "order": 2,
+    "t_end": 0.14,
+    "p_left": 1.0,
+    "u_left": 0.0,
+    "limiter": "mc",
+    "p_right": 0.1,
+    "u_right": 0.0,
+    "rho_left": 1.0,
+    "flux_mode": "hllc",
+    "rho_right": 0.125,
+    "boundaries": ["outflow", "outflow"]
+  },
+  "ref": {
+    "shock_position": 0.745302,
+    "contact_position": 0.629843,
+    "rarefaction_head": 0.334350,
+    "rarefaction_tail": 0.490162,
+    "p_star": 0.303130,
+    "u_star": 0.927453,
+    "rho_star_left": 0.426319,
+    "rho_star_right": 0.265574
+  },
+  "ref_units": {
+    "shock_position": "dimensionless (x/L)",
+    "contact_position": "dimensionless (x/L)",
+    "rarefaction_head": "dimensionless (x/L)",
+    "rarefaction_tail": "dimensionless (x/L)",
+    "p_star": "dimensionless (p/p_left)",
+    "u_star": "dimensionless (u/c1_left)",
+    "rho_star_left": "dimensionless (rho/rho_left)",
+    "rho_star_right": "dimensionless (rho/rho_left)"
+  },
+  "ref_source": "Sod, G. A. (1978) J. Comput. Phys. 27:1-31; star-state and wave-speed values as tabulated for the standard Sod test in Toro (2009) Ch.4. Positions are x0 + S*t with the exact wave speeds.",
+  "ref_correction": {
+    "note": "Step-0 reference audit: the design (task) reference values for shock_position and rarefaction_head were wrong; contact_position and rarefaction_tail were slightly off. Star states were correct. Corrected values below are from an independent NumPy bisection on the Toro (2009) 4.6/4.7 pressure function, which reproduces the published star states (p*=0.30313, u*=0.92745, rho*_L=0.42632, rho*_R=0.26557) to 5 decimals. Positions = x0 + S*t at t=0.14, x0=0.5.",
+    "original_design": {
+      "shock_position": 0.77563,
+      "contact_position": 0.62973,
+      "rarefaction_head": 0.29418,
+      "rarefaction_tail": 0.49296,
+      "p_star": 0.30313,
+      "u_star": 0.92745,
+      "rho_star_left": 0.42632,
+      "rho_star_right": 0.26557
+    },
+    "corrected": {
+      "shock_position": 0.745302,
+      "contact_position": 0.629843,
+      "rarefaction_head": 0.334350,
+      "rarefaction_tail": 0.490162,
+      "p_star": 0.303130,
+      "u_star": 0.927453,
+      "rho_star_left": 0.426319,
+      "rho_star_right": 0.265574
+    },
+    "wave_speeds_exact": {
+      "shock_speed": 1.752156,
+      "contact_speed": 0.927453,
+      "rarefaction_head_speed": -1.183216,
+      "rarefaction_tail_speed": -0.070273
+    }
+  },
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "wave_positions_and_star_state"
+  },
+  "grading_grid": {"nx": 400, "order": 2},
+  "suggested_command": "PYTHONPATH=src python -m tensorfvm.verification.sod1978 --out docs/bench-fvm-sod-convergence --grids 100,200,400,800 --orders 1,2",
+  "compute_estimate": "~5 min CPU (nx=800, order=2); full ladder ~2-3 min on 128 cores"
+}

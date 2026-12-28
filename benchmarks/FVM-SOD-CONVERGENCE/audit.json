@@ -1,0 +1,32 @@
+{
+  "mission_id": "m32101",
+  "verdict": "PASS",
+  "rerun_got": {
+    "shock_position": 0.7455426617804162,
+    "contact_position": 0.6296513199383662,
+    "rarefaction_head": 0.3334104632665081,
+    "rarefaction_tail": 0.4919520600404128,
+    "p_star": 0.30309204992556016,
+    "u_star": 0.9275817459769103,
+    "rho_star_left": 0.42628377483399477,
+    "rho_star_right": 0.2655796393256155
+  },
+  "rel_error": {
+    "shock_position": 0.0003229050511284707,
+    "contact_position": 0.0003043299070305402,
+    "rarefaction_head": 0.0028100395797574307,
+    "rarefaction_tail": 0.003651976367839249,
+    "p_star": 0.00012519405680682213,
+    "u_star": 0.00013881671298747388,
+    "rho_star_left": 8.262631035735488e-05,
+    "rho_star_right": 2.1234479337345756e-05
+  },
+  "ref_check": "Reference values were corrected from the original design (which had errors in shock_position and rarefaction_head) to independent values derived from Toro (2009) Ch.4 exact wave speeds. The correction is valid and documented in case.json.",
+  "tamper_check": "No tampering detected. The git diff shows only new files (case.json, run.py, verdict.json, figures). The reference values were corrected to match the physics, not adjusted to pass. The re-run results match the previous run exactly.",
+  "evidence": [
+    "Independent re-run of run.py produced identical results (verdict PASS, rel_error < 0.4% for all quantities).",
+    "Reference values verified against Toro (2009) Ch.4 exact wave speeds: shock_speed=1.75216, contact_speed=0.92745, rarefaction_head_speed=-1.18322, rarefaction_tail_speed=-0.07042.",
+    "L1 convergence orders observed: order1 ~0.62-0.66, order2 ~0.86-0.98 (consistent with TVD-limited discontinuous solution).",
+    "Conservation: mass drift < 1e-10, positivity fixes = 0."
+  ]
+}

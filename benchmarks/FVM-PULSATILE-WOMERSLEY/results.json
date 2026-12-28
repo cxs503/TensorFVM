@@ -1,0 +1,224 @@
+{
+  "generated": "2026-12-08T22:04:27+00:00",
+  "mission_id": 30888,
+  "round": 1,
+  "case": "FVM-PULSATILE-WOMERSLEY",
+  "params": {
+    "nu": 0.01,
+    "height": 1.0,
+    "g0": 0.012,
+    "rho": 1.0,
+    "ny_main": 64,
+    "dt_fraction": 0.0033333333333333335,
+    "n_cycles": 2.0,
+    "n_phases": 10,
+    "ny_wall": 128,
+    "womersley_number": 5.0,
+    "rel_tol": 0.03
+  },
+  "criteria": [
+    {
+      "id": "A1",
+      "name": "closed-form PDE residual (numerical derivatives)",
+      "value": 2.6570259302934516e-09,
+      "threshold": 1e-06,
+      "mode": "lt",
+      "unit": "rel. to G0",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "id": "A2",
+      "name": "omega->0 limit equals the analytic parabola",
+      "value": 1.1244574160684806e-09,
+      "threshold": 1e-06,
+      "mode": "lt",
+      "unit": "rel.",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "id": "A3",
+      "name": "bulk / wall-gradient formulas vs numeric",
+      "value": 4.980200474236085e-09,
+      "threshold": 1e-06,
+      "mode": "lt",
+      "unit": "rel.",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "id": "A4",
+      "name": "Stokes-layer decay slope vs -1/delta",
+      "value": 0.004129327602497512,
+      "threshold": 0.02,
+      "mode": "lt",
+      "unit": "rel.",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "id": "A5",
+      "name": "steady solver bulk velocity vs G0 H^2/(12 nu)",
+      "value": 0.0004882812468773867,
+      "threshold": 0.001,
+      "mode": "lt",
+      "unit": "rel.",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "id": "B1",
+      "name": "solver vs closed form, W=2, ny=64, dt/T=1/300",
+      "value": 0.009726328168194373,
+      "threshold": 0.03,
+      "mode": "lt",
+      "unit": "rel. L2",
+      "verdict": "PASS",
+      "note": "10 phases, 900 steps"
+    },
+    {
+      "id": "B2",
+      "name": "solver vs closed form, W=5, ny=64, dt/T=1/300",
+      "value": 0.003712814433493757,
+      "threshold": 0.03,
+      "mode": "lt",
+      "unit": "rel. L2",
+      "verdict": "PASS",
+      "note": "10 phases, 900 steps"
+    },
+    {
+      "id": "B3",
+      "name": "solver vs closed form, W=10, ny=64, dt/T=1/300",
+      "value": 0.001794330881198786,
+      "threshold": 0.03,
+      "mode": "lt",
+      "unit": "rel. L2",
+      "verdict": "PASS",
+      "note": "10 phases, 900 steps"
+    },
+    {
+      "id": "B4a",
+      "name": "bulk-velocity amplitude, W=5",
+      "value": 0.0028986496053766686,
+      "threshold": 0.03,
+      "mode": "lt",
+      "unit": "rel.",
+      "verdict": "PASS",
+      "note": "0.036910 vs 0.037017 m/s"
+    },
+    {
+      "id": "B4b",
+      "name": "bulk-velocity phase lag, W=5",
+      "value": 0.08350817060678356,
+      "threshold": 5.0,
+      "mode": "lt",
+      "unit": "deg",
+      "verdict": "PASS",
+      "note": "-66.779 vs -66.696 deg"
+    },
+    {
+      "id": "B5",
+      "name": "wall-shear amplitude, W=5, ny=128 (3-point fit)",
+      "value": 0.008039783350712648,
+      "threshold": 0.03,
+      "mode": "lt",
+      "unit": "rel.",
+      "verdict": "PASS",
+      "note": "2.553090e-03 vs 2.532728e-03 Pa"
+    },
+    {
+      "id": "B6",
+      "name": "temporal convergence order at W=5",
+      "value": 0.9972943279569297,
+      "threshold": 0.7,
+      "mode": "gt",
+      "unit": "p",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "id": "B7",
+      "name": "wall-normal convergence ny/2 -> ny at W=5",
+      "value": 1.0,
+      "threshold": 0.5,
+      "mode": "gt",
+      "unit": "flag",
+      "verdict": "PASS",
+      "note": "ny=32: 3.788e-03 -> ny=64: 3.713e-03"
+    },
+    {
+      "id": "B8a",
+      "name": "spanwise/normal velocity stays zero at W=5",
+      "value": 0.0,
+      "threshold": 1e-12,
+      "mode": "lt",
+      "unit": "m/s",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "id": "B8b",
+      "name": "cell divergence after projection at W=5",
+      "value": 0.0,
+      "threshold": 1e-10,
+      "mode": "lt",
+      "unit": "1/s",
+      "verdict": "PASS",
+      "note": ""
+    },
+    {
+      "id": "C1",
+      "name": "oscillatory vs steady profile difference (W=5)",
+      "value": 1.366748765826681,
+      "threshold": 0.1,
+      "mode": "gt",
+      "unit": "rel. L2",
+      "verdict": "PASS",
+      "note": ""
+    }
+  ],
+  "n_pass": 16,
+  "n_total": 16,
+  "bulk_amplitude": {
+    "measured_m_s": 0.03690968963497052,
+    "exact_m_s": 0.03701698891528204,
+    "rel_error": 0.0028986496053766686,
+    "measured_phase_deg": -66.77929366214165,
+    "exact_phase_deg": -66.69578549153488
+  },
+  "profile_l2": {
+    "W2": 0.009726328168194373,
+    "W5": 0.003712814433493757,
+    "W10": 0.001794330881198786
+  },
+  "wall_shear": {
+    "measured_pa": 0.0025530902273244124,
+    "exact_pa": 0.0025327276457660923,
+    "rel_error": 0.008039783350712648
+  },
+  "temporal_ladder": [
+    {
+      "dt_fraction": 0.006666666666666667,
+      "max_relative_l2": 0.007406363964038209,
+      "steps": 450
+    },
+    {
+      "dt_fraction": 0.0033333333333333335,
+      "max_relative_l2": 0.003712814433493757,
+      "steps": 900
+    },
+    {
+      "dt_fraction": 0.0016666666666666668,
+      "max_relative_l2": 0.0018585490869558012,
+      "steps": 1800
+    }
+  ],
+  "wall_normal": {
+    "coarse": 0.0037878288045128166,
+    "fine": 0.003712814433493757,
+    "ny_coarse": 32,
+    "ny_fine": 64
+  },
+  "runtime_s": 39.95916032791138
+}

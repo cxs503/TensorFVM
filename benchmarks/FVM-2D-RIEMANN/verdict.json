@@ -1,0 +1,80 @@
+{
+  "anchor": "BENCH-FVM-2D-RIEMANN",
+  "artifacts": [
+    "benchmarks/FVM-2D-RIEMANN/artifacts/results.json",
+    "benchmarks/FVM-2D-RIEMANN/artifacts/figures/density_fields.png",
+    "benchmarks/FVM-2D-RIEMANN/artifacts/figures/pressure_fields.png",
+    "benchmarks/FVM-2D-RIEMANN/artifacts/figures/centreline_profiles.png",
+    "benchmarks/FVM-2D-RIEMANN/artifacts/figures/convergence_and_conservation.png",
+    "benchmarks/FVM-2D-RIEMANN/verdict.json"
+  ],
+  "case": "FVM-2D-RIEMANN",
+  "checks": {
+    "energy_ratio_accounted": {
+      "pass": true,
+      "ref": 1.0,
+      "rel_error": 5.551115123125783e-16,
+      "tol": 1e-10,
+      "value": 0.9999999999999994
+    },
+    "l1_density_rel": {
+      "pass": true,
+      "tol": 0.05,
+      "value": 0.00666918358325474
+    },
+    "l1_pressure_rel": {
+      "pass": true,
+      "tol": 0.05,
+      "value": 0.0037043763765072977
+    },
+    "mass_ratio_accounted": {
+      "pass": true,
+      "ref": 1.0,
+      "rel_error": 4.440892098500626e-16,
+      "tol": 1e-10,
+      "value": 0.9999999999999996
+    }
+  },
+  "field_metrics": {
+    "density": {
+      "l1": 0.0062438646019237895,
+      "l1_rel": 0.00666918358325474,
+      "max_abs_diff": 0.7069041554393897,
+      "mean_reference": 0.9362262297893765
+    },
+    "pressure": {
+      "l1": 0.004091534066455985,
+      "l1_rel": 0.0037043763765072977,
+      "max_abs_diff": 0.5138974307813476,
+      "mean_reference": 1.104513594353963
+    }
+  },
+  "got": {
+    "boundary_outflow_energy": -1.1977617552759465,
+    "boundary_outflow_mass": -0.26057426231009273,
+    "energy_ratio_accounted": 0.9999999999999994,
+    "energy_ratio_interior": 1.6868974775653527,
+    "mass_ratio_accounted": 0.9999999999999996,
+    "mass_ratio_interior": 1.3856645634723488
+  },
+  "mission_id": 30586,
+  "notes": "INITIAL-CONDITION CORRECTION: the mission's machine-inserted spec string ('rho=1, p=1, u=0, v=0 in all quadrants with quadrant-wise velocity/pressure jumps') is self-contradictory (identical states have no jumps) and is replaced by the published Lax & Liu (1998) configuration-3 table: lower-left (0.138, 1.206, 1.206, 0.3), lower-right (0.5323, 0, 1.206, 0.3), upper-left (0.5323, 1.206, 0, 0.3), upper-right (1.5, 0, 0, 1.5), gamma = 1.4. Source: Lax & Liu, SIAM J. Sci. Comput. 19(2) 199-218 (1998), configuration 3; same table in Cockburn & Shu, J. Comput. Phys. 141, 199-224 (1998), Part V; bound to tensordg LAX_LIU_CONFIG_3 (TensorDG/docs/CASE-DG-CKS1998-2D-RIEMANN.md). The reference values themselves (1.0, 1.0) are unchanged: they are the conservation property of the Euler flux-difference update, not a literature number, and the locator of the design ref ('boundary_outflow accounted') is honoured by using the accounted budget (interior total + outflow ledger). TOLERANCE NOTE: the design tolerance block names rel_tol = 1e-10 for the mass ratio only; the same rel_tol is applied to the energy ratio (same ref block). The field thresholds (5 % normalised L1) predeclare the case's own 'within a few percent' requirement and were fixed in case.json before the run.",
+  "ref": {
+    "energy_ratio_accounted": 1.0,
+    "mass_ratio_accounted": 1.0
+  },
+  "rel_error": {
+    "energy_ratio_accounted": 5.551115123125783e-16,
+    "mass_ratio_accounted": 4.440892098500626e-16
+  },
+  "repro_cmd": "PYTHONPATH=src python benchmarks/FVM-2D-RIEMANN/run.py --nx 256 --ny 256 --fine-nx 512 --fine-ny 512 --t 0.3 --out benchmarks/FVM-2D-RIEMANN/artifacts",
+  "round": 1,
+  "tolerance": {
+    "l1_density_rel_tol": 0.05,
+    "l1_pressure_rel_tol": 0.05,
+    "quantity": "total mass conservation M(t)/M(0)",
+    "rel_tol": 1e-10,
+    "rel_tol_energy": 1e-10
+  },
+  "verdict": "PASS"
+}

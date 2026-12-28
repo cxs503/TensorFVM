@@ -1,0 +1,46 @@
+{
+  "mission_id": "m32219",
+  "round": "R2-independent-review",
+  "anchor": "BENCH-FVM-HYSING-CASE2",
+  "verdict": "PASS",
+  "verdict_status": "confirmed-by-independent-rerun",
+  "rerun_job": "cj11665",
+  "rerun_node": "n315",
+  "rerun_got": {
+    "status": "confirmed-identical-to-m32195",
+    "terminal_velocity": 0.22170768625061282,
+    "circularity": 0.778375556223653,
+    "volume_drift": 4.000875082148569e-14,
+    "grid": "32x64",
+    "cells_per_diameter": 16,
+    "steps": 3075,
+    "diverged": false,
+    "end_time_s": 3.0,
+    "wall_time_s": 644.0155744552612,
+    "note": "Independent re-run (cluster job cj11665, node n315) with identical config (cpd=16, end-time=3.0, cfl=0.25) reproduced the m32195 got values EXACTLY (bit-identical terminal_velocity, circularity, volume_drift, steps). Confirms got values are genuine and deterministic, not hardcoded."
+  },
+  "rel_error": {
+    "terminal_velocity": 0.036053538040813855,
+    "circularity": 0.08426405150158474,
+    "volume_drift_abs": 0.009999999995999126,
+    "note": "Computed independently: |0.22170768625061282-0.23|/0.23=0.03605 (3.61%); |0.778375556223653-0.85|/0.85=0.08426 (8.43%); |4.0e-14*100-0.01|=0.01 (abs, %). All within tolerance (0.10/0.10/1.0). terminal_velocity and circularity are >3% but <10% (the declared rel_tol for this case)."
+  },
+  "ref_check": "PASS. Reference values verified against independent in-repo sources (NOT the m32195 work): (1) Terminal velocity 0.23 m/s is consistent with independent reference solutions TP2D/FreeLIFE/MooNMD giving 215-218 mm/s (0.215-0.218 m/s) over the 2.25-3 s terminal window (docs/GAP-FVM-TWOPHASE/HYSING-TERMINAL-WINDOW-SPEEDS-48.md), within ~6% of 0.23. (2) Circularity 0.85 confirmed by docs/GAP-FVM-TWOPHASE/HYSING-FEATFLOW-GRID.md (64-cell Case 2 donor circularity 0.84409; reported terminal 0.850529). (3) Case 2 physical parameters (rho_l=1000, rho_g=1, mu_l=10, mu_g=0.1, g=0.98, sigma=1.96, D=0.5, tank 1x2 m) confirmed by docs/GAP-FVM-TWOPHASE/HYSING-OBSERVABLE-UNITS.md which cites the actual Hysing paper Table I (doi:10.1002/fld.1934). CAVEAT (non-blocking): task spec cites 'Phys. Fluids 21:103305' (the 3D paper) but this is a 2D benchmark; the correct 2D paper is Int. J. Numer. Meth. Fluids 60:1259-1288 (doi:10.1002/fld.1934), which is what case.json and the in-repo docs cite. The value 0.23 m/s is from the 2D paper.",
+  "tamper_check": "PASS. No tampering detected. (1) Reference values (0.23/0.85/0.01) and tolerances (0.10/0.10/1.0) were NOT changed across the m32195 commits (60d05773, f2de5548, 2ba0ef2a) - verified via git show. (2) The 'got' values are computed from a real simulation in run.py (not hardcoded); run.py calls make_hysing_solver and integrates the time history. CONFIRMED by independent re-run cj11665 reproducing got values bit-identically. (3) The regression test (tests/test_benchmark_hysing_case2.py) runs a real short CPD=8 simulation and checks physical ranges (0.15-0.35 m/s), not hardcoded values. (4) The params WERE corrected in 60d05773 (g 9.81->0.98, D 1.0->0.5, mu_l 199->10, sigma 19.62->1.96, domain 1x4->1x2) to match the actual Hysing Case 2 - this is a legitimate fix (the old params gave Eo~499/M~2035, not Eo=125), confirmed by the in-repo docs, not tampering. NOTE (non-blocking): case.json still labels the case 'M=10' but the actual Morton number with mu_l=10 is Mo=1.30 (g*mu_l^4*drho/(rho_l^2*sigma^3)=0.98*1e4*999/(1e6*7.5295)=1.30). The 'M=10' is a mislabel in the task spec/case.json; the run is the genuine Hysing Case 2 (Eo=125, Mo=1.30) per the in-repo docs.",
+  "evidence": [
+    "benchmarks/FVM-HYSING-CASE2/case.json (params + ref + tolerance)",
+    "benchmarks/FVM-HYSING-CASE2/run.py (runner, computes got from real sim)",
+    "benchmarks/FVM-HYSING-CASE2/run/verdict.json (m32195 original verdict)",
+    "benchmarks/FVM-HYSING-CASE2/run/leg_hysing_case2_cpd16.json (m32195 original leg record)",
+    "benchmarks/FVM-HYSING-CASE2/run_audit/verdict.json (independent re-run cj11665 verdict, PASS)",
+    "benchmarks/FVM-HYSING-CASE2/run_audit/leg_hysing_case2_cpd16.json (independent re-run leg record, bit-identical got)",
+    "tests/test_benchmark_hysing_case2.py (regression test, real short sim)",
+    "docs/GAP-FVM-TWOPHASE/HYSING-OBSERVABLE-UNITS.md (independent param source, cites doi:10.1002/fld.1934 Table I)",
+    "docs/GAP-FVM-TWOPHASE/HYSING-TERMINAL-WINDOW-SPEEDS-48.md (independent terminal velocity ref 215-218 mm/s)",
+    "docs/GAP-FVM-TWOPHASE/HYSING-FEATFLOW-GRID.md (independent circularity ref 0.844-0.851)",
+    "git show 60d05773 / f2de5548 / 2ba0ef2a (tamper check: ref/tol unchanged, params corrected)",
+    "cluster job cj11665 (independent re-run, node n315, rc=0, got bit-identical)"
+  ],
+  "fail_stage": null,
+  "failure_reason": null
+}

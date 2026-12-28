@@ -1,0 +1,40 @@
+{
+  "schema": "tensorfvm.benchmark-case/1",
+  "code": "FVM-TAYLOR-GREEN-2D",
+  "title": "Taylor-Green vortex decay (2D periodic): exact nonlinear NS, kinetic-energy decay rate and L2 velocity error",
+  "physics": "Single-mode Taylor-Green vortex in a doubly-periodic box [0,2pi]^2, an exact unforced incompressible nonlinear NS solution; tests spatial+temporal accuracy and the kinetic-energy decay rate set by viscosity alone.",
+  "params": {
+    "A": 1.0,
+    "nu": 0.05,
+    "rho": 1.0,
+    "grid": "64x64 (ladder 32/64/128)",
+    "t_end": 1.0,
+    "domain": "[0,2pi]x[0,2pi]",
+    "nz": 4,
+    "time_step_s": 0.01
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 0.818731,
+      "source": "Taylor & Green (1937); exact solution",
+      "locator": "E(t)=rho*Lz*A^2*pi^2*exp(-4 nu t); E(1)/E(0)=exp(-4*0.05*1)",
+      "quantity": "kinetic energy ratio E(t)/E(0) at t=1"
+    },
+    {
+      "unit": "1/s",
+      "value": 0.2,
+      "source": "Taylor & Green (1937); exact solution",
+      "locator": "rate = 4 nu = 4*0.05",
+      "quantity": "logarithmic energy decay rate -d ln E/dt"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.02,
+    "quantity": "kinetic energy ratio E(t)/E(0) at t=1"
+  },
+  "suggested_command": "python -m tensorfvm.verification.taylor_green_mac --nx 64 --ny 64 --nu 0.05 --t-end 1.0 --output metrics.json",
+  "compute_estimate": "~8 min CPU",
+  "solver": "tensorfvm.periodic_mac.PeriodicMACSolver (periodic MAC dual-control-volume, FFT pressure projection)",
+  "reference_module": "tensorfvm.verification.taylor_green_mac"
+}

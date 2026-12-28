@@ -1,0 +1,90 @@
+{
+  "benchmark": {
+    "benchmark_id": "tensorfvm.stokes_second.oscillating_wall",
+    "name": "Stokes' second problem (1851): oscillating-wall Stokes layer",
+    "domain": "computational_fluid_dynamics",
+    "version": "1.0.0",
+    "owner": "TensorFVM",
+    "author": "agent/m30912 (round-1 verification + independent audit); agent/m30933 (benchmark case formalization)",
+    "description": "1-D unsteady Stokes layer driven by an oscillating lower wall (Stokes' second problem, 1851). The wall is the driver: motion enters through the wall flux of the implicit diffusion in tensorfvm.channel_periodic.PeriodicChannelSolver (moving-wall step), not through a body force. Upper wall at rest, streamwise periodic, no wall-normal motion. Closed form for a finite channel: u(y,t)=Re{U0 sinh(k(H-y))/sinh(kH) e^{i omega t}}, k=(1+i)/delta, delta=sqrt(2 nu/omega). Grades the periodic channel solver's unsteady accuracy: profile L2 error, bulk-velocity amplitude/phase, wall-shear amplitude and the 45-deg lead.",
+    "status": "verified"
+  },
+  "workload": {
+    "workload_id": "stokes_second_oscillating_wall_w5",
+    "version": "1.0.0",
+    "command": [
+      "python3",
+      "benchmarks/FVM-STOKES-OSCILLATING-WALL/run.py"
+    ],
+    "cwd": ".",
+    "output": {
+      "metrics_file": "result.json"
+    },
+    "configuration": {
+      "case": "Stokes' second problem, finite channel",
+      "nu": 0.01,
+      "rho": 1.0,
+      "height": 1.0,
+      "amplitude": 1.0,
+      "womersley_study": 5.0,
+      "ny_main": 64,
+      "n_phases": 10,
+      "dt_fraction": 0.005
+    },
+    "primary_metric": "velocity_profile_l2_error"
+  },
+  "metrics": [
+    {
+      "name": "velocity_profile_l2_error",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "lower",
+      "description": "Relative L2 error of the solver velocity profile vs the closed-form Stokes layer over the phases of the last settled period (the exact solution is the reference, so this quantity is already a relative error; gate is got <= rel_tol)."
+    },
+    {
+      "name": "wall_shear_amplitude",
+      "unit": "Pa",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Wall-shear amplitude at the oscillating wall, 3-point quadratic estimator, vs the closed-form |mu U0 k coth(kH)| at W=5 (ref 0.07070529 Pa)."
+    },
+    {
+      "name": "wall_shear_phase_lead",
+      "unit": "deg",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Plate-convention phase lead of the wall shear over the wall velocity (ref 45.0 deg, semi-infinite Stokes layer)."
+    }
+  ],
+  "acceptance": {
+    "criteria": [
+      {
+        "criterion_id": "profile_l2",
+        "metric": "velocity_profile_l2_error",
+        "comparator": "<=",
+        "threshold": 0.03,
+        "unit": "dimensionless",
+        "rationale": "Relative L2 profile error vs the exact closed-form Stokes layer at W=5, ny=64, dt/T=5e-03. Reference is the exact solution (error 0 is the target); 3% is the pre-declared unsteady-accuracy gate (B1-B3 in docs/verification-stokes-second/criteria.md)."
+      },
+      {
+        "criterion_id": "wall_shear_amp_rel",
+        "metric": "wall_shear_amplitude_rel_error",
+        "comparator": "<=",
+        "threshold": 0.03,
+        "unit": "rel",
+        "rationale": "|got - ref| / |ref| vs the closed-form wall-shear amplitude |mu U0 k coth(kH)| = 0.07070529 Pa at W=5, nu=0.01, U0=1, H=1 (Stokes 1851; Lamb, Hydrodynamics §345; Batchelor 1967 §4.6)."
+      },
+      {
+        "criterion_id": "wall_shear_phase_rel",
+        "metric": "wall_shear_phase_lead_rel_error",
+        "comparator": "<=",
+        "threshold": 0.03,
+        "unit": "rel",
+        "rationale": "|got - ref| / |ref| vs the 45.0 deg plate-convention phase lead of the semi-infinite Stokes layer (Stokes 1851; analytic phase -135.0 deg for mu du/dy, +180 deg to the plate convention)."
+      }
+    ]
+  }
+}

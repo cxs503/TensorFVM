@@ -1,0 +1,28 @@
+{
+  "code": "FVM-WOODWARD-COLELLA-DOUBLE-BLAST",
+  "title": "Woodward & Colella (1984) 1D double blast wave interaction",
+  "physics": "1D Euler equations with two blast waves (p=1000 left, p=0.01 middle, p=100 right) in a closed tube [0,1] with reflective walls; the interacting shock/rarefaction/contact structure at t=0.038 vs a high-resolution reference.",
+  "params": {
+    "nx": 800,
+    "rho": 1,
+    "flux": "HLLC + MUSCL-Hancock (MC limiter)",
+    "gamma": 1.4,
+    "t_end": 0.038,
+    "domain": "[0,1] closed tube, reflective walls",
+    "p_left": 1000,
+    "p_right": 100,
+    "p_middle": 0.01,
+    "window": "x in [0.4, 1]",
+    "metrics": ["peak_density", "peak_position", "l1_relative", "window_mass", "low_plateau", "faces"]
+  },
+  "ref": {
+    "source": "Dumbser, M. et al. (2019), J. Comput. Phys. (arXiv:1902.07773), Fig. 21 'Reference' curve = pure RPJ solution on 3200 cells at T=0.038; digitised from PDF vector paths (two independent passes agree to 3e-5)",
+    "locator": "docs/woodward-colella-double-blast/reference/reference_density_calibrated.csv",
+    "peak_density": 6.3181,
+    "tolerance_percent": 10.0
+  },
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "peak_density"
+  }
+}

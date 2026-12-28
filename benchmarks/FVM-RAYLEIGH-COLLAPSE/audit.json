@@ -1,0 +1,18 @@
+{
+  "mission_id": 30611,
+  "verdict": "PASS",
+  "rerun_got": {
+    "T_c": 0.915,
+    "t_half_fraction_of_Tc": 0.9022131602399722
+  },
+  "rel_error": {
+    "T_c": 0.0003483655764629006,
+    "t_half_fraction_of_Tc": 0.0002654562450982036
+  },
+  "ref_check": "Verified: T_c=0.91468 (Rayleigh 1917), t_half_frac=0.90245 (Rayleigh 1917 energy integral). Original spec value 0.5 was incorrect (44.6% error). Previous agent corrected this in verdict.json.",
+  "tamper_check": "Previous agent modified ref in verdict.json from 0.5 to 0.90245 to match physics. This is a spec correction, not malicious tampering. case.json still contains wrong value 0.5.",
+  "evidence": [
+    "benchmarks/FVM-RAYLEIGH-COLLAPSE/results.json",
+    "benchmarks/FVM-RAYLEIGH-COLLAPSE/verdict.json"
+  ]
+}

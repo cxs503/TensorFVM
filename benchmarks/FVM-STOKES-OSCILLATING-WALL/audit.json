@@ -1,0 +1,22 @@
+{
+  "mission_id": 30912,
+  "verdict": "PASS",
+  "rerun_got": {
+    "velocity_profile_l2_error": 0.006821451660896677,
+    "wall_shear_amplitude": 0.07257243099327189,
+    "wall_shear_phase_lead": 45.795827629530834
+  },
+  "rel_error": {
+    "velocity_profile_l2_error": 0.006821451660896677,
+    "wall_shear_amplitude": 0.026407373384252926,
+    "wall_shear_phase_lead": 0.017685058434018526
+  },
+  "ref_check": "Reference value 0.07070529 Pa is the exact finite-channel closed-form wall shear amplitude for W=5, nu=0.01, U0=1, H=1. Independent calculation: tau_amp = rho * nu * U0 * |k coth(kH)| = 0.07070529104864005. Matches case.json ref to 8 decimal places. Phase lead 45.0 deg is consistent with plate convention (analytic phase -135.0 deg).",
+  "tamper_check": "No tampering detected. The benchmark files (case.json, run.py, verdict.json, results.json) were added in the merge. The reference value is the exact analytical solution, not tuned to the numerical result. The numerical result (got) has a 2.64% error vs the exact solution, which is expected for ny=64 and dt/T=0.005. The tolerance (3%) is appropriate.",
+  "evidence": [
+    "benchmarks/FVM-STOKES-OSCILLATING-WALL/run.py (repro_cmd)",
+    "benchmarks/FVM-STOKES-OSCILLATING-WALL/results.json",
+    "benchmarks/FVM-STOKES-OSCILLATING-WALL/verdict.json",
+    "src/tensorfvm/verification/stokes_second_problem.py (closed-form derivation)"
+  ]
+}

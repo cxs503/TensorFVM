@@ -1,0 +1,149 @@
+{
+  "benchmark": {
+    "benchmark_id": "tensorbench.fvm.fvm-2d-riemann",
+    "name": "2D Riemann problem (four-quadrant shock interaction): conservation + fine-grid reference",
+    "domain": "compressible_flow",
+    "version": "1.0.0",
+    "owner": "TensorBench",
+    "description": "A two-dimensional Riemann problem with four quadrant states (two shocks + two contact discontinuities interacting, Lax & Liu 1998 configuration 3) on the unit square with open (zero-gradient) boundaries. The compressible Euler solver (MUSCL-Hancock + HLLC, order 2, MC limiter) must conserve total mass and energy to round-off once the open-boundary outflow ledger is accounted, and the density/pressure field at t = 0.3 on the 256x256 grid must match the self-converged 512x512 fine-grid reference within a few percent (predeclared as 5 % normalised L1).",
+    "status": "experimental"
+  },
+  "workload": {
+    "workload_id": "fvm_2d_riemann",
+    "version": "1.0.0",
+    "command": [
+      "env",
+      "PYTHONPATH=src",
+      "python3",
+      "benchmarks/FVM-2D-RIEMANN/run.py",
+      "--nx", "256",
+      "--ny", "256",
+      "--fine-nx", "512",
+      "--fine-ny", "512",
+      "--t", "0.3",
+      "--out", "benchmarks/FVM-2D-RIEMANN/artifacts"
+    ],
+    "cwd": ".",
+    "output": {
+      "metrics_file": "result.json"
+    },
+    "configuration": {
+      "case": "FVM-2D-RIEMANN",
+      "anchor": "BENCH-FVM-2D-RIEMANN",
+      "solver": "tensorfvm.compressible.EulerSolver (flux_mode='hllc', order=2, limiter='mc')",
+      "scheme": "MUSCL-Hancock + HLLC (compressible Euler)",
+      "gamma": 1.4,
+      "domain": "[0,1]^2, uniform Cartesian grid",
+      "grid_coarse": "256x256",
+      "grid_fine_reference": "512x512",
+      "t_end": 0.3,
+      "cfl": 0.4,
+      "bc": "outflow (zero-gradient) on all sides",
+      "initial_data": "Lax & Liu (1998) configuration 3 four-quadrant table (see case.json initial_data)"
+    },
+    "primary_metric": "mass_ratio_accounted"
+  },
+  "metrics": [
+    {
+      "name": "mass_ratio_accounted",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "total mass conservation M(t)/M(0) with the open-boundary outflow ledger accounted: (M(t) + boundary_outflow_mass) / M0_analytic"
+    },
+    {
+      "name": "energy_ratio_accounted",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "total energy conservation E(t)/E(0) with the open-boundary outflow ledger accounted: (E(t) + boundary_outflow_energy) / E0_analytic"
+    },
+    {
+      "name": "l1_density_rel",
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "lower",
+      "description": "density field at t = 0.3, 256x256 vs the 512x512 fine-grid reference, normalised L1 (cell average vs cell average, no interpolation)"
+    },
+    {
+      "name": "l1_pressure_rel",
+      "unit": "dimensionless",
+      "kind": "derived",
+      "aggregation": "single_run",
+      "better": "lower",
+      "description": "pressure field at t = 0.3, 256x256 vs the 512x512 fine-grid reference, normalised L1 (cell average vs cell average, no interpolation)"
+    },
+    {
+      "name": "mass_ratio_interior",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "informational",
+      "description": "interior total mass ratio M(t)/M0_analytic (physical boundary outflow not accounted; informational only)"
+    },
+    {
+      "name": "energy_ratio_interior",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "informational",
+      "description": "interior total energy ratio E(t)/E0_analytic (informational only)"
+    }
+  ],
+  "acceptance": {
+    "criteria": [
+      {
+        "criterion_id": "mass_conservation",
+        "metric": "mass_ratio_accounted",
+        "comparator": "<=",
+        "threshold": 1e-10,
+        "unit": "dimensionless",
+        "rationale": "rel_tol = 1e-10 (predeclared in case.json before any run). Reference value 1.0 source: conservation property of the compressible Euler equations - the MUSCL-Hancock + HLLC flux-difference update conserves the interior mass to round-off; the open-boundary outflow ledger is accounted (locator of the design ref). This is a property of the scheme, not a literature number. The compared value is rel_error = |got - ref| / |ref|."
+      },
+      {
+        "criterion_id": "energy_conservation",
+        "metric": "energy_ratio_accounted",
+        "comparator": "<=",
+        "threshold": 1e-10,
+        "unit": "dimensionless",
+        "rationale": "rel_tol = 1e-10 (predeclared in case.json before any run; the design tolerance block names the mass quantity, the same ref block lists energy, so the same rel_tol is applied). Reference value 1.0 source: conservation property of the compressible Euler equations - the flux-difference update conserves the interior energy to round-off, boundary outflow accounted. The compared value is rel_error = |got - ref| / |ref|."
+      },
+      {
+        "criterion_id": "density_field",
+        "metric": "l1_density_rel",
+        "comparator": "<=",
+        "threshold": 0.05,
+        "unit": "dimensionless",
+        "rationale": "Reference value source: the 2-D Riemann problem has no closed-form solution, so the field reference is the self-converged 512x512 fine-grid run of the same case (it tests convergence, not absolute accuracy). The 5 % normalised L1 threshold predeclares the case's own 'within a few percent' requirement and was fixed in case.json before any run was inspected."
+      },
+      {
+        "criterion_id": "pressure_field",
+        "metric": "l1_pressure_rel",
+        "comparator": "<=",
+        "threshold": 0.05,
+        "unit": "dimensionless",
+        "rationale": "Same reference construction as density_field (self-converged 512x512 fine-grid run; no closed-form solution exists). The 5 % normalised L1 threshold predeclares the case's own 'within a few percent' requirement and was fixed in case.json before any run was inspected."
+      }
+    ],
+    "reference": {
+      "source": "conservation property of the Euler equations (flux-difference update conserves interior mass/energy to round-off, boundary outflow accounted); field reference = self-converged 512x512 fine-grid run (no closed-form solution exists for the 2-D Riemann problem); initial data = Lax & Liu (1998), SIAM J. Sci. Comput. 19(2) 199-218, configuration 3",
+      "mass_ratio_accounted": 1.0,
+      "energy_ratio_accounted": 1.0,
+      "M0_analytic": 0.67565,
+      "E0_analytic": 1.7437271127
+    }
+  },
+  "execution": {
+    "timeout_seconds": 3600,
+    "env": {
+      "PYTHONPATH": "src"
+    }
+  },
+  "protocol": {
+    "repetitions": 1,
+    "warmup": 0
+  }
+}

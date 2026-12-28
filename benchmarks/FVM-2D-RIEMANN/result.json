@@ -1,0 +1,212 @@
+{
+  "acceptance": {
+    "criteria": [
+      {
+        "comparator": "<=",
+        "criterion_id": "mass_conservation",
+        "metric": "mass_ratio_accounted",
+        "passed": true,
+        "rationale": "ref = 1.0 is the conservation property of the compressible Euler equations: the MUSCL-Hancock + HLLC flux-difference update conserves the interior total to round-off; the open-boundary outflow ledger is accounted (locator of the design ref). Source: property of the Euler flux-difference update, not a literature number. value = rel_error = |got - ref| / |ref|.",
+        "state": "passed",
+        "threshold": 1e-10,
+        "unit": "dimensionless",
+        "value": 4.440892098500626e-16
+      },
+      {
+        "comparator": "<=",
+        "criterion_id": "energy_conservation",
+        "metric": "energy_ratio_accounted",
+        "passed": true,
+        "rationale": "ref = 1.0 is the conservation property of the compressible Euler equations: the MUSCL-Hancock + HLLC flux-difference update conserves the interior total to round-off; the open-boundary outflow ledger is accounted (locator of the design ref). Source: property of the Euler flux-difference update, not a literature number. value = rel_error = |got - ref| / |ref|.",
+        "state": "passed",
+        "threshold": 1e-10,
+        "unit": "dimensionless",
+        "value": 5.551115123125783e-16
+      },
+      {
+        "comparator": "<=",
+        "criterion_id": "density_field",
+        "metric": "l1_density_rel",
+        "passed": true,
+        "rationale": "the 2-D Riemann problem has no closed-form solution; the field reference is the self-converged 512x512 fine-grid run of the same case. The 5 % normalised L1 threshold predeclares the case's own 'within a few percent' requirement (fixed in case.json before any run was inspected).",
+        "state": "passed",
+        "threshold": 0.05,
+        "unit": "dimensionless",
+        "value": 0.00666918358325474
+      },
+      {
+        "comparator": "<=",
+        "criterion_id": "pressure_field",
+        "metric": "l1_pressure_rel",
+        "passed": true,
+        "rationale": "the 2-D Riemann problem has no closed-form solution; the field reference is the self-converged 512x512 fine-grid run of the same case. The 5 % normalised L1 threshold predeclares the case's own 'within a few percent' requirement (fixed in case.json before any run was inspected).",
+        "state": "passed",
+        "threshold": 0.05,
+        "unit": "dimensionless",
+        "value": 0.0037043763765072977
+      }
+    ],
+    "criteria_passed": 4,
+    "criteria_total": 4,
+    "method": "rel_error = |got - ref| / |ref| for the conservation ratios; normalised L1 (cell average vs cell average) for the fields",
+    "reference": {
+      "energy_ratio_accounted": 1.0,
+      "mass_ratio_accounted": 1.0,
+      "source": "conservation property of the Euler equations (flux-difference update conserves interior mass/energy to round-off, boundary outflow accounted); field reference = self-converged 512x512 fine-grid run (no closed-form solution exists for the 2-D Riemann problem)"
+    },
+    "status": "passed"
+  },
+  "artifacts": [
+    {
+      "name": "results.json",
+      "uri": "/root/tp-agent/work/m30800/benchmarks/FVM-2D-RIEMANN/artifacts/results.json"
+    },
+    {
+      "name": "verdict.json",
+      "uri": "/root/tp-agent/work/m30800/benchmarks/FVM-2D-RIEMANN/verdict.json"
+    }
+  ],
+  "benchmark": {
+    "benchmark_id": "tensorbench.fvm.fvm-2d-riemann",
+    "version": "1.0.0"
+  },
+  "environment": {
+    "architecture": "loongarch64",
+    "cpu_cores": 128,
+    "os": "Linux",
+    "parallelism": {
+      "torch_threads": 128
+    },
+    "precision": "float64",
+    "runtime": {
+      "numpy": "2.4.6",
+      "python": "3.11.6",
+      "torch": "2.7.1"
+    }
+  },
+  "execution": {
+    "command": "PYTHONPATH=src python benchmarks/FVM-2D-RIEMANN/run.py --nx 256 --ny 256 --fine-nx 512 --fine-ny 512 --t 0.3 --out benchmarks/FVM-2D-RIEMANN/artifacts",
+    "duration_seconds": 2602.8143146830043,
+    "ended_at": "2026-12-07T11:01:47Z",
+    "exit_code": 0,
+    "notes": "duration_seconds is the sum of the per-stage wall times of the underlying runs (staged execution: each stage is an independent job whose partial artifact is merged here); started_at/ended_at bracket the driver process that produced this record.",
+    "started_at": "2026-12-07T11:01:47Z",
+    "status": "success"
+  },
+  "implementation": {
+    "dirty": false,
+    "project": "TensorFVM",
+    "revision": "b6f065d1cc19ee45ae3dac6f1cbce8f3533beeff"
+  },
+  "metrics": [
+    {
+      "better": "target",
+      "kind": "measured",
+      "method": "(M(t) + boundary_outflow_mass) / M0_analytic; M0_analytic = 0.67565 from the Lax & Liu (1998) configuration-3 quadrant table",
+      "name": "mass_ratio_accounted",
+      "unit": "dimensionless",
+      "value": 0.9999999999999996
+    },
+    {
+      "better": "target",
+      "kind": "measured",
+      "method": "(E(t) + boundary_outflow_energy) / E0_analytic; E0_analytic = quadrant mean of p/(gamma-1) + 0.5*rho*(u^2+v^2)",
+      "name": "energy_ratio_accounted",
+      "unit": "dimensionless",
+      "value": 0.9999999999999994
+    },
+    {
+      "better": "informational",
+      "kind": "measured",
+      "method": "M(t) / M0_analytic (physical boundary outflow not accounted; informational only)",
+      "name": "mass_ratio_interior",
+      "unit": "dimensionless",
+      "value": 1.3856645634723488
+    },
+    {
+      "better": "informational",
+      "kind": "measured",
+      "method": "E(t) / E0_analytic (informational only)",
+      "name": "energy_ratio_interior",
+      "unit": "dimensionless",
+      "value": 1.6868974775653527
+    },
+    {
+      "better": "informational",
+      "kind": "measured",
+      "method": "open-boundary outflow ledger, mass",
+      "name": "boundary_outflow_mass",
+      "unit": "dimensionless",
+      "value": -0.26057426231009273
+    },
+    {
+      "better": "informational",
+      "kind": "measured",
+      "method": "open-boundary outflow ledger, energy",
+      "name": "boundary_outflow_energy",
+      "unit": "dimensionless",
+      "value": -1.1977617552759465
+    },
+    {
+      "better": "lower",
+      "kind": "derived",
+      "method": "mean |rho_coarse - blockmean(rho_fine)| / mean(blockmean(rho_fine)); cell average vs cell average, no interpolation",
+      "name": "l1_density_rel",
+      "unit": "dimensionless",
+      "value": 0.00666918358325474
+    },
+    {
+      "better": "lower",
+      "kind": "derived",
+      "method": "mean |p_coarse - blockmean(p_fine)| / mean(blockmean(p_fine)); cell average vs cell average, no interpolation",
+      "name": "l1_pressure_rel",
+      "unit": "dimensionless",
+      "value": 0.0037043763765072977
+    }
+  ],
+  "provenance": {
+    "configuration_sha256": "b117f220b5b2ac0ec7647558af8e03d1acc3c6529e01f4d1367c83b08ff55b75",
+    "repetitions": [],
+    "spec_sha256": "7f9d8fccdf2ab0221cb519e97676b0f8b6b2fd3b9a91efac4876327c90f96092"
+  },
+  "run_id": "FVM-2D-RIEMANN-b6f065d1cc19-2026-12-07T11:01:47Z",
+  "schema_version": "1.0.0",
+  "score": {
+    "criteria_passed": 4,
+    "criteria_total": 4,
+    "kind": "criteria_ratio",
+    "method": "fraction of predeclared acceptance criteria passed",
+    "primary_metric": {
+      "better": "target",
+      "name": "mass_ratio_accounted",
+      "unit": "dimensionless",
+      "value": 0.9999999999999996
+    },
+    "status": "passed",
+    "value": 1.0
+  },
+  "validation": {
+    "comparability": "not_applicable",
+    "correctness": "passed",
+    "details": "correctness = verdict against the predeclared case.json thresholds; reproducibility = bit-identity of the 128x128 self-convergence rung between the cluster node and the control plane (see the reproducibility block of results.json); comparability = not_applicable (single implementation, no cross-implementation comparison declared).",
+    "execution": "passed",
+    "reproducibility": "passed",
+    "schema": "passed"
+  },
+  "workload": {
+    "configuration": {
+      "bc": "outflow (zero-gradient) on all sides",
+      "cfl": 0.4,
+      "fine_nx": 512,
+      "fine_ny": 512,
+      "gamma": 1.4,
+      "nx": 256,
+      "ny": 256,
+      "scheme": "MUSCL-Hancock + HLLC (compressible Euler), order 2, MC limiter",
+      "t_end": 0.3
+    },
+    "repetitions": 1,
+    "version": "1.0.0",
+    "workload_id": "fvm_2d_riemann"
+  }
+}

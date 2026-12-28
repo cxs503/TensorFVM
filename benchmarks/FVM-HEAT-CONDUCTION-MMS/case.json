@@ -1,0 +1,43 @@
+{
+  "code": "FVM-HEAT-CONDUCTION-MMS",
+  "title": "2D heat conduction (manufactured solution): L2 convergence order",
+  "benchmark_id": "tensorbench.fvm.heat_conduction_mms",
+  "version": "1.0.0",
+  "workload_id": "heat_conduction_mms_grid_ladder",
+  "primary_metric": "convergence_order",
+  "mission_id": 33195,
+  "round": 1,
+  "physics": "2D steady heat conduction equation (Poisson) with a manufactured analytic solution u(x,y) = sin(pi*x)*sin(pi*y) on [0,1]^2 with homogeneous Dirichlet boundary conditions. The benchmark grades the L2 error and convergence order against the analytic solution.",
+  "params": {
+    "domain": "[0,1]^2",
+    "solver": "tensorfvm linear solver (conjugate gradient)",
+    "u_exact": "sin(pi*x)*sin(pi*y)",
+    "boundary": "Dirichlet (u=0 on all walls)",
+    "grid_ladder": "32x32, 64x64, 128x128",
+    "source_term": "-2*pi^2*sin(pi*x)*sin(pi*y)",
+    "pde": "Laplacian(u) = source_term  (equivalent to -div(grad u) = +2*pi^2*sin(pi*x)*sin(pi*y), which is the sign convention of tensorfvm.cht.energy)",
+    "discretisation": "TensorFVM cell-centred FVM conduction operator (tensorfvm.cht.energy._assemble_energy): 5-point central difference with face-half-cell Dirichlet conductance",
+    "linear_solver": "SciPy conjugate gradients (scipy.sparse.linalg.cg) on the symmetric positive definite assembled operator, rtol=1e-13",
+    "l2_error_definition": "discrete L2 norm sqrt(mean((u_h - u_exact)^2)) at cell centroids over all cells; the exact cell-average L2 norm is also reported"
+  },
+  "ref": [
+    {
+      "unit": "dimensionless",
+      "value": 2.0,
+      "source": "2nd-order central differences for the Poisson equation",
+      "locator": "Expected convergence order = 2.0 for a 2nd-order scheme; measured via log-log least-squares fit over the 32/64/128 grid ladder",
+      "quantity": "convergence order (log-log slope of L2 error vs grid spacing)"
+    }
+  ],
+  "tolerance": {
+    "rel_tol": 0.1,
+    "quantity": "convergence order (log-log slope)"
+  },
+  "grid_ladder": [32, 64, 128],
+  "reference_verification": {
+    "original_value": 2.0,
+    "checked_value": 2.0,
+    "changed": false,
+    "basis": "For -div(grad u) = q with u=sin(pi*x)sin(pi*y), the 5-point central-difference operator has discrete eigenvalue lambda_h = 4*(1 - cos(pi*h)) per 2D mode versus the continuous eigenvalue 2*pi^2; lambda_h = 2*pi^2*h^2 - pi^4*h^4/12 + O(h^6), so the relative truncation error is (pi^2/12)*h^2 + O(h^4), giving an exact L2 convergence order of 2.0 (Ferziger & Peric, Computational Methods for Fluid Dynamics; LeVeque, Finite Difference Methods)."
+  }
+}

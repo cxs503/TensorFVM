@@ -1,0 +1,154 @@
+{
+  "mission_id": 30885,
+  "round": 1,
+  "timestamp": "2026-12-08T22:45:42.483953+00:00",
+  "runtime_s": 38.6,
+  "working_point": {
+    "nu": 0.01,
+    "rho": 1.0,
+    "height": 1.0,
+    "ny_main": 64,
+    "n_phases": 10,
+    "amplitude": 1.0,
+    "dt_fraction": 0.005,
+    "womersley_study": 5.0
+  },
+  "got": {
+    "velocity_profile_l2_error": 0.00682145166089668,
+    "wall_shear_amplitude": 0.07257243099327189,
+    "wall_shear_phase_lead": 45.795827629530834
+  },
+  "closed_form_ref": {
+    "wall_shear_amplitude": 0.07070529104864005,
+    "wall_shear_phase_lead": 45.00283024194161
+  },
+  "ref": {
+    "wall_shear_amplitude": 0.07070529,
+    "wall_shear_phase_lead": 45.0
+  },
+  "rel_error": {
+    "velocity_profile_l2_error": 0.00682145166089668,
+    "wall_shear_amplitude": 0.026407373384252926,
+    "wall_shear_phase_lead": 0.017685058434018526
+  },
+  "rel_tol": 0.03,
+  "all_pass": true,
+  "criteria": {
+    "A1": {
+      "verdict": "PASS",
+      "value": 1.5854262341852277e-07,
+      "threshold": 1e-06,
+      "note": "max|residual|=7.927e-08 m/s^2"
+    },
+    "A2": {
+      "verdict": "PASS",
+      "value": 2.5087343313856536e-10,
+      "threshold": 0.001,
+      "note": "delta = 100 H"
+    },
+    "A3": {
+      "verdict": "PASS",
+      "value": 2.708944180085382e-14,
+      "threshold": 1e-09,
+      "note": "delta = H/200, y <= 20 delta"
+    },
+    "A4": {
+      "verdict": "PASS",
+      "value": 4.6356833370268844e-11,
+      "threshold": 1e-06,
+      "note": "4 phases, W=5"
+    },
+    "A5": {
+      "verdict": "PASS",
+      "value": 0.0,
+      "threshold": 0.001,
+      "note": "ratio=1.000000000"
+    },
+    "A5b": {
+      "verdict": "PASS",
+      "value": 0.0,
+      "threshold": 0.5,
+      "note": "mu du/dy phase=-135.0000 deg, plate stress phase=45.000000 deg"
+    },
+    "A6": {
+      "verdict": "PASS",
+      "value": 1.24082966124206e-11,
+      "threshold": 1e-10,
+      "note": "half-cell: 1.241e-11 (314 steps); quadratic: 1.240e-11 (314 steps)"
+    },
+    "B1": {
+      "verdict": "PASS",
+      "value": 0.007350246010856253,
+      "threshold": 0.03,
+      "note": "10 phases, settled after 3 periods (600 steps), delta/H=0.500, 3.7 s"
+    },
+    "B2": {
+      "verdict": "PASS",
+      "value": 0.00682145166089668,
+      "threshold": 0.03,
+      "note": "10 phases, settled after 6 periods (1200 steps), delta/H=0.200, 6.5 s"
+    },
+    "B3": {
+      "verdict": "PASS",
+      "value": 0.007604959940627498,
+      "threshold": 0.03,
+      "note": "10 phases, settled after 7 periods (1400 steps), delta/H=0.100, 7.5 s"
+    },
+    "B4a": {
+      "verdict": "PASS",
+      "value": 0.0006661393305646968,
+      "threshold": 0.03,
+      "note": "1.409757e-01 vs 1.408818e-01 m/s"
+    },
+    "B4b": {
+      "verdict": "PASS",
+      "value": 0.3851269854335868,
+      "threshold": 5.0,
+      "note": "-45.355 vs -45.740 deg"
+    },
+    "B5": {
+      "verdict": "PASS",
+      "value": 0.02640735816146167,
+      "threshold": 0.03,
+      "note": "7.257243e-02 vs 7.070529e-02 Pa; scheme flux estimator (not graded) err=4.550e-05"
+    },
+    "B6": {
+      "verdict": "PASS",
+      "value": 3.788636071533347e-15,
+      "threshold": 1e-08,
+      "note": "max|residual|=1.894e-15 Pa"
+    },
+    "B7a": {
+      "verdict": "PASS",
+      "value": 0.0,
+      "threshold": 1e-12,
+      "note": ""
+    },
+    "B7b": {
+      "verdict": "PASS",
+      "value": 0.0,
+      "threshold": 1e-10,
+      "note": ""
+    },
+    "B8": {
+      "verdict": "PASS",
+      "value": 1.0247098323360042,
+      "threshold": 0.7,
+      "note": "dt/T=1e-02: 1.751e-02, 5e-03: 8.606e-03, 3e-03: 4.213e-03"
+    },
+    "B9": {
+      "verdict": "PASS",
+      "value": 0.6619323402193213,
+      "threshold": 0.5,
+      "note": "monotone ny=16: 8.213e-03, ny=32: 3.690e-03, ny=64: 2.332e-03"
+    },
+    "C1": {
+      "verdict": "PASS",
+      "value": 2.817833929177404,
+      "threshold": 0.1,
+      "note": "a solver without wall motion cannot pass B1..B3"
+    }
+  },
+  "n_pass": 19,
+  "n_total": 19
+}

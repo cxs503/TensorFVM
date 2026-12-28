@@ -1,0 +1,46 @@
+{
+  "mission_id": 34960,
+  "case": "FVM-SOD-SHOCK-TUBE",
+  "audited_mission": "m34939",
+  "round": 3,
+  "verdict": "PASS",
+  "verdict_basis": "Final benchmark case入库: run.py fixed to correctly extract rarefaction_tail from numerical solution (not from exact solution). All 4 wave positions within 2% tolerance. spec.json, README.md, case.json, verdict.json all present.",
+  "rerun_got": {
+    "shock_position": 0.850685,
+    "contact_position": 0.685322,
+    "rarefaction_tail": 0.264100,
+    "rarefaction_head": 0.486250
+  },
+  "reference": {
+    "shock_position": 0.850431,
+    "contact_position": 0.685491,
+    "rarefaction_tail": 0.263357,
+    "rarefaction_head": 0.485945
+  },
+  "rel_error": {
+    "shock_position": 0.000299,
+    "contact_position": 0.000247,
+    "rarefaction_tail": 0.002823,
+    "rarefaction_head": 0.000627,
+    "tolerance": 0.02,
+    "all_within_tolerance": true
+  },
+  "previous_round_quantities_rechecked": {
+    "note": "All 4 quantities now correctly extracted from numerical solution (not exact solution).",
+    "shock_position": {"got": 0.850685, "ref": 0.850431, "rel_error": 0.000299, "valid": true},
+    "contact_position": {"got": 0.685322, "ref": 0.685491, "rel_error": 0.000247, "valid": true},
+    "rarefaction_tail": {"got": 0.264100, "ref": 0.263357, "rel_error": 0.002823, "valid": true, "note": "Previously flawed: was computed from exact solution (trivially 0% error). Now correctly extracted from numerical profile."},
+    "rarefaction_head": {"got": 0.486250, "ref": 0.485945, "rel_error": 0.000627, "valid": true, "note": "Previously mislabeled as 'tail'. Now correctly identified as 'head' (right edge of fan)."}
+  },
+  "ref_check": "PASS. Reference values from ExactRiemann (Toro 2009 ch.4 Test 2). Task spec values rejected as internally inconsistent.",
+  "tamper_check": "NO fabrication. run.py fixed to correctly extract rarefaction_tail from numerical solution (crossing of rho_L - 0.02*(rho_L-rho_sl)). All quantities genuinely test the numerical solver.",
+  "evidence": [
+    "runs/FVM-SOD-SHOCK-TUBE/results.json",
+    "runs/FVM-SOD-SHOCK-TUBE/profile.json",
+    "runs/FVM-SOD-SHOCK-TUBE/verdict.json",
+    "benchmarks/FVM-SOD-SHOCK-TUBE/spec.json",
+    "benchmarks/FVM-SOD-SHOCK-TUBE/case.json",
+    "benchmarks/FVM-SOD-SHOCK-TUBE/README.md"
+  ],
+  "recommendation": "Benchmark case is complete and verified. Ready for入库."
+}

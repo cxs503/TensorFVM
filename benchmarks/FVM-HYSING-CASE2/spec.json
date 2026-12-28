@@ -1,0 +1,118 @@
+{
+  "benchmark": {
+    "benchmark_id": "tensorfvm.twophase.hysing_case2",
+    "name": "Hysing Case 2: rising bubble, Eo=125, M=10 — terminal velocity, circularity, volume conservation",
+    "domain": "multiphase_flow",
+    "version": "1.0.0",
+    "owner": "TensorFVM",
+    "description": "Two-dimensional rising bubble in a sealed rectangular tank (Hysing et al. 2009, Case 2). A circular bubble of diameter 0.5 m starts at rest at (0.5, 0.5) m in a 1 m x 2 m tank and rises under buoyancy, surface tension and viscosity to a terminal velocity and steady shape. Validates terminal velocity, circularity (shape factor) and volume conservation of the TensorFVM two-phase VOF/PLIC solver.",
+    "status": "verified"
+  },
+  "workload": {
+    "workload_id": "hysing_case2",
+    "version": "1.0.0",
+    "command": [
+      "python",
+      "benchmarks/FVM-HYSING-CASE2/run.py",
+      "--cpd", "16",
+      "--end-time", "3.0",
+      "--cfl", "0.25",
+      "--out", "benchmarks/FVM-HYSING-CASE2/run"
+    ],
+    "cwd": ".",
+    "output": {
+      "metrics_file": "result.json",
+      "verdict_file": "verdict.json"
+    },
+    "configuration": {
+      "case": "Hysing et al. (2009) Case 2 (Eo=125)",
+      "solver": "TensorFVM two-phase VOF/PLIC (make_hysing_solver, case_number=2)",
+      "units": "native SI (no unit_scales)",
+      "g_ms2": 0.98,
+      "domain_m": [1.0, 2.0],
+      "bubble_diameter_m": 0.5,
+      "rho_l_kgm3": 1000.0,
+      "rho_g_kgm3": 1.0,
+      "mu_l_Pas": 10.0,
+      "mu_g_Pas": 0.1,
+      "sigma_Nm": 1.96,
+      "cfl": 0.25,
+      "vof_scheme": "PLIC",
+      "cells_per_diameter": 16,
+      "grid": "32x64",
+      "end_time_s": 3.0
+    },
+    "primary_metric": "terminal_velocity"
+  },
+  "metrics": [
+    {
+      "name": "terminal_velocity",
+      "unit": "m/s",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Window-mean centroid rise speed over the last 25% of the simulation history (physical m/s)."
+    },
+    {
+      "name": "circularity",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Shape factor 4*pi*Area/Perimeter^2; minimum over the run (conservative bound on deformation)."
+    },
+    {
+      "name": "volume_drift",
+      "unit": "relative (%)",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "lower",
+      "description": "Total gas-phase volume drift relative to the initial volume, expressed in percent."
+    }
+  ],
+  "acceptance": {
+    "criteria": [
+      {
+        "criterion_id": "terminal_velocity_rel",
+        "metric": "terminal_velocity",
+        "comparator": "<=",
+        "threshold": 0.10,
+        "unit": "relative",
+        "rationale": "Hysing et al. (2009), Int. J. Numer. Meth. Fluids 60:1259-1288, doi:10.1002/fld.1934, Table II, Case 2 (Eo=125): U_term = 0.23 m/s (window-mean centroid rise speed). Relative tolerance 10% per the benchmark case declaration."
+      },
+      {
+        "criterion_id": "circularity_rel",
+        "metric": "circularity",
+        "comparator": "<=",
+        "threshold": 0.10,
+        "unit": "relative",
+        "rationale": "Hysing et al. (2009), Int. J. Numer. Meth. Fluids 60:1259-1288, doi:10.1002/fld.1934, Fig. 8, Case 2: circularity = 0.85 at terminal state. Relative tolerance 10% per the benchmark case declaration."
+      },
+      {
+        "criterion_id": "volume_drift_abs",
+        "metric": "volume_drift",
+        "comparator": "<=",
+        "threshold": 1.0,
+        "unit": "relative (%)",
+        "rationale": "Hysing et al. (2009), Int. J. Numer. Meth. Fluids 60:1259-1288, doi:10.1002/fld.1934, Fig. 5: volume error < 1% over the simulation. Absolute tolerance 1.0% on the reported volume drift."
+      }
+    ],
+    "reference": {
+      "source": "Hysing, S., Turek, S., Kuzmin, D., Burman, E., Ganesan, S. (2009), Quantitative benchmark computations of two-dimensional bubble dynamics, Int. J. Numer. Meth. Fluids 60:1259-1288, doi:10.1002/fld.1934",
+      "terminal_velocity_ms": 0.23,
+      "circularity": 0.85,
+      "volume_drift_pct": 0.01,
+      "tolerance_pct": 10
+    }
+  },
+  "execution": {
+    "timeout_seconds": 3600,
+    "env": {
+      "PYTHONPATH": "src"
+    }
+  },
+  "protocol": {
+    "repetitions": 1,
+    "warmup": 0
+  }
+}

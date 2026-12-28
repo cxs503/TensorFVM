@@ -1,0 +1,157 @@
+{
+  "benchmark": {
+    "benchmark_id": "tensorbench.fvm.woodward_colella_double_blast",
+    "name": "Woodward & Colella (1984) 1D double blast wave interaction",
+    "domain": "compressible_flow",
+    "version": "1.0.0",
+    "owner": "TensorBench",
+    "description": "1D Euler equations with two blast waves (p=1000 left, p=0.01 middle, p=100 right) in a closed tube [0,1] with reflective walls; the interacting shock/rarefaction/contact structure at t=0.038 is compared against a high-resolution digitised reference (Dumbser et al. 2019, J. Comput. Phys., arXiv:1902.07773, Fig. 21 'Reference' = pure RPJ solution on 3200 cells).",
+    "status": "verified"
+  },
+  "workload": {
+    "workload_id": "wc_double_blast_nx800",
+    "version": "1.0.0",
+    "command": [
+      "python3",
+      "-m",
+      "tensorfvm.compressible.wc_reference",
+      "--nx",
+      "800",
+      "--calibrated"
+    ],
+    "cwd": ".",
+    "output": {
+      "metrics_file": "result.json"
+    },
+    "configuration": {
+      "case": "FVM-WOODWARD-COLELLA-DOUBLE-BLAST",
+      "nx": 800,
+      "rho": 1,
+      "flux": "HLLC + MUSCL-Hancock (MC limiter)",
+      "gamma": 1.4,
+      "t_end": 0.038,
+      "domain": "[0,1] closed tube, reflective walls",
+      "p_left": 1000,
+      "p_right": 100,
+      "p_middle": 0.01,
+      "window": "x in [0.4, 1]"
+    },
+    "primary_metric": "peak_density"
+  },
+  "metrics": [
+    {
+      "name": "peak_density",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Maximum density of the interacting blast-wave structure on the window x in [0.4,1] at t=0.038."
+    },
+    {
+      "name": "peak_position",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "x-coordinate of the density maximum."
+    },
+    {
+      "name": "l1_relative",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "lower",
+      "description": "Resolution-honest integral norm ∫|ρ−ρ_ref| dx / ∫ρ_ref dx over the digitised window [0.4,1]."
+    },
+    {
+      "name": "window_mass",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Mass integral ∫ρ dx over the digitised window [0.4,1]; a smooth functional that converges monotonically."
+    },
+    {
+      "name": "low_plateau",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "Shallow near-vacuum minimum on x in [0.42,0.98]; well-posed only with the y-axis-calibrated reference."
+    },
+    {
+      "name": "faces",
+      "unit": "dimensionless",
+      "kind": "measured",
+      "aggregation": "single_run",
+      "better": "target",
+      "description": "x-positions of the four steepest density faces (shock/contact), absolute error vs reference."
+    }
+  ],
+  "acceptance": {
+    "criteria": [
+      {
+        "criterion_id": "peak_density",
+        "metric": "peak_density",
+        "comparator": "<=",
+        "threshold": 0.1,
+        "unit": "rel",
+        "rationale": "Ledger tolerance for CASE-WOODWARD-COLELLA (<10%). Reference peak 6.3181 from Dumbser et al. (2019) J. Comput. Phys. (arXiv:1902.07773), Fig. 21 'Reference' = pure RPJ solution on 3200 cells at T=0.038, digitised from PDF vector paths (two independent passes agree to 3e-5), y-axis calibrated (+0.02202 bias corrected). The double-blast peak is scheme-dependent (documented peak anomaly), so the error mixes solver error with reference-scheme dissipation; within the declared 10% tolerance either way."
+      },
+      {
+        "criterion_id": "peak_position",
+        "metric": "peak_position",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "dimensionless",
+        "rationale": "x of the density maximum must sit within 0.02 of the digitised reference (a few cells at dx=1.25e-3)."
+      },
+      {
+        "criterion_id": "l1_relative",
+        "metric": "l1_relative",
+        "comparator": "<=",
+        "threshold": 0.1,
+        "unit": "rel",
+        "rationale": "Resolution-honest integral norm over the digitised window; pointwise values at shocks are smeared over a few cells."
+      },
+      {
+        "criterion_id": "window_mass",
+        "metric": "window_mass",
+        "comparator": "<=",
+        "threshold": 0.1,
+        "unit": "rel",
+        "rationale": "Mass integral over [0.4,1]; a smooth functional that converges monotonically."
+      },
+      {
+        "criterion_id": "low_plateau",
+        "metric": "low_plateau",
+        "comparator": "<=",
+        "threshold": 0.1,
+        "unit": "rel",
+        "rationale": "Near-vacuum minimum on [0.42,0.98]; well-posed only with the y-axis-calibrated reference (systematic +0.02202 density-unit bias removed)."
+      },
+      {
+        "criterion_id": "faces",
+        "metric": "faces",
+        "comparator": "<=",
+        "threshold": 0.02,
+        "unit": "dimensionless",
+        "rationale": "The four steepest density faces (shock/contact) must sit within 0.02 of the reference positions."
+      }
+    ],
+    "reference": {
+      "source": "Dumbser, M. et al. (2019), J. Comput. Phys. (arXiv:1902.07773), Fig. 21 'Reference' curve = pure RPJ solution on 3200 cells at T=0.038; digitised from PDF vector paths (two independent passes agree to 3e-5); y-axis calibrated (+0.02202 bias corrected)",
+      "locator": "docs/woodward-colella-double-blast/reference/reference_density_calibrated.csv",
+      "peak_density": 6.3181,
+      "tolerance_pct": 10
+    }
+  },
+  "execution": {
+    "timeout_seconds": 600,
+    "env": {}
+  },
+  "protocol": {
+    "repetitions": 1,
+    "warmup": 0
+  }
+}
