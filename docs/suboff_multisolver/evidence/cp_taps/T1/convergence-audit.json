@@ -1,0 +1,44 @@
+{
+  "last_iteration": 800.0,
+  "window": 200,
+  "residual_window": 20,
+  "criteria": {
+    "force_relative_range_max": 0.002,
+    "force_half_window_drift_max": 0.001,
+    "initial_residual_max": 1e-05,
+    "continuity_local_max": 1e-07,
+    "continuity_global_max": 1e-09
+  },
+  "physical_benchmark_passed": false,
+  "numerically_converged": true,
+  "sufficient_history": true,
+  "force_windows": {
+    "cd": {
+      "mean": 0.0942206036076882,
+      "relative_range": 1.5829530409345304e-05,
+      "half_window_relative_drift": 5.266369405561455e-06
+    },
+    "pressure_drag": {
+      "mean": 7.570243414335095e-05,
+      "relative_range": 9.036038731651188e-05,
+      "half_window_relative_drift": 3.000694857708069e-05
+    },
+    "viscous_drag": {
+      "mean": 0.000427517052368568,
+      "relative_range": 2.6320044866981164e-06,
+      "half_window_relative_drift": 8.854399137548644e-07
+    }
+  },
+  "last_window_residual_max": {
+    "Ux": 1.16493909523e-09,
+    "Uy": 7.77943783803e-08,
+    "Uz": 8.37091928223e-08,
+    "p": 2.47731183744e-07,
+    "k": 1.00150372209e-09,
+    "omega": 9.70452083653e-10,
+    "continuity_local": 2.75931858903e-12,
+    "continuity_global": 3.59554811146e-13
+  },
+  "force_stable": true,
+  "residuals_passed": true
+}
