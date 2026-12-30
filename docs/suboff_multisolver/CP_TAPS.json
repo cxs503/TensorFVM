@@ -1,0 +1,3118 @@
+{
+  "schema_version": 1,
+  "headline": "DONE \u2014 SUBOFF AFF-1 Cp at the 19 experimental taps (Re=1.2e7, trip): OpenFOAM 12 vs TensorFVM standalone, reference qualification disclosed",
+  "reproducibility": {
+    "hardware": "x86-64 CPU cluster node",
+    "openfoam": "Foundation 12 build 12-86e126a7bc4d",
+    "mpi": "Open MPI 4.1.6 Ubuntu 24.04 packages, extracted to user directory",
+    "mpi_package_count": 17,
+    "mpi_manifest_sha256": "310547b2e65ce752103046dc9355a05916bfb51c9c4cd2dbc81ed12dd219b8c8",
+    "runtime_manifest_sha256": "d221c5501f4d9997e745fc62ca67e6f38945fc01cbd90a2d361e75020f540007",
+    "openfoam_package_url": "https://dl.openfoam.org/ubuntu/dists/noble/main/binary-amd64/openfoam12_20250206_amd64.deb",
+    "openfoam_package_sha256": "b3dcd9a636a5a827bf43ffcf0156922ba6db492123f035eae1046ee759602dd1",
+    "driver": "python3 tools/suboff_multisolver/cp_taps_run.py --work <job-work> --output docs/suboff_multisolver --threads 16 --max-iteration 2000",
+    "openfoam_ranks": 1,
+    "standalone_threads": 16,
+    "max_iteration": 2000,
+    "job_timeout_s": 7200,
+    "evidence_file_limit_bytes": 3145728,
+    "deterministic": true,
+    "random_seed": null,
+    "repetition_rationale": "one deterministic steady RANS solution per variant; no random repetition, and model/form uncertainty is not statistically sampled",
+    "raw_data": "compact hashable evidence listed below; large meshes/fields remain in the cluster job and are not redistributed"
+  },
+  "status": "numerical_diagnostics_complete_physical_validation_not_passed",
+  "physical_validation_passed": false,
+  "three_percent_gate_determinable": false,
+  "reference": {
+    "name": "experimental_data__exp_cp_hull_bare_table1_huang1992.csv",
+    "sha256": "bf1b0f43331a5483f334da27e6c43148e22e2145c62f0b3bd2fc87ce730a63a5",
+    "checksum_verified": true,
+    "source_url": "https://zenodo.org/api/records/22692726/files/experimental_data__exp_cp_hull_bare_table1_huang1992.csv/content",
+    "source_doi": "10.5281/zenodo.22692726",
+    "checkout_copy_present": false,
+    "redistribution": "derived taps.csv only; downloaded table left unchanged outside the repository",
+    "derived_taps_path": "docs/suboff_multisolver/cp_taps/taps.csv",
+    "derived_taps_sha256": "d9263b3f3fd805c6517b831b825d37232f313694b1fb5aee28771bfd500afc79",
+    "derived_taps_bytes": 1009,
+    "qualification": "secondary_candidate_with_known_correction_discrepancies",
+    "primary_full_table_verified": false,
+    "n_taps": 19,
+    "Cp_ref_norm": 0.5464880024300626,
+    "absolute_Cp_uncertainty_95": 0.015,
+    "covariance_unknown": true,
+    "conservative_norm_uncertainty_bound": 0.11964303674073365,
+    "correction_discrepancies": [
+      {
+        "tap_id": 4,
+        "x_L": 0.181,
+        "measured_minus_correction_minus_corrected": 2.0000000000006124e-05
+      },
+      {
+        "tap_id": 14,
+        "x_L": 0.857,
+        "measured_minus_correction_minus_corrected": -2.999999999999531e-06
+      },
+      {
+        "tap_id": 18,
+        "x_L": 0.956,
+        "measured_minus_correction_minus_corrected": -0.0003599999999999992
+      }
+    ],
+    "claim_limit": "All solver deviations are nominal only; the 3% gate cannot be decided under the disclosed reference uncertainty."
+  },
+  "operating_conditions": {
+    "Re_L": 12000000.0,
+    "L": 1.0,
+    "U": 1.0,
+    "rho": 1.0,
+    "nu": 8.333333333333334e-08,
+    "trip_diameter_over_D": 0.00125,
+    "trip_x_over_D": 0.425,
+    "trip_source_doi": "10.1017/jfm.2023.777",
+    "trip_x_L": 0.04956382001836548,
+    "trip_diameter_L": 0.0001457759412304867,
+    "pressure_normalization": "Cp=(p-p_inf)/(0.5*rho*U_inf^2)=2p for the dimensionless kinematic pressure",
+    "pressure_offset_fitted": false
+  },
+  "mesh": {
+    "cells": 404467,
+    "patches": {
+      "inlet": 240,
+      "outlet": 240,
+      "farfield": 1792,
+      "hull": 22624,
+      "trip": 60
+    },
+    "layers": {
+      "hull": {
+        "faces": 22624,
+        "area_L2": 0.3143119387518897,
+        "area_fraction_with_layers": 1.0,
+        "area_fraction_six_layers": 1.0,
+        "area_weighted_mean_layers": 5.999999999999999,
+        "layer_histogram": {
+          "6": 22624
+        }
+      },
+      "trip": {
+        "faces": 60,
+        "area_L2": 0.0010472338164161606,
+        "area_fraction_with_layers": 1.0,
+        "area_fraction_six_layers": 1.0,
+        "area_weighted_mean_layers": 6.000000000000001,
+        "layer_histogram": {
+          "6": 60
+        }
+      }
+    },
+    "standard_mesh_ok": true,
+    "extended_mesh_ok": false,
+    "max_nonorthogonality_deg": 50.0447934386,
+    "max_skewness": 0.847374638711,
+    "mother_profile_sha256": "435bd062a90d6881784734fa614f033e880b310111200436e8b13950fbccae02",
+    "trip_patch_split": {
+      "method": "createPatch faceSet of whole hull faces intersecting the exact STL band limits",
+      "band_x_L": [
+        0.049490932047750236,
+        0.04963670798898072
+      ],
+      "selected_faces": 60,
+      "trip_patch_x_extent_L": [
+        0.0486598308765,
+        0.049715698552425004
+      ],
+      "trip_patch_faces": 60,
+      "hull_patch_faces": 22624,
+      "snappy_open_band_note": "snappy emitted an empty trip region for the open sub-cell band; createPatch preserves mesh and layers"
+    },
+    "hull_triangles": 49152,
+    "trip_triangles": 192,
+    "geometry_check": {
+      "L_over_B": 8.574803149606298,
+      "B_over_L": 0.11662075298438936,
+      "Cb": 0.7919048422712021,
+      "displaced_volume_L3": 0.008458913079208952,
+      "frontal_area_L2": 0.010681729202398342,
+      "method": "analytic mother-profile integration; not an independent offset-table certification"
+    },
+    "trip_x_over_D": 0.425,
+    "trip_diameter_over_D": 0.00125,
+    "trip_x_L": 0.04956382001836548,
+    "trip_radius_L": 7.288797061524335e-05,
+    "trip_surface_refinement_level": 6,
+    "trip_layers_requested": 6,
+    "trip_final_layer_thickness_L": 0.00018,
+    "hull_stl_sha256": "b0fa6f17bcf64e96077a9af3cd21e4946adb3d54e426d2e56a3f6b7b715778bd",
+    "trip_stl_sha256": "71fb4435463cea9018cfa616ac3b29f4b2bef37de45db5aa4b8b4296179e16ee",
+    "combined_stl_sha256": "546f3205462dea628814800762598ffb9335aa1bfe4e8808fa91d119c5fe164e"
+  },
+  "variants": {
+    "T0": {
+      "audit": {
+        "last_iteration": 800.0,
+        "window": 200,
+        "residual_window": 20,
+        "criteria": {
+          "force_relative_range_max": 0.002,
+          "force_half_window_drift_max": 0.001,
+          "initial_residual_max": 1e-05,
+          "continuity_local_max": 1e-07,
+          "continuity_global_max": 1e-09
+        },
+        "physical_benchmark_passed": false,
+        "numerically_converged": true,
+        "sufficient_history": true,
+        "force_windows": {
+          "cd": {
+            "mean": 0.0931816550611045,
+            "relative_range": 9.822788148582167e-05,
+            "half_window_relative_drift": 4.257384871916304e-05
+          },
+          "pressure_drag": {
+            "mean": 7.44301239695036e-05,
+            "relative_range": 0.0005504527429885755,
+            "half_window_relative_drift": 0.00023690653287146223
+          },
+          "viscous_drag": {
+            "mean": 0.0004232404790275035,
+            "relative_range": 1.8803129176842785e-05,
+            "half_window_relative_drift": 8.398937557062412e-06
+          }
+        },
+        "last_window_residual_max": {
+          "Ux": 1.11207891248e-09,
+          "Uy": 9.28407309219e-08,
+          "Uz": 8.96359941546e-08,
+          "p": 1.02015802691e-07,
+          "k": 1.00151743831e-09,
+          "omega": 1.00130418891e-09,
+          "continuity_local": 2.63542989862e-12,
+          "continuity_global": 2.21011029423e-13
+        },
+        "force_stable": true,
+        "residuals_passed": true
+      },
+      "transition_treatment": "fully turbulent; no explicit trip physics"
+    },
+    "T1": {
+      "audit": {
+        "last_iteration": 800.0,
+        "window": 200,
+        "residual_window": 20,
+        "criteria": {
+          "force_relative_range_max": 0.002,
+          "force_half_window_drift_max": 0.001,
+          "initial_residual_max": 1e-05,
+          "continuity_local_max": 1e-07,
+          "continuity_global_max": 1e-09
+        },
+        "physical_benchmark_passed": false,
+        "numerically_converged": true,
+        "sufficient_history": true,
+        "force_windows": {
+          "cd": {
+            "mean": 0.0942206036076882,
+            "relative_range": 1.5829530409345304e-05,
+            "half_window_relative_drift": 5.266369405561455e-06
+          },
+          "pressure_drag": {
+            "mean": 7.570243414335095e-05,
+            "relative_range": 9.036038731651188e-05,
+            "half_window_relative_drift": 3.000694857708069e-05
+          },
+          "viscous_drag": {
+            "mean": 0.000427517052368568,
+            "relative_range": 2.6320044866981164e-06,
+            "half_window_relative_drift": 8.854399137548644e-07
+          }
+        },
+        "last_window_residual_max": {
+          "Ux": 1.16493909523e-09,
+          "Uy": 7.77943783803e-08,
+          "Uz": 8.37091928223e-08,
+          "p": 2.47731183744e-07,
+          "k": 1.00150372209e-09,
+          "omega": 9.70452083653e-10,
+          "continuity_local": 2.75931858903e-12,
+          "continuity_global": 3.59554811146e-13
+        },
+        "force_stable": true,
+        "residuals_passed": true
+      },
+      "transition_treatment": "explicit trip patch: fixedValue nut, k, and omega; hull unchanged",
+      "equivalent_values": {
+        "x_L": 0.04956382001836548,
+        "diameter_L": 0.0001457759412304867,
+        "Re_x": 594765.8402203857,
+        "flat_plate_Cf": 0.004144312571697805,
+        "u_tau": 0.04552094337608682,
+        "nut": 6.635858366348746e-06,
+        "k": 0.003108234428773354,
+        "omega": 24865.87543018683,
+        "nut_basis": "mixing-length estimate u_tau*d_trip; dimensions m^2/s, nondimensional L*U=1",
+        "k_basis": "isotropic near-wall estimate 1.5*u_tau^2; dimensions m^2/s^2, nondimensional U^2=1",
+        "omega_basis": "viscous near-wall scale u_tau^2/nu; dimensions 1/s, nondimensional U/L=1; required because omegaWallFunction cannot accept fixedValue nut",
+        "tuned_to_experiment": false
+      }
+    },
+    "T2": {
+      "audit": {
+        "last_iteration": 800.0,
+        "window": 200,
+        "residual_window": 20,
+        "criteria": {
+          "force_relative_range_max": 0.002,
+          "force_half_window_drift_max": 0.001,
+          "initial_residual_max": 1e-05,
+          "continuity_local_max": 1e-07,
+          "continuity_global_max": 1e-09
+        },
+        "physical_benchmark_passed": false,
+        "numerically_converged": true,
+        "sufficient_history": true,
+        "force_windows": {
+          "cd": {
+            "mean": 0.09324378810545124,
+            "relative_range": 6.753546459176737e-05,
+            "half_window_relative_drift": 2.9437502221406836e-05
+          },
+          "pressure_drag": {
+            "mean": 7.449457205136385e-05,
+            "relative_range": 0.00037712873430075975,
+            "half_window_relative_drift": 0.0001635963100574451
+          },
+          "viscous_drag": {
+            "mean": 0.0004235078751227585,
+            "relative_range": 1.3142395282210913e-05,
+            "half_window_relative_drift": 5.839114642652615e-06
+          }
+        },
+        "last_window_residual_max": {
+          "Ux": 1.04907365357e-09,
+          "Uy": 6.16836616423e-08,
+          "Uz": 5.92832473022e-08,
+          "p": 1.06092003783e-07,
+          "k": 1.00223791637e-09,
+          "omega": 9.91764741288e-10,
+          "continuity_local": 6.03893121131e-12,
+          "continuity_global": 4.42986183145e-13
+        },
+        "force_stable": true,
+        "residuals_passed": true
+      },
+      "status": "attempted",
+      "transition_treatment": "kOmegaSSTLM with trip gammaInt fixedValue 1 and the required ReThetat field"
+    }
+  },
+  "convergence": {
+    "T0": true,
+    "T1": true,
+    "T2": true
+  },
+  "tap_results": {
+    "T0": {
+      "points": [
+        {
+          "tap_id": 1,
+          "x_L": 0.035,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.14174,
+          "source_line": 9,
+          "Cp_measured": -0.11398,
+          "dCp_empty_tunnel": 0.02776,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.035,
+            0.03728033775017625,
+            0.0
+          ],
+          "projected_L": [
+            0.03500973275504263,
+            0.03725305609307918,
+            8.808379404911698e-07
+          ],
+          "projection_distance_L": 2.8979151301567607e-05,
+          "face_id": 4393,
+          "tri_id": 0,
+          "yplus": 51.8669952079,
+          "Cp_calc": -0.1763892044716,
+          "delta_Cp": -0.0346492044716,
+          "abs_delta_Cp": 0.0346492044716,
+          "relative_error": 0.24445607782982925
+        },
+        {
+          "tap_id": 2,
+          "x_L": 0.07,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.09714,
+          "source_line": 10,
+          "Cp_measured": -0.07055,
+          "dCp_empty_tunnel": 0.02659,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.07,
+            0.04537080404964832,
+            0.0
+          ],
+          "projected_L": [
+            0.07000049486375438,
+            0.04536783671743228,
+            8.147873798996227e-07
+          ],
+          "projection_distance_L": 3.1167016363750117e-06,
+          "face_id": 4971,
+          "tri_id": 0,
+          "yplus": 47.2771073328,
+          "Cp_calc": -0.1480769090558,
+          "delta_Cp": -0.050936909055800006,
+          "abs_delta_Cp": 0.050936909055800006,
+          "relative_error": 0.5243659569260861
+        },
+        {
+          "tap_id": 3,
+          "x_L": 0.105,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.08057,
+          "source_line": 11,
+          "Cp_measured": -0.05479,
+          "dCp_empty_tunnel": 0.02578,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.105,
+            0.050284542753523245,
+            0.0
+          ],
+          "projected_L": [
+            0.10500012457220485,
+            0.05028354419939911,
+            1.0405277734219656e-06
+          ],
+          "projection_distance_L": 1.4475243073321675e-06,
+          "face_id": 17627,
+          "tri_id": 0,
+          "yplus": 45.6654308735,
+          "Cp_calc": -0.0939730743226,
+          "delta_Cp": -0.013403074322600003,
+          "abs_delta_Cp": 0.013403074322600003,
+          "relative_error": 0.16635316274792109
+        },
+        {
+          "tap_id": 4,
+          "x_L": 0.181,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.12132,
+          "source_line": 12,
+          "Cp_measured": -0.09734,
+          "dCp_empty_tunnel": 0.02396,
+          "correction_residual": 2e-05,
+          "meridian": "upper",
+          "target_L": [
+            0.181,
+            0.05729174850322096,
+            0.0
+          ],
+          "projected_L": [
+            0.1810002579123916,
+            0.05728653739929907,
+            -3.068665946595093e-07
+          ],
+          "projection_distance_L": 5.22649882745618e-06,
+          "face_id": 3994,
+          "tri_id": 1,
+          "yplus": 45.2435921941,
+          "Cp_calc": -0.1275326068652,
+          "delta_Cp": -0.0062126068651999905,
+          "abs_delta_Cp": 0.0062126068651999905,
+          "relative_error": 0.05120843113419049
+        },
+        {
+          "tap_id": 5,
+          "x_L": 0.239,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.06684,
+          "source_line": 13,
+          "Cp_measured": -0.04317,
+          "dCp_empty_tunnel": 0.02367,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.239,
+            0.05830903420853565,
+            0.0
+          ],
+          "projected_L": [
+            0.238999999999003,
+            0.058309016729345506,
+            -5.126995091512331e-07
+          ],
+          "projection_distance_L": 5.129973769650245e-07,
+          "face_id": 4999,
+          "tri_id": 1,
+          "yplus": 40.9832040149,
+          "Cp_calc": -0.062306745662,
+          "delta_Cp": 0.0045332543379999965,
+          "abs_delta_Cp": 0.0045332543379999965,
+          "relative_error": -0.06782247663075998
+        },
+        {
+          "tap_id": 6,
+          "x_L": 0.402,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.03877,
+          "source_line": 14,
+          "Cp_measured": -0.01406,
+          "dCp_empty_tunnel": 0.02471,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.402,
+            0.05830903420853565,
+            0.0
+          ],
+          "projected_L": [
+            0.4019999999968902,
+            0.0583090235117088,
+            -3.0551585482122247e-07
+          ],
+          "projection_distance_L": 3.0570305798507705e-07,
+          "face_id": 4527,
+          "tri_id": 1,
+          "yplus": 37.8586833984,
+          "Cp_calc": -0.0215877468608,
+          "delta_Cp": 0.0171822531392,
+          "abs_delta_Cp": 0.0171822531392,
+          "relative_error": -0.4431842439824607
+        },
+        {
+          "tap_id": 7,
+          "x_L": 0.501,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.03447,
+          "source_line": 15,
+          "Cp_measured": -0.01303,
+          "dCp_empty_tunnel": 0.02144,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.501,
+            0.05830903420853565,
+            0.0
+          ],
+          "projected_L": [
+            0.500999999998325,
+            0.0583090165380744,
+            5.185403011191711e-07
+          ],
+          "projection_distance_L": 5.188412947021935e-07,
+          "face_id": 112,
+          "tri_id": 0,
+          "yplus": 37.0410316132,
+          "Cp_calc": -0.020514073255,
+          "delta_Cp": 0.013955926745,
+          "abs_delta_Cp": 0.013955926745,
+          "relative_error": -0.4048716781259066
+        },
+        {
+          "tap_id": 8,
+          "x_L": 0.601,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.04121,
+          "source_line": 16,
+          "Cp_measured": -0.02558,
+          "dCp_empty_tunnel": 0.01563,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.601,
+            0.05830903420853565,
+            0.0
+          ],
+          "projected_L": [
+            0.600999999987945,
+            0.0583090275602704,
+            1.2908819148866845e-07
+          ],
+          "projection_distance_L": 1.292592772607985e-07,
+          "face_id": 4623,
+          "tri_id": 0,
+          "yplus": 36.9746627473,
+          "Cp_calc": -0.0275084392172,
+          "delta_Cp": 0.013701560782799996,
+          "abs_delta_Cp": 0.013701560782799996,
+          "relative_error": -0.3324814555399174
+        },
+        {
+          "tap_id": 9,
+          "x_L": 0.7,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.06112,
+          "source_line": 17,
+          "Cp_measured": -0.05175,
+          "dCp_empty_tunnel": 0.00937,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.7,
+            0.05830903420853565,
+            0.0
+          ],
+          "projected_L": [
+            0.700000000001889,
+            0.05830901747307997,
+            -4.899796897967898e-07
+          ],
+          "projection_distance_L": 4.902654096443854e-07,
+          "face_id": 2632,
+          "tri_id": 0,
+          "yplus": 38.0875817645,
+          "Cp_calc": -0.0608465415918,
+          "delta_Cp": 0.00027345840819999884,
+          "abs_delta_Cp": 0.00027345840819999884,
+          "relative_error": -0.0044741231708114995
+        },
+        {
+          "tap_id": 10,
+          "x_L": 0.741,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.11951,
+          "source_line": 18,
+          "Cp_measured": -0.11203,
+          "dCp_empty_tunnel": 0.00748,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.741,
+            0.05830903420853565,
+            0.0
+          ],
+          "projected_L": [
+            0.7410000000037223,
+            0.05830899937136969,
+            4.920589815618052e-07
+          ],
+          "projection_distance_L": 4.93290654159847e-07,
+          "face_id": 5598,
+          "tri_id": 1,
+          "yplus": 40.1724345397,
+          "Cp_calc": -0.1120478201258,
+          "delta_Cp": 0.007462179874200003,
+          "abs_delta_Cp": 0.007462179874200003,
+          "relative_error": -0.062439794780353136
+        },
+        {
+          "tap_id": 11,
+          "x_L": 0.781,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.24002,
+          "source_line": 19,
+          "Cp_measured": -0.22959,
+          "dCp_empty_tunnel": 0.01043,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.781,
+            0.057150260493736255,
+            0.0
+          ],
+          "projected_L": [
+            0.7809989115379286,
+            0.05713817188312952,
+            -1.364595491520533e-06
+          ],
+          "projection_distance_L": 1.2213982844990233e-05,
+          "face_id": 324,
+          "tri_id": 0,
+          "yplus": 43.0121866771,
+          "Cp_calc": -0.232792637044,
+          "delta_Cp": 0.007227362956000016,
+          "abs_delta_Cp": 0.007227362956000016,
+          "relative_error": -0.030111503024748004
+        },
+        {
+          "tap_id": 12,
+          "x_L": 0.805,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.22225,
+          "source_line": 20,
+          "Cp_measured": -0.20961,
+          "dCp_empty_tunnel": 0.01264,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.805,
+            0.053995671863148124,
+            0.0
+          ],
+          "projected_L": [
+            0.8049978869931671,
+            0.053983951372467635,
+            -4.6945175908680784e-07
+          ],
+          "projection_distance_L": 1.1918686363086743e-05,
+          "face_id": 4272,
+          "tri_id": 1,
+          "yplus": 39.7906556703,
+          "Cp_calc": -0.202576380106,
+          "delta_Cp": 0.019673619894000016,
+          "abs_delta_Cp": 0.019673619894000016,
+          "relative_error": -0.08852022449493821
+        },
+        {
+          "tap_id": 13,
+          "x_L": 0.84,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.06297,
+          "source_line": 21,
+          "Cp_measured": -0.05445,
+          "dCp_empty_tunnel": 0.00852,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.84,
+            0.045706569227390935,
+            0.0
+          ],
+          "projected_L": [
+            0.8399982060780542,
+            0.045700423725678035,
+            6.429646243071516e-07
+          ],
+          "projection_distance_L": 6.434186099179494e-06,
+          "face_id": 3727,
+          "tri_id": 0,
+          "yplus": 31.3526572874,
+          "Cp_calc": -0.055907076895,
+          "delta_Cp": 0.0070629231050000005,
+          "abs_delta_Cp": 0.0070629231050000005,
+          "relative_error": -0.11216330165158013
+        },
+        {
+          "tap_id": 14,
+          "x_L": 0.857,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.01354,
+          "source_line": 22,
+          "Cp_measured": -0.006193,
+          "dCp_empty_tunnel": 0.00735,
+          "correction_residual": -3e-06,
+          "meridian": "upper",
+          "target_L": [
+            0.857,
+            0.04046541637164014,
+            0.0
+          ],
+          "projected_L": [
+            0.8569974101430998,
+            0.04045744883340217,
+            7.450145213906437e-07
+          ],
+          "projection_distance_L": 8.41094946923006e-06,
+          "face_id": 3864,
+          "tri_id": 1,
+          "yplus": 26.5232096943,
+          "Cp_calc": 0.01502175788902,
+          "delta_Cp": 0.02856175788902,
+          "abs_delta_Cp": 0.02856175788902,
+          "relative_error": -2.109435590031019
+        },
+        {
+          "tap_id": 15,
+          "x_L": 0.875,
+          "azimuth_deg": 0.0,
+          "Cp_ref": 0.07866,
+          "source_line": 23,
+          "Cp_measured": 0.08522,
+          "dCp_empty_tunnel": 0.00656,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.875,
+            0.03439578328344559,
+            0.0
+          ],
+          "projected_L": [
+            0.8749998005476979,
+            0.034395209354293195,
+            -8.714067538095612e-08
+          ],
+          "projection_distance_L": 6.138154365101578e-07,
+          "face_id": 11354,
+          "tri_id": 0,
+          "yplus": 21.4635815299,
+          "Cp_calc": 0.090225659471,
+          "delta_Cp": 0.011565659471000009,
+          "abs_delta_Cp": 0.011565659471000009,
+          "relative_error": 0.1470335554411392
+        },
+        {
+          "tap_id": 16,
+          "x_L": 0.904,
+          "azimuth_deg": 0.0,
+          "Cp_ref": 0.15458,
+          "source_line": 24,
+          "Cp_measured": 0.16067,
+          "dCp_empty_tunnel": 0.00609,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.904,
+            0.024274241294523515,
+            0.0
+          ],
+          "projected_L": [
+            0.9040005850118474,
+            0.024275948268204527,
+            5.210969414502206e-09
+          ],
+          "projection_distance_L": 1.8044459436284793e-06,
+          "face_id": 390,
+          "tri_id": 0,
+          "yplus": 16.812877809,
+          "Cp_calc": 0.1689567343666,
+          "delta_Cp": 0.014376734366600002,
+          "abs_delta_Cp": 0.014376734366600002,
+          "relative_error": 0.0930051388704878
+        },
+        {
+          "tap_id": 17,
+          "x_L": 0.927,
+          "azimuth_deg": 0.0,
+          "Cp_ref": 0.17862,
+          "source_line": 25,
+          "Cp_measured": 0.18508,
+          "dCp_empty_tunnel": 0.00646,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.927,
+            0.016737349515564524,
+            0.0
+          ],
+          "projected_L": [
+            0.927000832222321,
+            0.016740067194070108,
+            -2.721012354775727e-07
+          ],
+          "projection_distance_L": 2.8552424649307284e-06,
+          "face_id": 12786,
+          "tri_id": 0,
+          "yplus": 16.4577580995,
+          "Cp_calc": 0.1995514942538,
+          "delta_Cp": 0.020931494253800004,
+          "abs_delta_Cp": 0.020931494253800004,
+          "relative_error": 0.1171844936390102
+        },
+        {
+          "tap_id": 18,
+          "x_L": 0.956,
+          "azimuth_deg": 0.0,
+          "Cp_ref": 0.17574,
+          "source_line": 26,
+          "Cp_measured": 0.18326,
+          "dCp_empty_tunnel": 0.00788,
+          "correction_residual": -0.00036,
+          "meridian": "upper",
+          "target_L": [
+            0.956,
+            0.009220500149713727,
+            0.0
+          ],
+          "projected_L": [
+            0.9560008797690923,
+            0.009224993705614342,
+            -1.516127711597406e-06
+          ],
+          "projection_distance_L": 4.823347543531115e-06,
+          "face_id": 12839,
+          "tri_id": 1,
+          "yplus": 19.0366798711,
+          "Cp_calc": 0.1997492549684,
+          "delta_Cp": 0.02400925496839998,
+          "abs_delta_Cp": 0.02400925496839998,
+          "relative_error": 0.1366180435211106
+        },
+        {
+          "tap_id": 19,
+          "x_L": 0.978,
+          "azimuth_deg": 0.0,
+          "Cp_ref": 0.13043,
+          "source_line": 27,
+          "Cp_measured": 0.14006,
+          "dCp_empty_tunnel": 0.00963,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.978,
+            0.006851407918933534,
+            0.0
+          ],
+          "projected_L": [
+            0.9780000156864442,
+            0.006853532895798675,
+            2.144654822830369e-07
+          ],
+          "projection_distance_L": 2.1358296245272804e-06,
+          "face_id": 1933,
+          "tri_id": 0,
+          "yplus": 26.2324574404,
+          "Cp_calc": 0.1384681824568,
+          "delta_Cp": 0.00803818245680002,
+          "abs_delta_Cp": 0.00803818245680002,
+          "relative_error": 0.06162832520739109
+        }
+      ],
+      "metrics": {
+        "n_taps": 19,
+        "relative_L2": 0.15838652095078526,
+        "absolute_RMSE": 0.01985738475871463,
+        "max_absolute_difference": 0.050936909055800006,
+        "max_projection_distance_L": 2.8979151301567607e-05,
+        "zero_relative_Cp_threshold": 0.01,
+        "relative_error_suppressed_at": [],
+        "nominal_only": true,
+        "physical_validation_passed": false,
+        "three_percent_gate_determinable": false,
+        "reason": "Candidate reference has not completed primary-table audit; conservative norm uncertainty bound is 11.9643%."
+      },
+      "evidence": [
+        {
+          "path": "docs/suboff_multisolver/evidence/cp_taps/T0/Log.gz",
+          "sha256": "0e65f7b685adae31bd11ec6fed08265ec5153e01b7b3dcb4ab59a8360f359b51",
+          "bytes": 146974
+        },
+        {
+          "path": "docs/suboff_multisolver/evidence/cp_taps/T0/convergence-audit.json",
+          "sha256": "1eee53c46cdacbdda41663715b1827b616fd45ec8e8f6d79158c5e79d004f39b",
+          "bytes": 1257
+        },
+        {
+          "path": "docs/suboff_multisolver/evidence/cp_taps/T0/hull_wall.csv.gz",
+          "sha256": "ac91acea0650435d1ce995689868194be4a44d39805dff5bcb8763cd91ddaacd",
+          "bytes": 1926998
+        },
+        {
+          "path": "docs/suboff_multisolver/evidence/cp_taps/T0/yplus.json",
+          "sha256": "2ac107daea2a7d6f4bf9e55dc1f1bb6174ad25a0ac865708925556bfc28cec0b",
+          "bytes": 2869
+        }
+      ]
+    },
+    "T1": {
+      "points": [
+        {
+          "tap_id": 1,
+          "x_L": 0.035,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.14174,
+          "source_line": 9,
+          "Cp_measured": -0.11398,
+          "dCp_empty_tunnel": 0.02776,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.035,
+            0.03728033775017625,
+            0.0
+          ],
+          "projected_L": [
+            0.03500973275504263,
+            0.03725305609307918,
+            8.808379404911698e-07
+          ],
+          "projection_distance_L": 2.8979151301567607e-05,
+          "face_id": 4393,
+          "tri_id": 0,
+          "yplus": 51.7351598645,
+          "Cp_calc": -0.1731235225414,
+          "delta_Cp": -0.031383522541400005,
+          "abs_delta_Cp": 0.031383522541400005,
+          "relative_error": 0.22141613194158322
+        },
+        {
+          "tap_id": 2,
+          "x_L": 0.07,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.09714,
+          "source_line": 10,
+          "Cp_measured": -0.07055,
+          "dCp_empty_tunnel": 0.02659,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.07,
+            0.04537080404964832,
+            0.0
+          ],
+          "projected_L": [
+            0.07000049486375438,
+            0.04536783671743228,
+            8.147873798996227e-07
+          ],
+          "projection_distance_L": 3.1167016363750117e-06,
+          "face_id": 4971,
+          "tri_id": 0,
+          "yplus": 45.5660538436,
+          "Cp_calc": -0.1473093271714,
+          "delta_Cp": -0.05016932717139999,
+          "abs_delta_Cp": 0.05016932717139999,
+          "relative_error": 0.5164641462981263
+        },
+        {
+          "tap_id": 3,
+          "x_L": 0.105,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.08057,
+          "source_line": 11,
+          "Cp_measured": -0.05479,
+          "dCp_empty_tunnel": 0.02578,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.105,
+            0.050284542753523245,
+            0.0
+          ],
+          "projected_L": [
+            0.10500012457220485,
+            0.05028354419939911,
+            1.0405277734219656e-06
+          ],
+          "projection_distance_L": 1.4475243073321675e-06,
+          "face_id": 17627,
+          "tri_id": 0,
+          "yplus": 45.3776327611,
+          "Cp_calc": -0.09401541191,
+          "delta_Cp": -0.013445411909999996,
+          "abs_delta_Cp": 0.013445411909999996,
+          "relative_error": 0.16687863857515198
+        },
+        {
+          "tap_id": 4,
+          "x_L": 0.181,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.12132,
+          "source_line": 12,
+          "Cp_measured": -0.09734,
+          "dCp_empty_tunnel": 0.02396,
+          "correction_residual": 2e-05,
+          "meridian": "upper",
+          "target_L": [
+            0.181,
+            0.05729174850322096,
+            0.0
+          ],
+          "projected_L": [
+            0.1810002579123916,
+            0.05728653739929907,
+            -3.068665946595093e-07
+          ],
+          "projection_distance_L": 5.22649882745618e-06,
+          "face_id": 3994,
+          "tri_id": 1,
+          "yplus": 44.9993604722,
+          "Cp_calc": -0.1274506489766,
+          "delta_Cp": -0.006130648976599998,
+          "abs_delta_Cp": 0.006130648976599998,
+          "relative_error": 0.05053287979393338
+        },
+        {
+          "tap_id": 5,
+          "x_L": 0.239,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.06684,
+          "source_line": 13,
+          "Cp_measured": -0.04317,
+          "dCp_empty_tunnel": 0.02367,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.239,
+            0.05830903420853565,
+            0.0
+          ],
+          "projected_L": [
+            0.238999999999003,
+            0.058309016729345506,
+            -5.126995091512331e-07
+          ],
+          "projection_distance_L": 5.129973769650245e-07,
+          "face_id": 4999,
+          "tri_id": 1,
+          "yplus": 40.8081779155,
+          "Cp_calc": -0.0623300897154,
+          "delta_Cp": 0.004509910284599995,
+          "abs_delta_Cp": 0.004509910284599995,
+          "relative_error": -0.067473223886894
+        },
+        {
+          "tap_id": 6,
+          "x_L": 0.402,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.03877,
+          "source_line": 14,
+          "Cp_measured": -0.01406,
+          "dCp_empty_tunnel": 0.02471,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.402,
+            0.05830903420853565,
+            0.0
+          ],
+          "projected_L": [
+            0.4019999999968902,
+            0.0583090235117088,
+            -3.0551585482122247e-07
+          ],
+          "projection_distance_L": 3.0570305798507705e-07,
+          "face_id": 4527,
+          "tri_id": 1,
+          "yplus": 37.7642402617,
+          "Cp_calc": -0.0215928054916,
+          "delta_Cp": 0.0171771945084,
+          "abs_delta_Cp": 0.0171771945084,
+          "relative_error": -0.44305376601496
+        },
+        {
+          "tap_id": 7,
+          "x_L": 0.501,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.03447,
+          "source_line": 15,
+          "Cp_measured": -0.01303,
+          "dCp_empty_tunnel": 0.02144,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.501,
+            0.05830903420853565,
+            0.0
+          ],
+          "projected_L": [
+            0.500999999998325,
+            0.0583090165380744,
+            5.185403011191711e-07
+          ],
+          "projection_distance_L": 5.188412947021935e-07,
+          "face_id": 112,
+          "tri_id": 0,
+          "yplus": 36.978779304,
+          "Cp_calc": -0.0205184907562,
+          "delta_Cp": 0.013951509243800002,
+          "abs_delta_Cp": 0.013951509243800002,
+          "relative_error": -0.4047435231737743
+        },
+        {
+          "tap_id": 8,
+          "x_L": 0.601,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.04121,
+          "source_line": 16,
+          "Cp_measured": -0.02558,
+          "dCp_empty_tunnel": 0.01563,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.601,
+            0.05830903420853565,
+            0.0
+          ],
+          "projected_L": [
+            0.600999999987945,
+            0.0583090275602704,
+            1.2908819148866845e-07
+          ],
+          "projection_distance_L": 1.292592772607985e-07,
+          "face_id": 4623,
+          "tri_id": 0,
+          "yplus": 36.9424840392,
+          "Cp_calc": -0.0275100860166,
+          "delta_Cp": 0.013699913983399998,
+          "abs_delta_Cp": 0.013699913983399998,
+          "relative_error": -0.3324414943800048
+        },
+        {
+          "tap_id": 9,
+          "x_L": 0.7,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.06112,
+          "source_line": 17,
+          "Cp_measured": -0.05175,
+          "dCp_empty_tunnel": 0.00937,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.7,
+            0.05830903420853565,
+            0.0
+          ],
+          "projected_L": [
+            0.700000000001889,
+            0.05830901747307997,
+            -4.899796897967898e-07
+          ],
+          "projection_distance_L": 4.902654096443854e-07,
+          "face_id": 2632,
+          "tri_id": 0,
+          "yplus": 38.0597119448,
+          "Cp_calc": -0.060851431444,
+          "delta_Cp": 0.0002685685559999998,
+          "abs_delta_Cp": 0.0002685685559999998,
+          "relative_error": -0.004394119044502614
+        },
+        {
+          "tap_id": 10,
+          "x_L": 0.741,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.11951,
+          "source_line": 18,
+          "Cp_measured": -0.11203,
+          "dCp_empty_tunnel": 0.00748,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.741,
+            0.05830903420853565,
+            0.0
+          ],
+          "projected_L": [
+            0.7410000000037223,
+            0.05830899937136969,
+            4.920589815618052e-07
+          ],
+          "projection_distance_L": 4.93290654159847e-07,
+          "face_id": 5598,
+          "tri_id": 1,
+          "yplus": 40.1454742854,
+          "Cp_calc": -0.1120016245634,
+          "delta_Cp": 0.007508375436600004,
+          "abs_delta_Cp": 0.007508375436600004,
+          "relative_error": -0.06282633617772575
+        },
+        {
+          "tap_id": 11,
+          "x_L": 0.781,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.24002,
+          "source_line": 19,
+          "Cp_measured": -0.22959,
+          "dCp_empty_tunnel": 0.01043,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.781,
+            0.057150260493736255,
+            0.0
+          ],
+          "projected_L": [
+            0.7809989115379286,
+            0.05713817188312952,
+            -1.364595491520533e-06
+          ],
+          "projection_distance_L": 1.2213982844990233e-05,
+          "face_id": 324,
+          "tri_id": 0,
+          "yplus": 42.9784268503,
+          "Cp_calc": -0.23246748959,
+          "delta_Cp": 0.0075525104100000184,
+          "abs_delta_Cp": 0.0075525104100000184,
+          "relative_error": -0.031466171194067236
+        },
+        {
+          "tap_id": 12,
+          "x_L": 0.805,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.22225,
+          "source_line": 20,
+          "Cp_measured": -0.20961,
+          "dCp_empty_tunnel": 0.01264,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.805,
+            0.053995671863148124,
+            0.0
+          ],
+          "projected_L": [
+            0.8049978869931671,
+            0.053983951372467635,
+            -4.6945175908680784e-07
+          ],
+          "projection_distance_L": 1.1918686363086743e-05,
+          "face_id": 4272,
+          "tri_id": 1,
+          "yplus": 39.7487577342,
+          "Cp_calc": -0.202287904274,
+          "delta_Cp": 0.019962095725999995,
+          "abs_delta_Cp": 0.019962095725999995,
+          "relative_error": -0.08981820349156354
+        },
+        {
+          "tap_id": 13,
+          "x_L": 0.84,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.06297,
+          "source_line": 21,
+          "Cp_measured": -0.05445,
+          "dCp_empty_tunnel": 0.00852,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.84,
+            0.045706569227390935,
+            0.0
+          ],
+          "projected_L": [
+            0.8399982060780542,
+            0.045700423725678035,
+            6.429646243071516e-07
+          ],
+          "projection_distance_L": 6.434186099179494e-06,
+          "face_id": 3727,
+          "tri_id": 0,
+          "yplus": 31.3063830414,
+          "Cp_calc": -0.055781205595,
+          "delta_Cp": 0.007188794404999997,
+          "abs_delta_Cp": 0.007188794404999997,
+          "relative_error": -0.11416221065586783
+        },
+        {
+          "tap_id": 14,
+          "x_L": 0.857,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.01354,
+          "source_line": 22,
+          "Cp_measured": -0.006193,
+          "dCp_empty_tunnel": 0.00735,
+          "correction_residual": -3e-06,
+          "meridian": "upper",
+          "target_L": [
+            0.857,
+            0.04046541637164014,
+            0.0
+          ],
+          "projected_L": [
+            0.8569974101430998,
+            0.04045744883340217,
+            7.450145213906437e-07
+          ],
+          "projection_distance_L": 8.41094946923006e-06,
+          "face_id": 3864,
+          "tri_id": 1,
+          "yplus": 26.4843746898,
+          "Cp_calc": 0.015041001722,
+          "delta_Cp": 0.028581001722,
+          "abs_delta_Cp": 0.028581001722,
+          "relative_error": -2.1108568480059082
+        },
+        {
+          "tap_id": 15,
+          "x_L": 0.875,
+          "azimuth_deg": 0.0,
+          "Cp_ref": 0.07866,
+          "source_line": 23,
+          "Cp_measured": 0.08522,
+          "dCp_empty_tunnel": 0.00656,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.875,
+            0.03439578328344559,
+            0.0
+          ],
+          "projected_L": [
+            0.8749998005476979,
+            0.034395209354293195,
+            -8.714067538095612e-08
+          ],
+          "projection_distance_L": 6.138154365101578e-07,
+          "face_id": 11354,
+          "tri_id": 0,
+          "yplus": 21.4297939646,
+          "Cp_calc": 0.0900965955518,
+          "delta_Cp": 0.011436595551800002,
+          "abs_delta_Cp": 0.011436595551800002,
+          "relative_error": 0.1453927733511315
+        },
+        {
+          "tap_id": 16,
+          "x_L": 0.904,
+          "azimuth_deg": 0.0,
+          "Cp_ref": 0.15458,
+          "source_line": 24,
+          "Cp_measured": 0.16067,
+          "dCp_empty_tunnel": 0.00609,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.904,
+            0.024274241294523515,
+            0.0
+          ],
+          "projected_L": [
+            0.9040005850118474,
+            0.024275948268204527,
+            5.210969414502206e-09
+          ],
+          "projection_distance_L": 1.8044459436284793e-06,
+          "face_id": 390,
+          "tri_id": 0,
+          "yplus": 16.8028064398,
+          "Cp_calc": 0.1686554214864,
+          "delta_Cp": 0.014075421486400008,
+          "abs_delta_Cp": 0.014075421486400008,
+          "relative_error": 0.09105590300426969
+        },
+        {
+          "tap_id": 17,
+          "x_L": 0.927,
+          "azimuth_deg": 0.0,
+          "Cp_ref": 0.17862,
+          "source_line": 25,
+          "Cp_measured": 0.18508,
+          "dCp_empty_tunnel": 0.00646,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.927,
+            0.016737349515564524,
+            0.0
+          ],
+          "projected_L": [
+            0.927000832222321,
+            0.016740067194070108,
+            -2.721012354775727e-07
+          ],
+          "projection_distance_L": 2.8552424649307284e-06,
+          "face_id": 12786,
+          "tri_id": 0,
+          "yplus": 16.4523546247,
+          "Cp_calc": 0.199141015973,
+          "delta_Cp": 0.02052101597299999,
+          "abs_delta_Cp": 0.02052101597299999,
+          "relative_error": 0.11488644033702827
+        },
+        {
+          "tap_id": 18,
+          "x_L": 0.956,
+          "azimuth_deg": 0.0,
+          "Cp_ref": 0.17574,
+          "source_line": 26,
+          "Cp_measured": 0.18326,
+          "dCp_empty_tunnel": 0.00788,
+          "correction_residual": -0.00036,
+          "meridian": "upper",
+          "target_L": [
+            0.956,
+            0.009220500149713727,
+            0.0
+          ],
+          "projected_L": [
+            0.9560008797690923,
+            0.009224993705614342,
+            -1.516127711597406e-06
+          ],
+          "projection_distance_L": 4.823347543531115e-06,
+          "face_id": 12839,
+          "tri_id": 1,
+          "yplus": 19.0125880028,
+          "Cp_calc": 0.1993081271962,
+          "delta_Cp": 0.023568127196199995,
+          "abs_delta_Cp": 0.023568127196199995,
+          "relative_error": 0.13410792759872536
+        },
+        {
+          "tap_id": 19,
+          "x_L": 0.978,
+          "azimuth_deg": 0.0,
+          "Cp_ref": 0.13043,
+          "source_line": 27,
+          "Cp_measured": 0.14006,
+          "dCp_empty_tunnel": 0.00963,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.978,
+            0.006851407918933534,
+            0.0
+          ],
+          "projected_L": [
+            0.9780000156864442,
+            0.006853532895798675,
+            2.144654822830369e-07
+          ],
+          "projection_distance_L": 2.1358296245272804e-06,
+          "face_id": 1933,
+          "tri_id": 0,
+          "yplus": 26.1838187689,
+          "Cp_calc": 0.1382479221644,
+          "delta_Cp": 0.007817922164399999,
+          "abs_delta_Cp": 0.007817922164399999,
+          "relative_error": 0.05993960104577167
+        }
+      ],
+      "metrics": {
+        "n_taps": 19,
+        "relative_L2": 0.15489260456986712,
+        "absolute_RMSE": 0.01941934216851073,
+        "max_absolute_difference": 0.05016932717139999,
+        "max_projection_distance_L": 2.8979151301567607e-05,
+        "zero_relative_Cp_threshold": 0.01,
+        "relative_error_suppressed_at": [],
+        "nominal_only": true,
+        "physical_validation_passed": false,
+        "three_percent_gate_determinable": false,
+        "reason": "Candidate reference has not completed primary-table audit; conservative norm uncertainty bound is 11.9643%."
+      },
+      "evidence": [
+        {
+          "path": "docs/suboff_multisolver/evidence/cp_taps/T1/Log.gz",
+          "sha256": "b363c32f3550c3ad9469630cdbef29d38f1a04c14676b1095c6a8d9a9954672f",
+          "bytes": 146663
+        },
+        {
+          "path": "docs/suboff_multisolver/evidence/cp_taps/T1/convergence-audit.json",
+          "sha256": "ccb0895b6c8ed23265ed945c9436e7d2bd25c4ae6f3cd1f8c54f2ed2a576c746",
+          "bytes": 1257
+        },
+        {
+          "path": "docs/suboff_multisolver/evidence/cp_taps/T1/hull_wall.csv.gz",
+          "sha256": "1d9d847a3d611a3c238ecaf65544942b2d7fcd3b959c6582c9884e69ff4351ab",
+          "bytes": 1926942
+        },
+        {
+          "path": "docs/suboff_multisolver/evidence/cp_taps/T1/yplus.json",
+          "sha256": "aa2a1170222c1ec23c93ee1a3cb92d8c21c4311c7618216f3ad7f14b71ca93f4",
+          "bytes": 2869
+        }
+      ]
+    },
+    "T2": {
+      "points": [
+        {
+          "tap_id": 1,
+          "x_L": 0.035,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.14174,
+          "source_line": 9,
+          "Cp_measured": -0.11398,
+          "dCp_empty_tunnel": 0.02776,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.035,
+            0.03728033775017625,
+            0.0
+          ],
+          "projected_L": [
+            0.03500973275504263,
+            0.03725305609307918,
+            8.808379404911698e-07
+          ],
+          "projection_distance_L": 2.8979151301567607e-05,
+          "face_id": 4393,
+          "tri_id": 0,
+          "yplus": 52.2597302519,
+          "Cp_calc": -0.1763291076106,
+          "delta_Cp": -0.034589107610599995,
+          "abs_delta_Cp": 0.034589107610599995,
+          "relative_error": 0.24403208417242836
+        },
+        {
+          "tap_id": 2,
+          "x_L": 0.07,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.09714,
+          "source_line": 10,
+          "Cp_measured": -0.07055,
+          "dCp_empty_tunnel": 0.02659,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.07,
+            0.04537080404964832,
+            0.0
+          ],
+          "projected_L": [
+            0.07000049486375438,
+            0.04536783671743228,
+            8.147873798996227e-07
+          ],
+          "projection_distance_L": 3.1167016363750117e-06,
+          "face_id": 4971,
+          "tri_id": 0,
+          "yplus": 47.344995751,
+          "Cp_calc": -0.1481238278384,
+          "delta_Cp": -0.0509838278384,
+          "abs_delta_Cp": 0.0509838278384,
+          "relative_error": 0.5248489585999587
+        },
+        {
+          "tap_id": 3,
+          "x_L": 0.105,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.08057,
+          "source_line": 11,
+          "Cp_measured": -0.05479,
+          "dCp_empty_tunnel": 0.02578,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.105,
+            0.050284542753523245,
+            0.0
+          ],
+          "projected_L": [
+            0.10500012457220485,
+            0.05028354419939911,
+            1.0405277734219656e-06
+          ],
+          "projection_distance_L": 1.4475243073321675e-06,
+          "face_id": 17627,
+          "tri_id": 0,
+          "yplus": 45.6695046765,
+          "Cp_calc": -0.0939928258004,
+          "delta_Cp": -0.013422825800399996,
+          "abs_delta_Cp": 0.013422825800399996,
+          "relative_error": 0.16659830954946003
+        },
+        {
+          "tap_id": 4,
+          "x_L": 0.181,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.12132,
+          "source_line": 12,
+          "Cp_measured": -0.09734,
+          "dCp_empty_tunnel": 0.02396,
+          "correction_residual": 2e-05,
+          "meridian": "upper",
+          "target_L": [
+            0.181,
+            0.05729174850322096,
+            0.0
+          ],
+          "projected_L": [
+            0.1810002579123916,
+            0.05728653739929907,
+            -3.068665946595093e-07
+          ],
+          "projection_distance_L": 5.22649882745618e-06,
+          "face_id": 3994,
+          "tri_id": 1,
+          "yplus": 45.2327777069,
+          "Cp_calc": -0.1275286764472,
+          "delta_Cp": -0.0062086764472000094,
+          "abs_delta_Cp": 0.0062086764472000094,
+          "relative_error": 0.05117603401912306
+        },
+        {
+          "tap_id": 5,
+          "x_L": 0.239,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.06684,
+          "source_line": 13,
+          "Cp_measured": -0.04317,
+          "dCp_empty_tunnel": 0.02367,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.239,
+            0.05830903420853565,
+            0.0
+          ],
+          "projected_L": [
+            0.238999999999003,
+            0.058309016729345506,
+            -5.126995091512331e-07
+          ],
+          "projection_distance_L": 5.129973769650245e-07,
+          "face_id": 4999,
+          "tri_id": 1,
+          "yplus": 40.9732437903,
+          "Cp_calc": -0.0623078920944,
+          "delta_Cp": 0.004532107905599998,
+          "abs_delta_Cp": 0.004532107905599998,
+          "relative_error": -0.06780532473967682
+        },
+        {
+          "tap_id": 6,
+          "x_L": 0.402,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.03877,
+          "source_line": 14,
+          "Cp_measured": -0.01406,
+          "dCp_empty_tunnel": 0.02471,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.402,
+            0.05830903420853565,
+            0.0
+          ],
+          "projected_L": [
+            0.4019999999968902,
+            0.0583090235117088,
+            -3.0551585482122247e-07
+          ],
+          "projection_distance_L": 3.0570305798507705e-07,
+          "face_id": 4527,
+          "tri_id": 1,
+          "yplus": 37.8524047705,
+          "Cp_calc": -0.0215883652424,
+          "delta_Cp": 0.017181634757599998,
+          "abs_delta_Cp": 0.017181634757599998,
+          "relative_error": -0.44316829397988133
+        },
+        {
+          "tap_id": 7,
+          "x_L": 0.501,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.03447,
+          "source_line": 15,
+          "Cp_measured": -0.01303,
+          "dCp_empty_tunnel": 0.02144,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.501,
+            0.05830903420853565,
+            0.0
+          ],
+          "projected_L": [
+            0.500999999998325,
+            0.0583090165380744,
+            5.185403011191711e-07
+          ],
+          "projection_distance_L": 5.188412947021935e-07,
+          "face_id": 112,
+          "tri_id": 0,
+          "yplus": 37.0368475754,
+          "Cp_calc": -0.0205146224072,
+          "delta_Cp": 0.013955377592800002,
+          "abs_delta_Cp": 0.013955377592800002,
+          "relative_error": -0.4048557468175225
+        },
+        {
+          "tap_id": 8,
+          "x_L": 0.601,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.04121,
+          "source_line": 16,
+          "Cp_measured": -0.02558,
+          "dCp_empty_tunnel": 0.01563,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.601,
+            0.05830903420853565,
+            0.0
+          ],
+          "projected_L": [
+            0.600999999987945,
+            0.0583090275602704,
+            1.2908819148866845e-07
+          ],
+          "projection_distance_L": 1.292592772607985e-07,
+          "face_id": 4623,
+          "tri_id": 0,
+          "yplus": 36.9726590214,
+          "Cp_calc": -0.0275086511196,
+          "delta_Cp": 0.013701348880399998,
+          "abs_delta_Cp": 0.013701348880399998,
+          "relative_error": -0.3324763135258432
+        },
+        {
+          "tap_id": 9,
+          "x_L": 0.7,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.06112,
+          "source_line": 17,
+          "Cp_measured": -0.05175,
+          "dCp_empty_tunnel": 0.00937,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.7,
+            0.05830903420853565,
+            0.0
+          ],
+          "projected_L": [
+            0.700000000001889,
+            0.05830901747307997,
+            -4.899796897967898e-07
+          ],
+          "projection_distance_L": 4.902654096443854e-07,
+          "face_id": 2632,
+          "tri_id": 0,
+          "yplus": 38.0855142174,
+          "Cp_calc": -0.0608468351556,
+          "delta_Cp": 0.00027316484440000066,
+          "abs_delta_Cp": 0.00027316484440000066,
+          "relative_error": -0.00446932009816755
+        },
+        {
+          "tap_id": 10,
+          "x_L": 0.741,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.11951,
+          "source_line": 18,
+          "Cp_measured": -0.11203,
+          "dCp_empty_tunnel": 0.00748,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.741,
+            0.05830903420853565,
+            0.0
+          ],
+          "projected_L": [
+            0.7410000000037223,
+            0.05830899937136969,
+            4.920589815618052e-07
+          ],
+          "projection_distance_L": 4.93290654159847e-07,
+          "face_id": 5598,
+          "tri_id": 1,
+          "yplus": 40.1704393645,
+          "Cp_calc": -0.1120449495194,
+          "delta_Cp": 0.007465050480600005,
+          "abs_delta_Cp": 0.007465050480600005,
+          "relative_error": -0.06246381458120663
+        },
+        {
+          "tap_id": 11,
+          "x_L": 0.781,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.24002,
+          "source_line": 19,
+          "Cp_measured": -0.22959,
+          "dCp_empty_tunnel": 0.01043,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.781,
+            0.057150260493736255,
+            0.0
+          ],
+          "projected_L": [
+            0.7809989115379286,
+            0.05713817188312952,
+            -1.364595491520533e-06
+          ],
+          "projection_distance_L": 1.2213982844990233e-05,
+          "face_id": 324,
+          "tri_id": 0,
+          "yplus": 43.0100645039,
+          "Cp_calc": -0.232777633508,
+          "delta_Cp": 0.007242366492000024,
+          "abs_delta_Cp": 0.007242366492000024,
+          "relative_error": -0.030174012548954354
+        },
+        {
+          "tap_id": 12,
+          "x_L": 0.805,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.22225,
+          "source_line": 20,
+          "Cp_measured": -0.20961,
+          "dCp_empty_tunnel": 0.01264,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.805,
+            0.053995671863148124,
+            0.0
+          ],
+          "projected_L": [
+            0.8049978869931671,
+            0.053983951372467635,
+            -4.6945175908680784e-07
+          ],
+          "projection_distance_L": 1.1918686363086743e-05,
+          "face_id": 4272,
+          "tri_id": 1,
+          "yplus": 39.7886376974,
+          "Cp_calc": -0.20256041977,
+          "delta_Cp": 0.019689580230000003,
+          "abs_delta_Cp": 0.019689580230000003,
+          "relative_error": -0.08859203703037122
+        },
+        {
+          "tap_id": 13,
+          "x_L": 0.84,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.06297,
+          "source_line": 21,
+          "Cp_measured": -0.05445,
+          "dCp_empty_tunnel": 0.00852,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.84,
+            0.045706569227390935,
+            0.0
+          ],
+          "projected_L": [
+            0.8399982060780542,
+            0.045700423725678035,
+            6.429646243071516e-07
+          ],
+          "projection_distance_L": 6.434186099179494e-06,
+          "face_id": 3727,
+          "tri_id": 0,
+          "yplus": 31.3508309386,
+          "Cp_calc": -0.0559004328886,
+          "delta_Cp": 0.007069567111399999,
+          "abs_delta_Cp": 0.007069567111399999,
+          "relative_error": -0.11226881231380022
+        },
+        {
+          "tap_id": 14,
+          "x_L": 0.857,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.01354,
+          "source_line": 22,
+          "Cp_measured": -0.006193,
+          "dCp_empty_tunnel": 0.00735,
+          "correction_residual": -3e-06,
+          "meridian": "upper",
+          "target_L": [
+            0.857,
+            0.04046541637164014,
+            0.0
+          ],
+          "projected_L": [
+            0.8569974101430998,
+            0.04045744883340217,
+            7.450145213906437e-07
+          ],
+          "projection_distance_L": 8.41094946923006e-06,
+          "face_id": 3864,
+          "tri_id": 1,
+          "yplus": 26.5217727069,
+          "Cp_calc": 0.0150223175658,
+          "delta_Cp": 0.0285623175658,
+          "abs_delta_Cp": 0.0285623175658,
+          "relative_error": -2.1094769250960117
+        },
+        {
+          "tap_id": 15,
+          "x_L": 0.875,
+          "azimuth_deg": 0.0,
+          "Cp_ref": 0.07866,
+          "source_line": 23,
+          "Cp_measured": 0.08522,
+          "dCp_empty_tunnel": 0.00656,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.875,
+            0.03439578328344559,
+            0.0
+          ],
+          "projected_L": [
+            0.8749998005476979,
+            0.034395209354293195,
+            -8.714067538095612e-08
+          ],
+          "projection_distance_L": 6.138154365101578e-07,
+          "face_id": 11354,
+          "tri_id": 0,
+          "yplus": 21.4625635658,
+          "Cp_calc": 0.0902179725164,
+          "delta_Cp": 0.011557972516400006,
+          "abs_delta_Cp": 0.011557972516400006,
+          "relative_error": 0.14693583163488438
+        },
+        {
+          "tap_id": 16,
+          "x_L": 0.904,
+          "azimuth_deg": 0.0,
+          "Cp_ref": 0.15458,
+          "source_line": 24,
+          "Cp_measured": 0.16067,
+          "dCp_empty_tunnel": 0.00609,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.904,
+            0.024274241294523515,
+            0.0
+          ],
+          "projected_L": [
+            0.9040005850118474,
+            0.024275948268204527,
+            5.210969414502206e-09
+          ],
+          "projection_distance_L": 1.8044459436284793e-06,
+          "face_id": 390,
+          "tri_id": 0,
+          "yplus": 16.8127969721,
+          "Cp_calc": 0.1689390407104,
+          "delta_Cp": 0.014359040710400006,
+          "abs_delta_Cp": 0.014359040710400006,
+          "relative_error": 0.09289067609263815
+        },
+        {
+          "tap_id": 17,
+          "x_L": 0.927,
+          "azimuth_deg": 0.0,
+          "Cp_ref": 0.17862,
+          "source_line": 25,
+          "Cp_measured": 0.18508,
+          "dCp_empty_tunnel": 0.00646,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.927,
+            0.016737349515564524,
+            0.0
+          ],
+          "projected_L": [
+            0.927000832222321,
+            0.016740067194070108,
+            -2.721012354775727e-07
+          ],
+          "projection_distance_L": 2.8552424649307284e-06,
+          "face_id": 12786,
+          "tri_id": 0,
+          "yplus": 16.4576430318,
+          "Cp_calc": 0.1995279566448,
+          "delta_Cp": 0.020907956644799996,
+          "abs_delta_Cp": 0.020907956644799996,
+          "relative_error": 0.11705271887134697
+        },
+        {
+          "tap_id": 18,
+          "x_L": 0.956,
+          "azimuth_deg": 0.0,
+          "Cp_ref": 0.17574,
+          "source_line": 26,
+          "Cp_measured": 0.18326,
+          "dCp_empty_tunnel": 0.00788,
+          "correction_residual": -0.00036,
+          "meridian": "upper",
+          "target_L": [
+            0.956,
+            0.009220500149713727,
+            0.0
+          ],
+          "projected_L": [
+            0.9560008797690923,
+            0.009224993705614342,
+            -1.516127711597406e-06
+          ],
+          "projection_distance_L": 4.823347543531115e-06,
+          "face_id": 12839,
+          "tri_id": 1,
+          "yplus": 19.0355012103,
+          "Cp_calc": 0.1997249663806,
+          "delta_Cp": 0.023984966380599992,
+          "abs_delta_Cp": 0.023984966380599992,
+          "relative_error": 0.1364798360111528
+        },
+        {
+          "tap_id": 19,
+          "x_L": 0.978,
+          "azimuth_deg": 0.0,
+          "Cp_ref": 0.13043,
+          "source_line": 27,
+          "Cp_measured": 0.14006,
+          "dCp_empty_tunnel": 0.00963,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.978,
+            0.006851407918933534,
+            0.0
+          ],
+          "projected_L": [
+            0.9780000156864442,
+            0.006853532895798675,
+            2.144654822830369e-07
+          ],
+          "projection_distance_L": 2.1358296245272804e-06,
+          "face_id": 1933,
+          "tri_id": 0,
+          "yplus": 26.229148217,
+          "Cp_calc": 0.1384738775024,
+          "delta_Cp": 0.008043877502400015,
+          "abs_delta_Cp": 0.008043877502400015,
+          "relative_error": 0.06167198882465703
+        }
+      ],
+      "metrics": {
+        "n_taps": 19,
+        "relative_L2": 0.15837931214138798,
+        "absolute_RMSE": 0.019856480969042415,
+        "max_absolute_difference": 0.0509838278384,
+        "max_projection_distance_L": 2.8979151301567607e-05,
+        "zero_relative_Cp_threshold": 0.01,
+        "relative_error_suppressed_at": [],
+        "nominal_only": true,
+        "physical_validation_passed": false,
+        "three_percent_gate_determinable": false,
+        "reason": "Candidate reference has not completed primary-table audit; conservative norm uncertainty bound is 11.9643%."
+      },
+      "evidence": [
+        {
+          "path": "docs/suboff_multisolver/evidence/cp_taps/T2/Log.gz",
+          "sha256": "0cb5670b2b2ce1e12354a8cf8133e2afff212fce3e8df9da93b199370853ec5c",
+          "bytes": 182471
+        },
+        {
+          "path": "docs/suboff_multisolver/evidence/cp_taps/T2/convergence-audit.json",
+          "sha256": "a086452258231f37fcf949bded7be804cbec69a3372a2942c16e067f7eac107b",
+          "bytes": 1260
+        },
+        {
+          "path": "docs/suboff_multisolver/evidence/cp_taps/T2/hull_wall.csv.gz",
+          "sha256": "cd64d0e8e3ab039f171af33d55cb9aa28a36635b3e6d06a5a877a1f9ee9e0ad4",
+          "bytes": 1927073
+        },
+        {
+          "path": "docs/suboff_multisolver/evidence/cp_taps/T2/yplus.json",
+          "sha256": "942aa61d642fa71877f0c9cbf4b08ce762de216f3f67b326b869bf5b8e73ecf9",
+          "bytes": 2870
+        }
+      ]
+    }
+  },
+  "standalone": {
+    "audit": {
+      "numerically_converged": true,
+      "last_20_max": {
+        "U": 1.19845734566493e-12,
+        "p": 1.6651878258288e-10,
+        "k": 9.97896004719342e-13,
+        "omega": 5.55701720778626e-10,
+        "local": 1.36626981419906e-13,
+        "global": 6.46799736364746e-15
+      },
+      "last_200": {
+        "Cd": {
+          "mean": 0.09318465810583483,
+          "relative_range": 1.7324910832459126e-08,
+          "drift": 7.14664135153212e-09
+        },
+        "Cp_drag": {
+          "mean": 0.013938500474438223,
+          "relative_range": 9.106242120388244e-08,
+          "drift": 3.7210779334409495e-08
+        },
+        "Cv_drag": {
+          "mean": 0.0792461576313966,
+          "relative_range": 4.3553166444029874e-09,
+          "drift": 1.858700824152619e-09
+        }
+      },
+      "step": 1400,
+      "cells": 404467,
+      "wall_faces": 22684,
+      "grid_sha256": "37f2186a76a9435e93b19f4eb0a55ae580a05eb3bdfa3d7a927833a4cad3c025",
+      "reintegrated": {
+        "Cp_drag": 0.013938500816103648,
+        "Cv_drag": 0.07924615773437416,
+        "Cd": 0.0931846585504778
+      },
+      "Re_L": 12000000.0,
+      "drag": {
+        "Cd": 0.0931846585504777,
+        "Cp_drag": 0.0139385008161036,
+        "Cv_drag": 0.079246157734374
+      },
+      "volume_weighted_continuity": 1.2900536714923154e-13,
+      "max_abs_divergence": 5.689804932756825e-07,
+      "yPlus_range": [
+        4.0342888317664505,
+        58.04411569374259
+      ],
+      "physical_validation_passed": false,
+      "passed": true,
+      "status": "complete",
+      "state_sha256": "ae6ee205eb26bfd1a216ba478fb18cfd33a1f9cf8535e4957f44f812f040091e",
+      "history_sha256": "437805c400babb4455b9896194184f8fa5759176d52c6b3a1269858d4a8eef02"
+    },
+    "wall_summary": {
+      "variant": "standalone",
+      "iteration": 1400,
+      "hull_faces": 22624,
+      "hull_triangles": 49284,
+      "yplus_min": 4.0342888317664505,
+      "yplus_max": 58.04411569374259,
+      "yplus_area_weighted_mean": 36.4081628132134,
+      "Re_L": 12000000.0,
+      "topology_note": "hull and trip labels merged to the standalone solver's single wall patch; geometry and face order unchanged",
+      "physical_validation_passed": false,
+      "evidence_total_bytes": 2052048
+    },
+    "experimental_comparison": {
+      "points": [
+        {
+          "tap_id": 1,
+          "x_L": 0.035,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.14174,
+          "source_line": 9,
+          "Cp_measured": -0.11398,
+          "dCp_empty_tunnel": 0.02776,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.035,
+            0.03728033775017625,
+            0.0
+          ],
+          "projected_L": [
+            0.03500973275504263,
+            0.03725305609307918,
+            8.808379404911698e-07
+          ],
+          "projection_distance_L": 2.8979151301567607e-05,
+          "face_id": 4393,
+          "tri_id": 0,
+          "yplus": 51.866998405626134,
+          "Cp_calc": -0.1763890470803079,
+          "delta_Cp": -0.03464904708030789,
+          "abs_delta_Cp": 0.03464904708030789,
+          "relative_error": 0.24445496740728015
+        },
+        {
+          "tap_id": 2,
+          "x_L": 0.07,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.09714,
+          "source_line": 10,
+          "Cp_measured": -0.07055,
+          "dCp_empty_tunnel": 0.02659,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.07,
+            0.04537080404964832,
+            0.0
+          ],
+          "projected_L": [
+            0.07000049486375438,
+            0.04536783671743228,
+            8.147873798996227e-07
+          ],
+          "projection_distance_L": 3.1167016363750117e-06,
+          "face_id": 4971,
+          "tri_id": 0,
+          "yplus": 47.2771093991772,
+          "Cp_calc": -0.14807690965843748,
+          "delta_Cp": -0.050936909658437474,
+          "abs_delta_Cp": 0.050936909658437474,
+          "relative_error": 0.5243659631298896
+        },
+        {
+          "tap_id": 3,
+          "x_L": 0.105,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.08057,
+          "source_line": 11,
+          "Cp_measured": -0.05479,
+          "dCp_empty_tunnel": 0.02578,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.105,
+            0.050284542753523245,
+            0.0
+          ],
+          "projected_L": [
+            0.10500012457220485,
+            0.05028354419939911,
+            1.0405277734219656e-06
+          ],
+          "projection_distance_L": 1.4475243073321675e-06,
+          "face_id": 17627,
+          "tri_id": 0,
+          "yplus": 45.66545064576803,
+          "Cp_calc": -0.09397313440357231,
+          "delta_Cp": -0.013403134403572312,
+          "abs_delta_Cp": 0.013403134403572312,
+          "relative_error": 0.16635390844696923
+        },
+        {
+          "tap_id": 4,
+          "x_L": 0.181,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.12132,
+          "source_line": 12,
+          "Cp_measured": -0.09734,
+          "dCp_empty_tunnel": 0.02396,
+          "correction_residual": 2e-05,
+          "meridian": "upper",
+          "target_L": [
+            0.181,
+            0.05729174850322096,
+            0.0
+          ],
+          "projected_L": [
+            0.1810002579123916,
+            0.05728653739929907,
+            -3.068665946595093e-07
+          ],
+          "projection_distance_L": 5.22649882745618e-06,
+          "face_id": 3994,
+          "tri_id": 1,
+          "yplus": 45.24361826249991,
+          "Cp_calc": -0.12753266963319893,
+          "delta_Cp": -0.006212669633198928,
+          "abs_delta_Cp": 0.006212669633198928,
+          "relative_error": 0.05120894850971751
+        },
+        {
+          "tap_id": 5,
+          "x_L": 0.239,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.06684,
+          "source_line": 13,
+          "Cp_measured": -0.04317,
+          "dCp_empty_tunnel": 0.02367,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.239,
+            0.05830903420853565,
+            0.0
+          ],
+          "projected_L": [
+            0.238999999999003,
+            0.058309016729345506,
+            -5.126995091512331e-07
+          ],
+          "projection_distance_L": 5.129973769650245e-07,
+          "face_id": 4999,
+          "tri_id": 1,
+          "yplus": 40.983229816160744,
+          "Cp_calc": -0.062306788405689116,
+          "delta_Cp": 0.0045332115943108806,
+          "abs_delta_Cp": 0.0045332115943108806,
+          "relative_error": -0.06782183713810414
+        },
+        {
+          "tap_id": 6,
+          "x_L": 0.402,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.03877,
+          "source_line": 14,
+          "Cp_measured": -0.01406,
+          "dCp_empty_tunnel": 0.02471,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.402,
+            0.05830903420853565,
+            0.0
+          ],
+          "projected_L": [
+            0.4019999999968902,
+            0.0583090235117088,
+            -3.0551585482122247e-07
+          ],
+          "projection_distance_L": 3.0570305798507705e-07,
+          "face_id": 4527,
+          "tri_id": 1,
+          "yplus": 37.85871239399521,
+          "Cp_calc": -0.021587815985443397,
+          "delta_Cp": 0.017182184014556602,
+          "abs_delta_Cp": 0.017182184014556602,
+          "relative_error": -0.44318246104092346
+        },
+        {
+          "tap_id": 7,
+          "x_L": 0.501,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.03447,
+          "source_line": 15,
+          "Cp_measured": -0.01303,
+          "dCp_empty_tunnel": 0.02144,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.501,
+            0.05830903420853565,
+            0.0
+          ],
+          "projected_L": [
+            0.500999999998325,
+            0.0583090165380744,
+            5.185403011191711e-07
+          ],
+          "projection_distance_L": 5.188412947021935e-07,
+          "face_id": 112,
+          "tri_id": 0,
+          "yplus": 37.04106396654308,
+          "Cp_calc": -0.020514160344316835,
+          "delta_Cp": 0.013955839655683165,
+          "abs_delta_Cp": 0.013955839655683165,
+          "relative_error": -0.40486915160090414
+        },
+        {
+          "tap_id": 8,
+          "x_L": 0.601,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.04121,
+          "source_line": 16,
+          "Cp_measured": -0.02558,
+          "dCp_empty_tunnel": 0.01563,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.601,
+            0.05830903420853565,
+            0.0
+          ],
+          "projected_L": [
+            0.600999999987945,
+            0.0583090275602704,
+            1.2908819148866845e-07
+          ],
+          "projection_distance_L": 1.292592772607985e-07,
+          "face_id": 4623,
+          "tri_id": 0,
+          "yplus": 36.974698294747746,
+          "Cp_calc": -0.027508560349957217,
+          "delta_Cp": 0.01370143965004278,
+          "abs_delta_Cp": 0.01370143965004278,
+          "relative_error": -0.3324785161378981
+        },
+        {
+          "tap_id": 9,
+          "x_L": 0.7,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.06112,
+          "source_line": 17,
+          "Cp_measured": -0.05175,
+          "dCp_empty_tunnel": 0.00937,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.7,
+            0.05830903420853565,
+            0.0
+          ],
+          "projected_L": [
+            0.700000000001889,
+            0.05830901747307997,
+            -4.899796897967898e-07
+          ],
+          "projection_distance_L": 4.902654096443854e-07,
+          "face_id": 2632,
+          "tri_id": 0,
+          "yplus": 38.08761935803714,
+          "Cp_calc": -0.06084675107611449,
+          "delta_Cp": 0.00027324892388551347,
+          "abs_delta_Cp": 0.00027324892388551347,
+          "relative_error": -0.004470695744200155
+        },
+        {
+          "tap_id": 10,
+          "x_L": 0.741,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.11951,
+          "source_line": 18,
+          "Cp_measured": -0.11203,
+          "dCp_empty_tunnel": 0.00748,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.741,
+            0.05830903420853565,
+            0.0
+          ],
+          "projected_L": [
+            0.7410000000037223,
+            0.05830899937136969,
+            4.920589815618052e-07
+          ],
+          "projection_distance_L": 4.93290654159847e-07,
+          "face_id": 5598,
+          "tri_id": 1,
+          "yplus": 40.1724781926399,
+          "Cp_calc": -0.11204813864907508,
+          "delta_Cp": 0.007461861350924928,
+          "abs_delta_Cp": 0.007461861350924928,
+          "relative_error": -0.06243712953664905
+        },
+        {
+          "tap_id": 11,
+          "x_L": 0.781,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.24002,
+          "source_line": 19,
+          "Cp_measured": -0.22959,
+          "dCp_empty_tunnel": 0.01043,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.781,
+            0.057150260493736255,
+            0.0
+          ],
+          "projected_L": [
+            0.7809989115379286,
+            0.05713817188312952,
+            -1.364595491520533e-06
+          ],
+          "projection_distance_L": 1.2213982844990233e-05,
+          "face_id": 324,
+          "tri_id": 0,
+          "yplus": 43.01224735367519,
+          "Cp_calc": -0.2327932982125344,
+          "delta_Cp": 0.0072267017874656225,
+          "abs_delta_Cp": 0.0072267017874656225,
+          "relative_error": -0.030108748385407974
+        },
+        {
+          "tap_id": 12,
+          "x_L": 0.805,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.22225,
+          "source_line": 20,
+          "Cp_measured": -0.20961,
+          "dCp_empty_tunnel": 0.01264,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.805,
+            0.053995671863148124,
+            0.0
+          ],
+          "projected_L": [
+            0.8049978869931671,
+            0.053983951372467635,
+            -4.6945175908680784e-07
+          ],
+          "projection_distance_L": 1.1918686363086743e-05,
+          "face_id": 4272,
+          "tri_id": 1,
+          "yplus": 39.79072819301363,
+          "Cp_calc": -0.20257722044614138,
+          "delta_Cp": 0.019672779553858627,
+          "abs_delta_Cp": 0.019672779553858627,
+          "relative_error": -0.0885164434369342
+        },
+        {
+          "tap_id": 13,
+          "x_L": 0.84,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.06297,
+          "source_line": 21,
+          "Cp_measured": -0.05445,
+          "dCp_empty_tunnel": 0.00852,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.84,
+            0.045706569227390935,
+            0.0
+          ],
+          "projected_L": [
+            0.8399982060780542,
+            0.045700423725678035,
+            6.429646243071516e-07
+          ],
+          "projection_distance_L": 6.434186099179494e-06,
+          "face_id": 3727,
+          "tri_id": 0,
+          "yplus": 31.35277446440657,
+          "Cp_calc": -0.055908034620998394,
+          "delta_Cp": 0.007061965379001604,
+          "abs_delta_Cp": 0.007061965379001604,
+          "relative_error": -0.11214809240910917
+        },
+        {
+          "tap_id": 14,
+          "x_L": 0.857,
+          "azimuth_deg": 0.0,
+          "Cp_ref": -0.01354,
+          "source_line": 22,
+          "Cp_measured": -0.006193,
+          "dCp_empty_tunnel": 0.00735,
+          "correction_residual": -3e-06,
+          "meridian": "upper",
+          "target_L": [
+            0.857,
+            0.04046541637164014,
+            0.0
+          ],
+          "projected_L": [
+            0.8569974101430998,
+            0.04045744883340217,
+            7.450145213906437e-07
+          ],
+          "projection_distance_L": 8.41094946923006e-06,
+          "face_id": 3864,
+          "tri_id": 1,
+          "yplus": 26.523361240450324,
+          "Cp_calc": 0.015020712253381138,
+          "delta_Cp": 0.028560712253381138,
+          "abs_delta_Cp": 0.028560712253381138,
+          "relative_error": -2.1093583643560665
+        },
+        {
+          "tap_id": 15,
+          "x_L": 0.875,
+          "azimuth_deg": 0.0,
+          "Cp_ref": 0.07866,
+          "source_line": 23,
+          "Cp_measured": 0.08522,
+          "dCp_empty_tunnel": 0.00656,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.875,
+            0.03439578328344559,
+            0.0
+          ],
+          "projected_L": [
+            0.8749998005476979,
+            0.034395209354293195,
+            -8.714067538095612e-08
+          ],
+          "projection_distance_L": 6.138154365101578e-07,
+          "face_id": 11354,
+          "tri_id": 0,
+          "yplus": 21.463783369885995,
+          "Cp_calc": 0.09022474637294867,
+          "delta_Cp": 0.011564746372948673,
+          "abs_delta_Cp": 0.011564746372948673,
+          "relative_error": 0.14702194727877796
+        },
+        {
+          "tap_id": 16,
+          "x_L": 0.904,
+          "azimuth_deg": 0.0,
+          "Cp_ref": 0.15458,
+          "source_line": 24,
+          "Cp_measured": 0.16067,
+          "dCp_empty_tunnel": 0.00609,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.904,
+            0.024274241294523515,
+            0.0
+          ],
+          "projected_L": [
+            0.9040005850118474,
+            0.024275948268204527,
+            5.210969414502206e-09
+          ],
+          "projection_distance_L": 1.8044459436284793e-06,
+          "face_id": 390,
+          "tri_id": 0,
+          "yplus": 16.81313704045176,
+          "Cp_calc": 0.16895667242961418,
+          "delta_Cp": 0.014376672429614185,
+          "abs_delta_Cp": 0.014376672429614185,
+          "relative_error": 0.0930047381913196
+        },
+        {
+          "tap_id": 17,
+          "x_L": 0.927,
+          "azimuth_deg": 0.0,
+          "Cp_ref": 0.17862,
+          "source_line": 25,
+          "Cp_measured": 0.18508,
+          "dCp_empty_tunnel": 0.00646,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.927,
+            0.016737349515564524,
+            0.0
+          ],
+          "projected_L": [
+            0.927000832222321,
+            0.016740067194070108,
+            -2.721012354775727e-07
+          ],
+          "projection_distance_L": 2.8552424649307284e-06,
+          "face_id": 12786,
+          "tri_id": 0,
+          "yplus": 16.457998791591034,
+          "Cp_calc": 0.19955237569612153,
+          "delta_Cp": 0.020932375696121525,
+          "abs_delta_Cp": 0.020932375696121525,
+          "relative_error": 0.11718942837376288
+        },
+        {
+          "tap_id": 18,
+          "x_L": 0.956,
+          "azimuth_deg": 0.0,
+          "Cp_ref": 0.17574,
+          "source_line": 26,
+          "Cp_measured": 0.18326,
+          "dCp_empty_tunnel": 0.00788,
+          "correction_residual": -0.00036,
+          "meridian": "upper",
+          "target_L": [
+            0.956,
+            0.009220500149713727,
+            0.0
+          ],
+          "projected_L": [
+            0.9560008797690923,
+            0.009224993705614342,
+            -1.516127711597406e-06
+          ],
+          "projection_distance_L": 4.823347543531115e-06,
+          "face_id": 12839,
+          "tri_id": 1,
+          "yplus": 19.036893265384965,
+          "Cp_calc": 0.1997506769974497,
+          "delta_Cp": 0.024010676997449687,
+          "abs_delta_Cp": 0.024010676997449687,
+          "relative_error": 0.13662613518521502
+        },
+        {
+          "tap_id": 19,
+          "x_L": 0.978,
+          "azimuth_deg": 0.0,
+          "Cp_ref": 0.13043,
+          "source_line": 27,
+          "Cp_measured": 0.14006,
+          "dCp_empty_tunnel": 0.00963,
+          "correction_residual": 0.0,
+          "meridian": "upper",
+          "target_L": [
+            0.978,
+            0.006851407918933534,
+            0.0
+          ],
+          "projected_L": [
+            0.9780000156864442,
+            0.006853532895798675,
+            2.144654822830369e-07
+          ],
+          "projection_distance_L": 2.1358296245272804e-06,
+          "face_id": 1933,
+          "tri_id": 0,
+          "yplus": 26.233222662701117,
+          "Cp_calc": 0.13846707102910288,
+          "delta_Cp": 0.008037071029102894,
+          "abs_delta_Cp": 0.008037071029102894,
+          "relative_error": 0.06161980394926699
+        }
+      ],
+      "metrics": {
+        "n_taps": 19,
+        "relative_L2": 0.15838574618417126,
+        "absolute_RMSE": 0.019857287623941674,
+        "max_absolute_difference": 0.050936909658437474,
+        "max_projection_distance_L": 2.8979151301567607e-05,
+        "zero_relative_Cp_threshold": 0.01,
+        "relative_error_suppressed_at": [],
+        "nominal_only": true,
+        "physical_validation_passed": false,
+        "three_percent_gate_determinable": false,
+        "reason": "Candidate reference has not completed primary-table audit; conservative norm uncertainty bound is 11.9643%."
+      },
+      "evidence": [
+        {
+          "path": "docs/suboff_multisolver/evidence/cp_taps/standalone/Log.gz",
+          "sha256": "3376fbe0b9ef9b24001f441010e418c82473951cb98ea5a5e80b42f91c0a1163",
+          "bytes": 818
+        },
+        {
+          "path": "docs/suboff_multisolver/evidence/cp_taps/standalone/convergence-audit.json",
+          "sha256": "54bdfb258e40948db2ad6a3f199e2378865a0b9d6ef38ac7e0778c5df7c7727c",
+          "bytes": 1538
+        },
+        {
+          "path": "docs/suboff_multisolver/evidence/cp_taps/standalone/hull_wall.csv.gz",
+          "sha256": "a25f486f55958d792b0131f74986b19e0d8810022f52d745b514682e81934c75",
+          "bytes": 2049248
+        },
+        {
+          "path": "docs/suboff_multisolver/evidence/cp_taps/standalone/yplus.json",
+          "sha256": "bbaa0eecbadc6e8d8b5ab4ffe074c1d2442fdc2036f2587eaf9eca759dd9941f",
+          "bytes": 444
+        }
+      ]
+    }
+  },
+  "openfoam_sensitivity": {
+    "T1_minus_T0": {
+      "n_taps": 19,
+      "relative_L2": 0.005990623568198154,
+      "absolute_RMSE": 0.0007943657331608382,
+      "max_absolute_difference": 0.003265681930199993,
+      "points": [
+        {
+          "tap_id": 1,
+          "Cp_baseline": -0.1763892044716,
+          "Cp_candidate": -0.1731235225414,
+          "delta_Cp": 0.003265681930199993
+        },
+        {
+          "tap_id": 2,
+          "Cp_baseline": -0.1480769090558,
+          "Cp_candidate": -0.1473093271714,
+          "delta_Cp": 0.0007675818844000148
+        },
+        {
+          "tap_id": 3,
+          "Cp_baseline": -0.0939730743226,
+          "Cp_candidate": -0.09401541191,
+          "delta_Cp": -4.233758739999316e-05
+        },
+        {
+          "tap_id": 4,
+          "Cp_baseline": -0.1275326068652,
+          "Cp_candidate": -0.1274506489766,
+          "delta_Cp": 8.195788859999276e-05
+        },
+        {
+          "tap_id": 5,
+          "Cp_baseline": -0.062306745662,
+          "Cp_candidate": -0.0623300897154,
+          "delta_Cp": -2.334405340000123e-05
+        },
+        {
+          "tap_id": 6,
+          "Cp_baseline": -0.0215877468608,
+          "Cp_candidate": -0.0215928054916,
+          "delta_Cp": -5.058630800001268e-06
+        },
+        {
+          "tap_id": 7,
+          "Cp_baseline": -0.020514073255,
+          "Cp_candidate": -0.0205184907562,
+          "delta_Cp": -4.4175011999977865e-06
+        },
+        {
+          "tap_id": 8,
+          "Cp_baseline": -0.0275084392172,
+          "Cp_candidate": -0.0275100860166,
+          "delta_Cp": -1.6467993999985664e-06
+        },
+        {
+          "tap_id": 9,
+          "Cp_baseline": -0.0608465415918,
+          "Cp_candidate": -0.060851431444,
+          "delta_Cp": -4.889852199999045e-06
+        },
+        {
+          "tap_id": 10,
+          "Cp_baseline": -0.1120478201258,
+          "Cp_candidate": -0.1120016245634,
+          "delta_Cp": 4.6195562400000445e-05
+        },
+        {
+          "tap_id": 11,
+          "Cp_baseline": -0.232792637044,
+          "Cp_candidate": -0.23246748959,
+          "delta_Cp": 0.0003251474540000021
+        },
+        {
+          "tap_id": 12,
+          "Cp_baseline": -0.202576380106,
+          "Cp_candidate": -0.202287904274,
+          "delta_Cp": 0.00028847583199997917
+        },
+        {
+          "tap_id": 13,
+          "Cp_baseline": -0.055907076895,
+          "Cp_candidate": -0.055781205595,
+          "delta_Cp": 0.0001258712999999967
+        },
+        {
+          "tap_id": 14,
+          "Cp_baseline": 0.01502175788902,
+          "Cp_candidate": 0.015041001722,
+          "delta_Cp": 1.9243832979999598e-05
+        },
+        {
+          "tap_id": 15,
+          "Cp_baseline": 0.090225659471,
+          "Cp_candidate": 0.0900965955518,
+          "delta_Cp": -0.00012906391920000648
+        },
+        {
+          "tap_id": 16,
+          "Cp_baseline": 0.1689567343666,
+          "Cp_candidate": 0.1686554214864,
+          "delta_Cp": -0.00030131288019999425
+        },
+        {
+          "tap_id": 17,
+          "Cp_baseline": 0.1995514942538,
+          "Cp_candidate": 0.199141015973,
+          "delta_Cp": -0.00041047828080001403
+        },
+        {
+          "tap_id": 18,
+          "Cp_baseline": 0.1997492549684,
+          "Cp_candidate": 0.1993081271962,
+          "delta_Cp": -0.000441127772199984
+        },
+        {
+          "tap_id": 19,
+          "Cp_baseline": 0.1384681824568,
+          "Cp_candidate": 0.1382479221644,
+          "delta_Cp": -0.00022026029240002076
+        }
+      ]
+    },
+    "T2_minus_T0": {
+      "n_taps": 19,
+      "relative_L2": 0.00015763779949430843,
+      "absolute_RMSE": 2.0903010303286595e-05,
+      "max_absolute_difference": 6.0096861000003e-05,
+      "points": [
+        {
+          "tap_id": 1,
+          "Cp_baseline": -0.1763892044716,
+          "Cp_candidate": -0.1763291076106,
+          "delta_Cp": 6.0096861000003e-05
+        },
+        {
+          "tap_id": 2,
+          "Cp_baseline": -0.1480769090558,
+          "Cp_candidate": -0.1481238278384,
+          "delta_Cp": -4.6918782599991715e-05
+        },
+        {
+          "tap_id": 3,
+          "Cp_baseline": -0.0939730743226,
+          "Cp_candidate": -0.0939928258004,
+          "delta_Cp": -1.9751477799992423e-05
+        },
+        {
+          "tap_id": 4,
+          "Cp_baseline": -0.1275326068652,
+          "Cp_candidate": -0.1275286764472,
+          "delta_Cp": 3.930417999981062e-06
+        },
+        {
+          "tap_id": 5,
+          "Cp_baseline": -0.062306745662,
+          "Cp_candidate": -0.0623078920944,
+          "delta_Cp": -1.1464323999982318e-06
+        },
+        {
+          "tap_id": 6,
+          "Cp_baseline": -0.0215877468608,
+          "Cp_candidate": -0.0215883652424,
+          "delta_Cp": -6.183816000024378e-07
+        },
+        {
+          "tap_id": 7,
+          "Cp_baseline": -0.020514073255,
+          "Cp_candidate": -0.0205146224072,
+          "delta_Cp": -5.491521999981264e-07
+        },
+        {
+          "tap_id": 8,
+          "Cp_baseline": -0.0275084392172,
+          "Cp_candidate": -0.0275086511196,
+          "delta_Cp": -2.1190239999843707e-07
+        },
+        {
+          "tap_id": 9,
+          "Cp_baseline": -0.0608465415918,
+          "Cp_candidate": -0.0608468351556,
+          "delta_Cp": -2.935637999981755e-07
+        },
+        {
+          "tap_id": 10,
+          "Cp_baseline": -0.1120478201258,
+          "Cp_candidate": -0.1120449495194,
+          "delta_Cp": 2.870606400001696e-06
+        },
+        {
+          "tap_id": 11,
+          "Cp_baseline": -0.232792637044,
+          "Cp_candidate": -0.232777633508,
+          "delta_Cp": 1.5003536000007811e-05
+        },
+        {
+          "tap_id": 12,
+          "Cp_baseline": -0.202576380106,
+          "Cp_candidate": -0.20256041977,
+          "delta_Cp": 1.596033599998714e-05
+        },
+        {
+          "tap_id": 13,
+          "Cp_baseline": -0.055907076895,
+          "Cp_candidate": -0.0559004328886,
+          "delta_Cp": 6.644006399998681e-06
+        },
+        {
+          "tap_id": 14,
+          "Cp_baseline": 0.01502175788902,
+          "Cp_candidate": 0.0150223175658,
+          "delta_Cp": 5.596767799990326e-07
+        },
+        {
+          "tap_id": 15,
+          "Cp_baseline": 0.090225659471,
+          "Cp_candidate": 0.0902179725164,
+          "delta_Cp": -7.686954600003015e-06
+        },
+        {
+          "tap_id": 16,
+          "Cp_baseline": 0.1689567343666,
+          "Cp_candidate": 0.1689390407104,
+          "delta_Cp": -1.76936561999963e-05
+        },
+        {
+          "tap_id": 17,
+          "Cp_baseline": 0.1995514942538,
+          "Cp_candidate": 0.1995279566448,
+          "delta_Cp": -2.353760900000723e-05
+        },
+        {
+          "tap_id": 18,
+          "Cp_baseline": 0.1997492549684,
+          "Cp_candidate": 0.1997249663806,
+          "delta_Cp": -2.428858779998655e-05
+        },
+        {
+          "tap_id": 19,
+          "Cp_baseline": 0.1384681824568,
+          "Cp_candidate": 0.1384738775024,
+          "delta_Cp": 5.695045599996007e-06
+        }
+      ]
+    }
+  },
+  "parity_against_openfoam_T0": {
+    "n_taps": 19,
+    "relative_L2": 4.964069801974464e-06,
+    "absolute_RMSE": 6.582431532904804e-07,
+    "max_absolute_difference": 1.4220290497080068e-06,
+    "points": [
+      {
+        "tap_id": 1,
+        "Cp_baseline": -0.1763892044716,
+        "Cp_candidate": -0.1763890470803079,
+        "delta_Cp": 1.5739129211045366e-07
+      },
+      {
+        "tap_id": 2,
+        "Cp_baseline": -0.1480769090558,
+        "Cp_candidate": -0.14807690965843748,
+        "delta_Cp": -6.026374677059465e-10
+      },
+      {
+        "tap_id": 3,
+        "Cp_baseline": -0.0939730743226,
+        "Cp_candidate": -0.09397313440357231,
+        "delta_Cp": -6.008097230836285e-08
+      },
+      {
+        "tap_id": 4,
+        "Cp_baseline": -0.1275326068652,
+        "Cp_candidate": -0.12753266963319893,
+        "delta_Cp": -6.276799893734086e-08
+      },
+      {
+        "tap_id": 5,
+        "Cp_baseline": -0.062306745662,
+        "Cp_candidate": -0.062306788405689116,
+        "delta_Cp": -4.274368911594273e-08
+      },
+      {
+        "tap_id": 6,
+        "Cp_baseline": -0.0215877468608,
+        "Cp_candidate": -0.021587815985443397,
+        "delta_Cp": -6.912464339814406e-08
+      },
+      {
+        "tap_id": 7,
+        "Cp_baseline": -0.020514073255,
+        "Cp_candidate": -0.020514160344316835,
+        "delta_Cp": -8.708931683448773e-08
+      },
+      {
+        "tap_id": 8,
+        "Cp_baseline": -0.0275084392172,
+        "Cp_candidate": -0.027508560349957217,
+        "delta_Cp": -1.2113275721717387e-07
+      },
+      {
+        "tap_id": 9,
+        "Cp_baseline": -0.0608465415918,
+        "Cp_candidate": -0.06084675107611449,
+        "delta_Cp": -2.094843144853642e-07
+      },
+      {
+        "tap_id": 10,
+        "Cp_baseline": -0.1120478201258,
+        "Cp_candidate": -0.11204813864907508,
+        "delta_Cp": -3.1852327507519984e-07
+      },
+      {
+        "tap_id": 11,
+        "Cp_baseline": -0.232792637044,
+        "Cp_candidate": -0.2327932982125344,
+        "delta_Cp": -6.611685343937967e-07
+      },
+      {
+        "tap_id": 12,
+        "Cp_baseline": -0.202576380106,
+        "Cp_candidate": -0.20257722044614138,
+        "delta_Cp": -8.403401413892286e-07
+      },
+      {
+        "tap_id": 13,
+        "Cp_baseline": -0.055907076895,
+        "Cp_candidate": -0.055908034620998394,
+        "delta_Cp": -9.57725998396164e-07
+      },
+      {
+        "tap_id": 14,
+        "Cp_baseline": 0.01502175788902,
+        "Cp_candidate": 0.015020712253381138,
+        "delta_Cp": -1.045635638862591e-06
+      },
+      {
+        "tap_id": 15,
+        "Cp_baseline": 0.090225659471,
+        "Cp_candidate": 0.09022474637294867,
+        "delta_Cp": -9.130980513361031e-07
+      },
+      {
+        "tap_id": 16,
+        "Cp_baseline": 0.1689567343666,
+        "Cp_candidate": 0.16895667242961418,
+        "delta_Cp": -6.193698581791196e-08
+      },
+      {
+        "tap_id": 17,
+        "Cp_baseline": 0.1995514942538,
+        "Cp_candidate": 0.19955237569612153,
+        "delta_Cp": 8.814423215208755e-07
+      },
+      {
+        "tap_id": 18,
+        "Cp_baseline": 0.1997492549684,
+        "Cp_candidate": 0.1997506769974497,
+        "delta_Cp": 1.4220290497080068e-06
+      },
+      {
+        "tap_id": 19,
+        "Cp_baseline": 0.1384681824568,
+        "Cp_candidate": 0.13846707102910288,
+        "delta_Cp": -1.1114276971257997e-06
+      }
+    ]
+  },
+  "conclusions": {
+    "nominal_deviations_only": true,
+    "physical_validation_passed": false,
+    "three_percent_gate_determinable": false,
+    "reason": "Primary-table audit is incomplete and the conservative experimental norm uncertainty bound is 11.9643%; therefore no physical validation pass is claimed."
+  }
+}

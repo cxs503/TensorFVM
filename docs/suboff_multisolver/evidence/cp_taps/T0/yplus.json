@@ -1,0 +1,86 @@
+{
+  "variant": "T0",
+  "iteration": 800,
+  "hull_faces": 22624,
+  "hull_triangles": 49284,
+  "yplus_min": 4.08338866788,
+  "yplus_max": 58.0441178607,
+  "yplus_area_weighted_mean": 39.27689810754679,
+  "area_fraction_yplus_gt_100": 0.0,
+  "area_fraction_six_layers": 1.0,
+  "area_weighted_mean_layers": 5.999999999999999,
+  "mesh": {
+    "cells": 404467,
+    "patches": {
+      "inlet": 240,
+      "outlet": 240,
+      "farfield": 1792,
+      "hull": 22624,
+      "trip": 60
+    },
+    "layers": {
+      "hull": {
+        "faces": 22624,
+        "area_L2": 0.3143119387518897,
+        "area_fraction_with_layers": 1.0,
+        "area_fraction_six_layers": 1.0,
+        "area_weighted_mean_layers": 5.999999999999999,
+        "layer_histogram": {
+          "6": 22624
+        }
+      },
+      "trip": {
+        "faces": 60,
+        "area_L2": 0.0010472338164161606,
+        "area_fraction_with_layers": 1.0,
+        "area_fraction_six_layers": 1.0,
+        "area_weighted_mean_layers": 6.000000000000001,
+        "layer_histogram": {
+          "6": 60
+        }
+      }
+    },
+    "standard_mesh_ok": true,
+    "extended_mesh_ok": false,
+    "max_nonorthogonality_deg": 50.0447934386,
+    "max_skewness": 0.847374638711,
+    "mother_profile_sha256": "435bd062a90d6881784734fa614f033e880b310111200436e8b13950fbccae02",
+    "trip_patch_split": {
+      "method": "createPatch faceSet of whole hull faces intersecting the exact STL band limits",
+      "band_x_L": [
+        0.049490932047750236,
+        0.04963670798898072
+      ],
+      "selected_faces": 60,
+      "trip_patch_x_extent_L": [
+        0.0486598308765,
+        0.049715698552425004
+      ],
+      "trip_patch_faces": 60,
+      "hull_patch_faces": 22624,
+      "snappy_open_band_note": "snappy emitted an empty trip region for the open sub-cell band; createPatch preserves mesh and layers"
+    },
+    "hull_triangles": 49152,
+    "trip_triangles": 192,
+    "geometry_check": {
+      "L_over_B": 8.574803149606298,
+      "B_over_L": 0.11662075298438936,
+      "Cb": 0.7919048422712021,
+      "displaced_volume_L3": 0.008458913079208952,
+      "frontal_area_L2": 0.010681729202398342,
+      "method": "analytic mother-profile integration; not an independent offset-table certification"
+    },
+    "trip_x_over_D": 0.425,
+    "trip_diameter_over_D": 0.00125,
+    "trip_x_L": 0.04956382001836548,
+    "trip_radius_L": 7.288797061524335e-05,
+    "trip_surface_refinement_level": 6,
+    "trip_layers_requested": 6,
+    "trip_final_layer_thickness_L": 0.00018,
+    "hull_stl_sha256": "b0fa6f17bcf64e96077a9af3cd21e4946adb3d54e426d2e56a3f6b7b715778bd",
+    "trip_stl_sha256": "71fb4435463cea9018cfa616ac3b29f4b2bef37de45db5aa4b8b4296179e16ee",
+    "combined_stl_sha256": "546f3205462dea628814800762598ffb9335aa1bfe4e8808fa91d119c5fe164e"
+  },
+  "physical_validation_passed": false,
+  "evidence_total_bytes": 2078098
+}
