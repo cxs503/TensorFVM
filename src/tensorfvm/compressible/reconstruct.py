@@ -79,7 +79,14 @@ class _VanLeer(torch.autograd.Function):
         a_smaller = safe_a.abs() <= safe_b.abs()
         small = torch.where(a_smaller, safe_a, safe_b)
         large = torch.where(a_smaller, safe_b, safe_a)
-        ratio = small / large
+        # Scale tiny pairs before dividing: the first partials are invariant
+        # to common scaling, but the ratio's reverse pass otherwise can
+        # overflow even when the final second partial is representable.
+        info = torch.finfo(large.dtype)
+        scale = torch.where(large.abs() < 2 * info.tiny,
+                            torch.full_like(large, 2 / info.eps),
+                            torch.ones_like(large))
+        ratio = (small * scale) / (large * scale)
         # dH/dsmall = 2/(1+r)^2; dH/dlarge = 2*(r/(1+r))^2.
         inv = 1 / (1 + ratio)
         ds, dl = 2 * inv.square(), 2 * (ratio * inv).square()
