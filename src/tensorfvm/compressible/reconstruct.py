@@ -50,9 +50,14 @@ def vanleer(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
     same_sign = ((a > 0) & (b > 0)) | ((a < 0) & (b < 0))
     safe_a = torch.where(same_sign, a, torch.ones_like(a))
     safe_b = torch.where(same_sign, b, torch.ones_like(b))
+    # Ratio form avoids overflowing or underflowing the product of slopes.
+    a_smaller = safe_a.abs() <= safe_b.abs()
+    small = torch.where(a_smaller, safe_a, safe_b)
+    large = torch.where(a_smaller, safe_b, safe_a)
+    ratio = small / large
     return torch.where(
         same_sign,
-        2.0 * safe_a * safe_b / (safe_a + safe_b),
+        small + small * ((1.0 - ratio) / (1.0 + ratio)),
         torch.zeros_like(a),
     )
 
