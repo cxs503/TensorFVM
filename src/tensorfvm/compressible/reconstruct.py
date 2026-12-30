@@ -57,7 +57,8 @@ def mc(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
     centered = 0.5 * (a + b)
     lim = torch.minimum(2.0 * a.abs(), 2.0 * b.abs())
     lim = torch.minimum(lim, centered.abs())
-    return torch.sign(centered) * lim
+    same_sign = ((a > 0) & (b > 0)) | ((a < 0) & (b < 0))
+    return torch.where(same_sign, torch.sign(centered) * lim, torch.zeros_like(a))
 
 
 def superbee(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
