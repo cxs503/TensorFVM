@@ -1,0 +1,81 @@
+{
+  "last_iteration": 1200.0,
+  "window": 200,
+  "residual_window": 20,
+  "criteria": {
+    "force_relative_range_max": 0.002,
+    "force_half_window_drift_max": 0.001,
+    "initial_residual_max": 1e-05,
+    "continuity_local_max": 1e-07,
+    "continuity_global_max": 1e-09
+  },
+  "physical_benchmark_passed": false,
+  "numerically_converged": false,
+  "sufficient_history": true,
+  "force_windows": {
+    "cd": {
+      "mean": 0.8212043250445753,
+      "relative_range": 51.231466963908574,
+      "half_window_relative_drift": 1.663552108931264
+    },
+    "pressure_drag": {
+      "mean": 0.003704633709304095,
+      "relative_range": 60.31041877678383,
+      "half_window_relative_drift": 1.8226380075283406
+    },
+    "viscous_drag": {
+      "mean": 0.0006813074006784886,
+      "relative_range": 1.9624583807096392,
+      "half_window_relative_drift": 0.7985167636075678
+    }
+  },
+  "last_window_residual_max": {
+    "Ux": 0.000366471172657,
+    "Uy": 0.00091248919468,
+    "Uz": 0.000414428697987,
+    "p": 0.00384237523711,
+    "k": 2.30997896297e-06,
+    "omega": 6.95321958477e-14,
+    "continuity_local": 6.49546597281e-09,
+    "continuity_global": 2.02245973334e-11
+  },
+  "force_stable": false,
+  "residuals_passed": false,
+  "sensitivity_run": {
+    "variant": "V5",
+    "status": "NOT_CONVERGED",
+    "cells": 404467,
+    "steps": 1200,
+    "Cd": 0.105038473025,
+    "Cd_pressure": 0.055606547218107386,
+    "Cd_viscous": 0.04943192580686705,
+    "reference_cd": 0.09312081297064881,
+    "archived_baseline_cd": 0.091734124,
+    "relative_error_to_reference_percent": 12.798062725362547,
+    "baseline_reproduction_relative_difference_percent": 14.503162449123064,
+    "delta_from_baseline_percent": 14.503162449123064,
+    "delta_percent_cd_ref": 14.287191660572654,
+    "baseline_reproduction_passed": false,
+    "numerically_converged": false,
+    "format_names": {
+      "U": "bounded Gauss linearUpwindV grad(U)",
+      "k": "bounded Gauss linearUpwind grad(k)",
+      "omega": "bounded Gauss linearUpwind grad(omega)"
+    },
+    "solver_wall_seconds": 803.4931962937117,
+    "cores": 16,
+    "parallel_driver_exit_code": 1,
+    "mesh": {
+      "cells": 404467,
+      "wall_faces": 22684,
+      "area_fraction_with_layers": 1.0,
+      "area_fraction_six_layers": 1.0,
+      "mean_layers_face_weighted": 6.0,
+      "max_nonorthogonality_deg": 50.0447934386,
+      "max_skewness": 0.847374638711,
+      "standard_mesh_ok": true
+    },
+    "physical_benchmark_passed": false,
+    "experimental_uncertainty": null
+  }
+}

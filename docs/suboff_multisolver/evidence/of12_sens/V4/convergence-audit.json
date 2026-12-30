@@ -1,0 +1,43 @@
+{
+  "numerically_converged": false,
+  "sufficient_history": false,
+  "physical_benchmark_passed": false,
+  "error": "convergence audit was not produced",
+  "sensitivity_run": {
+    "variant": "V4",
+    "status": "NOT_CONVERGED",
+    "cells": 404467,
+    "steps": 0,
+    "Cd": null,
+    "Cd_pressure": null,
+    "Cd_viscous": null,
+    "reference_cd": 0.09312081297064881,
+    "archived_baseline_cd": 0.091734124,
+    "relative_error_to_reference_percent": null,
+    "baseline_reproduction_relative_difference_percent": null,
+    "delta_from_baseline_percent": null,
+    "delta_percent_cd_ref": null,
+    "baseline_reproduction_passed": false,
+    "numerically_converged": false,
+    "format_names": {
+      "U": "bounded Gauss linearUpwindV grad(U)",
+      "k": "bounded Gauss upwind",
+      "omega": "bounded Gauss upwind"
+    },
+    "solver_wall_seconds": 2.10891922499286,
+    "cores": 16,
+    "parallel_driver_exit_code": 1,
+    "mesh": {
+      "cells": 404467,
+      "wall_faces": 22684,
+      "area_fraction_with_layers": 1.0,
+      "area_fraction_six_layers": 1.0,
+      "mean_layers_face_weighted": 6.0,
+      "max_nonorthogonality_deg": 50.0447934386,
+      "max_skewness": 0.847374638711,
+      "standard_mesh_ok": true
+    },
+    "physical_benchmark_passed": false,
+    "experimental_uncertainty": null
+  }
+}
