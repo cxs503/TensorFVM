@@ -1,0 +1,189 @@
+{
+  "compiler": "x86_64-linux-gnu-g++-11",
+  "flags": [
+    "-std=c++17",
+    "-O2",
+    "-fopenmp",
+    "-Wall",
+    "-Wextra"
+  ],
+  "binary_sha256": "11401222ea61172aa5f9958c6205a95565a37b3e86c16f7e3c41f183232ab405",
+  "ldd": [
+    "\tlinux-vdso.so.1 (0x00007ffd8a5f9000)",
+    "\tlibstdc++.so.6 => <runtime>/libstdc++.so.6 (0x00007f6850d1e000)",
+    "\tlibm.so.6 => <build>/libm.so.6 (0x00007f6850c37000)",
+    "\tlibgomp.so.1 => <runtime>/libgomp.so.1 (0x00007f6850bed000)",
+    "\tlibgcc_s.so.1 => <build>/libgcc_s.so.1 (0x00007f6850bcd000)",
+    "\tlibc.so.6 => <build>/libc.so.6 (0x00007f68509a2000)",
+    "\t/lib64/ld-linux-x86-64.so.2 (0x00007f6850f6800)"
+  ],
+  "sources": {
+    "backends/standalone/steady.cpp": "52e18ef08e264f95dfda941d3b39ae7ef2263405c7048e4080ff916c44a9d07a",
+    "backends/standalone/flow.hpp": "211c4857d61da2ad679a37859029c718c80e21e0abe9244b975d019ab1786322",
+    "backends/standalone/grid.hpp": "264f331435eea44f0f027f78e2e15307ef8bb1c693a590358860abacfca5059e",
+    "backends/standalone/linear.hpp": "06f85578d2c3d1844105c69c80c18ae66e64bf0181df81476a88706acde4146f",
+    "tools/suboff_multisolver/tfvm_ogrid_run.py": "d47eb23beaf6e1c13570610337ed168fd91113f31c32efd4b604ce26469cd8d6"
+  },
+  "compiler_bootstrap": {
+    "packages": [
+      "g++-11",
+      "libstdc++-11-dev",
+      "libgcc-11-dev",
+      "libgomp1",
+      "libc6-dev",
+      "linux-libc-dev",
+      "gcc-11",
+      "cpp-11",
+      "binutils",
+      "binutils-x86-64-linux-gnu",
+      "libisl23",
+      "libmpfr6",
+      "libmpc3",
+      "libgmp10",
+      "libc6",
+      "libstdc++6",
+      "libgcc-s1"
+    ],
+    "package_sha256": {
+      "binutils-x86-64-linux-gnu_2.38-4ubuntu2.14_amd64.deb": "e9f3c478451b96bdea13c7010332e497f7c30f9d8fafa169ec735802ccdf3ac4",
+      "binutils_2.38-4ubuntu2.14_amd64.deb": "69673e17c725e6434f4221fa60a2643a4f5d3407aa95c50371af8a846e154e6b",
+      "cpp-11_11.4.0-1ubuntu1~22.04.5_amd64.deb": "a41a9adf09ae37238e6a18bc47d1a9d237ba9e255e99819828d179cb0e60e1ff",
+      "g++-11_11.4.0-1ubuntu1~22.04.5_amd64.deb": "f5d398eb3f5b93b276759b888ad29cdbbb6611e9954889cc7fd61f7322d3877e",
+      "gcc-11_11.4.0-1ubuntu1~22.04.5_amd64.deb": "ba6d059eb9b01f91b1377ad4df28a727cfb01db8983e5a6d55c487fbf8c18d3b",
+      "libc6-dev_2.35-0ubuntu3.20_amd64.deb": "b3fdfb80631e6b3b66aec793e56a473469854c9b3f52dff6970994bf378e5d5b",
+      "libc6_2.35-0ubuntu3.20_amd64.deb": "14ab238f55befd2808dad0a9b6ac1b2de5217fcd0ec9ea437b46c78de7bcf0c5",
+      "libgcc-11-dev_11.4.0-1ubuntu1~22.04.5_amd64.deb": "c605e7b7e63d3ed23e53378332024ca1519f684ef4a1849c641580b9ff2dc933",
+      "libgcc-s1_12.3.0-1ubuntu1~22.04.5_amd64.deb": "16e4a9793366f7167d7ffcb48045a65e976b4107a6393900d5a9bcdee97509b6",
+      "libgmp10_2%3a6.2.1+dfsg-3ubuntu1_amd64.deb": "d199a77e11701d4d620dd4f62e05740e3072dce893856ea3bbaa6ae9fa19fef1",
+      "libgomp1_12.3.0-1ubuntu1~22.04.5_amd64.deb": "8527ebbdda9ebc63102676f8de0c7de2ec02e9fec96f8f850919826718f412fa",
+      "libisl23_0.24-2build1_amd64.deb": "4cb0faab32c896165cf4ebe3c3ebce3176bf869453636d7fe8be89dccc2ae5af",
+      "libmpc3_1.2.1-2build1_amd64.deb": "6cd43b60ac14890737a3402a35350d6696bc1521de8731cdecc9e7ef10041446",
+      "libmpfr6_4.1.0-3build3_amd64.deb": "ffdc36247e5fc96ba3fca5a9448856c9327e93631ce5646acd9fffd286d10de3",
+      "libstdc++-11-dev_11.4.0-1ubuntu1~22.04.5_amd64.deb": "1c5fbdfd457598e97b071ba0921f08e11edae5a788b1b0a8687a9b158c79baa9",
+      "libstdc++6_12.3.0-1ubuntu1~22.04.5_amd64.deb": "56e588bb53564be62797ea22b8376abf69413bf736b6161f5fc69df291da8932",
+      "linux-libc-dev_5.15.0-217.227_amd64.deb": "7e5f2a1181c314052df5287b1dd52eb2615a5f6faf205d25e72c68c6ca4d1a5c"
+    },
+    "method": "apt-get download plus dpkg-deb user-space extraction"
+  },
+  "mesh": {
+    "source": "analytic",
+    "shape": [
+      320,
+      32,
+      72
+    ],
+    "first": 0.00018,
+    "outer": 3.0,
+    "cells": 737280,
+    "faces": 2219776,
+    "wall_faces": 10240,
+    "min_volume": 1.966219995580525e-12,
+    "min_distance": 8.940238669607021e-05
+  },
+  "grid_sha256": "8b8a48f2862f1ac37ca7b410850f6dd3d7619cb3dea7cea49e4c5ca90c99a3cd",
+  "Re_L": 13218056.809580836,
+  "steps": 2000,
+  "threads": 32,
+  "resumed_step": 1800,
+  "segment_steps": 200,
+  "wall_seconds": 372.7484964951873,
+  "state_sha256": "c47adff2e5f24df4c2eba027f6ab1457603b8603b964f6259ff67f5fb2e8b2e7",
+  "history_sha256": "dc21676eae3892510221fac035bfd770a94e75f33661bad9919324691b2292cf",
+  "resumed_from": "seg008",
+  "restart_sha256": "6f7a2851b8fb861ea4178d382deeee68d6fda1cda6f78de199a11c76171afac9",
+  "campaign_case": "b737k",
+  "requested_gpus": 0,
+  "segments": [
+    {
+      "directory": "seg000",
+      "steps": 200,
+      "segment_steps": 200,
+      "wall_seconds": 619.1634085923433,
+      "threads": 32,
+      "numerically_converged": false
+    },
+    {
+      "directory": "seg001",
+      "steps": 400,
+      "segment_steps": 200,
+      "wall_seconds": 451.0387659817934,
+      "threads": 32,
+      "numerically_converged": false
+    },
+    {
+      "directory": "seg002",
+      "steps": 600,
+      "segment_steps": 200,
+      "wall_seconds": 436.4006657153368,
+      "threads": 32,
+      "numerically_converged": false
+    },
+    {
+      "directory": "seg003",
+      "steps": 800,
+      "segment_steps": 200,
+      "wall_seconds": 418.6898954436183,
+      "threads": 32,
+      "numerically_converged": false
+    },
+    {
+      "directory": "seg004",
+      "steps": 1000,
+      "segment_steps": 200,
+      "wall_seconds": 442.0113830938935,
+      "threads": 32,
+      "numerically_converged": false
+    },
+    {
+      "directory": "seg005",
+      "steps": 1200,
+      "segment_steps": 200,
+      "wall_seconds": 398.2962846979499,
+      "threads": 32,
+      "numerically_converged": false
+    },
+    {
+      "directory": "seg006",
+      "steps": 1400,
+      "segment_steps": 200,
+      "wall_seconds": 375.4443239569664,
+      "threads": 32,
+      "numerically_converged": false
+    },
+    {
+      "directory": "seg007",
+      "steps": 1600,
+      "segment_steps": 200,
+      "wall_seconds": 376.0932847186923,
+      "threads": 32,
+      "numerically_converged": false
+    },
+    {
+      "directory": "seg008",
+      "steps": 1800,
+      "segment_steps": 200,
+      "wall_seconds": 363.5934230685234,
+      "threads": 32,
+      "numerically_converged": false
+    },
+    {
+      "directory": "seg009",
+      "steps": 2000,
+      "segment_steps": 200,
+      "wall_seconds": 372.7484964951873,
+      "threads": 32,
+      "numerically_converged": false
+    }
+  ],
+  "campaign_wall_seconds": 4293.619686201215,
+  "wall_sampling": {
+    "sampled": false,
+    "bytes": 585045
+  },
+  "history_csv_gz_sha256": "1376ee787b0f34ee008033bde9cae4663c80ef93a94efbeabeebded832ab3fea",
+  "final_numerically_converged": false,
+  "evidence_sanitization": {
+    "note": "Site-specific absolute job/toolchain paths were replaced with relative, <build>, or <runtime> placeholders; numerical metadata and hashes are unchanged.",
+    "raw_run_json_sha256": "2b98ea294651b67814cbb35008932da894991a7c737e2a6a305e7478bd986bc3"
+  }
+}
