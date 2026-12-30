@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema_version": 1,
+  "benchmark_id": "suboff_multisolver_hub",
+  "title": "SUBOFF AFF-1 Multi-Solver Benchmark Hub",
+  "description": "Cross-solver comparison table for SUBOFF AFF-1 bare hull resistance. All Cd values use frontal area normalization (pi*D^2/4). Experimental reference: Liu & Huang 1998 Table 14, F=87.4 N, Cd_ref=0.09312081297.",
+  "experimental_reference": {
+    "source": "Liu & Huang 1998, Table 14 (via Oxford replication)",
+    "force_N": 87.4,
+    "Cd_ref": 0.09312081297064881,
+    "Re_L": 13218056.809580836,
+    "U_ms": 3.046,
+    "rho_kg_m3": 998.2,
+    "D_m": 0.508,
+    "frontal_area_m2": 0.2026829916389991,
+    "uncertainty": "Not established (original DTMB fluid properties not verified)"
+  },
+  "normalization": {
+    "area_type": "frontal",
+    "area_value_m2": 0.2026829916389991,
+    "area_formula": "pi*D^2/4, D=0.508m",
+    "Cd_definition": "Cd = F / (0.5 * rho * U^2 * A_frontal)",
+    "force_from_cd": "F = Cd * 0.5 * 998.2 * 3.046^2 * 0.2026829916389991"
+  },
+  "records": [
+    {
+      "solver": "TensorFVM-standalone",
+      "solver_version": "unknown",
+      "case": "aff1-drag",
+      "mesh": {
+        "type": "O-mesh",
+        "cells": 64512,
+        "source_path": "docs/verification-openfoam-suboff/standalone-evidence/coarse/audit.json"
+      },
+      "config": {
+        "turbulence_model": "SST k-omega",
+        "wall_treatment": "Spalding + blended omega",
+        "convection_U": "bounded linearUpwindV",
+        "convection_k_omega": "bounded upwind",
+        "non_orthogonal_correction": 2,
+        "inlet_turbulence_I": "0.5%",
+        "inlet_turbulence_length": "0.05L",
+        "transition": "fully turbulent (no trip)"
+      },
+      "Cd_frontal": 0.093804545878,
+      "Cd_pressure": 0.010440026103,
+      "Cd_viscous": 0.083364519774,
+      "F_N": 88.042,
+      "normalization": {
+        "area_type": "frontal",
+        "area_value_m2": 0.2026829916389991,
+        "area_formula": "pi*D^2/4, D=0.508m"
+      },
+      "dev_vs_exp": 0.007342,
+      "converged": true,
+      "evidence": {
+        "path": "docs/verification-openfoam-suboff/standalone-evidence/coarse/audit.json",
+        "sha256": "4b27052c9cc1bfa603e0ce763cc133a8f2b54d5a6bdf25640e94e48b73b84184"
+      },
+      "date": "2026-12-15",
+      "notes": "standalone-omesh run, 700 steps, y+ range [3.0504328369801885, 61.299701936278204]"
+    },
+    {
+      "solver": "TensorFVM-standalone",
+      "solver_version": "unknown",
+      "case": "aff1-drag",
+      "mesh": {
+        "type": "O-mesh",
+        "cells": 192000,
+        "source_path": "docs/verification-openfoam-suboff/standalone-evidence/extra-fine/audit.json"
+      },
+      "config": {
+        "turbulence_model": "SST k-omega",
+        "wall_treatment": "Spalding + blended omega",
+        "convection_U": "bounded linearUpwindV",
+        "convection_k_omega": "bounded upwind",
+        "non_orthogonal_correction": 2,
+        "inlet_turbulence_I": "0.5%",
+        "inlet_turbulence_length": "0.05L",
+        "transition": "fully turbulent (no trip)"
+      },
+      "Cd_frontal": 0.091907830247,
+      "Cd_pressure": 0.008259745941,
+      "Cd_viscous": 0.083648084306,
+      "F_N": 86.262,
+      "normalization": {
+        "area_type": "frontal",
+        "area_value_m2": 0.2026829916389991,
+        "area_formula": "pi*D^2/4, D=0.508m"
+      },
+      "dev_vs_exp": -0.013026,
+      "converged": true,
+      "evidence": {
+        "path": "docs/verification-openfoam-suboff/standalone-evidence/extra-fine/audit.json",
+        "sha256": "a221c6ae224e2c71b918a1dd823738f0294d6cf08cc160933e597b152b80d55d"
+      },
+      "date": "2026-12-15",
+      "notes": "standalone-omesh run, 940 steps, y+ range [2.8976935949847245, 62.18509769314875]"
+    },
+    {
+      "solver": "TensorFVM-standalone",
+      "solver_version": "unknown",
+      "case": "aff1-drag",
+      "mesh": {
+        "type": "O-mesh",
+        "cells": 153600,
+        "source_path": "docs/verification-openfoam-suboff/standalone-evidence/fine/audit.json"
+      },
+      "config": {
+        "turbulence_model": "SST k-omega",
+        "wall_treatment": "Spalding + blended omega",
+        "convection_U": "bounded linearUpwindV",
+        "convection_k_omega": "bounded upwind",
+        "non_orthogonal_correction": 2,
+        "inlet_turbulence_I": "0.5%",
+        "inlet_turbulence_length": "0.05L",
+        "transition": "fully turbulent (no trip)"
+      },
+      "Cd_frontal": 0.092246500955,
+      "Cd_pressure": 0.008604741733,
+      "Cd_viscous": 0.083641759222,
+      "F_N": 86.579,
+      "normalization": {
+        "area_type": "frontal",
+        "area_value_m2": 0.2026829916389991,
+        "area_formula": "pi*D^2/4, D=0.508m"
+      },
+      "dev_vs_exp": -0.009389,
+      "converged": true,
+      "evidence": {
+        "path": "docs/verification-openfoam-suboff/standalone-evidence/fine/audit.json",
+        "sha256": "68f8c15d5bd05e845bd400084bbae2beca6b85a6d208f848e09c5da4c75bcec5"
+      },
+      "date": "2026-12-15",
+      "notes": "standalone-omesh run, 1100 steps, y+ range [2.239936167427201, 62.082839905953556]"
+    },
+    {
+      "solver": "TensorFVM-standalone",
+      "solver_version": "unknown",
+      "case": "aff1-drag",
+      "mesh": {
+        "type": "OpenFOAM-poly",
+        "cells": 39875,
+        "source_path": "docs/verification-openfoam-suboff/standalone-evidence/l4/audit.json"
+      },
+      "config": {
+        "turbulence_model": "SST k-omega",
+        "wall_treatment": "Spalding + blended omega",
+        "convection_U": "bounded linearUpwindV",
+        "convection_k_omega": "bounded upwind",
+        "non_orthogonal_correction": 2,
+        "inlet_turbulence_I": "0.5%",
+        "inlet_turbulence_length": "0.05L",
+        "transition": "fully turbulent (no trip)"
+      },
+      "Cd_frontal": 0.14836502889,
+      "Cd_pressure": 0.067171326719,
+      "Cd_viscous": 0.081193702171,
+      "F_N": 139.25,
+      "normalization": {
+        "area_type": "frontal",
+        "area_value_m2": 0.2026829916389991,
+        "area_formula": "pi*D^2/4, D=0.508m"
+      },
+      "dev_vs_exp": 0.593253,
+      "converged": true,
+      "evidence": {
+        "path": "docs/verification-openfoam-suboff/standalone-evidence/l4/audit.json",
+        "sha256": "4bc8eeeb11810e29414162c606ed9e5ae10c1054c3d52f7587e72e0fb45dae26"
+      },
+      "date": "2026-12-15",
+      "notes": "standalone-parity run, 500 steps, y+ range [1271.3558664150426, 5551.196737070582]"
+    },
+    {
+      "solver": "TensorFVM-standalone",
+      "solver_version": "1fd3efc4e538",
+      "case": "aff1-drag",
+      "mesh": {
+        "type": "OpenFOAM-poly",
+        "cells": 253335,
+        "source_path": "docs/verification-openfoam-suboff/standalone-evidence/l6/audit.json"
+      },
+      "config": {
+        "turbulence_model": "SST k-omega",
+        "wall_treatment": "Spalding + blended omega",
+        "convection_U": "bounded linearUpwindV",
+        "convection_k_omega": "bounded upwind",
+        "non_orthogonal_correction": 2,
+        "inlet_turbulence_I": "0.5%",
+        "inlet_turbulence_length": "0.05L",
+        "transition": "fully turbulent (no trip)"
+      },
+      "Cd_frontal": 0.093240585536,
+      "Cd_pressure": 0.014474441589,
+      "Cd_viscous": 0.078766143947,
+      "F_N": 87.512,
+      "normalization": {
+        "area_type": "frontal",
+        "area_value_m2": 0.2026829916389991,
+        "area_formula": "pi*D^2/4, D=0.508m"
+      },
+      "dev_vs_exp": 0.001286,
+      "converged": true,
+      "evidence": {
+        "path": "docs/verification-openfoam-suboff/standalone-evidence/l6/audit.json",
+        "sha256": "078022cd8cf3b503c3fd8acb04aab62fd94dbcfe8e473413b16580e3ebbb7f67"
+      },
+      "date": "2026-12-15",
+      "notes": "standalone-parity run, 800 steps, y+ range [13.441079785299124, 999.3574878326364]"
+    },
+    {
+      "solver": "TensorFVM-standalone",
+      "solver_version": "unknown",
+      "case": "aff1-drag",
+      "mesh": {
+        "type": "O-mesh",
+        "cells": 94208,
+        "source_path": "docs/verification-openfoam-suboff/standalone-evidence/medium/audit.json"
+      },
+      "config": {
+        "turbulence_model": "SST k-omega",
+        "wall_treatment": "Spalding + blended omega",
+        "convection_U": "bounded linearUpwindV",
+        "convection_k_omega": "bounded upwind",
+        "non_orthogonal_correction": 2,
+        "inlet_turbulence_I": "0.5%",
+        "inlet_turbulence_length": "0.05L",
+        "transition": "fully turbulent (no trip)"
+      },
+      "Cd_frontal": 0.092497193923,
+      "Cd_pressure": 0.009090885584,
+      "Cd_viscous": 0.083406308338,
+      "F_N": 86.815,
+      "normalization": {
+        "area_type": "frontal",
+        "area_value_m2": 0.2026829916389991,
+        "area_formula": "pi*D^2/4, D=0.508m"
+      },
+      "dev_vs_exp": -0.006697,
+      "converged": true,
+      "evidence": {
+        "path": "docs/verification-openfoam-suboff/standalone-evidence/medium/audit.json",
+        "sha256": "5bf65491fcbd910260b940da0e140e5545cbb68f663126b0bf4f832cf330e4d0"
+      },
+      "date": "2026-12-15",
+      "notes": "standalone-omesh run, 700 steps, y+ range [4.529326832971919, 61.60680020773959]"
+    }
+  ],
+  "summary": {
+    "total_records": 6,
+    "solvers": [
+      "TensorFVM-standalone"
+    ],
+    "mesh_types": [
+      "O-mesh",
+      "OpenFOAM-poly"
+    ],
+    "all_converged": true,
+    "deviation_range": {
+      "min": -0.013026,
+      "max": 0.593253
+    }
+  },
+  "notes": [
+    "Experimental uncertainty not established; all deviations are numerical values only.",
+    "physical_validation_passed remains false per benchmarks/suboff_aff1_validation.json.",
+    "Cp experimental data (Re_L=1.2e7) is not mixed with this Re_L=13.218M resistance comparison.",
+    "OpenFOAM results are external reference; native TensorFVM validation is separate."
+  ]
+}
