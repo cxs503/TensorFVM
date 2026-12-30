@@ -1,10 +1,8 @@
 from fractions import Fraction
-import importlib
-import os
 import pytest
 import torch
 
-vanleer = importlib.import_module(os.getenv('VANLEER_MODULE', 'tensorfvm.compressible.reconstruct')).vanleer
+from tensorfvm.compressible.reconstruct import vanleer
 
 @pytest.mark.parametrize('dtype', [torch.float32, torch.float64])
 def test_subnormal_partials(dtype):
