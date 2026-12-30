@@ -43,23 +43,68 @@ def minmod(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
     )
 
 
+class _VanLeer(torch.autograd.Function):
+    """Stable harmonic mean and its analytic first derivative."""
+
+    generate_vmap_rule = True
+
+    @staticmethod
+    def forward(a, b):
+        same_sign = ((a > 0) & (b > 0)) | ((a < 0) & (b < 0))
+        safe_a = torch.where(same_sign, a, torch.ones_like(a))
+        safe_b = torch.where(same_sign, b, torch.ones_like(b))
+        a_smaller = safe_a.abs() <= safe_b.abs()
+        small = torch.where(a_smaller, safe_a, safe_b)
+        large = torch.where(a_smaller, safe_b, safe_a)
+        # Scale tiny pairs before rounding the final harmonic mean.
+        info = torch.finfo(large.dtype)
+        scale = torch.where(large.abs() < 2 * info.tiny,
+                            torch.full_like(large, 2 / info.eps),
+                            torch.ones_like(large))
+        small, large = small * scale, large * scale
+        ratio = small / large
+        value = (small + small * ((1.0 - ratio) / (1.0 + ratio))) / scale
+        return torch.where(same_sign, value, torch.zeros_like(value))
+
+    @staticmethod
+    def setup_context(ctx, inputs, output):
+        ctx.save_for_backward(*inputs)
+        ctx.save_for_forward(*inputs)
+
+    @staticmethod
+    def _partials(a, b):
+        same_sign = ((a > 0) & (b > 0)) | ((a < 0) & (b < 0))
+        safe_a = torch.where(same_sign, a, torch.ones_like(a))
+        safe_b = torch.where(same_sign, b, torch.ones_like(b))
+        a_smaller = safe_a.abs() <= safe_b.abs()
+        small = torch.where(a_smaller, safe_a, safe_b)
+        large = torch.where(a_smaller, safe_b, safe_a)
+        ratio = small / large
+        # dH/dsmall = 2/(1+r)^2; dH/dlarge = 2*(r/(1+r))^2.
+        inv = 1 / (1 + ratio)
+        ds, dl = 2 * inv.square(), 2 * (ratio * inv).square()
+        da = torch.where(a_smaller, ds, dl)
+        db = torch.where(a_smaller, dl, ds)
+        return (torch.where(same_sign, da, torch.zeros_like(da)),
+                torch.where(same_sign, db, torch.zeros_like(db)))
+
+    @staticmethod
+    def backward(ctx, grad_output):
+        a, b = ctx.saved_tensors
+        da, db = _VanLeer._partials(a, b)
+        return ((grad_output * da).sum_to_size(a.shape),
+                (grad_output * db).sum_to_size(b.shape))
+
+    @staticmethod
+    def jvp(ctx, a_t, b_t):
+        a, b = ctx.saved_tensors
+        da, db = _VanLeer._partials(a, b)
+        return da * a_t + db * b_t
+
+
 def vanleer(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
-    """van Leer harmonic limiter."""
-    # torch.where masks the output, not the division's backward graph.
-    # Substitute finite, nonzero operands on inactive branches before division.
-    same_sign = ((a > 0) & (b > 0)) | ((a < 0) & (b < 0))
-    safe_a = torch.where(same_sign, a, torch.ones_like(a))
-    safe_b = torch.where(same_sign, b, torch.ones_like(b))
-    # Ratio form avoids overflowing or underflowing the product of slopes.
-    a_smaller = safe_a.abs() <= safe_b.abs()
-    small = torch.where(a_smaller, safe_a, safe_b)
-    large = torch.where(a_smaller, safe_b, safe_a)
-    ratio = small / large
-    return torch.where(
-        same_sign,
-        small + small * ((1.0 - ratio) / (1.0 + ratio)),
-        torch.zeros_like(a),
-    )
+    """van Leer harmonic limiter with finite analytic gradients at tiny slopes."""
+    return _VanLeer.apply(a, b)
 
 
 def _centered_slope(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
