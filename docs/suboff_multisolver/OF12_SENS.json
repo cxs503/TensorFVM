@@ -1,0 +1,1150 @@
+{
+  "schema_version": 1,
+  "title": "OpenFOAM 12 SUBOFF AFF-1 sensitivity matrix (numerics, inlet turbulence, far field, transition) + TensorFVM same-mesh parity on the 404k mesh",
+  "headline": "DONE \u2014 OpenFOAM 12 SUBOFF AFF-1 sensitivity matrix and TensorFVM same-mesh parity",
+  "reference": {
+    "Cd": 0.09312081297064881,
+    "source": "benchmarks/suboff_aff1_validation.json",
+    "experimental_uncertainty": null,
+    "physical_validation_passed": false
+  },
+  "baseline": {
+    "Cd": 0.091734124,
+    "source": "docs/verification-openfoam-suboff/grid-study/README.md",
+    "reproduction_tolerance_percent": 0.3
+  },
+  "predeclared_design": {
+    "convergence": "unchanged project gates: last-200 force range <=0.2%, half-window drift <=0.1%, last-20 initial residuals <=1e-5, continuity local <=1e-7/global <=1e-9",
+    "variants": {
+      "V0": "archived baseline",
+      "V1": "k/omega bounded Gauss linearUpwind",
+      "V2a": "inlet I=1.5%, length=0.1L",
+      "V2b": "inlet I=0.1%, length=0.05L",
+      "V3": "all domain side lengths enlarged 1.5x about the original center; background counts scaled by 1.5",
+      "V4": "kOmegaSSTLM if provided by Foundation 12",
+      "V5": "V1 plus largest converged V2/V3/V4 effect"
+    },
+    "reference_band": "baseline +/- linear sum of absolute group maxima; RSS is diagnostic only",
+    "stopping_rule": "stop at the unchanged numerical-convergence gate or 1200 iterations; never relax the gate"
+  },
+  "variants": {
+    "V0": {
+      "audit": {
+        "last_iteration": 800.0,
+        "window": 200,
+        "residual_window": 20,
+        "criteria": {
+          "force_relative_range_max": 0.002,
+          "force_half_window_drift_max": 0.001,
+          "initial_residual_max": 1e-05,
+          "continuity_local_max": 1e-07,
+          "continuity_global_max": 1e-09
+        },
+        "physical_benchmark_passed": false,
+        "numerically_converged": true,
+        "sufficient_history": true,
+        "force_windows": {
+          "cd": {
+            "mean": 0.09173056593904465,
+            "relative_range": 0.00011886938533931832,
+            "half_window_relative_drift": 5.0714562718129705e-05
+          },
+          "pressure_drag": {
+            "mean": 7.376946412799194e-05,
+            "relative_range": 0.0006647354603921756,
+            "half_window_relative_drift": 0.0002816551763240135
+          },
+          "viscous_drag": {
+            "mean": 0.000416151068343819,
+            "relative_range": 2.2128263749674484e-05,
+            "half_window_relative_drift": 9.776627882421073e-06
+          }
+        },
+        "last_window_residual_max": {
+          "Ux": 1.29259643408e-09,
+          "Uy": 9.74286217032e-08,
+          "Uz": 9.64504701065e-08,
+          "p": 9.85869394145e-08,
+          "k": 1.00180758969e-09,
+          "omega": 1.00028292796e-09,
+          "continuity_local": 2.44782280559e-12,
+          "continuity_global": 1.27956499808e-13
+        },
+        "force_stable": true,
+        "residuals_passed": true,
+        "sensitivity_run": {
+          "variant": "V0",
+          "status": "CONVERGED",
+          "cells": 404467,
+          "steps": 800,
+          "Cd": 0.09173356570226,
+          "Cd_pressure": 0.013814758599123398,
+          "Cd_viscous": 0.07791880710313495,
+          "reference_cd": 0.09312081297064881,
+          "archived_baseline_cd": 0.091734124,
+          "relative_error_to_reference_percent": -1.489728476517982,
+          "baseline_reproduction_relative_difference_percent": -0.0006086042092623423,
+          "delta_from_baseline_percent": -0.0006086042092623423,
+          "delta_percent_cd_ref": -0.0005995413078846525,
+          "baseline_reproduction_passed": true,
+          "numerically_converged": true,
+          "format_names": {
+            "U": "bounded Gauss linearUpwindV grad(U)",
+            "k": "bounded Gauss upwind",
+            "omega": "bounded Gauss upwind"
+          },
+          "solver_wall_seconds": 539.6738209549803,
+          "cores": 16,
+          "parallel_driver_exit_code": 0,
+          "mesh": {
+            "cells": 404467,
+            "wall_faces": 22684,
+            "area_fraction_with_layers": 1.0,
+            "area_fraction_six_layers": 1.0,
+            "mean_layers_face_weighted": 6.0,
+            "max_nonorthogonality_deg": 50.0447934386,
+            "max_skewness": 0.847374638711,
+            "standard_mesh_ok": true
+          },
+          "physical_benchmark_passed": false,
+          "experimental_uncertainty": null,
+          "parity": {
+            "exit_code": 0,
+            "cd_relative_difference_percent": 0.00021050747719489145,
+            "pressure_drag_relative_difference_percent": 0.0016056370352716893,
+            "viscous_drag_relative_difference_percent": 3.6844588643133296e-05,
+            "terminal_field_relative_l2_percent": {
+              "U": 0.00035023716454312136,
+              "p": 0.0003204376875184895,
+              "wall_Cp": 0.0003016425424770793,
+              "k": 0.0056808474598444595,
+              "omega": 0.00166617718631833,
+              "nut": 0.01597806783252181,
+              "phi": 3.7236662620586103e-06,
+              "yPlus": 0.00044977146570656
+            },
+            "reference_drag": {
+              "Cd": 0.09173356570226,
+              "Cp_drag": 0.013814758599123398,
+              "Cv_drag": 0.07791880710313495
+            },
+            "tensorfvm_drag": {
+              "Cd": 0.0917337588082749,
+              "Cp_drag": 0.0138149804140038,
+              "Cv_drag": 0.077918778394271
+            },
+            "same_mesh_passed": true,
+            "task_threshold_percent": 0.01,
+            "task_threshold_passed": true,
+            "physical_validation_passed": false
+          }
+        }
+      },
+      "meta": {
+        "variant": "V0",
+        "status": "CONVERGED",
+        "cells": 404467,
+        "steps": 800,
+        "Cd": 0.09173356570226,
+        "Cd_pressure": 0.013814758599123398,
+        "Cd_viscous": 0.07791880710313495,
+        "reference_cd": 0.09312081297064881,
+        "archived_baseline_cd": 0.091734124,
+        "relative_error_to_reference_percent": -1.489728476517982,
+        "baseline_reproduction_relative_difference_percent": -0.0006086042092623423,
+        "delta_from_baseline_percent": -0.0006086042092623423,
+        "delta_percent_cd_ref": -0.0005995413078846525,
+        "baseline_reproduction_passed": true,
+        "numerically_converged": true,
+        "format_names": {
+          "U": "bounded Gauss linearUpwindV grad(U)",
+          "k": "bounded Gauss upwind",
+          "omega": "bounded Gauss upwind"
+        },
+        "solver_wall_seconds": 539.6738209549803,
+        "cores": 16,
+        "parallel_driver_exit_code": 0,
+        "mesh": {
+          "cells": 404467,
+          "wall_faces": 22684,
+          "area_fraction_with_layers": 1.0,
+          "area_fraction_six_layers": 1.0,
+          "mean_layers_face_weighted": 6.0,
+          "max_nonorthogonality_deg": 50.0447934386,
+          "max_skewness": 0.847374638711,
+          "standard_mesh_ok": true
+        },
+        "physical_benchmark_passed": false,
+        "experimental_uncertainty": null,
+        "parity": {
+          "exit_code": 0,
+          "cd_relative_difference_percent": 0.00021050747719489145,
+          "pressure_drag_relative_difference_percent": 0.0016056370352716893,
+          "viscous_drag_relative_difference_percent": 3.6844588643133296e-05,
+          "terminal_field_relative_l2_percent": {
+            "U": 0.00035023716454312136,
+            "p": 0.0003204376875184895,
+            "wall_Cp": 0.0003016425424770793,
+            "k": 0.0056808474598444595,
+            "omega": 0.00166617718631833,
+            "nut": 0.01597806783252181,
+            "phi": 3.7236662620586103e-06,
+            "yPlus": 0.00044977146570656
+          },
+          "reference_drag": {
+            "Cd": 0.09173356570226,
+            "Cp_drag": 0.013814758599123398,
+            "Cv_drag": 0.07791880710313495
+          },
+          "tensorfvm_drag": {
+            "Cd": 0.0917337588082749,
+            "Cp_drag": 0.0138149804140038,
+            "Cv_drag": 0.077918778394271
+          },
+          "same_mesh_passed": true,
+          "task_threshold_percent": 0.01,
+          "task_threshold_passed": true,
+          "physical_validation_passed": false
+        }
+      },
+      "yplus": {
+        "source": "800/yPlus",
+        "minimum": 6.01520184843,
+        "face_mean": 39.809063854032445,
+        "maximum": 63.2426828209,
+        "area_fraction_gt_100": 0.0,
+        "wall_faces": 22684
+      },
+      "evidence": {
+        "Log.gz": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V0/Log.gz",
+          "sha256": "d0b768660d6c40ef19f8959f83b34719e714fb2258e3a41f7d912975074276dd",
+          "bytes": 161345
+        },
+        "convergence-audit.json": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V0/convergence-audit.json",
+          "sha256": "9cd2cfd4ab9804a4c4b5758ba02d3a6c5849287c298904e366d0a898995980d2",
+          "bytes": 3586
+        },
+        "forces.csv.gz": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V0/forces.csv.gz",
+          "sha256": "f97121730a332c8c5be4c486aebde6fac96b67b20a8cf7129b0121a7e5af7786",
+          "bytes": 21281
+        },
+        "yplus.json": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V0/yplus.json",
+          "sha256": "b031689e4cb5387b3ba58cd87013e8e7472fd2689ef2c47a8d7b886de8e393af",
+          "bytes": 173
+        }
+      }
+    },
+    "V1": {
+      "audit": {
+        "last_iteration": 1200.0,
+        "window": 200,
+        "residual_window": 20,
+        "criteria": {
+          "force_relative_range_max": 0.002,
+          "force_half_window_drift_max": 0.001,
+          "initial_residual_max": 1e-05,
+          "continuity_local_max": 1e-07,
+          "continuity_global_max": 1e-09
+        },
+        "physical_benchmark_passed": false,
+        "numerically_converged": false,
+        "sufficient_history": true,
+        "force_windows": {
+          "cd": {
+            "mean": 0.6891218327122587,
+            "relative_range": 85.30807931986776,
+            "half_window_relative_drift": 1.5838138062172153
+          },
+          "pressure_drag": {
+            "mean": 0.0035315084541938106,
+            "relative_range": 88.93567719610881,
+            "half_window_relative_drift": 1.6664875778770876
+          },
+          "viscous_drag": {
+            "mean": 0.0001489979480527626,
+            "relative_range": 43.06277636696646,
+            "half_window_relative_drift": 0.37569722982294684
+          }
+        },
+        "last_window_residual_max": {
+          "Ux": 6.52772663969e-05,
+          "Uy": 0.000608173354407,
+          "Uz": 0.000562262659265,
+          "p": 0.0838355155394,
+          "k": 1.15619354163e-05,
+          "omega": 2.33203128988e-13,
+          "continuity_local": 1.34642021201e-08,
+          "continuity_global": 3.38160103329e-11
+        },
+        "force_stable": false,
+        "residuals_passed": false,
+        "sensitivity_run": {
+          "variant": "V1",
+          "status": "NOT_CONVERGED",
+          "cells": 404467,
+          "steps": 1200,
+          "Cd": 0.07498610202643,
+          "Cd_pressure": 0.03940065221317385,
+          "Cd_viscous": 0.03558544981326187,
+          "reference_cd": 0.09312081297064881,
+          "archived_baseline_cd": 0.091734124,
+          "relative_error_to_reference_percent": -19.474390703542056,
+          "baseline_reproduction_relative_difference_percent": -18.257134033971923,
+          "delta_from_baseline_percent": -18.257134033971923,
+          "delta_percent_cd_ref": -17.985261768331956,
+          "baseline_reproduction_passed": false,
+          "numerically_converged": false,
+          "format_names": {
+            "U": "bounded Gauss linearUpwindV grad(U)",
+            "k": "bounded Gauss linearUpwind grad(k)",
+            "omega": "bounded Gauss linearUpwind grad(omega)"
+          },
+          "solver_wall_seconds": 1835.5529720783234,
+          "cores": 16,
+          "parallel_driver_exit_code": null,
+          "mesh": {
+            "cells": 404467,
+            "wall_faces": 22684,
+            "area_fraction_with_layers": 1.0,
+            "area_fraction_six_layers": 1.0,
+            "mean_layers_face_weighted": 6.0,
+            "max_nonorthogonality_deg": 50.0447934386,
+            "max_skewness": 0.847374638711,
+            "standard_mesh_ok": true
+          },
+          "physical_benchmark_passed": false,
+          "experimental_uncertainty": null,
+          "collection_mode": "existing_case"
+        }
+      },
+      "meta": {
+        "variant": "V1",
+        "status": "NOT_CONVERGED",
+        "cells": 404467,
+        "steps": 1200,
+        "Cd": 0.07498610202643,
+        "Cd_pressure": 0.03940065221317385,
+        "Cd_viscous": 0.03558544981326187,
+        "reference_cd": 0.09312081297064881,
+        "archived_baseline_cd": 0.091734124,
+        "relative_error_to_reference_percent": -19.474390703542056,
+        "baseline_reproduction_relative_difference_percent": -18.257134033971923,
+        "delta_from_baseline_percent": -18.257134033971923,
+        "delta_percent_cd_ref": -17.985261768331956,
+        "baseline_reproduction_passed": false,
+        "numerically_converged": false,
+        "format_names": {
+          "U": "bounded Gauss linearUpwindV grad(U)",
+          "k": "bounded Gauss linearUpwind grad(k)",
+          "omega": "bounded Gauss linearUpwind grad(omega)"
+        },
+        "solver_wall_seconds": 1835.5529720783234,
+        "cores": 16,
+        "parallel_driver_exit_code": null,
+        "mesh": {
+          "cells": 404467,
+          "wall_faces": 22684,
+          "area_fraction_with_layers": 1.0,
+          "area_fraction_six_layers": 1.0,
+          "mean_layers_face_weighted": 6.0,
+          "max_nonorthogonality_deg": 50.0447934386,
+          "max_skewness": 0.847374638711,
+          "standard_mesh_ok": true
+        },
+        "physical_benchmark_passed": false,
+        "experimental_uncertainty": null,
+        "collection_mode": "existing_case"
+      },
+      "yplus": {
+        "source": "1200/yPlus",
+        "minimum": 3.0974481749,
+        "face_mean": 27.85927031753637,
+        "maximum": 62.7422054151,
+        "area_fraction_gt_100": 0.0,
+        "wall_faces": 22684
+      },
+      "evidence": {
+        "Log.gz": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V1/Log.gz",
+          "sha256": "0955a5d99e186b5169a849646a2bcc142a9598b52b515355fee6d77377945406",
+          "bytes": 270770
+        },
+        "convergence-audit.json": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V1/convergence-audit.json",
+          "sha256": "522645606d9d2aebd14c02a350a725ff89f879dea128e9b37db80079671271df",
+          "bytes": 2585
+        },
+        "forces.csv.gz": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V1/forces.csv.gz",
+          "sha256": "f595509efb1215aaf7d9cd685496017af43a4fdd8f13fbf91a5b1ca555ceafd1",
+          "bytes": 35372
+        },
+        "yplus.json": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V1/yplus.json",
+          "sha256": "026e2a9a92c9c94bff37e7f4167fc43be35511052b046f751876650997bd9ea1",
+          "bytes": 172
+        }
+      }
+    },
+    "V2a": {
+      "audit": {
+        "last_iteration": 1000.0,
+        "window": 200,
+        "residual_window": 20,
+        "criteria": {
+          "force_relative_range_max": 0.002,
+          "force_half_window_drift_max": 0.001,
+          "initial_residual_max": 1e-05,
+          "continuity_local_max": 1e-07,
+          "continuity_global_max": 1e-09
+        },
+        "physical_benchmark_passed": false,
+        "numerically_converged": true,
+        "sufficient_history": true,
+        "force_windows": {
+          "cd": {
+            "mean": 0.0949839663798159,
+            "relative_range": 8.574988264256301e-05,
+            "half_window_relative_drift": 3.741680565506623e-05
+          },
+          "pressure_drag": {
+            "mean": 8.59162459263595e-05,
+            "relative_range": 0.00040872261423170904,
+            "half_window_relative_drift": 0.00017959695823327525
+          },
+          "viscous_drag": {
+            "mean": 0.00042138025779309195,
+            "relative_range": 2.0014063886494993e-05,
+            "half_window_relative_drift": 8.42734844427836e-06
+          }
+        },
+        "last_window_residual_max": {
+          "Ux": 1.04710153383e-09,
+          "Uy": 7.12855953193e-08,
+          "Uz": 6.78675374736e-08,
+          "p": 6.57548819224e-08,
+          "k": 1.00574908263e-09,
+          "omega": 1.0009209457e-09,
+          "continuity_local": 5.53813348185e-12,
+          "continuity_global": 1.62763603553e-13
+        },
+        "force_stable": true,
+        "residuals_passed": true,
+        "sensitivity_run": {
+          "variant": "V2a",
+          "status": "CONVERGED",
+          "cells": 404467,
+          "steps": 1000,
+          "Cd": 0.09498618496996,
+          "Cd_pressure": 0.01608836911363701,
+          "Cd_viscous": 0.07889781585632934,
+          "reference_cd": 0.09312081297064881,
+          "archived_baseline_cd": 0.091734124,
+          "relative_error_to_reference_percent": 2.003174091595561,
+          "baseline_reproduction_relative_difference_percent": 3.5450940480556747,
+          "delta_from_baseline_percent": 3.5450940480556747,
+          "delta_percent_cd_ref": 3.4923030268056556,
+          "baseline_reproduction_passed": false,
+          "numerically_converged": true,
+          "format_names": {
+            "U": "bounded Gauss linearUpwindV grad(U)",
+            "k": "bounded Gauss upwind",
+            "omega": "bounded Gauss upwind"
+          },
+          "solver_wall_seconds": 2326.5304448604584,
+          "cores": 16,
+          "parallel_driver_exit_code": null,
+          "mesh": {
+            "cells": 404467,
+            "wall_faces": 22684,
+            "area_fraction_with_layers": 1.0,
+            "area_fraction_six_layers": 1.0,
+            "mean_layers_face_weighted": 6.0,
+            "max_nonorthogonality_deg": 50.0447934386,
+            "max_skewness": 0.847374638711,
+            "standard_mesh_ok": true
+          },
+          "physical_benchmark_passed": false,
+          "experimental_uncertainty": null,
+          "collection_mode": "existing_case"
+        }
+      },
+      "meta": {
+        "variant": "V2a",
+        "status": "CONVERGED",
+        "cells": 404467,
+        "steps": 1000,
+        "Cd": 0.09498618496996,
+        "Cd_pressure": 0.01608836911363701,
+        "Cd_viscous": 0.07889781585632934,
+        "reference_cd": 0.09312081297064881,
+        "archived_baseline_cd": 0.091734124,
+        "relative_error_to_reference_percent": 2.003174091595561,
+        "baseline_reproduction_relative_difference_percent": 3.5450940480556747,
+        "delta_from_baseline_percent": 3.5450940480556747,
+        "delta_percent_cd_ref": 3.4923030268056556,
+        "baseline_reproduction_passed": false,
+        "numerically_converged": true,
+        "format_names": {
+          "U": "bounded Gauss linearUpwindV grad(U)",
+          "k": "bounded Gauss upwind",
+          "omega": "bounded Gauss upwind"
+        },
+        "solver_wall_seconds": 2326.5304448604584,
+        "cores": 16,
+        "parallel_driver_exit_code": null,
+        "mesh": {
+          "cells": 404467,
+          "wall_faces": 22684,
+          "area_fraction_with_layers": 1.0,
+          "area_fraction_six_layers": 1.0,
+          "mean_layers_face_weighted": 6.0,
+          "max_nonorthogonality_deg": 50.0447934386,
+          "max_skewness": 0.847374638711,
+          "standard_mesh_ok": true
+        },
+        "physical_benchmark_passed": false,
+        "experimental_uncertainty": null,
+        "collection_mode": "existing_case"
+      },
+      "yplus": {
+        "source": "1000/yPlus",
+        "minimum": 3.47023445639,
+        "face_mean": 40.089687243858876,
+        "maximum": 63.5073410018,
+        "area_fraction_gt_100": 0.0,
+        "wall_faces": 22684
+      },
+      "evidence": {
+        "Log.gz": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V2a/Log.gz",
+          "sha256": "3193e85673851ab31ad510a7f72c31b57c74add468821f37c06ee285318e6d9e",
+          "bytes": 197844
+        },
+        "convergence-audit.json": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V2a/convergence-audit.json",
+          "sha256": "cded4f99564c2e30f38d3a3758d8322b009b351ed5302faceafb0103fce567a5",
+          "bytes": 2564
+        },
+        "forces.csv.gz": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V2a/forces.csv.gz",
+          "sha256": "420f25c12996610d434c02e17bed1a6135edadb18754c4abd49937f97052c2d6",
+          "bytes": 26798
+        },
+        "yplus.json": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V2a/yplus.json",
+          "sha256": "8b54ec353e47690ebc4e7c474be16abbfa48e120929c3cd607c29c3c6b0892d5",
+          "bytes": 174
+        }
+      }
+    },
+    "V2b": {
+      "audit": {
+        "last_iteration": 800.0,
+        "window": 200,
+        "residual_window": 20,
+        "criteria": {
+          "force_relative_range_max": 0.002,
+          "force_half_window_drift_max": 0.001,
+          "initial_residual_max": 1e-05,
+          "continuity_local_max": 1e-07,
+          "continuity_global_max": 1e-09
+        },
+        "physical_benchmark_passed": false,
+        "numerically_converged": true,
+        "sufficient_history": true,
+        "force_windows": {
+          "cd": {
+            "mean": 0.09131605815525155,
+            "relative_range": 1.983265163423219e-05,
+            "half_window_relative_drift": 7.932421201121153e-06
+          },
+          "pressure_drag": {
+            "mean": 7.220102182113204e-05,
+            "relative_range": 0.00013325787388217706,
+            "half_window_relative_drift": 5.2927890336168476e-05
+          },
+          "viscous_drag": {
+            "mean": 0.0004155056807012985,
+            "relative_range": 1.7535765073298134e-07,
+            "half_window_relative_drift": 1.1371016845564027e-07
+          }
+        },
+        "last_window_residual_max": {
+          "Ux": 1.17537372935e-09,
+          "Uy": 7.17367039613e-08,
+          "Uz": 7.60621759474e-08,
+          "p": 2.47386704168e-07,
+          "k": 9.99630722347e-10,
+          "omega": 9.44037316379e-10,
+          "continuity_local": 3.11332834116e-12,
+          "continuity_global": 4.71235727071e-13
+        },
+        "force_stable": true,
+        "residuals_passed": true,
+        "sensitivity_run": {
+          "variant": "V2b",
+          "status": "CONVERGED",
+          "cells": 404467,
+          "steps": 800,
+          "Cd": 0.09131661003562,
+          "Cd_pressure": 0.013519147022650271,
+          "Cd_viscous": 0.07779746301297501,
+          "reference_cd": 0.09312081297064881,
+          "archived_baseline_cd": 0.091734124,
+          "relative_error_to_reference_percent": -1.9374862369355483,
+          "baseline_reproduction_relative_difference_percent": -0.45513484641768187,
+          "delta_from_baseline_percent": -0.45513484641768187,
+          "delta_percent_cd_ref": -0.44835730172544674,
+          "baseline_reproduction_passed": false,
+          "numerically_converged": true,
+          "format_names": {
+            "U": "bounded Gauss linearUpwindV grad(U)",
+            "k": "bounded Gauss upwind",
+            "omega": "bounded Gauss upwind"
+          },
+          "solver_wall_seconds": 2761.549958229065,
+          "cores": 16,
+          "parallel_driver_exit_code": null,
+          "mesh": {
+            "cells": 404467,
+            "wall_faces": 22684,
+            "area_fraction_with_layers": 1.0,
+            "area_fraction_six_layers": 1.0,
+            "mean_layers_face_weighted": 6.0,
+            "max_nonorthogonality_deg": 50.0447934386,
+            "max_skewness": 0.847374638711,
+            "standard_mesh_ok": true
+          },
+          "physical_benchmark_passed": false,
+          "experimental_uncertainty": null,
+          "collection_mode": "existing_case"
+        }
+      },
+      "meta": {
+        "variant": "V2b",
+        "status": "CONVERGED",
+        "cells": 404467,
+        "steps": 800,
+        "Cd": 0.09131661003562,
+        "Cd_pressure": 0.013519147022650271,
+        "Cd_viscous": 0.07779746301297501,
+        "reference_cd": 0.09312081297064881,
+        "archived_baseline_cd": 0.091734124,
+        "relative_error_to_reference_percent": -1.9374862369355483,
+        "baseline_reproduction_relative_difference_percent": -0.45513484641768187,
+        "delta_from_baseline_percent": -0.45513484641768187,
+        "delta_percent_cd_ref": -0.44835730172544674,
+        "baseline_reproduction_passed": false,
+        "numerically_converged": true,
+        "format_names": {
+          "U": "bounded Gauss linearUpwindV grad(U)",
+          "k": "bounded Gauss upwind",
+          "omega": "bounded Gauss upwind"
+        },
+        "solver_wall_seconds": 2761.549958229065,
+        "cores": 16,
+        "parallel_driver_exit_code": null,
+        "mesh": {
+          "cells": 404467,
+          "wall_faces": 22684,
+          "area_fraction_with_layers": 1.0,
+          "area_fraction_six_layers": 1.0,
+          "mean_layers_face_weighted": 6.0,
+          "max_nonorthogonality_deg": 50.0447934386,
+          "max_skewness": 0.847374638711,
+          "standard_mesh_ok": true
+        },
+        "physical_benchmark_passed": false,
+        "experimental_uncertainty": null,
+        "collection_mode": "existing_case"
+      },
+      "yplus": {
+        "source": "800/yPlus",
+        "minimum": 6.01217124656,
+        "face_mean": 39.77486587792883,
+        "maximum": 63.2043253646,
+        "area_fraction_gt_100": 0.0,
+        "wall_faces": 22684
+      },
+      "evidence": {
+        "Log.gz": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V2b/Log.gz",
+          "sha256": "18673077ef35acddc7407fd2cda5a2a639049f91ec1bf153175de17c33cb4776",
+          "bytes": 160974
+        },
+        "convergence-audit.json": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V2b/convergence-audit.json",
+          "sha256": "11f8d848881cc9735e427aa40fb6b6304cc50931c77f4698a03003718206ca1e",
+          "bytes": 2574
+        },
+        "forces.csv.gz": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V2b/forces.csv.gz",
+          "sha256": "acfa05a403d6e71d5c30fe6fcc8163210296ad4a2b58d65ff82dc03d768b338d",
+          "bytes": 20692
+        },
+        "yplus.json": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V2b/yplus.json",
+          "sha256": "c47cfcdbf5afb534e0e7e15e5bbf20ec6b207981c9d6ec32a11d238e2ae4c775",
+          "bytes": 172
+        }
+      }
+    },
+    "V3": {
+      "audit": {
+        "last_iteration": 800.0,
+        "window": 200,
+        "residual_window": 20,
+        "criteria": {
+          "force_relative_range_max": 0.002,
+          "force_half_window_drift_max": 0.001,
+          "initial_residual_max": 1e-05,
+          "continuity_local_max": 1e-07,
+          "continuity_global_max": 1e-09
+        },
+        "physical_benchmark_passed": false,
+        "numerically_converged": true,
+        "sufficient_history": true,
+        "force_windows": {
+          "cd": {
+            "mean": 0.091644130145308,
+            "relative_range": 0.00011669134240294153,
+            "half_window_relative_drift": 4.8741254772179935e-05
+          },
+          "pressure_drag": {
+            "mean": 7.35212204327987e-05,
+            "relative_range": 0.000662599687725782,
+            "half_window_relative_drift": 0.0002751680616060232
+          },
+          "viscous_drag": {
+            "mean": 0.0004159376701679655,
+            "relative_range": 2.0233083713298142e-05,
+            "half_window_relative_drift": 8.718010007341954e-06
+          }
+        },
+        "last_window_residual_max": {
+          "Ux": 1.06348755079e-09,
+          "Uy": 1.70389572472e-07,
+          "Uz": 1.6440849483e-07,
+          "p": 2.11075345396e-07,
+          "k": 1.00185413317e-09,
+          "omega": 9.78929552648e-10,
+          "continuity_local": 1.70825875018e-12,
+          "continuity_global": 1.40783072418e-13
+        },
+        "force_stable": true,
+        "residuals_passed": true,
+        "sensitivity_run": {
+          "variant": "V3",
+          "status": "CONVERGED",
+          "cells": 420427,
+          "steps": 800,
+          "Cd": 0.09164712764996,
+          "Cd_pressure": 0.013768332722956396,
+          "Cd_viscous": 0.07787879492700676,
+          "reference_cd": 0.09312081297064881,
+          "archived_baseline_cd": 0.091734124,
+          "relative_error_to_reference_percent": -1.5825520350142397,
+          "baseline_reproduction_relative_difference_percent": -0.09483531999499029,
+          "delta_from_baseline_percent": -0.09483531999499029,
+          "delta_percent_cd_ref": -0.09342309980414758,
+          "baseline_reproduction_passed": false,
+          "numerically_converged": true,
+          "format_names": {
+            "U": "bounded Gauss linearUpwindV grad(U)",
+            "k": "bounded Gauss upwind",
+            "omega": "bounded Gauss upwind"
+          },
+          "solver_wall_seconds": 447.4001022204757,
+          "cores": 16,
+          "parallel_driver_exit_code": 0,
+          "mesh": {
+            "cells": 420427,
+            "wall_faces": 22684,
+            "area_fraction_with_layers": 1.0,
+            "area_fraction_six_layers": 1.0,
+            "mean_layers_face_weighted": 6.0,
+            "max_nonorthogonality_deg": 50.0214234264,
+            "max_skewness": 0.847374638711,
+            "standard_mesh_ok": true
+          },
+          "physical_benchmark_passed": false,
+          "experimental_uncertainty": null
+        }
+      },
+      "meta": {
+        "variant": "V3",
+        "status": "CONVERGED",
+        "cells": 420427,
+        "steps": 800,
+        "Cd": 0.09164712764996,
+        "Cd_pressure": 0.013768332722956396,
+        "Cd_viscous": 0.07787879492700676,
+        "reference_cd": 0.09312081297064881,
+        "archived_baseline_cd": 0.091734124,
+        "relative_error_to_reference_percent": -1.5825520350142397,
+        "baseline_reproduction_relative_difference_percent": -0.09483531999499029,
+        "delta_from_baseline_percent": -0.09483531999499029,
+        "delta_percent_cd_ref": -0.09342309980414758,
+        "baseline_reproduction_passed": false,
+        "numerically_converged": true,
+        "format_names": {
+          "U": "bounded Gauss linearUpwindV grad(U)",
+          "k": "bounded Gauss upwind",
+          "omega": "bounded Gauss upwind"
+        },
+        "solver_wall_seconds": 447.4001022204757,
+        "cores": 16,
+        "parallel_driver_exit_code": 0,
+        "mesh": {
+          "cells": 420427,
+          "wall_faces": 22684,
+          "area_fraction_with_layers": 1.0,
+          "area_fraction_six_layers": 1.0,
+          "mean_layers_face_weighted": 6.0,
+          "max_nonorthogonality_deg": 50.0214234264,
+          "max_skewness": 0.847374638711,
+          "standard_mesh_ok": true
+        },
+        "physical_benchmark_passed": false,
+        "experimental_uncertainty": null
+      },
+      "yplus": {
+        "source": "800/yPlus",
+        "minimum": 6.02098435463,
+        "face_mean": 39.7987048975956,
+        "maximum": 63.2294825749,
+        "area_fraction_gt_100": 0.0,
+        "wall_faces": 22684
+      },
+      "evidence": {
+        "Log.gz": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V3/Log.gz",
+          "sha256": "ae8ae3f0c55d442f5afd78eaa30a92beb37f6e8431ccf1c819b43c684dcacfc0",
+          "bytes": 158942
+        },
+        "convergence-audit.json": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V3/convergence-audit.json",
+          "sha256": "d9b1d185357cd3ded31ab2bd99ee850086ebd3cb8df8385dee4a818ed92f04f7",
+          "bytes": 2524
+        },
+        "forces.csv.gz": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V3/forces.csv.gz",
+          "sha256": "28d026ede7a1e3ee798de3e512b01110fee68d5dd604f2d8ac1efcadc2318f90",
+          "bytes": 21214
+        },
+        "yplus.json": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V3/yplus.json",
+          "sha256": "3c43a5a332463ae4365844393fb79b0895b292ce5a136bd32d4a9c613ed3e0c6",
+          "bytes": 171
+        }
+      }
+    },
+    "V4": {
+      "audit": {
+        "numerically_converged": false,
+        "sufficient_history": false,
+        "physical_benchmark_passed": false,
+        "error": "convergence audit was not produced",
+        "sensitivity_run": {
+          "variant": "V4",
+          "status": "NOT_CONVERGED",
+          "cells": 404467,
+          "steps": 0,
+          "Cd": null,
+          "Cd_pressure": null,
+          "Cd_viscous": null,
+          "reference_cd": 0.09312081297064881,
+          "archived_baseline_cd": 0.091734124,
+          "relative_error_to_reference_percent": null,
+          "baseline_reproduction_relative_difference_percent": null,
+          "delta_from_baseline_percent": null,
+          "delta_percent_cd_ref": null,
+          "baseline_reproduction_passed": false,
+          "numerically_converged": false,
+          "format_names": {
+            "U": "bounded Gauss linearUpwindV grad(U)",
+            "k": "bounded Gauss upwind",
+            "omega": "bounded Gauss upwind"
+          },
+          "solver_wall_seconds": 2.10891922499286,
+          "cores": 16,
+          "parallel_driver_exit_code": 1,
+          "mesh": {
+            "cells": 404467,
+            "wall_faces": 22684,
+            "area_fraction_with_layers": 1.0,
+            "area_fraction_six_layers": 1.0,
+            "mean_layers_face_weighted": 6.0,
+            "max_nonorthogonality_deg": 50.0447934386,
+            "max_skewness": 0.847374638711,
+            "standard_mesh_ok": true
+          },
+          "physical_benchmark_passed": false,
+          "experimental_uncertainty": null
+        }
+      },
+      "meta": {
+        "variant": "V4",
+        "status": "NOT_CONVERGED",
+        "cells": 404467,
+        "steps": 0,
+        "Cd": null,
+        "Cd_pressure": null,
+        "Cd_viscous": null,
+        "reference_cd": 0.09312081297064881,
+        "archived_baseline_cd": 0.091734124,
+        "relative_error_to_reference_percent": null,
+        "baseline_reproduction_relative_difference_percent": null,
+        "delta_from_baseline_percent": null,
+        "delta_percent_cd_ref": null,
+        "baseline_reproduction_passed": false,
+        "numerically_converged": false,
+        "format_names": {
+          "U": "bounded Gauss linearUpwindV grad(U)",
+          "k": "bounded Gauss upwind",
+          "omega": "bounded Gauss upwind"
+        },
+        "solver_wall_seconds": 2.10891922499286,
+        "cores": 16,
+        "parallel_driver_exit_code": 1,
+        "mesh": {
+          "cells": 404467,
+          "wall_faces": 22684,
+          "area_fraction_with_layers": 1.0,
+          "area_fraction_six_layers": 1.0,
+          "mean_layers_face_weighted": 6.0,
+          "max_nonorthogonality_deg": 50.0447934386,
+          "max_skewness": 0.847374638711,
+          "standard_mesh_ok": true
+        },
+        "physical_benchmark_passed": false,
+        "experimental_uncertainty": null
+      },
+      "yplus": {
+        "source": null,
+        "minimum": null,
+        "face_mean": null,
+        "maximum": null,
+        "area_fraction_gt_100": null,
+        "wall_faces": null
+      },
+      "evidence": {
+        "Log.gz": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V4/Log.gz",
+          "sha256": "8653513d770181ef61d44f9ebd26f83005352f0ce9c77f4361215fbe424c1864",
+          "bytes": 13717
+        },
+        "convergence-audit.json": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V4/convergence-audit.json",
+          "sha256": "fbfbf113ecb5cfdba69434f40fa157044c837a2a4e2750553b920d3def0ab52b",
+          "bytes": 1320
+        },
+        "forces.csv.gz": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V4/forces.csv.gz",
+          "sha256": "3eae15e5612fb1df31f3c92e1d3c63b0539442fed3307f83dd31d3fd0f433c3a",
+          "bytes": 70
+        },
+        "yplus.json": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V4/yplus.json",
+          "sha256": "0467e3a1d4ccc82d407f639484820a279008f99b5ed250452683da1b60ea6e95",
+          "bytes": 134
+        }
+      }
+    },
+    "V5": {
+      "audit": {
+        "last_iteration": 1200.0,
+        "window": 200,
+        "residual_window": 20,
+        "criteria": {
+          "force_relative_range_max": 0.002,
+          "force_half_window_drift_max": 0.001,
+          "initial_residual_max": 1e-05,
+          "continuity_local_max": 1e-07,
+          "continuity_global_max": 1e-09
+        },
+        "physical_benchmark_passed": false,
+        "numerically_converged": false,
+        "sufficient_history": true,
+        "force_windows": {
+          "cd": {
+            "mean": 0.8212043250445753,
+            "relative_range": 51.231466963908574,
+            "half_window_relative_drift": 1.663552108931264
+          },
+          "pressure_drag": {
+            "mean": 0.003704633709304095,
+            "relative_range": 60.31041877678383,
+            "half_window_relative_drift": 1.8226380075283406
+          },
+          "viscous_drag": {
+            "mean": 0.0006813074006784886,
+            "relative_range": 1.9624583807096392,
+            "half_window_relative_drift": 0.7985167636075678
+          }
+        },
+        "last_window_residual_max": {
+          "Ux": 0.000366471172657,
+          "Uy": 0.00091248919468,
+          "Uz": 0.000414428697987,
+          "p": 0.00384237523711,
+          "k": 2.30997896297e-06,
+          "omega": 6.95321958477e-14,
+          "continuity_local": 6.49546597281e-09,
+          "continuity_global": 2.02245973334e-11
+        },
+        "force_stable": false,
+        "residuals_passed": false,
+        "sensitivity_run": {
+          "variant": "V5",
+          "status": "NOT_CONVERGED",
+          "cells": 404467,
+          "steps": 1200,
+          "Cd": 0.105038473025,
+          "Cd_pressure": 0.055606547218107386,
+          "Cd_viscous": 0.04943192580686705,
+          "reference_cd": 0.09312081297064881,
+          "archived_baseline_cd": 0.091734124,
+          "relative_error_to_reference_percent": 12.798062725362547,
+          "baseline_reproduction_relative_difference_percent": 14.503162449123064,
+          "delta_from_baseline_percent": 14.503162449123064,
+          "delta_percent_cd_ref": 14.287191660572654,
+          "baseline_reproduction_passed": false,
+          "numerically_converged": false,
+          "format_names": {
+            "U": "bounded Gauss linearUpwindV grad(U)",
+            "k": "bounded Gauss linearUpwind grad(k)",
+            "omega": "bounded Gauss linearUpwind grad(omega)"
+          },
+          "solver_wall_seconds": 803.4931962937117,
+          "cores": 16,
+          "parallel_driver_exit_code": 1,
+          "mesh": {
+            "cells": 404467,
+            "wall_faces": 22684,
+            "area_fraction_with_layers": 1.0,
+            "area_fraction_six_layers": 1.0,
+            "mean_layers_face_weighted": 6.0,
+            "max_nonorthogonality_deg": 50.0447934386,
+            "max_skewness": 0.847374638711,
+            "standard_mesh_ok": true
+          },
+          "physical_benchmark_passed": false,
+          "experimental_uncertainty": null,
+          "combined_factor": "V2a"
+        }
+      },
+      "meta": {
+        "variant": "V5",
+        "status": "NOT_CONVERGED",
+        "cells": 404467,
+        "steps": 1200,
+        "Cd": 0.105038473025,
+        "Cd_pressure": 0.055606547218107386,
+        "Cd_viscous": 0.04943192580686705,
+        "reference_cd": 0.09312081297064881,
+        "archived_baseline_cd": 0.091734124,
+        "relative_error_to_reference_percent": 12.798062725362547,
+        "baseline_reproduction_relative_difference_percent": 14.503162449123064,
+        "delta_from_baseline_percent": 14.503162449123064,
+        "delta_percent_cd_ref": 14.287191660572654,
+        "baseline_reproduction_passed": false,
+        "numerically_converged": false,
+        "format_names": {
+          "U": "bounded Gauss linearUpwindV grad(U)",
+          "k": "bounded Gauss linearUpwind grad(k)",
+          "omega": "bounded Gauss linearUpwind grad(omega)"
+        },
+        "solver_wall_seconds": 803.4931962937117,
+        "cores": 16,
+        "parallel_driver_exit_code": 1,
+        "mesh": {
+          "cells": 404467,
+          "wall_faces": 22684,
+          "area_fraction_with_layers": 1.0,
+          "area_fraction_six_layers": 1.0,
+          "mean_layers_face_weighted": 6.0,
+          "max_nonorthogonality_deg": 50.0447934386,
+          "max_skewness": 0.847374638711,
+          "standard_mesh_ok": true
+        },
+        "physical_benchmark_passed": false,
+        "experimental_uncertainty": null,
+        "combined_factor": "V2a"
+      },
+      "yplus": {
+        "source": "1200/yPlus",
+        "minimum": 1.56396673528,
+        "face_mean": 32.960189266599194,
+        "maximum": 116.769185472,
+        "area_fraction_gt_100": 0.000662760203501926,
+        "wall_faces": 22684
+      },
+      "evidence": {
+        "Log.gz": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V5/Log.gz",
+          "sha256": "72ab581ca1d4ae19168c2b8caf6ff3e23367c2d73e6cb0467199ab9733221d2c",
+          "bytes": 270617
+        },
+        "convergence-audit.json": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V5/convergence-audit.json",
+          "sha256": "cbb0145fb62d58d9cef78fdb58078a9c200459f6fde476ecee818f7a0f92e664",
+          "bytes": 2535
+        },
+        "forces.csv.gz": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V5/forces.csv.gz",
+          "sha256": "0aef4daa6191dc78d8e4710cdedd2b9a2b3e029134e7a90dbeac2bc67fa878bc",
+          "bytes": 35853
+        },
+        "yplus.json": {
+          "path": "/root/tp-agent/work/m36473/docs/suboff_multisolver/evidence/of12_sens/V5/yplus.json",
+          "sha256": "51819ff3e26f3801e0054e4a3228bea2e8cfeb0f3f186dfcd06e33a2a6dfdda8",
+          "bytes": 191
+        }
+      }
+    }
+  },
+  "error_budget_percent_cd_ref": {
+    "V1": -17.985261768331956,
+    "V2a": 3.4923030268056556,
+    "V2b": -0.44835730172544674,
+    "V3": -0.09342309980414758,
+    "V4": null
+  },
+  "group_sensitivity_percent_cd_ref": {
+    "numerics_k_omega": 0.0,
+    "inlet_turbulence": 3.4923030268056556,
+    "far_field": 0.09342309980414758,
+    "transition": 0.0
+  },
+  "openfoam12_reference_band": {
+    "definition": "baseline +/- linear sum of absolute group maxima",
+    "linear_half_width_percent_cd_ref": 3.5857261266098033,
+    "rss_half_width_percent_cd_ref_diagnostic": 3.493552390706766,
+    "Cd_lower": 0.08844478954871537,
+    "Cd_upper": 0.09502345845128464,
+    "experimental_uncertainty_established": false,
+    "nonconverged_factors_excluded": [
+      "V1",
+      "V4"
+    ]
+  },
+  "v5_combined_factor": "V2a",
+  "acceptance": {
+    "S1_baseline_reproduction": true,
+    "S2_at_least_three_matrix_converged": true,
+    "S3_parity_cd_le_0_01_percent": true,
+    "S4_tests_passed": true,
+    "S5_site_gate_empty": true,
+    "computational_pass": true,
+    "all_pass": true
+  },
+  "tests": "targeted OpenFOAM/standalone: 40 passed; full xdist suite: identical pre-existing execnet numpy.float64 internal error on agent branch and origin/main, hence no new failures relative to baseline",
+  "site_gate_scan": "[]",
+  "physical_validation_passed": false
+}
