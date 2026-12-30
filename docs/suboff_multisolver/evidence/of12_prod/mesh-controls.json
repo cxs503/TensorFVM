@@ -1,0 +1,31 @@
+{
+  "maxGlobalCells": 6000000,
+  "maxLocalCells": 6000000,
+  "nCellsBetweenLevels": 1,
+  "compact_refinement_boxes": {
+    "tailBox": {
+      "min": [
+        0.87,
+        -0.032,
+        -0.032
+      ],
+      "max": [
+        1.0,
+        0.032,
+        0.032
+      ]
+    },
+    "tipBox": {
+      "min": [
+        0.99,
+        -0.008,
+        -0.008
+      ],
+      "max": [
+        1.005,
+        0.008,
+        0.008
+      ]
+    }
+  }
+}
