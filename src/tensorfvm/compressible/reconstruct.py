@@ -37,7 +37,7 @@ __all__ = ["minmod", "vanleer", "mc", "superbee", "none", "LIMITERS", "limited_s
 def minmod(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
     """Minmod limiter: most diffusive of the TVD family, most robust."""
     return torch.where(
-        a * b > 0.0,
+        ((a > 0) & (b > 0)) | ((a < 0) & (b < 0)),
         torch.where(a.abs() < b.abs(), a, b),
         torch.zeros_like(a),
     )
@@ -62,9 +62,15 @@ def vanleer(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
     )
 
 
+def _centered_slope(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
+    """Average finite slopes without overflowing the sum or losing tiny halves."""
+    total = a + b
+    return torch.where(torch.isinf(total), 0.5 * a + 0.5 * b, 0.5 * total)
+
+
 def mc(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
     """Monotonized-central limiter: sharpest of the three, still TVD."""
-    centered = 0.5 * (a + b)
+    centered = _centered_slope(a, b)
     lim = torch.minimum(2.0 * a.abs(), 2.0 * b.abs())
     lim = torch.minimum(lim, centered.abs())
     same_sign = ((a > 0) & (b > 0)) | ((a < 0) & (b < 0))
@@ -91,7 +97,7 @@ def none(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
     order-of-accuracy study needs in order to separate a limiter's accuracy loss
     from a truncation error in the flux or the time integrator.
     """
-    return 0.5 * (a + b)
+    return _centered_slope(a, b)
 
 
 LIMITERS = {
