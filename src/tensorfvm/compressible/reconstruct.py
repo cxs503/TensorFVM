@@ -45,9 +45,14 @@ def minmod(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
 
 def vanleer(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
     """van Leer harmonic limiter."""
+    # torch.where masks the output, not the division's backward graph.
+    # Substitute finite, nonzero operands on inactive branches before division.
+    same_sign = ((a > 0) & (b > 0)) | ((a < 0) & (b < 0))
+    safe_a = torch.where(same_sign, a, torch.ones_like(a))
+    safe_b = torch.where(same_sign, b, torch.ones_like(b))
     return torch.where(
-        a * b > 0.0,
-        2.0 * a * b / (a + b),
+        same_sign,
+        2.0 * safe_a * safe_b / (safe_a + safe_b),
         torch.zeros_like(a),
     )
 
