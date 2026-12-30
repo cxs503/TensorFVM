@@ -1,0 +1,442 @@
+{
+  "schema_version": 1,
+  "title": "OpenFOAM 12 SUBOFF AFF-1 production mesh converged reference with exported field dataset",
+  "generated_utc": "2026-12-30T16:04:30.143334+00:00",
+  "status": "DONE",
+  "solver": {
+    "name": "OpenFOAM Foundation 12",
+    "application": "foamRun",
+    "solver": "incompressibleFluid",
+    "turbulence_model": "kOmegaSST",
+    "pressure_velocity_coupling": "SIMPLE consistent yes",
+    "convection": "U bounded Gauss linearUpwindV grad(U); k/omega bounded Gauss limitedLinear 1 (second order)",
+    "ranks": 32
+  },
+  "mesh": {
+    "cells": 4092594,
+    "max_nonorthogonality_deg": 58.9215696687,
+    "max_skewness": 1.45532427698,
+    "standard_mesh_ok": true,
+    "wall_faces": 229793,
+    "wall_surface_area_L2": 0.3154610957896379,
+    "area_fraction_with_layers": 1.0,
+    "area_fraction_six_layers": 1.0,
+    "face_layer_histogram": {
+      "6": 229793
+    },
+    "zero_layer_faces": 0,
+    "zero_layer_area_fraction": 0.0,
+    "zero_layer_centres_min_L": null,
+    "zero_layer_centres_max_L": null,
+    "zero_layer_centres_mean_L": null,
+    "incomplete_layer_faces": 0,
+    "incomplete_layer_area_fraction": 0.0,
+    "mesh_sha256": {
+      "points": "7fcd49c6277bb5e9c93c9ab0b7a98e59a5dc445eb14ec73d64070bd67030d293",
+      "faces": "5c2f96214909b6c011e716a05ea1c6a3b9f8e8648a2203553b8e004bbf143e26",
+      "owner": "159407215698ee07e5ac92ddc57f0c54267dbe76a6b0f9e526d31207e150c65e",
+      "neighbour": "fcf9246b69092f2e7656e600356a5617b63dfc86e86d7a7555c73ec90ebd6db9",
+      "boundary": "f3df361619062c53134a38e1cc3ebb2c599bed7233cb9529261a9bfd696745d9"
+    },
+    "physical_benchmark_passed": false,
+    "gates": {
+      "cells_3_to_5_million": true,
+      "standard_mesh_ok": true,
+      "six_layer_area_at_least_99_9_percent": true,
+      "max_nonorthogonality_at_most_70_deg": true
+    }
+  },
+  "mesh_configuration": {
+    "kind": "OpenFOAM Foundation 12 AFF-1 independent snappy pilot",
+    "mother_profile_sha256": "435bd062a90d6881784734fa614f033e880b310111200436e8b13950fbccae02",
+    "stl_sha256": "ec2418ec61d6d33d035e71b77a23821773db66436202bd4f3459fd99814db2db",
+    "surface_triangles": 48960,
+    "surface_level": 7,
+    "reynolds": 13218056.809580836,
+    "tail_level": 8,
+    "tip_level": 9,
+    "base_scale": 1.65,
+    "base_counts": [
+      46,
+      33,
+      20
+    ],
+    "first_layer_thickness_L": 0.0001,
+    "layers_requested": 6,
+    "growth_requested": 1.15,
+    "domain_L": [
+      [
+        -3,
+        -2.625,
+        -2.125
+      ],
+      [
+        4,
+        2.375,
+        0.875
+      ]
+    ],
+    "turbulence_inlet": {
+      "intensity": 0.005,
+      "length_scale_L": 0.05
+    },
+    "geometry": "AFF-1 bare hull, zero incidence; fully turbulent; no explicit trip",
+    "literature_doi": "10.47176/jafm.16.05.1513",
+    "literature_geometry": "AFF-8",
+    "literature_version": "OpenCFD v2112",
+    "literature_exact_reproduction": false,
+    "physical_benchmark_passed": false
+  },
+  "mesh_controls": {
+    "maxGlobalCells": 6000000,
+    "maxLocalCells": 6000000,
+    "nCellsBetweenLevels": 1,
+    "compact_refinement_boxes": {
+      "tailBox": {
+        "min": [
+          0.87,
+          -0.032,
+          -0.032
+        ],
+        "max": [
+          1.0,
+          0.032,
+          0.032
+        ]
+      },
+      "tipBox": {
+        "min": [
+          0.99,
+          -0.008,
+          -0.008
+        ],
+        "max": [
+          1.005,
+          0.008,
+          0.008
+        ]
+      }
+    }
+  },
+  "numerical_schemes": {
+    "velocity": "bounded Gauss linearUpwindV grad(U)",
+    "k": "bounded Gauss limitedLinear 1",
+    "omega": "bounded Gauss limitedLinear 1",
+    "order": 2,
+    "replacements": {}
+  },
+  "convergence": {
+    "last_iteration": 1200.0,
+    "window": 200,
+    "residual_window": 20,
+    "criteria": {
+      "force_relative_range_max": 0.002,
+      "force_half_window_drift_max": 0.001,
+      "initial_residual_max": 1e-05,
+      "continuity_local_max": 1e-07,
+      "continuity_global_max": 1e-09
+    },
+    "physical_benchmark_passed": false,
+    "numerically_converged": true,
+    "sufficient_history": true,
+    "force_windows": {
+      "cd": {
+        "mean": 0.0950547851684573,
+        "relative_range": 0.00016972048699496033,
+        "half_window_relative_drift": 3.0466093060981334e-05
+      },
+      "pressure_drag": {
+        "mean": 6.52611416709033e-05,
+        "relative_range": 0.001569036497957048,
+        "half_window_relative_drift": 0.0003931981349975148
+      },
+      "viscous_drag": {
+        "mean": 0.00044241359560990304,
+        "relative_range": 4.9005496926711974e-05,
+        "half_window_relative_drift": 2.304109436361163e-05
+      }
+    },
+    "last_window_residual_max": {
+      "Ux": 1.05707337789e-08,
+      "Uy": 7.36954884927e-07,
+      "Uz": 1.52405525037e-06,
+      "p": 6.33811031949e-07,
+      "k": 2.66275393757e-07,
+      "omega": 2.05512010107e-09,
+      "continuity_local": 8.82916119592e-12,
+      "continuity_global": 1.16130073941e-12
+    },
+    "force_stable": true,
+    "residuals_passed": true
+  },
+  "drag": {
+    "label": "OF12-production",
+    "cells": 4092594,
+    "iteration": 1200,
+    "cd": 0.0950547851684573,
+    "cd_pressure": 0.012219209162548398,
+    "cd_viscous": 0.08283557600590905,
+    "reference_deviation_percent": 2.076842046490812,
+    "numerically_converged": true,
+    "physical_benchmark_passed": false,
+    "total_cd_change_from_previous_percent": 4.219251935595403,
+    "pressure_cd_change_from_previous_percent": 18.431397347821775,
+    "viscous_cd_change_from_previous_percent": 2.4064666262743506
+  },
+  "reference": {
+    "cd": 0.09312081297064881,
+    "source": "benchmarks/suboff_aff1_validation.json",
+    "experimental_uncertainty": null,
+    "physical_validation_passed": false
+  },
+  "yplus": {
+    "minimum": 1.4815269785,
+    "area_weighted_mean": 24.677836331274627,
+    "maximum": 34.2274252564,
+    "area_fraction_gt_100": 0.0,
+    "maximum_on_zero_layer_faces": null,
+    "maximum_on_six_layer_faces": 34.2274252564,
+    "zero_layer_faces": 0,
+    "source": "hull_cp_table.csv.gz"
+  },
+  "grid_trend": {
+    "grids": [
+      {
+        "label": "original-382k",
+        "cells": 382279,
+        "iteration": 800,
+        "cd": 0.091811496,
+        "reference_deviation_percent": 1.406,
+        "cd_pressure": 0.013889513,
+        "cd_viscous": 0.077921983
+      },
+      {
+        "label": "corrected-404k",
+        "cells": 404467,
+        "iteration": 600,
+        "cd": 0.091734124,
+        "reference_deviation_percent": 1.489,
+        "cd_pressure": 0.013815218,
+        "cd_viscous": 0.077918906,
+        "total_cd_change_from_previous_percent": -0.08427267103893188,
+        "pressure_cd_change_from_previous_percent": -0.5348999637352136,
+        "viscous_cd_change_from_previous_percent": -0.003948821476995601
+      },
+      {
+        "label": "medium-836k",
+        "cells": 835814,
+        "iteration": 1000,
+        "cd": 0.091320777,
+        "reference_deviation_percent": 1.933,
+        "cd_pressure": 0.011392361,
+        "cd_viscous": 0.079928417,
+        "total_cd_change_from_previous_percent": -0.4505924098648362,
+        "pressure_cd_change_from_previous_percent": -17.537595136030426,
+        "viscous_cd_change_from_previous_percent": 2.578977430714957
+      },
+      {
+        "label": "fine-1380k",
+        "cells": 1379617,
+        "iteration": 1000,
+        "cd": 0.091206551,
+        "reference_deviation_percent": 2.056,
+        "cd_pressure": 0.010317542,
+        "cd_viscous": 0.080889009,
+        "total_cd_change_from_previous_percent": -0.12508215956157365,
+        "pressure_cd_change_from_previous_percent": -9.434558824110296,
+        "viscous_cd_change_from_previous_percent": 1.2018153693698075
+      },
+      {
+        "label": "OF12-production",
+        "cells": 4092594,
+        "iteration": 1200,
+        "cd": 0.0950547851684573,
+        "cd_pressure": 0.012219209162548398,
+        "cd_viscous": 0.08283557600590905,
+        "reference_deviation_percent": 2.076842046490812,
+        "numerically_converged": true,
+        "physical_benchmark_passed": false,
+        "total_cd_change_from_previous_percent": 4.219251935595403,
+        "pressure_cd_change_from_previous_percent": 18.431397347821775,
+        "viscous_cd_change_from_previous_percent": 2.4064666262743506
+      }
+    ],
+    "monotonic": {
+      "cd": false,
+      "cd_pressure": false,
+      "cd_viscous": false
+    },
+    "richardson_gci": "unavailable: engineering refinement family is non-uniform and the production scheme changed to second order; no formal observed order or GCI is claimed"
+  },
+  "field_dataset": {
+    "schema_version": 1,
+    "source_case": "of12_prod_case",
+    "time": 1200,
+    "cells": 4092594,
+    "centerplane_cells": 3945,
+    "wake_rows": 32805,
+    "hull_faces": 229793,
+    "force_iterations": 1201,
+    "mesh_sha256": {
+      "points": "7fcd49c6277bb5e9c93c9ab0b7a98e59a5dc445eb14ec73d64070bd67030d293",
+      "faces": "5c2f96214909b6c011e716a05ea1c6a3b9f8e8648a2203553b8e004bbf143e26",
+      "owner": "159407215698ee07e5ac92ddc57f0c54267dbe76a6b0f9e526d31207e150c65e",
+      "neighbour": "fcf9246b69092f2e7656e600356a5617b63dfc86e86d7a7555c73ec90ebd6db9",
+      "boundary": "f3df361619062c53134a38e1cc3ebb2c599bed7233cb9529261a9bfd696745d9"
+    },
+    "hull": {
+      "yplus_source": "solver_yPlus_field",
+      "cf_source": "solver_wallShearStress_field",
+      "wall_faces": 229793,
+      "yplus_min": 1.4815269785,
+      "yplus_area_weighted_mean": 24.677836331274627,
+      "yplus_max": 34.2274252564,
+      "area_fraction_yplus_gt_100": 0.0
+    },
+    "files": {
+      "centerplane_z0.csv.gz": {
+        "bytes": 246669,
+        "sha256": "93b71a98c5be14a91b43762bd04d42378e6e2c5f1131fbd9024e354264541027"
+      },
+      "wake_stations.csv.gz": {
+        "bytes": 740424,
+        "sha256": "d453eb1da8bf18138bb06403f15215dd6e56adcca7c5cef08e2156bb4f6f60ad"
+      },
+      "hull_cp_table.csv.gz": {
+        "bytes": 7862107,
+        "sha256": "40a6abf34636873b34d32621dc6792437a8914d18f3aa9433df99ec3a0fbc925"
+      },
+      "forces_history.csv.gz": {
+        "bytes": 92655,
+        "sha256": "eaf7ac78d351badb78f0cbf4aa7afe146ac622e3a647132f9ddd2060e7858b0e"
+      }
+    },
+    "total_bytes": 8941855,
+    "coordinate_convention": "L=U_inf=rho=1; p is kinematic pressure; Cp=2p; theta=atan2(z,y) in radians",
+    "sampling": "cell-centred values; centreplane nearest cells to a 301x201 x-y grid on z=0; wake 8-neighbour inverse-distance interpolation from the station slab plus 512 axially nearest cells",
+    "physical_benchmark_passed": false
+  },
+  "evidence": {
+    "Log.log.backgroundRefinement.gz": {
+      "bytes": 3252,
+      "sha256": "27dd0103807eeffb4281dcc1a8712a6c7eab5bb77a1ba98b9c017582aed90261"
+    },
+    "Log.log.blockMesh.gz": {
+      "bytes": 935,
+      "sha256": "8b5d942cf258d74201c8f8812ccc437dc51e0605002c2f27fbaa21cbf9c70c22"
+    },
+    "Log.log.checkMesh.extended.gz": {
+      "bytes": 1934,
+      "sha256": "ae0ff557063dfec089630140ccd3b4caf324bb8b2c3e4f04f02c86bc116df00b"
+    },
+    "Log.log.checkMesh.gz": {
+      "bytes": 1420,
+      "sha256": "230a07ea31053f0aec1c817a800b05085411ce0caede088ad47cc80b595d625e"
+    },
+    "Log.log.decomposePar.gz": {
+      "bytes": 2845,
+      "sha256": "d17f4adc8895d8780b6caaef344d3ee7905940fef1eaaecd2cff049355155d67"
+    },
+    "Log.log.foamRun.before-1000.gz": {
+      "bytes": 40759,
+      "sha256": "8edd01777e581862f8a800913f51c80ef34ae0451883766ac930f7cf9a603c50"
+    },
+    "Log.log.foamRun.before-200.gz": {
+      "bytes": 40244,
+      "sha256": "b10ee1b602e34a20a60e47dd5fc3cb67cf79335d08b145aa545de8f455d2ff34"
+    },
+    "Log.log.foamRun.before-400.gz": {
+      "bytes": 40579,
+      "sha256": "e660efc3dcc97cf0c31f1c9ea546432f619258f28ef7b6d76498cca39c817053"
+    },
+    "Log.log.foamRun.before-600.gz": {
+      "bytes": 39887,
+      "sha256": "3c3493a13a09d6d3eb1b755a7db619d696f6e8228c36048e22e61bd81587b88f"
+    },
+    "Log.log.foamRun.before-800.gz": {
+      "bytes": 40268,
+      "sha256": "2952747c9a847f88c5cdb48bcf84f7b26fa8476336a9dba82687cb203507b48a"
+    },
+    "Log.log.foamRun.gz": {
+      "bytes": 40789,
+      "sha256": "85198f1fd019e3183ef870e98201abc0d80d7871491b680e474ca09043ea2747"
+    },
+    "Log.log.mapFields.gz": {
+      "bytes": 882,
+      "sha256": "b6efd0409e6a71102cab726df816e38b71597fa675f6091ceef37a152b2d3753"
+    },
+    "Log.log.reconstruct-final.gz": {
+      "bytes": 865,
+      "sha256": "b0d6a5fa49ebad9a0182e85db4f5774878fc3fc1da6e84e0ba8f7ed3ac0f62cc"
+    },
+    "Log.log.snappyHexMesh.gz": {
+      "bytes": 7974,
+      "sha256": "120c5eaf53c25f2e3a4fbe4052e266b49a604a0ec4c911f8aa048fa7910e6015"
+    },
+    "Log.yPlus.dat.gz": {
+      "bytes": 171,
+      "sha256": "e85be6ac10fe27a05a5ef4364695371ca58ece13c66dc03aa47cf091700bae46"
+    },
+    "checkMesh.txt": {
+      "bytes": 3296,
+      "sha256": "fcbcaf8c8a50fecefda75a15790886af1ed5eaae7d4df31dfa97d2aaff647da9"
+    },
+    "continuation-stages.json": {
+      "bytes": 1512,
+      "sha256": "76171a5597a5b9578d91087b6473aef82f4df23e02bf24189b8abc048225ade6"
+    },
+    "convergence-audit-1000.json": {
+      "bytes": 1255,
+      "sha256": "7c881bf7aedae08840201729cbbcb185a342fa87b569ddeaa5f0a4b3c1683f92"
+    },
+    "convergence-audit-1200.json": {
+      "bytes": 1259,
+      "sha256": "cb8105ed879eb17babd788e1a883c89a1ef0d04018865a7cf57ea391129aa7bd"
+    },
+    "convergence-audit-200.json": {
+      "bytes": 1246,
+      "sha256": "cdf9b5cb74d60699609925cb8d4ad8bb8bbdac800632e8c7525d1679ac8b4d49"
+    },
+    "convergence-audit-400.json": {
+      "bytes": 1255,
+      "sha256": "8b0662dbbe76f31dd9c20dabf12b6ed8a3efcbf6b30a02505270fdf1855f3568"
+    },
+    "convergence-audit-600.json": {
+      "bytes": 1254,
+      "sha256": "d4c55c0b66bb81b3619585d82f9df56dfff8c3eac482f864fcd5febbaa1fe814"
+    },
+    "convergence-audit-800.json": {
+      "bytes": 1256,
+      "sha256": "0289285db4980ea0dc01e124c8e03d0b8bca884fbf23ed2e5d9be0dbacb84590"
+    },
+    "convergence-audit.json": {
+      "bytes": 1259,
+      "sha256": "cb8105ed879eb17babd788e1a883c89a1ef0d04018865a7cf57ea391129aa7bd"
+    },
+    "initialization-map.json": {
+      "bytes": 794,
+      "sha256": "28f004c275ff722c906b1aa19fbcbfac8572391aca8dd13b2a710925678a3117"
+    },
+    "layer-coverage.json": {
+      "bytes": 1214,
+      "sha256": "831aa02bedccda533d9221b8e8abc19d72b48c0a2738e4ad257f0197a0a76cc0"
+    },
+    "mesh-controls.json": {
+      "bytes": 441,
+      "sha256": "2dff715b943ec1be6444534664af957fc9d768d299cd36a438e18b4d31cfdcd6"
+    },
+    "provenance.json": {
+      "bytes": 1015,
+      "sha256": "bd6a9b3dd6229762a5d75a3156e8aaa25001a2f5d3c26b2004e5d468caefeb7e"
+    },
+    "second-order-schemes.json": {
+      "bytes": 176,
+      "sha256": "9d76b13ae912cc734a81581116cb4734d33149d9497344677266d5c5538532eb"
+    },
+    "yplus.json": {
+      "bytes": 280,
+      "sha256": "8f22accaf217c8c893d9ce923e9e1720c2add71124ef0872cb88f6acc9fb6b17"
+    }
+  },
+  "physical_benchmark_passed": false
+}
