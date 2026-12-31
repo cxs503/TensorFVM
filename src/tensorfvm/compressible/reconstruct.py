@@ -43,6 +43,10 @@ def minmod(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
     )
 
 
+# Dynamo's direct tracing of this custom JVP can lose the analytic AD rule.
+# Keep the pure tensor Function opaque to Dynamo only; AOT still traces it.
+# Fullgraph CPU oracle tests cover eager/aot_eager, not Inductor or CUDA.
+@torch.compiler.allow_in_graph
 class _VanLeer(torch.autograd.Function):
     """Stable harmonic mean and its analytic first derivative."""
 
