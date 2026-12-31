@@ -5,6 +5,9 @@ import gzip
 import importlib.util
 from pathlib import Path
 import sys
+import json
+
+ROOT = Path(__file__).resolve().parents[1]
 
 import numpy as np
 
@@ -103,7 +106,9 @@ def test_hull_cp_is_exactly_twice_kinematic_pressure(tmp_path):
     case = _case(tmp_path)
     output = tmp_path / "ref"
     exporter.export_fields(case, output, time=0)
-    hull = _rows(output / "hull_cp_table.csv.gz")
+    # Load hull Cp table from split parts
+    from tools.suboff_multisolver.ref_fields_io import load_hull_cp_table
+    hull = load_hull_cp_table(output)
     assert hull.shape == (6, 6)
     np.testing.assert_allclose(hull[:, 2], 0.5, rtol=0, atol=0)
     assert np.isfinite(hull[:, 3:5]).all()
@@ -140,7 +145,8 @@ def test_solver_wall_shear_field_is_used_for_cf(tmp_path):
         "value nonuniform List<vector> 6 ((0.01 0 0) (0.01 0 0) (0.01 0 0) (0.01 0 0) (0.01 0 0) (0.01 0 0));"))
     output = tmp_path / "ref"
     summary = exporter.export_fields(case, output, time=0)
-    hull = _rows(output / "hull_cp_table.csv.gz")
+    from tools.suboff_multisolver.ref_fields_io import load_hull_cp_table
+    hull = load_hull_cp_table(output)
     np.testing.assert_allclose(hull[:, 3], 0.02, rtol=0, atol=1e-12)
     assert summary["hull"]["cf_source"] == "solver_wallShearStress_field"
 
@@ -159,3 +165,92 @@ def test_cell_centres_are_face_area_weighted_not_face_count_weighted():
     cell_centres, volume, _ = exporter._cell_geometry(centers, areas, owner, neighbour)
     np.testing.assert_allclose(cell_centres[0], [1, .5, .5], rtol=0, atol=1e-14)
     np.testing.assert_allclose(volume[0], 2.0, rtol=0, atol=1e-14)
+
+
+def test_split_hull_cp_roundtrip(tmp_path):
+    """Test that exporting and loading split hull Cp table produces identical data."""
+    case = _case(tmp_path)
+    output = tmp_path / "ref"
+    summary = exporter.export_fields(case, output, time=0)
+    
+    from tools.suboff_multisolver.ref_fields_io import load_hull_cp_table
+    hull = load_hull_cp_table(output)
+    
+    assert hull.shape == (6, 6)
+    assert summary["hull_faces"] == 6
+    assert np.isfinite(hull).all()
+
+
+def test_manifest_integrity(tmp_path):
+    """Test that the manifest file is correctly generated and valid."""
+    case = _case(tmp_path)
+    output = tmp_path / "ref"
+    summary = exporter.export_fields(case, output, time=0)
+    
+    manifest_path = output / "hull_cp_table.manifest.json"
+    assert manifest_path.is_file()
+    
+    with manifest_path.open("r") as f:
+        manifest = json.load(f)
+    
+    assert manifest["schema"] == "hull-cp-table/1"
+    assert manifest["total_data_rows"] == 6
+    assert len(manifest["parts"]) == 5
+    assert manifest["concat_rule"] == "concatenate parts in index order, drop the header line of every part except the first"
+    
+    # Verify each part exists and has correct row count
+    total_rows = 0
+    for part in manifest["parts"]:
+        part_path = output / part["file"]
+        assert part_path.is_file()
+        assert part["rows"] > 0
+        total_rows += part["rows"]
+    
+    assert total_rows == manifest["total_data_rows"]
+
+
+def test_tampered_part_sha256_raises(tmp_path):
+    """Test that tampering with a part's SHA-256 in the manifest raises an error."""
+    case = _case(tmp_path)
+    output = tmp_path / "ref"
+    exporter.export_fields(case, output, time=0)
+    
+    from tools.suboff_multisolver.ref_fields_io import load_hull_cp_table
+    
+    # Tamper with the manifest
+    manifest_path = output / "hull_cp_table.manifest.json"
+    with manifest_path.open("r") as f:
+        manifest = json.load(f)
+    
+    # Change the SHA-256 of the first part
+    manifest["parts"][0]["sha256"] = "0" * 64
+    
+    with manifest_path.open("w") as f:
+        json.dump(manifest, f)
+    
+    # Loading should raise ValueError
+    try:
+        load_hull_cp_table(output)
+        assert False, "Expected ValueError for tampered SHA-256"
+    except ValueError as e:
+        assert "SHA-256 mismatch" in str(e)
+
+
+def test_concatenation_sha256_matches_original(tmp_path):
+    """Test that concatenating all parts (dropping headers) produces the same SHA-256 as the manifest."""
+    case = _case(tmp_path)
+    output = tmp_path / "ref"
+    exporter.export_fields(case, output, time=0)
+    
+    from tools.suboff_multisolver.ref_fields_io import verify_concatenation_sha256
+    import json
+    
+    concat_sha256 = verify_concatenation_sha256(output)
+    
+    # Load the manifest and compare with the expected SHA-256
+    manifest_path = output / "hull_cp_table.manifest.json"
+    with manifest_path.open("r") as f:
+        manifest = json.load(f)
+    
+    expected_sha256 = manifest["csv_sha256"]
+    assert concat_sha256 == expected_sha256
