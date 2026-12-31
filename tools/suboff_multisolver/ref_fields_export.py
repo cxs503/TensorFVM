@@ -28,7 +28,6 @@ from tensorfvm.openfoam_polymesh import read_openfoam_internal_field
 CSV_COLUMNS = {
     "centerplane_z0.csv.gz": ["x_L", "y_L", "p", "Ux", "Uy", "Uz", "k", "omega", "nut"],
     "wake_stations.csv.gz": ["station_x_L", "y_L", "z_L", "U_over_Uinf", "p", "k"],
-    "hull_cp_table.csv.gz": ["x_L", "theta_rad", "Cp", "Cf", "yplus", "area_L2"],
     "forces_history.csv.gz": [
         "time", "Cm", "Cd", "Cl", "Cl_front", "Cl_rear",
         "pressure_fx", "pressure_fy", "pressure_fz",
@@ -307,6 +306,65 @@ def wake_rows(mesh, fields, stations=(0.978, 1.0, 1.1, 1.2, 1.5),
     return np.vstack(blocks)
 
 
+
+def _split_hull_rows(hull: np.ndarray, columns: list[str], output_dir: Path, n_parts: int = 5) -> dict:
+    """Split hull Cp table into N gzip parts with headers and return manifest info."""
+    import json
+    import hashlib
+    
+    total_rows = hull.shape[0]
+    rows_per_part = total_rows // n_parts
+    remainder = total_rows % n_parts
+    
+    parts_info = []
+    part_start = 0
+    
+    for i in range(n_parts):
+        count = rows_per_part + (1 if i < remainder else 0)
+        part_rows = hull[part_start:part_start + count]
+        part_start += count
+        
+        part_filename = f"hull_cp_table.part{i:02d}.csv.gz"
+        part_path = output_dir / part_filename
+        
+        with gzip.open(part_path, "wt", encoding="ascii", newline="") as stream:
+            np.savetxt(stream, part_rows, delimiter=",", header=",".join(columns), comments="", fmt="%.12g")
+        
+        gz_size = part_path.stat().st_size
+        sha256_gz = hashlib.sha256()
+        with part_path.open("rb") as f:
+            for block in iter(lambda: f.read(1024 * 1024), b""):
+                sha256_gz.update(block)
+        
+        parts_info.append({
+            "file": part_filename,
+            "rows": int(count),
+            "bytes": int(gz_size),
+            "sha256": sha256_gz.hexdigest()
+        })
+    
+    # Calculate original CSV sha256 for manifest (using same format as np.savetxt)
+    import io
+    csv_buffer = io.StringIO()
+    np.savetxt(csv_buffer, hull, delimiter=",", header=",".join(columns), comments="", fmt="%.12g")
+    csv_sha256 = hashlib.sha256(csv_buffer.getvalue().encode("utf-8")).hexdigest()
+    
+    manifest = {
+        "schema": "hull-cp-table/1",
+        "columns": columns,
+        "total_data_rows": int(total_rows),
+        "csv_sha256": csv_sha256,
+        "parts": parts_info,
+        "concat_rule": "concatenate parts in index order, drop the header line of every part except the first"
+    }
+    
+    manifest_path = output_dir / "hull_cp_table.manifest.json"
+    with manifest_path.open("w") as f:
+        json.dump(manifest, f, indent=2)
+    
+    return manifest
+
+
 def hull_rows(case: Path, time: int, mesh, fields, nu: float):
     patch = mesh["patches"]["wall"]
     start, count = patch["startFace"], patch["nFaces"]
@@ -387,11 +445,14 @@ def export_fields(case: Path, output: Path, time: int | None = None) -> dict:
     arrays = {
         "centerplane_z0.csv.gz": center,
         "wake_stations.csv.gz": wake,
-        "hull_cp_table.csv.gz": hull,
         "forces_history.csv.gz": forces,
     }
     for name, rows in arrays.items():
         _write_csv_gz(output / name, CSV_COLUMNS[name], rows)
+    
+    # Split hull Cp table into parts
+    hull_columns = ["x_L", "theta_rad", "Cp", "Cf", "yplus", "area_L2"]
+    hull_manifest = _split_hull_rows(hull, hull_columns, output)
     summary = dict(
         schema_version=1,
         source_case=case.name,
@@ -404,6 +465,7 @@ def export_fields(case: Path, output: Path, time: int | None = None) -> dict:
         mesh_sha256=_mesh_sha256(case),
         hull=hull_meta,
         files={name: dict(bytes=(output / name).stat().st_size, sha256=_sha256(output / name)) for name in arrays},
+        hull_manifest=hull_manifest,
         total_bytes=sum((output / name).stat().st_size for name in arrays),
         coordinate_convention="L=U_inf=rho=1; p is kinematic pressure; Cp=2p; theta=atan2(z,y) in radians",
         sampling="cell-centred values; centreplane nearest cells to a 301x201 x-y grid on z=0; wake 8-neighbour inverse-distance interpolation",
@@ -444,6 +506,14 @@ def write_readme(output: Path, summary: dict, metadata: dict | None = None):
     for name in CSV_COLUMNS:
         info = summary["files"][name]
         lines.append(f"- `{name}` — {info['bytes']:,} bytes, SHA-256 `{info['sha256']}`; columns: {', '.join(CSV_COLUMNS[name])}")
+    
+    # Add hull manifest info
+    if "hull_manifest" in summary:
+        manifest = summary["hull_manifest"]
+        lines.append(f"- `hull_cp_table.manifest.json` — schema: {manifest['schema']}, total rows: {manifest['total_data_rows']:,}")
+        for part in manifest["parts"]:
+            lines.append(f"  - `{part['file']}` — {part['rows']:,} rows, {part['bytes']:,} bytes, SHA-256 `{part['sha256']}`")
+        lines.append(f"  - Concatenation rule: {manifest['concat_rule']}")
     lines += [
         "",
         "## Sampling and error statement",

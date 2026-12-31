@@ -86,3 +86,10 @@ test_files=tests/test_ref_fields_export.py tests/test_openfoam_case.py tests/tes
 
 - Sanitization scan: **PASS** — all 41 files scanned after gzip decompression where applicable; `site_gate.scan_text()` reported `0` hit files; the case-insensitive substring scan for the four required credential-related terms reported `0` hit files.
 - Final status: **PASS**.
+
+## 6. Hull Cp Table Split (m37229)
+
+- The original `hull_cp_table.csv.gz` (7,862,107 bytes, 229,793 data rows) was split into 5 gzip-compressed parts (`hull_cp_table.part00.csv.gz` through `part04.csv.gz`), each ≤ 1,800,000 bytes.
+- A manifest file `hull_cp_table.manifest.json` was generated with schema, column definitions, per-part metadata (rows, bytes, SHA-256), and concatenation rules.
+- The exporter (`ref_fields_export.py`) was updated to produce split parts + manifest; a new IO module (`ref_fields_io.py`) provides `load_hull_cp_table()` and `verify_concatenation_sha256()`.
+- `OF12_PROD.json` field_dataset was updated to reference the split parts; all other keys remain unchanged.

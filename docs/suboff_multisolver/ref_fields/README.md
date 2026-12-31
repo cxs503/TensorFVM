@@ -21,7 +21,13 @@ Lengths are divided by L=1, velocities by U_inf=1 and density is rho=1. `p` is O
 
 - `centerplane_z0.csv.gz` — 246,669 bytes, SHA-256 `93b71a98c5be14a91b43762bd04d42378e6e2c5f1131fbd9024e354264541027`; columns: x_L, y_L, p, Ux, Uy, Uz, k, omega, nut
 - `wake_stations.csv.gz` — 740,424 bytes, SHA-256 `d453eb1da8bf18138bb06403f15215dd6e56adcca7c5cef08e2156bb4f6f60ad`; columns: station_x_L, y_L, z_L, U_over_Uinf, p, k
-- `hull_cp_table.csv.gz` — 7,862,107 bytes, SHA-256 `40a6abf34636873b34d32621dc6792437a8914d18f3aa9433df99ec3a0fbc925`; columns: x_L, theta_rad, Cp, Cf, yplus, area_L2
+- `hull_cp_table.manifest.json` — schema: hull-cp-table/1, total rows: 229,793
+  - `hull_cp_table.part00.csv.gz` — 45,959 rows, 1,650,745 bytes, SHA-256 `0e84bc9e278619ecf93019cad03ac0a480373f6699dad8e12934e32245261467`
+  - `hull_cp_table.part01.csv.gz` — 45,959 rows, 1,531,085 bytes, SHA-256 `be8151cdbb5d41ee2172d6d3afbbe3505dd43a9a1a8e5759f528c9c0b4f79603`
+  - `hull_cp_table.part02.csv.gz` — 45,959 rows, 1,646,852 bytes, SHA-256 `c412d6e7bc8c15d034aacd1814fc775c8ee33045007531be5867562b834113b5`
+  - `hull_cp_table.part03.csv.gz` — 45,958 rows, 1,541,482 bytes, SHA-256 `0ebf7b00171b16ad0a6d803bebb7525402e4b17b7cdaebb09b51c929d2f1a0a7`
+  - `hull_cp_table.part04.csv.gz` — 45,958 rows, 1,520,672 bytes, SHA-256 `f8f03fa2677da5f568b87802c43e59d4ff3410a9ddf879466b94bfc187247300`
+  - Concatenation rule: concatenate parts in index order, drop the header line of every part except the first
 - `forces_history.csv.gz` — 92,655 bytes, SHA-256 `eaf7ac78d351badb78f0cbf4aa7afe146ac622e3a647132f9ddd2060e7858b0e`; columns: time, Cm, Cd, Cl, Cl_front, Cl_rear, pressure_fx, pressure_fy, pressure_fz, viscous_fx, viscous_fy, viscous_fz
 
 ## Sampling and error statement

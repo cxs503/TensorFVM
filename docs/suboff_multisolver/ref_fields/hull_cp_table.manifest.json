@@ -1,0 +1,52 @@
+{
+  "schema": "hull-cp-table/1",
+  "columns": [
+    "x_L",
+    "theta_rad",
+    "Cp",
+    "Cf",
+    "yplus",
+    "area_L2"
+  ],
+  "total_data_rows": 229793,
+  "source": {
+    "file": "hull_cp_table.csv.gz",
+    "bytes": 7862107,
+    "sha256": "40a6abf34636873b34d32621dc6792437a8914d18f3aa9433df99ec3a0fbc925",
+    "csv_bytes": 21767498,
+    "csv_sha256": "79ef374935f6a382de1dd81d0dc135f10db09670adbf09edb983b8f7c34df941"
+  },
+  "parts": [
+    {
+      "file": "hull_cp_table.part00.csv.gz",
+      "rows": 45959,
+      "bytes": 1650745,
+      "sha256": "0e84bc9e278619ecf93019cad03ac0a480373f6699dad8e12934e32245261467"
+    },
+    {
+      "file": "hull_cp_table.part01.csv.gz",
+      "rows": 45959,
+      "bytes": 1531085,
+      "sha256": "be8151cdbb5d41ee2172d6d3afbbe3505dd43a9a1a8e5759f528c9c0b4f79603"
+    },
+    {
+      "file": "hull_cp_table.part02.csv.gz",
+      "rows": 45959,
+      "bytes": 1646852,
+      "sha256": "c412d6e7bc8c15d034aacd1814fc775c8ee33045007531be5867562b834113b5"
+    },
+    {
+      "file": "hull_cp_table.part03.csv.gz",
+      "rows": 45958,
+      "bytes": 1541482,
+      "sha256": "0ebf7b00171b16ad0a6d803bebb7525402e4b17b7cdaebb09b51c929d2f1a0a7"
+    },
+    {
+      "file": "hull_cp_table.part04.csv.gz",
+      "rows": 45958,
+      "bytes": 1520672,
+      "sha256": "f8f03fa2677da5f568b87802c43e59d4ff3410a9ddf879466b94bfc187247300"
+    }
+  ],
+  "concat_rule": "concatenate parts in index order, drop the header line of every part except the first"
+}
