@@ -24,9 +24,9 @@
 // TensorFVM linear long-wave model. Staggered face velocities, cell-average
 // elevation. The moving displaced-volume field is a continuity source.
 // SI, +Z up, closed external faces with a velocity sponge inside the rim.
-export const waterVersion='tensorfvm.long-wave-cpu/1';
+export const waterVersion='tensorfvm.long-wave-cpu/2';
 export function basinGrid({nx=192,ny=84,dx=3,dt=.02,depth=20,g=9.80665,
-  x0=-261,y0=-126,sponge=12,drag=.035,obstruction=false}={}){
+  x0=-261,y0=-126,sponge=12,drag=.035,obstruction=false,auditDensity=null}={}){
   if(![nx,ny,sponge].every(Number.isInteger)||Math.min(nx,ny)<4||
     ![dx,dt,depth,g,x0,y0,drag].every(Number.isFinite)||drag<0||
     Math.min(dx,dt,depth,g)<=0||sponge<0||2*sponge>Math.min(nx,ny))throw RangeError('water grid');
@@ -79,16 +79,52 @@ export function basinGrid({nx=192,ny=84,dx=3,dt=.02,depth=20,g=9.80665,
     const k=i+j*nx,p=a-i,q=b-j;
     return (1-q)*((1-p)*eta[k]+p*eta[k+1])+q*((1-p)*eta[k+nx]+p*eta[k+nx+1]);
   }
+  // Optional discrete work audit in J. Face apertures are frozen over
+  // the kick and drift, then updated to the new displaced volume.
+  if(auditDensity!==null&&!(Number.isFinite(auditDensity)&&auditDensity>0))
+    throw RangeError('water audit density');
+  const ledger=auditDensity===null?null:{},unit=auditDensity*dx*dx;
+  const aperture=(k,l,D)=>obstruction ? .5*(depth-D[k]+depth-D[l]):depth;
+  function energy(D){
+    let sum=0;
+    for(let k=0;k<N;k++){
+      sum+=g*eta[k]*eta[k];
+      if(k%nx!==nx-1)sum+=aperture(k,k+1,D)*u[k]**2;
+      if(k+nx<N)sum+=aperture(k,k+nx,D)*v[k]**2;
+    }
+    return .5*unit*sum;
+  }
   let steps=0,ref=0;
   function initialize(){
     steps=0;ref=0;
     for(let k=0;k<N;k++)ref+=(eta[k]-current[k])*dx*dx;
     if(obstruction)for(let k=0;k<N;k++)if(current[k]>=depth)throw RangeError('blocked water column');
+    if(ledger){
+      for(let k=0;k<N;k++)if((k%nx===nx-1&&u[k]!==0)||(k>=N-nx&&v[k]!==0))
+        throw RangeError('open velocity boundary');
+      const initial_J=energy(current);
+      Object.assign(ledger,{initial_J,energy_J:initial_J,source_J:0,aperture_J:0,damping_J:0,
+        integration_J:0,residual_J:0,maxResidual_J:0});
+    }
     prior.set(current);current.fill(0);
   }
   function advance(){
     const kick=g*dt/dx,drift=depth*dt/dx;
-    for(let j=0,k=0;j<ny;j++)for(let i=0;i<nx;i++,k++){
+    let source=0,geometry=0,damping=0,split=0;
+    function face(k,l,old){
+      const dv=-kick*(eta[l]-eta[k]),free=old+dv,next=damp[k]*free,H=aperture(k,l,prior);
+      damping+=.5*H*(free-next)*(free+next);
+      geometry+=.5*(aperture(k,l,current)-H)*next*next;
+      // The drift uses the damped velocity, the kick the old elevation.
+      split+=H*dv*(free-next-.5*dv);
+      return next;
+    }
+    if(ledger){
+      for(let k=0;k<N;k++){
+        if(k%nx!==nx-1)u[k]=face(k,k+1,u[k]);
+        if(k+nx<N)v[k]=face(k,k+nx,v[k]);
+      }
+    }else for(let j=0,k=0;j<ny;j++)for(let i=0;i<nx;i++,k++){
       if(i+1<nx)u[k]=damp[k]*(u[k]-kick*(eta[k+1]-eta[k]));
       if(j+1<ny)v[k]=damp[k]*(v[k]-kick*(eta[k+nx]-eta[k]));
     }
@@ -106,6 +142,11 @@ export function basinGrid({nx=192,ny=84,dx=3,dt=.02,depth=20,g=9.80665,
     for(let j=0,k=0;j<ny;j++)for(let i=0;i<nx;i++,k++){
       const flux=obstruction?dt/dx*(qx[k]-(i?qx[k-1]:0)+qy[k]-(j?qy[k-nx]:0))
         :drift*(u[k]-(i?u[k-1]:0)+v[k]-(j?v[k-nx]:0));
+      if(ledger){
+        const d=current[k]-prior[k];
+        source+=g*eta[k]*d;
+        split+=.5*g*(d-flux)**2;
+      }
       eta[k]+=current[k]-prior[k]-flux;
       volume+=(eta[k]-current[k])*dx*dx;
       const vv=u[k]**2+v[k]**2;
@@ -114,8 +155,17 @@ export function basinGrid({nx=192,ny=84,dx=3,dt=.02,depth=20,g=9.80665,
     }
     if(!Number.isFinite(sum+volume))throw Error('water divergence');
     if(obstruction)for(let k=0;k<N;k++)if(current[k]>=depth)throw RangeError('blocked water column');
+    if(ledger){
+      const a=ledger;
+      a.source_J+=source*unit;a.aperture_J+=geometry*unit;
+      a.damping_J+=damping*unit;a.integration_J+=split*unit;
+      a.energy_J=energy(current);
+      a.residual_J=a.initial_J+a.source_J+a.aperture_J+a.integration_J-a.damping_J-a.energy_J;
+      if(!Number.isFinite(a.residual_J))throw Error('nonfinite water balance');
+      a.maxResidual_J=Math.max(a.maxResidual_J,Math.abs(a.residual_J));
+    }
     prior.set(current);current.fill(0);
     return {time:++steps*dt,minDepth,crest,trough,speed:Math.sqrt(speed),volumeError:volume-ref,energyPerDensity:.5*sum*dx*dx};
   }
-  return {nx,ny,dx,dt,x0,y0,depth,cfl,c,eta,u,v,initialize,advance,sample,deposit,pressure,obstruction};
+  return {nx,ny,dx,dt,x0,y0,depth,cfl,c,eta,u,v,initialize,advance,sample,deposit,pressure,obstruction,ledger};
 }

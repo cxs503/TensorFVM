@@ -41,3 +41,32 @@ test('standing wave converges under refinement, CFL and wet-column guards',()=>{
   const w=make();w.deposit(0,0,100);assert.throws(()=>w.initialize());
   assert.throws(()=>basinGrid({dt:1}));
 });
+test('moving-aperture energy ledger with and without damping preserves the same solver path',()=>{
+  for(const obstruction of [false,true])for(const drag of [0,.3]){
+    const cfg={nx:48,ny:24,x0:-24,y0:-12,dx:1,dt:.01,depth:10,sponge:0,drag,obstruction};
+    const a=basinGrid(cfg),b=basinGrid({...cfg,auditDensity:989});
+    for(const w of [a,b]){
+      w.eta[550]=.1;w.u[555]=-.04;w.deposit(0,0,8);w.initialize();
+    }
+    for(let k=0;k<200;k++){
+      for(const w of [a,b]){w.deposit(.02*k,.03*k,8+.2*Math.sin(k*.1));w.advance();}
+    }
+    for(const key of ['eta','u','v'])assert.deepEqual(a[key],b[key]);
+    const z=b.ledger;
+    assert.ok(z.maxResidual_J<1e-7&&z.source_J!==0);
+    assert.equal(z.damping_J>0,!!drag);assert.equal(z.aperture_J!==0,obstruction);
+    const prior=z.energy_J;
+    b.deposit(3.98,5.97,8+.2*Math.sin(19.9));b.initialize();
+    assert.ok(Math.abs(z.initial_J-prior)<1e-8);assert.equal(z.source_J,0);
+  }
+});
+test('uniform depth increment has known source and exact quadratic change at zero velocity',()=>{
+  const cfg={nx:8,ny:8,x0:0,y0:0,dx:1,dt:.01,depth:10,sponge:0,drag:0,obstruction:true};
+  assert.throws(()=>basinGrid({...cfg,auditDensity:-1}));
+  const w=basinGrid({...cfg,auditDensity:1000,g:10});
+  w.eta.fill(.2);w.initialize();w.deposit(3.5,3.5,2);w.advance();
+  assert.ok(Math.abs(w.ledger.source_J-4000)<1e-8);
+  assert.ok(Math.abs(w.ledger.integration_J-5000)<1e-8);
+  assert.ok(w.ledger.maxResidual_J<1e-7);
+  w.u[7]=1;assert.throws(()=>w.initialize());
+});
