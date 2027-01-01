@@ -22,6 +22,22 @@ RANS 闭合；网格包括笛卡尔交错网格、圆柱 O 型贴体网格、NAC
 投影/SGS 基线。
 它不是已经验证的工程 CFD 软件。
 
+船冰水联合求解 · TensorFVM 如何计算艏波与水压反馈
+-----------------------------------------------------
+
+MT Uikku 以 2 m/s 的初速驶入 0.55 m 厚的岸固冰。**TensorFVM 根据船体和冰块的排水变化计算水面高程，再把水压反馈给船壳和冰板。**
+TensorFEM 求解结构变形，TensorDEM 更新接触、断裂和碎冰运动，两者共同改变下一步的排水分布。
+
+.. image:: https://raw.githubusercontent.com/cxs503/TensorDEM/e44d958d65d1a7929961a0b7bf1ea9ab7fef13d0/docs/media/tensorship-ice.gif
+   :alt: MT Uikku 破冰仿真中的艏前水面高程、船壳应力与碎冰运动
+   :width: 768px
+
+仿真进行到 3.90 s 时，艏前测点的水面高程为 +0.283 m。
+水域每 20 ms 更新一次，期间执行 8 个 2.5 ms 的力学步。动图将 10 秒 CPU 数值航次剪成 20 秒回放。
+本例采用有限体积长波模型，适用于研究排水和压力交换，无法解析三维破碎浪或卷气，尚未用实船数据标定。
+
+`长波与压力传递 <web/cpu/long-wave.mjs>`_ · `体积、压力功与驻波测试 <web/cpu/long-wave.test.mjs>`_
+
 **SUBOFF AFF-1 阻力案例**：
 `四档自主网格、两组同网格对标、壁面云图与复跑说明 <docs/verification-openfoam-suboff/standalone.md>`_。
 独立 CPU 路径可直接运行 ``python scripts/run_standalone_suboff.py --output /data/suboff-new``；
